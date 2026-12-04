@@ -5,7 +5,7 @@
             [purelib.artifacts.imports] [purelib.artifacts.typed] [purelib.file-input :as file])
   (:import [java.nio.file Files Path Paths StandardCopyOption CopyOption]
            [java.nio.file.attribute FileTime]
-           [java.util.concurrent Callable ExecutionException Executors Future TimeUnit]))
+           [java.util.concurrent Callable ExecutionException ExecutorService Future TimeUnit]))
 
 (set! *warn-on-reflection* true)
 
@@ -97,17 +97,14 @@
     (if (or (<= threads 1) (< n 512))
       (mapv f items)
       (let [chunk-size (long (max 1 (quot (+ n threads -1) threads)))
-            chunks (mapv #(subvec items % (min n (+ % chunk-size))) (range 0 n chunk-size))
-            pool (Executors/newFixedThreadPool (count chunks))]
-        (try
-          (let [futures (mapv #(.submit pool ^Callable (fn [] (mapv f %))) chunks)]
-            (into [] (mapcat (fn [^Future fut]
-                               (try (.get fut)
-                                    (catch ExecutionException e (throw (or (.getCause e) e))))))
-                  futures))
-          (finally
-            (.shutdownNow pool)
-            (.awaitTermination pool 30 TimeUnit/SECONDS)))))))
+            chunks (mapv #(subvec items % (min n (+ % chunk-size))) (range 0 n chunk-size))]
+        (jvm/with-worker-pool! (count chunks) 30
+          (fn [^ExecutorService pool]
+            (let [futures (mapv #(.submit pool ^Callable (fn [] (mapv f %))) chunks)]
+              (into [] (mapcat (fn [^Future fut]
+                                 (try (.get fut)
+                                      (catch ExecutionException e (throw (or (.getCause e) e))))))
+                    futures))))))))
 
 (defn adopt-observations!
   "Reuse previously observed bytes only with their unchanged original file incarnations."

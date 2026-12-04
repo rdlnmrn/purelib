@@ -7,8 +7,6 @@ JVM tooling. Select Java through
 pinned in [`clojure/deps.edn`](clojure/deps.edn). CI installs Temurin 25 and Clojure
 CLI and caches the JDK and Maven dependencies.
 
-The tooling and regression suite require no Python installation.
-
 Shell entry points resolve the repository and launch the selected controller.
 User-supplied relative paths retain the caller's working directory. Controllers
 share checked source inventories, SDK selections and compiled-input observations
@@ -45,7 +43,6 @@ check encoding and process contracts without a second production implementation.
 | --- | --- |
 | `scripts/run-lake.sh` | Checked Core prefix, pinned upstream Lake, warning-fatal builds (`--wfail` built in), builtin lint and optional build profiling |
 | `scripts/run-lake.sh build verify` | Complete Lake build and verification, including the Clojure tooling suite |
-| `scripts/make-github-release.sh --version VERSION --max-cores N --max-memory 64GiB --enforce-memory` | Private release preparation: verify once, retain evidence, prepare snapshot and tags; publication is a separate manual command |
 | `scripts/check-tooling.sh [--resume \| --fresh] [--jobs N] [--quiet \| --progress] [--report-dir DIR] [--reuse-only] [--list \| --list-suites \| --suite SUITE_OR_CASE \| --case CASE]` | Clojure test discovery, reusable parallel worker JVMs and per-case checkpoints |
 | `scripts/build-papers.sh` | Regenerate the four main publication PDFs |
 | `scripts/worktrees.sh {list,create,retire}` | Nested topic checkouts, current Git inventory and retirement with ignored-data preservation |

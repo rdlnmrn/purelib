@@ -62,8 +62,9 @@ scripts/prepare-modular-checkers.sh --supervisor "$(scripts/run-lake.sh --print-
 
 SDK preparation and the Clojure tooling tests require JDK 25+ and Clojure CLI
 (`scripts/run-clojure.sh` resolves pinned dependencies). Verification
-controllers use Babashka. Checker preparation builds `con-leche` (pinned Lean
-toolchain) and `con-ron` (pinned Rust toolchain) from
+controllers use Babashka, and the tooling tests use `rg` and `jq`.
+Checker preparation builds `con-leche` (pinned Lean toolchain) and `con-ron`
+(pinned Rust toolchain) from
 `scripts/verification/modular-checkers.json`.
 
 Run the full integration suite in one Lake invocation:
@@ -112,7 +113,12 @@ compatible pass.
   `purelib.resources/cpus`). When sharing a host with other builds or agents,
   budget a fraction of host cores rather than claiming the whole machine;
   `scripts/run-lake.sh` also raises `ulimit -Sn` up to `65536` within the hard
-  limit.
+  limit. At four threads or fewer, complete verification runs the axiom audit,
+  tooling suite, and modular checkers in order so their native workers have
+  memory headroom.
+- For checker preparation (`scripts/prepare-modular-checkers.sh`), pass
+  `--jobs <N>` to bound both the Lean and Rust builds. The command also honors
+  `LEAN_NUM_THREADS` and CPU affinity.
 - **Standalone tooling and checker runs (`scripts/check-tooling.sh`,
   `scripts/check-modular.sh`):** pass `--jobs <N>` (or set
   `LEAN_NUM_THREADS=<N>`); both also cap admission from available host/cgroup
@@ -124,28 +130,6 @@ compatible pass.
 - **Watchdogs:** never raise or disable the default 2-minute module or 5-minute
   regression/checker watchdogs unless explicitly authorized for a release
   exception (`CCL_MODULE_TIMEOUT_SECONDS`).
-
-### Release verification and durable checkpoints
-
-Release maintainers run this from a clean private checkout at the configured
-source tip with the matching version in `lakefile.lean`:
-
-```sh
-scripts/make-github-release.sh \
-  --version VERSION --max-cores 16 --max-memory 64GiB
-```
-
-This runs `build verify` in an owned process (`--max-cores` pins CPU affinity;
-`--max-memory` with `--enforce-memory` applies a zero-swap systemd user scope)
-and seals a release bundle under `.lake/releases/` binding source commit,
-module checks, axioms, modular proof checks, and tooling manifests.
-
-For progressive releases, reuse the dedicated worktree configured in
-`ccl.releaseWorktree` (advancing cleanly with `--ff-only`), keep hot build/lint
-outputs local, and optionally mirror sealed release records and compatible
-verification checkpoints to private NFS storage or `ccl.publicHistoryStore`
-only after workers have stopped. A copied cache or saved report never bypasses
-currentness or provenance validation on reload.
 
 ## Timing scope and measurement
 
@@ -299,8 +283,8 @@ For scoped construction or execution diagnostics (which disable pass reuse):
   roots by `(module, declaration)` since standalone scripts share `main`.
 
 Verification manifests live under `.lake/verification/`. GitHub Actions CI
-(`.github/workflows/lean-ci.yml`) runs `scripts/run-lake.sh --no-ansi --wfail
-build verify` (with Python stripped from `PATH`) on pushes to `master`,
-non-draft PRs targeting `master`, and manual dispatches, saving reusable caches
-only after full success and uploading `.lake/verification/full/` and
-`.lake/module-times/` on all runs.
+(`.github/workflows/lean-ci.yml`) runs `scripts/run-lake.sh --no-ansi build verify`
+on pushes to `master`, non-draft PRs targeting `master`, and manual dispatches.
+It saves reusable caches after full success and uploads
+`.lake/verification/full/`, `.lake/module-times/`, and
+`.lake/ci-logs/verify.log` when available.

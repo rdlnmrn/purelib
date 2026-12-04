@@ -555,7 +555,7 @@
 
 (defn- compile-umbrella!
   "Compile a temporary module importing the selected real roots so `--modular` verifies their union in one pass."
-  [lifecycle supervisor search-dirs modules {:keys [umbrella-roots closure]}]
+  [lifecycle supervisor search-dirs modules {:keys [umbrella-roots closure]} jobs]
   (let [lean-bin (fs/path (fs/parent supervisor) "lean")]
     (when (fs/regular-file? lean-bin)
       (let [umbrella-name "PurelibModularUmbrella"
@@ -566,7 +566,7 @@
             olean-file (fs/path dir (str umbrella-name ".olean"))
             env (assoc environment
                        "LEAN_PATH" (str/join ":" ordered-dirs)
-                       "LEAN_NUM_THREADS" "8")
+                       "LEAN_NUM_THREADS" (str jobs))
             cmd [(str supervisor) "--timeout" "60" "--" (str lean-bin)
                  "-R" (str dir) "-o" (str olean-file) (str lean-file)]
             try-compile
@@ -718,7 +718,7 @@
     pass))
 
 (defn- plan-checker-batches
-  [bitsets modules by-checker checkers active-checkers jobs worker-count mode shared-jobserver?]
+  [bitsets modules by-checker checkers active-checkers jobs mode shared-jobserver?]
   (let [par-jobs (int (max 1 (min (resources/cpus) (max 1 (quot jobs (max 1 (count checkers)))))))
         ser-jobs (int (max 1 (min (resources/cpus) jobs)))
         par-budget (modular-memory-budget (count checkers))
@@ -738,9 +738,10 @@
         ;; splits cores down to ~35-40 each and pushes single invocations near the 300s
         ;; watchdog. Running large checkers sequentially lets each claim up to 72-80 cores
         ;; (~150-185s per invocation, >115s watchdog headroom) at the same total wall time.
-        prefer-sequential? (and shared-jobserver?
-                                (> (count active-checkers) 1)
-                                (some #(>= (count (get by-checker %)) 4000) active-checkers))
+        prefer-sequential? (or (< jobs (count active-checkers))
+                               (and shared-jobserver?
+                                    (> (count active-checkers) 1)
+                                    (some #(>= (count (get by-checker %)) 4000) active-checkers)))
         plans-par (when-not prefer-sequential? (plan-all par-budget par-jobs))
         plans-ser (when (or prefer-sequential? (not (has-any? plans-par))) (plan-all ser-budget ser-jobs))
         parallel-checkers? (and (not prefer-sequential?) (nil? plans-ser))
@@ -761,7 +762,7 @@
                                                           (max 1 max-batch-mem)))
                                     max-ron-conc (if shared?
                                                    (max 1 (min 2 (quot checker-jobs 24)))
-                                                   (max 1 (min 4 (quot worker-count 24))))]
+                                                   (max 1 (min 4 (quot jobs 24))))]
                                 (if (and (= "con-ron" (:name checker)) (> (count batches) 1) (>= checker-jobs 24))
                                   (int (min max-ron-conc (count batches) mem-conc))
                                   1)))
@@ -781,7 +782,7 @@
 
 (defn- materialize-umbrellas!
   "Compile each unique umbrella batch once (shared across checkers) and fall back to single-root batches on error."
-  [{:keys [lifecycle supervisor]} search-dirs modules batch-plan]
+  [{:keys [lifecycle supervisor jobserver slot-semaphore]} search-dirs modules batch-plan jobs]
   (let [compiled (atom {})
         dirs (atom [])
         compile-one!
@@ -791,7 +792,8 @@
             (let [key (:umbrella-roots spec)
                   built (if (contains? @compiled key)
                           (get @compiled key)
-                          (let [res (compile-umbrella! lifecycle supervisor search-dirs modules spec)]
+                          (let [res (with-slots jobserver slot-semaphore (min 8 jobs)
+                                      #(compile-umbrella! lifecycle supervisor search-dirs modules spec %))]
                             (swap! compiled assoc key res)
                             (when-let [d (:umbrella-dir res)] (swap! dirs conj d))
                             res))]
@@ -890,10 +892,10 @@
       (let [bitsets (build-closure-bitsets order modules)
             active-checkers (filterv #(seq (get by-checker %)) checkers)
             {:keys [parallel-checkers? batch-plan]}
-            (plan-checker-batches bitsets modules by-checker checkers active-checkers jobs worker-count mode
+            (plan-checker-batches bitsets modules by-checker checkers active-checkers jobs mode
                                   (boolean (:jobserver check-options)))
             {:keys [batch-plan umbrella-dirs]}
-            (materialize-umbrellas! check-options search-dirs modules batch-plan)]
+            (materialize-umbrellas! check-options search-dirs modules batch-plan worker-count)]
         (try
           (let [;; Let all initial `--modular` batches acquire their multi-slot jobserver
                 ;; budgets before leftover `--module` workers start claiming single slots.
@@ -967,7 +969,7 @@
                                  elapsed-ms (quot (- (System/nanoTime) started) 1000000)]
                              (when tracker ((:graph! tracker) (every? :reused passes) elapsed-ms))
                              passes))
-            worker-count (int (max 1 (min (resources/cpus) (max jobs 32))))
+            worker-count subprocess-budget
             run-single #(run-single-module! check-options modules search-dirs cache passes-present? pending-present? tracker %)
             outcomes
             (if (or shard reuse-only (= mode "module"))
@@ -1029,7 +1031,7 @@
               (cli/parse-args args {:restrict true
                                    :spec {:tool-root {:require true}
                                           :supervisor {:require true}
-                                          :jobs {:coerce :int :default (min 16 (.availableProcessors runtime))}
+                                          :jobs {:coerce :int :default (min 16 (resources/cpus))}
                                           :search-dir {:require true :collect []}
                                           :receipt {}
                                           :manifest {}
@@ -1062,7 +1064,7 @@
             (artifacts/require! (and (re-matches #"[0-9.\sEe+-]+" timeout)
                                      (some? seconds) (< 0 seconds) (<= seconds 300))
                                 "CCL_MODULE_TIMEOUT_SECONDS must be a finite number in (0, 300]")
-            (check! lifecycle opts)
+            (check! lifecycle (update opts :jobs min (resources/cpus)))
             (finally
               (jobserver/close! js))))
         (finally

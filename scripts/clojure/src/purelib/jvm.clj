@@ -1,7 +1,8 @@
 (ns purelib.jvm
   "Launch child Clojure commands with the current checked JVM and absolute classpath."
   (:require [clojure.string :as str] [purelib.artifacts.bytes :as b])
-  (:import [java.io File] [java.nio.file Paths]))
+  (:import [java.io File] [java.nio.file Paths] [java.time Duration]
+           [java.util.concurrent Executors ThreadFactory]))
 
 (set! *warn-on-reflection* true)
 
@@ -29,3 +30,26 @@
    (into [(str (System/getProperty "java.home") "/bin/java") "--enable-native-access=ALL-UNNAMED"
           "-XX:-UsePerfData" "-Xms32m" (str "-Xmx" heap-mib "m") (str "-XX:ActiveProcessorCount=" cores)
           "-cp" (absolute-classpath) "clojure.main"] arguments)))
+
+(defn with-worker-pool!
+  "Run work in a bounded executor and join its workers before returning to the caller."
+  [size cleanup-seconds run]
+  (let [workers (atom [])
+        default-factory (Executors/defaultThreadFactory)
+        factory (reify ThreadFactory
+                  (newThread [_ task]
+                    (let [worker (.newThread default-factory task)]
+                      (swap! workers conj worker)
+                      worker)))
+        executor (Executors/newFixedThreadPool (int size) factory)]
+    (try
+      (run executor)
+      (finally
+        (.shutdownNow executor)
+        ;; Executor termination can be reported before its final thread exits.
+        ;; The native stage supervisor requires the actual threads to be gone.
+        (let [deadline (+ (System/nanoTime) (* cleanup-seconds 1000000000))]
+          (doseq [^Thread worker @workers]
+            (let [remaining (max 0 (- deadline (System/nanoTime)))]
+              (b/require! (.join worker (Duration/ofNanos (long remaining)))
+                          (str "JVM worker did not stop: " (.getName worker))))))))))

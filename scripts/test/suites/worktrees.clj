@@ -77,7 +77,13 @@
                              [["sh" "-c" "exec 3<\"$1\"; exec sleep 60" "fixture" (str (.resolve target "source.txt"))] root]
                              [[(str executable) "60"] root]]]
         (t/with-child! command {:cwd cwd :output (.resolve root ".lake/child.log")}
-          (fn [_ _]
+          (fn [{:keys [pid]} _]
+            (let [deadline (+ (System/nanoTime) 10000000000)]
+              (loop []
+                (when-not (some #{pid} (worktrees/active-processes target))
+                  (b/require! (< (System/nanoTime) deadline) (str "test child did not use worktree: " command))
+                  (Thread/sleep 5)
+                  (recur))))
             (let [result (t/run! [(str (.resolve (t/root) "scripts/worktrees.sh")) "--root" root "retire" "subject"])]
               (is (not (zero? (:raw-exit-code result))))
               (is (re-find #"in use" (:out result)))))))

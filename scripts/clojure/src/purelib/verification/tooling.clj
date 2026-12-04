@@ -19,7 +19,7 @@
    (inputs/execution-environment environment true)))
 (defn discover! [root] (runner/discover root))
 (defn command [root name heap]
-  (let [[java & arguments] (jvm/command {:heap-mib heap :cores 2} ["-m" "purelib.verification.test-runner" "--case" name])]
+  (let [[java & arguments] (jvm/command {:heap-mib heap :cores (int (min 2 (resources/cpus)))} ["-m" "purelib.verification.test-runner" "--case" name])]
     (into [java (str "-Dpurelib.test.root=" root)] arguments)))
 (defn- publish! [directory state f]
   (report/publish! (.resolve ^Path directory "summary.json") state f))
@@ -181,7 +181,7 @@
                                                    :environment-for #(worker-environment environment (get inventory %))
                                                    :store store :requests (when store (select-keys requests pending)) :validate validate
                                                    :final-validation false :collect-failures true :on-result observe}
-                                            in-process? (assoc :worker-heap-mib 1536 :worker-cores 2)))]
+                                            in-process? (assoc :worker-heap-mib 1536 :worker-cores (int (min 2 (resources/cpus))))))]
                              (publish! directory state
                                #(reduce add-result
                                   (-> % (assoc-in ["phase_seconds" "cases"] (/ (- (System/nanoTime) started) 1e9))
@@ -223,7 +223,7 @@
   (if text
     (let [value (try (Long/parseLong text) (catch Exception _ nil))]
       (cli/usage! (and value (pos? value)) "--jobs must be a positive integer")
-      value)
+      (min value (resources/cpus)))
     (if suite? 1
       (max 1 (min (resources/cpus) (quot (default-memory-budget) (* 2 resources/gib)))))))
 (defn controller! [arguments]

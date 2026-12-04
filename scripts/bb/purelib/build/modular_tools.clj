@@ -7,7 +7,8 @@
             [clojure.string :as str]
             [purelib.build.artifacts :as artifacts]
             [purelib.build.launcher :as launcher]
-            [purelib.file-input :as file]))
+            [purelib.file-input :as file]
+            [purelib.resources :as resources]))
 
 (def ^:private schema "purelib-modular-checker-v2")
 
@@ -168,10 +169,11 @@
           (cli/parse-opts args {:spec {:root {:default (str (fs/cwd))}
                                       :tool-root {:require true}
                                       :supervisor {:require true}
-                                      :jobs {:coerce :int :default (min 16 (.availableProcessors (Runtime/getRuntime)))}}})
+                                      :jobs {:coerce :int :default (min 16 (resources/cpus))}}})
           root (fs/real-path root)]
       (artifacts/require! (<= 1 jobs 100) "--jobs must be between 1 and 100")
-      (let [checker-pins (pins tool-root)]
+      (let [checker-pins (pins tool-root)
+            jobs (min jobs (resources/cpus))]
         (doseq [checker [:con-leche :con-ron]]
           (prepare! root tool-root checker checker-pins supervisor jobs))))
     (catch Exception error

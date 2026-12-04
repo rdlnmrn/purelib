@@ -3,13 +3,13 @@
   (:refer-clojure :exclude [run!])
   (:require [clojure.string :as str] [purelib.artifacts.bytes :as b] [purelib.file-input :as file-input]
             [purelib.artifacts.inputs :as compiled]
-            [purelib.json :as j] [purelib.kernel.inputs :as inputs] [purelib.resources :as resources]
+            [purelib.json :as j] [purelib.jvm :as jvm] [purelib.kernel.inputs :as inputs] [purelib.resources :as resources]
             [purelib.runtime :as runtime]
             [purelib.toolchain.files :as f] [purelib.verification.stage :as stage]
             [purelib.verification.checkpoints :as checkpoints])
   (:import [java.nio.file Files Path CopyOption StandardCopyOption FileVisitOption]
            [java.nio.file.attribute FileTime]
-           [java.util.concurrent Callable Executors ExecutionException TimeUnit]))
+           [java.util.concurrent Callable ExecutorService ExecutionException TimeUnit]))
 
 (set! *warn-on-reflection* true)
 
@@ -19,19 +19,16 @@
     (if (or (<= workers 1) (<= n 32))
       (mapv f items)
       (let [chunk-size (max 1 (quot (+ n workers -1) workers))
-            chunks (vec (partition-all chunk-size items))
-            executor (Executors/newFixedThreadPool (min workers (count chunks)))]
-        (try
-          (let [futures (mapv (fn [chunk]
-                                (.submit executor ^Callable (fn [] (mapv f chunk))))
-                              chunks)]
-            (into [] (mapcat (fn [^java.util.concurrent.Future fut]
-                               (try (.get fut)
-                                    (catch ExecutionException e (throw (.getCause e))))))
-                  futures))
-          (finally
-            (.shutdownNow executor)
-            (.awaitTermination executor 15 TimeUnit/SECONDS)))))))
+            chunks (vec (partition-all chunk-size items))]
+        (jvm/with-worker-pool! (count chunks) 15
+          (fn [^ExecutorService executor]
+            (let [futures (mapv (fn [chunk]
+                                  (.submit executor ^Callable (fn [] (mapv f chunk))))
+                                chunks)]
+              (into [] (mapcat (fn [^java.util.concurrent.Future fut]
+                                 (try (.get fut)
+                                      (catch ExecutionException e (throw (.getCause e))))))
+                    futures))))))))
 
 (def compiled-parts [".olean" ".olean.server" ".olean.private" ".ir.sig" ".ir"])
 (def parts (into compiled-parts [".ilean" ".c"]))

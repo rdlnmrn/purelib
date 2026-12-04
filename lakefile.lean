@@ -9,7 +9,7 @@ import Std.Sync.Semaphore
 open System Lake DSL
 
 package purelib where
-  version := v!"3.0.0"
+  version := v!"3.0.1"
   builtinLint? := true
   -- These weak options apply to project modules, including Core-only sources.
   -- See docs/linting.md for the selected policies and intentional exclusions.
@@ -1014,6 +1014,10 @@ private def artifactEnvironment : JobM (Array (String × Option String)) := do
     |>.push ("PURELIB_NATIVE_BUILD", none)
     |>.push ("PURELIB_COMPILER_THREADS", none)
 
+/-- Read the checked Lake wrapper's budget for verification workers. -/
+private def verificationThreads : IO Nat := do
+  return max 1 (((← IO.getEnv "LEAN_NUM_THREADS").bind String.toNat?).getD 64)
+
 /-- A newline manifest of module names in the selected Lake scope. -/
 private def moduleNames (modules : Array Module) : String :=
   arrayToLines modules (·.name.toString) ++ "\n"
@@ -1314,9 +1318,7 @@ private def modularAudit (pkg : Package) (modules : Array Module) (label : Strin
     let sysroot ← getLeanSysroot
     let roots := ws.augmentedLeanPath ++ [← getLeanLibDir]
     let searches := roots.toArray.flatMap (fun path => #["--search-dir", path.toString])
-    let modularJobs := match (← IO.getEnv "LEAN_NUM_THREADS").bind String.toNat? with
-      | some n => max 1 n
-      | none => 64
+    let modularJobs ← verificationThreads
     let args := #[
       "--supervisor", (sysroot / "bin/purelib-supervise").toString,
       "--jobs", toString modularJobs, "--receipt", output.toString, "--manifest", request.toString] ++ searches
@@ -1551,7 +1553,13 @@ private def configuredBuild (pkg : Package) : FetchM (Job Unit) := do
 
 /-- Run the complete Clojure tooling suite once the compiled build tree is stable. -/
 target verifyTooling pkg : FilePath := do
-  toolingChecks pkg (← configuredBuild pkg)
+  let build ← configuredBuild pkg
+  let store ← buildStoreSnapshot
+  let prerequisites ←
+    if (← verificationThreads) ≤ 4 && store.contains (pkg.targetKey `verifyAxioms) then
+      pure (build.mix (← verifyAxioms.fetch))
+    else pure build
+  toolingChecks pkg prerequisites
 
 /--
 Build the complete configured project and require all verification stages.
@@ -1560,12 +1568,13 @@ The supervising wrapper receives the checked manifest paths after the stage jobs
 target verify pkg : FilePath := do
   let modules ← (← (pkg.facet `verificationModules).fetch).await
   let defaults ← configuredBuild pkg
+  let axioms : Job FilePath ← verifyAxioms.fetch
   let tooling : Job FilePath ← verifyTooling.fetch
-  let modular : Job FilePath ← modularAudit pkg modules "full"
+  let beforeModular := if (← verificationThreads) ≤ 4 then tooling.mix axioms else Job.pure ()
+  let modular ← modularAudit pkg modules "full" beforeModular
   let regressions : Job (Array FilePath) ← verifyRegressions.fetch
   let sourceScan ← (pkg.facet `verificationSources).fetch
   let checked : Job (Array FilePath) ← verifyModules.fetch
-  let axioms : Job FilePath ← verifyAxioms.fetch
   let ready := Job.mixArray #[defaults.toOpaque, sourceScan.toOpaque, checked.toOpaque,
     regressions.toOpaque, axioms.toOpaque, modular.toOpaque, tooling.toOpaque]
   ready.mapM fun _ => do

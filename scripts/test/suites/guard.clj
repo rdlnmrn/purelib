@@ -240,28 +240,25 @@ int __wrap_link(const char *source, const char *target) {
             _ (Files/createDirectories crash (make-array java.nio.file.attribute.FileAttribute 0))
             abandoned (volatile! nil)
             before (receipt-files)
-            failure-futs (mapv (fn [[mode expected raw]]
-                                 (future
-                                   [mode expected raw
-                                    (t/run! (into command ["build" mode])
-                                            (assoc options :environment
-                                                   (assoc single-env "CCL_MODULE_TIMEOUT_SECONDS"
-                                                          (if (= mode "timeout") ".15" "120"))))]))
-                               [["timeout" 124 0] ["exit" 17 17] ["signal" 137 -9]])
-            nested-fut (future
-                         (t/exec! (into command ["build" "nested"])
-                                  (assoc options :environment (assoc environment "GUARD_NESTED_COMPILER" (str (.resolve guard "bin/lean"))))))
-            crash-fut (future
-                        (t/run! (into command ["build" "crash"])
+            ;; Each invocation owns a native compiler pool. Exercise the nested
+            ;; pool separately so the fixture fits its admitted memory budget.
+            outcomes (mapv (fn [[mode expected raw]]
+                             [mode expected raw
+                              (t/run! (into command ["build" mode])
+                                      (assoc options :environment
+                                             (assoc single-env "CCL_MODULE_TIMEOUT_SECONDS"
+                                                    (if (= mode "timeout") ".15" "120"))))])
+                           [["timeout" 124 0] ["exit" 17 17] ["signal" 137 -9]])
+            nested-result (t/exec! (into command ["build" "nested"])
+                                  (assoc options :environment
+                                         (assoc environment "GUARD_NESTED_COMPILER" (str (.resolve guard "bin/lean")))))
+            crash-result (t/run! (into command ["build" "crash"])
                                 (assoc options :environment (assoc single-env "GUARD_CRASH_DIRECTORY" (str crash))
                                        :on-exit (fn [_]
                                                   (vreset! abandoned
                                                     (filterv (fn [name]
                                                                (let [pid (parse-long (str/trim (b/read-text (.resolve crash name))))]
-                                                                 (some? (procfs/stat pid)))) ["leader" "orphan"]))))))
-            outcomes (mapv deref failure-futs)
-            nested-result @nested-fut
-            crash-result @crash-fut
+                                                                 (some? (procfs/stat pid)))) ["leader" "orphan"])))))
             fresh (vals (new-records before compiler))
             by-module (into {} (map (juxt #(get % "module") identity)) fresh)]
         (is (= 6 (count fresh)))

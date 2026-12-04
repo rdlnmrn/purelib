@@ -17,6 +17,15 @@
 (defn put [root filename content]
   (let [path (f/child root filename)] (sdk/mkdir! (.getParent path)) (spit (str path) content) path))
 
+(deftest sdk-input-workers-exit-before-the-next-stage
+  (let [rows (vec (repeat 512 {"path" "input" "signature" :current}))
+        caller (Thread/currentThread)]
+    (dotimes [_ 50]
+      (let [seen (atom #{})]
+        (with-redefs [sdk/signature (fn [_] (swap! seen conj (Thread/currentThread)) :current)]
+          (sdk/verify-rows! rows))
+        (is (not-any? #(.isAlive ^Thread %) (disj @seen caller)))))))
+
 (deftest unchanged-metadata-does-not-rehash-and-refresh-is-immutable
   (temporary
     (fn [root]

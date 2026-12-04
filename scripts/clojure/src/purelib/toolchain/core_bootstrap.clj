@@ -1,13 +1,14 @@
 (ns purelib.toolchain.core-bootstrap
   "Checked bootstrap emissions, native replacement archives and a detached Core compiler."
   (:require [clojure.string :as str] [purelib.artifacts.bytes :as b]
-            [purelib.artifacts.names :as names] [purelib.json :as j] [purelib.kernel.inputs :as inputs]
+            [purelib.artifacts.names :as names] [purelib.json :as j] [purelib.jvm :as jvm]
+            [purelib.kernel.inputs :as inputs]
             [purelib.resources :as resources]
             [purelib.toolchain.epoch-job :as job] [purelib.toolchain.files :as f]
             [purelib.toolchain.preparation :as sdk]
             [purelib.verification.pool :as pool] [purelib.verification.stage :as stage])
   (:import [java.nio.file Files Path CopyOption OpenOption]
-           [java.util.concurrent Callable ExecutionException Executors TimeUnit]))
+           [java.util.concurrent Callable ExecutionException ExecutorService]))
 
 (set! *warn-on-reflection* true)
 
@@ -19,16 +20,13 @@
         threads (long (min n (max 1 workers)))]
     (if (<= threads 1)
       (mapv f items)
-      (let [executor (Executors/newFixedThreadPool threads)]
-        (try
+      (jvm/with-worker-pool! threads 15
+        (fn [^ExecutorService executor]
           (let [tasks (mapv (fn [item] (let [^Callable task (bound-fn [] (f item))] (.submit executor task))) items)]
             (mapv (fn [^java.util.concurrent.Future task]
                     (try (.get task)
                          (catch ExecutionException error (throw (.getCause error)))))
-                  tasks))
-          (finally
-            (.shutdownNow executor)
-            (.awaitTermination executor 15 TimeUnit/SECONDS)))))))
+                  tasks)))))))
 
 (defn closure
   "Collect complete dependencies, refusing a missing graph owner."

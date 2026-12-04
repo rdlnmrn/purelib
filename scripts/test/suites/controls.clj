@@ -2,9 +2,10 @@
   "Existing Clojure contracts with their isolated process and watchdog boundaries."
   (:require [clojure.test :as ct :refer [deftest is]] [clojure.string :as str]
             [purelib.testing :as t] [purelib.jvm :as jvm] [purelib.json :as j]
-            [purelib.artifacts.bytes :as b] [purelib.verification.test-runner :as runner])
+            [purelib.artifacts.bytes :as b] [purelib.resources :as resources]
+            [purelib.verification.test-runner :as runner])
   (:import [java.io StringWriter]
-           [java.util.concurrent Callable Executors ExecutionException TimeUnit]))
+           [java.util.concurrent Callable ExecutorService ExecutionException]))
 
 (defn- run-var! [v]
   (let [out (StringWriter.)]
@@ -26,16 +27,14 @@
                         vec)
           serial-vars (filterv #(contains? serial-names (name (symbol %))) all-vars)
           parallel-vars (filterv #(not (contains? serial-names (name (symbol %)))) all-vars)
-          pool (Executors/newFixedThreadPool (max 1 (min threads (count parallel-vars))))
-          par-results (try
-                        (let [futures (mapv (fn [v] (.submit pool ^Callable (bound-fn [] (run-var! v)))) parallel-vars)]
-                          (mapv (fn [^java.util.concurrent.Future fut]
-                                  (try (.get fut)
-                                       (catch ExecutionException e (throw (or (.getCause e) e)))))
-                                futures))
-                        (finally
-                          (.shutdownNow pool)
-                          (.awaitTermination pool 15 TimeUnit/SECONDS)))
+          workers (max 1 (min threads (resources/cpus) (count parallel-vars)))
+          par-results (jvm/with-worker-pool! workers 15
+                        (fn [^ExecutorService pool]
+                          (let [futures (mapv (fn [v] (.submit pool ^Callable (bound-fn [] (run-var! v)))) parallel-vars)]
+                            (mapv (fn [^java.util.concurrent.Future fut]
+                                    (try (.get fut)
+                                         (catch ExecutionException e (throw (or (.getCause e) e)))))
+                                  futures))))
           ser-results (mapv run-var! serial-vars)
           results (into par-results ser-results)
           bad (reduce + 0 (map #(+ (:fail %) (:error %)) results))]

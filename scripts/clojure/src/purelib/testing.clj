@@ -3,7 +3,8 @@
   (:refer-clojure :exclude [run!])
   (:require [clojure.string :as str] [purelib.artifacts.bytes :as b] [purelib.kernel.inputs :as inputs]
             [purelib.jvm :as jvm] [purelib.json :as json] [purelib.process :as process])
-  (:import [java.nio.file Files Path OpenOption] [java.nio.file.attribute PosixFilePermissions]))
+  (:import [java.nio.file Files Path OpenOption] [java.nio.file.attribute PosixFilePermissions]
+           [java.time Duration] [java.util.concurrent Callable FutureTask]))
 
 (set! *warn-on-reflection* true)
 
@@ -78,22 +79,34 @@
 
 (defn git! [directory & arguments]
   (str/trim (:out (exec! (into ["git" "-C" (str directory) "-c" "user.name=Fixture" "-c" "user.email=fixture@example.invalid"
-                               "-c" "commit.gpgsign=false" "-c" "core.hooksPath=/dev/null"] arguments)))))
+                               "-c" "commit.gpgsign=false" "-c" "core.hooksPath=/dev/null"
+                               "-c" "maintenance.auto=false"] arguments)))))
 
 (defn with-child!
   "Observe a running owned child and always retain its wait and stop its descendants."
   [command options f]
-  (let [registry (process/registry)]
-    (with-open [executor (java.util.concurrent.Executors/newSingleThreadExecutor)]
-      (let [task (.submit executor ^java.util.concurrent.Callable
-                    (fn [] (process/run! registry (mapv str command)
-                              (merge {:cwd (root) :environment *environment* :timeout-ms 300000 :grace-ms 1000} options))))
-            deadline (+ (System/nanoTime) 10000000000)]
+  (let [registry (process/registry)
+        options (merge {:cwd (root) :environment *environment* :timeout-ms 300000 :grace-ms 1000} options)
+        task (FutureTask. ^Callable (fn [] (process/run! registry (mapv str command) options)))
+        owner-thread (Thread. task "purelib-test-child")
+        deadline (+ (System/nanoTime) 10000000000)]
+    (.start owner-thread)
+    (try
+      (let [owner (loop []
+                    (or (first @(:running registry))
+                        (do
+                          (when (.isDone task)
+                            (let [{:keys [output raw-exit-code]} (.get task)]
+                              (throw (ex-info (str "test child exited before startup (" raw-exit-code "): "
+                                                   (str/join " " command)
+                                                   (when output (str "\n" (b/read-text output)))) {}))))
+                          (b/require! (< (System/nanoTime) deadline) (str "test child did not start: " (str/join " " command)))
+                          (Thread/sleep 5)
+                          (recur))))]
+        (f owner task))
+      (finally
         (try
-          (let [owner (loop []
-                        (or (first @(:running registry))
-                            (do (b/require! (and (not (.isDone task)) (< (System/nanoTime) deadline)) "test child did not start")
-                                (Thread/sleep 5) (recur))))]
-            (f owner task))
-          (finally (process/stop! registry)
-                   (.get task 20 java.util.concurrent.TimeUnit/SECONDS)))))))
+          (process/stop! registry)
+          (finally
+            (b/require! (.join owner-thread (Duration/ofSeconds 20)) "test child owner thread did not exit")
+            (.get task)))))))

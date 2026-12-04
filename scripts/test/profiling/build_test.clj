@@ -36,7 +36,8 @@
       (put! root "config.json" "{\"fixture\":true}\n")
       (doseq [args [["init" "--quiet" "--initial-branch=topic"] ["add" "."]
                     ["-c" "user.name=Build fixture" "-c" "user.email=build@example.invalid"
-                     "-c" "commit.gpgsign=false" "-c" "core.hooksPath=/dev/null" "commit" "--quiet" "-m" "fixture"]]]
+                     "-c" "commit.gpgsign=false" "-c" "core.hooksPath=/dev/null"
+                     "-c" "maintenance.auto=false" "commit" "--quiet" "-m" "fixture"]]]
         (files/run! (into ["git" "-C" (str root)] args) {:capture? true}))
       (put! root ".lake/build/old" "previous compiled bytes")
       (f root)

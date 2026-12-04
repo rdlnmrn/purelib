@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Fetch and cache JVM for repository tooling
         uses: actions/setup-java@v6
@@ -39,7 +39,7 @@ jobs:
           bb: 1.13.229
 
       - name: Cache Clojure dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.m2/repository
           key: clojure-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/clojure/deps.edn') }}
@@ -48,16 +48,16 @@ jobs:
         working-directory: scripts/clojure
         run: clojure -Srepro -P
 
-      - name: Install native tooling compiler
+      - name: Install native compiler and tooling commands
         run: |
           sudo apt-get update
-          sudo apt-get install --yes build-essential
+          sudo apt-get install --yes build-essential jq ripgrep
 
       # Restore only reusable artifacts, not profiling runs or old experiments.
       # The fallback retains the same dependencies and checked Core epoch.
       - name: Restore Lean and proof-check caches
         id: lean-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             .lake/packages
@@ -90,38 +90,25 @@ jobs:
       - name: Install the pinned Rust toolchain for con-ron
         run: rustup toolchain install 1.95.0 --profile minimal
 
-      - name: Run complete Lake verification without Python on PATH
+      - name: Run complete Lake verification
         shell: bash
         run: |
-          tools="$RUNNER_TEMP/purelib-tools-without-python"
-          mkdir "$tools"
-          IFS=: read -r -a directories <<< "$PATH"
-          for directory in "${directories[@]}"; do
-            [[ -d "$directory" ]] || continue
-            for executable in "$directory"/*; do
-              [[ -f "$executable" && -x "$executable" ]] || continue
-              name=${executable##*/}
-              case "$name" in python*|pypy*|pip*) continue;; esac
-              [[ -e "$tools/$name" ]] || ln -s "$(realpath "$executable")" "$tools/$name"
-            done
-          done
-          export PATH="$tools"
-          if command -v python || command -v python3; then
-            echo 'Python unexpectedly remains on PATH' >&2
-            exit 1
-          fi
+          command -v rg
+          command -v jq
           export TERM=dumb
+          jobs=$(nproc)
+          export LEAN_NUM_THREADS="$((jobs < 100 ? jobs : 100))"
           ./scripts/run-lake.sh --prepare
           supervisor=$(./scripts/run-lake.sh --print-supervisor)
-          jobs=$(nproc)
-          ./scripts/prepare-modular-checkers.sh --supervisor "$supervisor" --jobs "$((jobs < 100 ? jobs : 100))"
-          ./scripts/run-lake.sh --no-ansi build verify
+          ./scripts/prepare-modular-checkers.sh --supervisor "$supervisor" --jobs "$LEAN_NUM_THREADS"
+          mkdir -p .lake/ci-logs
+          ./scripts/run-lake.sh --no-ansi build verify 2>&1 | tee .lake/ci-logs/verify.log
 
       # Save after the full checks populate their own validated checkpoints.
       # Never lock an incomplete run into the immutable key for this revision.
       - name: Save Lean and proof-check caches
         if: success() && steps.lean-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             .lake/packages
@@ -141,11 +128,12 @@ jobs:
 
       - name: Retain completion logs and timings
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: completion-checks
           path: |
             .lake/verification/full/
             .lake/module-times/
+            .lake/ci-logs/verify.log
           include-hidden-files: true
           if-no-files-found: ignore
