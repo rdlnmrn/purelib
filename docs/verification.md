@@ -285,6 +285,8 @@ For scoped construction or execution diagnostics (which disable pass reuse):
 Verification manifests live under `.lake/verification/`. GitHub Actions CI
 (`.github/workflows/lean-ci.yml`) runs `scripts/run-lake.sh --no-ansi build verify`
 on pushes to `master`, non-draft PRs targeting `master`, and manual dispatches.
-It saves reusable caches after full success and uploads
-`.lake/verification/full/`, `.lake/module-times/`, and
-`.lake/ci-logs/verify.log` when available.
+It saves the checked SDK and pinned checker installations after their setup
+steps succeed, and saves the Lean build and proof checkpoints after full
+verification succeeds. It uploads available records under
+`.lake/verification/full/`, `.lake/module-times/`, and `.lake/ci-logs/`,
+including setup output and disk usage.

@@ -406,6 +406,15 @@ scripts/check-tooling.sh --list
 - If the first short child times out while warm children succeed, prepare native
   supervisor/pipe infrastructure under the bootstrap deadline before worker
   readiness.
+- If cold modular checker setup times out after pin generation, check the last
+  Lake target in the setup log. Build the con-leche reader proofs and checker
+  modules through their `:olean` facets before linking the executables, so
+  elaboration and native compilation have separate watchdogs and reuse the
+  same Lake outputs.
+- If a tooling fixture starts its own scheduler and stalls waiting for an inner
+  job, check for an inherited Lake jobserver. Mark fixtures that create their
+  own worker pools with `^{:isolated true}` so they get the test case environment
+  without the outer jobserver.
 
 ## Bound host-reader memory
 

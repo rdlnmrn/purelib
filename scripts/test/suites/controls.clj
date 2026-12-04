@@ -98,7 +98,9 @@
 (deftest build-profiling-contracts
   (is (zero? (:raw-exit-code (runner/run-script! "scripts/test/profiling/build_test.clj" 'build-profile-test)))))
 
-(deftest worker-pool-protocol-resources-and-failure-collection
+;; These fixtures own nested pools and need to dispatch even while Lake's
+;; outer tooling case is holding the last shared jobserver slot.
+(deftest ^{:isolated true} worker-pool-protocol-resources-and-failure-collection
   (let [result (run-ns-parallel! "scripts/test/verification/pool_test.clj" 'pool-test 6
                  #{"bounded-control-rejects-partial-duplicate-and-oversized-frames"
                    "broken-control-frames-and-worker-crashes-cannot-report-success"
@@ -107,7 +109,7 @@
                    "cold-operation-loading-does-not-consume-the-child-watchdog"})]
     (is (zero? (:raw-exit-code result)) (:out result))))
 
-(deftest clojure-tooling-discovery-checkpoints-and-scheduling
+(deftest ^{:isolated true} clojure-tooling-discovery-checkpoints-and-scheduling
   (let [result (run-ns-parallel! "scripts/test/verification/tooling_test.clj" 'tooling-test 4
                  #{"controller-boundary-preserves-stdout-and-stderr"
                    "controller-boundary-retains-the-cause-and-exit-of-a-reported-failure"

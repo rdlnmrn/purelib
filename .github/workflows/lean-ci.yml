@@ -20,10 +20,20 @@ jobs:
     name: Build and audit
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+
+      - name: Reclaim disk space on the hosted runner
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          mkdir -p .lake/ci-logs
+          df -h . | tee .lake/ci-logs/disk.log
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune --all --force
+          df -h . | tee -a .lake/ci-logs/disk.log
 
       - name: Fetch and cache JVM for repository tooling
         uses: actions/setup-java@v6
@@ -53,8 +63,49 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes build-essential jq ripgrep
 
-      # Restore only reusable artifacts, not profiling runs or old experiments.
-      # The fallback retains the same dependencies and checked Core epoch.
+      - name: Set verification resource budget
+        id: resources
+        shell: bash
+        run: |
+          command -v rg
+          command -v jq
+          jobs=$(nproc)
+          echo "LEAN_NUM_THREADS=$((jobs < 100 ? jobs : 100))" >> "$GITHUB_ENV"
+          echo "TERM=dumb" >> "$GITHUB_ENV"
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          # Core receipts bind absolute paths and the system tools used to build them.
+          sdk_host=$(
+            {
+              pwd -P
+              for tool in ar nm patch; do
+                sha256sum "$(readlink -f "$(command -v "$tool")")"
+              done
+            } | sha256sum | cut -d ' ' -f 1
+          )
+          echo "sdk-host=$sdk_host" >> "$GITHUB_OUTPUT"
+          mkdir -p .lake/ci-logs
+          df -h . | tee -a .lake/ci-logs/disk.log
+
+      - name: Restore checked SDK
+        id: sdk-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .lake/core-toolchain
+            .lake/core-toolchain-build
+            .lake/frontend-toolchain
+            .lake/lake-toolchain
+            .lake/module-toolchain
+          key: sdk-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.resources.outputs.sdk-host }}-${{ hashFiles('lean-toolchain', 'scripts/toolchain/**', 'scripts/verification/*.c', 'scripts/clojure/src/purelib/toolchain/**') }}
+
+      - name: Restore pinned modular checkers
+        id: checker-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .external/modular-checkers
+          key: checkers-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/bb/purelib/build/modular_tools.clj') }}
+
+      # Keep verification checkpoints only after the complete run succeeds.
       - name: Restore Lean and proof-check caches
         id: lean-cache
         uses: actions/cache/restore@v5
@@ -62,20 +113,14 @@ jobs:
           path: |
             .lake/packages
             .lake/build
-            .lake/core-toolchain
-            .lake/core-toolchain-build
-            .lake/frontend-toolchain
-            .lake/lake-toolchain
-            .lake/module-toolchain
             .lake/builtin-lint
             .lake/axiom-audit
             .lake/kernel-replay-tests
             .lake/verification
             .lake/completion-checkpoints/tooling
-            .external/modular-checkers
-          key: checks-v4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-${{ github.sha }}
+          key: checks-v5-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-${{ github.sha }}
           restore-keys: |
-            checks-v4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-
+            checks-v5-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-
 
       - name: Install Lean and fetch Mathlib artifacts
         uses: leanprover/lean-action@v1
@@ -90,19 +135,41 @@ jobs:
       - name: Install the pinned Rust toolchain for con-ron
         run: rustup toolchain install 1.95.0 --profile minimal
 
-      - name: Run complete Lake verification
+      - name: Prepare checked SDK
         shell: bash
         run: |
-          command -v rg
-          command -v jq
-          export TERM=dumb
-          jobs=$(nproc)
-          export LEAN_NUM_THREADS="$((jobs < 100 ? jobs : 100))"
-          ./scripts/run-lake.sh --prepare
-          supervisor=$(./scripts/run-lake.sh --print-supervisor)
-          ./scripts/prepare-modular-checkers.sh --supervisor "$supervisor" --jobs "$LEAN_NUM_THREADS"
-          mkdir -p .lake/ci-logs
-          ./scripts/run-lake.sh --no-ansi build verify 2>&1 | tee .lake/ci-logs/verify.log
+          ./scripts/run-lake.sh --prepare 2>&1 | tee .lake/ci-logs/sdk.log
+          df -h . | tee -a .lake/ci-logs/disk.log
+
+      - name: Save checked SDK
+        if: success() && steps.sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .lake/core-toolchain
+            .lake/core-toolchain-build
+            .lake/frontend-toolchain
+            .lake/lake-toolchain
+            .lake/module-toolchain
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
+
+      - name: Prepare pinned modular checkers
+        shell: bash
+        run: |
+          supervisor=$(./scripts/run-lake.sh --print-supervisor 2> >(tee .lake/ci-logs/supervisor.log >&2))
+          ./scripts/prepare-modular-checkers.sh --supervisor "$supervisor" --jobs "$LEAN_NUM_THREADS" 2>&1 | tee .lake/ci-logs/checkers.log
+          df -h . | tee -a .lake/ci-logs/disk.log
+
+      - name: Save pinned modular checkers
+        if: success() && steps.checker-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .external/modular-checkers
+          key: ${{ steps.checker-cache.outputs.cache-primary-key }}
+
+      - name: Run complete Lake verification
+        shell: bash
+        run: ./scripts/run-lake.sh --no-ansi build verify 2>&1 | tee .lake/ci-logs/verify.log
 
       # Save after the full checks populate their own validated checkpoints.
       # Never lock an incomplete run into the immutable key for this revision.
@@ -113,18 +180,19 @@ jobs:
           path: |
             .lake/packages
             .lake/build
-            .lake/core-toolchain
-            .lake/core-toolchain-build
-            .lake/frontend-toolchain
-            .lake/lake-toolchain
-            .lake/module-toolchain
             .lake/builtin-lint
             .lake/axiom-audit
             .lake/kernel-replay-tests
             .lake/verification
             .lake/completion-checkpoints/tooling
-            .external/modular-checkers
           key: ${{ steps.lean-cache.outputs.cache-primary-key }}
+
+      - name: Record final disk usage
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p .lake/ci-logs
+          df -h . "$RUNNER_TEMP" | tee -a .lake/ci-logs/disk.log
 
       - name: Retain completion logs and timings
         if: always()
@@ -134,6 +202,6 @@ jobs:
           path: |
             .lake/verification/full/
             .lake/module-times/
-            .lake/ci-logs/verify.log
+            .lake/ci-logs/
           include-hidden-files: true
           if-no-files-found: ignore

@@ -44,7 +44,7 @@
 (defn- checked! [supervisor cwd environment command]
   (let [result @(process/process (into [supervisor "--timeout" "300" "--"] command)
                                  {:dir cwd :env environment :out :inherit :err :inherit})]
-    (artifacts/require! (zero? (:exit result)) (str (first command) " exited " (:exit result)))))
+    (artifacts/require! (zero? (:exit result)) (str (str/join " " command) " exited " (:exit result)))))
 
 (defn- checked-text! [path expected]
   (let [{:keys [bytes sha256]} (file/observe! path)]
@@ -102,7 +102,8 @@
   (let [{:keys [toolchain nat-pins]} con-leche
         environment (assoc environment "LEAN_NUM_THREADS" (str jobs))
         generator (fs/path checkout "rust-pin-generator")
-        dump (fs/path checkout "con-ron-pins.dump")]
+        dump (fs/path checkout "con-ron-pins.dump")
+        build ["elan" "run" "--install" toolchain "lake" "--no-ansi" "--wfail" "build"]]
     (artifacts/require! (= toolchain (str/trim (slurp (fs/file checkout "lean-toolchain"))))
                         "con-leche build toolchain disagrees with pin")
     (prepare-nat-pins! tool-root checkout nat-pins supervisor environment)
@@ -110,9 +111,16 @@
     (fs/copy (fs/path generator "proof/ConRon/Dump/Pins.lean") (fs/path checkout "RustPins.lean"))
     (spit (fs/file checkout "lakefile.lean")
           "\nlean_exe «con-ron-dump-pins» where\n  root := `RustPins\n" :append true)
-    (checked! supervisor checkout environment
-              ["elan" "run" "--install" toolchain "lake" "--no-ansi" "--wfail" "build"
-               "+ConLeche.Verify.Frontend.Olean.Files" "con-leche" "con-ron-dump-pins"])
+    ;; Each stage keeps its own watchdog and reuses the preceding Lake outputs.
+    ;; Elaborate the reader proofs and checker before asking Lake for native code.
+    (doseq [target ["+ConLeche.Verify.Frontend.Olean.Files:olean"
+                    "+ConLeche.Driver.Run:olean"
+                    "+Main:olean"
+                    "con-leche"
+                    "con-ron-dump-pins"]]
+      (println "Building con-leche target" target)
+      (flush)
+      (checked! supervisor checkout environment (conj build target)))
     (checked! supervisor checkout environment [(str (fs/path checkout ".lake/build/bin/con-ron-dump-pins")) (str dump)])
     (checked-text! dump (:rust-dump-sha256 nat-pins))
     (let [directory (tool-dir root :con-leche con-leche)]
