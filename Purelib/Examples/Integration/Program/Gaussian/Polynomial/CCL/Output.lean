@@ -13,7 +13,7 @@ import Purelib.Integration.CCL.Program
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 
-@[expose] public section
+public section
 
 /-!
 Productive CCL output for the partitioned polynomial path integral.
@@ -40,7 +40,7 @@ theorem actual_first_bit :
     ((Progressive.IntegrationPrograms.polynomialProgram
       Partition.WorkedExamples.repeatedPath
       Partition.WorkedExamples.alternatingPolicy).approximation.sample _)
-  rw [Progressive.IntegrationPrograms.polynomialProgram_sample]
+  erw [Progressive.IntegrationPrograms.polynomialProgram_sample]
   decide
 
 /-- The retained polynomial integration cursor emits exactly the requested finite number of bits. -/

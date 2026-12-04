@@ -5,7 +5,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.State.Raw
 public import Purelib.RootIsolation.Subdivision.Raw.Grid
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 /-!
@@ -46,16 +45,16 @@ public theorem firstNonzeroChild_rawWinding_ne
     Winding.Box.Basic.quadrupledBoxWinding p (firstNonzeroChild grid).box ≠ 0 := by
   by_cases lowerLeftNonzero :
       Winding.Box.Basic.quadrupledBoxWinding p grid.lowerLeft.box ≠ 0
-  · rw [firstNonzeroChild, if_pos lowerLeftNonzero]
+  · rw [firstNonzeroChild, ite_eq_left lowerLeftNonzero]
     exact lowerLeftNonzero
   by_cases upperLeftNonzero :
       Winding.Box.Basic.quadrupledBoxWinding p grid.upperLeft.box ≠ 0
-  · rw [firstNonzeroChild, if_neg lowerLeftNonzero, if_pos upperLeftNonzero]
+  · rw [firstNonzeroChild, ite_eq_right lowerLeftNonzero, ite_eq_left upperLeftNonzero]
     exact upperLeftNonzero
   by_cases lowerRightNonzero :
       Winding.Box.Basic.quadrupledBoxWinding p grid.lowerRight.box ≠ 0
-  · rw [firstNonzeroChild, if_neg lowerLeftNonzero, if_neg upperLeftNonzero,
-      if_pos lowerRightNonzero]
+  · rw [firstNonzeroChild, ite_eq_right lowerLeftNonzero, ite_eq_right upperLeftNonzero,
+      ite_eq_left lowerRightNonzero]
     exact lowerRightNonzero
   have upperRightNonzero :
       Winding.Box.Basic.quadrupledBoxWinding p grid.upperRight.box ≠ 0 := by
@@ -79,8 +78,8 @@ public theorem firstNonzeroChild_rawWinding_ne
     rw [grid.additive]
     rw [lowerLeftZero, upperLeftZero, lowerRightZero, upperRightZero]
     ring1
-  rw [firstNonzeroChild, if_neg lowerLeftNonzero, if_neg upperLeftNonzero,
-    if_neg lowerRightNonzero]
+  rw [firstNonzeroChild, ite_eq_right lowerLeftNonzero, ite_eq_right upperLeftNonzero,
+    ite_eq_right lowerRightNonzero]
   exact upperRightNonzero
 
 end Purelib.RootIsolation.Subdivision.Raw.Selection

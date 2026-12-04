@@ -1,17 +1,16 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Scale
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_scale_mono)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_scale_mono)
 
 section
 @[expose] public section

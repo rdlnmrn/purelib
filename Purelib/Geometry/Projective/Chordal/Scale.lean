@@ -9,7 +9,6 @@ import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 
 open Purelib
@@ -40,7 +39,7 @@ fractions; no square root, limit, supremum, or inherited ordered-field
 division theorem is used.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Projective.Chordal.Scale
 
@@ -62,15 +61,7 @@ end
 end
 
 section
-@[expose] public section
-
-/-!
-# Constructive invariance under decoder scale folds
-
-Right multiplication by `S_λ` moves a nonzero scale from an affine tail into
-the first decoder column.  These finite identities are the formal content of
-the scale- and quarter-unit-fold invariance used by the CCL parser.
--/
+public section
 
 namespace Purelib.Geometry.Projective.Chordal.Scale
 

@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent

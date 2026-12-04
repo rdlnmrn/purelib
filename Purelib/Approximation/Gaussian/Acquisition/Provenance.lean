@@ -14,7 +14,6 @@ public import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Init.Core
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -107,7 +106,7 @@ theorem rationalReading_zero_root {channel : Coherent.CoherentNamed}
     ∃ reading, (squareRoot root).rationalReading = some reading ∧ reading.value = 0 := by
   unfold rationalReading
   dsimp only
-  rewrite [dif_pos zero]
+  rewrite [dite_eq_left zero]
   exact ⟨_, rfl, rfl⟩
 
 /-- Executable exact success-or-exclusion. A prepared result retains its denominator, apartness, operational comparison,

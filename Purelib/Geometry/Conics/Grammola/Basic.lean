@@ -1,7 +1,5 @@
 module
 
-import formalisations.DivineProportions.Chapters.Examples.ChapterSix
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Geometry.Plane.Line.Basic
@@ -13,9 +11,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field
 

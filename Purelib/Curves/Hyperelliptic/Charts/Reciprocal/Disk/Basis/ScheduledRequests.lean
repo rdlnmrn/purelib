@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 public import Purelib.Riemann.Integration.PreparedDyadicPrimitiveResampling
@@ -41,7 +40,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartBudget
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonDepthRequest

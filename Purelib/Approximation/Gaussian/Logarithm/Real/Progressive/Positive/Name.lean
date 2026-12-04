@@ -1,5 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
+import Purelib.Approximation.Rat.Logarithm.Reduction
+import Purelib.Data.Gaussian.RationalEmbedding
+import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Dyadic.Domain
 public import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Dyadic.Name
 import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Domain
@@ -181,6 +184,68 @@ def named (input :
   Dyadic.Name.named
     (Preparation.refinedInput positive) (automaticChart
       positive)
+end Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Name
+
+end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Name
+
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Rat.Dyadic
+open Purelib.Approximation.Rat.Logarithm
+
+/-- A retained dyadic chart of an exact positive input bounds its actual normalized scalar.
+
+The exact original process supplies a possible input at its refined state.
+Multiplying that witness by the same chart's original dyadic factor gives
+an actual possible scaled reading. The retained local-chart certificate
+then bounds the supplied normalized-radius cache, without an assumed
+source, logarithm-output or normalization-range relation.
+-/
+theorem normalized_bounds_ofExact (value : Rational) (positive : 0 < value)
+    (chart : Dyadic.Domain.DyadicChart (Preparation.refinedInput (PositiveReal.exact value positive)))
+    (normalized : Rational) (normalizedOriginal : normalized = Basic.normalized value chart.direction chart.exponent) :
+    1 / 2 ≤ normalized ∧ normalized ≤ 2 := by
+  have originalPossible :
+      (Preparation.refinedInput (PositiveReal.exact value positive)).process.Possible
+        (Preparation.refinedInput (PositiveReal.exact value positive)).state (⟨value, 0⟩ : Canonical) := rfl
+  have scaledPossible :
+      (DyadicScaling.scaledInput (Preparation.refinedInput (PositiveReal.exact value positive))
+        chart.direction chart.exponent).process.Possible
+        (DyadicScaling.scaledInput (Preparation.refinedInput (PositiveReal.exact value positive))
+          chart.direction chart.exponent).state
+        (Dyadic.dyadicFactor chart.direction chart.exponent * (⟨value, 0⟩ : Canonical)) :=
+    ⟨_, _, rfl, originalPossible, rfl⟩
+  have bounded := chart.localChart.possible_real_chart scaledPossible
+  have lower := bounded.2.1
+  have upper := bounded.2.2
+  rewrite [Dyadic.dyadicFactor_mul_re] at lower upper
+  have scalar := normalizedOriginal.trans (Basic.normalized_eq_factor_mul value chart.direction chart.exponent)
+  exact ⟨lower.trans_eq scalar.symm, scalar.trans_le upper⟩
+
+/-- The original Cayley coordinate of an exact positive chart has squared norm at most one ninth.
+
+The bound follows from the retained chart's actual normalized interval and
+its original rational reduction estimate. The supplied reduced coordinate
+is retained through its exact cache equation.
+-/
+theorem reduced_bound_ofExact (value : Rational) (positive : 0 < value)
+    (chart : Dyadic.Domain.DyadicChart (Preparation.refinedInput (PositiveReal.exact value positive)))
+    (normalized : Rational) (normalizedOriginal : normalized = Basic.normalized value chart.direction chart.exponent)
+    (reduced : Canonical)
+    (reducedOriginal :
+      reduced = RationalEmbedding.PolynomialEmbedding.coordinate (Reduction.reducedArgument normalized)) :
+    Norm.Basic.normSq reduced ≤ 1 / 9 := by
+  have bounded := normalized_bounds_ofExact value positive chart normalized normalizedOriginal
+  have scalar := Reduction.squaredArgument_le_ninth bounded.1 bounded.2
+  rewrite [reducedOriginal]
+  change Norm.Basic.normSq (RationalEmbedding.realPoint (Reduction.reducedArgument normalized)) ≤ 1 / 9
+  rewrite [RationalEmbedding.normSq_realPoint]
+  exact scalar
+
 end Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Name
 
 end

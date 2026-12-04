@@ -5,7 +5,6 @@ import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Division.CancelLead
 public import Purelib.Polynomial.Dense.Rational.Divisibility
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 
@@ -14,7 +13,7 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive finite cyclotomic factors

@@ -14,7 +14,6 @@ import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.QuotientFreeOmega

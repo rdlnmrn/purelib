@@ -182,6 +182,27 @@ theorem inverse_unique (value : Invertible K) (candidate : Matrix2 K)
       congrArg (Matrix2.mul (inverse value).matrix) rightInverse
     _ = (inverse value).matrix := Matrix2.mul_identity _
 
+/-- Reversing the computed inverse recovers the same original invertible representative. -/
+theorem inverse_inverse (value : Invertible K) : value.inverse.inverse = value :=
+  eq_of_matrix_eq (value.inverse.inverse_unique value.matrix value.inverse_mul_matrix).symm
+
+/-- The computed inverse of the displayed identity is that same original identity. -/
+theorem inverse_identity (oneNonzero : (1 : K) ≠ 0) : (identity oneNonzero).inverse = identity oneNonzero :=
+  eq_of_matrix_eq ((identity oneNonzero).inverse_unique (identity oneNonzero).matrix
+    (Matrix2.identity_mul Matrix2.identity)).symm
+
+/-- Inverting an actual retained matrix product reverses its two original factors. -/
+theorem inverse_product (oneNonzero : (1 : K) ≠ 0) (left right : Invertible K) :
+    (mul left right).inverse = mul right.inverse left.inverse := by
+  apply eq_of_matrix_eq
+  apply Eq.symm
+  apply inverse_unique
+  have product : mul (mul left right) (mul right.inverse left.inverse) = identity oneNonzero := by
+    rewrite [mul_assoc, ← mul_assoc right right.inverse left.inverse, mul_inverse oneNonzero right,
+      identity_mul, mul_inverse oneNonzero left]
+    rfl
+  exact congrArg Invertible.matrix product
+
 /-- Projective invertible-matrix equivalence retains a nonzero common scalar relating the two original matrices. -/
 @[expose] def Equivalent (left right : Invertible K) : Prop :=
   ∃ factor : K, factor ≠ 0 ∧ right.matrix = scalarScale factor left.matrix
@@ -229,16 +250,16 @@ theorem mul_respects_equivalent {left right left' right' : Invertible K}
     _ = scalarScale (leftScale * rightScale) (Matrix2.mul left.matrix right.matrix) :=
       mul_scalarScale_both left.matrix right.matrix leftScale rightScale
 
-/-- Computed inversion respects projective equivalence using the reciprocal of the original scalar witness.
+/-- Scaling an original invertible matrix scales its actual computed inverse by the supplied reciprocal.
 
-The scaled original inverse is a displayed right inverse of the target
-matrix. Uniqueness identifies it with that target's computed inverse, without
-recomputing a determinant ratio or selecting a new projective scale.
+Both original invertible representatives remain inputs. The supplied equality
+binds the same retained scalar to their actual matrices; inverse uniqueness
+identifies the corresponding scaled original inverse without selecting a new
+scalar witness.
 -/
-theorem inverse_respects_equivalent {left right : Invertible K} (equivalent : left.Equivalent right) :
-    (inverse left).Equivalent (inverse right) := by
-  rcases equivalent with ⟨factor, nonzero, represents⟩
-  refine ⟨factor⁻¹, ExplicitField.inv_ne_zero nonzero, ?_⟩
+theorem inverse_matrix_eq_of_scalarScale {left right : Invertible K} (factor : K)
+    (nonzero : factor ≠ 0) (represents : right.matrix = scalarScale factor left.matrix) :
+    right.inverse.matrix = scalarScale factor⁻¹ left.inverse.matrix := by
   apply (inverse_unique right (scalarScale factor⁻¹ (inverse left).matrix) ?_).symm
   calc
     Matrix2.mul right.matrix (scalarScale factor⁻¹ (inverse left).matrix) =
@@ -249,6 +270,18 @@ theorem inverse_respects_equivalent {left right : Invertible K} (equivalent : le
     _ = Matrix2.identity := by
       rw [ExplicitField.mul_inv_cancel factor nonzero, scalarScale_one]
       exact mul_inverse_matrix left
+
+/-- Computed inversion respects projective equivalence using the reciprocal of the original scalar witness.
+
+The scaled original inverse is a displayed right inverse of the target
+matrix. Uniqueness identifies it with that target's computed inverse, without
+recomputing a determinant ratio or selecting a new projective scale.
+-/
+theorem inverse_respects_equivalent {left right : Invertible K} (equivalent : left.Equivalent right) :
+    (inverse left).Equivalent (inverse right) := by
+  rcases equivalent with ⟨factor, nonzero, represents⟩
+  exact ⟨factor⁻¹, ExplicitField.inv_ne_zero nonzero,
+    inverse_matrix_eq_of_scalarScale factor nonzero represents⟩
 
 /-- An invertible matrix represents the projective identity exactly when it is a nonzero scalar identity matrix. -/
 theorem equivalent_identity_iff_scalar (oneNonzero : (1 : K) ≠ 0) (value : Invertible K) :

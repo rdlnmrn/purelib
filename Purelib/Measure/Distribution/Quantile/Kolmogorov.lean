@@ -3,25 +3,12 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Quantile.Basic
 import Purelib.Measure.Distribution.Quantile.Margin
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Distribution.Kolmogorov.Basic
 public import Purelib.Measure.Distribution.Median.Basic
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -38,7 +25,7 @@ quantile whenever the reference cumulative law crosses the requested level
 with that margin.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

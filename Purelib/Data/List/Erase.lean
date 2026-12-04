@@ -2,8 +2,6 @@ module
 import Purelib.Data.List.Membership
 public import Purelib.Geometry.Projective.Hermitian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 public section
 
 open Purelib.Geometry.Projective.Hermitian
@@ -38,11 +36,11 @@ theorem mem_eraseForm_of_ne
   | nil => exact (List.not_mem_nil member).elim
   | cons form remaining inductionHypothesis =>
       by_cases equal : form = target
-      · rewrite [eraseForm, if_pos equal]
+      · rewrite [eraseForm, ite_eq_left equal]
         rcases Purelib.Data.List.Membership.mem_cons.mp member with head | tail
         · exact (different (head.trans equal)).elim
         · exact tail
-      · rewrite [eraseForm, if_neg equal]
+      · rewrite [eraseForm, ite_eq_right equal]
         rcases Purelib.Data.List.Membership.mem_cons.mp member with head | tail
         · subst other
           exact List.Mem.head _
@@ -57,14 +55,14 @@ theorem length_eraseForm_lt
   | nil => exact (List.not_mem_nil member).elim
   | cons form remaining inductionHypothesis =>
       by_cases equal : form = target
-      · rewrite [eraseForm, if_pos equal]
+      · rewrite [eraseForm, ite_eq_left equal]
         exact Nat.lt_succ_self remaining.length
       · have tailMember : target ∈ remaining := by
           rcases Purelib.Data.List.Membership.mem_cons.mp member with head | tail
           · exact (equal head.symm).elim
           · exact tail
         change (eraseForm target (form :: remaining)).length < (form :: remaining).length
-        rewrite [eraseForm, if_neg equal]
+        rewrite [eraseForm, ite_eq_right equal]
         exact Nat.succ_lt_succ (inductionHypothesis tailMember)
 
 end Purelib.Data.List.Erase

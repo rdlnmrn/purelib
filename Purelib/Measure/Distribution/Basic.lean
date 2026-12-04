@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Measure.Weighted.Basic
 public import Purelib.Measure.Weighted.Event
@@ -142,13 +141,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Independence of finite rational events
-
-Independence is an exact rational multiplication identity between three
-finite event evaluations.  Event families remain displayed lists.
--/
 
 namespace Purelib.Measure
 

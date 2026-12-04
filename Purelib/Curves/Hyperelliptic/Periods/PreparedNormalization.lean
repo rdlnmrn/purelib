@@ -29,7 +29,6 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.CurveRawRequest
 import Purelib.Riemann.Readings.NamedMatrixActionBound
 import Purelib.Riemann.Readings.TailSynchronizedEnergy
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired
 

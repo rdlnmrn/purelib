@@ -19,7 +19,6 @@ public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

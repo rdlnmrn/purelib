@@ -8,7 +8,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh

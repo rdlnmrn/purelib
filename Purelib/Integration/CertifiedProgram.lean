@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 public import Mathlib.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 namespace Purelib.Integration.CertifiedProgram
@@ -83,14 +84,14 @@ end CachedModel
 open Purelib.Approximation.Rational in
 /-- Every retained stage allowance lies below quarter-radius decay of the supplied error scale. -/
 @[expose, reducible] def Allowances (stage : Nat → CachedModel operations) (errorScale : Coordinate) : Prop :=
-  ∀ index, (stage index).allowance ≤ Geometric.Basic.quarterRadius errorScale index
+  ∀ index, (stage index).allowance ≤ quarterRadius errorScale index
 
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 /-- Every later retained sample is within the earlier stage's quarter-radius squared-distance allowance. -/
 @[expose, reducible] def LaterClose (stage : Nat → CachedModel operations) (errorScale : Coordinate) : Prop :=
   ∀ {earlier later : Nat}, earlier ≤ later →
-    Data.Gaussian.Norm.Basic.normSq ((stage later).sample - (stage earlier).sample) ≤ Geometric.Basic.quarterRadius
+    Data.Gaussian.Norm.Basic.normSq ((stage later).sample - (stage earlier).sample) ≤ quarterRadius
       errorScale earlier
 
 open Purelib.Data.Gaussian in
@@ -178,7 +179,7 @@ Otherwise the error retains both inputs and the failed positivity condition. -/
 /-- A positive target makes the checked request succeed with the exact original inputs. -/
 theorem checked_of_positive (current : Nat) (target : Coordinate) (positive : 0 < target) :
     checked current target = .ok ⟨current, target, positive⟩ := by
-  rw [checked, dif_pos positive]
+  rw [checked, dite_eq_left positive]
 
 /-- A failed request retains the original current stage and target and certifies target nonpositivity. -/
 theorem checked_error {current : Nat} {target : Coordinate} {error : InvalidRequest}
@@ -203,8 +204,8 @@ The original cached samples, later-close witness and center bound are reused; se
 stage. -/
 @[expose] def approximation (program : Program operations) : Approximation where
   sample index := (program.stage index).sample
-  radiusSq := Geometric.Basic.quarterRadius program.errorScale
-  radiusSq_nonneg := Geometric.Basic.quarterRadius_nonneg program.errorScale_nonneg
+  radiusSq := quarterRadius program.errorScale
+  radiusSq_nonneg := quarterRadius_nonneg program.errorScale_nonneg
   later_close := program.later_close
   refineIndex current target _ := Geometric.Search.firstQuarterBelow program.errorScale current target
   refineIndex_ge current target _ := Geometric.Search.firstQuarterBelow_ge program.errorScale current target
@@ -239,7 +240,7 @@ structure Prepared (program : Program operations) (request : Request) where
     program.stage index
   /-- The retained squared-radius allowance at the selected stage. -/ radiusSq : Coordinate
   /-- The retained radius equals quarter-radius decay at the original error scale and selected index. -/ radiusSq_eq :
-    radiusSq = Geometric.Basic.quarterRadius program.errorScale index
+    radiusSq = quarterRadius program.errorScale index
   /-- The retained squared-radius allowance is nonnegative. -/ radiusSq_nonnegative : 0 ≤ radiusSq
   /-- The retained squared-radius allowance is below the original target. -/ radiusSq_accurate : radiusSq <
     request.target
@@ -259,7 +260,7 @@ radius and allowance certificates both pay the supplied positive target. -/
 @[expose] def prepare (program : Program operations) (request : Request) : Prepared program request :=
   let index := program.selectedIndex request
   let cache := program.stage index
-  let radius := Geometric.Basic.quarterRadius program.errorScale index
+  let radius := quarterRadius program.errorScale index
   have accurate : radius < request.target :=
     Geometric.Search.firstQuarterBelow_accurate program.errorScale program.errorScale_nonneg
       request.current request.target request.positive
@@ -270,7 +271,7 @@ radius and allowance certificates both pay the supplied positive target. -/
     cache_eq := rfl
     radiusSq := radius
     radiusSq_eq := rfl
-    radiusSq_nonnegative := Geometric.Basic.quarterRadius_nonneg program.errorScale_nonneg index
+    radiusSq_nonnegative := quarterRadius_nonneg program.errorScale_nonneg index
     radiusSq_accurate := accurate
     allowance_accurate := (program.modelAllowance_le index).trans_lt accurate
     center_bounded := program.sample_bounded index }
@@ -284,7 +285,84 @@ theorem requested_allowance (program : Program operations) (current : Nat)
 
 namespace Prepared
 
+open Purelib.Approximation.Rational
+
 variable {program : Program operations} {request : Request}
+
+/-- Adopt a supplied original stage cache when its current stage already pays the actual positive target.
+
+The original bounded search therefore selects this same stage. The supplied
+model, sample and allowance are retained directly; no stage producer or
+search is executed by this constructor.
+-/
+@[expose] def ofCache (program : Program operations) (index : Nat) (cache : CachedModel operations)
+    (original : cache = program.stage index) (target : Coordinate) (positive : 0 < target)
+    (fine : quarterRadius program.errorScale index < target) :
+    Prepared program ⟨index, target, positive⟩ where
+  index := index
+  index_eq := (Geometric.Search.firstQuarterBelow_eq_current program.errorScale index target fine).symm
+  index_ge := Nat.le_refl _
+  cache := cache
+  cache_eq := original
+  radiusSq := quarterRadius program.errorScale index
+  radiusSq_eq := rfl
+  radiusSq_nonnegative := quarterRadius_nonneg program.errorScale_nonneg index
+  radiusSq_accurate := fine
+  allowance_accurate := by
+    have actual := program.modelAllowance_le index
+    rewrite [← original] at actual
+    exact actual.trans_lt fine
+  center_bounded := by
+    rewrite [original]
+    exact program.sample_bounded index
+
+/-- Adopt the actual selected cache while retaining the original request's starting stage and target.
+
+The selected-index equation is exact original search provenance. The original
+paid-current cache constructor supplies every numerical field once; only the
+request-index certificates change. No model or stage producer is executed.
+-/
+def ofSelectedCache (program : Program operations) (request : Request) (index : Nat)
+    (selected : index = program.selectedIndex request) (cache : CachedModel operations)
+    (original : cache = program.stage index) : Prepared program request :=
+  let fine : quarterRadius program.errorScale index < request.target := by
+    rewrite [selected]
+    exact Geometric.Search.firstQuarterBelow_accurate program.errorScale program.errorScale_nonneg
+      request.current request.target request.positive
+  let paid := ofCache program index cache original request.target request.positive fine
+  { index := paid.index
+    index_eq := selected
+    index_ge := by
+      change request.current ≤ index
+      rewrite [selected]
+      exact Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
+    cache := paid.cache
+    cache_eq := paid.cache_eq
+    radiusSq := paid.radiusSq
+    radiusSq_eq := paid.radiusSq_eq
+    radiusSq_nonnegative := paid.radiusSq_nonnegative
+    radiusSq_accurate := paid.radiusSq_accurate
+    allowance_accurate := paid.allowance_accurate
+    center_bounded := paid.center_bounded }
+
+/-- Selected-cache adoption retains the same actual selected index and complete original model cache. -/
+theorem ofSelectedCache_original (program : Program operations) (request : Request) (index : Nat)
+    (selected : index = program.selectedIndex request) (cache : CachedModel operations)
+    (original : cache = program.stage index) :
+    (ofSelectedCache program request index selected cache original).index = index ∧
+      (ofSelectedCache program request index selected cache original).cache = cache := ⟨rfl, rfl⟩
+
+/-- The cache adopter retains the same supplied original model, sample and allowance record. -/
+theorem ofCache_cache (program : Program operations) (index : Nat) (cache : CachedModel operations)
+    (original : cache = program.stage index) (target : Coordinate) (positive : 0 < target)
+    (fine : quarterRadius program.errorScale index < target) :
+    (ofCache program index cache original target positive fine).cache = cache := rfl
+
+/-- The cache adopter retains the original supplied stage index without running a search. -/
+theorem ofCache_index (program : Program operations) (index : Nat) (cache : CachedModel operations)
+    (original : cache = program.stage index) (target : Coordinate) (positive : 0 < target)
+    (fine : quarterRadius program.errorScale index < target) :
+    (ofCache program index cache original target positive fine).index = index := rfl
 
 /-- The prepared cache's sample is the sample readback of its exact original model. -/
 theorem sample_model (prepared : Prepared program request) :

@@ -9,10 +9,8 @@ import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.Progressive.Chamber.State
 import Purelib.Tactic.Ring
 public import Purelib.RootIsolation.Progressive.Chamber.State.Request
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Refinement

@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
-import Mathlib.Algebra.Group.Defs
 
 /-!
 # Composition and exact readback of finite coherent powers

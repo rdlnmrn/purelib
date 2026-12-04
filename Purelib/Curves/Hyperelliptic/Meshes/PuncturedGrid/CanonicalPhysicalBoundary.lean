@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchHoleSourceCompari
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

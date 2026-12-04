@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -103,7 +102,8 @@ private theorem value_split (first last : Bool) (area : Data.Gaussian.Basic.Cano
     SelectedSides.value first area = SelectedSides.value (first && last) area +
       SelectedSides.value (first && !last) area := by
   cases first <;> cases last <;>
-    simp only [SelectedSides.value, Bool.and, Bool.not, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true),
+    simp only [SelectedSides.value, Bool.and, Bool.not, ite_eq_right (by decide : ¬ false = true),
+      ite_eq_left (Eq.refl true),
       -eq_self, -iff_self] <;> ring1
 
 /-- Every original triangle of a selected regular face, on both sheets. -/

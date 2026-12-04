@@ -7,7 +7,6 @@ public import Purelib.Data.Fin
 -- FiniteSum.Fin deliberately re-exports this original integer ring record.
 import Purelib.Algebra.Ring.Int
 import Purelib.Algebra.Group.Negation
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -222,31 +221,31 @@ theorem intersection_a_b {genus : Nat} (left right : Fin genus) :
   unfold intersection
   by_cases equal : left = right
   · subst right
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rw [FiniteSum.Fin.sumFin_congr
       (right := fun index : Fin genus => if index = left then 1 else 0)
       (fun index => by
         rw [aCoefficient_aCycle, bCoefficient_bCycle,
           bCoefficient_aCycle, aCoefficient_bCycle]
         by_cases indexEqual : index = left
-        · rw [if_pos indexEqual]
+        · rw [ite_eq_left indexEqual]
           omega0
-        · rw [if_neg indexEqual]
+        · rw [ite_eq_right indexEqual]
           omega0)]
     exact FiniteSum.Fin.sumFin_ite_eq left (fun _ => (1 : Int))
-  · rw [if_neg equal]
+  · rw [ite_eq_right equal]
     rw [FiniteSum.Fin.sumFin_congr (right := fun _ : Fin genus => (0 : Int))
       (fun index => by
         rw [aCoefficient_aCycle, bCoefficient_bCycle,
           bCoefficient_aCycle, aCoefficient_bCycle]
         by_cases indexLeft : index = left
-        · rw [if_pos indexLeft]
+        · rw [ite_eq_left indexLeft]
           have indexNotRight : index ≠ right := by
             intro indexRight
             exact equal (indexLeft.symm.trans indexRight)
-          rw [if_neg indexNotRight]
+          rw [ite_eq_right indexNotRight]
           omega0
-        · rw [if_neg indexLeft]
+        · rw [ite_eq_right indexLeft]
           ring1)]
     exact FiniteSum.Fin.sumFin_zero
 
@@ -266,8 +265,8 @@ theorem intersection_b_a {genus : Nat} (left right : Fin genus) :
       -(if left = right then 1 else 0) := by
   rw [intersection_skew, intersection_a_b]
   by_cases equal : left = right
-  · rw [if_pos equal, if_pos equal.symm]
-  · rw [if_neg equal, if_neg (fun reverse => equal reverse.symm)]
+  · rw [ite_eq_left equal, ite_eq_left equal.symm]
+  · rw [ite_eq_right equal, ite_eq_right (fun reverse => equal reverse.symm)]
 
 /-- The explicit basis and its finite intersection table. -/
 structure SymplecticBasisCertificate (genus : Nat) : Type where

@@ -16,7 +16,6 @@ import Purelib.Geometry.Region.Gaussian.UnitSquare
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Embedding
-import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

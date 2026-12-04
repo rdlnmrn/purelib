@@ -11,7 +11,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Rat

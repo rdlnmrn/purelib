@@ -5,12 +5,12 @@ import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.PicardFuchs.Clearance
 public import Purelib.Curves.Legendre.PicardFuchs.Polynomials
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
+import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -157,7 +157,7 @@ def secondConnectionReduction (parameter :
 
 namespace ConnectionReduction
 
-open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
+open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression Coefficients)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 
@@ -213,6 +213,39 @@ private theorem connection_cross {D S B P R dR dP : Data.Gaussian.Basic.Canonica
     _ = (2 * B * P + 2 * dR * P - R * dP) * P ^ 3 := congrArg (fun value => value * P ^ 3) cleared
     _ = _ := by ring1
 
+/-- A denominator-cleared polynomial row induces the corresponding quadratic differential identity.
+
+The four supplied polynomial tables and scalar denominator determine both
+expressions. Their pointwise cleared row proves equality after the original
+odd-power denominators are multiplied across.
+-/
+private theorem polynomial_differential_identity
+    (radicand source basis primitive : Coefficients) (denominator : Data.Gaussian.Basic.Canonical)
+    (cleared : ∀ point, denominator * source.eval point =
+      2 * basis.eval point * radicand.eval point +
+        2 * (Polynomial.Dense.Derivative.derivative primitive).eval point * radicand.eval point -
+          primitive.eval point * (Polynomial.Dense.Derivative.derivative radicand).eval point) :
+    (((Expression.oddReciprocal radicand 1 source).scale
+      (constant (⟨1 / 2, 0⟩ : Data.Gaussian.Basic.Canonical))).scale (constant denominator)).Equal
+      ((Expression.oddReciprocal radicand 0 basis).add
+        (Expression.oddPrimitiveDerivative radicand 0 primitive)) := by
+  apply Expression.equal_of_cross_eval
+  · intro point
+    simp only [Expression.scale, Expression.add, Expression.oddReciprocal, Expression.oddPrimitiveDerivative,
+      Purelib.Algebra.Quadratic.Pair.scale, Purelib.Algebra.Quadratic.Pair.add_re,
+      eval_mul, eval_add, eval_zero]
+    ring1
+  · intro point
+    simp only [Expression.scale, Expression.add, Expression.oddReciprocal, Expression.oddPrimitiveDerivative,
+      Expression.oddPrimitiveNumerator, Purelib.Algebra.Quadratic.Pair.scale,
+      Purelib.Algebra.Quadratic.Pair.add_im, eval_mul, eval_add, eval_sub, eval_scale, eval_constant,
+      Power.eval_power, Nat.cast_zero, mul_zero, zero_add, one_mul, pow_one]
+    exact connection_cross
+      (D := denominator) (S := source.eval point) (B := basis.eval point)
+      (P := radicand.eval point) (R := primitive.eval point)
+      (dR := (Polynomial.Dense.Derivative.derivative primitive).eval point)
+      (dP := (Polynomial.Dense.Derivative.derivative radicand).eval point) (cleared point)
+
 /-- The original denominator-scaled connection row is an exact coefficient identity with its retained primitive.
 
 The certificate is constructed from the reduction's actual polynomial data
@@ -222,30 +255,13 @@ theorem differential_identity {parameter : Data.Gaussian.Basic.Canonical}
     (reduction : ConnectionReduction parameter) :
     (reduction.parameterDifferential.scale (constant (Clearance.connectionDenominator parameter))).Equal
       (reduction.basisDifferential.add reduction.primitiveDifferential) := by
-  apply Expression.equal_of_cross_eval
-  · intro point
-    simp only [parameterDifferential, basisDifferential, primitiveDifferential,
-      Expression.scale, Expression.add, Expression.oddReciprocal, Expression.oddPrimitiveDerivative,
-      Purelib.Algebra.Quadratic.Pair.scale, Purelib.Algebra.Quadratic.Pair.add_re,
-      eval_mul, eval_add, eval_zero]
-    ring1
-  · intro point
-    have cleared := reduction.clearedIdentity point
-    rw [GCD.derivative, GCD.derivative] at cleared
-    rw [← reduction.basisNumerator_eval point] at cleared
-    simp only [parameterDifferential, basisDifferential, primitiveDifferential,
-      Expression.scale, Expression.add, Expression.oddReciprocal, Expression.oddPrimitiveDerivative,
-      Expression.oddPrimitiveNumerator, Purelib.Algebra.Quadratic.Pair.scale,
-      Purelib.Algebra.Quadratic.Pair.add_im, eval_mul, eval_add, eval_sub, eval_scale, eval_constant,
-      Power.eval_power, Nat.cast_zero, mul_zero, zero_add, one_mul, pow_one]
-    exact connection_cross
-      (D := Clearance.connectionDenominator parameter)
-      (S := reduction.parameterDerivativeNumerator.eval point)
-      (B := reduction.basisNumerator.eval point)
-      (P := (Paths.polynomial parameter).eval point)
-      (R := reduction.primitiveNumerator.eval point)
-      (dR := (Derivative.derivative reduction.primitiveNumerator).eval point)
-      (dP := (Derivative.derivative (Paths.polynomial parameter)).eval point) cleared
+  dsimp only [parameterDifferential, basisDifferential, primitiveDifferential]
+  apply polynomial_differential_identity
+  intro point
+  have cleared := reduction.clearedIdentity point
+  dsimp only [GCD.derivative] at cleared
+  rewrite [← reduction.basisNumerator_eval point] at cleared
+  exact cleared
 
 end ConnectionReduction
 end Purelib.Curves.Legendre.PicardFuchs.Connection

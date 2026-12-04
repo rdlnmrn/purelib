@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.Paths.OwnerTracePath.Stationary
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Provenance.Power
@@ -11,7 +11,6 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
@@ -33,7 +32,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath.Primitive
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
 open Purelib.Algebra.Quadratic.Pair.Polynomial.Expression (Denotation)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Data.Gaussian

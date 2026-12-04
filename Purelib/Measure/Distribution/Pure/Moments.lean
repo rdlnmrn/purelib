@@ -1,15 +1,13 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
-import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Explicit finite repeated sampling

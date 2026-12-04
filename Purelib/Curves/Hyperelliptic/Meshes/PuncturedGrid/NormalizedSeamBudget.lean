@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -37,7 +36,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

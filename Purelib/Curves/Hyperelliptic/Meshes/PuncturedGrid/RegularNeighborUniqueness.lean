@@ -13,7 +13,6 @@ import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Purelib.Riemann.Meshes.GridLiftedEdgeUniqueness
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.QuotientFreeOmega

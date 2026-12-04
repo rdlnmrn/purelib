@@ -25,43 +25,25 @@ open Purelib.NumberTheory.SquareClass.Rational
 open Purelib.Geometry.Rotations.Ternary.Basic.TernaryForm
 open Purelib.Data.List
 
+set_option genInjectivity false in
 /-- A retained prime, original Clifford norm witness and original Lorentz rotation.
 
 The exact norm is the positive rational square-class target of that prime.
 The cached rotation is the action of the same retained representative;
-the dependent tuple preserves all three original owners.
+the structure preserves all three original owners.
 -/
-abbrev KernelCosetEntry (oneNonzero : (1 : Rational) ≠ 0) :=
-  Σ' prime : SquareClassPacks.EuclidPrime,
-    Σ' representative : (Form.lorentz oneNonzero).NonNullEvenClifford,
-      Σ' rotation : (Form.lorentz oneNonzero).SpecialOrthogonal,
-        EvenClifford.norm representative.toEvenClifford =
-          (Separation.SquareClassPacks.positivePrimeClass prime).representative.value ∧
-        NonNullEvenClifford.actionRotation representative = rotation
-
-namespace KernelCosetEntry
-
-variable {oneNonzero : (1 : Rational) ≠ 0}
-
-/-- Read the original prime of a retained kernel-coset entry. -/
-abbrev prime (entry : KernelCosetEntry oneNonzero) := entry.1
-
-/-- Read the original cached non-null Clifford representative. -/
-abbrev representative (entry : KernelCosetEntry oneNonzero) := entry.2.1
-
-/-- Read the original cached Lorentz rotation. -/
-abbrev rotation (entry : KernelCosetEntry oneNonzero) := entry.2.2.1
-
-/-- The retained Clifford norm is exactly the original prime target value. -/
-theorem norm_eq (entry : KernelCosetEntry oneNonzero) :
-    EvenClifford.norm entry.representative.toEvenClifford =
-      (Separation.SquareClassPacks.positivePrimeClass entry.prime).representative.value := entry.2.2.2.1
-
-/-- The cached rotation is the action of the same retained Clifford representative. -/
-theorem represents (entry : KernelCosetEntry oneNonzero) :
-    NonNullEvenClifford.actionRotation entry.representative = entry.rotation := entry.2.2.2.2
-
-end KernelCosetEntry
+structure KernelCosetEntry (oneNonzero : (1 : Rational) ≠ 0) where
+  /-- The original prime of a retained kernel-coset entry. -/
+  prime : SquareClassPacks.EuclidPrime
+  /-- The original cached non-null Clifford representative. -/
+  representative : (Form.lorentz oneNonzero).NonNullEvenClifford
+  /-- The original cached Lorentz rotation. -/
+  rotation : (Form.lorentz oneNonzero).SpecialOrthogonal
+  /-- The retained Clifford norm is exactly the original prime target value. -/
+  norm_eq : EvenClifford.norm representative.toEvenClifford =
+    (Separation.SquareClassPacks.positivePrimeClass prime).representative.value
+  /-- The cached rotation is the action of the same retained Clifford representative. -/
+  represents : NonNullEvenClifford.actionRotation representative = rotation
 
 /-- Construct a rational Lorentz coset entry from the original prime through its exact norm witness. -/
 @[expose] def kernelCosetEntry (oneNonzero : (1 : Rational) ≠ 0)

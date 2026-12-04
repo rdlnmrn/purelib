@@ -5,31 +5,21 @@ import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Cached
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Examples.Approximation.Gaussian.Division.Bounded.WorkedExamples
 import Purelib.Examples.Approximation.Gaussian.Division.Gap.WorkedExamples
 import Purelib.Examples.Approximation.Gaussian.Division.Partial.DelayedOne
 
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
-import Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 import Purelib.Approximation.Gaussian.Division.Acquisition.Dispatch
 import Purelib.Approximation.Gaussian.Division.Acquisition.State
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
-import Purelib.RootIsolation.SquareRoot.Observation.Annotated
-import Purelib.Approximation.Gaussian.Acquisition.Provenance
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
-import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Gaussian.Division.Gap
 import Purelib.Approximation.Gaussian.Division.Acquisition.Report
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Polynomial.Multivariate.Sparse
 
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 
@@ -133,6 +123,8 @@ private def originalStep (tau :
       | .ready preparation => .ready ⟨head, tail, Cached.cachedPreparation state preparation⟩
       | .progressed next _ => .combined ⟨head, tail, { state with search := next }⟩
 
+attribute [local irreducible]
+  _root_.Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step.step in
 /-- Selection and execution preserve the complete original transition for every cursor. -/
 theorem step_eq_original (matrices : List IntegralMatrix) :
     ∀ (tau : Coherent.CoherentNamed) (cursor : State.Cursor tau matrices),
@@ -155,15 +147,17 @@ theorem step_eq_original (matrices : List IntegralMatrix) :
           | none =>
               have newStep : Fold.Step.step tau (matrix :: remaining) (.tail ⟨head, child⟩) =
                   .tail ⟨head, Fold.Step.step (fractionalLinear matrix tau head) remaining child⟩ := by
-                conv_lhs => unfold Fold.Step.step Fold.Step.select Fold.Step.selectTailWith
+                change Fold.Step.execute (Fold.Step.selectTailWith tau matrix remaining head child (fun _ =>
+                  ⟨⟨Fold.Step.tailInput tau matrix head, rfl⟩,
+                    Fold.Step.select (Fold.Step.tailInput tau matrix head) remaining child⟩)) = _
+                unfold Fold.Step.selectTailWith
                 split
                 · rename_i actual observed
                   cases finished.symm.trans observed
                 · rfl
               have oldStep : originalStep tau (matrix :: remaining) (.tail ⟨head, child⟩) =
                   .tail ⟨head, originalStep (fractionalLinear matrix tau head) remaining child⟩ := by
-                conv_lhs => unfold originalStep
-                rw [finished]
+                rw (config := {transparency := .default}) [originalStep.eq_5, finished]
               rw [newStep, oldStep]
 
               exact congrArg (fun (next : State.Cursor (fractionalLinear matrix tau head) remaining) =>
@@ -172,7 +166,10 @@ theorem step_eq_original (matrices : List IntegralMatrix) :
           | some tail =>
               have newStep : Fold.Step.step tau (matrix :: remaining) (.tail ⟨head, child⟩) =
                   .combined ⟨head, tail, Cached.cachedInitial tau (Word.matrixProduct (matrix :: remaining))⟩ := by
-                conv_lhs => unfold Fold.Step.step Fold.Step.select Fold.Step.selectTailWith
+                change Fold.Step.execute (Fold.Step.selectTailWith tau matrix remaining head child (fun _ =>
+                  ⟨⟨Fold.Step.tailInput tau matrix head, rfl⟩,
+                    Fold.Step.select (Fold.Step.tailInput tau matrix head) remaining child⟩)) = _
+                unfold Fold.Step.selectTailWith
                 split
                 · rename_i actual observed
                   cases Option.some.inj (observed.symm.trans finished)
@@ -181,8 +178,7 @@ theorem step_eq_original (matrices : List IntegralMatrix) :
                   cases observed.symm.trans finished
               have oldStep : originalStep tau (matrix :: remaining) (.tail ⟨head, child⟩) =
                   .combined ⟨head, tail, Cached.cachedInitial tau (Word.matrixProduct (matrix :: remaining))⟩ := by
-                conv_lhs => unfold originalStep
-                rw [finished]
+                rw (config := {transparency := .default}) [originalStep.eq_5, finished]
               rw [newStep, oldStep]
 
 /-- A successful combined observation retains the raw preparation used by its resulting cursor. -/

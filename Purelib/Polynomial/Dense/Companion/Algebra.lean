@@ -42,9 +42,9 @@ comes from the same companion's finite initial-state execution theorem.
     rewrite [Arithmetic.powerTable_apply, ← Arithmetic.transpose_power, Rectangular.transpose_apply,
       companion.power_first_entry]
     by_cases same : row = index
-    · rewrite [if_pos same, if_pos same.symm]
+    · rewrite [ite_eq_left same, ite_eq_left same.symm]
       rfl
-    · rewrite [if_neg same, if_neg (fun reverse => same reverse.symm)]
+    · rewrite [ite_eq_right same, ite_eq_right (fun reverse => same reverse.symm)]
       rfl
 
 /-- Mapping the original coefficients retains its same leading term and ascending lower table. -/
@@ -103,9 +103,9 @@ theorem root_relation (companion : Companion polynomial) :
           Arithmetic.power (Rectangular.transpose companion.matrix) index.val row table.origin = _
         rewrite [← table.powers_eq index, table.coordinate index row]
         by_cases same : index = row
-        · rewrite [if_pos same, if_pos same.symm, mul_one]
+        · rewrite [ite_eq_left same, ite_eq_left same.symm, mul_one]
           rfl
-        · rewrite [if_neg same, if_neg (fun reverse => same reverse.symm), mul_zero]
+        · rewrite [ite_eq_right same, ite_eq_right (fun reverse => same reverse.symm), mul_zero]
           rfl
       _ = _ := sumFin_ite_eq row (fun index => getD companion.coefficients index.val 0)
   rewrite [degree, lower]

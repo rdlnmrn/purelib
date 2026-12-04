@@ -1,8 +1,6 @@
 module
 
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
-import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field

@@ -1,8 +1,6 @@
 module
 import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Data.List.Map
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Flatten
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -40,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

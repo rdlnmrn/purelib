@@ -13,7 +13,6 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 import Batteries.Logic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

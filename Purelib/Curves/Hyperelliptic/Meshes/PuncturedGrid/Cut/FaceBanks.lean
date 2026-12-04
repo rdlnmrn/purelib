@@ -19,7 +19,6 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedSegmentParentBanks
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshFaceEntries
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
 import Purelib.Approximation.Gaussian.Equivalence
@@ -30,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic

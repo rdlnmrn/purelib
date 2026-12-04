@@ -409,7 +409,7 @@ def request {origin : Snapshot} (recording : Recording origin) (request : Cursor
             exact Rational.Box.refines_refl result.next.enclosure.box }
 
 /-- Recall an original cached occurrence without advancing the source or changing its actual request path. -/
-def recall {origin : Snapshot} (recording : Recording origin) (occurrence : Occurrence origin)
+def «recall» {origin : Snapshot} (recording : Recording origin) (occurrence : Occurrence origin)
     (member : occurrence ∈ recording.occurrences) : Recording origin :=
   { current := recording.current
     path := recording.path

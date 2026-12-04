@@ -1,7 +1,6 @@
 module
 
 meta import Mathlib.Tactic.TypeStar
-meta import Mathlib.Tactic.Linter.Lint
 -- Exposed finite lookup and materialization retain direct successor evidence.
 public import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity

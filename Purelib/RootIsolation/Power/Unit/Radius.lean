@@ -16,15 +16,11 @@ import Purelib.Polynomial.Power.Gaussian
 public import Purelib.Polynomial.Power.Gaussian.DerivativeSeparation
 import Purelib.RootIsolation.Power.Bounds
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
-import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Gaussian.Bounds

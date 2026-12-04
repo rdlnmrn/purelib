@@ -376,7 +376,7 @@ theorem no_rational_quarter_turn :
   have condition :=
     (Prescribed.prescribedAxisRotation_exists_iff
       diagonalAxis ((1 : Fraction.Rational) / 2)
-      diagonalAxis_nonNull (by decide) (by decide)
+      diagonalAxis_nonNull (by decide)
         (Purelib.Data.Rat.Fraction.Order.Cast.rational_natCast_nonzero (value := 2) (by decide) : (2 :
           Rational) ≠ 0)).1 candidate
   exact quarter_condition_not_square condition

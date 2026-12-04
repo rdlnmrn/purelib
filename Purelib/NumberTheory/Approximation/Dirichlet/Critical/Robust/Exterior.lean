@@ -275,7 +275,7 @@ private theorem error_exterior_of_distance
   have globalLe := robustExteriorDistanceSq_le_coefficient normal member
   have distanceLePair := distanceSmall.trans_le globalLe
   unfold coefficientComparisonDistanceSq at distanceLePair
-  rw [if_pos requires] at distanceLePair
+  rw [ite_eq_left requires] at distanceLePair
   exact distanceLePair
 
 /-- Every rational Gaussian sample in the common distance budget retains the

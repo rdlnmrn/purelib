@@ -1,7 +1,6 @@
 module
 
 public import Purelib.RootIsolation.CCL.Persistent.Terminal.Observation.Refinement
-import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Data.CCL.Encoding.Parser
 
@@ -113,7 +112,7 @@ private def firstResult (degreePositive : 0 < p.natDegree) (track : WindingOneTr
     Protocol (Question degreePositive track current left) (Reply degreePositive track current left)
       (Except (Invalidity degreePositive track current left)
         (Refinement.Realization degreePositive track current left)) :=
-  ((Refinement.program degreePositive track current left).expandChecked
+  (Refinement.expand degreePositive track current left
     (firstHandler degreePositive track current left)).map fun result =>
       match result with
       | .error invalid => .error invalid
@@ -126,9 +125,12 @@ private def secondResult (degreePositive : 0 < p.natDegree) (track : WindingOneT
     Protocol (Question degreePositive track current left) (Reply degreePositive track current left)
       (Except (Invalidity degreePositive track current left)
         (Refinement.Realization degreePositive track next right)) :=
-  let actual := Refinement.program degreePositive track next right
-  let retained := Refinement.castCurrent nextEq actual
-  (retained.expandChecked (secondHandler degreePositive track current left)).map fun result =>
+  let actual := Refinement.expand
+    (OuterQuestion := Question degreePositive track current left)
+    (OuterReply := Reply degreePositive track current left)
+    (Error := Invalidity degreePositive track current left) degreePositive track next right
+  let retained := nextEq ▸ actual
+  (retained (secondHandler degreePositive track current left)).map fun result =>
     match result with
     | .error invalid => .error invalid
     | .ok executed =>
@@ -142,9 +144,9 @@ private theorem firstResult_value (degreePositive : 0 < p.natDegree) (track : Wi
     ((firstResult degreePositive track current left).run (answer degreePositive track current left)).value =
       .ok ⟨Point.resolvePoint degreePositive track current left, rfl⟩ := by
   rewrite [firstResult, Protocol.map_run_value,
-    Program.expandChecked_value _ _ _ (Refinement.answer track current) (fun _ => rfl)]
+    Refinement.expand_value _ _ _ _ _ _ (Refinement.answer track current) (fun _ => rfl)]
   dsimp only
-  rewrite [Refinement.program_value]
+  rewrite [Refinement.resolvePoint_value]
   rfl
 
 /-- The actual second construction retains the original second point outcome after its certified state transport. -/
@@ -156,9 +158,9 @@ private theorem secondResult_value (degreePositive : 0 < p.natDegree) (track : W
       .ok ⟨Point.resolvePoint degreePositive track next right, rfl⟩ := by
   cases nextEq
   rewrite [secondResult]
-  dsimp only [Refinement.castCurrent]
+  dsimp only
   rewrite [Protocol.map_run_value,
-    Program.expandChecked_value _ _ _
+    Refinement.expand_value _ _ _ _ _ _
       (Refinement.answer track (secondCurrent degreePositive track current left)) (fun question => by
         cases question with
         | evaluate point =>
@@ -168,7 +170,7 @@ private theorem secondResult_value (degreePositive : 0 < p.natDegree) (track : W
             rewrite [Refinement.answer_refine]
             rfl)]
   dsimp only
-  rewrite [Refinement.program_value]
+  rewrite [Refinement.resolvePoint_value]
   rfl
 
 /-- Continue the same cached first resolution, retaining the actual next state and both original exclusion proofs. -/
@@ -223,7 +225,8 @@ private theorem continuePair_value (degreePositive : 0 < p.natDegree) (track : W
       | excluded next nested wordEq outside =>
           unfold continuePair
           dsimp only
-          rewrite [Protocol.map_run_value, secondResult_value]
+          rewrite [Protocol.map_run_value]
+          rewrite (config := {transparency := .default}) [secondResult_value]
           dsimp only
           unfold Finite.resolvePair
           rewrite [← resolvedEq]
@@ -290,7 +293,9 @@ private theorem preparePhase_value_spec (degreePositive : 0 < p.natDegree) (trac
       | zero => rfl
       | one first => rfl
       | two first second =>
-          rewrite [preparePhase, Protocol.map_run_value]
+          unfold preparePhase
+          dsimp only
+          rewrite (config := {transparency := .default}) [Protocol.map_run_value]
           dsimp only [leftCandidate]
           rewrite [resolvePair_value]
           rfl

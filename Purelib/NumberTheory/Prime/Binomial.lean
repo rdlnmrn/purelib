@@ -7,7 +7,6 @@ import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Nat.GCD.Extended
 public import Purelib.Algebra.Field.ExplicitField
 
-import Mathlib.Data.Nat.Prime.Basic
 import Purelib.Algebra.Binomial
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs

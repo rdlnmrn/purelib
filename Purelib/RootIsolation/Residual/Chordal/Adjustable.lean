@@ -22,8 +22,6 @@ import Purelib.RootIsolation.Residual.Chordal.Basic
 public import Purelib.RootIsolation.Residual.Chordal.Linear
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds

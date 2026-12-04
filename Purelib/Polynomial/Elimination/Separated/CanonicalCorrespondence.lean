@@ -3,7 +3,7 @@ module
 import Purelib.Data.List.Map
 
 import Purelib.LinearAlgebra.Matrix.Basic
-import all Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Gaussian.Normalization
+import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Gaussian.Normalization
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Map
 import Purelib.Polynomial.Dense.Basic
@@ -15,7 +15,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Map.Identity
 import Purelib.Polynomial.Elimination.Separated.Bezout
 public import Purelib.Polynomial.Elimination.Separated.Scalar
 import Purelib.Polynomial.Elimination.Separated.Sylvester
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
@@ -29,7 +28,7 @@ open Purelib.LinearAlgebra
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Normalized separated-Sylvester eliminants
@@ -54,16 +53,7 @@ end Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 end
 
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 
@@ -89,16 +79,7 @@ end Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 end
 
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 
@@ -115,16 +96,7 @@ end Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 end
 
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 
@@ -142,16 +114,7 @@ end Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 end
 
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 
@@ -167,16 +130,7 @@ end Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 end
 
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 

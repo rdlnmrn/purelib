@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ConjugateRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 import Purelib.Riemann.Periods.BilinearGridBoundary
@@ -35,14 +34,12 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainConjugateExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -72,7 +69,6 @@ import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

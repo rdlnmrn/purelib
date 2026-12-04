@@ -8,7 +8,6 @@ public import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

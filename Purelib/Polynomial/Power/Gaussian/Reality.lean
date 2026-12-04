@@ -3,8 +3,6 @@ module
 public import Purelib.Polynomial.Power.Gaussian
 public import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Interval.Bounds
-import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 

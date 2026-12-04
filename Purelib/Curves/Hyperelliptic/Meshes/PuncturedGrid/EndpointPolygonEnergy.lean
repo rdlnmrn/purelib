@@ -27,16 +27,13 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.EndpointPolygonAreaRequest
 import Purelib.Integration.Path.CenteredAreaDifference
 import Purelib.Riemann.Periods.PeriodMatrix
-import Init.Data.Nat.MinMax
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

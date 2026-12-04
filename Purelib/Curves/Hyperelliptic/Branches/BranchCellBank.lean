@@ -14,7 +14,6 @@ public import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
 public import Purelib.Polynomial.Geometry.Grid.Extension
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation

@@ -9,9 +9,7 @@ import Purelib.Approximation.Bound.Process
 import Purelib.Approximation.OneSided.Basic
 public import Purelib.Approximation.OneSided.Located
 public import Purelib.Approximation.Rational.Budget.Geometric
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic

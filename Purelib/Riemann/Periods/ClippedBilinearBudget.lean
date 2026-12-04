@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Riemann.Readings.RectangularSharedClippedBoundary
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Riemann.Normalization.InverseRootPolynomial

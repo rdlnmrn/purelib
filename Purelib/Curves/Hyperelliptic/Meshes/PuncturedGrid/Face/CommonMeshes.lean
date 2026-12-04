@@ -21,19 +21,15 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularExteriorBoundary
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.PointBanks
 import Purelib.Data.List.Permutation
 import Init.Core
 import Init.Data.Fin.Basic
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -53,7 +49,6 @@ public import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 
 /-!
 # Shared face meshes and scalar budgets for one retained point bank

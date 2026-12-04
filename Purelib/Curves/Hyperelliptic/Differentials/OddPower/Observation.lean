@@ -5,7 +5,7 @@ import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Approximation.Gaussian.Process.Observation
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Bounds
 public import Purelib.Approximation.Gaussian.Name.Coherent.Based
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -15,6 +15,7 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original arithmetic observations of odd-power differentials
 
 Each coefficient retains its original arithmetic process. A new starting
@@ -224,7 +225,7 @@ theorem radius_lt (value : CoherentNamed) (accuracy : AccuracyRequest) {index : 
   have selected := Geometric.Search.firstQuarterBelow_accurate 1 (by decide +kernel) 0
     (radiusRequest accuracy).tolerance (radiusRequest accuracy).positive
   exact ((Process.Sampling.stateAt_accurate value.name.process value.name.state index).trans_le
-    (Geometric.Basic.quarterRadius_antitone (by decide +kernel) floor)).trans selected
+    (quarterRadius_antitone (by decide +kernel) floor)).trans selected
 
 /-- The actual spread and comparison subdivisions pay exactly their original free arithmetic budget. -/
 theorem budget_identity (accuracy : AccuracyRequest) (payment : Fraction.Rational) :

@@ -2,8 +2,9 @@ module
 
 public import Purelib.Integration.Algebraic.SquareFactor.IntegrationProgram
 public import Purelib.Integration.Algebraic.SquareFactor.IntegrationLayers.Observation
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Chronological integration layers from the retained original initial layer
 
@@ -21,9 +22,10 @@ namespace Purelib.Integration.Algebraic.SquareFactor.IntegrationProgram
 open Purelib
 open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Computation.Query
-open Purelib.Approximation.Rational
 
 namespace Observation
+
+universe v
 
 variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.Request}
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
@@ -38,18 +40,18 @@ set_option genInjectivity false in
 structure Request (start : IntegrationLayers.Layer safe 0) (index : Nat) where
   /-- The actual chronological parent with its original construction identity. -/ parent : Realization start index
   /-- The supplied next quarter-radius resolution on the same original path. -/ resolution :
-      Accuracy.Resolution data 1 (Geometric.Basic.quarterRadius 1 (index + 1))
+      Accuracy.Resolution data 1 (quarterRadius 1 (index + 1))
   /-- The request is the exact original next-target resolution. -/ resolution_eq : resolution =
-      Accuracy.resolve safe 1 (by decide) (Geometric.Basic.quarterRadius 1 (index + 1))
-        (Geometric.Basic.quarterRadius_pos (by decide) _)
+      Accuracy.resolve safe 1 (by decide) (quarterRadius 1 (index + 1))
+        (quarterRadius_pos (by decide) _)
 
 namespace Request
 
 /-- Compute the original next accuracy request once while retaining the actual returned chronological parent. -/
 def ofParent {start : IntegrationLayers.Layer safe 0} {index : Nat} (parent : Realization start index) :
     Request start index :=
-  ⟨parent, Accuracy.resolve safe 1 (by decide) (Geometric.Basic.quarterRadius 1 (index + 1))
-    (Geometric.Basic.quarterRadius_pos (by decide) _), rfl⟩
+  ⟨parent, Accuracy.resolve safe 1 (by decide) (quarterRadius 1 (index + 1))
+    (quarterRadius_pos (by decide) _), rfl⟩
 
 /-- Requests at the same original chronological position have the same retained parent and resolution. -/
 theorem eq {start : IntegrationLayers.Layer safe 0} {index : Nat} (first second : Request start index) :
@@ -78,7 +80,7 @@ inductive Question (start : IntegrationLayers.Layer safe 0) where
       (question : IntegrationLayers.Observation.NextQuestion request.parent.val request.resolution)
 
 /-- Compare chronological indices and original source requests without comparing any parent callbacks. -/
-instance {start : IntegrationLayers.Layer safe 0} : DecidableEq (Question start) := fun left right =>
+@[inline] instance {start : IntegrationLayers.Layer safe 0} : DecidableEq (Question start) := fun left right =>
   match left, right with
   | .next index first question, .next otherIndex second otherQuestion =>
       if same : index = otherIndex then by
@@ -98,7 +100,7 @@ inductive Reply (start : IntegrationLayers.Layer safe 0) where
 
 set_option genInjectivity false in
 /-- A reply belongs to a different chronological index or violates the original next-refinement checking boundary. -/
-inductive Invalidity where
+inductive Invalidity : Type 1 where
   /-- Retain the exact requested and reported chronological indices with their proved disagreement. -/ | index
       (expected reported : Nat) (different : reported ≠ expected)
   /-- Retain the original next-refinement invalidity at the exact requested chronological position. -/ | refinement
@@ -120,12 +122,13 @@ private def receive {start : IntegrationLayers.Layer safe 0} {index : Nat} (requ
         exact .ok (Request.eq retained request ▸ actual)
       else .error (.index index reported same)
 
-/-- Forward the actual next-layer request and reject a reply from another chronological position. -/
-private def handler {start : IntegrationLayers.Layer safe 0} {index : Nat} (request : Request start index)
+/-- Forward the next-layer request, rejecting replies from another chronological position. -/
+private def handler {m : Type 1 → Type v} [Monad m]
+    {start : IntegrationLayers.Layer safe 0} {index : Nat} (request : Request start index)
+    (read : Question start → m (Reply start))
     (question : IntegrationLayers.Observation.NextQuestion request.parent.val request.resolution) :
-    Program (Question start) (Reply start) (Except Invalidity
-      (IntegrationLayers.Observation.NextReply request.parent.val request.resolution)) :=
-  (Program.query (.next index request question)).map (receive request)
+    ExceptT Invalidity m (IntegrationLayers.Observation.NextReply request.parent.val request.resolution) :=
+  ExceptT.mk (receive request <$> read (.next index request question))
 
 /-- Assemble the next chronological layer from the exact returned next construction and original parent identity. -/
 private def ofNext {start : IntegrationLayers.Layer safe 0} {index : Nat} (request : Request start index)
@@ -135,55 +138,33 @@ private def ofNext {start : IntegrationLayers.Layer safe 0} {index : Nat} (reque
       (congrArg (fun parent : IntegrationLayers.Layer safe index => (IntegrationLayers.Next.make parent).layer)
         request.parent.property)⟩
 
-/-- Construct the actual returned parent's successor using the same computed request and displayed source calls. -/
-private def successor {start : IntegrationLayers.Layer safe 0} {index : Nat} (parent : Realization start index) :
-    Program (Question start) (Reply start) (Except Invalidity (Realization start (index + 1))) :=
+/-- Retain the exact chronological position when checking a returned next-layer construction. -/
+private def receiveNext {start : IntegrationLayers.Layer safe 0} {index : Nat} (request : Request start index) :
+    Except Invalidity (Except UniformRefinement.Observation.Invalidity
+      (IntegrationLayers.Observation.NextRealization request.parent.val)) →
+      Except Invalidity (Realization start (index + 1))
+  | .error invalid => .error invalid
+  | .ok (.error invalid) => .error (.refinement index invalid)
+  | .ok (.ok next) => .ok (ofNext request next)
+
+/-- Construct the returned parent's successor with one retained resolution and finite checked source calls. -/
+private def successorUsing {m : Type 1 → Type v} [Monad m]
+    {start : IntegrationLayers.Layer safe 0} {index : Nat} (parent : Realization start index)
+    (read : Question start → m (Reply start)) : m (Except Invalidity (Realization start (index + 1))) :=
   let request := Request.ofParent parent
-  let construction := IntegrationLayers.Observation.nextProgram
-    request.parent.val request.resolution request.resolution_eq
-  (construction.substituteChecked (handler request)).map fun result =>
-      match result with
-      | .error invalid => .error invalid
-      | .ok executed =>
-          match executed.value with
-          | .error invalid => .error (.refinement index invalid)
-          | .ok next => .ok (ofNext request next)
+  receiveNext request <$> (IntegrationLayers.Observation.nextUsing request.parent.val request.resolution
+    request.resolution_eq (handler request read)).run
 
-/-- Construct a requested chronological layer from the supplied retained initial layer, reusing each returned parent. -/
-def program (start : IntegrationLayers.Layer safe 0) : (index : Nat) →
-    Program (Question start) (Reply start) (Except Invalidity (Realization start index))
-  | 0 => .pure (.ok ⟨start, rfl⟩)
-  | index + 1 => (program start index).bind fun result =>
-      match result with
-      | .error invalid => .pure (.error invalid)
-      | .ok parent => successor parent
+/-- Construct a finite chronological layer sequence, passing each actual returned parent to its successor. -/
+def layerFromUsing {m : Type 1 → Type v} [Monad m]
+    (start : IntegrationLayers.Layer safe 0) (read : Question start → m (Reply start)) :
+    (index : Nat) → m (Except Invalidity (Realization start index))
+  | 0 => pure (.ok ⟨start, rfl⟩)
+  | index + 1 => layerFromUsing start read index >>= fun result => match result with
+      | .error invalid => pure (.error invalid)
+      | .ok parent => successorUsing parent read
 
-/-- Transport an already constructed chronological program along equality of its retained initial-layer owner. -/
-@[expose] def castStart {start other : IntegrationLayers.Layer safe 0} (same : start = other) {index : Nat}
-    (construction : Program (Question start) (Reply start) (Except Invalidity (Realization start index))) :
-    Program (Question other) (Reply other) (Except Invalidity (Realization other index)) := by
-  cases same
-  exact construction
-
-/-- Record the original finite layer sequence and all reached next-refinement source requests. -/
-def layerFrom (start : IntegrationLayers.Layer safe 0) (index : Nat) :
-    Protocol (Question start) (Reply start) (Except Invalidity (Realization start index)) :=
-  (program start index).protocol
-
-/-- Original replies to a retained request pass chronological checking unchanged. -/
-private theorem handler_value {start : IntegrationLayers.Layer safe 0} {index : Nat} (request : Request start index)
-    (question : IntegrationLayers.Observation.NextQuestion request.parent.val request.resolution) :
-    ((handler request question).protocol.run answer).value =
-      .ok (IntegrationLayers.Observation.nextAnswer request.parent.val request.resolution question) := by
-  rewrite [handler, Program.map_execution, Protocol.map_run_value]
-  change receive request (.next index request
-    (IntegrationLayers.Observation.nextAnswer request.parent.val request.resolution question)) = _
-  unfold receive
-  dsimp only
-  rewrite [dif_pos rfl]
-  rfl
-
-/-- Every successful realization retains precisely its original chronological layer. -/
+/-- Every successful realization retains exactly its original chronological layer. -/
 private theorem realization_eq {start : IntegrationLayers.Layer safe 0} {index : Nat}
     (actual : Realization start index) : actual = ⟨IntegrationProgram.layerFrom start index, rfl⟩ := by
   cases actual with
@@ -191,44 +172,76 @@ private theorem realization_eq {start : IntegrationLayers.Layer safe 0} {index :
       cases same
       rfl
 
-/-- Original next-layer replies preserve the exact successor of the retained chronological parent. -/
-private theorem successor_value {start : IntegrationLayers.Layer safe 0} {index : Nat}
-    (parent : Realization start index) : ((successor parent).protocol.run answer).value =
-      .ok ⟨IntegrationProgram.layerFrom start (index + 1), rfl⟩ := by
-  rewrite [successor, Program.map_execution, Protocol.map_run_value,
-    Program.substituteChecked_value _ _ _
-      (IntegrationLayers.Observation.nextAnswer (Request.ofParent parent).parent.val
-        (Request.ofParent parent).resolution) (handler_value (Request.ofParent parent))]
-  dsimp only
-  rewrite [IntegrationLayers.Observation.nextProgram_value]
-  exact congrArg Except.ok (realization_eq _)
+/-- Correct source replies pass chronological checking at the same retained request. -/
+private theorem handler_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    {start : IntegrationLayers.Layer safe 0} {index : Nat} (request : Request start index)
+    (read : Question start → m (Reply start))
+    (correct : ∀ question, laws.Holds (read question) (answer question))
+    (question : IntegrationLayers.Observation.NextQuestion request.parent.val request.resolution) :
+    (laws.exceptT Invalidity).Holds (handler request read question)
+      (IntegrationLayers.Observation.nextAnswer request.parent.val request.resolution question) := by
+  have same : receive request (answer (.next index request question)) =
+      .ok (IntegrationLayers.Observation.nextAnswer request.parent.val request.resolution question) := by
+    unfold receive answer
+    dsimp only
+    rewrite [dite_eq_left rfl]
+    rfl
+  have actual := laws.map (receive request) (correct (.next index request question))
+  rewrite [same] at actual
+  exact actual
 
-/-- Every finite chronological sequence returns its exact original layer under the original displayed source replies. -/
-private theorem program_value_spec (start : IntegrationLayers.Layer safe 0) (index : Nat) :
-    ((program start index).protocol.run answer).value = .ok ⟨IntegrationProgram.layerFrom start index, rfl⟩ := by
+/-- Original replies assemble the exact successor using the actual retained chronological parent. -/
+private theorem successorUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    {start : IntegrationLayers.Layer safe 0} {index : Nat} (parent : Realization start index)
+    (read : Question start → m (Reply start))
+    (correct : ∀ question, laws.Holds (read question) (answer question)) :
+    laws.Holds (successorUsing parent read)
+      (.ok ⟨IntegrationProgram.layerFrom start (index + 1), rfl⟩) := by
+  let request := Request.ofParent parent
+  have before := IntegrationLayers.Observation.nextUsing_returns (laws.exceptT Invalidity)
+    request.parent.val request.resolution request.resolution_eq (handler request read)
+    (handler_returns laws request read correct)
+  have after := laws.map (receiveNext request) before
+  change laws.Holds _
+    (Except.ok (ε := Invalidity) (ofNext request ⟨IntegrationLayers.Next.make request.parent.val, rfl⟩)) at after
+  rewrite [realization_eq (ofNext request ⟨IntegrationLayers.Next.make request.parent.val, rfl⟩)] at after
+  exact after
+
+/-- Correct supplied callbacks retain every finite original chronological layer and its cached construction identity. -/
+theorem layerFromUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    (start : IntegrationLayers.Layer safe 0) (read : Question start → m (Reply start))
+    (correct : ∀ question, laws.Holds (read question) (answer question)) (index : Nat) :
+    laws.Holds (layerFromUsing start read index) (.ok ⟨IntegrationProgram.layerFrom start index, rfl⟩) := by
   induction index with
-  | zero => rfl
+  | zero => exact laws.pure _
   | succ index induction =>
-      rewrite [program, Program.bind_execution, Protocol.bind_run_value, induction]
-      dsimp only
-      exact successor_value _
+      change laws.Holds (layerFromUsing start read index >>= fun result => match result with
+        | .error invalid => pure (.error invalid)
+        | .ok parent => successorUsing parent read) _
+      apply laws.bind induction
+      exact successorUsing_returns laws _ read correct
 
-/-- The expandable chronological construction retains the exact original layer and its defining identity. -/
-theorem program_value (start : IntegrationLayers.Layer safe 0) (index : Nat) :
-    ((program start index).protocol.run answer).value = .ok ⟨IntegrationProgram.layerFrom start index, rfl⟩ :=
-  program_value_spec start index
+/-- Record the finite original layer sequence and every reached next-refinement source request. -/
+def layerFrom (start : IntegrationLayers.Layer safe 0) (index : Nat) :
+    Protocol (Question start) (Reply start) (Except Invalidity (Realization start index)) :=
+  layerFromUsing start Protocol.query index
+
+/-- Original replies preserve the exact chronological layer and complete construction identity. -/
+theorem layerFrom_value (start : IntegrationLayers.Layer safe 0) (index : Nat) :
+    ((layerFrom start index).run answer).value = .ok ⟨IntegrationProgram.layerFrom start index, rfl⟩ :=
+  layerFromUsing_returns (Protocol.Returns.ofRun answer) start Protocol.query (fun _ => rfl) index
 
 /-- Complete layer-sequence execution preserves the original layer and every chronological callback in order. -/
 theorem layerFrom_execution (start : IntegrationLayers.Layer safe 0) (index : Nat) :
     (layerFrom start index).run answer =
       ⟨.ok ⟨IntegrationProgram.layerFrom start index, rfl⟩, ((layerFrom start index).run answer).trace⟩ :=
-  Basic.Execution.ext (program_value start index) rfl
+  Basic.Execution.ext (layerFrom_value start index) rfl
 
 /-- Replay reconstructs the same finite original layer sequence from its saved source replies without callbacks. -/
 theorem layerFrom_replay (start : IntegrationLayers.Layer safe 0) (index : Nat) :
     (layerFrom start index).replayExact ((layerFrom start index).run answer).trace =
       .ok (.ok ⟨IntegrationProgram.layerFrom start index, rfl⟩) :=
-  ((layerFrom start index).replayExact_run answer).trans (congrArg Except.ok (program_value start index))
+  ((layerFrom start index).replayExact_run answer).trans (congrArg Except.ok (layerFrom_value start index))
 
 /-- Outside-request changes preserve the entire original chronological layer and ordered source trace. -/
 theorem payload_erasure {Payload : Type} (start : IntegrationLayers.Layer safe 0) (index : Nat) (payload : Payload)
@@ -254,10 +267,10 @@ def ModelRealization.ofLayer {start : IntegrationLayers.Layer safe 0} {index : N
       actual.property).trans (cachedFrom_stage start index).symm
   ⟨model, same⟩
 
-/-- Construct the complete original cached stage from the actual returned chronological layer and its same model. -/
-def modelProgram (start : IntegrationLayers.Layer safe 0) (index : Nat) :
-    Program (Question start) (Reply start) (Except Invalidity (ModelRealization start index)) :=
-  (program start index).map (Except.map ModelRealization.ofLayer)
+/-- Cache the complete original stage from its actual returned chronological layer. -/
+def model (start : IntegrationLayers.Layer safe 0) (index : Nat) :
+    Protocol (Question start) (Reply start) (Except Invalidity (ModelRealization start index)) :=
+  (layerFrom start index).map (Except.map ModelRealization.ofLayer)
 
 /-- A successful model realization retains exactly the original stage and all its cached readbacks. -/
 private theorem modelRealization_eq {start : IntegrationLayers.Layer safe 0} {index : Nat}
@@ -268,9 +281,9 @@ private theorem modelRealization_eq {start : IntegrationLayers.Layer safe 0} {in
       rfl
 
 /-- Original chronological source replies preserve the complete original cached stage, including model and readbacks. -/
-theorem modelProgram_value (start : IntegrationLayers.Layer safe 0) (index : Nat) :
-    ((modelProgram start index).protocol.run answer).value = .ok ⟨(cachedFrom start).stage index, rfl⟩ := by
-  rewrite [modelProgram, Program.map_execution, Protocol.map_run_value, program_value]
+theorem model_value (start : IntegrationLayers.Layer safe 0) (index : Nat) :
+    ((model start index).run answer).value = .ok ⟨(cachedFrom start).stage index, rfl⟩ := by
+  rewrite [model, Protocol.map_run_value, layerFrom_value]
   exact congrArg Except.ok (modelRealization_eq _)
 
 end Observation

@@ -1,6 +1,6 @@
 --- a/Std/Data/DHashMap/Internal/Defs.lean
 +++ b/Std/Data/DHashMap/Internal/Defs.lean
-@@ -179,7 +179,7 @@
+@@ -180,7 +180,7 @@
  /-- Internal implementation detail of the hash map -/
  @[inline] def emptyWithCapacity (capacity := 8) : Raw₀ α β :=
    ⟨⟨0, Array.replicate (numBucketsForCapacity capacity).nextPowerOfTwo AssocList.nil⟩,
@@ -9,7 +9,7 @@
  
  -- Take `hash` as a function instead of `Hashable α` as per
  -- https://github.com/leanprover/lean4/issues/4191
-@@ -188,14 +188,14 @@
+@@ -189,7 +189,7 @@
      (a : α) (b : β a) : { d : Array (AssocList α β) // 0 < d.size } :=
    let ⟨data, hd⟩ := data
    let ⟨i, h⟩ := mkIdx data.size hd (hash a)
@@ -18,15 +18,18 @@
  
  /-- Copies all the entries from `buckets` into a new hash map with a larger capacity. -/
  def expand [Hashable α] (data : { d : Array (AssocList α β) // 0 < d.size }) :
-     { d : Array (AssocList α β) // 0 < d.size } :=
-   let ⟨data, hd⟩ := data
+@@ -198,7 +198,9 @@
    let nbuckets := data.size * 2
--  go 0 data ⟨Array.replicate nbuckets AssocList.nil, by simpa [nbuckets] using Nat.mul_pos hd Nat.two_pos⟩
-+  go 0 data ⟨Array.replicate nbuckets AssocList.nil, by rewrite [Array.size_replicate]; exact Nat.mul_pos hd Nat.two_pos⟩
+   -- `propagateMark` is necessary so the resized hashmap is also forcibly linear
+   go 0 data ⟨data.propagateMark (Array.replicate nbuckets AssocList.nil),
+-    by simpa [nbuckets] using Nat.mul_pos hd Nat.two_pos⟩
++    by
++      rewrite [Array.propagateMark_eq, Array.size_replicate]
++      exact Nat.mul_pos hd Nat.two_pos⟩
  where
    /-- Inner loop of `expand`. Copies elements `source[i...*]` into `target`,
    destroying `source` in the process. -/
-@@ -211,7 +211,7 @@
+@@ -214,7 +216,7 @@
        go (i+1) source target
      else target
    termination_by source.size - i
@@ -35,7 +38,7 @@
  /-- Internal implementation detail of the hash map -/
  @[inline] def expandIfNecessary [BEq α] [Hashable α] (m : Raw₀ α β) : Raw₀ α β :=
    let ⟨⟨size, buckets⟩, hm⟩ := m
-@@ -228,11 +228,11 @@
+@@ -231,11 +233,11 @@
    let bkt := buckets[i]
    if bkt.contains a then
      let buckets' := buckets.uset i .nil h
@@ -49,7 +52,7 @@
  
  /-- Internal implementation detail of the hash map -/
  @[specialize] def modify [BEq α] [Hashable α] [LawfulBEq α] (m : Raw₀ α β) (a : α) (f : β a → β a) :
-@@ -244,7 +244,7 @@
+@@ -247,7 +249,7 @@
    if bucket.contains a then
      let buckets := buckets.uset i .nil hi
      let bucket := bucket.modify a f
@@ -58,7 +61,7 @@
    else
      m
  
-@@ -258,7 +258,7 @@
+@@ -261,7 +263,7 @@
    if bucket.contains a then
      let buckets := buckets.uset i .nil hi
      let bucket := AssocList.Const.modify a f bucket
@@ -67,7 +70,7 @@
    else
      m
  
-@@ -272,14 +272,14 @@
+@@ -275,14 +277,14 @@
      let buckets' := buckets.uset i .nil h
      let bkt' := bkt.alter a f
      let size' := if bkt'.contains a then size else size - 1
@@ -84,7 +87,7 @@
  
  /-- Internal implementation detail of the hash map -/
  @[specialize] def Const.alter [BEq α] [Hashable α] {β : Type v} (m : Raw₀ α (fun _ => β)) (a : α)
-@@ -291,14 +291,14 @@
+@@ -294,14 +296,14 @@
      let buckets' := buckets.uset i .nil h
      let bkt' := AssocList.Const.alter a f bkt
      let size' := if bkt'.contains a then size else size - 1
@@ -101,7 +104,7 @@
  
  /-- Internal implementation detail of the hash map -/
  @[inline] def containsThenInsert [BEq α] [Hashable α] (m : Raw₀ α β) (a : α) (b : β a) :
-@@ -308,11 +308,11 @@
+@@ -311,11 +313,11 @@
    let bkt := buckets[i]
    if bkt.contains a then
      let buckets' := buckets.uset i .nil h
@@ -115,7 +118,7 @@
  
  /-- Internal implementation detail of the hash map -/
  @[inline] def containsThenInsertIfNew [BEq α] [Hashable α] (m : Raw₀ α β) (a : α) (b : β a) :
-@@ -325,7 +325,7 @@
+@@ -328,7 +330,7 @@
    else
      let size'    := size + 1
      let buckets' := buckets.uset i (AssocList.cons a b bkt) h
@@ -124,7 +127,7 @@
  
  /-- Internal implementation detail of the hash map -/
  def insertIfNew [BEq α] [Hashable α] (m : Raw₀ α β) (a : α) (b : β a) : Raw₀ α β :=
-@@ -337,7 +337,7 @@
+@@ -340,7 +342,7 @@
    else
      let size'    := size + 1
      let buckets' := buckets.uset i (AssocList.cons a b bkt) h
@@ -133,7 +136,7 @@
  
  /-- Internal implementation detail of the hash map -/
  @[inline] def getThenInsertIfNew? [BEq α] [Hashable α] [LawfulBEq α] (m : Raw₀ α β) (a : α)
-@@ -349,7 +349,7 @@
+@@ -352,7 +354,7 @@
    | none =>
      let size'    := size + 1
      let buckets' := buckets.uset i (AssocList.cons a b bkt) h
@@ -142,7 +145,7 @@
    | some v => (some v, ⟨⟨size, buckets⟩, hm⟩)
  
  /-- Internal implementation detail of the hash map -/
-@@ -369,49 +369,49 @@
+@@ -373,49 +375,49 @@
      β a :=
    let ⟨⟨_, buckets⟩, h⟩ := m
    let idx := mkIdx buckets.size h (hash a)
@@ -199,7 +202,7 @@
  
  /-- Internal implementation detail of the hash map -/
  def erase [BEq α] [Hashable α] (m : Raw₀ α β) (a : α) : Raw₀ α β :=
-@@ -420,7 +420,7 @@
+@@ -424,7 +426,7 @@
    let bkt := buckets[i]
    if bkt.contains a then
      let buckets' := buckets.uset i .nil h
@@ -208,7 +211,7 @@
    else
      ⟨⟨size, buckets⟩, hb⟩
  
-@@ -521,20 +521,20 @@
+@@ -525,20 +527,20 @@
      (hma : m.contains a) : β :=
    let ⟨⟨_, buckets⟩, h⟩ := m
    let idx := mkIdx buckets.size h (hash a)
@@ -232,7 +235,7 @@
  
  /-- Internal implementation detail of the hash map -/
  @[inline] def Const.getThenInsertIfNew? [BEq α] [Hashable α] (m : Raw₀ α (fun _ => β)) (a : α)
-@@ -546,7 +546,7 @@
+@@ -550,7 +552,7 @@
    | none =>
      let size'    := size + 1
      let buckets' := buckets.uset i (AssocList.cons a b bkt) h
@@ -241,7 +244,7 @@
    | some v => (some v, ⟨⟨size, buckets⟩, hm⟩)
  
  /-- Internal implementation detail of the hash map -/
-@@ -583,19 +583,19 @@
+@@ -587,19 +589,19 @@
  def getKey [BEq α] [Hashable α] (m : Raw₀ α β) (a : α) (hma : m.contains a) : α :=
    let ⟨⟨_, buckets⟩, h⟩ := m
    let idx := mkIdx buckets.size h (hash a)

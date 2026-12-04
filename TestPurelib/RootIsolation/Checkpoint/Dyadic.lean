@@ -25,6 +25,10 @@ mode; no existing numerical store or continued-root request is used.
 
 namespace TestPurelib.RootIsolation.Checkpoint.Dyadic
 
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
 open Purelib
 open Purelib.RootIsolation
 open Purelib.Polynomial
@@ -115,7 +119,8 @@ private def coordinateBits (box : Box) : Nat :=
     (fun prior value => max prior (max (value.num.natAbs.log2 + 1) (value.den.log2 + 1))) 0
 
 /-- Run the single exact request under its explicit producer or saved-only stage policy. -/
-private def run (mode : String) (directory : System.FilePath) : IO Unit := do
+private def run (inputControl : WindingCheckpoint.Control IO) (mode : String)
+    (directory : System.FilePath) : IO Unit := do
   unless mode == "produce" || mode == "saved-only" do throw (IO.userError "expected produce or saved-only")
   let savedOnly := mode == "saved-only"
   let input := powerInput ⟨2, by decide⟩ (by decide)
@@ -123,7 +128,8 @@ private def run (mode : String) (directory : System.FilePath) : IO Unit := do
   let current ← adversarial input elimination
   unless 1024 ≤ coordinateBits current.box do throw (IO.userError "adversarial denominator fixture became small")
   let columns : ClearanceCheckpoint.Control IO := { savedOnly := savedOnly }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
   let started ← IO.monoMsNow
   let saved ← RawSubdivisionCheckpoint.dyadicResult input elimination
     (.separated columns _ input.nonzero input.degreePositive) winding savedOnly directory current
@@ -160,7 +166,8 @@ The interruption hook runs only after an atomic column or winding save. A
 successful continuation retains the full state readbacks at the same source
 and accuracy; saved replay requires those exact bytes and all checkpoints.
 -/
-private def runRaw (mode : String) (directory : System.FilePath) : IO Unit := do
+private def runRaw (inputControl : WindingCheckpoint.Control IO) (mode : String)
+    (directory : System.FilePath) : IO Unit := do
   unless mode == "raw-produce" || mode == "raw-saved-only" || mode == "raw-interrupt" do
     throw (IO.userError "expected raw-produce, raw-saved-only or raw-interrupt")
   let savedOnly := mode == "raw-saved-only"
@@ -170,7 +177,9 @@ private def runRaw (mode : String) (directory : System.FilePath) : IO Unit := do
   let afterSave : IO Unit := if mode == "raw-interrupt" then
     throw (IO.userError "raw checkpoint interruption after atomic save") else pure ()
   let columns : ClearanceCheckpoint.Control IO := { savedOnly := savedOnly, afterSave := afterSave }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly, afterSave := afterSave }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy (m := IO) false (pure ()) none) with
+      savedOnly := savedOnly, afterSave := afterSave }
   let saved ← RawRefinementCheckpoint.refine input elimination rfl
     (.separated columns _ input.nonzero input.degreePositive) columns winding savedOnly directory
     current.raw (1 / 16) (by decide)
@@ -197,10 +206,18 @@ private def runRaw (mode : String) (directory : System.FilePath) : IO Unit := do
 end TestPurelib.RootIsolation.Checkpoint.Dyadic
 
 /-- Run exactly one adversarial-denominator request under the selected checkpoint policy. -/
-public def main (arguments : List String) : IO Unit := do
+public unsafe def main (arguments : List String) : IO Unit := do
   match arguments with
-  | ["raw-produce", directory] => TestPurelib.RootIsolation.Checkpoint.Dyadic.runRaw "raw-produce" directory
-  | ["raw-saved-only", directory] => TestPurelib.RootIsolation.Checkpoint.Dyadic.runRaw "raw-saved-only" directory
-  | ["raw-interrupt", directory] => TestPurelib.RootIsolation.Checkpoint.Dyadic.runRaw "raw-interrupt" directory
-  | [mode, directory] => TestPurelib.RootIsolation.Checkpoint.Dyadic.run mode directory
+  | ["raw-produce", directory] =>
+      TestPurelib.RootIsolation.Checkpoint.Dyadic.runRaw
+        (WindingCheckpoint.Control.standardIO false (pure ()) none) "raw-produce" directory
+  | ["raw-saved-only", directory] =>
+      TestPurelib.RootIsolation.Checkpoint.Dyadic.runRaw
+        (WindingCheckpoint.Control.standardIO false (pure ()) none) "raw-saved-only" directory
+  | ["raw-interrupt", directory] =>
+      TestPurelib.RootIsolation.Checkpoint.Dyadic.runRaw
+        (WindingCheckpoint.Control.standardIO false (pure ()) none) "raw-interrupt" directory
+  | [mode, directory] =>
+      TestPurelib.RootIsolation.Checkpoint.Dyadic.run
+        (WindingCheckpoint.Control.standardIO false (pure ()) none) mode directory
   | _ => throw (IO.userError "expected MODE DIRECTORY")

@@ -80,9 +80,9 @@ theorem original_preparation : (samples.preparations.get node0).val =
 theorem source_value : (Layer.Parameter.sourceRoot layer samples.roots node0).value =
     (samples.preparations.get node0).val.denominator := by
   unfold Layer.Parameter.sourceRoot
-  rewrite [CertifiedSquareRoot.Certificate.castParameter_value,
-    Radial.Parameter.Roots.Sampling.Jet.sourceRoot_value]
-  exact (samples.roots.get node0).val.source_value
+  rewrite [CertifiedSquareRoot.Certificate.castParameter_value]
+  exact (Radial.Parameter.Roots.Sampling.Jet.sourceRoot_value (samples.roots.get node0).val).trans
+    (samples.roots.get node0).val.source_value
 
 /-- The full source cubic certificate remains operationally linked to the identical original geometric input process. -/
 def source_agrees : Approximation.Gaussian.Equivalence.NamedEquivalent

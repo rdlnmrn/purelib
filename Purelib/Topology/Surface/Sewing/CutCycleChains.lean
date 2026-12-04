@@ -6,10 +6,8 @@ import Purelib.Data.Vector.Basic
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Topology.Surface.Cut.JumpPaths
 public import Purelib.Topology.Surface.Word.Pairing
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 open Purelib

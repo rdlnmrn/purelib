@@ -10,7 +10,7 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import all Purelib.RootIsolation.Isolation.Owner.Region.Uniqueness
+import Purelib.RootIsolation.Isolation.Owner.Region.Uniqueness
 
 import Purelib.RootIsolation.Power.Isolation
 import Purelib.RootIsolation.Power.Isolation.Track

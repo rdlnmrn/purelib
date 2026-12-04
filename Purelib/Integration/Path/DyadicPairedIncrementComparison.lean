@@ -1,18 +1,16 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Field
@@ -22,6 +20,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-! Full paired-path comparison from increment errors. Every dyadic sample
@@ -115,9 +114,9 @@ theorem increments_area_difference_bound (left right : Fraction.Rational → Sto
         (last - first) ^ 4 := by
   let pairs := DyadicPairedIncrementComparison.incrementPairs left right depth first last
   have bounded := PairedIncrementComparison.area_difference_bound pairs
-    (Fraction.Order.Arithmetic.mul_nonneg_direct (Geometric.Basic.quarterRadius_nonneg errorNonnegative depth)
+    (Fraction.Order.Arithmetic.mul_nonneg_direct (quarterRadius_nonneg errorNonnegative depth)
       (Fraction.Order.Arithmetic.sq_nonneg_direct _))
-    (Fraction.Order.Arithmetic.mul_nonneg_direct (Geometric.Basic.quarterRadius_nonneg slopeNonnegative depth)
+    (Fraction.Order.Arithmetic.mul_nonneg_direct (quarterRadius_nonneg slopeNonnegative depth)
       (Fraction.Order.Arithmetic.sq_nonneg_direct _))
     (by
       intro pair member
@@ -142,13 +141,13 @@ theorem increments_area_difference_bound (left right : Fraction.Rational → Sto
   rw [DyadicPairedIncrementComparison.incrementPairs_left, DyadicPairedIncrementComparison.incrementPairs_right, length]
     at bounded
   have cancel (value : Fraction.Rational) : (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) *
-    Geometric.Basic.quarterRadius value depth = value := by
+    quarterRadius value depth = value := by
     rw [pow_two, mul_assoc]
     exact Geometric.DyadicCount.dyadic_count_cancel value depth
   exact bounded.trans_eq (by
     calc
-      _ = 16 * ((((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * Geometric.Basic.quarterRadius error depth) *
-        ((((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * Geometric.Basic.quarterRadius slope depth) * (last - first) ^ 4
+      _ = 16 * ((((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * quarterRadius error depth) *
+        ((((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * quarterRadius slope depth) * (last - first) ^ 4
           := by ring1
       _ = _ := by rw [cancel, cancel])
 

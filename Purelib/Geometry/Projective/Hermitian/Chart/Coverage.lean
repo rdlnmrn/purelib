@@ -20,9 +20,7 @@ import Purelib.RationalFunctions.Curve.Canonical.Circle.Basic
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Coverage
 import Purelib.RationalFunctions.Curve.Canonical.Line
 import Purelib.RationalFunctions.Curve.Transform
-import Init.Data.List.Lemmas
 import Init.Prelude
-import Init.SimpLemmas
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic

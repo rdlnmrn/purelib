@@ -14,7 +14,6 @@ import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Riemann.RootContinuation.ClearBoxRootNegation
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

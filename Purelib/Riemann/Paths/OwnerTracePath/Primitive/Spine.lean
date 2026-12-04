@@ -23,7 +23,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath.Primitive
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -113,6 +112,23 @@ end Stationary
   | start, _, _, _, .cons _ tail => expression.Defined start ∧ Defined expression tail
 
 namespace Defined
+
+/-- Pointwise denominator evidence from each original Owner covers every vertex of the same owner path.
+
+The polynomial and expression remain abstract during the structural
+proof. Each nil or cons branch uses the evidence for its exact original
+point and Owner; no path, link, observation or Owner is reconstructed.
+-/
+theorem ofPointwise {expression : Expression polynomial}
+    (atPoint : ∀ (point : Canonical) (_owner : Owner (polynomial.eval point)), expression.Defined point) :
+    ∀ {start finish : Canonical} {left : Owner (polynomial.eval start)}
+      {right : Owner (polynomial.eval finish)} (path : OwnerPath polynomial start left finish right),
+      Defined expression path := by
+  intro start finish left right path
+  induction path with
+  | nil point owner => exact atPoint point owner
+  | @cons start _middle _finish left _center _right _link _tail tailDefined =>
+      exact ⟨atPoint start left, tailDefined⟩
 
 /-- Read the common expression's genuine denominator-domain evidence at this same original source vertex. -/
 theorem first {expression : Expression polynomial} {start finish : Canonical}
@@ -456,6 +472,61 @@ theorem castPath_first_value {nextPath : OwnerPath polynomial start left finish 
 theorem castPath_last_value {nextPath : OwnerPath polynomial start left finish right} (equal : path = nextPath)
     (observed : Spine expression accuracy path) : (castPath equal observed).last.value = observed.last.value := by
   cases equal
+  rfl
+
+end Spine
+
+namespace Spine
+
+variable {expression : Expression polynomial} {accuracy : AccuracyRequest}
+variable {start finish nextStart nextFinish : Canonical}
+variable {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+variable {nextLeft : Owner (polynomial.eval nextStart)} {nextRight : Owner (polynomial.eval nextFinish)}
+variable {path : OwnerPath polynomial start left finish right}
+variable (startEq : start = nextStart) (finishEq : finish = nextFinish)
+variable (leftEq : HEq left nextLeft) (rightEq : HEq right nextRight)
+variable (target : OwnerPath polynomial nextStart nextLeft nextFinish nextRight)
+variable (same : HEq target path) (observed : Spine expression accuracy path)
+
+/-- Reindex one whole observation cache onto a supplied path using its original endpoint and Owner witnesses.
+
+The endpoint cast precedes the whole-path transport. Both operations retain
+the supplied vertices, requests and stationary comparisons; no observation
+or path producer is executed.
+-/
+def reindex : Spine expression accuracy target :=
+  let sampled := castEndpoints startEq finishEq leftEq rightEq observed
+  have actual : path.castEndpoints startEq finishEq leftEq rightEq = target := by
+    cases startEq
+    cases finishEq
+    cases eq_of_heq leftEq
+    cases eq_of_heq rightEq
+    exact (eq_of_heq same).symm
+  castPath actual sampled
+
+/-- Supplied-path reindexing retains the entire original observation cache heterogeneously. -/
+theorem reindex_heq : HEq (reindex startEq finishEq leftEq rightEq target same observed) observed := by
+  unfold reindex
+  exact (castPath_heq _ _).trans (castEndpoints_heq _ _ _ _ observed)
+
+/-- Supplied-path reindexing preserves the original source observation value. -/
+theorem reindex_first_value :
+    (reindex startEq finishEq leftEq rightEq target same observed).first.value = observed.first.value := by
+  cases startEq
+  cases finishEq
+  cases eq_of_heq leftEq
+  cases eq_of_heq rightEq
+  cases eq_of_heq same
+  rfl
+
+/-- Supplied-path reindexing preserves the distinct original terminal observation value. -/
+theorem reindex_last_value :
+    (reindex startEq finishEq leftEq rightEq target same observed).last.value = observed.last.value := by
+  cases startEq
+  cases finishEq
+  cases eq_of_heq leftEq
+  cases eq_of_heq rightEq
+  cases eq_of_heq same
   rfl
 
 end Spine

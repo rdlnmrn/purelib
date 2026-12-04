@@ -28,7 +28,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners

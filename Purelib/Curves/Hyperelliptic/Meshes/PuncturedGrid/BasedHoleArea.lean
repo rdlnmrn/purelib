@@ -26,7 +26,6 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 import Purelib.Topology.Surface.Boundary.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid

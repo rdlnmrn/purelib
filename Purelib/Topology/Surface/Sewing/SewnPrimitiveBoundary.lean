@@ -7,7 +7,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -18,7 +17,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Algebra.Ring.Defs

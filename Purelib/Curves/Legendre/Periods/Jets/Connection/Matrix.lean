@@ -1,6 +1,5 @@
 module
 
-meta import Lean.Elab.Tactic.RCases
 public import Purelib.Curves.Legendre.Periods.Jets.Connection
 public import Purelib.Curves.Legendre.PicardFuchs.Clearance.Increment
 public import Purelib.LinearAlgebra.Gaussian.Norm
@@ -86,7 +85,7 @@ theorem matrixVector_cleared {parameter : Canonical}
   rewrite [matrixVector_apply, sumFin_succ, sumFin_succ]
   change ParameterClearance.connectionDenominator parameter *
     (matrix parameter row 0 * values 0 + (matrix parameter row 1 * values 1 + 0)) = _
-  rewrite [matrix_apply, matrix_apply, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rewrite [matrix_apply, matrix_apply, ite_eq_left rfl, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
   have first := Algebra.Field.ExplicitField.div_mul_cancel
     (connectionReduction parameter row).basisConstant clearance.connectionDenominator_ne_zero
   have last := Algebra.Field.ExplicitField.div_mul_cancel
@@ -185,7 +184,7 @@ private theorem numerator_normSq_le_of_bound (parameter : Canonical) (ceiling : 
         add_le_add_direct ((Norm.Basic.normSq_nonneg parameter).trans bounded) (Fraction.Order.Basic.le_refl _)
   rcases Data.Fin.Two.finTwo_cases column with equal | equal
   · subst column
-    rewrite [if_pos rfl]
+    rewrite [ite_eq_left rfl]
     rcases Data.Fin.Two.finTwo_cases row with equal | equal
     · subst row
       rewrite [connectionReduction_zero]
@@ -194,7 +193,7 @@ private theorem numerator_normSq_le_of_bound (parameter : Canonical) (ceiling : 
       rewrite [connectionReduction_one]
       exact parameterBound
   · subst column
-    rewrite [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+    rewrite [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
     rcases Data.Fin.Two.finTwo_cases row with equal | equal
     · subst row
       rewrite [connectionReduction_zero]
@@ -290,6 +289,25 @@ theorem matrixVector_le {parameter : Canonical} (clearance : ParameterClearance 
     (by decide : (0 : Rational) ≤ 2)
   exact (Norm.matrixVector_le (matrix (parameter + increment)) values).trans
     (mul_le_mul_of_nonneg_right_direct coefficients (Norm.vector_nonnegative values))
+
+/-- An upper bound on the original parameter quadrance gives a common matrix ceiling.
+
+The increment and denominator factors use the same two original pole
+floors. Only the parameter's quadrance is replaced by its supplied upper
+bound.
+-/
+theorem matrixCeiling_le_of_quadrance {parameter : Canonical} (clearance : ParameterClearance parameter)
+    {bound : Rational} (bounded : Norm.Basic.normSq parameter ≤ bound) :
+    matrixCeiling clearance ≤
+      4 * ((2 * (bound + min clearance.zeroBound clearance.oneBound / 4) + 1) *
+        (4 * (clearance.zeroBound / 4) * (clearance.oneBound / 4))⁻¹) := by
+  have parameterBound := mul_le_mul_of_nonneg_left_direct
+    (add_le_add_direct bounded (Fraction.Order.Basic.le_refl clearance.incrementBound))
+    (by decide +kernel : (0 : Rational) ≤ 2)
+  unfold matrixCeiling parameterCeiling
+  exact mul_le_mul_of_nonneg_left_direct
+    (mul_le_mul_of_nonneg_right_direct (add_le_add_direct parameterBound (Fraction.Order.Basic.le_refl 1))
+      (Fraction.Order.Field.inv_pos_direct (denominatorFloor_positive clearance)).le) (by decide +kernel)
 
 end Purelib.Curves.Legendre.Periods.Jets.Connection
 

@@ -4,7 +4,6 @@ import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Approximation.Gaussian.Name.Apart.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

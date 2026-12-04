@@ -8,11 +8,8 @@ import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Weighted.Enclosure.Process
 
 import Purelib.Approximation.Observation.Basic
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Cylinder.Process
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.Rational.Budget.Dyadic
 import Mathlib.Order.Basic
@@ -40,7 +37,6 @@ open Purelib.Geometry.Projective
 
 open Purelib.Geometry.Projective.Line.Basic
 
-section
 section
 @[expose] public section
 
@@ -127,21 +123,8 @@ end Purelib.Data.CCL.Encoding.Cylinder
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Progressive threshold probabilities from finite CCL prefixes
-
-A lower-threshold event can be decided after one finite prefix request when
-each displayed witness probe has an explicit positive rational margin from
-the threshold.  The requested completed-block count makes every current
-probe enclosure narrower than that margin, so every finite row is classified
-and the resulting probability enclosure has width zero.  No eventual CCL
-point or infinite refinement sequence is introduced.
--/
 
 namespace Purelib.Approximation.CCL.Prefix
 namespace PrefixFamilyProcess

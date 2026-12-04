@@ -3,7 +3,6 @@ import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Dependent
-import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -44,7 +43,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 

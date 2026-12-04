@@ -336,7 +336,7 @@ theorem Sidecar.compare_equal {realization : Realization K} {first second : Cohe
     (left.compare right).outcome = .equal same (left.equivalent_of_coordinates right same) := by
   unfold Sidecar.compare
   dsimp only
-  rewrite [dif_pos same]
+  rewrite [dite_eq_left same]
   rfl
 
 /-- Unequal retained coordinates select the computed obstruction to every original-channel agreement. -/
@@ -346,7 +346,7 @@ theorem Sidecar.compare_unequal {realization : Realization K} {first second : Co
       .unequal different (fun equivalent => different (left.coordinates_eq right equivalent)) := by
   unfold Sidecar.compare
   dsimp only
-  rewrite [dif_neg different]
+  rewrite [dite_eq_right different]
   rfl
 
 /-- Retain a scalar sidecar at an explicitly compared original channel in the same admitted realization. -/

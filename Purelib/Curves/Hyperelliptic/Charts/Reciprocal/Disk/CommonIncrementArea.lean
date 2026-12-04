@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -41,7 +40,7 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -98,8 +97,8 @@ variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
 @[expose] def Entry.incrementError (entry :
   Entry request sample otherSample source
   otherSource depth) : Coordinate :=
-  max (Basic.quarterRadius (RegularComparison.Data.regularScale
-    entry.plan.first) stage) (Basic.quarterRadius
+  max (quarterRadius (RegularComparison.Data.regularScale
+    entry.plan.first) stage) (quarterRadius
     (RegularComparison.Data.regularScale entry.plan.second) stage)
 
 /-- Bound original and cap increments by the maximum of both retained source slopes and error-adjusted cap slopes. -/
@@ -107,9 +106,9 @@ variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
   Entry request sample otherSample source
   otherSource depth) : Coordinate :=
   max (max data.sourceSlope otherData.sourceSlope)
-    (max (2 * (data.sourceSlope + Basic.quarterRadius
+    (max (2 * (data.sourceSlope + quarterRadius
       (RegularComparison.Data.regularScale entry.plan.first) stage))
-      (2 * (otherData.sourceSlope + Basic.quarterRadius
+      (2 * (otherData.sourceSlope + quarterRadius
         (RegularComparison.Data.regularScale entry.plan.second) stage)))
 
 /-- Subtracting two readings relative to one origin gives their original unshifted difference. -/
@@ -141,7 +140,7 @@ theorem Evaluation.SharedPair.interval_area_bound (shared :
       otherSample source otherSource depth) (member : entry ∈ evaluated.entries) (fine : Nat) :
     shared.IntervalAreaBound entry fine := open Purelib.Data.Rat in by
   have errorNonnegative : 0 ≤ entry.incrementError :=
-    (Basic.quarterRadius_nonneg
+    (quarterRadius_nonneg
       (RegularComparison.Data.regularScale_nonnegative entry.plan.first)
       stage).trans (Fraction.Order.Basic.le_max_left ..)
   have slopeNonnegative : 0 ≤ entry.incrementSlope :=
@@ -151,11 +150,11 @@ theorem Evaluation.SharedPair.interval_area_bound (shared :
     (Fraction.Order.Basic.le_max_left ..)
   have sourceSecond : otherData.sourceSlope ≤ entry.incrementSlope := (Fraction.Order.Basic.le_max_right ..).trans
     (Fraction.Order.Basic.le_max_left ..)
-  have capFirst : 2 * (data.sourceSlope + Basic.quarterRadius
+  have capFirst : 2 * (data.sourceSlope + quarterRadius
     (RegularComparison.Data.regularScale entry.plan.first) stage) ≤
     entry.incrementSlope :=
     (Fraction.Order.Basic.le_max_left ..).trans (Fraction.Order.Basic.le_max_right ..)
-  have capSecond : 2 * (otherData.sourceSlope + Basic.quarterRadius
+  have capSecond : 2 * (otherData.sourceSlope + quarterRadius
     (RegularComparison.Data.regularScale entry.plan.second) stage) ≤
     entry.incrementSlope :=
     (Fraction.Order.Basic.le_max_right ..).trans (Fraction.Order.Basic.le_max_right ..)
@@ -199,10 +198,10 @@ theorem Evaluation.SharedPair.interval_area_bound (shared :
     obtain ⟨left, right⟩ := estimates
     have rearrange (a b c d : Gaussian.Basic.Canonical) : (b - a) - (d - c) = (b - d) - (a - c) := by ring1
     rw [rearrange] at left right
-    have firstError : Basic.quarterRadius
+    have firstError : quarterRadius
       (RegularComparison.Data.regularScale entry.plan.first) stage ≤
       entry.incrementError := Fraction.Order.Basic.le_max_left ..
-    have secondError : Basic.quarterRadius
+    have secondError : quarterRadius
       (RegularComparison.Data.regularScale entry.plan.second) stage ≤
       entry.incrementError := Fraction.Order.Basic.le_max_right ..
     rw [Gaussian.Norm.Basic.normSq_eq_canonical] at left right

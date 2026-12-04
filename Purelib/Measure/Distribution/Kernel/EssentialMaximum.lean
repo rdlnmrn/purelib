@@ -4,7 +4,6 @@ import Purelib.Data.Rat.Distance.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Weighted.EssentialMaximum
 import Purelib.Measure.Distribution.Kernel.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Distribution.EssentialMaximum.Basic
 import Purelib.Measure.Weighted.Basic
 
@@ -18,7 +17,7 @@ the executable atom-list construction, treating zero weights directly; no
 supremum, maximizing choice, or product sigma algebra is used.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 
@@ -48,14 +47,14 @@ theorem bind_essentialMaximumMagnitude {α β : Type}
       by_cases atomZero : atom.weight = 0
       · rw [Measure.essentialMaximumMagnitudeOn_scaleAtoms_of_eq_zero _ atom.weight
           atom.nonnegative atomZero, inductionHypothesis]
-        rewrite [essentialMaximumMagnitudeOn, if_pos atomZero]
+        rewrite [essentialMaximumMagnitudeOn, ite_eq_left atomZero]
         exact Fraction.Order.Basic.max_eq_right
           (essentialMaximumMagnitudeOn_nonnegative
             (fun item => essentialMaximumMagnitudeOn value
               (transition item).atoms) remaining)
       · rw [Measure.essentialMaximumMagnitudeOn_scaleAtoms_of_ne _ atom.weight
           atom.nonnegative atomZero, inductionHypothesis]
-        rewrite [essentialMaximumMagnitudeOn, if_neg atomZero]
+        rewrite [essentialMaximumMagnitudeOn, ite_eq_right atomZero]
         rw [Distance.rationalSeparation_zero_of_nonneg
           (essentialMaximumMagnitudeOn_nonnegative value
             (transition atom.item).atoms)]

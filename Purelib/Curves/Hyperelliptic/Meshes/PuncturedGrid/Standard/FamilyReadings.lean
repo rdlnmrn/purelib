@@ -24,14 +24,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.SewingRetraction
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PhysicalCut
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FamilyRouteRequests
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -53,7 +51,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.SharedPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

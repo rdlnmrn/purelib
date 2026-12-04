@@ -3,7 +3,6 @@ module
 import Purelib.Algebra.Field.Characteristic.Nonzero
 public import Purelib.Algebra.Group.Basic
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.QuadraticFragment.Imaginary
 import Purelib.Algebra.Field.Ratio.Finite
@@ -16,7 +15,6 @@ import Purelib.Geometry.Plane.Line.Twist.Triple
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 public import Purelib.Geometry.Triangles.Quadrea.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

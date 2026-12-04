@@ -1,17 +1,14 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
 public import Purelib.Geometry.Circles.Unit.Parametrization
 import Purelib.Geometry.Plane.Point.Determinant
 public import Purelib.Geometry.Polygons.SignedArea.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Tactic.Ring
 

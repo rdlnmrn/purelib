@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Algebra.Binomial.Gaussian
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Choose
 import Purelib.Algebra.NatCast
 import Purelib.Data.Nat.Subtraction

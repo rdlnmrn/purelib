@@ -13,7 +13,6 @@ import Purelib.Data.List.Nodup
 public import Purelib.Geometry.Projective.Quaternion.Finite.Enumeration
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -94,7 +93,7 @@ theorem mem_nonzeroNullVectors_iff
     vector ∈ presentation.nonzeroNullVectors ↔
       vector ∈ presentation.vectors ∧
         vector.quadrance = 0 ∧ vector ≠ Coordinates3.Vector.zero := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold nonzeroNullVectors
   constructor
   · intro member

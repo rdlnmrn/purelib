@@ -34,7 +34,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootJoins
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples
 import Init.ByCases
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
@@ -205,11 +204,11 @@ ramified origin branch transports the same operational coordinate comparison. -/
     NamedEquivalent (outer.chartPrimitive sample).name (inner.chartPrimitive sample).name := by
   by_cases regular : HyperellipticReciprocal.originOrder curve = 0
   · rw [chartPrimitive,
-      RootCoordinates.Overlap.chartPrimitive, if_pos regular, if_pos regular]
+      RootCoordinates.Overlap.chartPrimitive, ite_eq_left regular, ite_eq_left regular]
     exact Congruence.coherentMul_respects _ _ _ _ (outer.innerCoordinate inner)
       (Equivalence.NamedEquivalent.refl _)
   · rw [chartPrimitive,
-      RootCoordinates.Overlap.chartPrimitive, if_neg regular, if_neg regular]
+      RootCoordinates.Overlap.chartPrimitive, ite_eq_right regular, ite_eq_right regular]
     exact Horner.horner_respects _ _ (exact 0) (exact
       0) (outer.innerCoordinate inner)
       (Equivalence.NamedEquivalent.refl _) sample.primitive.value.coeffs

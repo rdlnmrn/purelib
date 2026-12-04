@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
@@ -18,9 +18,9 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Fraction
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Fraction
 
 @[expose] public section
 
@@ -526,7 +526,7 @@ theorem error_lt_half_at_energyRefinement {scale lower : Coordinate}
     (scaleNonnegative : 0 <= scale) (lowerPositive : 0 < lower)
     (current index : Nat)
     (refined : energyRefinementIndex scale lower current <= index) :
-    Rational.Geometric.Basic.quarterRadius scale index < lower / 2 :=
+    quarterRadius scale index < lower / 2 :=
   (quarterRadius_antitone scaleNonnegative refined).trans_lt
     (Rational.Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative
       current (lower / 2)
@@ -552,7 +552,7 @@ theorem half_lower_lt_periodPairing_of_refined
     (refined : energyRefinementIndex scale lower current <= index)
     (surfaceLower : lower <= sample.affineEnergy)
     (errorDecay : sample.errorBudget + boundaryBudget <=
-      Rational.Geometric.Basic.quarterRadius scale index)
+      quarterRadius scale index)
     (close : Gaussian.Norm.Basic.normSq
         (sample.boundaryArea - Energy.Polygon.energyBoundaryArea aPeriods bPeriods) <=
       (4 * boundaryBudget) ^ 2) :
@@ -635,7 +635,7 @@ theorem half_lower_lt_unnormalizedEnergyForm_of_refined
     (refined : energyRefinementIndex scale lower current <= index)
     (surfaceLower : lower <= sample.affineEnergy)
     (errorDecay : sample.errorBudget + boundaryBudget <=
-      Rational.Geometric.Basic.quarterRadius scale index)
+      quarterRadius scale index)
     (close : Gaussian.Norm.Basic.normSq
         (sample.boundaryArea - Energy.Polygon.energyBoundaryArea
           (Gaussian.Energy.periodCombination coefficients

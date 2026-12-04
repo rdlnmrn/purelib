@@ -10,7 +10,6 @@ import Purelib.RootIsolation.Sturm.Track.Basic
 public import Purelib.RootIsolation.Sturm.Track.Request
 import Purelib.Data.Rat.Interval.Width
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.RootIsolation.Sturm.Count.Basic

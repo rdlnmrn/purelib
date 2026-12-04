@@ -15,7 +15,6 @@ import Init.Core
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -137,7 +136,7 @@ theorem classify_small {denominator :
       inspection).outcome = .inr certificate := by
   unfold classify
   dsimp only
-  rw [Residual.decide, dif_pos small]
+  rw [Residual.decide, dite_eq_left small]
   exact ⟨_, rfl⟩
 
 /-- A cached inspection that fails the smallness predicate selects the branch carrying candidate apartness. -/
@@ -152,7 +151,7 @@ theorem classify_apart {denominator :
       inspection).outcome = .inl evidence := by
   unfold classify
   dsimp only
-  rw [Residual.decide, dif_neg notSmall]
+  rw [Residual.decide, dite_eq_right notSmall]
   exact ⟨_, rfl⟩
 
 /-- Acquisition retains exactly the source produced by refining at one sixth of the threshold. -/

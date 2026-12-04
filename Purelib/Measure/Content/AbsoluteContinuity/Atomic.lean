@@ -16,7 +16,7 @@ forces every selected source singleton to be null; the singleton hypothesis
 then forces the corresponding target rows to carry zero mass.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

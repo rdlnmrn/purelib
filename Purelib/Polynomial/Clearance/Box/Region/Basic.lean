@@ -5,7 +5,6 @@ public import Purelib.Geometry.Rational.Box.Separation
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -62,20 +61,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Winding bands from displayed rational residuals
-
-A sufficiently small value of a squarefree polynomial at a displayed
-Gaussian-rational sample gives a finite Newton certificate.  When supplied
-with explicit rational displacement, Taylor, and containment budgets, the
-selected eliminant-safe band has winding four and therefore starts a normal
-shrinking track.
-
-Nothing in this module turns a small residual, a winding count, or a Sturm
-count into a root.  The only distinguished point is the supplied rational
-anchor of `source`.
--/
 
 namespace Purelib.Polynomial.Clearance.Box.Region
 

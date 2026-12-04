@@ -103,35 +103,33 @@ end Sparse
 
 namespace Gaussian.Normalized
 
+set_option genInjectivity false in
 /-- Actual conjugated channels and both retained finite interpretation constructions.
 
 The original side contains the supplied normalization's exact stored
 interpretation. The target side has the actual conjugated coefficient form
 and its own genuine powers at the stored conjugated variable channels.
 -/
-abbrev ConjInputs {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
-    (input : Normalized bindings original) :=
-  (channels : DependentVector (fun _ : Fin arity => CoherentNamed)) ×
-    PLift (∀ index, channels.get index = CoherentNamed.conj (bindings index)) ×
-      Terms.Denotation.Prepared bindings input.sources input.form ×
-        Terms.Denotation.Prepared (fun index => channels.get index) [] input.form.conj
+structure ConjInputs {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
+    (input : Normalized bindings original) where
+  /-- The stored finite vector of conjugated target variable channels. -/
+  channelVector : DependentVector (fun _ : Fin arity => CoherentNamed)
+  /-- Each retained conjugated channel equals the original variable channel's conjugate. -/
+  channelVector_eq : ∀ index, channelVector.get index = CoherentNamed.conj (bindings index)
+  /-- The actual original interpretation preparation with the original retained source denotation. -/
+  before : Terms.Denotation.Prepared bindings input.sources input.form
+  /-- The actual target coefficient form, variable powers and suffix interpretation. -/
+  after : Terms.Denotation.Prepared (fun index => channelVector.get index) [] input.form.conj
 
 /-- Read the actual stored target variable channel at its original finite position. -/
 abbrev ConjInputs.channels {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
-    {input : Normalized bindings original} (cached : ConjInputs input) (index : Fin arity) := cached.1.get index
+    {input : Normalized bindings original} (cached : ConjInputs input) (index : Fin arity) :=
+  cached.channelVector.get index
 
 /-- Read the exact construction identity of each retained conjugated channel. -/
 theorem ConjInputs.channels_eq {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
     {input : Normalized bindings original} (cached : ConjInputs input) (index : Fin arity) :
-    cached.channels index = CoherentNamed.conj (bindings index) := cached.2.1.down index
-
-/-- Read the actual original interpretation preparation with the original retained source denotation. -/
-abbrev ConjInputs.before {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
-    {input : Normalized bindings original} (cached : ConjInputs input) := cached.2.2.1
-
-/-- Read the actual target coefficient form, variable powers and suffix interpretation. -/
-abbrev ConjInputs.after {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
-    {input : Normalized bindings original} (cached : ConjInputs input) := cached.2.2.2
+    cached.channels index = CoherentNamed.conj (bindings index) := cached.channelVector_eq index
 
 /-- Prepare each actual conjugated variable and coefficient output once, consuming the original stored denotation. -/
 @[expose] def prepareConj {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
@@ -142,7 +140,7 @@ abbrev ConjInputs.after {arity : Nat} {bindings : Fin arity → CoherentNamed} {
     exact DependentVector.ofFn_get _ index
   let before := Terms.Denotation.prepare bindings input.sources input.form (some input.denotation)
   let after := Terms.Denotation.prepare (fun index => channels.get index) [] input.form.conj
-  exact ⟨channels, ⟨channelEq⟩, before, after⟩
+  exact ⟨channels, channelEq, before, after⟩
 
 /-- The source preparation consumes the whole literal original interpretation. -/
 theorem prepareConj_before_denotation {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}

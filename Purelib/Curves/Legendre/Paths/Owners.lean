@@ -63,14 +63,14 @@ so transport can preserve that same selection. -/
       Clearance.Box.Boundary.Translated.Affine.translatedCoordinate_boundaryClearanceBox _
         inside.1 inside.2.1 inside.2.2.1 inside.2.2.2
     refine ⟨clearance, ?_⟩
-    rewrite [if_pos rfl]
+    rewrite [ite_eq_left rfl]
     exact Winding.Box.Affine.quadrupledBoxWinding_translatedCoordinate _
       inside.1 inside.2.1 inside.2.2.1 inside.2.2.2
   · let side := outsideSides rootLabel same
     let clearance := Clearance.Box.Boundary.Translated.Affine.translatedCoordinate_boundaryClearance_of_outside
       (branchPoint lambda rootLabel) side
     refine ⟨clearance, ?_⟩
-    rewrite [if_neg same]
+    rewrite [ite_eq_right same]
     exact Winding.Affine.HalfPlane.factor_winding_zero_of_outside _
       ⟨inside.1.trans inside.2.1, inside.2.2.1.trans inside.2.2.2⟩ clearance side
 
@@ -112,7 +112,7 @@ theorem branchFactorCertificate_bound_self (lambda : Gaussian) (box : Box) (labe
           (min (((branchPoint lambda label).im - box.yLower) ^ 2)
             ((box.yUpper - (branchPoint lambda label).im) ^ 2))) := by
   unfold branchFactorCertificate
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- An exterior factor retains exactly its selected original outside side's squared margin. -/
@@ -123,7 +123,7 @@ theorem branchFactorCertificate_bound_of_ne (lambda : Gaussian) (box : Box) (lab
     (branchFactorCertificate lambda box label inside outsideSides rootLabel).val.bound =
       (outsideSides rootLabel different).margin := by
   unfold branchFactorCertificate
-  rewrite [dif_neg different]
+  rewrite [dite_eq_right different]
   exact Clearance.Box.Boundary.Translated.Affine.translatedCoordinate_boundaryClearance_of_outside_bound _ _
 
 /-- Construct the original Legendre polynomial owner from the same retained factor vector.

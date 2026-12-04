@@ -22,19 +22,16 @@ import Purelib.Riemann.Topology.NewtonSewnExcision
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.ConjugatePhysicalRequests
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalHoleReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Basic

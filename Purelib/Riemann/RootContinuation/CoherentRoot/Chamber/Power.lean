@@ -5,7 +5,6 @@ public import Purelib.RootIsolation.Progressive.Power.Unit.Move.Path.Preparation
 public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation
 public import Purelib.RootIsolation.Progressive.Power.Unit.Move.Frame.Preparation
 public import Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-import Purelib.Data.Fin.Bijection.Search
 import Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
 
 public import Purelib.RootIsolation.Progressive.Power.Unit.Owner.Preparation

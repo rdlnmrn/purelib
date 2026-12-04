@@ -3,10 +3,11 @@ module
 public import Purelib.Polynomial.Approximation.Gaussian.Arithmetic
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Arithmetic retaining both original isolated root owners
 
@@ -126,7 +127,7 @@ theorem residualScale_nonnegative (arithmetic : Arithmetic operation first secon
 /-- Every original arithmetic sample obeys the same cached polynomial residual budget. -/
 theorem sample_residual (arithmetic : Arithmetic operation first second) (index : Nat) :
     normSq (arithmetic.polynomial.eval (arithmetic.result.sample index)) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius arithmetic.residualScale index :=
+      quarterRadius arithmetic.residualScale index :=
   arithmetic.numeric.sample_residual index
 
 /-- The unchanged coherent operation on both original input roots agrees with the actual stored result samples. -/

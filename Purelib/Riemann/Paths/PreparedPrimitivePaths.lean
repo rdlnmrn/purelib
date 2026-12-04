@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -24,7 +24,6 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 
 public import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
@@ -36,7 +35,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -47,6 +45,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Algebra.Group in
@@ -296,10 +295,10 @@ theorem dyadic_integral_error_le {patch : ContinuedNeighborhood curve.polynomial
     (errors : ∀ parent ∈ parents, parent.edge.modelErrorAllowance ≤ error)
     (small : error / (patch.base.site.denominatorValue / 4) ≤ 1 / 4096)
     (movements : ∀ parent ∈ parents,
-      parent.edge.pointMovement ≤ Geometric.Basic.quarterRadius movement depth) :
+      parent.edge.pointMovement ≤ quarterRadius movement depth) :
     normSq (model.primitive.value.eval finish.coordinate - model.primitive.value.eval start.coordinate -
       (PathModel.mk (parents.map CenteredEdge.model)).integralSample) ≤
-        4 * model.primitive.remainderBound * movement * Geometric.Basic.quarterRadius movement depth +
+        4 * model.primitive.remainderBound * movement * quarterRadius movement depth +
           PreparedPrimitiveSamples.coefficientError patch index numeratorBound error * movement := by
   apply Primitive.Dyadic.dyadic_integral_error_le _ _ (incrementSum_eq _ chain) depth
     (by rw [Map.length_map, childCount]) movement (4 * model.primitive.remainderBound)
@@ -346,10 +345,10 @@ open Purelib.Data.List in
 /-- A retained child in a direct parent block satisfies the original geometric movement bound at the block depth. -/
 theorem block_movement_le {parent : CenteredEdge curve differential} (block : DirectParentBlock parent)
     {child : CenteredEdge curve differential} (member : child ∈ block.children) :
-    child.edge.pointMovement ≤ Geometric.Basic.quarterRadius
+    child.edge.pointMovement ≤ quarterRadius
       (geometricMovement parent.edge.segment parent.edge.left.parameter parent.edge.request.endpoint.parameter)
         block.depth := by
-  have bounded : ∀ child ∈ block.children, child.edge.pointMovement ≤ Geometric.Basic.quarterRadius
+  have bounded : ∀ child ∈ block.children, child.edge.pointMovement ≤ quarterRadius
       (geometricMovement parent.edge.segment parent.edge.left.parameter parent.edge.request.endpoint.parameter)
         block.depth := by
     have evidence := block.movements
@@ -409,7 +408,7 @@ theorem block_integral_error_le {patch : ContinuedNeighborhood curve.polynomial 
       parent.edge.request.endpoint.parameter
     normSq (model.primitive.value.eval (parent.edge.point 1) - model.primitive.value.eval (parent.edge.point 0) -
       (PathModel.mk (block.children.map CenteredEdge.model)).integralSample) ≤
-        4 * model.primitive.remainderBound * movement * Geometric.Basic.quarterRadius movement block.depth +
+        4 * model.primitive.remainderBound * movement * quarterRadius movement block.depth +
           PreparedPrimitiveSamples.coefficientError patch index
             (Bounds.Box.denseEvalNormBound (differentialNumerator differential) patch.box)
             (localModelErrorBound differential parent.edge.segment block.rootDiameter block.depth

@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Integration.Exponential.Cell.Observation
 import Purelib.Integration.Exponential.Polynomial.Source
 public import Purelib.Integration.Partition.QuadraticWeight
@@ -9,12 +9,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
-@[expose] public section
+public section
 
 /-!
 # Observed, cached exponential polynomial cells
@@ -46,7 +46,6 @@ theorem cell_displacement_norm {depth : Nat} (child :
   unfold QuadraticWeight.intervalWeight
   ring1
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Exponential in
 open Purelib.Integration.Partition in
@@ -57,9 +56,9 @@ theorem cell_weightedAllowance {depth : Nat} (child :
   Integration.Polynomial.Gaussian.Partition.Child (Polynomial.Source.source depth))
     (valid : child.interval.Valid) (extraDepth : Nat) :
     (Cell.Observation.cell child valid extraDepth).weightedAllowance =
-      QuadraticWeight.intervalWeight child.interval * Geometric.Basic.quarterRadius 10 depth := by
+      QuadraticWeight.intervalWeight child.interval * quarterRadius 10 depth := by
   change Basic.Canonical.normSq (Cell.Observation.cell child valid extraDepth).displacement *
-    Geometric.Basic.quarterRadius 10 depth = _
+    quarterRadius 10 depth = _
   rw [cell_displacement_norm]
 end Purelib.Integration.Exponential.Cell.Allowance
 

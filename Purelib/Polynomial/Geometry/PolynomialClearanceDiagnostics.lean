@@ -106,11 +106,11 @@ public theorem exists_failed {parameters :
       have minimum : min leftNorm rightNorm ≤ 0 := (Fraction.Order.Basic.le_max_right _ _).trans nonpositive
       by_cases ordered : leftNorm ≤ rightNorm
       · change (if leftNorm ≤ rightNorm then leftNorm else rightNorm) ≤ 0 at minimum
-        rw [if_pos ordered] at minimum
+        rw [ite_eq_left ordered] at minimum
         obtain ⟨snapshot, member, failed⟩ := leftFailed (depth + 1) minimum
         exact ⟨snapshot, Data.List.Membership.mem_append.mpr (Or.inl member), failed⟩
       · change (if leftNorm ≤ rightNorm then leftNorm else rightNorm) ≤ 0 at minimum
-        rw [if_neg ordered] at minimum
+        rw [ite_eq_right ordered] at minimum
         obtain ⟨snapshot, member, failed⟩ := rightFailed (depth + 1) minimum
         exact ⟨snapshot, Data.List.Membership.mem_append.mpr (Or.inr member), failed⟩
 
@@ -137,11 +137,11 @@ public theorem refine_failed_depth {realPolynomial imagPolynomial :
   | succ budget inductionHypothesis =>
       dsimp only [Clearance.Pair.Cover.Prepare.refine] at member
       by_cases positive : 0 < leaf.normFloor
-      · rw [if_pos positive] at member
+      · rw [ite_eq_left positive] at member
         have equal : snapshot = ⟨parameters, depth, leaf⟩ := Data.List.Membership.mem_singleton.mp member
         cases equal
         exact (not_lt_of_ge failed positive).elim
-      · rw [if_neg positive] at member
+      · rw [ite_eq_right positive] at member
         rcases Data.List.Membership.mem_append.mp member with leftMember | rightMember
         · have equal := inductionHypothesis (Clearance.Pair.Cover.Leaf.prepare source
             (Data.Rat.Interval.Bisection.leftHalf parameters)) (depth + 1) leftMember

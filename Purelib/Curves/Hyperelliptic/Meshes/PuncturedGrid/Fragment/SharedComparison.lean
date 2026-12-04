@@ -1,17 +1,11 @@
 module
-import Purelib.Algebra.NatCast
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -19,13 +13,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
 import Purelib.Riemann.Integration.RectangularPrimitiveGluing
@@ -36,7 +28,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularExteriorBoundary
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Shared
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -46,7 +37,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -55,7 +45,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -79,8 +68,6 @@ import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Gaussian.Norm
 

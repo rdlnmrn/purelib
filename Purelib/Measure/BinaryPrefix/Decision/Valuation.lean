@@ -96,16 +96,16 @@ theorem weight_union_add_inter : ∀ left right :
       left.weight + right.weight
   | .empty, right => by
       simp only [-eq_self, -iff_self, union, inter,
-        weight, zero_add, add_zero]; try rfl
+        weight, zero_add, add_zero]; rfl
   | .full, right => by
       simp only [-eq_self, -iff_self, union, inter,
-        weight]; try rfl
+        weight]; rfl
   | .branch falseChild trueChild, .empty => by
       simp only [-eq_self, -iff_self, union, inter,
-        weight, add_zero]; try rfl
+        weight, add_zero]; rfl
   | .branch falseChild trueChild, .full => by
       simp only [-eq_self, -iff_self, union, inter,
-        weight]; try rfl
+        weight]
       exact add_comm 1
         ((falseChild.weight + trueChild.weight) * (1 / 2))
   | .branch falseChild trueChild, .branch falseRight trueRight => by
@@ -155,11 +155,11 @@ theorem ofPrefix_weight : ∀ word : CCLMeasureWord,
   | false :: remaining => by
       rw [ofPrefix, weight,
         ofPrefix_weight remaining, weight]
-      simp only [-eq_self, -iff_self, rawPrefixWeight, List.length_cons, pow_succ, add_zero]; try rfl
+      simp only [-eq_self, -iff_self, rawPrefixWeight, List.length_cons, pow_succ, add_zero]; rfl
   | true :: remaining => by
       rw [ofPrefix, weight,
         ofPrefix_weight remaining, weight]
-      simp only [-eq_self, -iff_self, rawPrefixWeight, List.length_cons, pow_succ, zero_add]; try rfl
+      simp only [-eq_self, -iff_self, rawPrefixWeight, List.length_cons, pow_succ, zero_add]; rfl
 
 /-- The two immediate prefix-child decision events have weights summing to the original prefix-event weight. -/
 theorem ofPrefix_children_weight (stem :

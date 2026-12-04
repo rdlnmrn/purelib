@@ -28,12 +28,12 @@ rational sign. -/
 @[simp] public theorem value_ofCoordinate (x : Fraction.Rational) :
     FiniteSign.value (FiniteSign.ofCoordinate x) = Sign.Basic.sign x := by
   by_cases negative : x < 0
-  · rw [FiniteSign.ofCoordinate, if_pos negative, FiniteSign.value, Sign.Basic.sign_of_neg negative]
+  · rw [FiniteSign.ofCoordinate, ite_eq_left negative, FiniteSign.value, Sign.Basic.sign_of_neg negative]
   · by_cases zero : x = 0
     · subst x
       rfl
     · have positive : 0 < x := lt_of_le_of_ne (not_lt.mp negative) (Ne.symm zero)
-      rw [FiniteSign.ofCoordinate, if_neg negative, if_neg zero, FiniteSign.value,
+      rw [FiniteSign.ofCoordinate, ite_eq_right negative, ite_eq_right zero, FiniteSign.value,
         Sign.Basic.sign_of_pos positive]
 
 /-- The finite sign of rational zero is the zero constructor. -/
@@ -60,13 +60,13 @@ public theorem ofCoordinate_ne_zero_iff {x : Fraction.Rational} :
 /-- A negative rational has the finite negative sign. -/
 public theorem ofCoordinate_of_neg {x : Fraction.Rational} (negative : x < 0) :
     FiniteSign.ofCoordinate x = .negative := by
-  rw [FiniteSign.ofCoordinate, if_pos negative]
+  rw [FiniteSign.ofCoordinate, ite_eq_left negative]
 
 /-- A positive rational has the finite positive sign. -/
 public theorem ofCoordinate_of_pos {x : Fraction.Rational} (positive : 0 < x) :
     FiniteSign.ofCoordinate x = .positive := by
-  rw [FiniteSign.ofCoordinate, if_neg (not_lt.mpr positive.le),
-    if_neg positive.ne']
+  rw [FiniteSign.ofCoordinate, ite_eq_right (not_lt.mpr positive.le),
+    ite_eq_right positive.ne']
 
 /-- Finite sign classification preserves rational multiplication.
 

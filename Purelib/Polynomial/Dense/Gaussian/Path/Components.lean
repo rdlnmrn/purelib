@@ -1,17 +1,20 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Components.Differential
 public import Purelib.Polynomial.Dense.Gaussian.Components
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Extensionality
 import Purelib.Tactic.Ring
+
+-- Keep list-shape matcher certificates on ordinary finite constructor cases.
+set_option backward.match.sparseCases false
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
@@ -39,14 +42,16 @@ principle is used.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Path.Components
 
+open Purelib.Geometry.Rational
+
 /-- The rational real-coordinate polynomial of a Gaussian polynomial along an affine path.
 
 Finite affine Horner substitution is followed by coefficientwise real projection. -/
 def pathReal (p :
   CoefficientPolynomial) (origin
   direction : Gaussian.Basic.Canonical) :
-    (Basic.DensePolynomial Fraction.Rational) :=
-  Components.realPart (Substitution.Affine.composeLine p origin direction)
+    (Dense.Basic.DensePolynomial Fraction.Rational) :=
+  Gaussian.Components.realPart (Substitution.Affine.composeLine p origin direction)
 
 /-- The rational imaginary-coordinate polynomial of a Gaussian polynomial along an affine path.
 
@@ -54,8 +59,8 @@ Finite affine Horner substitution is followed by coefficientwise imaginary proje
 def pathImag (p :
   CoefficientPolynomial) (origin
   direction : Gaussian.Basic.Canonical) :
-    (Basic.DensePolynomial Fraction.Rational) :=
-  Components.imagPart (Substitution.Affine.composeLine p origin direction)
+    (Dense.Basic.DensePolynomial Fraction.Rational) :=
+  Gaussian.Components.imagPart (Substitution.Affine.composeLine p origin direction)
 
 /-- Both coordinate polynomials of one retained affine Gaussian substitution.
 
@@ -65,7 +70,7 @@ projections consume that same finite Horner result.
 def pathParts (p : CoefficientPolynomial) (origin direction : Gaussian.Basic.Canonical) :
     Basic.DensePolynomial Fraction.Rational × Basic.DensePolynomial Fraction.Rational :=
   let image := Substitution.Affine.composeLine p origin direction
-  (Components.realPart image, Components.imagPart image)
+  (Gaussian.Components.realPart image, Gaussian.Components.imagPart image)
 
 /-- Normalizing the input polynomial preserves its affine-path real-coordinate table. -/
 @[simp] theorem pathReal_normalize (p :
@@ -73,9 +78,9 @@ def pathParts (p : CoefficientPolynomial) (origin direction : Gaussian.Basic.Can
     (origin direction : Gaussian.Basic.Canonical) :
     pathReal p.normalize origin direction = pathReal p
       origin direction := by
-  change Components.realPart (Substitution.Affine.composeLine p.normalize origin
+  change Gaussian.Components.realPart (Substitution.Affine.composeLine p.normalize origin
     direction) =
-    Components.realPart (Substitution.Affine.composeLine p origin direction)
+    Gaussian.Components.realPart (Substitution.Affine.composeLine p origin direction)
   rw [Substitution.Affine.composeLine_normalize]
 
 /-- Normalizing the input polynomial preserves its affine-path imaginary-coordinate table. -/
@@ -84,9 +89,9 @@ def pathParts (p : CoefficientPolynomial) (origin direction : Gaussian.Basic.Can
     (origin direction : Gaussian.Basic.Canonical) :
     pathImag p.normalize origin direction = pathImag p
       origin direction := by
-  change Components.imagPart (Substitution.Affine.composeLine p.normalize origin
+  change Gaussian.Components.imagPart (Substitution.Affine.composeLine p.normalize origin
     direction) =
-    Components.imagPart (Substitution.Affine.composeLine p origin direction)
+    Gaussian.Components.imagPart (Substitution.Affine.composeLine p origin direction)
   rw [Substitution.Affine.composeLine_normalize]
 
 /-- The real path-coordinate polynomial evaluates to the real part of the original affine-path value. -/
@@ -95,8 +100,8 @@ theorem eval_pathReal (p :
   (origin direction : Gaussian.Basic.Canonical)
     (t : Fraction.Rational) :
     (pathReal p origin direction).eval t =
-      (p.eval (Affine.line origin direction t)).re := by
-  rw [pathReal, Components.eval_realPart,
+      (p.eval (Geometry.Rational.Affine.line origin direction t)).re := by
+  rw [pathReal, Gaussian.Components.eval_realPart,
     Substitution.Affine.eval_composeLine]
 
 /-- The imaginary path-coordinate polynomial evaluates to the imaginary part of the original affine-path value. -/
@@ -105,9 +110,36 @@ theorem eval_pathImag (p :
   (origin direction : Gaussian.Basic.Canonical)
     (t : Fraction.Rational) :
     (pathImag p origin direction).eval t =
-      (p.eval (Affine.line origin direction t)).im := by
-  rw [pathImag, Components.eval_imagPart,
+      (p.eval (Geometry.Rational.Affine.line origin direction t)).im := by
+  rw [pathImag, Gaussian.Components.eval_imagPart,
     Substitution.Affine.eval_composeLine]
+
+/-- The actual real-coordinate affine-path table has the original Gaussian chain-rule derivative. -/
+theorem pathReal_derivative_eval (polynomial : CoefficientPolynomial)
+    (origin direction : Gaussian.Basic.Canonical) (parameter : Fraction.Rational) :
+    (Dense.Derivative.derivative (pathReal polynomial origin direction)).eval parameter =
+      ((Dense.Derivative.derivative polynomial).eval (Affine.line origin direction parameter) * direction).re := by
+  dsimp only [pathReal]
+  rewrite [Gaussian.Components.realPart_derivative_eval]
+  change ((Dense.Derivative.derivative
+    (Substitution.Affine.composeLine polynomial origin direction)).eval
+      (Gaussian.Cast.Path.ofCoordinate parameter)).re = _
+  rewrite [Substitution.Affine.derivative_composeLine]
+  rfl
+
+/-- The actual imaginary-coordinate affine-path table has the original Gaussian chain-rule derivative. -/
+theorem pathImag_derivative_eval (polynomial : CoefficientPolynomial)
+    (origin direction : Gaussian.Basic.Canonical) (parameter : Fraction.Rational) :
+    (Dense.Derivative.derivative (pathImag polynomial origin direction)).eval parameter =
+      ((Dense.Derivative.derivative polynomial).eval (Affine.line origin direction parameter) * direction).im := by
+  dsimp only [pathImag]
+  rewrite [Gaussian.Components.imagPart_derivative_eval]
+  change ((Dense.Derivative.derivative
+    (Substitution.Affine.composeLine polynomial origin direction)).eval
+      (Gaussian.Cast.Path.ofCoordinate parameter)).im = _
+  rewrite [Substitution.Affine.derivative_composeLine]
+  rfl
+
 end Purelib.Polynomial.Dense.Gaussian.Path.Components
 
 end

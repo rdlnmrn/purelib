@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -13,7 +13,6 @@ import Purelib.Riemann.RootContinuation.CoherentRoot
 public import Init.Data.Fin.Lemmas
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -24,9 +23,9 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves
 
@@ -194,7 +193,7 @@ theorem refinedTrackAnchor_residual_le {genus : Nat}
     Data.Gaussian.Norm.Basic.normSq
         (curve.polynomial.eval
           (refinedTrackAnchor branches degreeGtOne index refinement)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (CoherentRoot.residualScale curve.polynomial
           (Ambient curve) (branches.track degreeGtOne index)) refinement := by
   simpa only [CoherentRoot.approximation_sample,

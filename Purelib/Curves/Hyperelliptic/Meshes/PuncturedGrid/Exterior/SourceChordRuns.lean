@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
@@ -27,14 +26,12 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Sample
@@ -195,10 +192,10 @@ private theorem insert_flatten (chord :
   | nil => rfl
   | cons run rest =>
     if same : chord.2.index = run.parent then
-      rw [SourceChordRun.insert, dif_pos same]
+      rw [SourceChordRun.insert, dite_eq_left same]
       rfl
     else
-      rw [SourceChordRun.insert, dif_neg same]
+      rw [SourceChordRun.insert, dite_eq_right same]
       rfl
 
 /-- Flattening the grouped runs returns every original stored chord in its exact order. -/
@@ -226,10 +223,10 @@ private theorem insert_separated (chord :
   | nil => exact ⟨True.intro, True.intro⟩
   | cons run rest =>
     if same : chord.2.index = run.parent then
-      rw [SourceChordRun.insert, dif_pos same]
+      rw [SourceChordRun.insert, dite_eq_left same]
       exact apart
     else
-      rw [SourceChordRun.insert, dif_neg same]
+      rw [SourceChordRun.insert, dite_eq_right same]
       exact ⟨same, apart⟩
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceChordRuns.SourceChordRun

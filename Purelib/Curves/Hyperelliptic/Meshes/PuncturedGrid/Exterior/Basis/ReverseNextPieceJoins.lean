@@ -32,7 +32,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ReverseSideJoins
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentHandoffs
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -48,7 +47,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample

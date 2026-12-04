@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
@@ -27,9 +26,7 @@ import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaReadback
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -40,7 +37,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 
 public section
@@ -48,7 +44,7 @@ public section
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
 open Purelib.Data.List
@@ -73,7 +69,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest (Area
 open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Integration.Path.PairedIncrementArea (total)
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus count otherCount : Nat} {curve : HyperellipticCurve genus}
   {differential other : Differential genus}

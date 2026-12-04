@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Corners

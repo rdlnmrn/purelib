@@ -600,4 +600,44 @@ public theorem natAbs_pow_two (value : Int) :
     (value.natAbs : Int) ^ 2 = value ^ 2 := by
   cases value <;> rfl
 
+/-- Negating the right displayed factor negates the integer product. -/
+public theorem mul_neg (left right : Int) : left * -right = -(left * right) := by
+  rw [mul_comm, neg_mul, mul_comm]
+
+/-- Negating both displayed factors preserves the integer product. -/
+public theorem neg_mul_neg (left right : Int) : -left * -right = left * right := by
+  rw [neg_mul, mul_neg, Int.neg_neg]
+
+/-- Multiplying an integer on the left by `-1` gives its negation. -/
+public theorem neg_one_mul (value : Int) : (-1) * value = -value := by
+  rw [neg_mul, Int.one_mul]
+
+/-- Integer multiplication distributes over a difference in the right factor. -/
+public theorem mul_sub (factor left right : Int) :
+    factor * (left - right) = factor * left - factor * right := by
+  change factor * (left + -right) = factor * left + -(factor * right)
+  rw [mul_add, mul_neg]
+
+/-- Integer multiplication distributes over a difference in the left factor. -/
+public theorem sub_mul (left right factor : Int) :
+    (left - right) * factor = left * factor - right * factor := by
+  change (left + -right) * factor = left * factor + -(right * factor)
+  rw [add_mul, neg_mul]
+
+/-- The product of two nonzero displayed integers is nonzero. -/
+public theorem mul_ne_zero {left right : Int} (leftNonzero : left ≠ 0)
+    (rightNonzero : right ≠ 0) : left * right ≠ 0 := fun vanishes =>
+  match eq_zero_of_mul_eq_zero vanishes with
+  | Or.inl leftZero => leftNonzero leftZero
+  | Or.inr rightZero => rightNonzero rightZero
+
+/-- Negating a displayed integer preserves its natural magnitude. -/
+public theorem natAbs_neg (value : Int) : (-value).natAbs = value.natAbs := by
+  cases value with
+  | ofNat value =>
+      cases value with
+      | zero => rfl
+      | succ value => rfl
+  | negSucc value => rfl
+
 end Purelib.Data.Int.Arithmetic

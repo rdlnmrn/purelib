@@ -11,7 +11,7 @@ open Purelib.Algebra
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 10 rational examples

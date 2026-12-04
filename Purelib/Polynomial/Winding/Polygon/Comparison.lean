@@ -1,10 +1,8 @@
 module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Sign.CauchyComparison
-import Purelib.Data.Rat.Sign.Jump
 import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Geometry.Rational.Polygon.Chain
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Gaussian.Path.Components.Nonzero
@@ -12,12 +10,8 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Pair
 import Purelib.Polynomial.Dense.Gaussian.Path.Segment
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Comparison.Basic
-import Purelib.Polynomial.Dense.Rational.CauchyIndex.HalfPlane
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
-import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Basic
-import Purelib.Polynomial.Dense.Rational.Pair.ConjugateProduct
 public import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation

@@ -1,4 +1,5 @@
 module
+public import Purelib.Geometry.Triangles.Containment
 public import Purelib.Data.Rat.Additive.TriangleBounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
@@ -37,7 +38,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.Circumcenter
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 20: finite triangle spread rules
@@ -51,15 +52,6 @@ finite field arithmetic.
 namespace Purelib.Geometry.Triangles.Circumcenter.Rational.Containment
 
 section
-
-/-- A point lies on the closed triangle when it has displayed nonnegative barycentric weights. -/
-def LiesOnTriangle
-    (point first second third : Plane.Point Fraction.Rational) : Prop :=
-  ∃ firstWeight secondWeight thirdWeight : Fraction.Rational,
-    0 ≤ firstWeight ∧ 0 ≤ secondWeight ∧ 0 ≤ thirdWeight ∧
-      firstWeight + secondWeight + thirdWeight = 1 ∧
-      Affine.affineCombinationThree firstWeight first secondWeight second
-        thirdWeight third = point
 
 /-- A circumcenter weight with positive opposite quadrance and positive quadrea is nonnegative exactly when that
 quadrance is at most the sum of the other two. -/

@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
@@ -46,16 +45,12 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPr
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaReadback
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularCoordinatePolynomial
 import Init.Data.List.OfFn
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartAreas
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartPaths

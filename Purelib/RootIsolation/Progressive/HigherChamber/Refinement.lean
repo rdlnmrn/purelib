@@ -13,10 +13,8 @@ public import Purelib.RootIsolation.Progressive.HigherChamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.Tactic.Ring
 public import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

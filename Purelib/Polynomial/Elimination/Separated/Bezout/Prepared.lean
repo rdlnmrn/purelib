@@ -16,7 +16,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Elimination.Separated.Bezout
 import Purelib.Polynomial.Elimination.Separated.Sylvester.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic

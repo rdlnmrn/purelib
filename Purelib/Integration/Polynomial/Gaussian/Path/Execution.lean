@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.Fold
@@ -63,7 +62,8 @@ open Purelib.Integration.Polynomial.Gaussian.Path in
 theorem integralSample_eq_tailIntegralSample (path :
   Basic.PathModel) :
     path.integralSample = path.tailIntegralSample := by
-  unfold Basic.PathModel.integralSample tailIntegralSample
+  unfold tailIntegralSample
+  rewrite [Basic.PathModel.integralSample_eq_foldr]
   rw [foldl_integralSample_eq path.cells 0]
   exact (Basic.zero_add _).symm
 
@@ -441,13 +441,13 @@ private theorem foldl_weightedAllowance_eq :
       cells.foldl (fun total cell => total + cell.weightedAllowance) initial =
         initial + (Basic.PathModel.mk cells).totalWeightedAllowance
   | [], initial => by
-      simp only [List.foldl_nil, Basic.PathModel.totalWeightedAllowance, List.foldr_nil]
+      simp only [List.foldl_nil, Basic.PathModel.totalWeightedAllowance_eq_foldr, List.foldr_nil]
       exact (_root_.add_zero initial).symm
   | cell :: remaining, initial => by
       simp only [List.foldl_cons]
       rw [foldl_weightedAllowance_eq remaining
         (initial + cell.weightedAllowance)]
-      simp only [Basic.PathModel.totalWeightedAllowance, List.foldr_cons]
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr, List.foldr_cons]
       ring1
 
 open Purelib.Integration.Polynomial.Gaussian.Path in

@@ -22,7 +22,6 @@ import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Prepare
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds

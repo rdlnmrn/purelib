@@ -2,11 +2,9 @@ module
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Algebra.Power.Gaussian.Signed.Secant
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Scale
 import Purelib.Polynomial.Laurent.Basic
 public import Purelib.Polynomial.Laurent.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data

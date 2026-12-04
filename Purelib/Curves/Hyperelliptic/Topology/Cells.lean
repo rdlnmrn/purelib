@@ -170,7 +170,7 @@ theorem evenVertexAbove_zero {genus : Nat} (sheet : Attachment.Sheet) :
       (⟨0, evenBasePositive genus⟩) sheet =
         .infinity sheet := by
   unfold evenVertexAbove
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- At every nonzero base vertex, both sheet labels identify the same ramified vertex. -/
 theorem evenVertexAbove_independent {genus : Nat}
@@ -178,7 +178,7 @@ theorem evenVertexAbove_independent {genus : Nat}
     (left right : Attachment.Sheet) :
     evenVertexAbove base left = evenVertexAbove base right := by
   unfold evenVertexAbove
-  rw [dif_neg nonzero, dif_neg nonzero]
+  rw [dite_eq_right nonzero, dite_eq_right nonzero]
 
 /-- Read the source vertex of an even-degree lifted polygon edge. -/
 @[expose] def evenEdgeStart {genus : Nat} (edge : Attachment.Edge (evenBaseCount genus)) :
@@ -211,20 +211,20 @@ theorem evenLowerSheet_continuous_at_infinity {genus : Nat}
   · have successorValue :
         (Attachment.cyclicSucc (evenBasePositive genus) edge).val = edge.val + 1 := by
       unfold Attachment.cyclicSucc
-      rw [dif_pos below]
+      rw [dite_eq_left below]
     rw [successorValue] at nextZero
     omega0
   · have successorEqual : Attachment.cyclicSucc (evenBasePositive genus) edge =
         (⟨0, evenBasePositive genus⟩ : Fin (evenBaseCount genus)) := by
       unfold Attachment.cyclicSucc
-      rw [dif_neg below]
+      rw [dite_eq_right below]
     rw [successorEqual]
     unfold evenLowerSheet
-    rw [dif_neg below]
+    rw [dite_eq_right below]
     have zeroBelow : 0 + 1 < evenBaseCount genus := by
       unfold evenBaseCount branchCount
       omega0
-    rw [dif_pos zeroBelow]
+    rw [dite_eq_left zeroBelow]
     rfl
 
 /-- Select the even-degree lifted edge sheet using the hemisphere and its retained face lift. -/

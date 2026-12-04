@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Finite.CountArithmetic
 
 open Purelib.Algebra

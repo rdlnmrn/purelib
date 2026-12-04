@@ -37,7 +37,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentQueries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwnedFragments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
@@ -47,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -210,10 +208,10 @@ The original cached junction sample is retained through exact readback. -/
     refine equal.trans ?_
     by_cases zero : vertex.val = 0
     · dsimp only [JoinedSampleBlocks.JunctionValues]
-      rewrite [if_pos zero, if_pos zero]
+      rewrite [ite_eq_left zero, ite_eq_left zero]
       rfl
     · dsimp only [JoinedSampleBlocks.JunctionValues]
-      rewrite [if_neg zero, if_neg zero]
+      rewrite [ite_eq_right zero, ite_eq_right zero]
       rfl)
 
 end Horizontal
@@ -300,10 +298,10 @@ The original cached junction sample is retained through exact readback. -/
     refine equal.trans ?_
     by_cases zero : vertex.val = 0
     · dsimp only [JoinedSampleBlocks.JunctionValues]
-      rewrite [if_pos zero, if_pos zero]
+      rewrite [ite_eq_left zero, ite_eq_left zero]
       rfl
     · dsimp only [JoinedSampleBlocks.JunctionValues]
-      rewrite [if_neg zero, if_neg zero]
+      rewrite [ite_eq_right zero, ite_eq_right zero]
       rfl)
 
 end Vertical

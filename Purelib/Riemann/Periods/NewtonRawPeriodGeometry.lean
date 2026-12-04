@@ -5,8 +5,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Riemann.RootContinuation.NewtonRawEnergyGrid
-import Purelib.Riemann.RootContinuation.NewtonCanonicalSampleComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 import Purelib.Data.Rat.Fraction.Arithmetic

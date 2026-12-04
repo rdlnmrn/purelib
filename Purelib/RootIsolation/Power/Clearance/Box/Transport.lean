@@ -11,7 +11,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Intervals
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 public import Purelib.Polynomial.Clearance.Box.Line.Path
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Rational.Bounds.Horner
 import Purelib.Polynomial.Power.Gaussian
@@ -121,9 +120,9 @@ open Purelib.Data.Gaussian
                   Constants.horizontalDirection)
               (Box.Intervals.horizontalInterval ambient))) := by
   unfold horizontalClearanceAfterMove
-  rw [Clearance.Box.Line.Path.horizontalOfPathCertificate_bound,
-    Path.Transport.pathCertificateAfterMove_bound,
-    HorizontalLineClearance.toPathCertificate_bound]
+  rw [Clearance.Box.Line.Path.horizontalOfPathCertificate_bound]
+  exact Path.Transport.pathCertificateAfterMove_bound (target := target) degree
+    clearance.toPathCertificate small
 end Purelib.RootIsolation.Power.Clearance.Box.Transport
 
 end
@@ -210,9 +209,9 @@ open Purelib.Data.Gaussian
                 (Cast.Winding.verticalBase x) Constants.imaginaryUnit)
               (Box.Intervals.verticalInterval ambient))) := by
   unfold verticalClearanceAfterMove
-  rw [Clearance.Box.Line.Path.verticalOfPathCertificate_bound,
-    Path.Transport.pathCertificateAfterMove_bound,
-    VerticalLineClearance.toPathCertificate_bound]
+  rw [Clearance.Box.Line.Path.verticalOfPathCertificate_bound]
+  exact Path.Transport.pathCertificateAfterMove_bound (target := target) degree
+    clearance.toPathCertificate small
 end Purelib.RootIsolation.Power.Clearance.Box.Transport
 
 end

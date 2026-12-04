@@ -212,12 +212,12 @@ theorem generatorValue_generator (pairing : ProjectedEdgePairs.ProjectedEdgePair
         selected))).reverse ≠
           (OrientedEdge.map labels ((ProjectedEdgePairing.boundaryWord pairing).alphabet.generators index)) :=
         Ne.symm ((generator_projected_ne_reverse pairing unique index selected))
-      rw [if_neg reverseMissing, Gaussian.Basic.sub_zero]
+      rw [ite_eq_right reverseMissing, Gaussian.Basic.sub_zero]
       by_cases same : index = selected
       · subst index
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg (fun equal => same (generator_projected_injective pairing unique selected index
-          equal).symm), if_neg same]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right (fun equal => same (generator_projected_injective pairing unique selected index
+          equal).symm), ite_eq_right same]
     _ = _ := FiniteSum.Fin.sumFin_ite_eq selected _
 
 /-- Zero values on one-sided generators make the constructed valuation vanish on physical boundary edges. -/
@@ -230,8 +230,9 @@ theorem generatorValue_physical (pairing : ProjectedEdgePairs.ProjectedEdgePairi
   let selected := physicalGenerator edge pairing.pairs pairing.boundary member
   have equal : (ProjectedEdgePairing.boundaryWord pairing).alphabet.generators selected.index = edge :=
     selected.generator_eq
-  rw [← equal, generatorValue_generator pairing unique]
-  exact zero selected.index selected.physical
+  exact (congrArg (fun original => generatorValue pairing values (OrientedEdge.map labels original))
+    equal.symm).trans ((generatorValue_generator pairing unique values selected.index).trans
+      (zero selected.index selected.physical))
 
 end ProjectedEdgePairing
 end Purelib.Topology.Surface.Word.GeneratorValuations

@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Map
@@ -23,14 +22,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceT
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootSurfaceRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootSourceBudget
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

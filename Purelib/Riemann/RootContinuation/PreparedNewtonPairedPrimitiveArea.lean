@@ -4,7 +4,6 @@ import Purelib.Riemann.RootContinuation.NewtonBandBounds
 import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitives
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
@@ -29,11 +28,10 @@ public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Norm.Basic

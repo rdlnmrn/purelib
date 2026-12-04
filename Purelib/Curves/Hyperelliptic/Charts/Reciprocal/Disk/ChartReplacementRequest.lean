@@ -4,7 +4,6 @@ import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentChartRequests
@@ -14,17 +13,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedCharts
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Tactic.Ring
 
 public section
 

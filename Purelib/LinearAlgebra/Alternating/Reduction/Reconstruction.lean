@@ -7,7 +7,6 @@ import Purelib.LinearAlgebra.Alternating.Reduction.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.Unit
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.LinearAlgebra.Alternating.Reduction.Dual
 
 section

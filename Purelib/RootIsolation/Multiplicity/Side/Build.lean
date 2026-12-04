@@ -1,15 +1,12 @@
 module
-import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 public import Purelib.RootIsolation.Multiplicity.Side.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.Multiplicity.Family.Build
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Polynomial

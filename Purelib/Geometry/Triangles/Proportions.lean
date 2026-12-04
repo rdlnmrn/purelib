@@ -9,7 +9,7 @@ open Purelib
 
 open Purelib.Algebra.Field
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11: triangle proportions

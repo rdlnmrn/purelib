@@ -21,7 +21,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore

@@ -24,7 +24,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRequestedBoundary
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
@@ -184,7 +183,7 @@ theorem evaluateEntries_shared (firstCap : Cap.Primitives.Sample cap differentia
   dsimp only [evaluateEntries, -eq_self,
     -iff_self]
   rw [Data.Vector.DependentVector.ofFn_get]
-  rw [CommonChartBank.ChartRequest.evaluate_samples]
+  rw (config := {transparency := .default}) [CommonChartBank.ChartRequest.evaluate_samples]
   exact ⟨rfl, rfl⟩
 
 set_option genInjectivity false in

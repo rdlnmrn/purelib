@@ -55,7 +55,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Purelib.Riemann.Normalization.InverseModelRootRequests

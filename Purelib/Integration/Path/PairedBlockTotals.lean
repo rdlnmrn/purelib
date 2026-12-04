@@ -5,7 +5,6 @@ import Purelib.Integration.Path.PairedAreaBlocks
 public import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

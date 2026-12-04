@@ -3,7 +3,7 @@ import Purelib.Data.List.OfFn.Basic
 
 public import Purelib.Integration.Polynomial.Rectangle.StitchedSideAreas
 
-@[expose] public section
+public section
 
 /-! Exact regrouping for the nonempty, variably sized finite cell banks used
 by clipped perimeters. No joining chord is removed at a piece boundary. -/

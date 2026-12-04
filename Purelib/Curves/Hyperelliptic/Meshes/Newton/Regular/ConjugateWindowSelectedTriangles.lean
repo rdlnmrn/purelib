@@ -20,17 +20,14 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.WindowConnectors
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.ConjugateWindowTriangles
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.WindowCells
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitSheets
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedTrianglePartition
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FinePolygonAggregate
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
@@ -126,14 +123,14 @@ theorem fine_conjugate_triangles_selected (region : NewtonOriginalRegularFaces.O
   intro position
   dsimp only [ConjugateTriangleAreas.selectedConjugateFullTriangleArea]
   by_cases selected : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines face.cell.box
-  · rewrite [if_pos selected]
+  · rewrite [ite_eq_left selected]
     refine (FiniteSum.Gaussian.sumFin_two_gaussian (fun sheet => value position sheet)).symm.trans ?_
     apply FiniteSum.Fin.sumFin_congr
     intro sheet
     dsimp only [value]
     exact (congrArg₂ (fun a b : Data.Gaussian.Basic.Canonical => a + b)
-      (if_pos (decide_eq_true selected)) (if_pos (decide_eq_true selected))).symm
-  · rewrite [if_neg selected]
+      (ite_eq_left (decide_eq_true selected)) (ite_eq_left (decide_eq_true selected))).symm
+  · rewrite [ite_eq_right selected]
     symm
     refine Eq.trans ?_ (FiniteSum.Fin.sumFin_zero (n := 2))
     apply FiniteSum.Fin.sumFin_congr
@@ -141,6 +138,6 @@ theorem fine_conjugate_triangles_selected (region : NewtonOriginalRegularFaces.O
     have rejected : ¬ decide _ = true := fun equal =>
       Bool.noConfusion ((decide_eq_false selected).symm.trans equal)
     exact (congrArg₂ (fun a b : Data.Gaussian.Basic.Canonical => a + b)
-      (if_neg rejected) (if_neg rejected)).trans (Data.Gaussian.Basic.add_zero 0)
+      (ite_eq_right rejected) (ite_eq_right rejected)).trans (Data.Gaussian.Basic.add_zero 0)
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.ConjugateWindowSelectedTriangles

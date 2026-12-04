@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Basic
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic (Canonical)

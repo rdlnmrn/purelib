@@ -4,15 +4,12 @@ import Purelib.Data.List.Membership
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Resource
-import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Nat.BitWidth
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Field
 
 open Purelib.Data.Gaussian.Resource
 

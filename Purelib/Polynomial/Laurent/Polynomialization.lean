@@ -4,8 +4,6 @@ public import Purelib.Polynomial.Laurent.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Data.Nat.Order
-import Purelib.Data.List.Membership
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Power.Gaussian.Signed.Secant
 import Purelib.Tactic.Ring
 

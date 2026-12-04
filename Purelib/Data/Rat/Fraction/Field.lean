@@ -22,7 +22,6 @@ open Purelib.Data.Rat
 
 open Purelib.Algebra
 
-section
 @[expose] public section
 
 /-!
@@ -300,7 +299,7 @@ theorem mul_inv_cancel (source : Rational) (nonzero : source ≠ 0) :
           Order.natAbs_of_pos positiveNumerator
         change Equivalent (plainMulRaw source.toRaw (inv source).toRaw) one.toRaw
         unfold inv
-        rw [dif_neg zeroNumerator, dif_pos positiveNumerator]
+        rw [dite_eq_right zeroNumerator, dite_eq_left positiveNumerator]
         dsimp only [Equivalent, plainMulRaw, Rational.toRaw, one]
         simp only [Int.natCast_mul]
         rw [numeratorMagnitude]
@@ -310,7 +309,7 @@ theorem mul_inv_cancel (source : Rational) (nonzero : source ≠ 0) :
           Order.natAbs_of_not_pos positiveNumerator
         change Equivalent (plainMulRaw source.toRaw (inv source).toRaw) one.toRaw
         unfold inv
-        rw [dif_neg zeroNumerator, dif_neg positiveNumerator]
+        rw [dite_eq_right zeroNumerator, dite_eq_right positiveNumerator]
         dsimp only [Equivalent, plainMulRaw, Rational.toRaw, one]
         simp only [Int.natCast_mul]
         rw [numeratorMagnitude]
@@ -324,7 +323,7 @@ theorem mul_inv_cancel (source : Rational) (nonzero : source ≠ 0) :
 theorem inv_zero : (0 : Rational)⁻¹ = 0 := by
   change inv zero = zero
   unfold inv
-  rw [dif_pos (show zero.num = 0 from rfl)]
+  rw [dite_eq_left (show zero.num = 0 from rfl)]
 
 /-- The canonical rational zero and one records are distinct. -/
 theorem zero_ne_one : (0 : Rational) ≠ 1 := by
@@ -425,12 +424,12 @@ theorem inv_ne_zero {source : Rational} (sourceNonzero : source ≠ 0) :
     (eq_zero_iff_num_zero source⁻¹).mp inverseZero
   change (inv source).num = 0 at inverseNumeratorZero
   unfold inv at inverseNumeratorZero
-  rw [dif_neg sourceNumeratorNonzero] at inverseNumeratorZero
+  rw [dite_eq_right sourceNumeratorNonzero] at inverseNumeratorZero
   by_cases positiveNumerator : 0 < source.num
-  · rw [dif_pos positiveNumerator] at inverseNumeratorZero
+  · rw [dite_eq_left positiveNumerator] at inverseNumeratorZero
     have denominatorZero : source.den = 0 := Int.ofNat.inj inverseNumeratorZero
     exact (Nat.ne_of_gt source.den_pos) denominatorZero
-  · rw [dif_neg positiveNumerator] at inverseNumeratorZero
+  · rw [dite_eq_right positiveNumerator] at inverseNumeratorZero
     change -(source.den : Int) = 0 at inverseNumeratorZero
     have denominatorCastZero : (source.den : Int) = 0 := by
       have negated := congrArg Int.neg inverseNumeratorZero
@@ -493,24 +492,7 @@ end Purelib.Data.Rat.Fraction
 
 end
 
-end
-
-section
 @[expose] public section
-
-/-!
-# Compatibility surface for canonical fractions
-
-This module provides the compatibility operations now owned by
-`Purelib.Data.Rat.Fraction.Compatibility` over the quotient-free rational carrier.  All operations use the canonical
-structural rational carrier.
-
-The signed-denominator `SignedFraction` record remains available as input syntax.
-Its positivity proof makes conversion to the canonical natural-denominator
-display total and executable.  Semantic rationals themselves are reduced
-structural records; `representative` therefore exposes data already present
-in the value rather than selecting a member of a quotient.
--/
 
 namespace Purelib.Data.Rat.Fraction.Field
 
@@ -760,25 +742,8 @@ end Purelib.Data.Rat.Fraction.Field
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Constructive chart preparation for progressive CCL arithmetic
-
-The local arithmetic controller needs two chart-side facts which are stronger
-than mere convergence of a squared-error radius:
-
-* a possible-value lower norm must be turned into apartness of the whole
-  displayed rational ball before affine inversion; and
-* a strict possible-value lower norm above one must be turned into a centre
-  norm at least one before the redundant loop decision.
-
-This module begins that bridge.  All witnesses are rational candidates in one
-explicit finite state.  No completed value is selected.
--/
 
 namespace Purelib.Data.Rat.Fraction.Field
 
@@ -807,22 +772,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite coherence certificates for progressive CCL processes
-
-`Process` deliberately permits branching refinement strategies: it promises
-that every requested branch becomes accurate, but does not by itself say that
-two independently refined branches describe one operational value.  This
-module adds exactly that missing, finite certificate.
-
-A coherent process assigns a nonnegative rational squared allowance to every
-finite state.  The current enclosure radius is no larger than that allowance,
-every pair of explicitly possible Gaussian-rational readings is close at the
-sum of their allowances, and one ordinary refinement makes the allowance
-smaller than any requested positive rational target.  There is no completed
-value, infinite carrier, limit, or choice of a value common to all states.
--/
-
 namespace Purelib.Data.Rat.Fraction.Field
 
 /-- Move a rational factor into the numerator of a quotient. -/
@@ -848,22 +797,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Progressive finite enclosures for constructive CCL arithmetic
-
-An arithmetic input is not a completed complex value.  It is a finite request
-procedure: for each positive rational squared-error target it returns one
-rational ball meeting that target.  A uniform rational bound on the squared
-norm of the returned centres is carried explicitly.  This is the extra finite
-side information needed by multiplication.
-
-Division deliberately asks for one further side certificate: a fixed positive
-lower bound for every realization of every requested denominator ball.  The
-definitions below construct arbitrarily accurate output balls for all four
-elementary operations.  Their error budgets are closed rational expressions,
-so there is no unbounded search and no completed limit in the interface.
--/
-
 namespace Purelib.CCL.Progressive.Enclosures
 namespace Name
 
@@ -875,26 +808,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Automatic positive-real charting for a CCL logarithm
-
-The input certificate supplies a displayed positive rational lower bound for
-the real coordinate of every candidate at the current finite state.  One
-explicit refinement makes the current ball small relative to that bound.
-The rational real coordinate of the refined ball centre is then normalized
-by a bounded dyadic scan, and every explicitly possible candidate at the
-refined state is proved to land in the overlapping local logarithm chart.
-The geometric ball may of course contain irrelevant non-real points; the
-separate positive-real certificate excludes those from the process semantics.
-
-This is branch data and finite error accounting only.  It neither selects a
-point common to all refinements nor asserts a completed logarithm.  Its
-purpose is to make positive-real logarithm an automatic CCL-to-CCL operator
-on this certified domain: chart preparation, local logarithm, the finite
-`log 2` correction, and every correction addition remain arithmetic CCL
-names.
--/
 
 namespace Purelib.Data.Rat.Fraction.Field
 
@@ -912,20 +825,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite operational laws for transcendental CCL programs
-
-This module begins the analytic identification layer without adjoining a
-completed non-rational value.  Laws compare finite approximation programs:
-from any current indices and any positive displayed rational tolerance they
-compute synchronized later indices whose entire displayed tails agree to that
-tolerance.
-
-The exponential addition law will be proved here by a finite polynomial
-Cauchy-product identity followed by explicit rational remainder bounds.  The
-normalization law `exp(0) = 1` is already exact at every finite Horner depth.
--/
 
 namespace Purelib.Data.Rat.Fraction.Field
 
@@ -963,15 +862,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Example 14.10
-
-The rational exclusion is the finite Eisenstein-at-seven argument applied to
-the computable gcd-reduced numerator and denominator.  The three decimal
-displays are retained as exact rational sign-change brackets; no completed
-decimal field, real root, or limit object is introduced.
--/
-
 namespace Purelib.Data.Rat.Fraction.Field
 
 /-- Canonical zero and one witness that the rational carrier is nontrivial. -/
@@ -984,17 +874,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite candidates for constructive rational roots
-
-This file implements the finite part of the rational-root theorem for the
-project's explicit dense polynomials.  It clears the finitely many displayed
-coefficient denominators, obtains numerator and denominator bounds from the
-first and last nonzero integer coefficients, and enumerates only the bounded
-canonical fractions.  It never forms a carrier-wide collection of rational
-numbers.
--/
 
 namespace Purelib.Data.Rat.Fraction.Field
 
@@ -1047,8 +926,6 @@ public theorem mul_pow_direct (left right : Rational) : ∀ exponent : Nat,
 
 end Purelib.Data.Rat.Fraction.Field
 
-section
-
 namespace Purelib.Data.Rat.Fraction.Field
 /-- Distribute a weighted scale over a natural power of the sample square.
 
@@ -1061,4 +938,3 @@ public theorem weighted_scale_identity
         weight * sampleSq ^ exponent := by
   ring1
 end Purelib.Data.Rat.Fraction.Field
-end

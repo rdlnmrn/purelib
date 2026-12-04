@@ -2,8 +2,6 @@ module
 public import Purelib.Polynomial.Dense.Rational.Pair.NoCommonZero
 public import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Polynomial
 
 section

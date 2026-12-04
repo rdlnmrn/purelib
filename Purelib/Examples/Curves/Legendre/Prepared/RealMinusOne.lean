@@ -50,7 +50,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Tactic.Ring
 

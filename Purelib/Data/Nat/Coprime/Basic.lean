@@ -2,9 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Nat.Defs
 
-import Mathlib.Algebra.Order.Ring.Defs
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
 -- The exposed reversal certificate retains its scalar integer commutativity proof.
 public import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Divisibility

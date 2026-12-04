@@ -50,7 +50,7 @@ theorem read_eq (original : ApproximationData) (index : Nat) (entries : List (En
 theorem read_head {original : ApproximationData} (entry : Entry original) (remaining : List (Entry original)) :
     read original entry.index (entry :: remaining) = entry.value := by
   dsimp only [read]
-  rewrite [if_pos rfl]
+  rewrite [ite_eq_left rfl]
   rfl
 
 end SamplePrefix
@@ -153,8 +153,7 @@ theorem named_sample (cache : SamplePrefix original) (index : Nat) :
       (Name.Sampling.approximation original.toNamed).sample index := by
   change cache.sample (Process.Sampling.stateAt cache.view.toProcess (show Nat from 0) index) =
     original.sample (Process.Sampling.stateAt original.toProcess (show Nat from 0) index)
-  rewrite [cache.named_state, cache.sample_eq]
-  rfl
+  exact (congrArg cache.sample (cache.named_state index)).trans (cache.sample_eq _)
 
 /-- Retain requested original named observations using the same cached primitive sample table.
 

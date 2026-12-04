@@ -3,7 +3,6 @@ public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Conics.Quadrola.Basic
 public import Purelib.Geometry.Conics.Quadrola.Tangent
@@ -18,7 +17,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib.Algebra

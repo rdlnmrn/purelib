@@ -4,11 +4,9 @@ public import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Preparation
 import Purelib.Approximation.Gaussian.Division.Prepared.Quotient.Inverse
-import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Ring.Multiplication
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

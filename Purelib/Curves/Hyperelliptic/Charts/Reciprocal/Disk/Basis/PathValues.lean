@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -34,12 +33,10 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.EndpointSchedule
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -61,7 +58,6 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Gaussian.Norm
 

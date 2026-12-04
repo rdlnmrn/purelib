@@ -15,7 +15,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Integration.UniformPreparedPrimitives
 public import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -30,7 +30,6 @@ import Purelib.Integration.Path.IncrementArea
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitives
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Polynomial.Geometry.ClearPath
@@ -42,6 +41,8 @@ import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -57,7 +58,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.List in
@@ -86,9 +86,9 @@ theorem prefix_error_le (primitive : Basic.Canonical → Basic.Canonical) (cells
     rw [Prefix.Take.length_take]
     change (if length ≤ cells.length then length else cells.length) ≤ cells.length
     by_cases ordered : length ≤ cells.length
-    · rewrite [if_pos ordered]
+    · rewrite [ite_eq_left ordered]
       exact ordered
-    · rewrite [if_neg ordered]
+    · rewrite [ite_eq_right ordered]
       exact Nat.le_refl _
 
 end Purelib.CCL.Calculus.PathPrimitive
@@ -157,7 +157,6 @@ open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
 open Purelib.Riemann.Integration.PreparedModelAccuracy (Profile Request Coordinate)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
@@ -197,11 +196,11 @@ theorem primitive_prefix_error_le (request : Request profile target) (positive :
   have numeratorNonnegative : 0 ≤ numerator :=
     (Bounds.Box.denseHornerNormBounds_nonneg (differentialNumerator differential) (patch.neighborhood count).box).1
   have distanceNonnegative : 0 ≤ distance :=
-    Geometric.Basic.quarterRadius_nonneg (PreparedPrimitiveRequests.movement_nonnegative parent) _
+    quarterRadius_nonneg (PreparedPrimitiveRequests.movement_nonnegative parent) _
   have coefficientNonnegative : 0 ≤ coefficient := add_nonneg
     (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide +kernel)
       numeratorNonnegative)
-      (Geometric.Basic.quarterRadius_nonneg (patch.neighborhood count).inverseErrorScale_positive.le index))
+      (quarterRadius_nonneg (patch.neighborhood count).inverseErrorScale_positive.le index))
     (Arithmetic.mul_nonneg_direct (by decide +kernel) positive)
   have nonnegative : 0 ≤ 2 * model.primitive.remainderBound * distance^2 + coefficient * distance :=
     add_nonneg (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct

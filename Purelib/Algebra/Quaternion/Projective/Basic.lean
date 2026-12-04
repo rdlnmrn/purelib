@@ -535,7 +535,7 @@ original field operations and all four coordinate equalities.
 theorem orderedSumFourSquaresSeparate {F : Type*} [RayOrderedExplicitField F] : SumFourSquaresSeparate F where
   separate := by
     intro scalar t r s sumZero
-    letI : DecidableEq F := OrderedExplicitField.eq_decidable
+    let : DecidableEq F := OrderedExplicitField.eq_decidable
     have scalarZero : scalar = 0 := by
       by_cases zero : scalar = 0
       · exact zero

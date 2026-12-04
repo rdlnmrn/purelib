@@ -12,7 +12,7 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Data.Vector.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -51,7 +51,7 @@ open Purelib.Riemann.Branches
 open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Rational
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow quarterRadius_antitone)
 
 variable {polynomial numerator : Polynomial} {ambient : Box}
     {clearance : RegularFaceInverseModels.Clearance polynomial ambient}
@@ -340,8 +340,8 @@ example {bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds clea
        { edgeScale := request.edgeScale, edgeScale_eq := request.edgeScale_eq
          scale := request.scale, scale_eq := request.scale_eq
          index := index
-         edgeBound := Geometric.Basic.quarterRadius request.edgeScale index, edgeBound_eq := rfl
-         globalBound := Geometric.Basic.quarterRadius request.scale index
+         edgeBound := quarterRadius request.edgeScale index, edgeBound_eq := rfl
+         globalBound := quarterRadius request.scale index
          globalBound_eq := by rw [request.scale_eq]; simp only [quarterRadius_eq_mul_pow]; ring1
          accurate := (quarterRadius_antitone
            (GridPrimitiveAccuracy.scale_nonnegative request)

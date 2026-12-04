@@ -7,7 +7,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -23,7 +22,7 @@ is the statement that the coordinate-determinant square is nonnegative; no
 absolute value, square root, compactness, or extremum is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Trigonometry.Spread.Quadrance.Ratio
 

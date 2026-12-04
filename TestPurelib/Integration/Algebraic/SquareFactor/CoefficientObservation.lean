@@ -1,7 +1,6 @@
 module
 
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds.Observation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 
 /-! # Actual numerator and denominator requests of the retained integrand -/

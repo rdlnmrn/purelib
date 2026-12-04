@@ -2,9 +2,7 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Append
 import Purelib.Data.List.Replicate
@@ -21,9 +19,7 @@ import Purelib.Polynomial.Dense.Gaussian.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.GroupWithZero.NeZero
 
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients

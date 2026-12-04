@@ -1,6 +1,7 @@
 module
 
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Nat.Induction
 import Purelib.Data.Rat.Sign.Basic
 import Purelib.Data.Rat.Sign.Jump
 public import Purelib.Data.Rat.Sign.Variation
@@ -9,12 +10,11 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Basic
-import Purelib.Polynomial.Dense.Rational.Evaluation
+public import Purelib.Polynomial.Dense.Rational.Evaluation
 public import Purelib.Polynomial.Dense.Rational.Pair.NoCommonZero
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Evaluation
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Even
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -33,39 +33,58 @@ namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
 
 open Purelib.Data.Rat
 open Purelib.Data.Bool
+open Purelib.Data.Nat
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic renaming CoordinatePolynomial -> Dense
 open Purelib.Polynomial.Dense.Rational
 open _root_.Purelib.Polynomial.Dense.Rational.Pair (NoCommonZero)
 
-/-- Read doubled endpoint variation from each original polynomial's cleared integer numerator.
+/-- Measure doubled sign variation of a polynomial chain at one endpoint.
 
 Each coefficient table is prepared once for this endpoint. Its homogeneous
 numerator supplies the exact sign through a denominator-one rational, without
 normalizing the full rational polynomial value. Chain order and zero entries
 remain unchanged.
 -/
-public def Sturm.variation2 (chain : List Dense) (point : Fraction.Rational) : Nat :=
+@[expose] public def Sturm.endpointVariation2 (chain : List Dense) (point : Fraction.Rational) : Nat :=
   Sign.Variation.variation2 (chain.map fun polynomial =>
     Fraction.Cast.fromInt ((Evaluation.prepare polynomial.coeffs).numerator point))
 
-/-- Measure doubled sign variation of a polynomial chain at one endpoint.
+/-- Endpoint variation agrees with the original rational evaluations in their retained order.
 
-The displayed list retains its polynomial order. Evaluating each retained
-polynomial at the same rational coordinate gives the finite list whose adjacent
-integer-sign distances determine the natural variation reading. -/
-@[expose, implemented_by Sturm.variation2] public def Sturm.endpointVariation2
-    (chain : List Dense) (x : Fraction.Rational) : Nat :=
-  Sign.Variation.variation2 (chain.map fun p => p.eval x)
-
-/-- Integer-numerator variation equals the complete original rational endpoint variation for every chain and point. -/
-public theorem Sturm.variation2_eq (chain : List Dense) (point : Fraction.Rational) :
-    Sturm.variation2 chain point = Sturm.endpointVariation2 chain point := by
+The sign of each cleared integer numerator agrees with the same polynomial's
+evaluation at the supplied rational point, including zero entries.
+-/
+public theorem Sturm.endpointVariation2_readback (chain : List Dense) (point : Fraction.Rational) :
+    Sturm.endpointVariation2 chain point =
+      Sign.Variation.variation2 (chain.map fun polynomial => polynomial.eval point) := by
   apply Sign.Variation.variation2_congr_of_forall₂_sign
   induction chain with
   | nil => exact .nil
   | cons polynomial remaining inductionHypothesis =>
       exact .cons ((Evaluation.prepare polynomial.coeffs).numerator_sign_eq point) inductionHypothesis
+
+/-- An empty polynomial chain has zero endpoint variation. -/
+@[simp] public theorem Sturm.endpointVariation2_nil (point : Fraction.Rational) :
+    Sturm.endpointVariation2 [] point = 0 := by
+  rw [Sturm.endpointVariation2_readback]
+  rfl
+
+/-- A singleton polynomial chain has zero endpoint variation. -/
+@[simp] public theorem Sturm.endpointVariation2_singleton (polynomial : Dense) (point : Fraction.Rational) :
+    Sturm.endpointVariation2 [polynomial] point = 0 := by
+  rw [Sturm.endpointVariation2_readback]
+  rfl
+
+/-- The first two polynomial evaluations contribute their jump before the retained tail variation. -/
+public theorem Sturm.endpointVariation2_cons_cons (first second : Dense) (remaining : List Dense)
+    (point : Fraction.Rational) :
+    Sturm.endpointVariation2 (first :: second :: remaining) point =
+      Sign.Jump.signJump (first.eval point) (second.eval point) +
+        Sturm.endpointVariation2 (second :: remaining) point := by
+  rw [Sturm.endpointVariation2_readback (first :: second :: remaining) point,
+    Sturm.endpointVariation2_readback (second :: remaining) point]
+  rfl
 
 /-- A chain whose second polynomial is represented zero has zero endpoint variation.
 
@@ -74,9 +93,9 @@ Its single retained evaluation has no adjacent sign change at any endpoint. -/
 private theorem endpointVariation2_of_second_zero
     (p q : Dense) (qZero : q.isZero = true) (x : Fraction.Rational) :
     Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain p q) x = 0 := by
-  unfold Sturm.endpointVariation2
+  rw [Sturm.endpointVariation2_readback]
   rewrite [Basic.Sturm.signedRemainderChain,
-    Basic.Sturm.signedRemainderChainWF_eq, if_pos qZero]
+    Basic.Sturm.signedRemainderChainWF_eq, ite_eq_left qZero]
   exact Eq.refl _
 
 /-- An exposed signed division step contributes its first jump and its tail variation.
@@ -90,12 +109,11 @@ public theorem endpointVariation2_signedRemainderChain_step
       Sign.Jump.signJump (p.eval x) (q.eval x) +
         Sturm.endpointVariation2
           (Basic.Sturm.signedRemainderChain q (-((DensePolynomial.divMod p q).remainder))) x := by
-  rw [Sturm.endpointVariation2,
-    Basic.signedRemainderChain_step_of_second_nonzero p q qNonzero]
+  rw [Basic.signedRemainderChain_step_of_second_nonzero p q qNonzero]
   obtain ⟨tail, chain⟩ :=
     Basic.signedRemainderChain_eq_cons q (-((DensePolynomial.divMod p q).remainder))
   rw [chain]
-  rfl
+  exact Sturm.endpointVariation2_cons_cons p q tail x
 
 /-- Normalizing both inputs preserves endpoint variation of the signed remainder chain.
 
@@ -107,8 +125,8 @@ public theorem endpointVariation2_signedRemainderChain_normalize
     Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain p.normalize q.normalize) x =
       Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain p q) x := by
   generalize degreeEquation : q.degreeCount = degree
-  induction degree using Nat.strong_induction_on generalizing p q with
-  | h degree inductionHypothesis =>
+  induction degree using Induction.strong generalizing p q with
+  | step degree inductionHypothesis =>
       by_cases qZero : q.isZero = true
       · have normalizedZero : q.normalize.isZero = true :=
           (DensePolynomial.isZero_normalize q).trans qZero
@@ -150,8 +168,8 @@ public theorem endpointVariation2_signedRemainderChain_neg
     Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain (-p) (-q)) x =
       Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain p q) x := by
   generalize degreeEquation : q.degreeCount = degree
-  induction degree using Nat.strong_induction_on generalizing p q with
-  | h degree inductionHypothesis =>
+  induction degree using Induction.strong generalizing p q with
+  | step degree inductionHypothesis =>
       by_cases qZero : q.isZero = true
       · have negZero : (-q).isZero = true := (DensePolynomial.isZero_neg q).trans qZero
         exact (endpointVariation2_of_second_zero (-p) (-q) negZero x).trans
@@ -186,8 +204,8 @@ public theorem endpointVariation2_neg_second_sum_eq
       Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain p q) b +
         Sturm.endpointVariation2 (Basic.Sturm.signedRemainderChain p (-q)) b := by
   generalize degreeEquation : q.degreeCount = degree
-  induction degree using Nat.strong_induction_on generalizing p q with
-  | h degree inductionHypothesis =>
+  induction degree using Induction.strong generalizing p q with
+  | step degree inductionHypothesis =>
       by_cases qZero : q.isZero = true
       · have negZero : (-q).isZero = true := (DensePolynomial.isZero_neg q).trans qZero
         rewrite [endpointVariation2_of_second_zero p q qZero a,
@@ -296,7 +314,7 @@ public theorem endpointVariation2_sub_firstZeroFlag_even
     (x := p.eval x) terminal
   rcases variation with ⟨firstWitness, firstEquation⟩
   rcases endpoint with ⟨secondWitness, secondEquation⟩
-  rw [Sturm.endpointVariation2, chain]
+  rw [Sturm.endpointVariation2_readback, chain]
   simp only [List.map_cons]
   refine ⟨firstWitness + secondWitness, ?_⟩
   calc

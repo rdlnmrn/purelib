@@ -10,7 +10,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -27,12 +27,11 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Polygon.Chain
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -76,7 +75,7 @@ theorem dyadicRequests_fit_of_movementDepth (budget : PreparedTraceBudget segmen
   have variationNonnegative : 0 ≤ budget.variation := by
     rw [budget.variation_eq]
     exact ClearSheetContinuation.variationBound_nonneg segment _ _
-  have bound : Geometric.Basic.quarterRadius budget.variation depth ≤ budget.movementBudget :=
+  have bound : quarterRadius budget.variation depth ≤ budget.movementBudget :=
     (quarterRadius_antitone variationNonnegative enough).trans
       (Geometric.Search.firstQuarterBelow_accurate budget.variation variationNonnegative 0
         budget.movementBudget budget.movementBudget_positive).le
@@ -190,8 +189,90 @@ namespace PathTraceBudgets
 variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient :
   Purelib.Geometry.Rational.Box}
 
-open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Nat
+open Purelib.Data.Rat
+open Purelib.Polynomial
+open Purelib.Riemann.Branches
+open Purelib.Riemann.Paths
+open _root_.Purelib.Riemann.Paths.PreparedClearPathModels (CompleteSegment)
+
+/-- The first original requests fit the head budget of the same accepted dyadic chain. -/
+theorem headRequestsFit (depth : Nat) (diameter : Fraction.Rational) (positive : 0 < diameter)
+    {start middle finish : Canonical} {head : Geometry.ClearPath.ClearSegment polynomial ambient start middle}
+    {tail : Geometry.ClearPath polynomial ambient middle finish} {owner : Owner (polynomial.eval start)}
+    {within : head.WithinAmbient} (first : CompleteSegment head within owner)
+    (budget : PreparedTraceBudget head zeroEndpoint oneEndpoint) (tailBudgets : PathTraceBudgets tail)
+    (generated : first.subdivision.requests = PreparedSheetContinuation.Subdivision.dyadicRequests depth zeroEndpoint
+      oneEndpoint diameter positive)
+    (enough : (PathTraceBudgets.cons budget tailBudgets).movementDepth ≤ depth)
+    (small : diameter ≤ (PathTraceBudgets.cons budget tailBudgets).diameter) :
+    budget.RequestsFit zeroEndpoint first.subdivision.requests := by
+  have headBound : PreparedDyadicTrace.PreparedTraceBudget.movementDepth budget ≤
+      max (PreparedDyadicTrace.PreparedTraceBudget.movementDepth budget) tailBudgets.movementDepth := by
+    rw [Order.max_eq_natMax]
+    exact Order.le_max_left _ _
+  have headSmall : diameter ≤ budget.rootDiameter := small.trans (Fraction.Order.Basic.min_le_left _ _)
+  rw [generated]
+  exact PreparedDyadicTrace.PreparedTraceBudget.dyadicRequests_fit_of_movementDepth
+    budget (by decide) depth diameter positive (headBound.trans enough) headSmall
+
+set_option genInjectivity false in
+/-- The first traced segment of an existing dyadic preparation.
+
+The record keeps the exact original head geometry and accepted request
+trace. Its decomposition witness identifies that head's preparation
+inside the supplied path, including the original tail and signed owner.
+-/
+structure FirstTracedSegment {start finish : Canonical}
+    {path : Geometry.ClearPath polynomial ambient start finish}
+    {owner : Owner (polynomial.eval start)} (prepared : PreparedPath path owner) where
+  /-- The first original intermediate point. -/
+  middle : Canonical
+  /-- The literal native head segment. -/
+  segment : Geometry.ClearPath.ClearSegment polynomial ambient start middle
+  /-- The original head's certified ambient containment. -/
+  within : segment.WithinAmbient
+  /-- The trace of that existing head's accepted preparation and request budget. -/
+  trace : PreparedPathTrace.TracedSegment segment within owner
+  /-- The head and tail are occurrences of the exact supplied preparation. -/
+  original : ∃ (tail : Geometry.ClearPath polynomial ambient middle finish)
+    (rest : PreparedPath tail trace.prepared.finishOwner),
+    path = .cons segment tail ∧ HEq prepared (PreparedPath.cons segment tail owner within trace.prepared rest)
+
+/-- View the literal paid prepared head as the first trace of its existing path.
+
+The same complete segment supplies its original requests and reached
+owner. The path constructor relates it to the exact original tail.
+-/
+@[expose] def FirstTracedSegment.ofHead {start middle finish : Canonical}
+    {head : Geometry.ClearPath.ClearSegment polynomial ambient start middle}
+    {tail : Geometry.ClearPath polynomial ambient middle finish} {owner : Owner (polynomial.eval start)}
+    {within : head.WithinAmbient} (first : CompleteSegment head within owner)
+    (rest : PreparedPath tail first.finishOwner) (budget : PreparedTraceBudget head zeroEndpoint oneEndpoint)
+    (fits : budget.RequestsFit zeroEndpoint first.subdivision.requests) :
+    FirstTracedSegment (PreparedPath.cons head tail owner within first rest) :=
+  let requests := first.subdivision.requests
+  let traced := PreparedPathTrace.TracedSegment.ofPrepared budget first fits requests rfl first.finishOwner rfl
+  ⟨middle, head, within, traced, ⟨tail, rest, rfl, HEq.rfl⟩⟩
+
+/-- Read only the first traced segment of an already accepted dyadic path.
+
+The original prepared head, budget and endpoint owner supply this trace.
+The remaining prepared path is read only as a witness, and no numerical
+acquisition or tail traversal is run.
+-/
+def traceFirstPrepared (depth : Nat) (diameter : Fraction.Rational) (positive : 0 < diameter) :
+    ∀ {start finish : Canonical} {path : Geometry.ClearPath polynomial ambient start finish}
+      {owner : Owner (polynomial.eval start)} (prepared : PreparedPath path owner)
+      (budgets : PathTraceBudgets path), PreparedPath.AllRequestsDyadic depth diameter positive prepared →
+        budgets.movementDepth ≤ depth → diameter ≤ budgets.diameter →
+          PLift (path.segmentCount = 0) ⊕ FirstTracedSegment prepared
+  | _, _, _, _, .nil _ _, _, _, _, _ => .inl ⟨rfl⟩
+  | _, _, _, _, .cons _ _ _ _ first rest, .cons budget tailBudgets, generated, enough, small =>
+      let fits := headRequestsFit depth diameter positive first budget tailBudgets generated.1 enough small
+      .inr (FirstTracedSegment.ofHead first rest budget fits)
+
 open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
 open Purelib.Data.Nat in
@@ -200,7 +281,7 @@ open Purelib.Data.Nat in
 The supplied lower depth bound and upper diameter bound certify each original request; head and tail owner traces are
 appended with their winding identities preserved. -/
 @[expose] def tracePrepared (depth : Nat) (diameter : Fraction.Rational) (positive : 0 < diameter) :
-    ∀ {start finish : Basic.Canonical} {path : Polynomial.Geometry.ClearPath polynomial ambient start finish}
+    ∀ {start finish : Canonical} {path : Polynomial.Geometry.ClearPath polynomial ambient start finish}
       {owner : Owner (polynomial.eval start)} (prepared : PreparedPath path owner)
       (budgets : PathTraceBudgets path), PreparedPath.AllRequestsDyadic depth diameter positive prepared →
         budgets.movementDepth ≤ depth → diameter ≤ budgets.diameter →
@@ -209,23 +290,13 @@ appended with their winding identities preserved. -/
   | start, _, _, _, .cons head tail owner within first rest, budgets, generated, enough, small => by
       cases budgets with
       | cons budget tailBudgets =>
-          have headBound : PreparedDyadicTrace.PreparedTraceBudget.movementDepth budget ≤
-              max (PreparedDyadicTrace.PreparedTraceBudget.movementDepth budget) tailBudgets.movementDepth := by
-            rw [Order.max_eq_natMax]
-            exact Order.le_max_left _ _
           have tailBound : tailBudgets.movementDepth ≤
               max (PreparedDyadicTrace.PreparedTraceBudget.movementDepth budget) tailBudgets.movementDepth := by
             rw [Order.max_eq_natMax]
             exact Order.le_max_right _ _
-          have headEnough : PreparedDyadicTrace.PreparedTraceBudget.movementDepth budget ≤ depth :=
-            headBound.trans enough
           have tailEnough : tailBudgets.movementDepth ≤ depth := tailBound.trans enough
-          have headSmall : diameter ≤ budget.rootDiameter := small.trans (Fraction.Order.Basic.min_le_left _ _)
           have tailSmall : diameter ≤ tailBudgets.diameter := small.trans (Fraction.Order.Basic.min_le_right _ _)
-          have fits : budget.RequestsFit zeroEndpoint first.subdivision.requests := by
-            rw [generated.1]
-            exact PreparedDyadicTrace.PreparedTraceBudget.dyadicRequests_fit_of_movementDepth
-              budget (by decide) depth diameter positive headEnough headSmall
+          have fits := headRequestsFit depth diameter positive first budget tailBudgets generated.1 enough small
           let headTrace := PreparedPathTrace.CompleteSegment.ownerPath first budget fits
           let tailTrace := tracePrepared depth diameter positive rest tailBudgets generated.2 tailEnough tailSmall
           exact

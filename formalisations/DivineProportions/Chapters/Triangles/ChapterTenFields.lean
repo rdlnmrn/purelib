@@ -1,8 +1,7 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Triangles.FiniteField.Five.Classification
 import Purelib.Geometry.Triangles.FiniteField.Three.Classification
-public import Purelib.Geometry.Triangles.Right.Isosceles.Basic
+public import Purelib.Geometry.Triangles.Right.Isosceles
 public import Purelib.Algebra.Field.Finite.Five
 public import Purelib.Algebra.Field.Finite.Three
 import Purelib.Geometry.Triangles.NonNull.Basic

@@ -3,7 +3,6 @@ module
 public import Purelib.Data.Rat.Sign.Jump
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Sign.Basic
-import Mathlib.Data.List.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -192,12 +191,12 @@ public theorem sign_sub_terminal_sub_zeroFlag_even
   · subst x
     rcases lt_or_gt_of_ne hy with hy | hy
     · refine ⟨0, ?_⟩
-      rewrite [Basic.sign_zero, Basic.sign_of_neg hy, if_pos (Eq.refl _)]
+      rewrite [Basic.sign_zero, Basic.sign_of_neg hy, ite_eq_left (Eq.refl _)]
       decide
     · refine ⟨-1, ?_⟩
-      rewrite [Basic.sign_zero, Basic.sign_of_pos hy, if_pos (Eq.refl _)]
+      rewrite [Basic.sign_zero, Basic.sign_of_pos hy, ite_eq_left (Eq.refl _)]
       decide
-  · rewrite [if_neg hx]
+  · rewrite [ite_eq_right hx]
     have difference :
         (Basic.sign x - Basic.sign y) - (0 : Int) =
           Basic.sign x - Basic.sign y := by ring1

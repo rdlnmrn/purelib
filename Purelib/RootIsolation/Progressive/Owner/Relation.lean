@@ -1,12 +1,12 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 public import Purelib.RootIsolation.Progressive.Owner.Transfer
-import Purelib.Approximation.Relation.Refinement
+import Purelib.Data.Relation.Refinement
 import Purelib.Data.Rat.Fraction
 import Purelib.RootIsolation.Owner.Relation.Basic
 public import Purelib.RootIsolation.Owner.Relation.Refinement
 import Purelib.Geometry.Rational.Box.Relation
-import Purelib.Approximation.Relation.Fibre
+import Purelib.Data.Relation.Fibre
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -46,7 +46,7 @@ def transportedRefinement
       left right target positive)
     (epsilon : Fraction.Rational)
     (epsilonPositive : 0 < epsilon) :
-    Approximation.Relation.Refinement (Owner.Relation.Basic.ownerFibre transfer.family)
+    Data.Relation.Refinement (Owner.Relation.Basic.ownerFibre transfer.family)
       (Owner.Relation.Basic.ownerFibre (transfer.refinedFamily epsilon epsilonPositive))
       Box.Relation.BoxContinues :=
   Owner.Relation.Refinement.sameLabelRefinement transfer.family

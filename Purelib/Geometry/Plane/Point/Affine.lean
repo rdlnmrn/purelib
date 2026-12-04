@@ -1,16 +1,13 @@
 module
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Point.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
@@ -47,16 +44,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §§3.7–3.8: affine combinations
-
-All parameters and witnesses are field elements.  Membership and uniqueness
-are proved by finite coordinate algebra, with the nonzero coordinate selected
-by decidable equality rather than by choice.
--/
 
 namespace Purelib.Geometry.Plane.Point.Affine
 
@@ -284,20 +272,8 @@ end Purelib.Geometry.Plane.Point.Affine
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Theorem 116: the Euler line
-
-The centroid is an explicit finite affine combination.  The key identity is
-the source's relation `G = (2/3)C + (1/3)O`, proved first for the already
-formalized affine circumcenter and orthocenter weights and then transferred to
-the geometric center constructions.  No completed line or infinite locus is
-introduced: collinearity is the finite three-point determinant relation.
--/
 
 namespace Purelib.Geometry.Plane.Point.Affine
 
@@ -361,15 +337,6 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, conic axes
-
-An axis is retained as an explicit non-null mirror together with the finite
-equation-preservation identity from Exercise 15.8.  The elementary reflection
-lemmas below construct the two mirrors used for quadrolas without selecting
-any roots or completed geometric object.
--/
-
 namespace Purelib.Geometry.Plane.Point.Affine
 
 open scoped Purelib.Data.Nat
@@ -411,15 +378,6 @@ end
 
 section
 public section
-
-/-!
-# Divine Proportions, §15.4 and Exercise 19.3: quadrolas
-
-A quadrola is given by one finite Archimedes polynomial in the two focal
-quadrances and its associated quadrance.  The apparent quartic terms cancel
-to an explicit conic.  Its gradient tangent satisfies the equal-spread
-reflection property by a denominator-cleared polynomial identity.
--/
 
 namespace Purelib.Geometry.Plane.Point.Affine
 
@@ -548,15 +506,6 @@ end
 
 section
 public section
-
-/-!
-# Divine Proportions, Chapter 10: the median triangle
-
-All three midpoint sides are retained as displayed lines.  Their distinctness,
-parallelism, and non-nullity are proved explicitly, so the final similarity
-statement is a finite triple of spread equalities over any explicit field of
-characteristic different from two.
--/
 
 namespace Purelib.Geometry.Plane.Point.Affine
 

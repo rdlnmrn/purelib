@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Geometry.Rectangle.SourceIntervals
@@ -32,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -134,7 +132,7 @@ theorem first_axis (block : ParentBlocks.ParentBlock occurrence vertical forward
         block.index).edge.point 1) -
         -SourceIntervals.axisCoordinate vertical ((ParentBlocks.cacheParent occurrence block.index).edge.point 0))) by
       simp only [firstParameter,
-        if_neg (show (false : Bool) ≠ true from Bool.noConfusion), -eq_self, -iff_self]; ring1).trans equal
+        ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion), -eq_self, -iff_self]; ring1).trans equal
 
 /-- The last retained parent parameter reads the original physical interval's upper coordinate. -/
 theorem last_axis (block : ParentBlocks.ParentBlock occurrence vertical forward physical) :
@@ -156,7 +154,7 @@ theorem last_axis (block : ParentBlocks.ParentBlock occurrence vertical forward 
       block.parameters.range.lower * (-SourceIntervals.axisCoordinate vertical ((ParentBlocks.cacheParent occurrence
         block.index).edge.point 1) -
         -SourceIntervals.axisCoordinate vertical ((ParentBlocks.cacheParent occurrence block.index).edge.point 0))) by
-      simp only [lastParameter, if_neg
+      simp only [lastParameter, ite_eq_right
         (show (false : Bool) ≠ true from Bool.noConfusion), -eq_self, -iff_self]; ring1).trans equal
 
 /-- Every selected parent retains the fixed coordinate of its occurrence. -/
@@ -254,7 +252,8 @@ private theorem parameter_physical_bounds
   | false =>
     have lower := Fraction.Order.Arithmetic.neg_le_neg_direct bounds.2
     have upper := Fraction.Order.Arithmetic.neg_le_neg_direct bounds.1
-    simpa only [SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true from Bool.noConfusion), neg_neg,
+    simpa only [SourceBlockParameters.signedAxis,
+      ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion), neg_neg,
       -eq_self, -iff_self] using And.intro lower upper
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentJunctions.ParentBlock

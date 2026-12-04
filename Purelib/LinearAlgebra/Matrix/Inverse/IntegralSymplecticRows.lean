@@ -7,9 +7,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.LinearAlgebra.Matrix.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Matrix.Inverse.SymplecticBlockIdentities
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Vector.Basic
 
 open Purelib.Algebra
@@ -56,9 +54,9 @@ private theorem cast_delta {n :
     ((if row = column then 1 else 0 : Int) : Gaussian) = if row = column
       then 1 else 0 := by
   by_cases same : row = column
-  · rw [if_pos same, if_pos same, (show ((1 : Int) : Gaussian) = 1 from
+  · rw [ite_eq_left same, ite_eq_left same, (show ((1 : Int) : Gaussian) = 1 from
       rfl)]
-  · rw [if_neg same, if_neg same, Ring.IntCast.cast_zero]
+  · rw [ite_eq_right same, ite_eq_right same, Ring.IntCast.cast_zero]
 
 /-- Integral symplectic column identities imply the corresponding row identities.
 

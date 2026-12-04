@@ -127,7 +127,7 @@ private theorem coordinated_strict_same_same :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with unchanged coordinates and a
 right factor with a changed real sign.
@@ -143,7 +143,7 @@ private theorem coordinated_strict_same_realChange :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with unchanged coordinates and a
 right factor with a changed imaginary sign.
@@ -159,7 +159,7 @@ private theorem coordinated_strict_same_imagChange :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with a changed real sign and a
 right factor with unchanged coordinates.
@@ -175,7 +175,7 @@ private theorem coordinated_strict_realChange_same :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with a changed real sign and a
 right factor with a changed real sign.
@@ -191,7 +191,7 @@ private theorem coordinated_strict_realChange_realChange :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with a changed real sign and a
 right factor with a changed imaginary sign.
@@ -207,7 +207,7 @@ private theorem coordinated_strict_realChange_imagChange :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with a changed imaginary sign and
 a right factor with unchanged coordinates.
@@ -223,7 +223,7 @@ private theorem coordinated_strict_imagChange_same :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with a changed imaginary sign and
 a right factor with a changed real sign.
@@ -239,7 +239,7 @@ private theorem coordinated_strict_imagChange_realChange :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Check the coordinated-center row for a left factor with a changed imaginary sign and
 a right factor with a changed imaginary sign.
@@ -255,7 +255,7 @@ private theorem coordinated_strict_imagChange_imagChange :
         leftTurn rightTurn productTurn := by
   intro productShape A B C D E H leftTurn rightTurn productTurn
   cases productShape <;> cases leftTurn <;> cases rightTurn <;> cases productTurn <;>
-    revert A B C D E H <;> decide
+    revert A B C D E H <;> decide +kernel
 
 /-- Every finite triple of turn shapes satisfies the strict-coordinate center row.
 

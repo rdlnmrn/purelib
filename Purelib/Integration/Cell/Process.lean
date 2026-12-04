@@ -5,7 +5,7 @@ public import Purelib.Measure.Weighted.Basic
 import Purelib.Integration.Cell.Basic
 import Purelib.Integration.Cell.Exact
 public import Purelib.Integration.Cell.Refinement
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.Bound.Schedule
 import Purelib.Approximation.OneSided.BoundProcess
@@ -69,6 +69,39 @@ def toBoundProcess {α : Type} (process : Integration.IntegrationProcess α) :
   refinesInitial state :=
     (process.refinesInitial state).integralBound_refines
 
+/-- Adopt supplied whole-frontier bound caches while preserving the same original integration request controller.
+
+Each supplied bound has its exact original integral-bound equation. The
+constructor retains the original state type, initial state and request
+function, and derives all interval guarantees from the original certified
+frontier refinements; it never folds a frontier to build another bound.
+-/
+def toBoundProcessOfBounds {α : Type} (process : Integration.IntegrationProcess α)
+    (bounds : process.State → Data.Rat.Interval)
+    (bounds_original : ∀ state, bounds state = Integration.integralBound (process.frontier state)) :
+    Approximation.BoundProcess where
+  State := process.State
+  bound := bounds
+  initial := process.initial
+  request := process.request
+  request_refines state epsilon positive := by
+    rewrite [bounds_original, bounds_original]
+    exact (process.request_refines state epsilon positive).integralBound_refines
+  accurate state epsilon positive := by
+    rewrite [bounds_original, Integration.integralBound_width]
+    exact process.accurate state epsilon positive
+  refinesInitial state := by
+    rewrite [bounds_original, bounds_original]
+    exact (process.refinesInitial state).integralBound_refines
+
+/-- The cache adopter preserves the exact bound function and original initial/request objects. -/
+theorem toBoundProcessOfBounds_original {α : Type} (process : Integration.IntegrationProcess α)
+    (bounds : process.State → Data.Rat.Interval)
+    (bounds_original : ∀ state, bounds state = Integration.integralBound (process.frontier state)) :
+    let saved := process.toBoundProcessOfBounds bounds bounds_original
+    saved.bound = bounds ∧ saved.initial = process.initial ∧ saved.request = process.request :=
+  ⟨rfl, rfl, rfl⟩
+
 section
 open Purelib
 open Purelib.Data.Rat
@@ -102,13 +135,13 @@ section
 open Purelib
 /-- Run the retained ordered list of positive accuracy requests from the supplied original state. -/
 def runRequests {α : Type} (process : Integration.IntegrationProcess α)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) : process.State :=
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) : process.State :=
   process.toBoundProcess.runRequests state requests
 
 /-- The final frontier after a request list meets every tolerance occurring in that list. -/
 theorem runRequests_oscillation_lt_of_mem {α : Type}
     (process : Integration.IntegrationProcess α) (state : process.State)
-    (requests : List Approximation.AccuracyRequest) (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest) (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) :
     Integration.integralOscillation
       (process.frontier (process.runRequests state requests)) <

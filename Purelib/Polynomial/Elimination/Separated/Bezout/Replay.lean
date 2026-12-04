@@ -1,11 +1,9 @@
 module
 import Purelib.Data.Gaussian.Cast
-import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Ascending
 import Purelib.Polynomial.Dense.Gaussian.Components.Selection
-import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Elimination.Separated.Bezout
 public import Purelib.Polynomial.Elimination.Separated.Scalar
 import Purelib.Polynomial.Elimination.Separated.Sylvester

@@ -450,7 +450,7 @@ theorem inverse_apply (observed : Observation request reading)
   rewrite [observed.inverse_eq, observed.transition_eq]
   apply Shift.inversePower_apply
   intro column chosen
-  rewrite [observed.reciprocals_eq, if_pos chosen]
+  rewrite [observed.reciprocals_eq, ite_eq_left chosen]
   rewrite [← Field.inv_eq]
   exact Canonical.inv_mul_cancel _ (observed.root_nonzero outside _ chosen)
 
@@ -461,7 +461,7 @@ theorem inverse_bound (observed : Observation request reading)
   rewrite [observed.inverse_eq]
   exact Shift.inversePower_bound word request.inverse (fun tag => observed.roots tag)
     (fun tag => observed.reciprocals tag) selected basis.occurrences
-    (fun tag chosen => (observed.reciprocals_eq tag).trans (if_pos chosen)) outside request.start
+    (fun tag chosen => (observed.reciprocals_eq tag).trans (ite_eq_left chosen)) outside request.start
     request.start_eq.symm.le row column
 
 /-- The actual recovered coefficient differs from its physical outside projection by the paid row errors. -/
@@ -547,7 +547,7 @@ theorem coefficient_small (observed : Observation request reading) (gainEq : rea
     Norm.Basic.normSq (observed.coefficientValues column) < lower := by
   have first := (observed.small_window_bound gainEq outside small column).trans_lt request.inverse_margin
   have second := (observed.recovery_bound gainEq outside column).trans_lt (request.error_margin reading.error paid)
-  rewrite [Shift.projection_apply, if_pos chosen] at second
+  rewrite [Shift.projection_apply, ite_eq_left chosen] at second
   have identity : observed.coefficientValues column = observed.recovered column -
       (observed.recovered column - observed.coefficientValues column) := by ring1
   have estimate := Norm.Bounds.normSq_sub_le_two (observed.recovered column)

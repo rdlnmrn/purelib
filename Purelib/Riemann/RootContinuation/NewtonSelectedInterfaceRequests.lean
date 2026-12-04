@@ -31,7 +31,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.RootIsolation.Newton.Band.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
 import Purelib.RootIsolation.State.Raw

@@ -13,7 +13,6 @@ public import Purelib.Polynomial.Clearance.Box.Dominance.Basic
 public import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

@@ -1,13 +1,10 @@
 module
-public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -15,7 +12,6 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Process.Imaginary
 

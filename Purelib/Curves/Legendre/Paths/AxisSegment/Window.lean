@@ -121,7 +121,7 @@ theorem windowRadius_of_interior {start finish : Gaussian} (segment : AxisSegmen
     segment.windowRadius anchor allowance = min (anchor / 2) (min ((1 - anchor) / 2)
       (min 1 (allowance / (Gaussian.Norm.Basic.normSq (finish - start) + 1)))) := by
   unfold windowRadius
-  rewrite [if_neg interior.1.ne', if_neg interior.2.ne]
+  rewrite [ite_eq_right interior.1.ne', ite_eq_right interior.2.ne]
   rfl
 
 /-- Every unit anchor and positive allowance give a strictly positive original window radius. -/
@@ -130,17 +130,17 @@ theorem windowRadius_positive {start finish : Gaussian} (segment : AxisSegment s
     0 < segment.windowRadius anchor allowance := by
   have left : 0 < (if anchor = 0 then 1 else anchor / 2) := by
     by_cases zero : anchor = 0
-    · rewrite [if_pos zero]
+    · rewrite [ite_eq_left zero]
       decide
-    · rewrite [if_neg zero]
+    · rewrite [ite_eq_right zero]
       have strict : 0 < anchor :=
         ⟨inside.1, fun reverse => zero (Basic.le_antisymm _ _ reverse inside.1)⟩
       exact Field.div_pos_direct strict (by decide)
   have right : 0 < (if anchor = 1 then 1 else (1 - anchor) / 2) := by
     by_cases one : anchor = 1
-    · rewrite [if_pos one]
+    · rewrite [ite_eq_left one]
       decide
-    · rewrite [if_neg one]
+    · rewrite [ite_eq_right one]
       have strict : anchor < 1 :=
         ⟨inside.2, fun reverse => one (Basic.le_antisymm _ _ inside.2 reverse)⟩
       exact Field.div_pos_direct (Arithmetic.sub_pos_direct strict) (by decide)

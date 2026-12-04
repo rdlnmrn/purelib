@@ -28,7 +28,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
@@ -168,12 +167,22 @@ theorem
     left.values edge),
     CanonicalEdgeValues.edgeValuation current.mesh right.values edge⟩ : Stokes.PrimitivePoint)
   apply congrArg₂ (· + ·)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalHoleReadback.positive_boundary_eq current.edges
-        current.vertices (WindowHole.fineHole (current := current) request.outer).hole_index 0)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalHoleReadback.positive_boundary_eq current.edges
-        current.vertices (WindowHole.fineHole (current := current) request.outer).hole_index 1)
+  · have boundary :=
+      Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalHoleReadback.positive_boundary_eq current.edges
+        current.vertices
+        (first := (WindowHole.fineHole (current := current) request.outer).hole)
+        (last := entry.hole)
+        (WindowHole.fineHole (current := current) request.outer).hole_index 0
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
+  · have boundary :=
+      Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalHoleReadback.positive_boundary_eq current.edges
+        current.vertices
+        (first := (WindowHole.fineHole (current := current) request.outer).hole)
+        (last := entry.hole)
+        (WindowHole.fineHole (current := current) request.outer).hole_index 1
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedBranchRegion.PairedBranchRequest
 

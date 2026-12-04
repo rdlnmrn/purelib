@@ -46,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCoordinate
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourSpanning
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -376,11 +375,14 @@ theorem spanning_value (shear :
         Sewing.SewingRetraction.faceValue lifted.mesh.triangulation.faces valuation
           (bank.rows.get index).coordinates.routes.a.correction)) := by
   dsimp only
-  rw [shear.value valuation anti, (bank.rows.get target).span.b_value valuation anti]
-  congr 1
-  apply FiniteSum.Fin.sumFin_congr
-  intro index
-  rw [(bank.rows.get index).span.a_value valuation anti]
+  have sums := FiniteSum.Fin.sumFin_congr fun index =>
+    congrArg (fun value : Gaussian.Basic.Canonical => (weights index : Gaussian.Basic.Canonical) * value)
+      ((bank.rows.get index).span.a_value valuation anti)
+  have total := congrArg (fun value : Gaussian.Basic.Canonical =>
+    Sewing.SewingRetraction.wordValue valuation (bank.rows.get target).pair.bFaces.geometry.indexed + value) sums
+  have result := (shear.value valuation anti).trans total
+  rw [(bank.rows.get target).span.b_value valuation anti] at result
+  exact result
 
 set_option genInjectivity false in
 /-- Prepare this very combined walk with its retained starting sheet. All

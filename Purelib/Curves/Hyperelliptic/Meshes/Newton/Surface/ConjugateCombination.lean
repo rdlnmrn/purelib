@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -142,9 +141,8 @@ theorem combinedError_eq (samples : energy.Readings cache) (coefficients :
   dsimp only
   rw [Polynomial.Rectangle.ClippedEnergyCombination.PolygonStokes.edgeListArea_energy_combination,
     Polynomial.Rectangle.ClippedEnergyCombination.ObservationPieces.localBoundary_energy_combination]
-  simp only [ConjugateRequest.pairError, mul_sub,
-    FiniteSum.Fin.sumFin_sub, -eq_self, -iff_self]
-  rfl
+  exact (Periods.BilinearCombination.sumFin_pair_sub
+    (fun row => Gaussian.Basic.conj (coefficients row)) coefficients _ _).symm
 
 /-- The complete original face-piece discrepancy sum equals the basis-pair combination of the retained paired errors. -/
 theorem total_combinedError_eq (samples : energy.Readings cache) (coefficients :

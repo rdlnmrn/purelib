@@ -2,10 +2,9 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Interval.Basic
 
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.Bound.Schedule
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Data.Rat.Interval.Exclusion
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -110,14 +109,14 @@ theorem runExclusions_excludes_of_mem (gap :
 /-- First exclude a displayed finite rational list, then execute a displayed finite accuracy batch. -/
 def inspect (gap : Approximation.RationalGapProcess) (state :
   gap.process.State)
-    (candidates : List Fraction.Rational) (requests : List Approximation.AccuracyRequest) :
+    (candidates : List Fraction.Rational) (requests : List Data.Rat.AccuracyRequest) :
     gap.process.State :=
   gap.process.runRequests (gap.runExclusions state candidates) requests
 
 /-- A finite inspection retains every requested rational exclusion. -/
 theorem inspect_excludes_of_mem (gap : Approximation.RationalGapProcess)
     (state : gap.process.State) (candidates : List Fraction.Rational)
-    (requests : List Approximation.AccuracyRequest) (candidate : Fraction.Rational)
+    (requests : List Data.Rat.AccuracyRequest) (candidate : Fraction.Rational)
     (member : candidate ∈ candidates) :
     (gap.process.bound
       (gap.inspect state candidates requests)).Excludes candidate := by
@@ -128,7 +127,7 @@ theorem inspect_excludes_of_mem (gap : Approximation.RationalGapProcess)
 /-- The same finite inspection meets every displayed accuracy demand. -/
 theorem inspect_width_lt_of_mem (gap : Approximation.RationalGapProcess)
     (state : gap.process.State) (candidates : List Fraction.Rational)
-    (requests : List Approximation.AccuracyRequest) (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest) (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) :
     (gap.process.bound (gap.inspect state candidates requests)).width <
       request.tolerance :=
@@ -138,7 +137,7 @@ theorem inspect_width_lt_of_mem (gap : Approximation.RationalGapProcess)
 /-- A finite inspection remains a refinement of the supplied starting state. -/
 theorem inspect_refines (gap : Approximation.RationalGapProcess)
     (state : gap.process.State) (candidates : List Fraction.Rational)
-    (requests : List Approximation.AccuracyRequest) :
+    (requests : List Data.Rat.AccuracyRequest) :
     Interval.Refines (gap.process.bound (gap.inspect state candidates requests))
       (gap.process.bound state) :=
   (gap.process.runRequests_refines

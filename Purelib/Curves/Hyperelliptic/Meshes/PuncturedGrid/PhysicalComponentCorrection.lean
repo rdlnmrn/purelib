@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -171,7 +170,8 @@ theorem physicalTriangleArea_components (neighbors : PuncturedFaces.NeighborBank
         hole)) := by
   unfold CrossingTriangleAreas.physicalTriangleArea
   rw [FiniteSum.Fin.sumFin_swap]
-  simp only [FiniteSum.Fin.sumFin_add]
+  rw [FiniteSum.Fin.sumFin_congr (fun _ : Fin 2 => FiniteSum.Fin.sumFin_add _ _),
+    FiniteSum.Fin.sumFin_add]
   rw [FiniteSum.Fin.sumFin_congr (fun sheet =>
       PhysicalComponentCorrection.component_sum (fun p => (neighbors.entries.get
         p).right)
@@ -182,7 +182,7 @@ theorem physicalTriangleArea_components (neighbors : PuncturedFaces.NeighborBank
         p).top)
         (fun p => CornerTriangleAreas.TriangleReadings.bilinearArea left right
           (mesh.triangleIndex p sheet true)))]
-  simp only [FiniteSum.Fin.sumFin_add]
+  rw [FiniteSum.Fin.sumFin_add, FiniteSum.Fin.sumFin_add]
   rw [FiniteSum.Fin.sumFin_swap (fun sheet hole => FiniteSum.Fin.sumFin (fun p =>
       PhysicalComponentValues.SideNeighbor.componentValue (neighbors.entries.get
         p).right (.hole hole) (CornerTriangleAreas.TriangleReadings.bilinearArea left
@@ -191,8 +191,9 @@ theorem physicalTriangleArea_components (neighbors : PuncturedFaces.NeighborBank
       PhysicalComponentValues.SideNeighbor.componentValue (neighbors.entries.get
         p).top (.hole hole) (CornerTriangleAreas.TriangleReadings.bilinearArea left
         right (mesh.triangleIndex p sheet true))))]
-  simp only [PhysicalComponentCorrection.componentTriangleArea,
-    FiniteSum.Fin.sumFin_add]
+  dsimp only [PhysicalComponentCorrection.componentTriangleArea]
+  rw [FiniteSum.Fin.sumFin_congr (fun _ => FiniteSum.Fin.sumFin_add _ _),
+    FiniteSum.Fin.sumFin_add, FiniteSum.Fin.sumFin_add]
   ring1
 
 /-- The normalized physical perimeter of one component minus its original triangle area. -/
@@ -222,8 +223,8 @@ theorem physicalCorrection_components (perimeters :
           neighbors left right (.hole hole)) := by
   rw [FacePerimeters.physicalPerimeter_components
     perimeters, PhysicalComponentCorrection.physicalTriangleArea_components]
-  simp only [PhysicalComponentCorrection.physicalComponentCorrection,
-    FiniteSum.Fin.sumFin_sub]
+  dsimp only [PhysicalComponentCorrection.physicalComponentCorrection]
+  rw [FiniteSum.Fin.sumFin_sub]
   ring1
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentCorrection

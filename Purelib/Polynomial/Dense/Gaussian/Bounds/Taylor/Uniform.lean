@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.List.NormBounds
+public import Purelib.Data.Gaussian.List.NormBounds
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -45,7 +45,7 @@ open Purelib.Data.Gaussian
 
 /-- The value and slope components of the Taylor fold agree with the ordinary Horner bounds when their initial
 components agree. -/
-private theorem denseHornerNormTaylor_fields : ∀
+theorem denseHornerNormTaylor_fields : ∀
     (coefficients : List Basic.Canonical) (inputNormSq : Fraction.Rational)
     (normBounds : Bounds.Horner)
     (taylorBounds : HornerTaylorNormBounds),
@@ -78,20 +78,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
 open Purelib.Data.Gaussian
 
@@ -109,20 +95,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
 open Purelib.Data.Gaussian
@@ -142,20 +114,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
 open Purelib.Data.Gaussian
 
@@ -163,7 +121,7 @@ open Purelib.Data.Gaussian
 
 The input radius and coefficient ceiling are nonnegative, and the actual initial components are nonnegative and bounded
 by their uniform counterparts. -/
-private theorem denseTaylorFold_le_uniform : ∀
+theorem denseTaylorFold_le_uniform : ∀
     (coefficients : List Basic.Canonical) {coefficientBound inputNormSq : Fraction.Rational}
     (actual uniform : HornerTaylorNormBounds),
     Gaussian.List.NormBounds.CoefficientsNormLe coefficients coefficientBound →
@@ -242,20 +200,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
 open Purelib.Data.Gaussian

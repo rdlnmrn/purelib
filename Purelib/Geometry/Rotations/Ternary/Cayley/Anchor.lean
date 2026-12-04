@@ -5,7 +5,6 @@ import Purelib.Geometry.Rotations.Ternary.Characteristic
 import Purelib.Algebra.Clifford.Ternary.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Characteristic.Nonzero
-import Purelib.Algebra.Field.Inverse
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.Tactic.Ring

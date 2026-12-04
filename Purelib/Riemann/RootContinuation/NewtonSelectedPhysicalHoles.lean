@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 public import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
@@ -66,7 +65,7 @@ private theorem exterior_value_zero (excision : Meshes.Newton.AllHoles.Excision.
   | exterior equal =>
     by_cases selected : fineMask excision position = true
     · exact False.elim (excision.selected_not_exterior position side selected equal)
-    · exact if_neg selected
+    · exact ite_eq_right selected
   | neighbor cell member matching location => cases location <;> rfl
 
 open Purelib.Algebra

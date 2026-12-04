@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic

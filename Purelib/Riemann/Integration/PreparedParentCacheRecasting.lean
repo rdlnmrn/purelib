@@ -19,7 +19,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Approximation.Gaussian.Name.Basic
 

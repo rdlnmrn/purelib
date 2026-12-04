@@ -1,6 +1,5 @@
 module
 
-import Init.Data.Nat.Compare
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -183,6 +182,27 @@ theorem add_assoc {arity : Nat} (first second third : Monomial arity) :
               change Monomial.cons ((a + b) + c) _ = _
               rewrite [Nat.add_assoc, ih secondTail thirdTail]
               rfl
+
+/-- Adding the same original exponent vector preserves strict lexicographic order. -/
+theorem add_less_add_right {arity : Nat} {left right : Monomial arity}
+    (smaller : Less left right) (offset : Monomial arity) : Less (left.add offset) (right.add offset) := by
+  induction left with
+  | nil => cases right; exact False.elim smaller
+  | cons first tail ih =>
+      cases right with
+      | cons second remaining =>
+          cases offset with
+          | cons extra rest =>
+              cases smaller with
+              | inl strict => exact Or.inl (by omega0)
+              | inr later =>
+                  exact Or.inr ⟨congrArg (fun value => value + extra) later.1, ih later.2 rest⟩
+
+/-- Adding the same original exponent vector on the left preserves strict lexicographic order. -/
+theorem add_less_add_left {arity : Nat} {left right : Monomial arity}
+    (offset : Monomial arity) (smaller : Less left right) : Less (offset.add left) (offset.add right) := by
+  rewrite [add_comm offset left, add_comm offset right]
+  exact add_less_add_right smaller offset
 
 end Monomial
 

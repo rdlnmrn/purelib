@@ -15,7 +15,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -31,7 +31,6 @@ public import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitivePrefixes
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedIncrements
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Integration.PreparedConstantModels
@@ -47,11 +46,11 @@ import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Integration.PreparedModelAccuracy
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-! Paired primitive vertices and numerical prefixes use the same retained mesh. -/
@@ -220,9 +219,9 @@ theorem numericalVertex_bounded (paired : PairedBoundaryParent request parent ot
   have densityNonnegative : 0 ≤ density := add_nonneg
     (PreparedNewtonBandSamples.Sample.preparedDensity_nonnegative request.sample fixed request.errorPositive.le)
     (PreparedNewtonBandSamples.Sample.preparedDensity_nonnegative request.sample otherProfile request.errorPositive.le)
-  have nonnegative : 0 ≤ density * Geometric.Basic.quarterRadius movement depth :=
+  have nonnegative : 0 ≤ density * quarterRadius movement depth :=
     Fraction.Order.Arithmetic.mul_nonneg_direct densityNonnegative
-      (Geometric.Basic.quarterRadius_nonneg (PreparedPrimitiveRequests.movement_nonnegative parent) depth)
+      (quarterRadius_nonneg (PreparedPrimitiveRequests.movement_nonnegative parent) depth)
   have bounded := PairedIncrementArea.total_bound nonnegative
     (fun value member => PreparedNewtonPairedIncrements.PairedBoundaryParent.increments_bounded paired otherProfile
       value (List.mem_of_mem_take member))
@@ -236,16 +235,16 @@ theorem numericalVertex_bounded (paired : PairedBoundaryParent request parent ot
             length else (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired).length) ≤
               (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired).length
           by_cases ordered : length ≤ (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired).length
-          · rewrite [if_pos ordered]
+          · rewrite [ite_eq_left ordered]
             exact ordered
-          · rewrite [if_neg ordered]
+          · rewrite [ite_eq_right ordered]
             exact Nat.le_refl _
         exact retained.trans_eq (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments_length paired)))
   have identity : (((2 ^ depth : Nat) : Fraction.Rational)^2 *
-      (density * Geometric.Basic.quarterRadius movement depth)) = density * movement := by
+      (density * quarterRadius movement depth)) = density * movement := by
     calc
       _ = density * (((2 ^ depth : Nat) : Fraction.Rational) *
-        (((2 ^ depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius movement depth)) := by ring1
+        (((2 ^ depth : Nat) : Fraction.Rational) * quarterRadius movement depth)) := by ring1
       _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
   rw [identity] at bounded
   exact bounded

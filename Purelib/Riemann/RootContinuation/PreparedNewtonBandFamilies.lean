@@ -27,7 +27,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

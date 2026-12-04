@@ -16,10 +16,8 @@ import Purelib.Data.CCL.Encoding.Parser.Syntax.Chunks
 public import Purelib.Data.CCL.Transducer.Emission.Grammar.Basic
 import Purelib.Data.CCL.Transducer.Mode.Grammar
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Data.CCL.Transducer.Emission.Step
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
-import Purelib.Data.CCL.Transducer.Emission.Initial.Preparation
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Large
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Residual
@@ -30,7 +28,6 @@ import Purelib.Approximation.Gaussian.Enclosure.Sector.Safe
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Bounds
 import Purelib.Data.CCL.Transducer.Emission.Low.Preparation
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
-import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -38,7 +35,6 @@ import Purelib.Approximation.Gaussian.Process.Normalization.Decision
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 import Purelib.Data.CCL.Transducer.Emission.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Decision
-import Purelib.Approximation.Gaussian.Process.Sector.Residual
 import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 

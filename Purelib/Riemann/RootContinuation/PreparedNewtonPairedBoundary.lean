@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
@@ -28,7 +27,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBank

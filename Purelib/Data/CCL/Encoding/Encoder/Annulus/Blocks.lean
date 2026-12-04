@@ -16,33 +16,19 @@ import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.SectorBlock.Tail
 import Purelib.Geometry.Projective.SectorBlock.Tail.Projective
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
-import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Integral
-import Purelib.Data.GaussianInt.Constants
-import Purelib.Data.GaussianInt.Constants.Power
 import Purelib.Data.GaussianInt.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Tactic.NormNum.Integer
-import Purelib.Data.Gaussian.Constants
-import Purelib.Data.GaussianInt.Power
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.CCL.Encoding.Block.Contraction
-import Purelib.Data.Gaussian.Power
-import Purelib.Data.Rat.Fraction
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.GroupWithZero.Defs
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Nat
-import Mathlib.Tactic.NormNum.Result
 import Mathlib.Tactic.NormNum.Basic
 public import Mathlib.Tactic.Ring.Basic
-import Mathlib.Tactic.Ring.Common
-import Purelib.Tactic.Ring
 
 section
+-- Keep generated record helpers from expanding arithmetic through the selected sector.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
+
 public section
 namespace Purelib.Data.CCL.Encoding.Encoder.Annulus.Blocks
 
@@ -271,9 +257,9 @@ theorem fuelHere_eq : ∀ fuel annulus bound,
         dsimp only
         by_cases residualZero : annulus.frac.numerator -
             Sector.Integral.sectorInt (Sector.select annulus.frac.value) * annulus.frac.denominator = 0
-        · rewrite [dif_pos residualZero, dif_pos residualZero]
+        · rewrite [dite_eq_left residualZero, dite_eq_left residualZero]
           rfl
-        · rewrite [dif_neg residualZero, dif_neg residualZero]
+        · rewrite [dite_eq_right residualZero, dite_eq_right residualZero]
           let post := postInversion annulus residualZero
           let normalized := normalizeLoop post.frac
             (GaussianInt.normNat annulus.frac.denominator)
@@ -322,9 +308,9 @@ theorem encodeAnnulusBlocks_continuation_eq (annulus : Annulus) :
   dsimp only
   by_cases residualZero : annulus.frac.numerator -
       Sector.Integral.sectorInt (Sector.select annulus.frac.value) * annulus.frac.denominator = 0
-  · rewrite [dif_pos residualZero, dif_pos residualZero]
+  · rewrite [dite_eq_left residualZero, dite_eq_left residualZero]
     rfl
-  · rewrite [dif_neg residualZero, dif_neg residualZero]
+  · rewrite [dite_eq_right residualZero, dite_eq_right residualZero]
     rfl
 end Purelib.Data.CCL.Encoding.Encoder.Annulus.Blocks
 
@@ -348,7 +334,7 @@ theorem encodeAnnulusBlocks_continuation_of_eq (annulus : Annulus)
         0) :
     (encodeAnnulusBlocks annulus).continuation = [] := by
   rw [encodeAnnulusBlocks_continuation_eq]
-  rw [dif_pos residualZero]
+  rw [dite_eq_left residualZero]
 end Purelib.Data.CCL.Encoding.Encoder.Annulus.Blocks
 
 end
@@ -381,7 +367,7 @@ theorem encodeAnnulusBlocks_continuation_of_ne (annulus : Annulus)
           Sector.select normalized.annulus.frac.value⟩
       block :: (encodeAnnulusBlocks normalized.annulus).continuation := by
   rw [encodeAnnulusBlocks_continuation_eq]
-  rw [dif_neg residualNonzero]
+  rw [dite_eq_right residualNonzero]
 end Purelib.Data.CCL.Encoding.Encoder.Annulus.Blocks
 
 end

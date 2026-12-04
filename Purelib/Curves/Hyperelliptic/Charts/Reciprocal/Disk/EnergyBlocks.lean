@@ -169,10 +169,10 @@ variable {count : Nat} {parent : Integration.PreparedSubdivisionModelCore.Center
     firstRadial, terminalRadial, rfl, rfl, evaluated.vertices.path.chartPath, evaluated.vertices.path.chart,
     evaluated.vertices.path.chart_total, energy.area, energy.lower.le, error, rfl, estimate.le⟩
   · have value := evaluated.vertices.first.chart_eq
-    rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+    rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
     exact value
   · have value := evaluated.vertices.last.chart_eq
-    rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+    rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
     exact value
 
 end EnergyBlock

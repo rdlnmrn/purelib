@@ -12,7 +12,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners

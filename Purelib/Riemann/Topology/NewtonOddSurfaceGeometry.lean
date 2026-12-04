@@ -17,8 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 public import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
-import Purelib.Riemann.RootContinuation.NewtonRawOddEnergyBudget
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SourceSurfaceAcquisition
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Polynomial.Dense.Basic
@@ -32,7 +30,6 @@ public import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 
 public section
 

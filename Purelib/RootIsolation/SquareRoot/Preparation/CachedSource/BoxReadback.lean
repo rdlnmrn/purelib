@@ -7,7 +7,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -29,7 +28,7 @@ open Purelib
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Generated sample certificates for the quartic A-backward connector
@@ -74,15 +73,7 @@ end Purelib.Examples.Riemann.ExplicitQuarticABackwardSampleCertificates
 end
 
 section
-@[expose] public section
-
-/-!
-# Generated sample certificates for the horizontal quartic connector
-
-This module connects the untrusted generated rational root data to the exact
-prepared edges cached by the A-forward construction.  The common helpers keep
-the proof cost linear in the 64 nonstationary horizontal edges.
--/
+public section
 
 namespace Purelib.Examples.Riemann.ExplicitQuarticHorizontalSampleCertificates
 
@@ -117,7 +108,7 @@ end Purelib.Examples.Riemann.ExplicitQuarticHorizontalSampleCertificates
 end
 
 section
-@[expose] public section
+public section
 
 namespace Purelib.RootIsolation.SquareRoot.Preparation.CachedSource.BoxReadback
 

@@ -9,7 +9,6 @@ public import Purelib.RootIsolation.FTA.Multiplicity.CCL.Basic
 public import Purelib.RootIsolation.FTA.Positive.CCL.Build
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic

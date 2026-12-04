@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Cumulative.Support
 import Purelib.Measure.Distribution.Sampling.Basic
@@ -8,30 +7,17 @@ import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Approximation.Rational.Budget.FiniteFamily
+import Purelib.Measure.Distribution.Sampling.FamilyShare
 import Purelib.Data.List.Multiplicity
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Cumulative.Grid
 public import Purelib.Measure.Distribution.Empirical.Basic
 import Purelib.Measure.Distribution.Empirical.GridConfidence
 public import Purelib.Measure.Distribution.Sampling.Cumulative
 import Purelib.Measure.Distribution.Sampling.Family
 import Purelib.Measure.Event.RationalGrid
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Distribution.Kolmogorov.Basic
-import Purelib.Measure.EventAlgebra.Basic
-import Purelib.Approximation.Rational.Budget.ReciprocalSquare
+import Purelib.Measure.Distribution.Sampling.ChebyshevCount
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -128,7 +114,7 @@ theorem sampleKolmogorovDistance_eq_of_positive
       (empiricalDistribution samples positiveLength).kolmogorovDistance
         source := by
   unfold sampleKolmogorovDistance
-  rw [dif_pos positiveLength]
+  rw [dite_eq_left positiveLength]
 
 /-- Select samples of the requested length whose empirical Kolmogorov distance reaches the tolerance. -/
 def empiricalKolmogorovDistanceDeviation

@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -37,13 +36,10 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PathGeometry
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -103,7 +99,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartAreaRequest (AreaRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartAreaRequest.AreaRequest (Evaluation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexTree (ChartMesh)

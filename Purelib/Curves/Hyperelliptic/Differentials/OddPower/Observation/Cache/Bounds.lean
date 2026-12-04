@@ -119,10 +119,11 @@ theorem sensitivity_le_ceiling (differential : OddPowerDifferential radicand) {b
 
 /-- The fixed-box arithmetic allowance ceiling is nonnegative under its actual candidate floor. -/
 theorem allowanceCeiling_nonnegative (differential : OddPowerDifferential radicand) (box : Box)
-    {floor : Fraction.Rational} (positive : 0 < floor) : 0 ≤ allowanceCeiling differential box floor :=
-  Arithmetic.add_le_add_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 1)
+    {floor : Fraction.Rational} (positive : 0 < floor) : 0 ≤ allowanceCeiling differential box floor := by
+  have retained := Arithmetic.add_le_add_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 1)
     (Fraction.Order.Field.div_nonneg_direct (sensitivityCeiling_nonnegative differential box positive)
       (by decide +kernel : (0 : Fraction.Rational) ≤ 8))
+  exact retained
 
 /-- Every actual original observation allowance inside the fixed box obeys the same mesh-independent ceiling. -/
 theorem allowanceFactor_le_ceiling {parameter : Canonical} (differential : OddPowerDifferential radicand)

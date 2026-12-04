@@ -7,7 +7,6 @@ import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.Dyadic.SourceListResampling
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths

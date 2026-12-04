@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Recurrence.Boundary.NormalForm
 public import Purelib.LinearAlgebra.Matrix.NormalForm.Coordinates
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.List.Reverse
 import Purelib.Data.Vector.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 

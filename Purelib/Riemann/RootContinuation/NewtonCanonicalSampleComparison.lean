@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -24,7 +24,6 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Riemann.Periods.NewtonCanonicalPeriodData
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Polynomial.Geometry.Grid.Walks
@@ -55,6 +54,7 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-! Compare canonical resplit words with the displayed original matrix samples,
@@ -119,7 +119,7 @@ theorem ACanonicalPreparation.sample_accurate
             (BasedBranchBank.anchor lifted sheet)))
         (canonicalPeriodSheet (lifted := lifted) (sheet := sheet) geometry))
     normSq (word - sampledMatrix prepared.periodData.aMatrix stage differential cycle) ≤
-      2 * (target + Geometric.Basic.quarterRadius
+      2 * (target + quarterRadius
         (max (prepared.periodData.aProgram differential cycle).integral.errorScale 1) stage) := by
   intro word
   let model := ((prepared.periodData.aProgram differential cycle).integral.model stage).integralSample
@@ -156,7 +156,7 @@ theorem BCanonicalPreparation.sample_accurate
             (BasedBranchBank.anchor lifted sheet)))
         (canonicalPeriodSheet (lifted := lifted) (sheet := sheet) geometry))
     normSq (word - sampledMatrix prepared.periodData.bMatrix stage differential cycle) ≤
-      2 * (target + Geometric.Basic.quarterRadius
+      2 * (target + quarterRadius
         (max (prepared.periodData.bProgram differential cycle).integral.errorScale 1) stage) := by
   intro word
   let model := ((prepared.periodData.bProgram differential cycle).integral.model stage).integralSample

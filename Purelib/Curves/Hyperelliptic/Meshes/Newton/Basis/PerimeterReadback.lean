@@ -31,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysical
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Integration.RectangularStitchedPerimeter
 import Purelib.Riemann.Meshes.FramedPuncturedGrid

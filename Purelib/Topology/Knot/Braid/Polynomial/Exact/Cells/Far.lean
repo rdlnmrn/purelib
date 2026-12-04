@@ -6,7 +6,6 @@ import Purelib.Data.GaussianInt.Basic
 import Purelib.Polynomial.Dense.Gaussian.Split.Lattice
 import Purelib.Topology.Knot.Braid.Polynomial.Exact.Vertices
 public import Purelib.Topology.Knot.Braid.Polynomial.Exact.Word
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.QuotientFreeOmega

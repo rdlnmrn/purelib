@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Budget.Path.Aggregation
 public import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedIncrementArea
@@ -58,7 +57,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIn
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -75,7 +73,6 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

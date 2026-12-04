@@ -22,7 +22,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
 public import Purelib.Riemann.RootContinuation.SquareRootOwnerFamily
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -30,7 +29,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Raw
@@ -175,6 +173,11 @@ theorem advanced {source target : Gaussian} (owner : SquareRootContinuationChain
     Ready (owner.advance nonzero small) :=
       accelerated _
 
+section
+
+-- Keep rational addition folded while checking the original transport branches.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
+
 /-- Resultant-based reserved transport produces a ready quadratic owner in every original branch. -/
 private theorem resultant {source target : Gaussian} (owner : SquareRootContinuationChain.Owner source)
   (nonzero : target ≠ 0)
@@ -212,6 +215,8 @@ theorem transported {source target : Gaussian} (owner : SquareRootContinuationCh
       | exact deferred _ _
       | exact resultant _ _ _ _
 
+end
+
 /-- The owner of a checked quadratic preparation satisfies the checked first-attempt equation. -/
 theorem checkedPreparation
     {polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {start
@@ -245,6 +250,9 @@ private theorem baseline (ready : Ready owner) :
     Ready (PreparedSheetContinuation.baselinePrepared segment
       current owner request) := by
   unfold PreparedSheetContinuation.baselinePrepared
+    PreparedSheetContinuation.baselinePreparedWithThresholds
+    PreparedSheetContinuation.baselinePreparedWithCandidates
+  dsimp only [PreparedSheetContinuation.OwnerCandidates.build, Thunk.get]
   split
   · split
     · exact ready
@@ -275,13 +283,13 @@ private theorem withRetries (ready : Ready owner) (count : Nat) :
       current owner request count) := by
   induction count generalizing owner with
   | zero =>
-      unfold PreparedSheetContinuation.preparedWithRetries
+      rewrite [PreparedSheetContinuation.preparedWithRetries_zero]
       dsimp only
       split
       · exact baseline segment current owner request ready
       · exact uniform segment current owner request
   | succ count ih =>
-      unfold PreparedSheetContinuation.preparedWithRetries
+      rewrite [PreparedSheetContinuation.preparedWithRetries_succ]
       dsimp only
       split
       · exact baseline segment current owner request ready

@@ -4,7 +4,6 @@ public import Purelib.Polynomial.Dense.Companion
 public import Purelib.Polynomial.Dense.Map.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Map
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -106,22 +105,22 @@ theorem target_matrix (original : Companion polynomial) (function : K → Canoni
       change row.val + 1 < (Map.map function polynomial).natDegree
       rewrite [degree]
       exact next
-    rewrite [dif_pos next, dif_pos targetNext]
+    rewrite [dite_eq_left next, dite_eq_left targetNext]
     by_cases same : column.val = row.val + 1
     · have sourceSame : column = ⟨row.val + 1, next⟩ := Fin.ext same
       have targetSame : index degree column = ⟨(index degree row).val + 1, targetNext⟩ := Fin.ext same
-      rewrite [if_pos sourceSame, if_pos targetSame]
+      rewrite [ite_eq_left sourceSame, ite_eq_left targetSame]
       exact mapOne.symm
     · have sourceDifferent : column ≠ ⟨row.val + 1, next⟩ := fun equal => same (congrArg Fin.val equal)
       have targetDifferent : index degree column ≠ ⟨(index degree row).val + 1, targetNext⟩ :=
         fun equal => same (congrArg Fin.val equal)
-      rewrite [if_neg sourceDifferent, if_neg targetDifferent]
+      rewrite [ite_eq_right sourceDifferent, ite_eq_right targetDifferent]
       exact mapZero.symm
   · have targetNext : ¬(index degree row).val + 1 < (Map.map function polynomial).natDegree := by
       change ¬row.val + 1 < (Map.map function polynomial).natDegree
       rewrite [degree]
       exact next
-    rewrite [dif_neg next, dif_neg targetNext, original.feedback_eq column,
+    rewrite [dite_eq_right next, dite_eq_right targetNext, original.feedback_eq column,
       target.feedback_eq (index degree column), inverse,
       coefficients_eq original function mapZero leadingNonzero target,
       mapScale, mapNeg]
@@ -208,11 +207,11 @@ theorem action (reading : Reading original function inverseImage) (point : Canon
   by_cases terminal : row.val + 1 = polynomial.natDegree
   · have observedTerminal : (index reading.degree_eq row).val + 1 = reading.observed.natDegree :=
       terminal.trans reading.degree_eq.symm
-    rewrite [reading.target.action, reading.inverse_eq, if_pos observedTerminal, if_pos terminal]
+    rewrite [reading.target.action, reading.inverse_eq, ite_eq_left observedTerminal, ite_eq_left terminal]
     rfl
   · have observedTerminal : ¬(index reading.degree_eq row).val + 1 = reading.observed.natDegree :=
       fun same => terminal (same.trans reading.degree_eq)
-    rewrite [reading.target.action, reading.inverse_eq, if_neg observedTerminal, if_neg terminal]
+    rewrite [reading.target.action, reading.inverse_eq, ite_eq_right observedTerminal, ite_eq_right terminal]
     rfl
 
 /-- Subtracting the same expected power shift leaves only the actual terminal polynomial error. -/
@@ -239,9 +238,9 @@ theorem action_error_normSq_le (reading : Reading original function inverseImage
       epsilon * Norm.Basic.normSq inverseImage := by
   rewrite [action_error]
   by_cases terminal : row.val + 1 = polynomial.natDegree
-  · rewrite [if_pos terminal, Norm.Basic.normSq_neg, Norm.Basic.normSq_mul]
+  · rewrite [ite_eq_left terminal, Norm.Basic.normSq_neg, Norm.Basic.normSq_mul]
     exact Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct bound (Norm.Basic.normSq_nonneg _)
-  · rewrite [if_neg terminal, Norm.Basic.normSq_zero]
+  · rewrite [ite_eq_right terminal, Norm.Basic.normSq_zero]
     have nonnegative : 0 ≤ epsilon := (Norm.Basic.normSq_nonneg (reading.observed.eval point)).trans bound
     exact Rat.Fraction.Order.Arithmetic.mul_nonneg_direct nonnegative (Norm.Basic.normSq_nonneg _)
 

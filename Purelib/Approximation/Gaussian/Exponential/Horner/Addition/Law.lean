@@ -9,7 +9,7 @@ public import Purelib.Approximation.Gaussian.Exponential.Horner.Addition.Sequenc
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Sequence
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -19,12 +19,10 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
@@ -33,9 +31,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Gaussian.Norm
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Gaussian.Norm
 
 public section
 
@@ -89,7 +87,7 @@ displayed samples satisfies that tolerance. -/
       dsimp only [synchronized]
       omega
     have masterSmall :
-        Basic.quarterRadius
+        quarterRadius
           Sequence.expProductErrorScale index <
           smallTarget :=
       Search.firstQuarterBelow_accurate
@@ -107,9 +105,9 @@ displayed samples satisfies that tolerance. -/
           have productTailLe :=
             (Sequence.expProductApproximation x y xUnit yUnit).later_close leftOrder
           have productRadiusLe :
-              Basic.quarterRadius
+              quarterRadius
                   Sequence.expProductErrorScale synchronized ≤
-                Basic.quarterRadius
+                quarterRadius
                   Sequence.expProductErrorScale index :=
             quarterRadius_antitone
               Sequence.expProductErrorScale_nonneg
@@ -122,10 +120,10 @@ displayed samples satisfies that tolerance. -/
           have directLe := Sequence.expProductSample_addition_error_odd
             xUnit yUnit index
           have directScaleLe :
-              Basic.quarterRadius 16 index ≤
-                Basic.quarterRadius
+              quarterRadius 16 index ≤
+                quarterRadius
                   Sequence.expProductErrorScale index :=
-            Basic.quarterRadius_scale_mono (by
+            quarterRadius_scale_mono (by
               dsimp only [Sequence.expProductErrorScale]
               calc
                 (16 : Fraction.Rational) ≤ 400 :=
@@ -141,10 +139,10 @@ displayed samples satisfies that tolerance. -/
             (Sequence.approximation (x + y) sumUnit).later_close
               rightOrder
           have sumRadiusLe :
-              Basic.quarterRadius 10 synchronized ≤
-                Basic.quarterRadius
+              quarterRadius 10 synchronized ≤
+                quarterRadius
                   Sequence.expProductErrorScale index :=
-            (Basic.quarterRadius_scale_mono (by
+            (quarterRadius_scale_mono (by
               dsimp only [Sequence.expProductErrorScale]
               calc
                 (10 : Fraction.Rational) ≤ 400 :=

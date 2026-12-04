@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Int.Order
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Cast
 import Purelib.Data.Rat.SignedFraction.Arithmetic
 public import Purelib.Data.Rat.SignedFraction.Normalization
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -82,13 +81,6 @@ end Purelib.Data.Rat.Fraction.Literal
 
 end
 
-section
-/-!
-# A closed rational literal product
-
-The exact product of three canonical rational halves is one eighth.
--/
-
 @[expose] public section
 
 namespace Purelib.Data.Rat.Fraction.Literal
@@ -107,7 +99,5 @@ theorem half_cube_eq_eighth :
     _ = (1 : Fraction.Rational) / 8 := by decide
 
 end Purelib.Data.Rat.Fraction.Literal
-
-end
 
 end

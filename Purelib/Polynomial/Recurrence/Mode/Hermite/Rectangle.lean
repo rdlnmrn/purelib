@@ -162,7 +162,7 @@ theorem initial_entry {completed : List (Fin blocks.length)} (basis : Hermite bl
         ⟨column.val, Nat.lt_of_lt_of_le column.isLt bound⟩ := by
   let inside : Fin count := ⟨index.val, Nat.lt_of_lt_of_le index.isLt room⟩
   rw [Boundary.initial_at, sample_at _ inside, Rectangular.transpose_apply, Rectangular.takeColumns_at]
-  rw [horizon, vectorOfFn_apply, readRow, dif_pos (Nat.lt_of_lt_of_le index.isLt initialBound)]
+  rw [horizon, vectorOfFn_apply, readRow, dite_eq_left (Nat.lt_of_lt_of_le index.isLt initialBound)]
 
 /-- Construct the actual rectangular confluent coordinates without a rank or basis premise.
 
@@ -208,7 +208,7 @@ rectangle directly.
           ((NormalForm.cast_rank rfl size reduced).trans (NormalForm.ofInitialRows_rank _ _ _))
       exact rank.trans (by
         change rows = if rows ≤ word.length then rows else word.length
-        exact (if_pos smaller).symm)
+        exact (ite_eq_left smaller).symm)
     · by_cases empty : word = []
       · have noColumn : ∀ column : Fin word.length, False := by
           intro column
@@ -240,7 +240,7 @@ rectangle directly.
             ((NormalForm.cast_rank size rfl reduced).trans (NormalForm.ofInitialColumns_rank _ _ _))
         exact rank.trans (by
           change word.length = if rows ≤ word.length then rows else word.length
-          exact (if_neg smaller).symm)
+          exact (ite_eq_right smaller).symm)
   exact
     { completed := completed
       completed_eq := rfl

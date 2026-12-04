@@ -5,7 +5,6 @@ import Purelib.Data.Fin
 import Purelib.Data.List.OfFn.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Minor
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic
 

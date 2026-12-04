@@ -5,11 +5,9 @@ public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisiti
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.FromSearch
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Control.FiniteRunner.Progress
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 

@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Preparation
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
@@ -12,22 +11,12 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Data.Rat.Bounds.Quarter
-import Purelib.Integration.Program.Gaussian.Approximation
-import Purelib.Integration.Program.Gaussian.Name
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Partition
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.Nat.List.Maximum
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Polynomial.Dense.Power
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -50,6 +39,7 @@ import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
 
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Shared original coefficient requests along retained parallel moves
 
 One materialized bank determines common model and scalar stages before a
@@ -97,7 +87,7 @@ variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Geometry reading targetReading leg.regular payment}
 variable {oldFirst oldLast : Canonical}
 variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
@@ -193,7 +183,7 @@ the original covered-parent builder uses its actual final cached Source
 Selection stage. No successful integral comparison, model/domain bound,
 Point or alternate request owner is supplied as a premise.
 -/
-def layerBankWithParents (retained : Anchored bounds original count)
+@[expose] def layerBankWithParents (retained : Anchored bounds original count)
     (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
     (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
       (Specification.Table.forms parameter channel)))
@@ -835,9 +825,8 @@ private def castInitialRequests (retained : Anchored bounds original count)
     {depth : Nat} (equal : left = right) (layer : Layer right depth)
     {target : Fraction.Rational} (requests : ScalarModels.LayerRequests bounds retained prepared models layer target) :
     ScalarModels.LayerRequests bounds retained prepared models
-      (Eq.mpr (congrArg (fun initial => Layer initial depth) equal) layer) target := by
-  cases equal
-  exact requests
+      (layer.castInitial equal.symm) target :=
+  requests
 
 /-- Forward a whole original request bank across exact retained model, index and primitive-input identities. -/
 private def castModelRequests (retained : Anchored bounds original count)
@@ -865,9 +854,88 @@ private theorem castLayerFactory
     {cellData : WaistBounds site parameter cellDifferential}
     {initialAccuracy : AccuracyRequest} {left right : Piece cellData leg.actual initialAccuracy} {depth : Nat}
     (equal : left = right) (layer : Layer right depth) (same : layer = right.layerAt depth) :
-    Eq.mpr (congrArg (fun initial => Layer initial depth) equal) layer = left.layerAt depth := by
+    layer.castInitial equal.symm = left.layerAt depth := by
   cases equal
   exact same
+
+/-- Read the original six-Layer vector at one form, preserving the same whole head-Piece transport. -/
+private def layerFromVector
+    (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel)))
+    {initialAccuracy : AccuracyRequest} {initial : Piece (forms.get 0) leg.actual initialAccuracy}
+    {depth : Nat} (output : Layers forms initial depth) (channel : Fin 6) :
+    Layer (initial.reweight (forms.get channel)) depth := by
+  cases channel with
+  | mk ordinal bound =>
+      cases ordinal with
+      | zero =>
+          exact (output.get 0).castInitial initial.reweight_self.symm
+      | succ ordinal =>
+          let channel : Fin 5 := ⟨ordinal, Nat.lt_of_succ_lt_succ bound⟩
+          exact output.get channel.succ
+
+/-- Project the original requests from retained rows and their exact completed six-Layer vector.
+
+The supplied whole-vector equation identifies the same actual output caches.
+The head transport and successor reweight equations change only the original
+Layer indices; every request, Point and retained model comes from those rows.
+-/
+private def modelRequestsFromVector (retained : Anchored bounds original count)
+    (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
+    (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel)))
+    {initialAccuracy : AccuracyRequest} {initial : Piece (forms.get 0) leg.actual initialAccuracy}
+    (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
+    (sourceAccuracy : AccuracyRequest)
+    (prepared : Preparation bounds retained.target cache forms initialAccuracy
+      modelFloor scalarFloor target positive sourceAccuracy)
+    {depth : Nat} (base : Layer initial depth)
+    (rows : Rows bounds retained preparedSource cache forms initialAccuracy modelFloor scalarFloor target positive
+      sourceAccuracy prepared base.accuracy base.pieces)
+    (output : Layers forms initial depth)
+    (output_eq : output = layers bounds retained preparedSource cache forms modelFloor scalarFloor
+      target positive sourceAccuracy prepared base rows) (channel : Fin 6) :
+    ScalarModels.LayerRequests bounds retained preparedSource
+      (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor target positive
+        sourceAccuracy prepared channel) (layerFromVector forms output channel) target := by
+  refine Fin.cases ?_ (fun channel => ?_) channel
+  · let raw := requests_zero bounds retained preparedSource cache forms modelFloor scalarFloor
+      target positive sourceAccuracy prepared base rows
+    have same : output.get 0 = base :=
+      (congrArg (fun actual : Layers forms initial depth => actual.get 0) output_eq).trans
+        (layers_zero bounds retained preparedSource cache forms modelFloor scalarFloor
+          target positive sourceAccuracy prepared base rows)
+    let actual := Eq.mpr (congrArg
+      (fun actual : Layer initial depth => ScalarModels.LayerRequests bounds retained preparedSource
+        (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
+          target positive sourceAccuracy prepared 0) actual target) same) raw
+    change ScalarModels.LayerRequests bounds retained preparedSource
+      (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
+        target positive sourceAccuracy prepared 0)
+      ((output.get 0).castInitial initial.reweight_self.symm) target
+    exact castInitialRequests bounds retained preparedSource
+      (numerator := (Specification.Table.forms parameter 0).numerator.scale
+        (Specification.Table.forms parameter 0).scale)
+      (pairCount := (Specification.Table.forms parameter 0).denominatorPairs)
+      (index := prepared.2.1.val.selection.stage)
+      (common := some (prepared.2.2.val.get 0))
+      (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
+        target positive sourceAccuracy prepared 0)
+      (cellData := forms.get 0) (initialAccuracy := initialAccuracy)
+      (left := initial.reweight (forms.get 0)) (right := initial) (depth := depth)
+      initial.reweight_self (output.get 0) (target := target) actual
+  · have same : output.get channel.succ =
+        base.reweight (forms.get channel.succ)
+          (some (base.reweightedPieces (forms.get channel.succ)
+            (reweightedCells bounds retained preparedSource cache forms modelFloor scalarFloor
+              target positive sourceAccuracy prepared base rows channel))) :=
+      (congrArg (fun actual : Layers forms initial depth => actual.get channel.succ)
+        output_eq).trans (DependentVector.ofFn_get _ channel.succ)
+    change ScalarModels.LayerRequests bounds retained preparedSource
+      (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
+        target positive sourceAccuracy prepared channel.succ) (output.get channel.succ) target
+    exact requests_succ bounds retained preparedSource cache forms modelFloor scalarFloor
+      target positive sourceAccuracy prepared base rows channel (output.get channel.succ) same
 
 namespace LayerBank
 
@@ -889,19 +957,8 @@ Layer field and numerical sample remains the original cached payload.
 def layer (bank : LayerBank bounds retained preparedSource cache forms initial modelFloor scalarFloor
     target positive sourceAccuracy depthFloor) (channel : Fin 6) :
     Layer (initial.reweight (forms.get channel))
-      (Precisions.depth bounds bank.2.1.val depthFloor) := by
-  let depth : Nat := Precisions.depth bounds bank.2.1.val depthFloor
-  cases channel with
-  | mk ordinal bound =>
-      cases ordinal with
-      | zero =>
-          change Layer (initial.reweight (forms.get 0)) depth
-          exact Eq.mpr (congrArg
-            (fun actual : Piece (forms.get 0) leg.actual initialAccuracy => Layer actual depth) initial.reweight_self)
-            (bank.2.2.2.2.val.get 0)
-      | succ ordinal =>
-          let channel : Fin 5 := ⟨ordinal, Nat.lt_of_succ_lt_succ bound⟩
-          exact bank.2.2.2.2.val.get channel.succ
+      (Precisions.depth bounds bank.2.1.val depthFloor) :=
+  layerFromVector forms bank.2.2.2.2.val channel
 
 /-- Project all six original typed request banks from the same retained chronological rows.
 
@@ -915,39 +972,12 @@ private def modelRequests (bank : LayerBank bounds retained preparedSource cache
     ScalarModels.LayerRequests bounds retained preparedSource
       (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
         (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
-        sourceAccuracy bank.1 channel) (layer bounds bank channel) (ScalarModels.coefficientTarget initial target) := by
-  cases channel with
-  | mk ordinal bound =>
-      cases ordinal with
-      | zero =>
-          let raw := requests_zero bounds retained preparedSource cache forms modelFloor scalarFloor
-            (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
-            sourceAccuracy bank.1 bank.2.2.1.val bank.2.2.2.1
-          have same : bank.2.2.2.2.val.get 0 = bank.2.2.1.val :=
-            (congrArg (fun actual : Layers forms initial _ => actual.get 0) bank.2.2.2.2.property).trans
-              (layers_zero bounds retained preparedSource cache forms modelFloor scalarFloor
-                (ScalarModels.coefficientTarget initial target)
-                (ScalarModels.coefficientTarget_positive initial positive)
-                sourceAccuracy bank.1 bank.2.2.1.val bank.2.2.2.1)
-          let actual := Eq.mpr (congrArg (fun actual => ScalarModels.LayerRequests bounds retained preparedSource
-            (models bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
-              (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
-              sourceAccuracy bank.1 0) actual (ScalarModels.coefficientTarget initial target)) same) raw
-          exact castInitialRequests bounds retained preparedSource _ initial.reweight_self _ actual
-      | succ ordinal =>
-          let channel : Fin 5 := ⟨ordinal, Nat.lt_of_succ_lt_succ bound⟩
-          have same : bank.2.2.2.2.val.get channel.succ =
-              bank.2.2.1.val.reweight (forms.get channel.succ)
-                (some (bank.2.2.1.val.reweightedPieces (forms.get channel.succ)
-                  (reweightedCells bounds retained preparedSource cache forms modelFloor scalarFloor
-                    (ScalarModels.coefficientTarget initial target)
-                    (ScalarModels.coefficientTarget_positive initial positive)
-                    sourceAccuracy bank.1 bank.2.2.1.val bank.2.2.2.1 channel))) :=
-            (congrArg (fun actual : Layers forms initial _ => actual.get channel.succ)
-              bank.2.2.2.2.property).trans (DependentVector.ofFn_get _ channel.succ)
-          exact requests_succ bounds retained preparedSource cache forms modelFloor scalarFloor
-            (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
-            sourceAccuracy bank.1 bank.2.2.1.val bank.2.2.2.1 channel (bank.2.2.2.2.val.get channel.succ) same
+        sourceAccuracy bank.1 channel) (layer bounds bank channel) (ScalarModels.coefficientTarget initial target) :=
+  modelRequestsFromVector bounds retained preparedSource cache forms
+    (initialAccuracy := initialAccuracy) (initial := initial) modelFloor scalarFloor
+    (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
+    sourceAccuracy bank.1 (depth := Precisions.depth bounds bank.2.1.val depthFloor)
+    bank.2.2.1.val bank.2.2.2.1 bank.2.2.2.2.val bank.2.2.2.2.property channel
 
 /-- Each returned complete Layer is the original factory result on that same form at the retained common stage. -/
 theorem layer_factory (bank : LayerBank bounds retained preparedSource cache forms initial modelFloor scalarFloor
@@ -960,7 +990,10 @@ theorem layer_factory (bank : LayerBank bounds retained preparedSource cache for
         (layers_zero bounds retained preparedSource cache forms modelFloor scalarFloor
           (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
           sourceAccuracy bank.1 bank.2.2.1.val bank.2.2.2.1)).trans bank.2.2.1.property
-    exact castLayerFactory initial.reweight_self _ same
+    exact castLayerFactory (cellData := forms.get 0) (initialAccuracy := initialAccuracy)
+      (left := initial.reweight (forms.get 0)) (right := initial)
+      (depth := Precisions.depth bounds bank.2.1.val depthFloor)
+      initial.reweight_self (bank.2.2.2.2.val.get 0) same
   · have same :=
       (congrArg (fun actual : Layers forms initial _ => actual.get channel.succ) bank.2.2.2.2.property).trans
         (layers_succ bounds retained preparedSource cache forms modelFloor scalarFloor

@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -56,44 +55,50 @@ At zero depth retain the original value as residual. Each successor selects the 
 on its bounded residual, preserving the exact reconstruction equation. -/
 @[expose] def encode (value : Fraction.Rational) (bounded : Binary.Basic.Bounded value) :
     (depth : Nat) → Encoding value depth
-  | 0 =>
-      { digits := []
-        length_eq := rfl
-        finalResidual := value
-        final_bounded := bounded
-        reconstruct := by
-          change value = 0 + value * (1 / 2 : Fraction.Rational) ^ 0
-          ring1 }
+  | 0 => terminal value bounded
   | depth + 1 =>
       let digit := Binary.Basic.select value
       let next := Binary.Basic.residual digit value
-      let encoded := Purelib.Data.SignedDigit.Binary.Encoding.encode next
-        (Purelib.Data.SignedDigit.Binary.Basic.select_residual_bounded bounded) depth
-      { digits := digit :: encoded.digits
-        length_eq := congrArg Nat.succ encoded.length_eq
-        finalResidual := encoded.finalResidual
-        final_bounded := encoded.final_bounded
-        reconstruct := by
-          have first : value =
-              (digit.value + next) * (1 / 2 : Fraction.Rational) := by
-            dsimp only [next, Binary.Basic.residual]
-            calc
-              value = value * (2 * (1 / 2 : Fraction.Rational)) := by
-                rw [show (2 : Fraction.Rational) * (1 / 2) = 1 by decide]
-                ring1
-              _ = (digit.value + (2 * value - digit.value)) *
-                  (1 / 2 : Fraction.Rational) := by ring1
+      let encoded := encode next (Binary.Basic.select_residual_bounded bounded) depth
+      prepend value digit depth encoded
+where
+  /-- Retain the original value as the residual at depth zero. -/
+  terminal (value : Fraction.Rational) (bounded : Binary.Basic.Bounded value) : Encoding value 0 :=
+    { digits := []
+      length_eq := rfl
+      finalResidual := value
+      final_bounded := bounded
+      reconstruct := by
+        change value = 0 + value * (1 / 2 : Fraction.Rational) ^ 0
+        ring1 }
+
+  /-- Prepend the selected digit to the retained encoding of its residual. -/
+  prepend (value : Fraction.Rational) (digit : Binary.Basic.Digit) (depth : Nat)
+      (encoded : Encoding (Binary.Basic.residual digit value) depth) : Encoding value (depth + 1) :=
+    { digits := digit :: encoded.digits
+      length_eq := congrArg Nat.succ encoded.length_eq
+      finalResidual := encoded.finalResidual
+      final_bounded := encoded.final_bounded
+      reconstruct := by
+        have first : value =
+            (digit.value + Binary.Basic.residual digit value) * (1 / 2 : Fraction.Rational) := by
+          dsimp only [Binary.Basic.residual]
           calc
-            value = (digit.value + next) * (1 / 2 : Fraction.Rational) := first
-            _ = (digit.value +
-                  (Binary.Basic.prefixValue encoded.digits + encoded.finalResidual *
-                    (1 / 2 : Fraction.Rational) ^ depth)) * (1 / 2) :=
-              congrArg (fun candidate : Fraction.Rational =>
-                (digit.value + candidate) * (1 / 2)) encoded.reconstruct
-            _ = Binary.Basic.prefixValue (digit :: encoded.digits) +
-                encoded.finalResidual * (1 / 2 : Fraction.Rational) ^ (depth + 1) := by
-              simp only [Binary.Basic.prefixValue, pow_succ]
-              ring1 }
+            value = value * (2 * (1 / 2 : Fraction.Rational)) := by
+              rw [show (2 : Fraction.Rational) * (1 / 2) = 1 by decide]
+              ring1
+            _ = (digit.value + (2 * value - digit.value)) * (1 / 2 : Fraction.Rational) := by ring1
+        calc
+          value = (digit.value + Binary.Basic.residual digit value) * (1 / 2 : Fraction.Rational) := first
+          _ = (digit.value +
+                (Binary.Basic.prefixValue encoded.digits + encoded.finalResidual *
+                  (1 / 2 : Fraction.Rational) ^ depth)) * (1 / 2) :=
+            congrArg (fun candidate : Fraction.Rational =>
+              (digit.value + candidate) * (1 / 2)) encoded.reconstruct
+          _ = Binary.Basic.prefixValue (digit :: encoded.digits) +
+              encoded.finalResidual * (1 / 2 : Fraction.Rational) ^ (depth + 1) := by
+            simp only [Binary.Basic.prefixValue, pow_succ]
+            ring1 }
 
 /-- Require a candidate rational to lie within one half to the retained depth of the exact prefix center. -/
 @[expose] def Contains {value : Fraction.Rational} {depth : Nat}

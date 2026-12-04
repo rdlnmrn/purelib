@@ -27,9 +27,7 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic

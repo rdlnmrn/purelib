@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -20,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -31,7 +30,6 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -43,6 +41,7 @@ import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Path.Dyadic
 
 open Purelib.Approximation
@@ -174,10 +173,10 @@ theorem distances {geometry :
       parameters.mesh.partition.leaves).length) :
     Gaussian.Norm.Basic.normSq (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).second -
       refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).first) ≤
-        Rational.Geometric.Basic.quarterRadius 64 depth ∧
+        quarterRadius 64 depth ∧
     Gaussian.Norm.Basic.normSq (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).third -
       refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).first) ≤
-        Rational.Geometric.Basic.quarterRadius 64 depth := by
+        quarterRadius 64 depth := by
   have source := parameters.mesh.face_geometry face
   rw [parameters.parent_eq] at source
   have contained := geometry.source_boundary coarse member
@@ -190,10 +189,10 @@ theorem distances {geometry :
     rw [refinement.coordinates_eq, refinement.coordinates_eq]
     exact Charts.Reciprocal.ReciprocalRadialGeometry.point_distance contained.1 contained.2.1
       contained.2.2 _ _ leftInside rightInside
-  have diameter : 32 * parameters.mesh.partition.leafDiagonalSq = Rational.Geometric.Basic.quarterRadius 64 depth := by
+  have diameter : 32 * parameters.mesh.partition.leafDiagonalSq = quarterRadius 64 depth := by
     rw [parameters.mesh.partition.leafDiagonalSq_eq, parameters.parent_eq, show
       Path.Dyadic.RadialTriangles.unitBox.diagonalSq = 2 by decide]
-    simp only [Rational.Geometric.Basic.quarterRadius, Fraction.Field.div_eq_mul_inv_direct]
+    simp only [quarterRadius, Fraction.Field.div_eq_mul_inv_direct]
     ring1
   have secondBound := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct source.2.2.2.1
     (Fraction.Cast.Order.natCast_le_direct (by decide : 0 ≤ 32))

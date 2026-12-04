@@ -6,7 +6,6 @@ import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Geometry.Gaussian.UnitCircle.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Power.Unit.Clearance
 public import Purelib.RootIsolation.Power.Unit.Move.Budget
 import Mathlib.Algebra.Ring.Defs

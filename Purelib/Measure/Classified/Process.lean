@@ -2,18 +2,15 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.Bound.Schedule
 import Purelib.Approximation.OneSided.BoundProcess
 
 public import Purelib.Measure.Refinement
 import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Classified.Basic
 public import Purelib.Measure.Classified.Distribution
-import Purelib.Data.List.Prefix.Cursor
-import Purelib.Measure.Classified.Split
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -102,13 +99,13 @@ open Purelib
 /-- Run the supplied finite accuracy-request list through the exact retained process, starting at the supplied original
 state. -/
 def runRequests {α : Type} (process : EventProcess α)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) : process.State :=
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) : process.State :=
   process.toBoundProcess.runRequests state requests
 
 /-- After the exact request list, unresolved weight is below every tolerance occurring in that list. -/
 theorem runRequests_unresolved_lt_of_mem {α : Type}
     (process : EventProcess α) (state : process.State)
-    (requests : List Approximation.AccuracyRequest) (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest) (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) :
     unresolvedWeight (process.frontier
       (process.runRequests state requests)) < request.tolerance := by
@@ -126,7 +123,7 @@ open Purelib.Data.Rat in
 /-- The exact scheduled result's event-bound interval refines that of its original starting state. -/
 theorem runRequests_eventBound_refines {α : Type}
     (process : EventProcess α) (state : process.State)
-    (requests : List Approximation.AccuracyRequest) :
+    (requests : List Data.Rat.AccuracyRequest) :
     Interval.Refines
       (eventBound (process.frontier (process.runRequests state requests)))
       (eventBound (process.frontier state)) :=

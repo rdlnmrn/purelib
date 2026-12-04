@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Group.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -11,7 +10,6 @@ public import Purelib.Geometry.Plane.Point.Quadrance.FourPoint
 import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 public import Purelib.Geometry.Trigonometry.Spread.Triple.Cleared
 import Purelib.LinearAlgebra.Coordinates3.Matrix
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Tactic.Ring
 public import Purelib.Data.Rat.Fraction.Order.Basic
 

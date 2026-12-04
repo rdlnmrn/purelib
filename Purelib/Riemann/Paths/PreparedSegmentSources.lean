@@ -87,6 +87,13 @@ private theorem segment_affine (segment : ClearSegment curve.polynomial ambient 
       Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
       Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
 
+/-- Read the original prepared parent at the interpolated parameter on its retained source segment. -/
+theorem pointAt {parent : CenteredEdge curve source} {first last : Rational}
+    (firstEq : parent.edge.point 0 = segment.pointAt first)
+    (lastEq : parent.edge.point 1 = segment.pointAt last) (parameter : Rational) :
+    parent.edge.point parameter = segment.pointAt ((1 - parameter) * first + parameter * last) := by
+  rw [parent_affine, firstEq, lastEq, segment_affine]
+
 /-- Interpolating two unit-interval parameters with a unit-interval weight stays in that interval. -/
 private theorem interpolate_inside {first last parameter : Rational}
     (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
@@ -131,9 +138,7 @@ theorem refine {parent child : CenteredEdge curve source} (original : SegmentSou
         (Arithmetic.sub_nonneg_direct increasing) (Arithmetic.sub_nonneg_direct
           ordered)
       exact (by ring1 : _ = (right.fraction - left.fraction) * (last - first)).trans_ge nonnegative
-    have query (parameter : Rational) : parent.edge.point parameter = segment.pointAt ((1 - parameter) *
-      first + parameter * last) := by
-      rw [parent_affine, firstEq, lastEq, segment_affine]
+    let query := pointAt firstEq lastEq
     exact ⟨_, _, leftInside.1, order, rightInside.2,
       left.point_eq.symm.trans (query _), right.point_eq.symm.trans (query _)⟩
 

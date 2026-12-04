@@ -9,7 +9,6 @@ import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Consolidation
 import Purelib.Measure.Distribution.Cumulative.Basic
 public import Purelib.Measure.Distribution.Cumulative.Grid
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Event.RationalOrder
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction

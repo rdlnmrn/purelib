@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.GlobalPerimeterIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -92,8 +91,8 @@ theorem split (first last : Bool) (outgoing incoming : Gaussian.Basic.Canonical)
         outgoing incoming := by
   cases first <;> cases last <;> simp only [-eq_self, -iff_self,
     SelectedSides.value,
-    SelectedSides.transition, Bool.and, Bool.not, if_neg
-    (show (false : Bool) ≠ true by decide), if_pos (Eq.refl true)] <;> ring1
+    SelectedSides.transition, Bool.and, Bool.not, ite_eq_right
+    (show (false : Bool) ≠ true by decide), ite_eq_left (Eq.refl true)] <;> ring1
 
 end SelectedSides
 
@@ -235,7 +234,8 @@ private theorem selected_side_sum (perimeters : Matched.FacePerimeters
         (value (keep p) (GlobalPerimeterIdentity.FacePerimeters.sideSum perimeters
           .top p) - value (keep p) (GlobalPerimeterIdentity.FacePerimeters.sideSum
           perimeters .bottom p)) := by
-    cases keep p <;> simp only [-eq_self, -iff_self, value, if_neg (show (false : Bool) ≠ true by decide), if_pos
+    cases keep p <;> simp only [-eq_self, -iff_self, value,
+      ite_eq_right (show (false : Bool) ≠ true by decide), ite_eq_left
       (Eq.refl true), FiniteSum.Fin.sumFin_zero,
       GlobalPerimeterIdentity.FacePerimeters.sideSum, FiniteSum.Fin.sumFin_add,
       FiniteSum.Fin.sumFin_sub] <;> ring1

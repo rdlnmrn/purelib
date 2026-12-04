@@ -17,7 +17,6 @@ import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

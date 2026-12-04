@@ -13,7 +13,6 @@ import Purelib.Integration.Path.TraceLengths
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Meshes.RectangularObservationMesh

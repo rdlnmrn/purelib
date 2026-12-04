@@ -1,6 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Riemann.Periods.BilinearCombination
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
@@ -16,7 +17,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometr
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Data.Gaussian.Basic (conj)
-attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
+open Purelib.Riemann.Periods.BilinearCombination (sumFin_pair_add sumFin_pair_zero)
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry in
 open Purelib.Algebra in
@@ -54,14 +55,11 @@ private theorem sum_combination {Alpha : Type u} {count : Nat} (coefficients : F
         coefficients
         j * CellBoundary.sumValues (fun entry => values entry i j) entries)) := by
   induction entries with
-  | nil =>
-      simp only [CellBoundary.sumValues, mul_zero, FiniteSum.Fin.sumFin_zero, -eq_self, -iff_self]
-      rfl
+  | nil => exact (sumFin_pair_zero (fun row => conj (coefficients row)) coefficients).symm
   | cons head tail ih =>
       change FiniteSum.Fin.sumFin _ + CellBoundary.sumValues _ tail = _
       rw [ih]
-      simp only [CellBoundary.sumValues, mul_add, FiniteSum.Fin.sumFin_add, -eq_self, -iff_self]
-      rfl
+      exact (sumFin_pair_add (fun row => conj (coefficients row)) coefficients _ _).symm
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 open Purelib.Algebra

@@ -4,7 +4,6 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Vector.Update
-import Mathlib.Algebra.Ring.Int.Defs
 
 section
 public section
@@ -46,8 +45,8 @@ theorem cast_bump (values : Data.Vector Int n) (index : Fin n) (amount : Int) :
   rw [IntCast.castVector_apply, Update.bump_apply, Update.bump_apply, IntCast.castVector_apply,
     Purelib.Algebra.Ring.IntCast.add]
   by_cases same : position = index
-  · rw [if_pos same, if_pos same]
-  · rw [if_neg same, if_neg same, Purelib.Algebra.Ring.IntCast.cast_zero]
+  · rw [ite_eq_left same, ite_eq_left same]
+  · rw [ite_eq_right same, ite_eq_right same, Purelib.Algebra.Ring.IntCast.cast_zero]
 
 /-- Casting an integral weighted sum casts its weights and vector entries.
 

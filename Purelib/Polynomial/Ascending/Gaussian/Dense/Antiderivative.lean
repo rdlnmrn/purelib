@@ -17,7 +17,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite antiderivatives of dense Gaussian polynomials

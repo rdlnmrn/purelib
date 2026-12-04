@@ -16,9 +16,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -38,7 +36,7 @@ open Purelib.Geometry.Plane.Line.VertexBisector
 
 open Purelib.Geometry.Plane.Point
 
-@[expose] public section
+public section
 
 namespace Purelib.Curves.Plane.Conic
 

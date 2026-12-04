@@ -14,7 +14,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
@@ -24,11 +23,9 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBank
 public import Purelib.Riemann.Integration.RectangularPairedPointBanks
 import Purelib.Riemann.Paths.RectangularPairedSegments
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid

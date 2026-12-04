@@ -5,7 +5,6 @@ import Purelib.Polynomial.Multivariate.Sparse
 public import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.Order
-import Mathlib.Algebra.Group.Defs
 import Purelib.Tactic.Ring
 
 /-!

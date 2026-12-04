@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonPrepared
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -35,7 +34,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalComponentComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentRootTotals
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -47,7 +45,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Physical
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Dependent
@@ -63,7 +60,6 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 
 open Purelib.Curves

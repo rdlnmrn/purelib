@@ -26,10 +26,8 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedOwnerAlignment
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -153,7 +151,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshFaceEntries.BranchCellBank
 
 /-- The actual retained grid-edge root transport reaches its terminal owner inside the original clear face. -/
-private theorem edge_reached (edge : Walks.Edge bank.grid start finish) (sheet : Fin 2)
+theorem edge_reached (edge : Walks.Edge bank.grid start finish) (sheet : Fin 2)
     (first : face.cell.box.Contains start) (last : face.cell.box.Contains finish) :
     PreparedFaceTracePrefixes.Reached face.cell.box ((frames.frameAt start edge.vertices.1).owners sheet)
       ((frames.frameAt finish edge.vertices.2).owners ((edges.edge edge).forward.target sheet)) :=

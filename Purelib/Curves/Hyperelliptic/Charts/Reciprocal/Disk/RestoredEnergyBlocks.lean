@@ -14,7 +14,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 public import Purelib.Integration.Path.IncrementAreaReplacement

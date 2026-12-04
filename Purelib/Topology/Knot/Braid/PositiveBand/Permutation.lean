@@ -8,7 +8,6 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Generator.NaturalAction
 public import Purelib.Topology.Knot.Braid.PositiveBand.Basic
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Fin.Bijection.Basic
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Order.Basic
@@ -118,11 +117,11 @@ theorem positiveBand_permutation_forward {strands : Nat}
     PositiveBand.Permutation.positivePrefix_permutation_val strands (strands - 1) (by omega) index,
     Adjacent.ascendingAction_formula]
   by_cases zero : index.val = 0
-  · rw [if_pos zero]
+  · rw [ite_eq_left zero]
     unfold Predecessor.cyclicPredecessor
-    rw [dif_pos zero]
+    rw [dite_eq_left zero]
   · have within : index.val ≤ strands - 1 := by omega
-    rw [if_neg zero, if_pos within, Predecessor.cyclicPredecessor_of_ne_zero positive index zero]
+    rw [ite_eq_right zero, ite_eq_left within, Predecessor.cyclicPredecessor_of_ne_zero positive index zero]
 
 end Purelib.Topology.Knot.Braid.PositiveBand.Permutation
 

@@ -7,15 +7,12 @@ import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Plane.Point.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Translation and Taylor records of conics

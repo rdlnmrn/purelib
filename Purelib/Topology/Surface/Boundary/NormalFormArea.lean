@@ -14,14 +14,11 @@ import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Topology.Surface.Cut.WordArea
 public import Purelib.Topology.Surface.Cut.IntegralPairing
-import Purelib.Topology.Surface.Word.Selection
 public import Purelib.LinearAlgebra.Alternating.Reduction.Dual
 import Purelib.LinearAlgebra.Alternating.NormalForm.Evaluation
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

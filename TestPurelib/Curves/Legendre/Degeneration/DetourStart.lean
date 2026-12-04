@@ -1,15 +1,12 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Block
 
 /- The complete former Block.build body is retained only for this private
    all-input kernel comparison. import permits the original unexposed
    build body; no production constructor or arithmetic loop is duplicated. -/
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
 namespace Steps.Acquisition
@@ -31,7 +28,7 @@ variable {regular : parameter ≠ criticalValue site}
 variable {current target : Endpoint} {reading : ReadingAt actual current}
 variable (queried : { retained : ReadingAt actual target // QueryCache actual target retained })
 variable {payment : (target.parameter - current.parameter) ^ 2 ≤
-  Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+  quarterRadius 1 7}
 variable (geometry : Geometry reading queried.val regular payment)
 variable (sourceOwner : OwnerAt site parameter unitQuarter positive current)
 variable (sourceAgreement : InitialAgreement current reading sourceOwner)

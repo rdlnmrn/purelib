@@ -2,6 +2,8 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Nat.BinaryNormalization
 import Purelib.Data.Nat.Search.First
+import Purelib.Data.Nat.Multiplication
+import Purelib.Data.Int.Arithmetic
 public import Purelib.Data.Rat.Dyadic.Basic
 public import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Rounding.Floor
@@ -9,7 +11,6 @@ public import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Data.Nat.Basic
 public import Mathlib.Order.Basic
 public import Mathlib.Data.Nat.Cast.Basic
@@ -33,21 +34,12 @@ open Purelib.Data.Rat
 
 open Purelib.Algebra
 
-/-- Require the given rational to lie below the selected natural power of two. -/
-private def powerPredicate (value : Fraction.Rational) (exponent : Nat) : Prop :=
-  value ≤ Dyadic.Basic.power exponent
-
-/-- Decide the power-ceiling predicate using the original canonical rational comparison. -/
-private instance (value : Fraction.Rational) (exponent : Nat) :
-    Decidable (Dyadic.PowerCeiling.powerPredicate value exponent) := by
-  unfold Dyadic.PowerCeiling.powerPredicate
-  infer_instance
-
 open Purelib.Data.Nat in
 /-- Find the first natural power of two at least the supplied positive rational.
 
 Use the natural ceiling of the positive rational as explicit search fuel. Its power of two bounds the value, so the
-finite scan returns an exponent, a successful comparison and failure evidence for every earlier exponent. -/
+finite scan returns an exponent, a successful comparison and failure evidence for every earlier exponent.
+The decision compares the retained signed numerator against the original denominator scaled by the natural power. -/
 @[expose] def powerCeiling (value : Fraction.Rational) (positive : 0 < value) :
     Search.First.FirstResult
       (fun exponent => value ≤ Dyadic.Basic.power exponent) 0 := by
@@ -60,8 +52,28 @@ finite scan returns an exponent, a successful comparison and failure evidence fo
   have fuelLePower : (fuel : Fraction.Rational) ≤ Dyadic.Basic.power fuel := by
     have cast := Fraction.Cast.Order.natCast_le_direct fuelLePowerNat
     simpa only [Dyadic.Basic.power, Purelib.Algebra.NatCast.pow, Nat.cast_ofNat] using cast
+  let numerator := value.num
+  let denominator := Int.ofNat value.den
+  let decideAt (exponent : Nat) : Decidable (value ≤ Dyadic.Basic.power exponent) :=
+    let scaled := Int.ofNat (Multiplication.twoPow exponent) * denominator
+    have samePower : Dyadic.Basic.power exponent =
+        Fraction.Cast.fromInt (Int.ofNat (Multiplication.twoPow exponent)) := by
+      calc
+        _ = ((2 ^ exponent : Nat) : Fraction.Rational) :=
+          (Purelib.Algebra.NatCast.pow 2 exponent).symm
+        _ = Fraction.Cast.fromInt ((2 ^ exponent : Nat) : Int) :=
+          Fraction.Cast.natCast_eq_fromInt _
+        _ = _ := congrArg (fun power : Nat => Fraction.Cast.fromInt (Int.ofNat power))
+          (Multiplication.twoPow_eq exponent).symm
+    have compare : (value ≤ Dyadic.Basic.power exponent) ↔ numerator ≤ scaled := by
+      rw [samePower]
+      change value.num * (1 : Int) ≤ scaled ↔ numerator ≤ scaled
+      rw [Purelib.Data.Int.Arithmetic.mul_one]
+    match Int.decLe numerator scaled with
+    | .isTrue below => .isTrue (compare.mpr below)
+    | .isFalse above => .isFalse (fun below => above (compare.mp below))
   apply Search.First.scanFirst
-    (fun exponent => value ≤ Dyadic.Basic.power exponent) (fun _ => inferInstance) 0 fuel
+    (fun exponent => value ≤ Dyadic.Basic.power exponent) decideAt 0 fuel
   simpa only [Nat.zero_add] using valueLeFuel.trans fuelLePower
 
 /-- The computed first power ceiling bounds the original positive rational from above. -/

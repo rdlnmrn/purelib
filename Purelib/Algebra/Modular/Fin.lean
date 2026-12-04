@@ -1,9 +1,8 @@
 module
 
 import Init.Data.Fin.Basic
-import Init.Data.Fin.Lemmas
--- Retain the original direct finite-power instances and their executable bodies.
-public import Init.GrindInstances.Ring.Fin
+-- The public ring and its laws retain Lean's original finite-residue operations.
+public import Init.Data.Fin.Lemmas
 public import Mathlib.Algebra.Ring.Defs
 -- The public nonzero-modulus binders retain the original natural zero operation.
 public import Purelib.Algebra.Semiring.Nat
@@ -16,8 +15,9 @@ import Purelib.Algebra.Ring.IntCast
 # Original arithmetic and commutative-ring certificates on finite residues
 
 The original Fin carrier retains its bounded natural values, modular addition,
-multiplication and negation. Direct remainder transports supply the ring laws;
-the original default powers, scalar actions, subtraction and casts stay unchanged.
+multiplication and negation. Direct remainder transports supply the ring laws.
+Natural powers and scalar actions use their original structural recursions;
+integer scalar multiplication, subtraction and casts retain their original fields.
 -/
 
 open Purelib.Data.Nat
@@ -161,33 +161,34 @@ left-zero certificate then identifies the same finite residue result. -/
 theorem fin_mul_zero {modulus : Nat} [NeZero modulus] (value : Fin modulus) :
     value * 0 = 0 := (fin_mul_comm value 0).trans (fin_zero_mul value)
 
-/-- The original finite-residue square is its original self-product.
+/-- Square an original finite residue using its original modular multiplication.
 
-The retained direct power procedure takes two original recursive steps.
-Its unit factor cancels through the same finite left-identity certificate,
-leaving the original two occurrences of the supplied residue. -/
-theorem fin_pow_two {modulus : Nat} [NeZero modulus] (value : Fin modulus) :
-    value ^ 2 = value * value := by
-  rw [Lean.Grind.Fin.pow_succ, Lean.Grind.Fin.pow_succ,
-    Lean.Grind.Fin.pow_zero, fin_one_mul]
+Both factors are the same retained residue. The input's existing bound supplies
+the original nonzero modulus needed by multiplication. -/
+@[inline, expose] def square {modulus : Nat} (value : Fin modulus) : Fin modulus :=
+  Fin.mul value value
+
+/-- The finite-residue square is its original self-product. -/
+theorem square_eq_mul {modulus : Nat} (value : Fin modulus) :
+    square value = value * value :=
+  rfl
 
 end
 
 /-- Equip the original finite residues with direct commutative-ring certificates.
 
-The nonzero modulus retains the same original Fin operations and all original
-class defaults for powers, scalar actions, subtraction and casts. Only their
-proof laws are supplied by the displayed constructive scalar certificates. -/
+The nonzero modulus retains the same original Fin operations. Natural powers
+and scalar actions use the original structural recursions with the same zero
+and successor equations. Integer scalar multiplication, subtraction and casts
+retain their original fields and displayed constructive scalar certificates. -/
 @[expose, reducible] public def finCommRing (modulus : Nat) [NeZero modulus] : CommRing (Fin modulus) where
   add := Fin.add
   mul := Fin.mul
   neg := (Fin.neg modulus).neg
   zero := (0 : Fin modulus)
   one := (1 : Fin modulus)
-  nsmul := @nsmulRecAuto (Fin modulus)
-    { add := Fin.add, add_assoc := fin_add_assoc } ⟨0⟩
-  npow := @npowRecAuto (Fin modulus)
-    { mul := Fin.mul, mul_assoc := fin_mul_assoc } ⟨1⟩
+  nsmul := @nsmulRec (Fin modulus) ⟨0⟩ ⟨Fin.add⟩
+  npow := @npowRec (Fin modulus) ⟨1⟩ ⟨Fin.mul⟩
   zsmul := zsmulRec nsmulRec
   sub := fun left right => left + -right
   add_assoc := fin_add_assoc
@@ -211,7 +212,7 @@ value with the direct remainder constructor, including the one-element carrier. 
 public theorem natCast_eq_ofNat (modulus : Nat) [NeZero modulus] (value : Nat) :
     letI := finCommRing modulus
     (value : Fin modulus) = Fin.ofNat modulus value := by
-  letI := finCommRing modulus
+  let := finCommRing modulus
   induction value with
   | zero => rfl
   | succ value ih =>
@@ -229,7 +230,7 @@ while preserving the ring's original data and all of its operations. -/
 public theorem intCast_eq (modulus : Nat) [NeZero modulus] (value : Int) :
     letI := finCommRing modulus
     Fin.intCast value = (value : Fin modulus) := by
-  letI := finCommRing modulus
+  let := finCommRing modulus
   cases value with
   | ofNat value =>
       change Fin.ofNat modulus value = ((value : Nat) : Fin modulus)

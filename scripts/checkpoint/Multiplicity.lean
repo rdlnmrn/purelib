@@ -1,7 +1,5 @@
 module
 
-import Purelib.System.IO.Reference
-
 import Purelib.System.IO
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Json.Basic
@@ -437,9 +435,11 @@ boxes. The same observation restorer consumes its existing context and index.
 /-- Retain an admitted observation's completed state entries behind its same original root-view reader.
 
 Exact evidence has no numerical states. A higher admission retains its actual
-realization and attachment index. One shared reader starts with the supplied
-completed prefix and restores only missing successors through the original
-Newton law and the same retained elimination certificate.
+realization and attachment index. The supplied allocator receives the exact
+completed prefix and original reader once; that reader restores only missing
+successors through the original Newton law and retained elimination certificate.
+The allocator owns persistence of its read/write actions and termination under
+the supplied callback contract. Exact evidence does not request allocation.
 -/
 def withObservationStateReaders {α : Type} {source opposite : CoefficientPolynomial}
     {input : PositiveSideInput source opposite} {context : Context.Basic.PositiveContext input.entries}
@@ -447,6 +447,13 @@ def withObservationStateReaders {α : Type} {source opposite : CoefficientPolyno
     (data : Observation.CCL.Basic.ObservationCCL observation)
     (origins : observation.NewtonOrigins)
     (dataEq : data = Observation.CCL.Basic.observationCCL observation)
+    (allocate : {polynomial : CoherentRoot.GaussianPolynomial} → {ambient : CoherentRoot.Box} →
+      {track : CoherentRoot.WindingOneTrack polynomial ambient} → (root : CertifiedName track) →
+      (read : IO (List (CoherentRoot.StateCache.Entry track)) →
+        (List (CoherentRoot.StateCache.Entry track) → IO Unit) →
+        (stage : Nat) → IO (CoherentRootCheckpoint.State root stage)) →
+      (initial : List (CoherentRoot.StateCache.Entry track)) →
+        IO ((stage : Nat) → IO (CoherentRootCheckpoint.State root stage)))
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
     (directory : System.FilePath) (index : Observation.Index.ObservationIndex observation)
     (admission : Observation.CCL.Admission observation data index)
@@ -476,7 +483,7 @@ def withObservationStateReaders {α : Type} {source opposite : CoefficientPolyno
             match cached with
             | none => FTA.Squarefree.Input.Elimination.ofInput retainedInput
             | some saved => FTA.Squarefree.Input.Elimination.ofCertificate retainedInput saved.val saved.property
-          let states ← CoherentRootCheckpoint.stateReader (track := track) root
+          let states ← allocate (track := track) root
             (CoherentRootCheckpoint.readStateWith (track := track) root
               (CoherentRootCheckpoint.nextState (track := track) root retainedInput retained
                 canonical columns winding directory)) initial
@@ -487,14 +494,22 @@ def withObservationStateReaders {α : Type} {source opposite : CoefficientPolyno
 
 /-- Retain the same admitted side site's view reader at its original context and bounded index.
 
-The selected observation consumes the exact supplied completed-state bank.
-Its future reads preserve the original side attachment, Newton origin,
-numerical controls and retained elimination cell.
+The selected observation receives the same supplied allocator and exact
+completed-state bank. Its checked reader preserves the original side attachment,
+Newton origin, numerical controls and retained elimination cell; persistence
+and termination remain the supplied allocator's operational obligations.
 -/
 def withAdmissionStateReaders {α : Type} {source opposite : CoefficientPolynomial}
     (side : Multiplicity.Side.Basic.SideResult source opposite)
     (data : Side.CCL.Basic.SideCCL side)
     (origins : side.NewtonOrigins) (dataEq : data = Side.CCL.Basic.sideCCL side)
+    (allocate : {polynomial : CoherentRoot.GaussianPolynomial} → {ambient : CoherentRoot.Box} →
+      {track : CoherentRoot.WindingOneTrack polynomial ambient} → (root : CertifiedName track) →
+      (read : IO (List (CoherentRoot.StateCache.Entry track)) →
+        (List (CoherentRoot.StateCache.Entry track) → IO Unit) →
+        (stage : Nat) → IO (CoherentRootCheckpoint.State root stage)) →
+      (initial : List (CoherentRoot.StateCache.Entry track)) →
+        IO ((stage : Nat) → IO (CoherentRootCheckpoint.State root stage)))
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
     (directory : System.FilePath) (index : Multiplicity.Side.Index.SideIndex side)
     (admission : Side.CCL.Admission side data index)
@@ -508,7 +523,7 @@ def withAdmissionStateReaders {α : Type} {source opposite : CoefficientPolynomi
   | positive input family =>
       exact withObservationStateReaders (family.observationAt index.1)
         (data index.1) (origins index.1) (congrArg (fun current => current index.1) dataEq)
-        columns winding directory index.2 admission initial use
+        allocate columns winding directory index.2 admission initial use
         (cached.map (fun entries => DependentProduct.get input.contexts entries index.1))
 
 /-- Restore and consume exact original state entries in the same indexed polynomial admission.
@@ -544,6 +559,10 @@ The action owns this same observation and site. One retained elimination cell
 serves every demanded higher refinement. Ordered request directories retain
 their exact current-state/radius headers; callers use a distinct directory for
 each joint request and recreate this reader to resume that same request.
+The supplied counter allocator receives zero only in the higher branch. Its
+read/write actions administer paths; this checked handler retains all original
+refinement evidence and advances the counter only after a successful reply.
+Persistence and termination of those actions remain allocator obligations.
 -/
 def observationHandler {source opposite : CoefficientPolynomial}
     {input : PositiveSideInput source opposite} {context : Context.Basic.PositiveContext input.entries}
@@ -551,6 +570,7 @@ def observationHandler {source opposite : CoefficientPolynomial}
     (data : Observation.CCL.Basic.ObservationCCL observation)
     (origins : observation.NewtonOrigins)
     (dataEq : data = Observation.CCL.Basic.observationCCL observation)
+    (allocateCounter : Nat → IO (IO Nat × (Nat → IO Unit)))
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
     (directory : System.FilePath) (index : Observation.Index.ObservationIndex observation)
     (cached : Option (Eliminations.observation observation) := none) :
@@ -565,9 +585,9 @@ def observationHandler {source opposite : CoefficientPolynomial}
         ⟨fun _ => match cached with | none => ⟨retainedInput.elimination, rfl⟩ | some value => value⟩
       let track := boxes.isolation.trackAt index
       exact do
-        let ordinal ← System.IO.mkRef 0
+        let (readOrdinal, writeOrdinal) ← allocateCounter 0
         pure (fun current epsilon positive => do
-          let step ← System.IO.Ref.get ordinal
+          let step ← readOrdinal
           let saved := retained.get
           let loader := RootRefinementCheckpoint.ClearanceLoader.separated columns _
             retainedInput.nonzero retainedInput.degreePositive
@@ -575,7 +595,7 @@ def observationHandler {source opposite : CoefficientPolynomial}
           let reply ← RawSubdivisionCheckpoint.refineTrack retainedInput saved.val saved.property savedLoader
             columns winding (Purelib.System.FilePath.join directory s!"request-{step}") track
             (Track.Newton.Build.Origin.refine (origins index)) current epsilon positive
-          ordinal.set (step + 1)
+          writeOrdinal (step + 1)
           pure reply)
 
 /-- Prepare the numerical action at the same original reduced-side site and retained elimination entry. -/
@@ -583,6 +603,7 @@ def admissionHandler {source opposite : CoefficientPolynomial}
     (side : Multiplicity.Side.Basic.SideResult source opposite)
     (data : Side.CCL.Basic.SideCCL side)
     (origins : side.NewtonOrigins) (dataEq : data = Side.CCL.Basic.sideCCL side)
+    (allocateCounter : Nat → IO (IO Nat × (Nat → IO Unit)))
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
     (directory : System.FilePath) (index : Multiplicity.Side.Index.SideIndex side)
     (cached : Option (Eliminations.side side) := none) :
@@ -593,7 +614,7 @@ def admissionHandler {source opposite : CoefficientPolynomial}
   | positive input family =>
       exact observationHandler (family.observationAt index.1)
         (Observation.CCL.Basic.observationCCL (family.observationAt index.1))
-        (origins index.1) rfl columns winding directory index.2
+        (origins index.1) rfl allocateCounter columns winding directory index.2
         (cached.map (fun entries => DependentProduct.get input.contexts entries index.1))
 
 /-- Execute the complete original root request through exact saved numerical actions and its retained cursor history.
@@ -603,10 +624,14 @@ reader is scoped to this joint request, so a retry recreates its ordered
 source path and reloads completed original refinements. Successful consecutive
 requests consume their actual returned root state and history in distinct
 request directories, reusing the same supplied coefficient cache.
+The supplied counter allocator controls only request-path administration. This
+conditional request retains the original finite construction and its exact
+root/history agreement certificates.
 -/
 def polynomialRequest {α : Type} {initial : Machine.Snapshot} {polynomial : CoefficientPolynomial}
     (result : CCL.Polynomial.Basic.NonzeroResult polynomial)
     (origins : (CCL.Basic.Result.nonzero result).NewtonOrigins)
+    (allocateCounter : Nat → IO (IO Nat × (Nat → IO Unit)))
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
     (directory : System.FilePath) (index : CCL.Polynomial.Index.NonzeroResult.RootIndex result)
     (current : Persistent.NonzeroResult.RootState result index) (history : Machine.History initial)
@@ -622,7 +647,7 @@ def polynomialRequest {α : Type} {initial : Machine.Snapshot} {polynomial : Coe
           Side.CCL.Persistent.sourceProcess result.rfap.numeratorSites result.numeratorCCL index → IO α)
     (cached : Option (Eliminations.ccl (.nonzero result)) := none) : IO α := do
   let execute ← admissionHandler result.rfap.numeratorSites result.numeratorCCL origins.1.1 origins.2.1
-    columns winding directory index (cached.map Prod.fst)
+    allocateCounter columns winding directory index (cached.map Prod.fst)
   Persistent.NonzeroResult.withRootRequest result index execute current history cursorEq sourceEq epsilon positive count
     consume
 
@@ -798,7 +823,7 @@ theorem polynomialAdmission_cached_eq_default {polynomial : CoefficientPolynomia
     polynomialAdmission result origins columns winding directory index count consume cached =
       polynomialAdmission result origins columns winding directory index count consume := by
   unfold polynomialAdmission
-  rewrite [admissionStates_cached_eq_default]
+  rewrite (config := {transparency := .default}) [admissionStates_cached_eq_default]
   exact (rfl)
 
 /-- Disabling retained output preserves the complete previous positive checkpoint action. -/

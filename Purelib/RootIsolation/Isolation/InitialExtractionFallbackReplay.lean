@@ -11,19 +11,10 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.Newton.Extraction.Initial.Build
 
 public import Purelib.RootIsolation.Isolation.InitialExtractionReplay
-import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Band.Basic
-import Purelib.Geometry.Rational.Box.Bounds
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
-import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.Data.Rat
 

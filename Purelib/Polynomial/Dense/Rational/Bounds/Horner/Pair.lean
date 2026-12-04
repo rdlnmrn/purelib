@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Bounds.Horner
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -10,7 +10,6 @@ public import Purelib.Data.CCL.Encoding.Encoder.Normalization
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
-import all Purelib.Data.GaussianInt.Fraction.Scale
 
 import Purelib.Data.Nat.BinaryNormalization
 import Purelib.Geometry.Projective.Line.Basic
@@ -396,7 +395,7 @@ theorem encodeBlocks_blocks_of_high (fraction : SourceEncodingEncoderFracAlias)
           Sector.select initial.annulus.frac.value⟩
       block :: (Annulus.Blocks.encodeAnnulusBlocks initial.annulus).continuation := by
   rw [encodeBlocks_blocks_eq]
-  rw [dif_pos highBranch]
+  rw [dite_eq_left highBranch]
 end Purelib.Data.CCL.Encoding.Encoder.Blocks
 
 end
@@ -427,7 +426,7 @@ theorem encodeBlocks_blocks_of_low (fraction : SourceEncodingEncoderFracAlias)
           Sector.select initial.annulus.frac.value⟩
       block :: (Annulus.Blocks.encodeAnnulusBlocks initial.annulus).continuation := by
   rw [encodeBlocks_blocks_eq]
-  rw [dif_neg (Nat.not_le_of_lt lowBranch)]
+  rw [dite_eq_right (Nat.not_le_of_lt lowBranch)]
 end Purelib.Data.CCL.Encoding.Encoder.Blocks
 
 end

@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Name.CCL.Contract
 import Purelib.Approximation.Gaussian.Name.Refinement
 import Purelib.Data.CCL.Transducer.Machine.Advance
 public import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.CCL.Output
@@ -15,7 +14,6 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation
 

@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.CCL.Encoding.Prefix.Completion
 import Purelib.Geometry.Rational.Box.Subdivision
-import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.List.BinaryPrefix.Decision
 import Purelib.Geometry.Projective.Line.Gaussian
 

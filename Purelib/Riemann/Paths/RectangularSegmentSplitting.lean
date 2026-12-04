@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Data.List.Membership
 import Purelib.Data.List.Append

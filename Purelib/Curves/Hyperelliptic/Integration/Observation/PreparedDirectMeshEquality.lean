@@ -8,7 +8,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.CheckedDirectGeometry
@@ -16,8 +15,6 @@ public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Readings.BoundedPreparedSource
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

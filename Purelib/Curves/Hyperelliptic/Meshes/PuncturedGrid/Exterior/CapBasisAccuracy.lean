@@ -1,7 +1,5 @@
 module
 import Purelib.Data.List.Map
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Flatten
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -26,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -39,7 +36,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -47,7 +43,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapRefinement
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -137,7 +132,7 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin_mul_right)
 open Purelib.Integration.Energy.AffineTriangle (affinePrimitiveIncrement affinePrimitiveIncrementError)
 
 open Purelib.Riemann.Topology.PrimitiveSurfaceBudget (SurfaceTolerance)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_ge firstQuarterBelow_accurate)
 
 open Purelib.Algebra.FiniteSum.Rational.Squares (coordinateSum)

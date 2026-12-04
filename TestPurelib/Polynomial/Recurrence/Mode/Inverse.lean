@@ -175,7 +175,7 @@ private def checkPartial : IO Unit := do
     splitBasis.occurrences request.index
   have actualReciprocals : ∀ tag, selected tag = true → reciprocals tag = Field.inv (roots tag) := by
     intro tag chosen
-    rewrite [vectorOfFn_apply, if_pos chosen]
+    rewrite [vectorOfFn_apply, ite_eq_left chosen]
     rfl
   have outside : ∀ tag, selected tag = true → (16 : Rational) ≤ Norm.Basic.normSq (roots tag) := by
     decide +kernel

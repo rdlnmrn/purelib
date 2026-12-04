@@ -7,7 +7,6 @@ import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Cubic.Basic
 public import Purelib.Curves.Plane.Cubic.Taylor
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs

@@ -77,41 +77,43 @@ namespace Purelib.LinearAlgebra.Matrix.Blocks
 
 variable {K : Type*} [CommRing K]
 
-/-- Assemble four equally sized structural matrices into a square block matrix.
+/-- Assemble four compatible structural rectangles into a square block matrix.
 
-The finite sum indices distinguish the first and second blocks in both directions. -/
-def block {n : Nat} (aa ab ba bb : SquareMatrix K n) :
-  SquareMatrix K (n + n) :=
+The two diagonal dimensions are independent. The finite sum indices distinguish
+the first and second blocks in both directions. -/
+def block {m n : Nat} (aa : SquareMatrix K m) (ab : SquareMatrix.Rectangular K m n)
+    (ba : SquareMatrix.Rectangular K n m) (bb : SquareMatrix K n) :
+  SquareMatrix K (m + n) :=
   SquareMatrix.matrixOfFn fun row column => Data.Fin.addCases
     (fun first => Data.Fin.addCases (fun last => aa first last) (fun last => ab first last) column)
     (fun first => Data.Fin.addCases (fun last => ba first last) (fun last => bb first last) column) row
 
 omit [CommRing K] in
 /-- Read an entry in the upper-left block of the assembled matrix. -/
-theorem block_ll {n : Nat} (aa ab ba bb : SquareMatrix K
-  n) (row column : Fin n) :
+theorem block_ll {m n : Nat} (aa : SquareMatrix K m) (ab : SquareMatrix.Rectangular K m n)
+    (ba : SquareMatrix.Rectangular K n m) (bb : SquareMatrix K n) (row column : Fin m) :
     SquareMatrix.Blocks.block aa ab ba bb (Fin.castAdd n row) (Fin.castAdd n column) = aa row column := by
   rw [SquareMatrix.Blocks.block, SquareMatrix.matrixOfFn_apply, Data.Fin.addCases_left, Data.Fin.addCases_left]
 
 omit [CommRing K] in
 /-- Read an entry in the upper-right block of the assembled matrix. -/
-theorem block_lr {n : Nat} (aa ab ba bb : SquareMatrix K
-  n) (row column : Fin n) :
-    SquareMatrix.Blocks.block aa ab ba bb (Fin.castAdd n row) (Fin.natAdd n column) = ab row column := by
+theorem block_lr {m n : Nat} (aa : SquareMatrix K m) (ab : SquareMatrix.Rectangular K m n)
+    (ba : SquareMatrix.Rectangular K n m) (bb : SquareMatrix K n) (row : Fin m) (column : Fin n) :
+    SquareMatrix.Blocks.block aa ab ba bb (Fin.castAdd n row) (Fin.natAdd m column) = ab row column := by
   rw [SquareMatrix.Blocks.block, SquareMatrix.matrixOfFn_apply, Data.Fin.addCases_left, Data.Fin.addCases_right]
 
 omit [CommRing K] in
 /-- Read an entry in the lower-left block of the assembled matrix. -/
-theorem block_rl {n : Nat} (aa ab ba bb : SquareMatrix K
-  n) (row column : Fin n) :
-    SquareMatrix.Blocks.block aa ab ba bb (Fin.natAdd n row) (Fin.castAdd n column) = ba row column := by
+theorem block_rl {m n : Nat} (aa : SquareMatrix K m) (ab : SquareMatrix.Rectangular K m n)
+    (ba : SquareMatrix.Rectangular K n m) (bb : SquareMatrix K n) (row : Fin n) (column : Fin m) :
+    SquareMatrix.Blocks.block aa ab ba bb (Fin.natAdd m row) (Fin.castAdd n column) = ba row column := by
   rw [SquareMatrix.Blocks.block, SquareMatrix.matrixOfFn_apply, Data.Fin.addCases_right, Data.Fin.addCases_left]
 
 omit [CommRing K] in
 /-- Read an entry in the lower-right block of the assembled matrix. -/
-theorem block_rr {n : Nat} (aa ab ba bb : SquareMatrix K
-  n) (row column : Fin n) :
-    SquareMatrix.Blocks.block aa ab ba bb (Fin.natAdd n row) (Fin.natAdd n column) = bb row column := by
+theorem block_rr {m n : Nat} (aa : SquareMatrix K m) (ab : SquareMatrix.Rectangular K m n)
+    (ba : SquareMatrix.Rectangular K n m) (bb : SquareMatrix K n) (row column : Fin n) :
+    SquareMatrix.Blocks.block aa ab ba bb (Fin.natAdd m row) (Fin.natAdd m column) = bb row column := by
   rw [SquareMatrix.Blocks.block, SquareMatrix.matrixOfFn_apply, Data.Fin.addCases_right, Data.Fin.addCases_right]
 end Purelib.LinearAlgebra.Matrix.Blocks
 

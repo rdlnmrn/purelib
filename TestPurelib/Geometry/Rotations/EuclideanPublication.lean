@@ -1361,7 +1361,7 @@ private theorem imaginary_extension_model [DecidableEq K]
       Matrix2.trace (Matrix.toEmbeddedMatrix embedding i left) = 2 * embedding.toFun left.scalar ∧
       Matrix.toEmbeddedMatrix embedding i (Proportion.conjugate left) =
         Matrix2.adjugate (Matrix.toEmbeddedMatrix embedding i left) := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   let embedding := Pair.ImaginaryField.scalarEmbedding noRoot twoNonzero
   let i := (Pair.generator : Pair K (1 : K))
   exact ⟨Matrix.toEmbeddedMatrix_mul embedding i Pair.ImaginaryField.generator_square left right,
@@ -1378,7 +1378,7 @@ private theorem imaginary_extension_injective [DecidableEq K]
     let embedding := Pair.ImaginaryField.scalarEmbedding noRoot twoNonzero
     let i := (Pair.generator : Pair K (1 : K))
     Matrix.toEmbeddedMatrix embedding i left = Matrix.toEmbeddedMatrix embedding i right → left = right := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   have targetTwoNonzero : (2 : Pair K (1 : K)) ≠ 0 :=
     Pair.ImaginaryField.two_ne_zero twoNonzero
   have generatorNonzero : (Pair.generator : Pair K (1 : K)) ≠ 0 :=
@@ -1397,7 +1397,7 @@ private theorem imaginary_extension_halfSpread [DecidableEq K]
     embedding.toFun (1 - Spread.halfSpread (Action.NonNullProportion.rotation proportion)) =
       (Matrix2.trace (Matrix.toEmbeddedMatrix embedding i proportion.toProportion)) ^ 2 /
         (4 * Matrix2.determinant (Matrix.toEmbeddedMatrix embedding i proportion.toProportion)) := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   have targetTwoNonzero : (2 : Pair K (1 : K)) ≠ 0 :=
     Pair.ImaginaryField.two_ne_zero twoNonzero
   exact Action.NonNullProportion.one_sub_halfSpread_embedded_matrix_trace
@@ -1435,7 +1435,7 @@ private theorem imaginary_matrix_forms [DecidableEq K]
         Matrix2.map Pair.conjugate matrix) ∧
       (Matrix2.map Pair.conjugate matrix = matrix ↔
         ∃ base : Matrix2 K, Matrix2.map Pair.scalar base = matrix) := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   exact ⟨Matrix.imaginary_image_iff_fixed noRoot twoNonzero matrix,
     Matrix.conjugation_fixed_iff_base_matrix twoNonzero matrix⟩
 
@@ -1460,7 +1460,7 @@ private theorem quaternion_special_unitary [DecidableEq K]
       Pair.generator value
     Matrix2.conjugateTranspose Pair.conjugate matrix = Matrix2.adjugate matrix ∧
       (value.norm = 1 ↔ Matrix2.determinant matrix = 1 ∧ Matrix2.IsUnitary Pair.conjugate matrix) := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   exact ⟨Matrix.conjugateTranspose_toEmbeddedMatrix noRoot twoNonzero value,
     Matrix.norm_one_iff_special_unitary noRoot twoNonzero value⟩
 
@@ -1473,7 +1473,7 @@ private theorem special_unitary_quaternion_preimage [DecidableEq K]
       ∃ value : Proportion K, value.norm = 1 ∧
         Matrix.toEmbeddedMatrix (Pair.ImaginaryField.scalarEmbedding noRoot twoNonzero)
           Pair.generator value = matrix := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   exact Matrix.special_unitary_iff_unit_quaternion noRoot twoNonzero matrix
 
 /-- The spatial imaginary-coordinate change converts the original Lorentz quadrance into Euclidean quadrance. -/
@@ -1503,7 +1503,7 @@ private theorem imaginary_scalar_extension_bijection [DecidableEq K]
     letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
     Matrix.fromMatrix Pair.generator (Matrix.toMatrix Pair.generator value) = value ∧
       Matrix.toMatrix Pair.generator (Matrix.fromMatrix Pair.generator matrix) = matrix := by
-  letI := Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let _ := Pair.ImaginaryField.explicitField noRoot twoNonzero
   exact ground_field_matrix_bijection (Pair.ImaginaryField.two_ne_zero twoNonzero)
     Pair.generator Pair.ImaginaryField.generator_square value matrix
 

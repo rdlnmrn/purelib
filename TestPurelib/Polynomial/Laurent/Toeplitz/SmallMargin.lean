@@ -15,6 +15,10 @@ and pays its own finite mode schedule from the retained physical ceiling.
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz.SmallMargin
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Polynomial.Laurent
 open Basic (LaurentPolynomial)

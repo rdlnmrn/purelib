@@ -40,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchRemainders
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkAreaRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -138,8 +137,9 @@ private theorem lap_magnitude (fixed : Face.MagnitudeBank.FaceMagnitudeBank doma
     (owner := Readings.SourceChartComparison.ownerFromMesh lifted.mesh) fixed later
       readings
   have count : observations.increments.length = hole.inwardBoundary.edgeCount := by
-    rw [observations.increments_eq, Readings.SourceChartComparison.IncrementList,
-      List.Map.length_map]
+    rw [observations.increments_eq]
+    change ((paired.sources sheet).map (fun source => source.increment readings.values)).length = _
+    rw [List.Map.length_map]
     have retainedCount := congrArg List.length (paired.sources_project sheet)
     rw [List.Map.length_map, lifted.edges.indexedEdges_length] at retainedCount
     exact retainedCount
@@ -158,7 +158,6 @@ private theorem lap_magnitude (fixed : Face.MagnitudeBank.FaceMagnitudeBank doma
   rw [observations.summary.total_eq, observations.increments_eq] at cached
   rw [← RetracingWords.sum_map_eq_wordValue, ←
     HoleWords.hole_lap_values hole retained paired]
-  rw [Readings.SourceChartComparison.IncrementList] at cached
   change Basic.LessEqual _ _ at cached ⊢
   rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
   exact cached

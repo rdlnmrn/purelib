@@ -14,7 +14,7 @@ open Purelib.Data
 
 open Purelib.Polynomial
 
-@[expose] public section
+public section
 
 /-!
 # Generated affine transport of finite Gaussian polynomials

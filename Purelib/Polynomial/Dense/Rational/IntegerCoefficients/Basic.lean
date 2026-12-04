@@ -6,11 +6,9 @@ import Purelib.Polynomial.Ascending.Integer.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Rational.AscendingInteger.Basic
 import Purelib.Polynomial.Dense.Rational.Extensionality
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Field
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)

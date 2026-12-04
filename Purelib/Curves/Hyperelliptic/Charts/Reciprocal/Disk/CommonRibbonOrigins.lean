@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.PairedIncrementArea
@@ -28,12 +27,10 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedRibbon
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Polynomial.Ascending.Gaussian.Arithmetic
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Coefficient

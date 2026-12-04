@@ -6,7 +6,6 @@ import Purelib.Riemann.Integration.PreparedRefinementPrograms
 import Purelib.Riemann.Periods.PeriodMatrix
 public import Purelib.Riemann.Periods.PeriodTheorem
 import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
-import Purelib.Examples.Curves.Legendre.CycleRealizations
 
 public section
 

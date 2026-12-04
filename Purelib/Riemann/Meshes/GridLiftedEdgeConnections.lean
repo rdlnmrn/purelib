@@ -14,8 +14,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.DualWalks
 public import Purelib.Riemann.Meshes.PuncturedEdgeFaces
 public import Purelib.Riemann.Meshes.GridLiftedCornerCoherence
-import Purelib.Riemann.Meshes.GridLiftedVertexConnections
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.VertexLiftChoices
 import Purelib.Tactic.QuotientFreeOmega
 

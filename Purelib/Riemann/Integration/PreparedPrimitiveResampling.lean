@@ -2,7 +2,7 @@ module
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Membership
 import Purelib.Approximation.Rational.Budget.Spatial
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
 public import Purelib.Riemann.Integration.PreparedModelAccuracy
-import Purelib.Riemann.Readings.PreparedPrimitiveRequestWeakening
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 public import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Normalization.InverseRootPrimitive
@@ -65,7 +64,7 @@ open Purelib.Riemann.Readings.PreparedPrimitiveRequests
     preparationDepth errorWeight errorWeight_nonnegative denominatorLower denominatorLower_positive)
 open Purelib.Riemann.Readings.UniformPreparedRequests (PrimitiveSumRequest)
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}

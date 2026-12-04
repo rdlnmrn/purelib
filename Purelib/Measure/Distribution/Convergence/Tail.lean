@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Expectation
 public import Purelib.Measure.Distribution.Lp.L2
 public import Purelib.Measure.Event.RationalDistance

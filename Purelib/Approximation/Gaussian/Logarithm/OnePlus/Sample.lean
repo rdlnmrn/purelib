@@ -1,9 +1,7 @@
 module
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Relative.Sample
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 
 open Purelib.Data.Gaussian.Basic (Canonical)

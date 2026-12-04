@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Integral
 import Purelib.Measure.Weighted.AlmostEverywhere
@@ -9,7 +8,6 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.Event.NatOrder
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Basic
 
 section
 @[expose] public section

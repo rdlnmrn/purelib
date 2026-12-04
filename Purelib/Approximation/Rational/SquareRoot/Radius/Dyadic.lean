@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Dyadic.Grid.EightBit
 import Purelib.Data.Rat.Dyadic.Power
@@ -10,15 +10,14 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.NatCast
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -33,7 +32,6 @@ open Purelib.Data.Rat.Dyadic
 
 open Purelib.Data.Rat.Dyadic.Grid
 
-section
 @[expose] public section
 
 /-!
@@ -68,9 +66,9 @@ theorem Geometric.dyadicSquareRadius_positive (target :
 theorem dyadicSquareRadius_sq_eq (target :
   Fraction.Rational) :
     Geometric.dyadicSquareRadius target ^ 2 =
-      Basic.quarterRadius 1 (Search.firstQuarterBelow 1 0 target) := by
+      quarterRadius 1 (Search.firstQuarterBelow 1 0 target) := by
   unfold Geometric.dyadicSquareRadius
-  rw [Basic.quarterRadius_eq_mul_pow]
+  rw [quarterRadius_eq_mul_pow]
   simp only [_root_.one_mul]
   rw [← pow_mul, Nat.mul_comm (Search.firstQuarterBelow 1 0 target) 2,
     pow_mul, show (1 / 2 : Fraction.Rational) ^ 2 = 1 / 4 by decide]
@@ -98,22 +96,6 @@ end Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 
 end
 
-end
-
-section
-/-!
-# Rounded, checked finite square-root proposals
-
-Round each speculative Newton point to a dyadic grid before checking it and
-before computing the next point.  This avoids carrying the exact Newton
-orbit's rapidly growing denominators into an accepted root sample.
-
-The predicate, not Newton convergence or a rounding estimate, certifies the
-returned point.  A finite unsuccessful search returns `none`; callers retain
-their independently proved total fallback.  No floating-point arithmetic or
-external certificate producer is involved.
--/
-
 @[expose] public section
 
 namespace Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic.CheckedSquareRootNewton
@@ -139,20 +121,8 @@ end Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic.CheckedSquareRootNew
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# The second prepared cell of the explicit quartic connector
-
-This module restricts the canonical horizontal connector to its second outer
-cell and caches its affine quartic coefficients.  Small unit-scaled rational
-calculations certify the exact dense-Horner variation, the dyadic preparation
-radius, a segment-specific linearization lower bound, and the first retained
-eighth-unit transport floor without increasing Lean's elaboration limits.
--/
 
 namespace Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 

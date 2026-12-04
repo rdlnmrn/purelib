@@ -10,7 +10,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Dense polynomials over Gaussian coordinates

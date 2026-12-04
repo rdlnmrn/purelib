@@ -8,8 +8,6 @@ import Purelib.Geometry.Projective.Line.Basic
 
 public import Purelib.CCL.Measure.Basic
 public import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -27,7 +25,7 @@ open Purelib.Geometry.Projective
 open Purelib.Geometry.Projective.Line.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Stability between finite CCL prefix realizations

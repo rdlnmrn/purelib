@@ -5,11 +5,9 @@ public import Purelib.Algebra.Ring.Affine
 import Purelib.Data.Nat.Order
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 public import Purelib.LinearAlgebra.Coordinates4.Determinant
-public import Purelib.Polynomial.Recurrence.Continuant.Basic
+public import Purelib.Polynomial.Recurrence.Continuant
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

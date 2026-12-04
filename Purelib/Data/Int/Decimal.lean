@@ -1,23 +1,23 @@
 module
 
--- The public ToString contract also retains the original Nat.repr owner publicly.
+-- The signed representation retains the original decimal digit owner.
 import Init.Data.ToString.Basic
 public import Purelib.Data.Nat.Decimal
 import Init.Data.Repr
--- The exposed signed renderer retains the original native append and UTF8 certificate.
-public import Purelib.Data.String.Basic
+-- The exposed signed renderer retains the original native String append.
+public import Init.Data.String.Defs
 
 /-!
 # Signed decimal representations
 
 Signed rendering retains the original integer constructors and decimal bytes.
-Natural magnitudes retain the original cached and machine-word runtime paths;
-larger values use the same digit procedure with proved binary-width fuel.
+Natural magnitudes retain the original logical decimal string; larger values
+consume the same retained half-power table and proved digit equations.
 -/
 
 namespace Purelib.Data.Int.Decimal
 
-open Purelib.Data.String (append)
+open _root_.String (append)
 
 /-- Render an integer with its original natural magnitude and sign bytes.
 
@@ -30,9 +30,10 @@ successors retain the same successor magnitude and original minus prefix. -/
 /-- Rendering a nonnegative integer retains the original natural renderer's bytes.
 
 The natural renderer's all-input readback retains the complete original bytes,
-including the same small-value cache and machine-word backend. -/
+including the original small-value digit construction. -/
 public theorem toByteArray_ofNat (value : Nat) :
-    (repr (Int.ofNat value)).toByteArray = (Nat.repr value).toByteArray := by
+    (repr (Int.ofNat value)).toByteArray =
+      (_root_.String.ofList (Nat.toDigits 10 value)).toByteArray := by
   exact congrArg _root_.String.toByteArray (Nat.Decimal.repr_eq value)
 
 /-- Rendering a negative successor retains the original minus and magnitude bytes.
@@ -41,7 +42,7 @@ The successor magnitude is rendered once with its original-byte readback.
 String concatenation retains that output and the original minus prefix in order. -/
 public theorem toByteArray_negSucc (value : Nat) :
     (repr (Int.negSucc value)).toByteArray =
-      "-".toByteArray ++ (Nat.repr (Nat.succ value)).toByteArray := by
+      "-".toByteArray ++ (_root_.String.ofList (Nat.toDigits 10 (Nat.succ value))).toByteArray := by
   unfold repr
   dsimp only
   rewrite [Nat.Decimal.repr_eq]
@@ -57,7 +58,7 @@ public scoped instance (priority := 1001) : ToString Int where
 /-- Format an integer with its original signed decimal and application parentheses.
 
 The original negative test and precedence rule retain Core's exact Repr grammar.
-Only signed string concatenation follows the direct retained UTF8 certificate. -/
+Signed string concatenation retains the original standard append owner. -/
 public scoped instance (priority := 1001) : Repr Int where
   reprPrec value precedence :=
     if value < 0 then Repr.addAppParen (repr value) precedence else repr value

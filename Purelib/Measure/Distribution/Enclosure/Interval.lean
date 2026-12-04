@@ -5,12 +5,8 @@ import Purelib.Measure.Classified.Basic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Classified.Interval
 import Purelib.Measure.Classified.Soundness
-import Purelib.Measure.Content.Density.Aligned
 public import Purelib.Measure.Classified.Distribution
 public import Purelib.Measure.Event.RationalOrder
-import Purelib.Measure.Content.Basic
-import Purelib.Data.List.Event
-import Purelib.Measure.Classified.Split
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Weighted.Basic
@@ -70,7 +66,7 @@ theorem Distribution.withinBoundClassification_sound
   by_cases whollyInside :
       target.lower ≤ (ranges atom.item).lower ∧
         (ranges atom.item).upper ≤ target.upper
-  · simp only [-eq_self, -iff_self, withinBoundStatus, if_pos whollyInside,
+  · simp only [-eq_self, -iff_self, withinBoundStatus, ite_eq_left whollyInside,
       withinBoundEvent]
     apply decide_eq_true
     exact ⟨whollyInside.1.trans admitted.1,
@@ -78,15 +74,15 @@ theorem Distribution.withinBoundClassification_sound
   · by_cases separated :
         (ranges atom.item).upper < target.lower ∨
           target.upper < (ranges atom.item).lower
-    · simp only [-eq_self, -iff_self, withinBoundStatus, if_neg whollyInside,
-        if_pos separated, withinBoundEvent]
+    · simp only [-eq_self, -iff_self, withinBoundStatus, ite_eq_right whollyInside,
+        ite_eq_left separated, withinBoundEvent]
       apply decide_eq_false
       intro selected
       rcases separated with left | right
       · exact left.2 (selected.1.trans admitted.2)
       · exact right.2 (admitted.1.trans selected.2)
-    · simp only [-eq_self, -iff_self, withinBoundStatus, if_neg whollyInside,
-        if_neg separated]
+    · simp only [-eq_self, -iff_self, withinBoundStatus, ite_eq_right whollyInside,
+        ite_eq_right separated]
 
 /-- The classified frontier's event bound contains the original probability that the admitted observable lies in the
 target interval. -/

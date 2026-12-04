@@ -1,8 +1,6 @@
 module
 import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.Controller.WorkedExamples
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.CCL.Transducer.Machine.Advance
-import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.CCL.Transducer.Replay.Check
 import Purelib.Data.CCL.Transducer.Replay.Emission.Step
 import Purelib.Data.CCL.Transducer.Replay.Failure
@@ -14,12 +12,10 @@ import Purelib.Integration.Program.Gaussian.CCL.Replay.Machine
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Computation.Query.Basic
 import Purelib.Examples.Integration.Program.Gaussian.Cached.Constant.WorkedExamples
-import Purelib.Integration.Program.Gaussian.CCL.Replay.MachineProjection
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 import Purelib.Approximation.Gaussian.Process.Recipe.Basic
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
-import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Computation.Query.Computation
 import Purelib.Computation.Query.Replay
 import Purelib.Data.CCL.Transducer.Mode.Basic
@@ -55,7 +51,7 @@ open Purelib.Integration
 /-- Eight steps on zero emit false followed by seven true bits. -/
 theorem zero_word :
   word 0 8 = .ok (false :: List.replicate 7 true) :=
-  by decide +kernel
+  rfl
 
 /-- The zero run retains seven source queries at index zero. -/
 theorem zero_queries :
@@ -66,7 +62,7 @@ theorem zero_queries :
 theorem one_word :
     word 1 10 = .ok ([false, false] ++
       (ComplexContinuedFraction.Encoding.Sector.select 1).code ++ List.replicate 5 true) := by
-  decide +kernel
+  rfl
 
 /-- The one run retains six source queries at index zero. -/
 theorem one_queries :
@@ -76,7 +72,7 @@ theorem one_queries :
 /-- Ten steps on three halves emit the displayed inverse-chart word. -/
 theorem inverse_word :
     word ⟨3 / 2, 0⟩ 10 = .ok [true, false, true, true,
-      true, true, false, false, true, true] := by decide +kernel
+      true, true, false, false, true, true] := rfl
 
 /-- The six-step inverse-chart run retains four ordered queries at index zero, including repeated requests within one
 productive chunk. -/
@@ -89,7 +85,7 @@ theorem missing :
     (Replay.Machine.advance (Progressive.IntegrationReplay.control
       (Constant.WorkedExamples.program 1))
       (Replay.Machine.initial 0) 10).replayExact [] =
-      .error (.missing 0) := by decide +kernel
+      .error (.missing 0) := rfl
 
 /-- A reply tagged with index one is rejected when index zero is requested. -/
 theorem mismatch :
@@ -97,7 +93,7 @@ theorem mismatch :
       (Constant.WorkedExamples.program 1))
       (Replay.Machine.initial 0) 10).replayExact
       [⟨1, (Constant.WorkedExamples.program 1).stage 0⟩] = .error (.mismatch 0 1 (by
-        decide)) := by decide +kernel
+        decide)) := rfl
 
 /-- An unused source reply is rejected after a zero-step run. -/
 theorem trailing :
@@ -105,7 +101,7 @@ theorem trailing :
       (Constant.WorkedExamples.program 1))
       (Replay.Machine.initial 0) 0).replayExact
       [⟨0, (Constant.WorkedExamples.program 1).stage 0⟩] = .error (.trailing 0) :=
-        by decide +kernel
+        rfl
 
 /-- A reply inconsistent with the retained source center produces the checked source failure. -/
 theorem invalid_source_reply :
@@ -113,40 +109,40 @@ theorem invalid_source_reply :
       (Constant.WorkedExamples.program 0))
       (Replay.Machine.initial 0) 1).replayExact
       [⟨0, (Constant.WorkedExamples.program 1).stage 0⟩] = .ok (.error (.source
-        (.center 0 1 0 (by decide)))) := by decide +kernel
+        (.center 0 1 0 (by decide)))) := rfl
 
 /-- A ball with negative radius is rejected with an accuracy witness. -/
 theorem negative_radius :
     Replay.Check.checkedBall 2 1 ⟨0, -1⟩ = .error (.inaccurate 2 1 ⟨0, -1⟩ (by decide)) := by
-  decide +kernel
+  rfl
 
 /-- A radius equal to the strict target is rejected as insufficiently accurate. -/
 theorem insufficient_accuracy
   :
     Replay.Check.checkedBall 2 1 ⟨0, 1⟩ = .error (.inaccurate 2 1 ⟨0, 1⟩ (by decide)) := by
-  decide +kernel
+  rfl
 
 /-- A nonpositive ball target is rejected with an accuracy witness. -/
 theorem
   nonpositive_ball_target :
     Replay.Check.checkedBall 2 0 ⟨0, 0⟩ = .error (.inaccurate 2 0 ⟨0, 0⟩ (by decide)) := by
-  decide +kernel
+  rfl
 
 /-- The exact zero ball is accepted for positive target one. -/
 theorem valid_ball :
-  Replay.Check.checkedBall 2 1 ⟨0, 0⟩ = .ok ⟨0, 0⟩ := by decide +kernel
+  Replay.Check.checkedBall 2 1 ⟨0, 0⟩ = .ok ⟨0, 0⟩ := rfl
 
 /-- The low chart rejects the displayed overshooting ball. -/
 theorem invalid_low_chart :
     Replay.Emission.Step.lowAfter (Progressive.IntegrationReplay.control
       (Constant.WorkedExamples.program 0)) 0 ⟨.source, 0⟩ ⟨2, 0⟩ =
-      .error (.lowOvershoot ⟨.source, 0⟩ ⟨2, 0⟩ (by decide)) := by decide +kernel
+      .error (.lowOvershoot ⟨.source, 0⟩ ⟨2, 0⟩ (by decide)) := rfl
 
 /-- The loop chart rejects the displayed unnormalized zero ball. -/
 theorem invalid_loop_chart :
     Replay.Emission.Step.loopAfter (Progressive.IntegrationReplay.control
       (Constant.WorkedExamples.program 0)) .loop 0 ⟨.source, 0⟩ ⟨0, 0⟩ =
-      .error (.unnormalized ⟨.source, 0⟩ ⟨0, 0⟩ (by decide)) := by decide +kernel
+      .error (.unnormalized ⟨.source, 0⟩ ⟨0, 0⟩ (by decide)) := rfl
 
 /-- A productive chunk with empty emission is rejected while retaining the original word and chunk. -/
 theorem empty_emission :

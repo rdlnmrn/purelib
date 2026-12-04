@@ -9,8 +9,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -29,7 +28,7 @@ Examples 13.1–13.3 and proves the composition calculations requested in
 Exercises 13.2, 13.4, and 13.5.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Plane.Isometry.Composition
 

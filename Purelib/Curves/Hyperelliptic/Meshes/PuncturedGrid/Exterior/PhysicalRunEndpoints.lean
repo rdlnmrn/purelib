@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Map
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -25,7 +24,6 @@ import Purelib.Riemann.Integration.PreparedParentSplitSelection
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalParentHandoffs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -37,7 +35,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPoi
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -46,7 +43,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockJunctions
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IndexedParentOrder
 
@@ -135,7 +131,7 @@ private theorem parent_bounds
     (SourceIntervals.axisCoordinate occurrence.sourceVertical) (fun parent member => by
       have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
       have weak := ordered.le
-      simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, if_pos rfl] using weak) index
+      simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, ite_eq_left rfl] using weak) index
   rw [read] at bounds
   exact bounds
 
@@ -150,7 +146,7 @@ theorem at_occurrence_start
     (fun parent member => ?_) block.index endpoint,
     block.first_parameter_of_parent_endpoint (start.trans endpoint.symm)⟩
   have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
-  simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, if_pos rfl] using ordered
+  simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, ite_eq_left rfl] using ordered
 
 /-- A physical block ending at the occurrence finish exhausts the parent bank and ends at parameter one. -/
 theorem at_occurrence_finish
@@ -164,7 +160,7 @@ theorem at_occurrence_finish
     (fun parent member => ?_) block.index endpoint,
     block.last_parameter_of_parent_endpoint (finish.trans endpoint.symm)⟩
   have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
-  simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, if_pos rfl] using ordered
+  simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, ite_eq_left rfl] using ordered
 
 end SourceBlockParameters
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters

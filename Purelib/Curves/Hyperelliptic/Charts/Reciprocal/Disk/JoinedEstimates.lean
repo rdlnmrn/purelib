@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -33,7 +32,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathArea
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

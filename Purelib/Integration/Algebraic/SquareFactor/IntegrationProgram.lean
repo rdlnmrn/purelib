@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
@@ -10,10 +10,8 @@ import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.Integration.Program.Gaussian.Sequential
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
 public import Purelib.Integration.Algebraic.SquareFactor.IntegrationLayers
-import Purelib.CCL.Progressive.IntegrationPrograms
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.CertifiedProgram
@@ -23,6 +21,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -93,7 +92,7 @@ retained layer. -/
         simpa only [Fraction.Field.one_mul] using scaled
       calc
         _ ≤ Norm.Basic.normSq segment.direction := by
-          simpa only [layerFrom, Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+          simpa only [layerFrom, quarterRadius_eq_mul_pow, pow_zero,
             Fraction.Field.mul_one_direct] using bound
         _ ≤ 16 * Norm.Basic.normSq segment.direction := scaled
         _ = 4 * (4 * Norm.Basic.normSq segment.direction) := by ring1
@@ -111,8 +110,7 @@ open Purelib.Integration.Algebraic.SquareFactor in
 /-- A retained original initial layer identifies the complete original consecutive refinement program. -/
 theorem sequentialFrom_eq_sequential (safe : data.Safe) (sheet : Fin 2) (start : Layer safe 0)
     (same : start = IntegrationLayers.initial safe sheet) : sequentialFrom start = sequential safe sheet := by
-  cases same
-  rfl
+  exact congrArg sequentialFrom same
 
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian in
@@ -130,8 +128,7 @@ open Purelib.Integration.Algebraic.SquareFactor in
 /-- The same retained original initial layer preserves the complete original geometric refinement program. -/
 theorem programFrom_eq_program (safe : data.Safe) (sheet : Fin 2) (start : Layer safe 0)
     (same : start = IntegrationLayers.initial safe sheet) : programFrom start = program safe sheet := by
-  cases same
-  rfl
+  exact congrArg programFrom same
 
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- The program's exact stage model equals the retained layer model at the same index. -/
@@ -153,7 +150,7 @@ open Purelib.Integration.Algebraic.SquareFactor in
 theorem later_close (safe : data.Safe) (sheet : Fin 2) {earlier later : Nat} (order : earlier ≤ later) :
     Norm.Basic.normSq ((layerAt safe sheet later).model.integralSample -
       (layerAt safe sheet earlier).model.integralSample) ≤
-      Geometric.Basic.quarterRadius (16 * Norm.Basic.normSq segment.direction) earlier := by
+      quarterRadius (16 * Norm.Basic.normSq segment.direction) earlier := by
   have bound := (program safe sheet).later_close order
   rw [errorScale_eq, model_eq, model_eq] at bound
   rw [Norm.Basic.normSq_eq_canonical]
@@ -175,8 +172,7 @@ open Purelib.Integration.Algebraic.SquareFactor in
 /-- The original initial-layer identity preserves the whole original cached source and all retained callbacks. -/
 theorem cachedFrom_eq_cached (safe : data.Safe) (sheet : Fin 2) (start : Layer safe 0)
     (same : start = IntegrationLayers.initial safe sheet) : cachedFrom start = cached safe sheet := by
-  cases same
-  rfl
+  exact congrArg cachedFrom same
 
 open Purelib.Integration in
 open Purelib.Integration.Algebraic.SquareFactor in

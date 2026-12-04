@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
@@ -110,12 +109,11 @@ theorem gaps_refine : {parents : List (Parent curve differential)} → {bank : B
   | [], .nil, _, _, _, _, _, _, _, _, _, _ => rfl
   | [_], .cons _ .nil, _, _, _, _, _, _, _, _, _, _ => rfl
   | _ :: _ :: _, .cons _ (.cons _ _), _, _, _, _, _, _, charts, later, next, ready => by
-      simp only [gaps, refine,
-        streamPairs, List.map_cons,
-        Evaluation.refine_first_value,
-        Evaluation.refine_last_value]
+      simp only [refine, streamPairs, List.map_cons]
       apply congrArg₂ List.cons
-      · change -charts.2.1.firstStream.sample next - -charts.1.lastStream.sample next =
+      · dsimp only [headStreams]
+        rw (config := {transparency := .default}) [Evaluation.refine_first_value, Evaluation.refine_last_value]
+        change -charts.2.1.firstStream.sample next - -charts.1.lastStream.sample next =
           charts.1.lastStream.sample next - charts.2.1.firstStream.sample next
         ring1
       · exact FineSamples.gaps_refine charts.2

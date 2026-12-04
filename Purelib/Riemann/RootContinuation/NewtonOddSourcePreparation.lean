@@ -42,7 +42,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CanonicalJoiningComponents
 
 public section
@@ -162,9 +161,8 @@ Under origin order one, the canonical component list is a singleton and the stor
 actual member. -/
 theorem component_member (branch : Charts.Reciprocal.HyperellipticReciprocal.originOrder curve = 1) :
     source.component ∈ (geometry.preparations.get first).components := by
-  rw [geometry.preparation_readback,
-    built_components_ramified
-    branch]
+  rewrite [geometry.preparation_readback]
+  rewrite (config := {transparency := .default}) [built_components_ramified branch]
   exact Data.List.Membership.mem_singleton.mpr source.component_eq
 
 /-- An occurrence of the retained component belongs to the full preparation.

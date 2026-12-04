@@ -1,6 +1,6 @@
 module
 public import Purelib.Data.Nat.List.Maximum
-import all Purelib.Data.Nat.List.Maximum
+import Purelib.Data.Nat.List.Maximum
 
 import Purelib.Data.List.Map
 
@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Path.Box.Boundary
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Resource
 public import Purelib.Polynomial.Winding.Edge.Resource
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
@@ -48,16 +47,6 @@ end
 end
 
 section
-section
-/-!
-# Resource bounds for safe cuts, winding, and subdivision
-
-The bounds in this file are computed from displayed endpoint records, the
-displayed elimination degree, and the requested finite depth.  Safe-cut
-coordinates are produced through the normalized rational layer.  The
-recurrence therefore bounds the canonical numerator and denominator retained
-at every subdivision round, rather than merely the quotient value.
--/
 
 @[expose] public section
 
@@ -75,18 +64,8 @@ end Purelib.Polynomial.Winding.Box.Resource
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.Polynomial.Winding.Box.Resource
 
@@ -104,14 +83,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.Polynomial.Winding.Box.Resource
 
 /-- Compute the maximum retained magnitude budget over the four original boundary edges. -/
@@ -126,14 +97,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.Polynomial.Winding.Box.Resource
 

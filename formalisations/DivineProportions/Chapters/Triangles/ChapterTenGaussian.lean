@@ -174,11 +174,11 @@ theorem third_spread_values :
 theorem quadrance_values :
     (firstQ₁ = ⟨8, -8⟩ ∧ firstQ₂ = ⟨11, 2⟩) ∧
       (secondQ₁ =
-          ⟨((-10872 : Int) : Fraction.Rational) / 11881,
-            (2232 : Fraction.Rational) / 11881⟩ ∧
+          ⟨((-10872 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational),
+            ((2232 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational)⟩ ∧
         secondQ₂ =
-          ⟨((-7929 : Int) : Fraction.Rational) / 11881,
-            ((-7578 : Int) : Fraction.Rational) / 11881⟩) := by
+          ⟨((-7929 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational),
+            ((-7578 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational)⟩) := by
   constructor
   · constructor
     · apply Gaussian.Basic.ext
@@ -198,10 +198,11 @@ theorem quadrance_values :
 /-- The source's uncorrected second pair, in ordinary fraction notation. -/
 theorem printed_quadrance_values :
     printedSecondQ₁ =
-        ⟨(10872 : Fraction.Rational) / 11881, (2232 : Fraction.Rational) / 11881⟩ ∧
+        ⟨((10872 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational),
+          ((2232 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational)⟩ ∧
       printedSecondQ₂ =
-        ⟨(7929 : Fraction.Rational) / 11881,
-          ((-7578 : Int) : Fraction.Rational) / 11881⟩ := by
+        ⟨((7929 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational),
+          ((-7578 : Int) : Fraction.Rational) / ((11881 : Nat) : Fraction.Rational)⟩ := by
   constructor
   · apply Gaussian.Basic.ext
     · exact Fraction.Literal.rationalLiteral_eq_div 10872 11881 (by decide)
@@ -220,7 +221,7 @@ private theorem root_sum :
 private theorem root_product :
     (s₁ + s₂) ^ 2 - 2 * (s₁ ^ 2 + s₂ ^ 2) =
       -(firstThirdSpread * secondThirdSpread) := by
-  apply Gaussian.Basic.ext <;> decide
+  apply Gaussian.Basic.ext <;> decide +kernel
 
 /-- The first retained third-spread root is nonzero. -/
 private theorem firstThirdSpreadNonzero : firstThirdSpread ≠ 0 := by

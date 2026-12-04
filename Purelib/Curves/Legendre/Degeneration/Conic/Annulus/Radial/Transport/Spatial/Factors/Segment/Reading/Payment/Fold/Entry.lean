@@ -69,16 +69,22 @@ its exact target Reading/Samples and derived relation index the retained tail.
       (subdivision : Subdivision segment within current owner)
       (_point_eq : previousSegment.pointAt previousTime = segment.pointAt current.parameter)
       (_agreement : NamedEquivalent first.values.value.name (ownerRootName owner.parameterNonzero owner))
-      (_fits : TraceFits trace subdivision) (_widths : Widths (anchor := anchor) subdivision), Type 1
-  | _, _, .stop _current _owner, _point_eq, _agreement, _fits, _widths => PUnit
-  | _, _, .next current owner request cached _ordered small remaining,
-      point_eq, agreement, fits, widths =>
-      Σ step : Step.Entry.Cache (completed := completed) (current := current) (owner := owner)
-          (request := request) (cached := cached) first firstSamples point_eq agreement small trace
-          (trace_head trace fits) (width_head widths),
-        Fold.Cache (completed := completed) (current := request.endpoint)
-          (owner := advance segment within current owner request small)
-          trace remaining step.last step.lastSamples step.nextAgreement (trace_tail trace fits) (width_tail widths)
+      (_fits : TraceFits trace subdivision) (_widths : Widths (anchor := anchor) subdivision), Type 1 :=
+  fun {_current _owner} subdivision =>
+    Subdivision.casesOn
+      (motive := fun current owner subdivision =>
+        (_point_eq : previousSegment.pointAt previousTime = segment.pointAt current.parameter) →
+        (_agreement : NamedEquivalent first.values.value.name (ownerRootName owner.parameterNonzero owner)) →
+        (_fits : TraceFits trace subdivision) → (_widths : Widths (anchor := anchor) subdivision) → Type 1)
+      subdivision
+      (fun _current _owner _point_eq _agreement _fits _widths => PUnit)
+      (fun current owner request cached _ordered small remaining point_eq agreement fits widths =>
+        Σ step : Step.Entry.Cache (completed := completed) (current := current) (owner := owner)
+            (request := request) (cached := cached) first firstSamples point_eq agreement small trace
+            (trace_head trace fits) (width_head widths),
+          Fold.Cache (completed := completed) (current := request.endpoint)
+            (owner := advance segment within current owner request small)
+            trace remaining step.last step.lastSamples step.nextAgreement (trace_tail trace fits) (width_tail widths))
 
 variable {current : Endpoint}
 variable {owner : Owner ((Paths.polynomial parameter).eval (segment.pointAt current.parameter))}
@@ -107,17 +113,27 @@ def build (trace : PreparedTraceBudget segment left right) :
       (point_eq : previousSegment.pointAt previousTime = segment.pointAt current.parameter)
       (agreement : NamedEquivalent first.values.value.name (ownerRootName owner.parameterNonzero owner))
       (fits : TraceFits trace subdivision) (widths : Widths (anchor := anchor) subdivision),
-      Cache (completed := completed) first firstSamples trace subdivision point_eq agreement fits widths
-  | _, _, .stop _current _owner, _point_eq, _agreement, _fits, _widths => PUnit.unit
-  | _, _, .next current owner request cached _ordered small remaining,
-      point_eq, agreement, fits, widths =>
-      let step := Step.Entry.Cache.build (completed := completed) (current := current) (owner := owner)
-        (request := request) (cached := cached) first firstSamples point_eq agreement small trace
-        (trace_head trace fits) (width_head widths)
-      let following := Fold.Cache.build (completed := completed) (current := request.endpoint)
-        (owner := advance segment within current owner request small)
-        trace remaining step.last step.lastSamples step.nextAgreement (trace_tail trace fits) (width_tail widths)
-      ⟨step, following⟩
+      Cache (completed := completed) first firstSamples trace subdivision point_eq agreement fits widths :=
+  fun {_current _owner} subdivision =>
+    Subdivision.casesOn
+      (motive := fun current owner subdivision =>
+        (point_eq : previousSegment.pointAt previousTime = segment.pointAt current.parameter) →
+        (agreement : NamedEquivalent first.values.value.name (ownerRootName owner.parameterNonzero owner)) →
+        (fits : TraceFits trace subdivision) → (widths : Widths (anchor := anchor) subdivision) →
+        Cache (completed := completed) first firstSamples trace subdivision point_eq agreement fits widths)
+      subdivision
+      (fun _current _owner _point_eq _agreement _fits _widths => by
+        dsimp only [Cache]
+        exact PUnit.unit)
+      (fun current owner request cached _ordered small remaining point_eq agreement fits widths => by
+        dsimp only [Cache]
+        let step := Step.Entry.Cache.build (completed := completed) (current := current) (owner := owner)
+          (request := request) (cached := cached) first firstSamples point_eq agreement small trace
+          (trace_head trace fits) (width_head widths)
+        let following := Fold.Cache.build (completed := completed) (current := request.endpoint)
+          (owner := advance segment within current owner request small)
+          trace remaining step.last step.lastSamples step.nextAgreement (trace_tail trace fits) (width_tail widths)
+        exact ⟨step, following⟩)
 
 /-- Read the actual terminal cache without querying either endpoint or replacing its original observation owner. -/
 @[expose] def output (trace : PreparedTraceBudget segment left right) :
@@ -127,11 +143,23 @@ def build (trace : PreparedTraceBudget segment left right) :
       {agreement : NamedEquivalent first.values.value.name (ownerRootName owner.parameterNonzero owner)}
       {fits : TraceFits trace subdivision} {widths : Widths (anchor := anchor) subdivision},
       Cache (completed := completed) first firstSamples trace subdivision point_eq agreement fits widths →
-        Exit (completed := completed) first firstSamples subdivision
-  | _, _, .stop _current _owner, point_eq, agreement, _, _, _cache =>
-      .inl ⟨⟨firstSamples, agreement.symm⟩, point_eq, rfl⟩
-  | _, _, .next _current _owner _request _cached _ordered _small remaining, _, _, _, _, cache =>
-      .inr (Fold.Cache.terminal (completed := completed) trace (subdivision := remaining) cache.2)
+        Exit (completed := completed) first firstSamples subdivision :=
+  fun {_current _owner subdivision} =>
+    Subdivision.casesOn
+      (motive := fun current owner subdivision =>
+        {point_eq : previousSegment.pointAt previousTime = segment.pointAt current.parameter} →
+        {agreement : NamedEquivalent first.values.value.name (ownerRootName owner.parameterNonzero owner)} →
+        {fits : TraceFits trace subdivision} → {widths : Widths (anchor := anchor) subdivision} →
+        Cache (completed := completed) first firstSamples trace subdivision point_eq agreement fits widths →
+          Exit (completed := completed) first firstSamples subdivision)
+      subdivision
+      (fun _current _owner {point_eq agreement _fits _widths} _cache => by
+        dsimp only [Exit]
+        exact .inl ⟨⟨firstSamples, agreement.symm⟩, point_eq, rfl⟩)
+      (fun _current _owner _request _cached _ordered _small remaining
+          {_point_eq _agreement _fits _widths} cache => by
+        dsimp only [Cache] at cache
+        exact .inr (Fold.Cache.terminal (completed := completed) trace (subdivision := remaining) cache.2))
 
 /-- Stopping at entry returns the identical preceding Samples and its original channel comparison. -/
 theorem output_stop

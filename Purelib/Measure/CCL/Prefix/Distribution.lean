@@ -10,7 +10,6 @@ import Purelib.Measure.BinaryPrefix.Distribution.Variance
 public import Purelib.Measure.CCL.Prefix.Content
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Weighted.Basic

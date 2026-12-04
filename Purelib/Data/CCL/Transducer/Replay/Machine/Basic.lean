@@ -1,7 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Data.CCL.Transducer.Replay.Mode
-import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Process.Recipe.Basic
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
 

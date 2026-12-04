@@ -5,7 +5,6 @@ public import Purelib.Integration.Partition.Uniform.Grid
 public import Purelib.Data.Rat.Interval.Bisection
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

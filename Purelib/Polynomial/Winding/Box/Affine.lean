@@ -26,7 +26,6 @@ public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Constant
 import Purelib.Polynomial.Winding.Box.Product
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -88,7 +87,7 @@ private theorem translated_bottom_winding
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_rawConstant_affineVariable negativeNonzero,
     Constants.RawLinear.rawConstant_normalize negativeNonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       DensePolynomial.eval_neg, DensePolynomial.eval_constant,
     Sign.Variation.variation2]
@@ -127,7 +126,7 @@ private theorem translated_top_winding
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_rawConstant_affineVariable nonzero,
     Constants.RawLinear.rawConstant_normalize nonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       DensePolynomial.eval_neg, DensePolynomial.eval_constant,
     Sign.Variation.variation2]
@@ -165,7 +164,7 @@ private theorem translated_right_winding
     exact positive.ne'
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_affineVariable_rawConstant nonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       Sign.Variation.variation2]
   have realValue : c.re + r - c.re = r := by ring1
@@ -205,7 +204,7 @@ private theorem translated_left_winding
     exact positive.ne' positiveZero
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_affineVariable_rawConstant nonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       Sign.Variation.variation2]
   have realValue : c.re - r - c.re = -r := by ring1
@@ -242,7 +241,7 @@ private theorem translated_bottom_winding_box
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_rawConstant_affineVariable imaginaryNonzero,
     Constants.RawLinear.rawConstant_normalize imaginaryNonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       DensePolynomial.eval_neg, DensePolynomial.eval_constant,
     Sign.Variation.variation2]
@@ -291,7 +290,7 @@ private theorem translated_top_winding_box
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_rawConstant_affineVariable imaginaryNonzero,
     Constants.RawLinear.rawConstant_normalize imaginaryNonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       DensePolynomial.eval_neg, DensePolynomial.eval_constant,
     Sign.Variation.variation2]
@@ -340,7 +339,7 @@ private theorem translated_right_winding_box
     (Arithmetic.sub_pos_direct right).ne'
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_affineVariable_rawConstant realNonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       Sign.Variation.variation2]
   have realPositive : 0 < box.xUpper - c.re :=
@@ -378,7 +377,7 @@ private theorem translated_left_winding_box
     (Arithmetic.sub_neg_direct left).ne
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     Linear.Translated.signedChain_affineVariable_rawConstant realNonzero]
-  simp only [Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Linear.Translated.affineVariable_eval,
       Sign.Variation.variation2]
   have realNegative : box.xLower - c.re < 0 :=

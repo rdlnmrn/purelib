@@ -74,6 +74,11 @@ abbrev preparation {policy : Geometry.Policy} {schedule : PositiveStride} {extra
     (request : Request policy schedule extraDepth) :=
   selectedPreparation request.selection request.accuracy
 
+/-- An original interval occurrence in this request's retained preparation. -/
+@[expose] def Entry {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
+    (request : Request policy schedule extraDepth) : Type :=
+  Continuous.Observation.Entry request.preparation
+
 /-- Observe the actual retained stage and its source construction. -/
 abbrev computation {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (request : Request policy schedule extraDepth) :=
@@ -95,15 +100,57 @@ variable {leftPolicy rightPolicy : Geometry.Policy} {leftSchedule rightSchedule 
   {leftExtra rightExtra : Nat}
 variable (left : Request leftPolicy leftSchedule leftExtra) (right : Request rightPolicy rightSchedule rightExtra)
 
+section
+attribute [local irreducible] Request.Entry
+
 set_option genInjectivity false in
 /-- A source request for an original left stage, right stage or common comparison. -/
 inductive Question where
   /-- A source point of the original retained left stage. -/ | left
-      (entry : Continuous.Observation.Entry left.preparation)
+      (entry : Request.Entry left)
   /-- A source point of the original retained right stage. -/ | right
-      (entry : Continuous.Observation.Entry right.preparation)
+      (entry : Request.Entry right)
   /-- An owner-specific common-refinement point. -/ | common (question : Comparison.Observation.Query)
-  deriving @[expose] DecidableEq
+
+end
+
+/-- Compare the original stage occurrence or common request within its constructor. -/
+instance : DecidableEq (Question left right) := by
+  letI : DecidableEq (Request.Entry left) := by
+    unfold Request.Entry
+    exact inferInstance
+  letI : DecidableEq (Request.Entry right) := by
+    unfold Request.Entry
+    exact inferInstance
+  intro first second
+  cases first with
+  | left first =>
+    cases second with
+    | left second =>
+      by_cases same : first = second
+      · cases same
+        exact isTrue rfl
+      · exact isFalse (fun equal => same (by cases equal; rfl))
+    | right _ => exact isFalse (fun equal => by cases equal)
+    | common _ => exact isFalse (fun equal => by cases equal)
+  | right first =>
+    cases second with
+    | left _ => exact isFalse (fun equal => by cases equal)
+    | right second =>
+      by_cases same : first = second
+      · cases same
+        exact isTrue rfl
+      · exact isFalse (fun equal => same (by cases equal; rfl))
+    | common _ => exact isFalse (fun equal => by cases equal)
+  | common first =>
+    cases second with
+    | left _ => exact isFalse (fun equal => by cases equal)
+    | right _ => exact isFalse (fun equal => by cases equal)
+    | common second =>
+      by_cases same : first = second
+      · cases same
+        exact isTrue rfl
+      · exact isFalse (fun equal => same (by cases equal; rfl))
 
 set_option genInjectivity false in
 /-- A reply retains the original stage or common-comparison source owner. -/
@@ -209,90 +256,107 @@ theorem Compared.right_stage (compared : Compared left right) : compared.rightSt
 
 /-- Forward one original left-stage source request and reject another operation's reply. -/
 private def leftHandler (entry : Continuous.Observation.Entry left.preparation) :
-    Program (Question left right) (Reply left right) (Except (Failure left right) (SourcePoint left.source)) :=
-  .request (.left entry) fun response => match response with
-    | .left point => .pure (.ok point)
-    | .right _ | .common _ => .pure (.error (.operation (.left entry)))
+    Protocol (Question left right) (Reply left right) (Except (Failure left right) (SourcePoint left.source)) :=
+  (Protocol.query (.left entry)).map fun response => match response with
+    | .left point => .ok point
+    | .right _ | .common _ => .error (.operation (.left entry))
 
 /-- Forward one original right-stage source request and reject another operation's reply. -/
 private def rightHandler (entry : Continuous.Observation.Entry right.preparation) :
-    Program (Question left right) (Reply left right) (Except (Failure left right) (SourcePoint right.source)) :=
-  .request (.right entry) fun response => match response with
-    | .right point => .pure (.ok point)
-    | .left _ | .common _ => .pure (.error (.operation (.right entry)))
+    Protocol (Question left right) (Reply left right) (Except (Failure left right) (SourcePoint right.source)) :=
+  (Protocol.query (.right entry)).map fun response => match response with
+    | .right point => .ok point
+    | .left _ | .common _ => .error (.operation (.right entry))
 
 /-- Forward one original common-source request and reject another operation's reply. -/
 private def commonHandler (question : Comparison.Observation.Query) :
-    Program (Question left right) (Reply left right)
+    Protocol (Question left right) (Reply left right)
       (Except (Failure left right) (Comparison.Observation.Reply left.source right.source)) :=
-  .request (.common question) fun response => match response with
-    | .common reply => .pure (.ok reply)
-    | .left _ | .right _ => .pure (.error (.operation (.common question)))
+  (Protocol.query (.common question)).map fun response => match response with
+    | .common reply => .ok reply
+    | .left _ | .right _ => .error (.operation (.common question))
 
 /-- Construct the original retained left stage from its displayed source requests. -/
-def leftProgram : Program (Question left right) (Reply left right)
+def leftProgram : Protocol (Question left right) (Reply left right)
     (Except (Failure left right) (Result leftPolicy leftSchedule leftExtra left.index left.accuracy)) :=
-  (left.computation.substituteChecked (leftHandler left right)).map fun result =>
+  Protocol.map (fun (result : Except _ (Basic.Execution _ _ (Except _ _))) =>
     match result with
     | .error invalid => .error invalid
-    | .ok execution => execution.value.mapError Failure.left
+    | .ok execution => execution.value.mapError Failure.left)
+    (selectedRecordedWith left.retained left.index left.selection left.selection_eq left.stage left.stage_eq
+      left.accuracy (leftHandler left right))
 
 /-- Construct the original retained right stage from its displayed source requests. -/
-def rightProgram : Program (Question left right) (Reply left right)
+def rightProgram : Protocol (Question left right) (Reply left right)
     (Except (Failure left right) (Result rightPolicy rightSchedule rightExtra right.index right.accuracy)) :=
-  (right.computation.substituteChecked (rightHandler left right)).map fun result =>
+  Protocol.map (fun (result : Except _ (Basic.Execution _ _ (Except _ _))) =>
     match result with
     | .error invalid => .error invalid
-    | .ok execution => execution.value.mapError Failure.right
+    | .ok execution => execution.value.mapError Failure.right)
+    (selectedRecordedWith right.retained right.index right.selection right.selection_eq right.stage right.stage_eq
+      right.accuracy (rightHandler left right))
 
 /-- Original left-source replies return the complete original retained left stage. -/
 theorem leftProgram_original :
-    ((leftProgram left right).protocol.run (originalReply left right)).value =
+    ((leftProgram left right).run (originalReply left right)).value =
       .ok (Source.build leftPolicy leftSchedule leftExtra left.index left.accuracy) := by
+  obtain ⟨trace, returned⟩ := selectedRecordedWith_original
+    left.retained left.index left.selection left.selection_eq left.stage left.stage_eq left.accuracy
+    (leftHandler left right) (originalReply left right) (fun _ => rfl)
   unfold leftProgram
-  rw [Program.map_execution, Protocol.map_run_value]
-  rw [Program.substituteChecked_value _ _ _ (Continuous.Observation.originalReply left.preparation) (fun _ => rfl)]
-  dsimp only [Request.computation, Request.preparation]
-  rw [selectedComputation_original]
+  rw [Protocol.map_run_value, returned]
   rfl
 
 /-- Original right-source replies return the complete original retained right stage. -/
 private theorem rightProgram_original :
-    ((rightProgram left right).protocol.run (originalReply left right)).value =
+    ((rightProgram left right).run (originalReply left right)).value =
       .ok (Source.build rightPolicy rightSchedule rightExtra right.index right.accuracy) := by
+  obtain ⟨trace, returned⟩ := selectedRecordedWith_original
+    right.retained right.index right.selection right.selection_eq right.stage right.stage_eq right.accuracy
+    (rightHandler left right) (originalReply left right) (fun _ => rfl)
   unfold rightProgram
-  rw [Program.map_execution, Protocol.map_run_value]
-  rw [Program.substituteChecked_value _ _ _ (Continuous.Observation.originalReply right.preparation) (fun _ => rfl)]
-  dsimp only [Request.computation, Request.preparation]
-  rw [selectedComputation_original]
+  rw [Protocol.map_run_value, returned]
   rfl
 
 /-- Construct the original certified common comparison from the two returned stage frontiers. -/
 def commonProgram (leftStage : Result leftPolicy leftSchedule leftExtra left.index left.accuracy)
     (rightStage : Result rightPolicy rightSchedule rightExtra right.index right.accuracy) :
-    Program (Question left right) (Reply left right) (Except (Failure left right)
+    Protocol (Question left right) (Reply left right) (Except (Failure left right)
       (Comparison.Observation.Certified (retainedFrontier left leftStage) (retainedFrontier right rightStage))) :=
-  (Program.substituteChecked (commonHandler left right)
-    (Comparison.Observation.certifiedComputation (retainedFrontier left leftStage)
-      (retainedFrontier right rightStage))).map fun result =>
-      match result with
-      | .error invalid => .error invalid
-      | .ok execution => execution.value.mapError Failure.common
+  Protocol.map (fun (result : Except _ (Basic.Execution _ _ (Except _ _))) =>
+    match result with
+    | .error invalid => .error invalid
+    | .ok execution => execution.value.mapError Failure.common)
+    (Comparison.Observation.certifiedWith (commonHandler left right) id
+      (retainedFrontier left leftStage) (retainedFrontier right rightStage))
 
 /-- Original owner-specific replies return the complete original common comparison. -/
 private theorem commonProgram_original
     (leftStage : Result leftPolicy leftSchedule leftExtra left.index left.accuracy)
     (rightStage : Result rightPolicy rightSchedule rightExtra right.index right.accuracy) :
-    ((commonProgram left right leftStage rightStage).protocol.run (originalReply left right)).value =
+    ((commonProgram left right leftStage rightStage).run (originalReply left right)).value =
       .ok ⟨SourceFrontier.commonReadings (retainedFrontier left leftStage)
         (retainedFrontier right rightStage), rfl⟩ := by
+  have returned := Comparison.Observation.certifiedWith_answer (commonHandler left right) id
+    (retainedFrontier left leftStage) (retainedFrontier right rightStage) (originalReply left right)
+    (fun point => .inl (Comparison.Observation.originalPoint left.source point))
+    (fun point => .inr (Comparison.Observation.originalPoint right.source point))
+    (Comparison.Observation.originalPoint left.source) (Comparison.Observation.originalPoint right.source)
+    (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
   unfold commonProgram
-  rw [Program.map_execution, Protocol.map_run_value]
-  rw [Program.substituteChecked_value _ _ _ (Comparison.Observation.originalReply left.source right.source)
-    (fun _ => rfl)]
-  dsimp only
-  rw [Comparison.Observation.certified_original]
-  rfl
+  rw [Protocol.map_run_value]
+  cases result : ((Comparison.Observation.certifiedWith (commonHandler left right) id
+      (retainedFrontier left leftStage) (retainedFrontier right rightStage)).run (originalReply left right)).value with
+  | error invalid =>
+      rw [result] at returned
+      cases returned
+  | ok execution =>
+      rw [result] at returned
+      have same := Except.ok.inj returned
+      change execution.value = _ at same
+      change execution.value.mapError Failure.common = _
+      rw [same]
+      rfl
 
 /-- The original two retained stage results with their original common-source comparison. -/
 @[expose] def canonical : Compared left right :=
@@ -306,7 +370,7 @@ private theorem commonProgram_original
 Each successful stage feeds its returned frontier to the common comparison.
 A wrong operation, source owner or point tag stops before later requests;
 no returned stage, point or common reading is reconstructed by a second run. -/
-@[expose] def computation : Program (Question left right) (Reply left right)
+@[expose] def computation : Protocol (Question left right) (Reply left right)
     (Except (Failure left right) (Compared left right)) :=
   (leftProgram left right).bind fun first =>
     match first with
@@ -321,41 +385,41 @@ no returned stage, point or common reading is reconstructed by a second run. -/
 theorem computation_trace (oracle : Question left right → Reply left right)
     (leftStage : Result leftPolicy leftSchedule leftExtra left.index left.accuracy)
     (rightStage : Result rightPolicy rightSchedule rightExtra right.index right.accuracy)
-    (leftRun : ((leftProgram left right).protocol.run oracle).value = .ok leftStage)
-    (rightRun : ((rightProgram left right).protocol.run oracle).value = .ok rightStage) :
-    ((computation left right).protocol.run oracle).trace =
-      ((leftProgram left right).protocol.run oracle).trace ++
-        (((rightProgram left right).protocol.run oracle).trace ++
-          ((commonProgram left right leftStage rightStage).protocol.run oracle).trace) := by
+    (leftRun : ((leftProgram left right).run oracle).value = .ok leftStage)
+    (rightRun : ((rightProgram left right).run oracle).value = .ok rightStage) :
+    ((computation left right).run oracle).trace =
+      ((leftProgram left right).run oracle).trace ++
+        (((rightProgram left right).run oracle).trace ++
+          ((commonProgram left right leftStage rightStage).run oracle).trace) := by
   unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_trace, leftRun]
+  rw [Protocol.bind_run_trace, leftRun]
   dsimp only
-  rw [Program.bind_execution, Protocol.bind_run_trace, rightRun]
+  rw [Protocol.bind_run_trace, rightRun]
   dsimp only
-  rw [Program.map_execution, Protocol.map_run_trace]
+  rw [Protocol.map_run_trace]
 
 /-- Original source replies return the complete original stages and their actual common comparison. -/
 theorem computation_original :
-    ((computation left right).protocol.run (originalReply left right)).value = .ok (canonical left right) := by
+    ((computation left right).run (originalReply left right)).value = .ok (canonical left right) := by
   unfold computation canonical
-  rw [Program.bind_execution, Protocol.bind_run_value, leftProgram_original]
-  rw [Program.bind_execution, Protocol.bind_run_value, rightProgram_original]
-  rw [Program.map_execution, Protocol.map_run_value, commonProgram_original]
+  rw [Protocol.bind_run_value, leftProgram_original]
+  rw [Protocol.bind_run_value, rightProgram_original]
+  rw [Protocol.map_run_value, commonProgram_original]
   rfl
 
 /-- Exact replay returns both original stages and their comparison without repeating source requests. -/
 theorem computation_replay :
-    (computation left right).protocol.replayExact
-      ((computation left right).protocol.run (originalReply left right)).trace = .ok (.ok (canonical left right)) := by
-  rw [(computation left right).protocol.replayExact_run, computation_original]
+    (computation left right).replayExact
+      ((computation left right).run (originalReply left right)).trace = .ok (.ok (canonical left right)) := by
+  rw [(computation left right).replayExact_run, computation_original]
 
 /-- Replies outside the actual stage-and-comparison trace preserve its complete result and ordered trace. -/
 theorem payload_erasure {Payload : Type} (payload : Payload)
     (outside : Payload → Question left right → Reply left right) :
-    (computation left right).protocol.run (Boundary.Trace.overlay
-      ((computation left right).protocol.run (originalReply left right)).trace (outside payload)) =
-      (computation left right).protocol.run (originalReply left right) :=
-  (computation left right).protocol.annotation_erasure (originalReply left right) payload outside
+    (computation left right).run (Boundary.Trace.overlay
+      ((computation left right).run (originalReply left right)).trace (outside payload)) =
+      (computation left right).run (originalReply left right) :=
+  (computation left right).annotation_erasure (originalReply left right) payload outside
 
 end Purelib.Integration.Exponential.Program.Source.Observation.StageComparison
 

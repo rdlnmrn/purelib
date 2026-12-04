@@ -13,8 +13,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
 import Purelib.Polynomial.Dense.Leading
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
 

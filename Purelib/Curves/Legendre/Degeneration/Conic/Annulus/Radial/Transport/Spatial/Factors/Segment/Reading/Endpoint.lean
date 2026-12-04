@@ -9,6 +9,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Comparison with original geometric endpoint lifts
 
 The actual prepared physical-factor query and the independent original
@@ -61,7 +62,7 @@ actual queried Owner's source-seed refinement, preserving all input caches.
 -/
 def normal_agrees_target (reading : Reading completed time inside)
     (point_eq : segment.pointAt time = (Parameter.sourcePoint site parameter (Waist.direction quarter last)).base)
-    (paid : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     NamedEquivalent reading.values.normalRoot.value.name
       (Coherence.exact (Parameter.sourcePoint site parameter (Waist.direction quarter last)).ordinate).name := by
   have square := (Parameter.sourcePoint site parameter (Waist.direction quarter last)).quadratic
@@ -122,7 +123,7 @@ preserve both full programs; no full-cubic path Owner is substituted for them.
 def agrees_target (reading : Reading completed time inside)
     (target : Transport.Reading actual last lastInside)
     (point_eq : segment.pointAt time = (Parameter.sourcePoint site parameter (Waist.direction quarter last)).base)
-    (paid : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     NamedEquivalent reading.values.value.name target.lift.value.name := by
   rewrite [reading.values.value_eq, target.lift.value_eq]
   exact Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects

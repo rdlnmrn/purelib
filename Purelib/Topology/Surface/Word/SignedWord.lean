@@ -106,7 +106,7 @@ theorem occurrences_shift_zero (reversed : Bool) (word : List (SignedWord.Signed
         intro equal
         have values := congrArg (fun value => value.index.val) equal
         exact Nat.noConfusion values
-      rewrite [List.map_cons, occurrences, if_neg different, ih]
+      rewrite [List.map_cons, occurrences, ite_eq_right different, ih]
       rfl
 
 /-- Shifting both a signed letter and the word preserves its multiplicity. -/
@@ -117,8 +117,8 @@ theorem occurrences_shift (needle : SignedWord.SignedGenerator count) (word : Li
   | cons letter rest ih =>
       rw [List.map_cons, occurrences, occurrences, ih]
       by_cases equal : letter = needle
-      · rw [if_pos equal, if_pos (congrArg SignedGenerator.shift equal)]
-      · rw [if_neg equal, if_neg (fun same => equal (SignedGenerator.shift_injective same))]
+      · rw [ite_eq_left equal, ite_eq_left (congrArg SignedGenerator.shift equal)]
+      · rw [ite_eq_right equal, ite_eq_right (fun same => equal (SignedGenerator.shift_injective same))]
 
 end
 
@@ -145,9 +145,9 @@ theorem coefficient_eq_counts (letter : SignedWord.SignedGenerator count) (index
                   SignedWord.SignedGenerator.mk index false then 1 else 0) -
                 (if SignedWord.SignedGenerator.mk index false =
                     SignedWord.SignedGenerator.mk index true then 1 else 0)
-            rw [if_pos (Eq.refl index),
-              if_pos (Eq.refl (SignedWord.SignedGenerator.mk index false)),
-              if_neg notNegative]
+            rw [ite_eq_left (Eq.refl index),
+              ite_eq_left (Eq.refl (SignedWord.SignedGenerator.mk index false)),
+              ite_eq_right notNegative]
             rfl
         | true =>
             have notPositive : SignedWord.SignedGenerator.mk index true ≠
@@ -158,8 +158,8 @@ theorem coefficient_eq_counts (letter : SignedWord.SignedGenerator count) (index
                   SignedWord.SignedGenerator.mk index false then 1 else 0) -
                 (if SignedWord.SignedGenerator.mk index true =
                     SignedWord.SignedGenerator.mk index true then 1 else 0)
-            rw [if_pos (Eq.refl index), if_neg notPositive,
-              if_pos (Eq.refl (SignedWord.SignedGenerator.mk index true))]
+            rw [ite_eq_left (Eq.refl index), ite_eq_right notPositive,
+              ite_eq_left (Eq.refl (SignedWord.SignedGenerator.mk index true))]
             rfl
       · have notPositive : SignedWord.SignedGenerator.mk position reversed ≠
             SignedWord.SignedGenerator.mk index false := fun equal =>
@@ -167,8 +167,8 @@ theorem coefficient_eq_counts (letter : SignedWord.SignedGenerator count) (index
         have notNegative : SignedWord.SignedGenerator.mk position reversed ≠
             SignedWord.SignedGenerator.mk index true := fun equal =>
           same (congrArg SignedWord.SignedGenerator.index equal)
-        rw [if_neg (fun equal => same equal.symm),
-          if_neg notPositive, if_neg notNegative]
+        rw [ite_eq_right (fun equal => same equal.symm),
+          ite_eq_right notPositive, ite_eq_right notNegative]
         rfl
 
 open Purelib.Topology.Surface.Word.SignedWord.SignedGenerator in
@@ -187,8 +187,8 @@ theorem total_eq_counts (word : List (SignedWord.SignedGenerator count)) (index 
         Int.natCast_add, Int.natCast_add]
       have indicator (p : Prop) [Decidable p] : ((if p then 1 else 0 : Nat) : Int) = if p then 1 else 0 := by
         by_cases truth : p
-        · rw [if_pos truth, if_pos truth]; rfl
-        · rw [if_neg truth, if_neg truth]; rfl
+        · rw [ite_eq_left truth, ite_eq_left truth]; rfl
+        · rw [ite_eq_right truth, ite_eq_right truth]; rfl
       rw [indicator, indicator]
       let positive : Int := if letter = ⟨index, false⟩ then 1 else 0
       let negative : Int := if letter = ⟨index, true⟩ then 1 else 0
@@ -214,9 +214,9 @@ theorem coefficients_mul_of_ne (letter : SignedWord.SignedGenerator count) {row 
   rw [SignedGenerator.coefficients, Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
   by_cases atRow : row = letter.index
   · have notColumn : column ≠ letter.index := fun equal => different (atRow.trans equal.symm)
-    rewrite [if_neg notColumn]
+    rewrite [ite_eq_right notColumn]
     exact (Arithmetic.mul_comm _ 0).trans (Arithmetic.zero_mul _)
-  · rewrite [if_neg atRow]
+  · rewrite [ite_eq_right atRow]
     exact Arithmetic.zero_mul _
 
 open Purelib.Topology.Surface.Word.SignedWord.SignedGenerator in
@@ -234,7 +234,7 @@ theorem mem_of_occurrences_eq_one {needle : SignedWord.SignedGenerator count}
       by_cases same : letter = needle
       · cases same
         exact List.Mem.head rest
-      · rewrite [if_neg same, Nat.zero_add] at count_eq
+      · rewrite [ite_eq_right same, Nat.zero_add] at count_eq
         exact List.Mem.tail letter (inductionHypothesis count_eq)
 
 end SignedGenerator

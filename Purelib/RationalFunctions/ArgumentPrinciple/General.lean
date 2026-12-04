@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
@@ -10,7 +9,6 @@ import Purelib.RootIsolation.Multiplicity.Side.Basic
 public import Purelib.RootIsolation.Multiplicity.Side.Build
 public import Purelib.RootIsolation.Multiplicity.Side.Separation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RationalFunctions.Bounds.Outer.Box
 public import Purelib.RationalFunctions.Winding.Box.Outer
 public import Purelib.RationalFunctions.Reduction.Coprime

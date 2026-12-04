@@ -32,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback
 
 public section
 

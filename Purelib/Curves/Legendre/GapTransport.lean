@@ -12,12 +12,10 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.GapDecisio
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Curves.Legendre.BoundedTransport
 import Init.Core
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State

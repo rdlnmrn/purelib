@@ -5,7 +5,6 @@ public import Purelib.Integration.Polynomial.Gaussian.Continuous
 public import Purelib.Integration.Cell.Source.Continuous.Comparison
 public import Purelib.Integration.Cell.Source.Continuous.Producer
 import Purelib.Approximation.Gaussian.Exponential.Taylor.Integral
-import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -154,7 +153,7 @@ theorem advanceFrontier_reused {policy : Geometry.Policy} {schedule : PositiveSt
     (request : AccuracyRequest) (adequate : (integralBound previous.cells).width < request.tolerance) :
     result.advanceFrontier previous cached request = .reused request adequate := by
   unfold advanceFrontier SourceFrontier.Producer.advanceCached SourceFrontier.Producer.advanceWithBank
-  rw [dif_pos adequate]
+  rw [dite_eq_left adequate]
 
 /-- A refinement retains the supplied original bank for the cached producer request. -/
 theorem advanceFrontier_cached {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth index : Nat}
@@ -166,7 +165,7 @@ theorem advanceFrontier_cached {policy : Geometry.Policy} {schedule : PositiveSt
     | .reused _ _ => False
     | .refined _ retained _ _ _ _ => retained = cached := by
   unfold advanceFrontier SourceFrontier.Producer.advanceCached SourceFrontier.Producer.advanceWithBank
-  rw [dif_neg insufficient]
+  rw [dite_eq_right insufficient]
 
 /-- The continuation retains the exact new integration request. -/
 theorem advanceFrontier_request {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth index : Nat}

@@ -3,12 +3,12 @@ module
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Topology.Knot.Braid.Basic
 public import Purelib.Data.Fin.AdjacentTriple
+public import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Polynomial.Dense.Gaussian.Split.Lattice
 public import Purelib.Topology.Knot.Braid.Artin
 import Purelib.Topology.Knot.Braid.Polynomial.Exact.Vertices
 public import Purelib.Topology.Knot.Braid.Polynomial.Exact.Word
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.QuotientFreeOmega
@@ -72,7 +72,7 @@ event. Three roots share one projection coordinate but remain separated at heigh
     tripleRoot index (AdjacentTriple.tripleLeft index) =
       { x := 2 * index.val + 1, y := -2 } := by
   unfold tripleRoot
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- The original middle triple root has the shared odd real coordinate and height zero. -/
 @[simp] theorem tripleRoot_middle {strands : Nat}
@@ -80,7 +80,7 @@ event. Three roots share one projection coordinate but remain separated at heigh
     tripleRoot index (AdjacentTriple.tripleMiddle index) =
       { x := 2 * index.val + 1, y := 0 } := by
   unfold tripleRoot
-  rw [if_neg (AdjacentTriple.tripleLeft_ne_middle index).symm, if_pos rfl]
+  rw [ite_eq_right (AdjacentTriple.tripleLeft_ne_middle index).symm, ite_eq_left rfl]
 
 /-- The original right triple root has the shared odd real coordinate and height two. -/
 @[simp] theorem tripleRoot_right {strands : Nat}
@@ -88,8 +88,8 @@ event. Three roots share one projection coordinate but remain separated at heigh
     tripleRoot index (AdjacentTriple.tripleRight index) =
       { x := 2 * index.val + 1, y := 2 } := by
   unfold tripleRoot
-  rw [if_neg (AdjacentTriple.tripleLeft_ne_right index).symm,
-    if_neg (AdjacentTriple.tripleMiddle_ne_right index).symm, if_pos rfl]
+  rw [ite_eq_right (AdjacentTriple.tripleLeft_ne_right index).symm,
+    ite_eq_right (AdjacentTriple.tripleMiddle_ne_right index).symm, ite_eq_left rfl]
 
 /-- Every inactive original root remains at its canonical base lattice position. -/
 theorem tripleRoot_other {strands : Nat}
@@ -100,7 +100,7 @@ theorem tripleRoot_other {strands : Nat}
     tripleRoot index position = Vertices.baseRoot position :=
       by
   unfold tripleRoot
-  rw [if_neg notLeft, if_neg notMiddle, if_neg notRight]
+  rw [ite_eq_right notLeft, ite_eq_right notMiddle, ite_eq_right notRight]
 
 /-- The original triple-projection lattice row has pairwise distinct roots.
 
@@ -219,26 +219,42 @@ structure ArtinCell {strands : Nat} (index : Fin
   (strands - 2))
     (sign : Braid.CrossingSign) where
   /-- Retained collision-free vertex with the original three aligned projection coordinates. -/ centralVertex :
-    Lattice.Vertex strands := tripleVertex index
+    Lattice.Vertex strands
   /-- Retained exact polynomial-loop realization of the original lower-upper-lower word. -/ leftBoundary :
     Word.RealizedLoop
       [Generator.lower index sign,
         Generator.upper index sign,
-        Generator.lower index sign] :=
-    Word.realizeWord _
+        Generator.lower index sign]
   /-- Retained exact polynomial-loop realization of the original upper-lower-upper word. -/ rightBoundary :
     Word.RealizedLoop
       [Generator.upper index sign,
         Generator.lower index sign,
-        Generator.upper index sign] :=
-    Word.realizeWord _
+        Generator.upper index sign]
+  /-- The central vertex retains the certified triple-projection root configuration for the same triple index. -/
+    centralVertex_eq : centralVertex = tripleVertex index
+  /-- Both realized boundaries start from the same base polynomial. -/
+    boundaries_share_base :
+      leftBoundary.coefficientVertices.head? = rightBoundary.coefficientVertices.head?
+  /-- Both realized boundaries realize the same persistent owner permutation. -/
+    boundaries_same_transport :
+      Data.Fin.Bijection.Same leftBoundary.ownerTransport rightBoundary.ownerTransport
+  /-- The central triple-projection polynomial is monic of degree equal to the strand count. -/
+    center_monic :
+      centralVertex.polynomial.natDegree = strands ∧ centralVertex.polynomial.leadingCoeff = 1
 
 constructive_injectivity ArtinCell
 
 /-- Build the canonical original Artin coefficient cell and its two realized word boundaries. -/
 @[expose] def artinCell {strands : Nat} (index : Fin
   (strands - 2))
-    (sign : Braid.CrossingSign) : ArtinCell index sign := {}
+    (sign : Braid.CrossingSign) : ArtinCell index sign where
+  centralVertex := tripleVertex index
+  leftBoundary := Word.realizeWord _
+  rightBoundary := Word.realizeWord _
+  centralVertex_eq := rfl
+  boundaries_share_base := rfl
+  boundaries_same_transport := Braid.Artin.Word.artin_permutationSame index sign
+  center_monic := ⟨Vertex.polynomial_natDegree _, Vertex.polynomial_leadingCoeff _⟩
 
 /-- The original Artin cell's central polynomial has degree equal to the strand count. -/
 @[simp] theorem artinCell_center_degree {strands : Nat}

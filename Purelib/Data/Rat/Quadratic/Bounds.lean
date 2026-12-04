@@ -1,12 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -213,5 +210,34 @@ theorem Quadratic.Bounds.fixed_sum_product_bound (A B V : Fraction.Rational) (su
       _ = V ^ 2 - 4 * A * B := by rw [← sum]; ring1
   exact Arithmetic.le_of_sub_nonneg_direct
     differenceNonnegative
+
+/-- A squared target bound and positive floor give a uniform scalar ceiling.
+
+The initial value lies above the floor. The actual reading's squared bound
+supplies nonnegativity of the original value bound; no positivity of the
+reading is needed.
+-/
+theorem Quadratic.uniform_ceiling (floor initial value actual : Fraction.Rational)
+    (floorPositive : 0 < floor) (floorInitial : floor ≤ initial)
+    (actualSquared : actual ^ 2 ≤ value / initial ^ 2) :
+    0 ≤ value / floor ^ 2 + 1 ∧ actual ≤ value / floor ^ 2 + 1 := by
+  have initialPositive : 0 < initial := floorPositive.trans_le floorInitial
+  have floorSquaredPositive : 0 < floor ^ 2 := Arithmetic.pow_pos_direct floorPositive 2
+  have initialSquaredPositive : 0 < initial ^ 2 := Arithmetic.pow_pos_direct initialPositive 2
+  have floorSquaredOrder : floor ^ 2 ≤ initial ^ 2 :=
+    Arithmetic.pow_le_pow_direct floorPositive.le floorInitial 2
+  have ratioNonnegative : 0 ≤ value / initial ^ 2 :=
+    (Arithmetic.sq_nonneg_direct actual).trans actualSquared
+  have valueNonnegative : 0 ≤ value :=
+    (Arithmetic.mul_nonneg_direct ratioNonnegative initialSquaredPositive.le).trans_eq
+      (Fraction.Field.div_mul_cancel_of_ne value (initial ^ 2) initialSquaredPositive.ne')
+  have ratioOrder : value / initial ^ 2 ≤ value / floor ^ 2 :=
+    Field.div_le_div_of_nonneg_left_direct valueNonnegative floorSquaredPositive floorSquaredOrder
+  have ceilingNonnegative : 0 ≤ value / floor ^ 2 + 1 := Arithmetic.add_le_add_direct
+    (Field.div_nonneg_direct valueNonnegative floorSquaredPositive.le) (by decide : (0 : Fraction.Rational) ≤ 1)
+  have actualUpper : actual ≤ value / floor ^ 2 + 1 :=
+    (Quadratic.coordinate_le_sq_add_one actual).trans
+      (Arithmetic.add_le_add_right_direct (actualSquared.trans ratioOrder) 1)
+  exact ⟨ceilingNonnegative, actualUpper⟩
 
 end Purelib.Data.Rat

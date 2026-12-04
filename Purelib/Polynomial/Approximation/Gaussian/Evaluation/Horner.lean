@@ -1,7 +1,5 @@
 module
 public import Purelib.Approximation.Gaussian.Arithmetic.Mul
-import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Arithmetic.Exact
 import Purelib.Approximation.Gaussian.Equivalence
@@ -16,7 +14,6 @@ public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -42,36 +39,30 @@ input or root is selected.
 
 open Purelib.Approximation
 
+set_option genInjectivity false in
 /-- One original Horner step's retained coefficient, numerical product and updated accumulator.
 
 The view stores existing coherent-name owners and exact construction equations.
 Its output consumes those actual cached operands, rather than evaluating a
 prefix of the coefficient list again.
 -/
-abbrev Step (input initial : CoherentNamed) (coefficient : Gaussian.Basic.Canonical) :=
-  (scalar : {channel : CoherentNamed // channel = CoherentNamed.Coherence.exact coefficient}) ×
-    (product : {channel : CoherentNamed // channel = CoherentNamed.mul initial input}) ×
-      {channel : CoherentNamed // channel = CoherentNamed.add product.val scalar.val}
+structure Step (input initial : CoherentNamed) (coefficient : Gaussian.Basic.Canonical) where
+  /-- The original retained exact coefficient channel. -/
+  scalar : {channel : CoherentNamed // channel = CoherentNamed.Coherence.exact coefficient}
+  /-- The actual original product of this accumulator and retained input. -/
+  product : {channel : CoherentNamed // channel = CoherentNamed.mul initial input}
+  /-- The actual updated original accumulator. -/
+  output : CoherentNamed
+  /-- The retained output is the original addition of the retained product and scalar channels. -/
+  output_add_eq : output = CoherentNamed.add product.val scalar.val
 
 namespace Step
-
-/-- Read the original retained exact coefficient channel. -/
-abbrev scalar {input initial : CoherentNamed} {coefficient : Gaussian.Basic.Canonical}
-    (step : Step input initial coefficient) := step.1
-
-/-- Read the actual original product of this accumulator and retained input. -/
-abbrev product {input initial : CoherentNamed} {coefficient : Gaussian.Basic.Canonical}
-    (step : Step input initial coefficient) := step.2.1
-
-/-- Read the actual updated original accumulator. -/
-abbrev output {input initial : CoherentNamed} {coefficient : Gaussian.Basic.Canonical}
-    (step : Step input initial coefficient) := step.2.2.val
 
 /-- The retained output is the original Horner multiply-and-add operation on these exact inputs. -/
 theorem output_eq {input initial : CoherentNamed} {coefficient : Gaussian.Basic.Canonical}
     (step : Step input initial coefficient) : step.output =
       CoherentNamed.add (CoherentNamed.mul initial input) (CoherentNamed.Coherence.exact coefficient) :=
-  step.2.2.property.trans (congrArg₂ CoherentNamed.add step.product.property step.scalar.property)
+  step.output_add_eq.trans (congrArg₂ CoherentNamed.add step.product.property step.scalar.property)
 
 end Step
 
@@ -81,12 +72,12 @@ end Step
   let scalar := CoherentNamed.Coherence.exact coefficient
   let product := CoherentNamed.mul initial input
   let output := CoherentNamed.add product scalar
-  ⟨⟨scalar, rfl⟩, ⟨product, rfl⟩, ⟨output, rfl⟩⟩
+  ⟨⟨scalar, rfl⟩, ⟨product, rfl⟩, output, rfl⟩
 
 /-- Every valid retained coefficient step has the complete original constructor result. -/
 theorem Step.eq_step {input initial : CoherentNamed} {coefficient : Gaussian.Basic.Canonical}
     (retained : Step input initial coefficient) : retained = step input initial coefficient := by
-  rcases retained with ⟨⟨scalar, scalarEq⟩, ⟨product, productEq⟩, ⟨output, outputEq⟩⟩
+  rcases retained with ⟨⟨scalar, scalarEq⟩, ⟨product, productEq⟩, output, outputEq⟩
   cases scalarEq
   cases productEq
   cases outputEq

@@ -14,7 +14,6 @@ public import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 

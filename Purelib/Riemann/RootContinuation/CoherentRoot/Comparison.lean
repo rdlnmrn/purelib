@@ -14,6 +14,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Comparison of original squarefree root tracks in one ambient box
 
@@ -116,21 +117,21 @@ def compare_nested {polynomial : GaussianPolynomial} {ambient : Box}
           have firstDiagonal : (state outer firstLater).box.diagonalSq < quarter := by
             have accurate := first.approximation.refineIndex_accurate (max firstStart 1) quarter quarterPositive
             have radius : first.approximation.radiusSq firstIndex =
-                Geometric.Basic.quarterRadius (scale outer) firstIndex := by
+                quarterRadius (scale outer) firstIndex := by
               rewrite [first.approximation_eq]
               rfl
             rewrite [radius] at accurate
             exact (state_diagonal_le outer firstLater).trans_lt
-              ((Geometric.Basic.quarterRadius_antitone (scale_positive outer).le firstOrder).trans_lt accurate)
+              ((quarterRadius_antitone (scale_positive outer).le firstOrder).trans_lt accurate)
           have secondDiagonal : (state inner secondLater).box.diagonalSq < quarter := by
             have accurate := second.approximation.refineIndex_accurate secondStart quarter quarterPositive
             have radius : second.approximation.radiusSq secondIndex =
-                Geometric.Basic.quarterRadius (scale inner) secondIndex := by
+                quarterRadius (scale inner) secondIndex := by
               rewrite [second.approximation_eq]
               rfl
             rewrite [radius] at accurate
             exact (state_diagonal_le inner secondLater).trans_lt
-              ((Geometric.Basic.quarterRadius_antitone (scale_positive inner).le secondOrder).trans_lt accurate)
+              ((quarterRadius_antitone (scale_positive inner).le secondOrder).trans_lt accurate)
           rewrite [first.approximation_eq, second.approximation_eq, approximation_sample, approximation_sample]
           calc
             normSq ((state outer firstLater).box.anchor - (state inner secondLater).box.anchor) ≤

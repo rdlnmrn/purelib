@@ -6,6 +6,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Polynomial.Ascending.Gaussian.Arithmetic
+import Purelib.Polynomial.Ascending.Gaussian.Evaluation
+import Purelib.Data.Rat.Fraction.Field
 
 section
 @[expose] public section
@@ -86,6 +89,67 @@ theorem weighted_error_le (cell : Basic.CellModel)
 end CellModel
 
 end Purelib.Integration.Polynomial.Gaussian.Cell.Basic
+
+end
+
+public section
+
+namespace Purelib.Integration.Polynomial.Gaussian.Cell.Basic.CellModel
+
+open Purelib.Data
+open Purelib.Data.Rat
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat.Fraction.Order
+open Purelib.Polynomial.Ascending.Gaussian
+
+/-- Add two original displaced coefficient models on the same unit parameter.
+
+The new unit cell retains their actual polynomial sum and twice the sum
+of their weighted allowances. Its observation list is empty; both original
+cells and their independently paid observations remain operands.
+-/
+def add (left right : CellModel) : CellModel :=
+  (exact 0 1 (Arithmetic.add (Arithmetic.scale left.displacement left.polynomial)
+    (Arithmetic.scale right.displacement right.polynomial))).withAllowance
+    (2 * (left.weightedAllowance + right.weightedAllowance)) (by
+      apply Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+      exact Fraction.Order.Arithmetic.add_le_add_direct
+        left.weightedAllowance_nonneg right.weightedAllowance_nonneg)
+
+/-- The new cell reads the exact sum of both original displaced polynomial coefficients. -/
+theorem add_coefficient (left right : CellModel) (time : Rational) :
+    (add left right).displacement * Evaluation.eval (add left right).polynomial ⟨time, 0⟩ =
+      left.displacement * Evaluation.eval left.polynomial ⟨time, 0⟩ +
+        right.displacement * Evaluation.eval right.polynomial ⟨time, 0⟩ := by
+  unfold add withAllowance
+  change (1 - 0 : Canonical) * Evaluation.eval
+    (Arithmetic.add (Arithmetic.scale left.displacement left.polynomial)
+      (Arithmetic.scale right.displacement right.polynomial)) ⟨time, 0⟩ = _
+  rewrite [Gaussian.Basic.sub_zero, Gaussian.Basic.one_mul, Evaluation.eval_add,
+    Evaluation.eval_scale, Evaluation.eval_scale]
+  rfl
+
+/-- The new cell has twice the sum of the original displacement-weighted allowances. -/
+theorem add_weightedAllowance (left right : CellModel) :
+    (add left right).weightedAllowance = 2 * (left.weightedAllowance + right.weightedAllowance) := by
+  unfold add withAllowance weightedAllowance displacement exact
+  change (1 - 0 : Canonical).normSq *
+    (2 * (left.weightedAllowance + right.weightedAllowance)) = _
+  rewrite [show (1 - 0 : Canonical).normSq = 1 from by decide]
+  exact Fraction.Field.one_mul _
+
+/-- The exact finite sample of the new coefficient cell is the sum of the same original samples. -/
+theorem add_integralSample (left right : CellModel) :
+    (add left right).integralSample = left.integralSample + right.integralSample := by
+  unfold add
+  rewrite [withAllowance_integralSample, exact_integralSample, Gaussian.Basic.sub_zero,
+    Gaussian.Basic.one_mul, Integral.definiteIntegral_add,
+    Integral.definiteIntegral_scale, Integral.definiteIntegral_scale]
+  rfl
+
+end Purelib.Integration.Polynomial.Gaussian.Cell.Basic.CellModel
 
 end
 

@@ -3,12 +3,13 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Exponential.Horner.SecondRelative.Sample
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Gaussian.Exponential.Horner.SecondRelative
@@ -47,10 +48,10 @@ def expSecondRelApproximation (z :
   Data.Gaussian.Basic.Canonical)
     (unitInput : Data.Gaussian.Norm.Basic.normSq z ≤ 1) : ApproximationData where
   sample := Sample.expSecondRelSample z
-  radiusSq := Geometric.Basic.quarterRadius
+  radiusSq := quarterRadius
     Sample.expSecondRelErrorScale
   radiusSq_nonneg :=
-    Geometric.Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       Sample.expSecondRelErrorScale_nonneg
   later_close := Sample.expSecondRelSample_later_close unitInput
   refineIndex current target _ :=

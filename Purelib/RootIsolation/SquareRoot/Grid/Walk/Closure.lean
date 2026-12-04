@@ -18,7 +18,6 @@ public import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
 public import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Winding.Polygon.Basic

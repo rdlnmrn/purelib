@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -20,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -32,7 +31,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentPaths
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -47,7 +45,7 @@ public section
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Data.Rat
@@ -79,7 +77,7 @@ open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Path.IncrementArea (pathArea)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
 
 variable {genus count index depth : Nat} {curve : HyperellipticCurve genus}
   {differential : Differential genus}

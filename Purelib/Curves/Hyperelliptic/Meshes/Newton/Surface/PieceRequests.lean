@@ -22,7 +22,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 public import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.EndpointRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceOrigins
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.EndpointTraceHandoffs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateEnergy
@@ -33,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SidePreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSidePreparation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

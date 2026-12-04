@@ -46,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -225,9 +224,9 @@ variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right
   have point := congrArg ConjugateIncrementComparison.conjugateFirst (congrArg₂ PrimitivePoint.mk equal equal)
   refine point.trans ?_
   by_cases zero : vertex.val = 0
-  · simp only [JoinedSampleBlocks.JunctionValues, if_pos zero, -eq_self, -iff_self]
+  · simp only [JoinedSampleBlocks.JunctionValues, ite_eq_left zero, -eq_self, -iff_self]
     rfl
-  · simp only [JoinedSampleBlocks.JunctionValues, if_neg zero, -eq_self, -iff_self]
+  · simp only [JoinedSampleBlocks.JunctionValues, ite_eq_right zero, -eq_self, -iff_self]
     rfl
 
 end Horizontal
@@ -302,9 +301,9 @@ variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin
   have point := congrArg ConjugateIncrementComparison.conjugateFirst (congrArg₂ PrimitivePoint.mk equal equal)
   refine point.trans ?_
   by_cases zero : vertex.val = 0
-  · simp only [JoinedSampleBlocks.JunctionValues, if_pos zero, -eq_self, -iff_self]
+  · simp only [JoinedSampleBlocks.JunctionValues, ite_eq_left zero, -eq_self, -iff_self]
     rfl
-  · simp only [JoinedSampleBlocks.JunctionValues, if_neg zero, -eq_self, -iff_self]
+  · simp only [JoinedSampleBlocks.JunctionValues, ite_eq_right zero, -eq_self, -iff_self]
     rfl
 
 end Vertical

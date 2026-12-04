@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Riemann.Integration.PreparedPrimitiveErrorBudget
 import Purelib.Riemann.Integration.UniformPreparedPrimitives
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -50,7 +50,7 @@ private abbrev Coordinate := Rat.Fraction.Rational
 end
 
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 
 open Purelib.Integration in
 open Purelib.Approximation in
@@ -118,7 +118,7 @@ open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement movement_nonnegative)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
 section

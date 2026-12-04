@@ -32,6 +32,7 @@ theorem scale_integralSample (factor : Basic.Canonical) (path : PathModel) :
     induction cells with
     | nil => exact (Basic.mul_zero factor).symm
     | cons cell tail inductionHypothesis =>
+      simp only [scale, List.map_cons, integralSample_cons]
       change (cell.scale factor).integralSample + (scale factor ⟨tail⟩).integralSample =
         factor * (cell.integralSample + (⟨tail⟩ : PathModel).integralSample)
       rw [cell.scale_integralSample, inductionHypothesis]
@@ -46,6 +47,7 @@ theorem scale_totalWeightedAllowance (factor : Basic.Canonical) (path : PathMode
     induction cells with
     | nil => exact (Purelib.Data.Rat.Fraction.Field.mul_zero_direct _).symm
     | cons cell tail inductionHypothesis =>
+      simp only [scale, List.map_cons, totalWeightedAllowance_cons]
       change (cell.scale factor).weightedAllowance + (scale factor ⟨tail⟩).totalWeightedAllowance =
         Basic.Canonical.normSq factor * (cell.weightedAllowance + (⟨tail⟩ : PathModel).totalWeightedAllowance)
       rw [cell.scale_weightedAllowance, inductionHypothesis]

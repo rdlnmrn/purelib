@@ -31,7 +31,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Paths.PreparedBoundarySegments
 import Purelib.Riemann.Paths.PreparedExteriorPathGeometry
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceAlignment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Orientation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideBoundaryGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
@@ -40,7 +39,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
@@ -217,8 +215,8 @@ theorem occurrence_weight (prepared :
         if other = index then values other else 0 := by
     by_cases same : other = index
     · subst other
-      rw [if_pos found, if_pos rfl]
-    · rw [if_neg same, if_neg (fun equal => same (unique other equal))]
+      rw [ite_eq_left found, ite_eq_left rfl]
+    · rw [ite_eq_right same, ite_eq_right (fun equal => same (unique other equal))]
   exact (FiniteSum.Fin.sumFin_congr terms).trans
     (FiniteSum.Fin.sumFin_ite_eq index values)
 

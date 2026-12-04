@@ -5,9 +5,8 @@ public import Purelib.Geometry.Projective.Hermitian.Affine
 public import Purelib.Polynomial.Dense.Rational.Product.List
 public import Purelib.Polynomial.Dense.Rational.Nonzero.Search.Interval
 import Purelib.Polynomial.Dense.Rational.Nonzero.Search.List
-import Purelib.Approximation.Rational.Grid.Interior
+import Purelib.Data.Rat.Grid.Interior
 import Purelib.Data.List.Map
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-!
 # Interior rational samples avoiding finite Hermitian boundaries
@@ -26,7 +25,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Rational.Nonzero
-open Purelib.Approximation.Rational
 
 set_option genInjectivity false in
 /-- Retain an interior rational sample avoiding every non-universal form in one original finite family.

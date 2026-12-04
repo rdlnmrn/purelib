@@ -13,7 +13,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 public import Purelib.RootIsolation.SquareRoot.Replay.MovingRecenterReplay
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement

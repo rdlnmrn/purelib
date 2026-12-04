@@ -1,12 +1,10 @@
 module
 import Purelib.Data.List.Event
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 public import Purelib.Measure.Distribution.Markov.Block
-import Purelib.Measure.Content.Density.Aligned
 import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Distribution.Markov.Stationary.Basic
 import Purelib.Measure.Distribution.Markov.Path.Basic

@@ -11,7 +11,6 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Constant
 import Purelib.Polynomial.Clearance.Box.Boundary.Operations
 import Purelib.Polynomial.Dense.Gaussian.Constants
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Constant
 import Purelib.Polynomial.Winding.Box.HalfPlane

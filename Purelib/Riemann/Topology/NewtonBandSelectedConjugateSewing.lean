@@ -14,13 +14,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadin
 public import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Riemann.Topology.NewtonSewnExcision
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedTrianglePartition
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSewnConjugateRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ConjugateTriangleAreas
-import Purelib.Riemann.Periods.BilinearBoundaryReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSums
 
-@[expose] public section
+public section
 
 /-! The cached Newton annulus uses exactly the fine triangles selected
 inside its band, with its physical hole absent from the selection. -/

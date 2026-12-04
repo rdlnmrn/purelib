@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedHoleCentering
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideCenteredRemainder
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideOccurrenceReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Integration.Path.JoinedTraceIncrements
@@ -46,7 +45,6 @@ import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedJunctions
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IncrementAreas
@@ -57,7 +55,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
@@ -65,7 +62,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

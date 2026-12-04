@@ -13,9 +13,7 @@ public import Purelib.Riemann.RootContinuation.NewtonHomogeneousAnnularRequest
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.RootContinuation.NewtonRawEnergyBudget

@@ -1,19 +1,19 @@
 module
 import Purelib.Algebra.Field.ExplicitField
+import Purelib.Data.Nat.Induction
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
+open Purelib.Data.Nat
 
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: spread polynomials
@@ -72,8 +72,8 @@ theorem spread_polynomial_offset_formula_cleared
   change
     4 * Recurrence.Spread.Basic.spreadPolynomial index value =
       2 - positive ^ index - negative ^ index
-  induction index using Nat.strong_induction_on with
-  | h index inductionHypothesis =>
+  induction index using Induction.strong with
+  | step index inductionHypothesis =>
       cases index with
       | zero =>
           unfold Recurrence.Spread.Basic.spreadPolynomial
@@ -203,8 +203,8 @@ theorem spread_polynomial_formula_cleared
   change
     4 * Recurrence.Spread.Basic.spreadPolynomial index value =
       2 - positive ^ index - negative ^ index
-  induction index using Nat.strong_induction_on with
-  | h index inductionHypothesis =>
+  induction index using Induction.strong with
+  | step index inductionHypothesis =>
       cases index with
       | zero =>
           unfold Recurrence.Spread.Basic.spreadPolynomial

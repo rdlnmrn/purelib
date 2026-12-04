@@ -21,15 +21,12 @@ public import Purelib.Geometry.Projective.SectorBlock.Basic
 public import Purelib.Geometry.Projective.SectorBlock.Safe.Basic
 import Purelib.Geometry.Projective.SectorBlock.Safe.Contraction
 import Purelib.Geometry.Rational.Sector.Eight.Safe
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic

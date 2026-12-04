@@ -18,9 +18,7 @@ public import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib.Algebra
@@ -186,11 +184,11 @@ private theorem endpoint_coefficient (endpoint : Stokes.OrientedEdge count → F
   intro index
   by_cases same : index = selected
   · subst index
-    rw [if_pos rfl, if_pos rfl]
-  · rw [if_neg same]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
+  · rw [ite_eq_right same]
     by_cases zero : row index = 0
     · rw [zero]; split <;> rfl
-    · apply if_neg
+    · apply ite_eq_right
       intro equal
       apply same
       exact injective (PhysicalCycleCoordinates.BoundaryCycleDecomposition.edge_eq_of_endpoint endpoint unique
@@ -304,10 +302,11 @@ private theorem word_selected (selected : Stokes.OrientedEdge count) (value : Ga
       have parts := List.pairwise_cons.mp unique
       rcases Data.List.Membership.mem_cons.mp member with rfl | inTail
       · have zero : wordValue (fun edge => if edge = selected then value else 0) tail = 0 :=
-          (word_congr _ _ tail (fun edge member => if_neg (fun (same : edge = selected) =>
+          (word_congr _ _ tail (fun edge member => ite_eq_right (fun (same : edge = selected) =>
             parts.1 _ (same ▸ member) rfl))).trans (word_zero tail)
-        rw [wordValue, if_pos rfl, zero, add_zero]
-      · rw [wordValue, if_neg (fun (same : head = selected) => parts.1 _ (same.symm ▸ inTail) rfl), ih parts.2 inTail,
+        rw [wordValue, ite_eq_left rfl, zero, add_zero]
+      · rw [wordValue, ite_eq_right (fun (same : head = selected) => parts.1 _ (same.symm ▸ inTail) rfl),
+        ih parts.2 inTail,
           zero_add]
 
 /-- Finite summation of edge readings commutes with evaluation of the original edge word. -/
@@ -360,8 +359,8 @@ theorem readback (injective : Function.Injective generators)
       intro index
       by_cases same : index = selected
       · subst index
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg same, if_neg (fun equal => same (injective equal).symm)]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right same, ite_eq_right (fun equal => same (injective equal).symm)]
 
 open Purelib.Topology.Surface.Sewing.PhysicalCycleCoordinates in
 set_option genInjectivity false in

@@ -53,19 +53,24 @@ paid fold and its exact nominal initial/terminal Owner indices.
 @[expose] def Sources : {input : Input leg} →
     {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
     {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
-    Realization input sourceOwner agreement → Type 1
-  | .inl _original, _sourceOwner, _agreement, retained =>
-      Quarter.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-        (sheet := sheet) (sourceTargets := sourceTargets) retained
-  | .inr fine, _sourceOwner, _agreement, retained =>
-      LayerAcquisition.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-        (sheet := sheet) (sourceTargets := sourceTargets) fine.numerical.finish
-        fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
-        retained.paid
+    Realization input sourceOwner agreement → Type 1 :=
+  fun {input} =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+      {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+      Realization input sourceOwner agreement → Type 1) input
+      (fun _original {_sourceOwner} {_agreement} retained =>
+        Quarter.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+          (sheet := sheet) (sourceTargets := sourceTargets) retained)
+      (fun fine {_sourceOwner} {_agreement} retained =>
+        LayerAcquisition.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+          (sheet := sheet) (sourceTargets := sourceTargets) fine.numerical.finish
+          fine.numerical.parts.remaining fine.numerical.parts.first
+          (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
+          (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
+          (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
+          retained.paid)
 
 namespace Sources
 
@@ -75,15 +80,22 @@ def build : {input : Input leg} →
     {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
     (retained : Realization input sourceOwner agreement) →
       Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-        (sheet := sheet) (sourceTargets := sourceTargets) retained
-  | .inl _original, _sourceOwner, _agreement, retained => Quarter.Sources.build retained
-  | .inr fine, _sourceOwner, _agreement, retained =>
-      LayerAcquisition.Sources.build fine.numerical.finish fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
-        retained.paid
+        (sheet := sheet) (sourceTargets := sourceTargets) retained :=
+  fun {input} =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+      {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+      (retained : Realization input sourceOwner agreement) →
+        Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+          (sheet := sheet) (sourceTargets := sourceTargets) retained) input
+      (fun _original {_sourceOwner} {_agreement} retained => Quarter.Sources.build retained)
+      (fun fine {_sourceOwner} {_agreement} retained =>
+        LayerAcquisition.Sources.build fine.numerical.finish fine.numerical.parts.remaining fine.numerical.parts.first
+          (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
+          (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
+          (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
+          retained.paid)
 
 /-- Assemble the SAME retained source preparations with only their original exact endpoint-index transports.
 
@@ -101,20 +113,31 @@ def assemble : {input : Input leg} →
     Spine.Sources.Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
       (sheet := sheet) (targets := sourceTargets)
       (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)
-      (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter)
-  | .inl _original, _sourceOwner, _agreement, retained, sources =>
-      Quarter.Sources.assemble retained sources
-  | .inr fine, _sourceOwner, _agreement, retained, sources =>
-      let assembled := LayerAcquisition.Sources.assemble fine.numerical.finish
-        fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
-        retained.paid sources
-      assembled.castEndpoints
-        (congrArg (fun time => coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
-          (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl
+      (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter) :=
+  fun {input} =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+      {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+      (retained : Realization input sourceOwner agreement) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (sourceTargets := sourceTargets) retained →
+      Spine.Sources.Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (targets := sourceTargets)
+        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)
+        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter)) input
+      (fun _original {_sourceOwner} {_agreement} retained sources =>
+        Quarter.Sources.assemble retained sources)
+      (fun fine {_sourceOwner} {_agreement} retained sources =>
+        let assembled := LayerAcquisition.Sources.assemble fine.numerical.finish
+          fine.numerical.parts.remaining fine.numerical.parts.first
+          (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
+          (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
+          (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
+          retained.paid sources
+        assembled.castEndpoints
+          (congrArg (fun time => coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
+            (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl)
 
 /-- Read the SAME original per-Block parent words from the actual producer's unchanged source family. -/
 @[expose] def parentWords : {input : Input leg} →
@@ -123,17 +146,25 @@ def assemble : {input : Input leg} →
     (retained : Realization input sourceOwner agreement) →
     Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
       (sheet := sheet) (sourceTargets := sourceTargets) retained →
-    List (List (CenteredEdge (Curves.Legendre.Periods.Fibre.frameCurve frame) basis))
-  | .inl _original, _sourceOwner, _agreement, retained, sources =>
-      Quarter.Sources.parentWords retained sources
-  | .inr fine, _sourceOwner, _agreement, retained, sources =>
-      LayerAcquisition.Sources.parentWords fine.numerical.finish
-        fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
-        retained.paid sources
+    List (List (CenteredEdge (Curves.Legendre.Periods.Fibre.frameCurve frame) basis)) :=
+  fun {input} =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+      {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+      (retained : Realization input sourceOwner agreement) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (sourceTargets := sourceTargets) retained →
+      List (List (CenteredEdge (Curves.Legendre.Periods.Fibre.frameCurve frame) basis))) input
+      (fun _original {_sourceOwner} {_agreement} retained sources =>
+        Quarter.Sources.parentWords retained sources)
+      (fun fine {_sourceOwner} {_agreement} retained sources =>
+        LayerAcquisition.Sources.parentWords fine.numerical.finish
+          fine.numerical.parts.remaining fine.numerical.parts.first
+          (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
+          (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
+          (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
+          retained.paid sources)
 
 /-- The shared original source assembly preserves the exact ordered parent flattening in both actual branches. -/
 theorem assemble_parents : {input : Input leg} →
@@ -142,19 +173,33 @@ theorem assemble_parents : {input : Input leg} →
     (retained : Realization input sourceOwner agreement) →
     (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
       (sheet := sheet) (sourceTargets := sourceTargets) retained) →
-    (assemble retained sources).geometry.parents = (parentWords retained sources).flatten
-  | .inl _original, _sourceOwner, _agreement, retained, sources =>
-      Quarter.Sources.assemble_parents retained sources
-  | .inr fine, _sourceOwner, _agreement, retained, sources => by
-      unfold assemble
-      rewrite [Spine.Sources.Assembled.castEndpoints_parents]
-      exact LayerAcquisition.Sources.assemble_parents fine.numerical.finish
-        fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
-        retained.paid sources
+    (assemble retained sources).geometry.parents = (parentWords retained sources).flatten :=
+  fun {input} =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+      {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+      (retained : Realization input sourceOwner agreement) →
+      (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (sourceTargets := sourceTargets) retained) →
+      (assemble retained sources).geometry.parents = (parentWords retained sources).flatten) input
+      (fun _original {_sourceOwner} {_agreement} retained sources =>
+        Quarter.Sources.assemble_parents retained sources)
+      (fun fine {_sourceOwner} {_agreement} retained sources => by
+        let queried := fun piece member =>
+          fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member)
+        let startOwner := fine.numerical.parts.startOwner _sourceOwner fine.numerical.layer_eq
+        let starts := fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq
+          fine.numerical.queried _agreement
+        let assembled := LayerAcquisition.Sources.assemble fine.numerical.finish
+          fine.numerical.parts.remaining fine.numerical.parts.first queried startOwner starts retained.paid sources
+        let startEqual := congrArg (fun time =>
+          coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
+          (fine.numerical.parts.start_time fine.numerical.layer_eq)
+        change (assembled.castEndpoints startEqual rfl).geometry.parents = _
+        exact (assembled.castEndpoints_parents startEqual rfl).trans
+          (LayerAcquisition.Sources.assemble_parents fine.numerical.finish
+            fine.numerical.parts.remaining fine.numerical.parts.first queried startOwner starts retained.paid sources))
 
 section OriginalReadbacks
 
@@ -290,32 +335,42 @@ def rootChain : {input : Input leg} →
       (sheet := sheet) (sourceTargets := sourceTargets) retained) →
     RootChain (assemble retained sources).geometry.parents
       (ownerRootName sourceOwner.parameterNonzero sourceOwner)
-      (ownerRootName retained.finishOwner.parameterNonzero retained.finishOwner)
-  | .inl _original, _sourceOwner, _agreement, retained, sources => by
-      unfold assemble
-      exact Quarter.Sources.rootChain retained sources
-  | .inr fine, sourceOwner, agreement, retained, sources => by
-      let original := LayerAcquisition.Sources.assemble fine.numerical.finish
-        fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement sourceOwner fine.numerical.layer_eq fine.numerical.queried agreement)
-        retained.paid sources
-      let actual := LayerAcquisition.Sources.rootChain fine.numerical.finish
-        fine.numerical.parts.remaining fine.numerical.parts.first
-        (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
-          fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
-        (fine.numerical.parts.startOwner sourceOwner fine.numerical.layer_eq)
-        (fine.numerical.parts.startAgreement sourceOwner fine.numerical.layer_eq fine.numerical.queried agreement)
-        retained.paid sources
-      have names := fine.numerical.parts.startOwner_name sourceOwner fine.numerical.layer_eq
-      have parents := Spine.Sources.Assembled.castEndpoints_parents original
-        (congrArg (fun time => coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
-          (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl
-      unfold assemble
-      exact PreparedBankRootChains.RootChain.castChildren parents.symm
-        (PreparedBankRootChains.RootChain.castNames names rfl actual)
+      (ownerRootName retained.finishOwner.parameterNonzero retained.finishOwner) :=
+  fun {input} =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+      {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+      (retained : Realization input sourceOwner agreement) →
+      (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (sourceTargets := sourceTargets) retained) →
+      RootChain (assemble retained sources).geometry.parents
+        (ownerRootName sourceOwner.parameterNonzero sourceOwner)
+        (ownerRootName retained.finishOwner.parameterNonzero retained.finishOwner)) input
+      (fun _original {_sourceOwner} {_agreement} retained sources => by
+        unfold assemble
+        exact Quarter.Sources.rootChain retained sources)
+      (fun fine {sourceOwner} {agreement} retained sources => by
+        let original := LayerAcquisition.Sources.assemble fine.numerical.finish
+          fine.numerical.parts.remaining fine.numerical.parts.first
+          (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
+          (fine.numerical.parts.startOwner sourceOwner fine.numerical.layer_eq)
+          (fine.numerical.parts.startAgreement sourceOwner fine.numerical.layer_eq fine.numerical.queried agreement)
+          retained.paid sources
+        let actual := LayerAcquisition.Sources.rootChain fine.numerical.finish
+          fine.numerical.parts.remaining fine.numerical.parts.first
+          (fun piece member => fine.numerical.layer.queried_of_factory fine.numerical.layer_eq
+            fine.numerical.queried piece (fine.numerical.parts.remaining_member piece member))
+          (fine.numerical.parts.startOwner sourceOwner fine.numerical.layer_eq)
+          (fine.numerical.parts.startAgreement sourceOwner fine.numerical.layer_eq fine.numerical.queried agreement)
+          retained.paid sources
+        have names := fine.numerical.parts.startOwner_name sourceOwner fine.numerical.layer_eq
+        have parents := Spine.Sources.Assembled.castEndpoints_parents original
+          (congrArg (fun time => coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
+            (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl
+        unfold assemble
+        exact PreparedBankRootChains.RootChain.castChildren parents.symm
+          (PreparedBankRootChains.RootChain.castNames names rfl actual))
 
 end SignedRoots
 

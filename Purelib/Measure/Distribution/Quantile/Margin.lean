@@ -4,9 +4,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Cumulative.Grid
 public import Purelib.Measure.Distribution.Quantile.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -27,7 +25,7 @@ quantile whenever the reference cumulative law crosses the requested level
 with that margin.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

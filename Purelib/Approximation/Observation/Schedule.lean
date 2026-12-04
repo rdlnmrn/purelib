@@ -1,10 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
 
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Observation.Basic
 public import Purelib.Approximation.Observation.Process
-import Purelib.Data.Rat.Fraction.Order
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -37,7 +36,7 @@ namespace ProgressiveObservation
 def runRequests
     {α : Type} {distance : α → α → Purelib.Data.Rat.Fraction.Rational}
     (name : Purelib.Approximation.ProgressiveObservation α distance) :
-    name.State → List Purelib.Approximation.AccuracyRequest → name.State
+    name.State → List Purelib.Data.Rat.AccuracyRequest → name.State
   | state, [] => state
   | state, request :: remaining =>
       runRequests name
@@ -53,7 +52,7 @@ def runRequests
 @[simp] theorem runRequests_cons
     {α : Type} {distance : α → α → Fraction.Rational}
     (name : Approximation.ProgressiveObservation α distance) (state : name.State)
-    (request : Approximation.AccuracyRequest) (remaining : List Approximation.AccuracyRequest) :
+    (request : Data.Rat.AccuracyRequest) (remaining : List Data.Rat.AccuracyRequest) :
     name.runRequests state (request :: remaining) =
       name.runRequests
         (name.request state request.tolerance request.positive) remaining :=
@@ -63,7 +62,7 @@ def runRequests
 theorem runRequests_refines
     {α : Type} {distance : α → α → Fraction.Rational}
     (name : Approximation.ProgressiveObservation α distance) :
-    ∀ (state : name.State) (requests : List Approximation.AccuracyRequest),
+    ∀ (state : name.State) (requests : List Data.Rat.AccuracyRequest),
       Observation.Refines
         (name.observation (name.runRequests state requests))
         (name.observation state)
@@ -78,8 +77,8 @@ stored spread need not be compared numerically with earlier spreads; predicate r
 theorem runRequests_pairwise_lt_of_mem
     {α : Type} {distance : α → α → Fraction.Rational}
     (name : Approximation.ProgressiveObservation α distance) :
-    ∀ (state : name.State) (requests : List Approximation.AccuracyRequest)
-      (request : Approximation.AccuracyRequest),
+    ∀ (state : name.State) (requests : List Data.Rat.AccuracyRequest)
+      (request : Data.Rat.AccuracyRequest),
       request ∈ requests →
       ∀ {left right : α},
         (name.observation (name.runRequests state requests)).Possible left →
@@ -108,7 +107,7 @@ theorem runRequests_pairwise_lt_of_mem
 theorem runRequests_witness_possible_initial
     {α : Type} {distance : α → α → Fraction.Rational}
     (name : Approximation.ProgressiveObservation α distance)
-    (state : name.State) (requests : List Approximation.AccuracyRequest) :
+    (state : name.State) (requests : List Data.Rat.AccuracyRequest) :
     (name.observation name.initial).Possible
       (name.observation (name.runRequests state requests)).witness :=
   (name.runRequests_refines state requests).trans

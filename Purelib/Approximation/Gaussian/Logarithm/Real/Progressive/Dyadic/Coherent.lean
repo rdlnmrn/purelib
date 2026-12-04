@@ -10,16 +10,13 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 public import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 import Purelib.Data.Rat.Dyadic.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Name
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

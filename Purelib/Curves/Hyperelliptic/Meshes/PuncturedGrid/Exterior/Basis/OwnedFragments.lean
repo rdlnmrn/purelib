@@ -31,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 public import Purelib.Integration.Path.NoisyPathArea
@@ -57,7 +56,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -72,7 +70,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 
 open Purelib.Riemann.Readings

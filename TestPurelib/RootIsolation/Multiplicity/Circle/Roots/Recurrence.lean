@@ -18,6 +18,10 @@ request is paid through the same original automatic common reading.
 
 namespace TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Data renaming Vector → Vec
 open Purelib.Algebra.FiniteSum.Fin

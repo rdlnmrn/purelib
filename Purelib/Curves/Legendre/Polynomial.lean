@@ -3,15 +3,12 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
-import Purelib.Polynomial.Dense.Gaussian.Coefficients.Tail
-import Purelib.Polynomial.Dense.Gaussian.Evaluation.Norm.Weighted
 public import Purelib.Curves.Legendre.Paths
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Extensionality
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring

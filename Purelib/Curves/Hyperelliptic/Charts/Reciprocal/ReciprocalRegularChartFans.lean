@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedRadi
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -39,7 +38,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPaths
 import Purelib.Data.Gaussian.Basic

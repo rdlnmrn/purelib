@@ -119,14 +119,13 @@ theorem
   · intro index
     change Data.Fin.Bijection.iterateForward
       braid.word.permutation frame.degree index = index
-    rw [Data.Fin.Bijection.Iteration.iterateForward_same braid.agrees]
-    exact single.return_at_count index
+    exact (Data.Fin.Bijection.Iteration.iterateForward_same braid.agrees frame.degree index).trans
+      (single.return_at_count index)
   · intro index steps positive small returned
     apply single.no_early_return index steps positive small
     change Data.Fin.Bijection.iterateForward
       braid.word.permutation steps index = index at returned
-    rw [← Data.Fin.Bijection.Iteration.iterateForward_same braid.agrees]
-    exact returned
+    exact (Data.Fin.Bijection.Iteration.iterateForward_same braid.agrees steps index).symm.trans returned
 
 end CertifiedLoopBraid
 

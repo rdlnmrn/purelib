@@ -45,7 +45,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -188,13 +187,13 @@ open Purelib.Data.Vector
 /-- The cached horizontal piece retains its original requested area allowance. -/
 theorem horizontalPieces_allowance : (fragment).allowance = allowance := by
   dsimp only [PhysicalBanks.horizontalPieces, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The cached horizontal piece retains the exact tolerance of its original paid owner budget. -/
 theorem horizontalPieces_tolerance : (fragment).budget.tolerance = budget.tolerance := by
   dsimp only [PhysicalBanks.horizontalPieces, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 end Horizontal
@@ -237,13 +236,13 @@ open Purelib.Data.Vector
 /-- The cached vertical piece retains its original requested area allowance. -/
 theorem verticalPieces_allowance : (fragment).allowance = allowance := by
   dsimp only [PhysicalBanks.verticalPieces, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The cached vertical piece retains the exact tolerance of its original paid owner budget. -/
 theorem verticalPieces_tolerance : (fragment).budget.tolerance = budget.tolerance := by
   dsimp only [PhysicalBanks.verticalPieces, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 end Vertical
@@ -285,13 +284,13 @@ open Purelib.Data.Vector
 /-- The cached horizontal owner-junction retains its original requested area allowance. -/
 theorem horizontalJunctions_allowance : (fragment).allowance = allowance := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The cached horizontal owner-junction retains the exact tolerance of its original paid owner budget. -/
 theorem horizontalJunctions_tolerance : (fragment).budget.tolerance = budget.tolerance := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 end Horizontal
@@ -333,13 +332,13 @@ open Purelib.Data.Vector
 /-- The cached vertical owner-junction retains its original requested area allowance. -/
 theorem verticalJunctions_allowance : (fragment).allowance = allowance := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The cached vertical owner-junction retains the exact tolerance of its original paid owner budget. -/
 theorem verticalJunctions_tolerance : (fragment).budget.tolerance = budget.tolerance := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 end Vertical

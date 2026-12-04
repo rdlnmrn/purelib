@@ -1,7 +1,5 @@
 module
 import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
@@ -33,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample

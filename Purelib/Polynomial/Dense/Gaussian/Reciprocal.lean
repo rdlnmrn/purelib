@@ -490,7 +490,7 @@ theorem shifted_nonzero (polynomial : CoefficientPolynomial) (nonzero : polynomi
     (DensePolynomial.shift degree polynomial).isZero = false := by
   obtain ⟨tail, coefficients, _⟩ := DensePolynomial.normalized_coeffs_shape nonzero
   unfold DensePolynomial.isZero
-  rw [DensePolynomial.normalize_shift, DensePolynomial.shift, if_neg (by
+  rw [DensePolynomial.normalize_shift, DensePolynomial.shift, ite_eq_right (by
       intro same
       have impossible : (false : Bool) = true := nonzero.symm.trans same
       cases impossible), coefficients]
@@ -505,7 +505,7 @@ theorem shifted_degree (polynomial : CoefficientPolynomial) (nonzero : polynomia
     (DensePolynomial.shift degree polynomial).natDegree = polynomial.natDegree + degree := by
   have count := DensePolynomial.natDegree_add_one_eq_degreeCount nonzero
   unfold DensePolynomial.natDegree DensePolynomial.degreeCount
-  rw [DensePolynomial.normalize_shift, DensePolynomial.shift, if_neg (by
+  rw [DensePolynomial.normalize_shift, DensePolynomial.shift, ite_eq_right (by
       intro same
       have impossible : (false : Bool) = true := nonzero.symm.trans same
       cases impossible), Append.length_append, Replicate.length_replicate]

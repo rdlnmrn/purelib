@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Polynomial.Geometry.Grid.Winding
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -284,13 +283,13 @@ theorem sumValues_filter {Item : Type u} (keep : Item → Bool) (value : Item �
           rw [List.Filter.filter_cons_of_neg rejected]
           change sumValues value (tail.filter keep) =
             (if keep head then value head else 0) + sumValues (fun item => if keep item then value item else 0) tail
-          rw [if_neg rejected, Basic.zero_add]
+          rw [ite_eq_right rejected, Basic.zero_add]
           exact ih
       | true =>
           rw [List.Filter.filter_cons_of_pos selected]
           change value head + sumValues value (tail.filter keep) =
             (if keep head then value head else 0) + sumValues (fun item => if keep item then value item else 0) tail
-          rw [if_pos selected]
+          rw [ite_eq_left selected]
           exact congrArg (value head + ·) ih
 
 end Purelib.Polynomial.Geometry.Grid.CellBoundary
@@ -352,7 +351,7 @@ theorem sumValues_filter_eq_sumFin {Item : Type} (items : List Item)
               FiniteSum.Fin.sumFin (fun position : Fin tail.length =>
                 if keep (tail[position.val]'position.isLt) then
                   value (tail[position.val]'position.isLt) else 0)
-          rw [if_neg rejected, Basic.zero_add]
+          rw [ite_eq_right rejected, Basic.zero_add]
           exact ih
       | true =>
           rw [List.Filter.filter_cons_of_pos selected]
@@ -361,7 +360,7 @@ theorem sumValues_filter_eq_sumFin {Item : Type} (items : List Item)
               FiniteSum.Fin.sumFin (fun position : Fin tail.length =>
                 if keep (tail[position.val]'position.isLt) then
                   value (tail[position.val]'position.isLt) else 0)
-          rw [if_pos selected]
+          rw [ite_eq_left selected]
           exact congrArg (value head + ·) ih
 
 /-- Transport the masked filtered sum to an exact retained list length.
@@ -649,16 +648,20 @@ theorem boundaryWalk_value (cell : ClearGrid.Cell polynomial ambient) (member : 
     Cell.box, -eq_self, -iff_self]
   ring1
 
+open Riemann.Paths.PreparedPathWinding in
 /-- The displayed boundary walk has the raw winding of its exact cell box. -/
 theorem boundaryWalk_winding (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding (boundaryWalk cell
+    ClearPath.rawWinding (boundaryWalk cell
       member).path =
       Winding.Box.Basic.quadrupledBoxWinding polynomial cell.box := by
   simp only [boundaryWalk, Walks.Walk.path,
     Walks.Edge.segment, Curves.Hyperelliptic.Branches.BranchCutLifts.ClearSegment.reverse,
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding,
-      Riemann.Paths.PreparedPathWinding.ClearSegment.rawWinding_eq_coordinateWinding,
-      Riemann.Paths.PreparedPathWinding.ClearSegment.coordinateWinding, -eq_self, -iff_self]
+    ClearPath.rawWinding,
+      ClearSegment.rawWinding_eq_coordinateWinding,
+      ClearSegment.coordinateWinding, -eq_self, -iff_self]
+  rw (config := {transparency := .default})
+    [ClearSegment.rawWinding_eq_coordinateWinding]
+  dsimp only [ClearSegment.coordinateWinding]
   rw [Winding.Box.Basic.quadrupledBoxWinding_eq]
   dsimp only [Cell.box]
   ring1

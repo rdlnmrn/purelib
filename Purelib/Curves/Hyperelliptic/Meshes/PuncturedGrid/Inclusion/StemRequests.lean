@@ -1,9 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -38,14 +35,12 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.WordObs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.StemArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SourceChartAreaRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkIncrementRequests
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -54,7 +49,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkAreaRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

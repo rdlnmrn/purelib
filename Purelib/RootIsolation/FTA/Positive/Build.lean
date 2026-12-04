@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Build
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Linear
@@ -9,7 +8,6 @@ public import Purelib.RootIsolation.FTA.Positive.Input
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 import Purelib.RootIsolation.FTA.Squarefree.Input

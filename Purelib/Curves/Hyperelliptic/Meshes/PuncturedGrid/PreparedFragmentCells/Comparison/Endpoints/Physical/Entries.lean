@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.Physical
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Comparison
-import Purelib.Data.Int.Arithmetic
 import Purelib.Polynomial.Winding.Polygon.Stationary
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Paths.ClearBoxPathWinding

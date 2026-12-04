@@ -6,7 +6,6 @@ import Purelib.Approximation.Rational.Request.Square
 import Purelib.Approximation.OneSided.Located
 import Purelib.Approximation.Rational.Budget.Geometric
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Examples.Approximation.Rational.Radix.FactorialPosition.WorkedExamples
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
 public import Purelib.Geometry.Circles.Unit.Parametrization
@@ -7,13 +6,11 @@ import Purelib.Geometry.Plane.Point.Determinant
 public import Purelib.Geometry.Polygons.SignedArea.Basic
 import Purelib.Geometry.Quadrilaterals.Cyclic.SignedArea
 public import Purelib.Geometry.Triangles.SignedArea
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -37,7 +34,7 @@ the shoelace sum.  No orientation quotient, square root, or completed circle
 is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
 

@@ -23,7 +23,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

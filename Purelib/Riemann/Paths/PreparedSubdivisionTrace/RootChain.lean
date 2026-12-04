@@ -2,8 +2,6 @@ module
 
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Comparison
 public import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Paths.OwnerTracePath.StationaryHead
-import Purelib.Riemann.Integration.PreparedConstantModels.Endpoints
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
 /-! # Root chains of the same retained subdivision comparison cache
@@ -57,7 +55,7 @@ Every complete View is retained literally, including its three actual
 suffixes and their defining Option equations. The independent RootPath
 and Reference caches remain with the original input; no View is rebuilt.
 -/
-def views : ∀ {current : Endpoint}
+@[expose] def views : ∀ {current : Endpoint}
     {inherited : Owner (curve.polynomial.eval (segment.pointAt current.parameter))}
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests} {trace : Trace budget subdivision fits},
@@ -73,7 +71,7 @@ The existing comparison cache remains an input with all its independent
 Owners and paths intact. This exact view supplies the original root-chain
 operation without constructing another comparison or suffix cache.
 -/
-def rootViews {current : Endpoint}
+@[expose] def rootViews {current : Endpoint}
     {inherited : Owner (curve.polynomial.eval (segment.pointAt current.parameter))}
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests} {trace : Trace budget subdivision fits}
@@ -97,7 +95,7 @@ budget, Trace and Views. Its supplied-cache branch derives both stationary
 joins from those actual suffixes; no original preparation or advance is
 repeated to manufacture an endpoint Owner.
 -/
-def rootChain {current : Endpoint}
+@[expose] def rootChain {current : Endpoint}
     {inherited : Owner (curve.polynomial.eval (segment.pointAt current.parameter))}
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests} {trace : Trace budget subdivision fits}

@@ -4,9 +4,9 @@ public import Purelib.Integration.Polynomial.Rational.Continuous
 public import Purelib.Integration.Polynomial.Gaussian.Continuous
 public import Purelib.Polynomial.Ascending.Gaussian.RealProjection
 import Purelib.Polynomial.Ascending.Gaussian.Integral
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Constants
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-!
 # Source enclosures for original compiled Gaussian polynomial segments
 

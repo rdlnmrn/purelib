@@ -16,7 +16,7 @@ import Purelib.Integration.CCL.Program
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 
-@[expose] public section
+public section
 
 /-!
 CCL output under a positive-stride polynomial integration schedule.
@@ -44,7 +44,7 @@ theorem scheduled_first_bit :
       Partition.WorkedExamples.repeatedPath
       Partition.WorkedExamples.alternatingPolicy)
       Schedule.WorkedExamples.fast).approximation.sample _)
-  rw [Schedule.reindexCached_sample, Progressive.IntegrationPrograms.polynomialProgram_sample]
+  erw [Schedule.reindexCached_sample, Progressive.IntegrationPrograms.polynomialProgram_sample]
   decide
 
 /-- The reindexed polynomial CCL controller emits exactly the requested finite number of bits. -/

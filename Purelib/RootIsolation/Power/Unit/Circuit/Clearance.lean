@@ -20,7 +20,6 @@ public import Purelib.Polynomial.Dense.Rational.CauchyIndex.HalfPlane
 public import Purelib.RootIsolation.Power.Unit.Circuit.Point
 import Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

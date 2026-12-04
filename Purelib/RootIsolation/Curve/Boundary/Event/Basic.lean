@@ -13,7 +13,6 @@ import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.RootIsolation.Curve.Event.Analysis
 public import Purelib.RootIsolation.Curve.Event.Family
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -99,16 +98,6 @@ end
 section
 public section
 
-/-!
-# Complete condition-profile event families for one CCL boundary
-
-This module lifts the exact box-condition profiles through the already
-complete finite boundary-event family.  It also transports the existing
-pointwise locator in the safe direction: a supplied displayed rational
-polynomial root is assigned to a computed profile event.  No nonzero Sturm
-count is converted into a root-existence statement.
--/
-
 namespace Purelib.RootIsolation.Curve.Boundary.Event.Basic
 /-- The original boundary event entry retained for condition-profile refinement. -/
 abbrev
@@ -126,18 +115,6 @@ end
 
 section
 public section
-
-/-!
-# Finite ownership of persistent CCL events
-
-One boundary-event request must be compared with a complete finite family of
-pairwise-separated winding regions, not just one selected pair.  This module
-computes a single positive rational request width below every pair-specific
-width and proves uniqueness of any explicit region meeting at that request.
-
-The construction folds finite lists of displayed rationals.  It introduces
-no root set, completed point, infinite minimum, or choice operation.
--/
 
 namespace Purelib.RootIsolation.Curve.Boundary.Event.Basic
 /-- The original boundary event entry retained with its chart and complete-family provenance. -/

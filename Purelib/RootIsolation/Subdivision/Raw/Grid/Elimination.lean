@@ -11,7 +11,6 @@ import Purelib.Polynomial.Elimination.Axis.Cuts
 import Purelib.RootIsolation.State.Raw
 public import Purelib.RootIsolation.Subdivision.Raw.Grid
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -23,7 +22,6 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Grid.Four.Basic
 import Purelib.Polynomial.Clearance.Box.Refinement.Contracting
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Winding.Box.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)

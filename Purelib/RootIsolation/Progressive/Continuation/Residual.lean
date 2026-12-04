@@ -11,7 +11,6 @@ import Purelib.Polynomial.Winding.Box.Residual
 public import Purelib.RootIsolation.Progressive.Continuation.Basic
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

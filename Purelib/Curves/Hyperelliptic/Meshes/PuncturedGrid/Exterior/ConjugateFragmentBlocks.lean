@@ -36,13 +36,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateOwned
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public section
 

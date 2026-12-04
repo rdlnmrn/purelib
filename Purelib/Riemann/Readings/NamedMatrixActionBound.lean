@@ -40,8 +40,8 @@ private theorem norm_entry_le {count : Nat} (coefficients : LinearAlgebra.Gaussi
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro row
   by_cases same : row = index
-  · rw [if_pos same]
-  · rw [if_neg same]
+  · rw [ite_eq_left same]
+  · rw [ite_eq_right same]
     exact Gaussian.Basic.Canonical.normSq_nonneg _
 
 open Purelib.Algebra in

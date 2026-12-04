@@ -13,6 +13,10 @@ while the source retains the actual minimal-pole recurrence ledger.
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz.Shift
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Polynomial.Laurent
 open Basic (LaurentPolynomial)

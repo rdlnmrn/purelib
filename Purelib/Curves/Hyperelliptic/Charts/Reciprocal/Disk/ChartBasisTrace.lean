@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -32,11 +32,9 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisBoun
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisPath
 public import Purelib.Integration.Path.HomogeneousTraceConnection
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
@@ -58,7 +56,7 @@ import Purelib.Riemann.RootContinuation.RootRadialGeometry
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
-open Purelib.Approximation.Rational
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -158,7 +156,7 @@ The full endpoint potentials and paid geometric allowance remain explicit, and t
     (branch : HyperellipticReciprocal.originOrder curve = 1)
     (geometry : BasisArcGeometry path slope)
     (allowance : Coordinate) (nonnegative : 0 ≤ allowance)
-    (paid : Geometric.Basic.quarterRadius (basisArcScale basis slope) depth ≤ (4 * allowance) ^ 2) :
+    (paid : quarterRadius (basisArcScale basis slope) depth ≤ (4 * allowance) ^ 2) :
     HomogeneousTrace coefficients
       (path.segments.map (fun segment =>
         polynomials.value coefficients segment.last.root.coordinate - polynomials.value coefficients

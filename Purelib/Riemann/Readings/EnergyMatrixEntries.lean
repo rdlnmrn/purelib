@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Integration.Energy.Polygon
 
 public import Purelib.Topology.Surface.Word.Pairing
-import Purelib.Topology.Surface.Cut.CoordinatePairing
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -34,7 +33,7 @@ open Purelib.Data in
 /-- The entry probe vanishes away from both retained indices. -/
 theorem entryProbe_zero {count : Nat} {first last index : Fin count}
     (notFirst : index ≠ first) (notLast : index ≠ last) : entryProbe first last index = 0 := by
-  rw [entryProbe, if_neg notFirst, if_neg notLast, add_zero]
+  rw [entryProbe, ite_eq_right notFirst, ite_eq_right notLast, add_zero]
 
 section
 open Purelib.Algebra
@@ -48,9 +47,11 @@ theorem sum_entryProbe {count : Nat} (first last : Fin count) (weights : Fin cou
       (if index = last then weights index * (⟨0, 1⟩ : Gaussian.Basic.Canonical) else 0) := by
     unfold entryProbe
     by_cases atFirst : index = first <;>
-      (first | simp only [if_pos atFirst, -eq_self, -iff_self] | simp only [if_neg atFirst, -eq_self, -iff_self]) <;>
+      (first | simp only [ite_eq_left atFirst, -eq_self, -iff_self] | simp only [ite_eq_right atFirst,
+        -eq_self, -iff_self]) <;>
       by_cases atLast : index = last <;>
-      (first | simp only [if_pos atLast, -eq_self, -iff_self] | simp only [if_neg atLast, -eq_self, -iff_self]) <;>
+      (first | simp only [ite_eq_left atLast, -eq_self, -iff_self] | simp only [ite_eq_right atLast, -eq_self,
+        -iff_self]) <;>
       simp only [mul_add, mul_one, mul_zero, -eq_self, -iff_self] <;> rfl
   exact (FiniteSum.Fin.sumFin_congr each).trans ((FiniteSum.Fin.sumFin_add _ _).trans
     (congrArg₂ (· + ·) (FiniteSum.Fin.sumFin_ite_eq first _) (FiniteSum.Fin.sumFin_ite_eq last _)))
@@ -68,9 +69,11 @@ theorem sum_conj_entryProbe {count : Nat} (first last : Fin count) (weights : Fi
     unfold entryProbe
     rw [Gaussian.Basic.conj_add]
     by_cases atFirst : index = first <;>
-      (first | simp only [if_pos atFirst, -eq_self, -iff_self] | simp only [if_neg atFirst, -eq_self, -iff_self]) <;>
+      (first | simp only [ite_eq_left atFirst, -eq_self, -iff_self] | simp only [ite_eq_right atFirst,
+        -eq_self, -iff_self]) <;>
       by_cases atLast : index = last <;>
-      (first | simp only [if_pos atLast, -eq_self, -iff_self] | simp only [if_neg atLast, -eq_self, -iff_self]) <;>
+      (first | simp only [ite_eq_left atLast, -eq_self, -iff_self] | simp only [ite_eq_right atLast, -eq_self,
+        -iff_self]) <;>
       simp only [ oneConj, imagConj,
         Gaussian.Basic.conj_zero, mul_add, mul_one, mul_zero, mul_neg, -eq_self, -iff_self] <;> rfl
   exact (FiniteSum.Fin.sumFin_congr each).trans ((FiniteSum.Fin.sumFin_add _ _).trans

@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Apart.Sampling
@@ -13,15 +12,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Quotient
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
-import Init.Data.Nat.MinMax
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Apart

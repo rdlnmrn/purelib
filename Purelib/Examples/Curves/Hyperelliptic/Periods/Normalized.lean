@@ -6,7 +6,7 @@ import Purelib.Riemann.Periods.PeriodTheorem
 import Purelib.Examples.Riemann.ExplicitLegendreNormalizedAcquisition
 import Purelib.Tactic.QuotientFreeOmega
 
-@[expose] public section
+public section
 
 namespace Purelib.Examples.Curves.Hyperelliptic.Periods.Normalized
 

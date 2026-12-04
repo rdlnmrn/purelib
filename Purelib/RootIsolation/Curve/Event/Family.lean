@@ -13,11 +13,9 @@ import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Event.Analysis
 public import Purelib.RootIsolation.Curve.Event.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
-import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.RootIsolation.Curve.Event.Partition.Squarefree.Basic
 import Purelib.RootIsolation.Curve.Event.Partition.Subdivision
@@ -114,7 +112,7 @@ theorem eventLeaf?_eq_some
       gcdDegreePositive}
     (leaf : EventLeaf factorAnalysis) :
     eventLeaf? factorAnalysis leaf.cell leaf.member = some leaf := by
-  simp only [-eq_self, -iff_self, eventLeaf?, dif_pos leaf.countNonzero]
+  simp only [-eq_self, -iff_self, eventLeaf?, dite_eq_left leaf.countNonzero]
   rfl
 
 /-- The finite extraction is extensionally complete: every proof-bearing
@@ -200,19 +198,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Complete finite event families for one CCL boundary
-
-An unresolved Hermitian boundary can have two bounded rational charts.  The
-owner calculation must therefore retain the nonzero events of every chart,
-not merely the first nonconstant analysis.  This module flattens those
-heterogeneous chart-local families into one finite boundary family.
-
-The coverage theorem is pointwise and finite: any displayed rational
-polynomial root on the unresolved boundary is located in one explicit member
-of that computed family.  No root set or completed parameter is introduced.
--/
 
 namespace Purelib.RootIsolation.Curve.Event.Family
 /-- An original squarefree factor analysis paired with one of its retained nonzero-count event leaves. -/

@@ -12,7 +12,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Hermitian
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Separation.Certificate
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

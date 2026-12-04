@@ -7,7 +7,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Geometry.Projective.Line.Hermitian
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
 
@@ -26,7 +25,7 @@ open Purelib.Geometry.Projective.Line.Gaussian
 open Purelib.Geometry.Projective.Line.Hermitian
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free projective quadrance over constructive Gaussian fractions

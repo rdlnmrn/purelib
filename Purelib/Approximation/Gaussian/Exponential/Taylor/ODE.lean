@@ -6,7 +6,6 @@ import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 import Purelib.Polynomial.Ascending.Rational.Derivative
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib

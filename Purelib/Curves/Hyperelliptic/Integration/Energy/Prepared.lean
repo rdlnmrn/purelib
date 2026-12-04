@@ -1,13 +1,14 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate
 import Purelib.Curves.Hyperelliptic.Periods.Matrix.Positivity
@@ -36,12 +37,10 @@ public import Purelib.Topology.BranchedCover.Double.Attachment
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Group.Unbundled.Basic
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
@@ -57,6 +56,7 @@ import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 open Purelib.Data.Gaussian.Norm
@@ -88,7 +88,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 open Purelib
 open Purelib.Algebra
 open Purelib.Algebra.FiniteSum.Rational
-open Purelib.Approximation.Rational
 open Purelib.Curves
 open Purelib.Curves.Hyperelliptic.Integration.Energy
 open Purelib.Curves.Hyperelliptic.Periods.Matrix
@@ -1256,7 +1255,7 @@ theorem canonicalInverseScalar_sample_nonzero {genus : Nat}
         computed.scalar := by
     unfold canonicalScaledInverse computed sampled
     have samples :=
-      PivotedScaledInverse.completeApproximation_sample
+      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
         (geometricMatrixOfNamed data.aMatrix) sampleIndex
     rw [sample_geometricMatrixOfNamed] at samples
     exact samples.1
@@ -1275,7 +1274,7 @@ genus. -/
     (tailPositive :
       0 < Basic.normSq
             ((canonicalScaledInverse data.aMatrix).scalar.sample anchor) / 2 -
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (canonicalScaledInverse data.aMatrix).scalar.errorScale anchor) :
     PeriodMatrix.ScalarSeparationCertificate data.aMatrix :=
   PeriodMatrix.ScalarSeparationCertificate.ofSampleNonzero anchor
@@ -1289,7 +1288,7 @@ genus. -/
     (tailPositive :
       0 < Basic.normSq
             ((canonicalScaledInverse data.aMatrix).scalar.sample anchor) / 2 -
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (canonicalScaledInverse data.aMatrix).scalar.errorScale anchor) :
     ScalarCandidateLowerCertificate data.aMatrix :=
   (certificate.toScalarSeparationCertificate anchor
@@ -1304,7 +1303,7 @@ the tail-compatible theorem, with the anchor selected internally from the unifor
     (tailPositive :
       0 < Basic.normSq
             ((canonicalScaledInverse data.aMatrix).scalar.sample anchor) / 2 -
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (canonicalScaledInverse data.aMatrix).scalar.errorScale anchor) :
     ScalarTailSeparationCertificate data.aMatrix :=
   (certificate.toScalarCandidateLowerCertificate anchor
@@ -1380,7 +1379,7 @@ inverse lower bound. -/
     (tailPositive :
       0 < Basic.normSq
             ((canonicalScaledInverse data.aMatrix).scalar.sample anchor) / 2 -
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (canonicalScaledInverse data.aMatrix).scalar.errorScale anchor) :
     ScalarCandidateLowerCertificate data.aMatrix :=
   certificate.toRawSurfaceLowerCertificate.toScalarCandidateLowerCertificate
@@ -3893,7 +3892,7 @@ theorem tailSynchronizedScaledInverse_scalar_nonzero {genus : Nat}
     unfold canonicalScaledInverse inverse
       Certificate.synchronizedScaledInverse
     have samples :=
-      PivotedScaledInverse.completeApproximation_sample
+      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
         (geometricMatrixOfNamed data.aMatrix) sampleIndex
     rw [sample_geometricMatrixOfNamed] at samples
     exact samples.1

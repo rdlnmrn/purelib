@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Bivariate.Basic

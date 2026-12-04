@@ -14,7 +14,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Projective.Hermitian.Formula.Basic
 import Purelib.Geometry.Rational.Box.Refinement

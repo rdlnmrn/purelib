@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 public import Purelib.Data.Vector.DependentMatrix
 import Purelib.Data.List.Pairwise
-import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 

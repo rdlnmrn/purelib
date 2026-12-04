@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentQueries
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -35,15 +34,12 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -382,6 +378,13 @@ theorem SourceGeometry.density_bound (geometry :
     (i : Fin comparison.original.plans.length) (piece : Piece comparison occurrence i) (index :
       Nat) :
     comparison.traceDensity occurrence i piece index ≤ geometry.density := by
+  let original : PairedParentRequest.Request (curve := curve) (differential := differential)
+      regular other program.cache.parents (requested / 128) minimum := comparison.original
+  let plan : Plan (curve := curve) regular differential other original.allowance minimum :=
+    PairedParentCharts.ChartParent (curve := curve) (differential := differential) (other := other)
+      (regular := regular) (parents := program.cache.parents) (target := requested / 128)
+      (minimum := minimum) original i
+  have planMember : plan ∈ original.plans := List.getElem_mem (l := original.plans) i.isLt
   have row := PairedFragmentBlocks.le_maximum (value := id) (Data.List.OfFn.Basic.mem_ofFn.mpr ⟨piece.row, rfl⟩ :
     FamilyBounds.preOwnerCellQuery occurrence other piece.column piece.row ∈ List.ofFn (FamilyBounds.preOwnerCellQuery
       occurrence other piece.column))
@@ -404,18 +407,21 @@ theorem SourceGeometry.density_bound (geometry :
         (occurrence.recastComparison other).entered.bounds piece.column piece.row
         (comparison.entries.get i).second.localRequest index).trans (Basic.le_max_right _ _))
   have queryBound := uniform.trans queryLe
-  have parentMember := Map.mem_map_of_mem
-    (f := Plan.parent)
-    (List.getElem_mem i.isLt : PairedParentCharts.ChartParent comparison.original i ∈ comparison.original.plans)
-  have parentPresent := Eq.mp (congrArg (fun parents => comparison.Parent i ∈ parents)
-    comparison.original.parents_eq) parentMember
-  have movementBound : (comparison.Parent i).edge.pointMovement ≤ geometry.movement :=
-    (PairedFragmentBlocks.le_maximum (value := fun parent => parent.edge.pointMovement) parentPresent).trans_eq
-      geometry.movement_eq.symm
-  have source := comparison.original.plan_bounds
-    (PairedParentCharts.ChartParent comparison.original i) (List.getElem_mem i.isLt)
-  have sourceBound : comparison.sourceDensity i ≤ geometry.slope := (Basic.max_le source.1
-    source.2).trans_eq slope
+  have parentMember : plan.parent ∈ original.plans.map Plan.parent :=
+    Map.mem_map_of_mem
+      (f := fun selected : Plan (curve := curve) regular differential other original.allowance minimum =>
+        selected.parent) planMember
+  have parentPresent : plan.parent ∈ program.cache.parents :=
+    Eq.mp (congrArg (fun parents => plan.parent ∈ parents) original.parents_eq) parentMember
+  have movementBound : (comparison.Parent i).edge.pointMovement ≤ geometry.movement := by
+    change plan.parent.edge.pointMovement ≤ geometry.movement
+    exact (PairedFragmentBlocks.le_maximum
+      (value := fun parent : PreparedSubdivisionModelCore.CenteredEdge curve differential =>
+        parent.edge.pointMovement) parentPresent).trans_eq geometry.movement_eq.symm
+  have source : plan.SourceBound original.slope := original.plan_bounds plan planMember
+  have sourceBound : comparison.sourceDensity i ≤ geometry.slope := by
+    change max plan.data.sourceSlope plan.otherData.sourceSlope ≤ geometry.slope
+    exact (Basic.max_le source.1 source.2).trans_eq slope
   have weighted := (Arithmetic.mul_le_mul_of_nonneg_right_direct queryBound
     (Data.Gaussian.Norm.Basic.normSq_nonneg _)).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct movementBound

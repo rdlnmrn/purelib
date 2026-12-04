@@ -1,7 +1,6 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Triangular
-import Purelib.Data.Fin
 import Purelib.Tactic.Ring
 
 /-!

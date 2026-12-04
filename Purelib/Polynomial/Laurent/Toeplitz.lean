@@ -6,6 +6,7 @@ public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Observa
 public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Combination
 public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Recovery
 public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Selection
+import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -102,6 +103,66 @@ theorem index_eq (comparison : Comparison normalized paths clearance) :
 theorem index_eq_neg_winding (comparison : Comparison normalized paths clearance) :
     comparison.index = -comparison.circle.reading.winding :=
   comparison.index_eq.trans comparison.circle.index_eq_neg_winding
+
+/-- Read the kernel dimension of the actual retained Toeplitz recurrence normal form. -/
+@[expose] def kernelDimension (comparison : Comparison normalized paths clearance) : Nat :=
+  RootRecurrence.kernelDimension comparison.recurrence
+
+/-- Read the cokernel dimension of the actual retained Toeplitz recurrence normal form. -/
+@[expose] def cokernelDimension (comparison : Comparison normalized paths clearance) : Nat :=
+  RootRecurrence.cokernelDimension comparison.recurrence
+
+/-- The kernel dimension equals excess inside root multiplicity over the minimal pole order. -/
+theorem kernelDimension_eq (comparison : Comparison normalized paths clearance) :
+    comparison.kernelDimension =
+      comparison.circle.polynomial.inventory.insideCount -
+        Nat.min normalized.poleOrder comparison.circle.polynomial.inventory.insideCount :=
+  RootRecurrence.kernelDimension_eq comparison.recurrence
+
+/-- The cokernel dimension equals excess minimal pole order over the inside root multiplicity. -/
+theorem cokernelDimension_eq (comparison : Comparison normalized paths clearance) :
+    comparison.cokernelDimension =
+      normalized.poleOrder -
+        Nat.min normalized.poleOrder comparison.circle.polynomial.inventory.insideCount :=
+  RootRecurrence.cokernelDimension_eq comparison.recurrence
+
+/-- Scalar Coburn lemma for a nonvanishing Laurent symbol: either the Toeplitz kernel or cokernel is trivial. -/
+theorem coburn (comparison : Comparison normalized paths clearance) :
+    comparison.kernelDimension = 0 ∨ comparison.cokernelDimension = 0 :=
+  RootRecurrence.coburn comparison.recurrence
+
+/-- Minimum form of scalar Coburn's lemma: `min (dim ker) (dim coker) = 0`. -/
+theorem min_kernel_cokernel_eq_zero (comparison : Comparison normalized paths clearance) :
+    Nat.min comparison.kernelDimension comparison.cokernelDimension = 0 :=
+  RootRecurrence.min_kernel_cokernel_eq_zero comparison.recurrence
+
+/-- Fredholm index decomposition: `index = dim coker - dim ker`. -/
+theorem index_eq_cokernel_sub_kernel (comparison : Comparison normalized paths clearance) :
+    comparison.index = (comparison.cokernelDimension : Int) - (comparison.kernelDimension : Int) := by
+  rw [comparison.index_eq, comparison.cokernelDimension_eq, comparison.kernelDimension_eq]
+  let p := normalized.poleOrder
+  let m := comparison.circle.polynomial.inventory.insideCount
+  change (p : Int) - (m : Int) =
+    ((p - if p ≤ m then p else m : Nat) : Int) - ((m - if p ≤ m then p else m : Nat) : Int)
+  split <;> omega0
+
+/-- By scalar Coburn's lemma, a nonnegative Fredholm index forces a trivial Toeplitz kernel. -/
+theorem kernelDimension_eq_zero_of_index_nonneg (comparison : Comparison normalized paths clearance)
+    (nonneg : 0 ≤ comparison.index) : comparison.kernelDimension = 0 := by
+  have decomp := comparison.index_eq_cokernel_sub_kernel
+  rcases comparison.coburn with hKer | hCoker
+  · exact hKer
+  · rw [hCoker] at decomp
+    omega0
+
+/-- By scalar Coburn's lemma, a nonpositive Fredholm index forces a trivial Toeplitz cokernel. -/
+theorem cokernelDimension_eq_zero_of_index_nonpos (comparison : Comparison normalized paths clearance)
+    (nonpos : comparison.index ≤ 0) : comparison.cokernelDimension = 0 := by
+  have decomp := comparison.index_eq_cokernel_sub_kernel
+  rcases comparison.coburn with hKer | hCoker
+  · rw [hKer] at decomp
+    omega0
+  · exact hCoker
 
 /-- Checked complete original caches recover the same automatic scalar comparison. -/
 theorem ofCaches_eq_prepare (circle : Circle.Comparison normalized paths clearance)

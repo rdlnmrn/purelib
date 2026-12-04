@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Gaussian.Basic
@@ -10,13 +9,11 @@ public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -2,7 +2,6 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Inverse.Subtraction
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 public import Purelib.Data.Gaussian.Field
 

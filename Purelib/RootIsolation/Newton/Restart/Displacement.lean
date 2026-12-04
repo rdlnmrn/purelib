@@ -10,7 +10,6 @@ import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -26,7 +25,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Winding bands from displayed rational residuals

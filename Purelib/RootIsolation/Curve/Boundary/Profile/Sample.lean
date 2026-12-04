@@ -16,7 +16,6 @@ import Purelib.RootIsolation.Curve.Boundary.Profile.Boundary
 public import Purelib.RootIsolation.Curve.Boundary.Profile.Residual
 import Purelib.RootIsolation.Curve.Boundary.Profile.Separation
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -33,11 +32,9 @@ import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
 import Purelib.RationalFunctions.Curve.Nondegenerate
-import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Boundary.Event.Basic
 import Purelib.RootIsolation.Curve.Chart.Analysis
-import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 import Purelib.RootIsolation.Sturm.Track.Basic

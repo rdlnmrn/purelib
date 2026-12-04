@@ -1,14 +1,13 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Approximation.Rational.Grid.CentralThird
+public import Purelib.Data.Rat.Grid.CentralThird
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Nonzero.Search.Interval
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -26,7 +25,6 @@ bounds and the corresponding two-thirds width contraction.
 open Purelib
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.Approximation.Rational
 open Fraction.Order
 
 namespace Purelib.Polynomial.Dense.Rational.Nonzero.Search.Central
@@ -41,6 +39,22 @@ Option projection supplies the retained nonzero rational value. -/
     (degreeBound : Nat) (less : a < b) (nonzero : p.isZero = false)
     (degree : p.natDegree ≤ degreeBound) : Fraction.Rational :=
   Interval.interiorSearchValue p degreeBound (Grid.CentralThird.centralBounds less).2.1 nonzero degree
+
+/-- Search the original central candidates using the retained coefficient preparation. -/
+@[expose] public def centralSearchValueWith (p : Dense.Rational.Basic.CoordinatePolynomial)
+    (prepared : Dense.Rational.Evaluation.Prepared p.coeffs) {a b : Fraction.Rational}
+    (degreeBound : Nat) (less : a < b) (nonzero : p.isZero = false)
+    (degree : p.natDegree ≤ degreeBound) : Fraction.Rational :=
+  Interval.interiorSearchValueWith p prepared degreeBound (Grid.CentralThird.centralBounds less).2.1 nonzero degree
+
+/-- The retained table selects the exact original central candidate. -/
+public theorem centralSearchValueWith_eq (p : Dense.Rational.Basic.CoordinatePolynomial)
+    (prepared : Dense.Rational.Evaluation.Prepared p.coeffs) {a b : Fraction.Rational}
+    (degreeBound : Nat) (less : a < b) (nonzero : p.isZero = false)
+    (degree : p.natDegree ≤ degreeBound) :
+    centralSearchValueWith p prepared degreeBound less nonzero degree =
+      centralSearchValue p degreeBound less nonzero degree :=
+  Interval.interiorSearchValueWith_eq p prepared degreeBound _ nonzero degree
 
 /-- The bounded central-third search returns a nonroot strictly inside the original proper interval.
 

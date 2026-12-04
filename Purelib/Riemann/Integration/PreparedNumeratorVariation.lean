@@ -21,7 +21,6 @@ import Purelib.Polynomial.Geometry.EvaluationLower
 public import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -76,8 +75,8 @@ theorem basisNumerator_eval {count : Nat} (row : Fin count) (point : Basic.Canon
       FiniteSum.Fin.sumFin_congr (fun entry => by
         rw [Vector.Basic.vectorOfFn_apply]
         by_cases equal : entry = row
-        · rw [if_pos equal, if_pos equal, Basic.one_mul]
-        · rw [if_neg equal, if_neg equal, Basic.zero_mul])
+        · rw [ite_eq_left equal, ite_eq_left equal, Basic.one_mul]
+        · rw [ite_eq_right equal, ite_eq_right equal, Basic.zero_mul])
     _ = _ := FiniteSum.Fin.sumFin_ite_eq row _
 
 open Purelib.Algebra in
@@ -165,8 +164,8 @@ theorem basisSlope_le_total (variation : NumeratorVariation count ambient)
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro entry
   by_cases equal : entry = row
-  · rw [if_pos equal]
-  · rw [if_neg equal]
+  · rw [ite_eq_left equal]
+  · rw [ite_eq_right equal]
     exact (variation.basisSlope_positive entry).le
 
 open Purelib.Data.Gaussian in

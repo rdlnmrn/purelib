@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Group.Negation
 import Purelib.Tactic.Ring
-import Mathlib.Order.Basic
 
 /-!
 # Quarter-turn covariance of Gaussian sectors
@@ -23,7 +22,7 @@ namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Unit
 
 open Purelib.Data
 open ComplexContinuedFraction.Encoding
-open Rat
+open Purelib.Data.Rat
 
 open Purelib.Algebra.Group in
 attribute [local instance high] Negation.subNegZeroMonoid

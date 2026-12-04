@@ -1,7 +1,6 @@
 module
 public import Purelib.Control.FiniteRunner.Reachable
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step
 import Purelib.Approximation.Gaussian.Name.Coherent

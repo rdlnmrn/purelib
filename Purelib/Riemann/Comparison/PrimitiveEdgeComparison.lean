@@ -6,7 +6,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Comparison
 import Purelib.Riemann.Normalization.InverseRootComparison
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Power
@@ -27,12 +27,12 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
@@ -508,7 +508,7 @@ structure PrimitiveEdgeAccuracy {polynomial numerator : Polynomial} {leftBox rig
   scale_eq : scale = 12 * (left.bound + right.bound) * (bounds.weight pairs) * normSq (finish - start)
   /-- The retained simultaneous model-refinement index selected for the target. -/ index : Nat
   /-- The retained scale's quarter-radius at the chosen index is strictly below the target. -/ accurate :
-    Geometric.Basic.quarterRadius scale index < target
+    quarterRadius scale index < target
 
 constructive_injectivity PrimitiveEdgeAccuracy
 
@@ -549,9 +549,9 @@ theorem refined_scale_lt (request : PrimitiveEdgeAccuracy bounds left right star
       bounds.weight pairs * normSq (finish - start) < target := by
   have identity : 12 * ((left.refine request.index).bound + (right.refine request.index).bound) *
       bounds.weight pairs * normSq (finish - start) =
-      Geometric.Basic.quarterRadius request.scale request.index := by
+      quarterRadius request.scale request.index := by
     rw [left.refine_bound, right.refine_bound, request.scale_eq]
-    simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+    simp only [quarterRadius_eq_mul_pow]
     ring1
   exact identity.trans_lt request.accurate
 

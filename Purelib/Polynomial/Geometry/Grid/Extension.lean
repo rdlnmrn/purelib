@@ -132,7 +132,7 @@ The two original central scans depend only on the retained eliminant and
 the numerical box endpoints. Local ambient and clearance proofs do not
 change the selected point, including at repeated source occurrences.
 -/
-def gapPoint {degreeBound : Nat}
+@[expose] def gapPoint {degreeBound : Nat}
     (elimination : AxisEliminationCertificate polynomial degreeBound)
     (inner : Box) (proper : inner.Proper) : Gaussian.Basic.Canonical :=
   Gaussian.Basic.point (Gap.verticalGapCoordinate elimination proper.1)

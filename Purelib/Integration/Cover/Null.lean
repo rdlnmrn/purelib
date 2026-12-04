@@ -7,8 +7,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Integration.Cell.Basic
 public import Purelib.Measure.Box.Null
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Integration.Box.Cell
 public import Purelib.Integration.Cover.Cells
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -384,7 +384,8 @@ theorem prepareStationaryAt_lower_zero {start finish : Gaussian} (segment : Axis
     (avoidsZero : segment.Avoids 0) (avoidsOne : segment.Avoids 1) :
     (segment.prepareStationaryAt 0 (by constructor <;> decide)
       avoidsZero avoidsOne).samples.1.parameters.lower = 0 := by
-  rewrite [prepareStationaryAt_samples, ProjectionCollision.prepareStationarySamples_window]
+  rewrite (config := {transparency := .default})
+    [prepareStationaryAt_samples, ProjectionCollision.prepareStationarySamples_window]
   exact ProjectionCollision.prepareOwnerWindow_lower_zero _ avoidsZero avoidsOne rfl _
 
 /-- The original stationary piece at parameter one ends at that exact original unit endpoint. -/
@@ -392,7 +393,8 @@ theorem prepareStationaryAt_upper_one {start finish : Gaussian} (segment : AxisS
     (avoidsZero : segment.Avoids 0) (avoidsOne : segment.Avoids 1) :
     (segment.prepareStationaryAt 1 (by constructor <;> decide)
       avoidsZero avoidsOne).samples.1.parameters.upper = 1 := by
-  rewrite [prepareStationaryAt_samples, ProjectionCollision.prepareStationarySamples_window]
+  rewrite (config := {transparency := .default})
+    [prepareStationaryAt_samples, ProjectionCollision.prepareStationarySamples_window]
   exact ProjectionCollision.prepareOwnerWindow_upper_one _ avoidsZero avoidsOne rfl _
 
 end Purelib.Curves.Legendre.Paths.AxisSegment

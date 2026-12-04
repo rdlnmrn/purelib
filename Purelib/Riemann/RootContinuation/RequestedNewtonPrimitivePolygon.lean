@@ -34,17 +34,15 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveTotals
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveAreaReadback
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedVertices
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate

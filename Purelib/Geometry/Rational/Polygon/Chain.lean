@@ -1,6 +1,7 @@
 module
 public import Purelib.Data.Gaussian.Basic
 import Init.Prelude
+import Purelib.Data.List.Reverse
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 
@@ -69,3 +70,51 @@ def repeatClosedVertices (base : Canonical)
 end Purelib.Geometry.Rational.Polygon.Chain
 
 end
+
+public section
+
+namespace Purelib.Geometry.Rational.Polygon.Chain
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.List
+
+/-- Reverse the original complete vertex word and retain every preceding vertex as an ordered target. -/
+@[expose] def reversedTargets (start : Canonical) (vertices : List Canonical) : List Canonical :=
+  (start :: vertices).reverse.tail
+
+/-- The reversed complete original word begins at its actual original terminal vertex. -/
+theorem reverse_word (start : Canonical) (vertices : List Canonical) :
+    (start :: vertices).reverse = terminal start vertices :: reversedTargets start vertices := by
+  induction vertices generalizing start with
+  | nil => rfl
+  | cons finish remaining retained =>
+      have word := (Reverse.reverse_cons start (finish :: remaining)).trans
+        (congrArg (fun values : List Canonical => values ++ [start]) (retained finish))
+      have targets := congrArg List.tail word
+      change reversedTargets start (finish :: remaining) = reversedTargets finish remaining ++ [start] at targets
+      exact word.trans (congrArg (List.cons (terminal finish remaining)) targets.symm)
+
+/-- Reversal follows the original tail in reverse order and then returns across the original first occurrence. -/
+theorem reversedTargets_cons (start finish : Canonical) (remaining : List Canonical) :
+    reversedTargets start (finish :: remaining) = reversedTargets finish remaining ++ [start] := by
+  have word := (Reverse.reverse_cons start (finish :: remaining)).trans
+    (congrArg (fun values : List Canonical => values ++ [start]) (reverse_word finish remaining))
+  exact congrArg List.tail word
+
+/-- Reversal retains the exact number of original directed edge occurrences. -/
+theorem length_reversedTargets (start : Canonical) (vertices : List Canonical) :
+    (reversedTargets start vertices).length = vertices.length := by
+  have counted := (Reverse.length_reverse (start :: vertices)).symm.trans
+    (congrArg List.length (reverse_word start vertices))
+  exact (Nat.succ.inj counted).symm
+
+/-- Traversing the complete reversed original target word returns to its original source vertex. -/
+theorem terminal_reversedTargets (start : Canonical) (vertices : List Canonical) :
+    terminal (terminal start vertices) (reversedTargets start vertices) = start := by
+  cases vertices with
+  | nil => rfl
+  | cons finish remaining =>
+      rewrite [reversedTargets_cons]
+      exact terminal_append_singleton _ start _
+
+end Purelib.Geometry.Rational.Polygon.Chain

@@ -6,7 +6,6 @@ public import Purelib.Integration.Cell.Basic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Integral
 import Purelib.Measure.Weighted.Basic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section

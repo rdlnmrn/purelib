@@ -10,7 +10,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact affine reparameterization of the finite Cauchy index
@@ -66,8 +66,8 @@ theorem endpointVariation2_affine (chain :
     Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2 (chain.map fun polynomial => subst polynomial
       origin slope) point =
       Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2 chain (origin + slope * point) := by
-  unfold Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2
-  rw [affine_evaluations]
+  rw [Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2_readback,
+    Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2_readback, affine_evaluations]
 end Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation.Affine
 
 end

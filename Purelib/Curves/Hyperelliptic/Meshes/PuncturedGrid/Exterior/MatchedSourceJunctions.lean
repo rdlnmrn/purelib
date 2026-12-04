@@ -49,7 +49,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -70,7 +69,6 @@ import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularAxisParameterRange
 import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
 import Purelib.Riemann.Integration.RectangularRefinementSigns
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.RectangularFaceModels

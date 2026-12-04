@@ -22,11 +22,9 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CircuitRegularIndices
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedFaceLookup
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 
 public section

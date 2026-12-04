@@ -7,7 +7,7 @@ public import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Measure.Event.RationalOrder
 
 section
-@[expose] public section
+public section
 
 /-!
 # Uniform stability of constructive finite quantiles

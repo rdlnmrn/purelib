@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.Gaussian.Basic
@@ -14,7 +13,6 @@ import Purelib.Integration.Energy.Polygon
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Data.Gaussian.Norm.Sum.Prefix
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 public import Purelib.Integration.Path.IncrementArea
 import Purelib.Topology.Polygon.Stokes
@@ -24,10 +22,8 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Topology.Surface.Sewing.SewnPathRequests
 import Purelib.Topology.Surface.Sewing.SewnBoundaryMagnitude
 import Purelib.Integration.Path.IncrementAreaComparison
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic

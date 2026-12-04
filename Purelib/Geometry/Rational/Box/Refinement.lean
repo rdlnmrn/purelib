@@ -4,7 +4,6 @@ public import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-meta import Mathlib.Tactic.Linter.Lint
 import Mathlib.Order.Basic
 
 open Purelib
@@ -97,6 +96,11 @@ theorem refines_refl (B : Rational.Box) : B.Refines
   ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
 
 namespace Refines
+
+/-- Equal boxes refine one another through their original whole-box equality. -/
+theorem of_eq {inner outer : Rational.Box} (equal : inner = outer) : inner.Refines outer := by
+  cases equal
+  exact refines_refl inner
 
 /-- Compose coordinatewise box refinements. -/
 theorem trans {A B C : Rational.Box} (hAB :

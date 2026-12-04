@@ -10,14 +10,11 @@ import Purelib.Geometry.Quadrilaterals.Basic
 public import Purelib.Geometry.Quadrilaterals.Cyclic.Circumquadrance.Polynomial
 import Purelib.Geometry.Quadrilaterals.Cyclic.Determinant
 import Purelib.Geometry.Trigonometry.QuadTriple.Quadruple
-import Purelib.LinearAlgebra.Coordinates3.Matrix
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 public import Purelib.Geometry.Quadrilaterals.Cyclic.Basic
 import Purelib.Algebra.Group.Negation
 import Purelib.Data.Nat.Order

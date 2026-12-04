@@ -26,13 +26,10 @@ import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
 import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalFragmentIndices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalSourceParameters
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
@@ -46,7 +43,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -205,13 +201,13 @@ theorem buildHorizontal_parameter_bounds
   constructor
   · intro i
     dsimp only [JoinedFragmentFamily.buildHorizontal, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     have bounds := SourceBlockParameters.horizontalParameters_bounds trace (Fin.cast left.boundaryColumns_eq i)
       (sources.get (Fin.cast left.boundaryColumns_eq i)).block sourceFirst sourceLast
     exact ⟨rfl, bounds.1, bounds.2.1, bounds.2.2⟩
   · intro i
     dsimp only [JoinedFragmentFamily.buildHorizontal, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     exact ⟨rfl, fun _ => rfl⟩
 
 /-- The actual vertical family retains each source block's orientation, endpoints and dyadic step bounds, with constant
@@ -254,13 +250,13 @@ theorem buildVertical_parameter_bounds
   constructor
   · intro i
     dsimp only [JoinedFragmentFamily.buildVertical, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     have bounds := SourceBlockParameters.verticalParameters_bounds trace (Fin.cast left.boundaryRows_eq i)
       (sources.get (Fin.cast left.boundaryRows_eq i)).block sourceFirst sourceLast
     exact ⟨rfl, bounds.1, bounds.2.1, bounds.2.2⟩
   · intro i
     dsimp only [JoinedFragmentFamily.buildVertical, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     exact ⟨rfl, fun _ => rfl⟩
 
 end MatchedSides

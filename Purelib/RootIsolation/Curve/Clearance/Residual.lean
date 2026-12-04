@@ -15,7 +15,6 @@ public import Purelib.RationalFunctions.Curve.Substitution.Bounds
 import Purelib.RationalFunctions.Curve.Substitution.GCD
 public import Purelib.RootIsolation.Curve.Clearance.Global
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Pair.Basic

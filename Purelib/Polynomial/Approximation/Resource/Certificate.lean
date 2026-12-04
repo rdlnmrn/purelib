@@ -29,7 +29,6 @@ import Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Resource
 public import Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field

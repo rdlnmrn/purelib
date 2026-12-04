@@ -1,8 +1,7 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Cast
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
@@ -12,17 +11,15 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Differentials
 
@@ -64,7 +61,7 @@ public def snapshot (polynomial : SquareFactor.GaussianPolynomial) (request : Sq
               (Data.Gaussian.Norm.Basic.normSq segment.direction)
               (Data.Gaussian.Norm.Basic.normSq_nonneg segment.direction) target positive
             some (decide (0 < resolution.rootDiameter ∧
-              Geometric.Basic.quarterRadius resolution.parameterScale resolution.minimumDepth +
+              quarterRadius resolution.parameterScale resolution.minimumDepth +
                 resolution.rootScale * resolution.rootDiameter < target))
         | .endpointObstruction .. | .inconclusive .. => none
   else none

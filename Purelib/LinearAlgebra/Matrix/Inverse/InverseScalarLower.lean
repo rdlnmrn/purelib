@@ -1,27 +1,23 @@
 module
 import Purelib.LinearAlgebra.Matrix.Permutation
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.Gaussian.Norm.Basic
+public import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.LinearAlgebra.Matrix.Basic
+public import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.LinearAlgebra.Matrix.Blocks
 import Purelib.LinearAlgebra.Matrix.Schur
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+public import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 import Purelib.LinearAlgebra.Matrix.Inverse.SchurActionLower
-public import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.LinearAlgebra.Matrix.Inverse.ActionPivot
 import Purelib.LinearAlgebra.Matrix.Inverse.InverseAggregateLower
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Rat.Fraction.Field
+public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 
 open Purelib.Data.Rat.Fraction.Order
@@ -33,14 +29,12 @@ open Purelib.Data.Rat
 
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
-open Purelib.Riemann
-
 @[expose] public section
 
 /-! An explicit positive lower bound for the actual pivot-complete inverse scalar in every finite dimension. -/
 namespace Purelib.LinearAlgebra.Matrix.Inverse.InverseScalarLower
 
-open Purelib.Data.Rat.Fraction.Compatibility
+open Purelib.LinearAlgebra.Gaussian.Norm (coefficientNormSq)
 
 /-- The recursive bound pays the finite pivot count and both conjugate-weighted aggregations. -/
 def scalarNormLower : Nat →
@@ -68,15 +62,9 @@ theorem scalarNormLower_positive : ∀
 /-- The finite sum of coefficient squared norms is nonnegative. -/
 private theorem
   coefficientNorm_nonnegative {size :
-  Nat} (coefficients : Gaussian.Energy.GaussianVector size) :
-    0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := open Purelib.Algebra in by
-  have bound := PivotedScaledInverse.coordinateSum_mono (fun _ : Fin size => 0) (fun index =>
-    Basic.normSq (coefficients index))
-    (fun index => Basic.normSq_nonneg (coefficients index))
-  rw [FiniteSum.Fin.sumFin_zero] at bound
-  have read := FiniteSum.Fin.sumFin_congr (fun index : Fin size =>
-    Basic.normSq_eq_canonical (coefficients index))
-  exact bound.trans_eq read
+  Nat} (coefficients : Data.Vector Data.Gaussian.Basic.Canonical size) :
+    0 ≤ coefficientNormSq coefficients :=
+  Gaussian.Norm.coefficientNormSq_nonnegative coefficients
 
 /-- Quantitative completeness of the canonical fraction-free inverse, without a caller pivot or determinant certificate.
 -/
@@ -84,8 +72,8 @@ theorem
   completeScaledInverse_norm_lower :
   ∀ {size : Nat} (matrix : PivotedScaledInverse.Square size) (lower : Fraction.Rational),
     0 < lower →
-    (∀ coefficients, lower * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (∀ coefficients, lower * coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients matrix)) →
     scalarNormLower size lower ≤ Basic.normSq
       (PivotedScaledInverse.completeScaledInverse matrix).scalar
@@ -102,9 +90,9 @@ theorem
         rw [ActionPivot.pivotMatrix_zero_head]
         exact pivotBound
       have pivotCoercive := ActionPivot.pivotMatrix_zero_action_lower matrix pivot lower coercive
-      have smallerCoercive (coefficients : Gaussian.Energy.GaussianVector size) :
-          (lower * pivotFloor) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-            Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+      have smallerCoercive (coefficients : Data.Vector Data.Gaussian.Basic.Canonical size) :
+          (lower * pivotFloor) * coefficientNormSq coefficients ≤
+            coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
             coefficients (Schur.schur pivoted)) :=
         (Arithmetic.mul_le_mul_of_nonneg_right_direct
           (Arithmetic.mul_le_mul_of_nonneg_left_direct headBound positive.le)

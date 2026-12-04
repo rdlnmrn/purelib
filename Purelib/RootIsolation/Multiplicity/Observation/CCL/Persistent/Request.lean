@@ -12,21 +12,11 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.CCL.Progressive.Cursor.Request
 public import Purelib.Data.CCL.Transducer.Machine.History
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
-import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
-import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Multiplicity.Observation.CCL.Name
 import Purelib.RootIsolation.Multiplicity.Observation.CCL.Numerical
-import Purelib.RootIsolation.Track.Basic
 
 open Purelib.Data.Rat
 

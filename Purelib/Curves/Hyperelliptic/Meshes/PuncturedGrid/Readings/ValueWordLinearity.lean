@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Data.Gaussian.Cast
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic

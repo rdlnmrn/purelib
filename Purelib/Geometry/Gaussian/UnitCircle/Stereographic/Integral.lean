@@ -13,8 +13,6 @@ public import Purelib.Polynomial.Ascending.Rational.Geometric
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation.Composition
 import Purelib.Polynomial.Ascending.Rational.Geometric.Cayley
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Power
-import Purelib.Data.Rat.Fraction.Power.Order
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -22,6 +20,7 @@ import Purelib.Geometry.Projective.Homography.Cayley.Bounds
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite polynomial integration of the original logarithmic circle tangent
 
@@ -207,11 +206,11 @@ theorem polynomial_error_le (degree : Nat) (time : Fraction.Rational)
 
 /-- The finite squared-error allowance of the original logarithmic-tangent polynomial stage. -/
 @[expose] def allowance (index : Nat) : Fraction.Rational :=
-  Geometric.Basic.quarterRadius (1 / 256) index
+  quarterRadius (1 / 256) index
 
 /-- Every retained stage allowance is nonnegative. -/
 theorem allowance_nonnegative (index : Nat) : 0 ≤ allowance index :=
-  Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index
+  quarterRadius_nonneg (by decide +kernel) index
 
 /-- The displayed stage shift gives the original tangent polynomial its retained quarter-radius allowance.
 
@@ -236,7 +235,7 @@ theorem stage_error_le (index : Nat) (time : Fraction.Rational)
       ring1
     _ = allowance index := by
       rw [show (4 * (1 / 4 : Fraction.Rational) ^ 5) = 1 / 256 by decide +kernel,
-        allowance, Geometric.Basic.quarterRadius_eq_mul_pow]
+        allowance, quarterRadius_eq_mul_pow]
 
 /-- One retained tangent polynomial and its actual original endpoint observations form the stage's integration cell.
 
@@ -311,7 +310,7 @@ theorem polynomial_later_close {earlier later : Nat} (order : earlier ≤ later)
       (Evaluation.eval (polynomial (later + 4)) ⟨time, 0⟩ -
         Evaluation.eval (polynomial (earlier + 4)) ⟨time, 0⟩) ≤ 4 * allowance earlier := by
   have laterBound := (stage_error_le later time nonnegative upper).trans
-    (Geometric.Basic.quarterRadius_antitone (by decide +kernel) order)
+    (quarterRadius_antitone (by decide +kernel) order)
   have earlierBound := stage_error_le earlier time nonnegative upper
   have estimate := Norm.Bounds.normSq_sub_le_via
     (Evaluation.eval (polynomial (later + 4)) ⟨time, 0⟩) (Tangent.logarithmicVelocity time)
@@ -332,7 +331,7 @@ errors and the retained order between their finite stages.
 -/
 theorem sample_later_close {earlier later : Nat} (order : earlier ≤ later) :
     Norm.Basic.normSq ((model later).integralSample - (model earlier).integralSample) ≤
-      Geometric.Basic.quarterRadius (1 / 16) earlier := by
+      quarterRadius (1 / 16) earlier := by
   let difference := Ascending.Gaussian.Arithmetic.add (polynomial (later + 4))
     (Ascending.Gaussian.Arithmetic.scale (-1) (polynomial (earlier + 4)))
   let differenceCell := CellModel.exact 0 1 difference
@@ -363,12 +362,12 @@ theorem sample_later_close {earlier later : Nat} (order : earlier ≤ later) :
   rw [readback] at estimate
   calc
     _ ≤ 2 * (4 * allowance earlier) := estimate
-    _ = Geometric.Basic.quarterRadius (1 / 32) earlier := by
-      rw [allowance, Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+    _ = quarterRadius (1 / 32) earlier := by
+      rw [allowance, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       calc
         _ = (8 * (1 / 256 : Fraction.Rational)) * (1 / 4 : Fraction.Rational) ^ earlier := by ring1
         _ = _ := by rw [show (8 * (1 / 256 : Fraction.Rational)) = 1 / 32 by decide +kernel]
-    _ ≤ _ := Geometric.Basic.quarterRadius_scale_mono (by decide +kernel) earlier
+    _ ≤ _ := quarterRadius_scale_mono (by decide +kernel) earlier
 
 /-- The retained finite tangent polynomials have a common pointwise quadrance ceiling.
 
@@ -379,7 +378,7 @@ theorem polynomial_normSq_le (index : Nat) (time : Fraction.Rational)
     (nonnegative : 0 ≤ time) (upper : time ≤ 1) :
     Norm.Basic.normSq (Evaluation.eval (polynomial (index + 4)) ⟨time, 0⟩) ≤ 9 := by
   have errorBound := (stage_error_le index time nonnegative upper).trans
-    (Geometric.Basic.quarterRadius_le_scale (by decide +kernel) index)
+    (quarterRadius_le_scale (by decide +kernel) index)
   have decomposition : Evaluation.eval (polynomial (index + 4)) ⟨time, 0⟩ =
       (Evaluation.eval (polynomial (index + 4)) ⟨time, 0⟩ - Tangent.logarithmicVelocity time) +
         Tangent.logarithmicVelocity time := by ring1
@@ -421,7 +420,7 @@ finite movement and center certificates.
   modelAllowance_le := by
     intro index
     rw [model_aggregateAllowance]
-    exact Geometric.Basic.quarterRadius_scale_mono (by decide +kernel) index
+    exact quarterRadius_scale_mono (by decide +kernel) index
   later_close := by
     intro earlier later order
     rw [← Norm.Basic.normSq_eq_canonical]
@@ -465,7 +464,7 @@ theorem initial_separated :
     let state := Refinement.State.initial channel
     2 * (channel.name.process.ball state.source).radiusSq <
       Norm.Basic.normSq (channel.name.process.ball state.source).center := by
-  change 2 * Geometric.Basic.quarterRadius (1 / 16) 0 < Norm.Basic.normSq (program.model 0).integralSample
+  change 2 * quarterRadius (1 / 16) 0 < Norm.Basic.normSq (program.model 0).integralSample
   rw [initial_sample, initial_scalar]
   decide +kernel
 

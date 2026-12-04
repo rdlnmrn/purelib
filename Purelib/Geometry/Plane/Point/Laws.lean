@@ -1,11 +1,10 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Point.Basic
 
 open Purelib.Geometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 3 finite examples

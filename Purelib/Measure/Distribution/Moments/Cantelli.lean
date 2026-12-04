@@ -3,9 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Moments.Covariance
 import Purelib.Measure.Distribution.Stability
@@ -19,7 +17,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # One-sided finite moment inequalities

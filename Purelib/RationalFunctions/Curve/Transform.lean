@@ -8,7 +8,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 public import Purelib.Polynomial.Dense.Arithmetic
 public import Purelib.RationalFunctions.Curve.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Projective.Homography
@@ -185,20 +184,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Nondegeneracy of the finite CCL boundary charts
-
-Every active curve source is a genuine rational line or a nonzero-radius
-circle transported by an invertible finite homography.  Consequently its
-homogeneous denominator is a represented nonzero coordinate polynomial, and
-its affine values are injective at non-pole parameters.
-
-The final theorem uses only finitely many parameters: one denominator-safe
-point in each of `natDegree + 1` disjoint unit intervals.  If both cleared
-coordinates vanished identically, these points would give too many distinct
-displayed roots of the original Gaussian-rational polynomial.
--/
-
 namespace Purelib.RationalFunctions.Curve
 namespace NondegenerateHelpers
 
@@ -249,17 +234,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Bounded finite charts for CCL branch boundaries
-
-Circle boundaries use the primary and reciprocal stereographic charts on the
-fixed rational cell `[-1,1]`.  Coordinate-line boundaries use one symmetric
-cell whose radius is computed from a coefficient majorant for the affine
-numerator and an explicitly supplied positive lower bound for the affine
-denominator.  Each chart is immediately sent through the finite cleared-gcd
-and Sturm event classifier.
--/
 
 namespace Purelib.RationalFunctions.Curve
 

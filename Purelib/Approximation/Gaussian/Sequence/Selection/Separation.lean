@@ -6,7 +6,6 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.List.Minimum
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

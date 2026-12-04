@@ -1,6 +1,5 @@
 module
 public import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic

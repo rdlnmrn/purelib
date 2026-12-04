@@ -7,7 +7,6 @@ import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 public import Purelib.Topology.Knot.Braid.Word.Writhe
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Int.Defs
 
 namespace Purelib.Topology.Knot.Braid.Artin
 

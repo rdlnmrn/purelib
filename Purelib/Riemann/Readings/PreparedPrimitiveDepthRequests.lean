@@ -1,20 +1,19 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Rational.Budget.Spatial
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Riemann.Paths.PreparedCheckedPrimitivePaths
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControlledRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.Readings.UniformPreparedRequests
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 public section
 

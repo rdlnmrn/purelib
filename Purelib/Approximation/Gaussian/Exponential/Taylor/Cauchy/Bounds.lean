@@ -7,7 +7,7 @@ import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Approximation.Gaussian.Exponential.Taylor.Basic
 import Purelib.Approximation.Gaussian.Exponential.Taylor.Bounds
 public import Purelib.Approximation.Gaussian.Exponential.Taylor.Cauchy
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.FiniteSum.Bounds
 import Purelib.Data.Gaussian.FiniteSum.Geometric
 import Purelib.Data.Gaussian.Norm.Basic
@@ -18,16 +18,13 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Geometric.Bounds
 import Purelib.Data.Rat.Geometric.Quarter
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Data.Nat.Cast.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 section
@@ -41,7 +38,6 @@ open Purelib
 open Purelib.Algebra.FiniteSum
 open Purelib.Approximation.Gaussian.Exponential
 open Purelib.Approximation.Gaussian.Exponential.Taylor
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.FiniteSum
 open Purelib.Data.Nat
@@ -181,7 +177,7 @@ theorem truncatedExp_addition_error_even {x y : Basic.Canonical}
         (Basic.truncatedExp x (2 * index + 2) *
             Basic.truncatedExp y (2 * index + 2) -
           Basic.truncatedExp (x + y) (2 * index + 2)) ≤
-      Geometric.Basic.quarterRadius 16 index := by
+      quarterRadius 16 index := by
   rw [truncatedExp_mul_sub_truncatedExp_eq_upper]
   calc
     Norm.Basic.normSq (cauchyUpperTail x y (2 * index + 2)) ≤
@@ -189,7 +185,7 @@ theorem truncatedExp_addition_error_even {x y : Basic.Canonical}
           (4 * (1 / 4 : Fraction.Rational) ^ (2 * index + 2 - 1)) :=
       cauchyUpperTail_normSq_le xUnit yUnit
         (Nat.succ_le_succ (Nat.zero_le (2 * index + 1)))
-    _ = Geometric.Basic.quarterRadius 16 index :=
+    _ = quarterRadius 16 index :=
       Bounds.even_cauchy_bound_identity index
 end Purelib.Approximation.Gaussian.Exponential.Taylor.Cauchy.Bounds
 

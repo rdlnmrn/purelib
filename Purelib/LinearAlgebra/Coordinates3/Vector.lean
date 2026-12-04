@@ -8,7 +8,6 @@ public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Group.Negation
 -- Public scalar numerals retain their explicit successor certificates.
 public import Purelib.Data.Nat.Order
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -1351,7 +1350,6 @@ end Purelib.LinearAlgebra.Coordinates3
 
 end
 
-section
 public section
 namespace Purelib.LinearAlgebra.Coordinates3.Vector
 
@@ -1395,8 +1393,6 @@ public theorem
       _ = right.s := by rw [reverseCancel, one_mul]
 
 end Purelib.LinearAlgebra.Coordinates3.Vector
-end
-
 end
 
 section

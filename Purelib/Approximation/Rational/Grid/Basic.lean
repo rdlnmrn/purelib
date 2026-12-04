@@ -11,13 +11,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Rounding.Nearest
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Int.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -136,6 +134,32 @@ theorem gridDenominator_minimal {radius : Fraction.Rational} (radiusPositive : 0
   simp only [Fraction.Arithmetic.normalizedDiv_eq]
   dsimp only [reciprocal] at floorLtCandidate
   exact Nat.succ_le_of_lt floorLtCandidate
+
+/-- Explicit upper bound on the nearest-rounding grid denominator in terms of the positive radius:
+`(gridDenominator radius : Rational) ≤ (1 / 2) / radius + 1`. -/
+theorem gridDenominator_le {radius : Fraction.Rational} (positive : 0 < radius) :
+    (gridDenominator radius : Fraction.Rational) ≤
+      (1 / 2 : Fraction.Rational) / radius + 1 := by
+  let reciprocal := (1 / 2 : Fraction.Rational) / radius
+  have reciprocalNonnegative : (0 : Fraction.Rational) ≤ reciprocal :=
+    (Fraction.Order.Field.div_pos_direct (by decide) positive).le
+  have floorNonnegative : 0 ≤ Floor.floor reciprocal :=
+    (Floor.intCast_le_iff_floor 0 reciprocal).mp reciprocalNonnegative
+  have retainedFloor : ((Floor.floor reciprocal).toNat : Int) = Floor.floor reciprocal := by
+    cases value : Floor.floor reciprocal with
+    | ofNat value => rfl
+    | negSucc value => simp only [value] at floorNonnegative; cases floorNonnegative
+  have denominatorCast :
+      (gridDenominator radius : Fraction.Rational) =
+        ((Floor.floor reciprocal : Int) : Fraction.Rational) + 1 := by
+    unfold gridDenominator
+    simp only [Fraction.Arithmetic.normalizedDiv_eq]
+    dsimp only [reciprocal]
+    rw [NatCast.add, Nat.cast_one, ← Int.cast_natCast, retainedFloor]
+  have floorLe : ((Floor.floor reciprocal : Int) : Fraction.Rational) ≤ reciprocal :=
+    (Floor.intCast_le_iff_floor (Floor.floor reciprocal) reciprocal).mpr (Int.le_refl _)
+  rw [denominatorCast]
+  exact Fraction.Order.Arithmetic.add_le_add_right_direct floorLe 1
 
 /-- The nearest grid coordinate to a displayed rational center, with half-integer ties sent
 upward. -/

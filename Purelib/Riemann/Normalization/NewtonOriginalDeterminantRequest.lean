@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing
 public import Purelib.Riemann.Normalization.NewtonOriginalDeterminantDecay
 import Purelib.Riemann.Normalization.NewtonCanonicalDeterminantRequest
 import Purelib.Riemann.Branches.NewtonRequestedCutBudget
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops

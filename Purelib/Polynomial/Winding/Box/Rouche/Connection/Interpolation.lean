@@ -4,8 +4,6 @@ public import Purelib.Polynomial.Winding.Box.Rouche.Connection
 public import Purelib.Polynomial.Clearance.Box.Dominance.Scale
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Algebra.Ring.Normalization
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -40,12 +38,12 @@ representation contains leading zeros.
 /-- The zero-parameter reading is the exact original base coefficient polynomial. -/
 theorem at_zero {base target : CoefficientPolynomial} {box : Box}
     (certificate : OrientedRouche base target box) : certificate.polynomialAt 0 = base := by
-  rw [polynomialAt, if_pos rfl]
+  rw [polynomialAt, ite_eq_left rfl]
 
 /-- The unit-parameter reading is the exact original target coefficient polynomial. -/
 theorem at_one {base target : CoefficientPolynomial} {box : Box}
     (certificate : OrientedRouche base target box) : certificate.polynomialAt 1 = target := by
-  rw [polynomialAt, if_neg (by decide), if_pos rfl]
+  rw [polynomialAt, ite_eq_right (by decide), ite_eq_left rfl]
 
 /-- Every interpolated reading has exactly the affine polynomial evaluation of the retained perturbation. -/
 theorem eval_at {base target : CoefficientPolynomial} {box : Box}
@@ -66,7 +64,7 @@ theorem eval_at {base target : CoefficientPolynomial} {box : Box}
     change base.eval value + certificate.perturbation.eval value =
       base.eval value + 1 * certificate.perturbation.eval value
     rw [one_mul]
-  · rw [polynomialAt, if_neg zero, if_neg one, DensePolynomial.eval_add, DensePolynomial.eval_scale]
+  · rw [polynomialAt, ite_eq_right zero, ite_eq_right one, DensePolynomial.eval_add, DensePolynomial.eval_scale]
 
 /-- The scaled perturbation gives an oriented Rouché certificate to its actual coefficient sum. -/
 @[expose] def scaled {base target : CoefficientPolynomial} {box : Box}

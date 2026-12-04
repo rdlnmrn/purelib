@@ -1,6 +1,6 @@
 module
 
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Integration.Polynomial.Rational.Path.Basic
@@ -12,6 +12,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -32,7 +33,6 @@ supplied finite program.
 namespace Purelib.Integration.Program.Rational
 section RefinementProgram
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Polynomial.Rational.Path in
 open Purelib.Integration.Program.Rational in
 set_option genInjectivity false in
@@ -47,13 +47,12 @@ structure Basic.RefinementProgram.ReversalModels (program :
     (model index).integralSample = -(program.model index).integralSample
   /-- The retained reversed model allowance satisfies the original geometric bound. -/ aggregate_le : ∀ index,
     (model index).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius program.errorScale index
+      quarterRadius program.errorScale index
 
 constructive_injectivity Basic.RefinementProgram.ReversalModels
 
 namespace Reversal.RefinementProgram.ReversalModels
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Polynomial.Rational.Path in
 open Purelib.Integration.Program.Rational in
 /-- Build retained program reversal models from the exact original path reversals and allowance bounds. -/
@@ -62,7 +61,7 @@ def ofPathReversals (program :
     (reversals : ∀ index, Basic.PathModel.Reversal (program.model index))
     (aggregate_le : ∀ index,
       ((program.model index).reverse (reversals index)).aggregateAllowance ≤
-        Geometric.Basic.quarterRadius
+        quarterRadius
           program.errorScale index) : Basic.RefinementProgram.ReversalModels program :=
   { model := fun index => (program.model index).reverse (reversals index)
     integral_eq := by

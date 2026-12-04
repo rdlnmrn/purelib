@@ -1,6 +1,6 @@
 module
 import Purelib.Algebra.FiniteSum.Rational.Squares
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -19,9 +19,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 
 public import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 public import Purelib.Riemann.Paths.PathArea
-import Purelib.Riemann.RootContinuation.PreparedRefinementRootEndpoints
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Integration.PreparedConstantModels
 public import Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
@@ -32,7 +30,6 @@ import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -43,6 +40,7 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Riemann.Comparison
 
 open Purelib.Data.Rat.Fraction.Order
@@ -185,14 +183,14 @@ private theorem charges_le (request : LocalRequest parent count target)
   | @cons child children head tail ih =>
       have coefficientLe :
           4 * normSq ((PreparedPrimitiveSamples.differentialNumerator differential).eval (child.edge.point 0)) *
-            Geometric.Basic.quarterRadius request.neighborhood.inverseErrorScale request.request.index ≤
+            quarterRadius request.neighborhood.inverseErrorScale request.request.index ≤
               localCoefficient request :=
         Arithmetic.mul_le_mul_of_nonneg_right_direct
           (Arithmetic.mul_le_mul_of_nonneg_left_direct
             (request.request.numerator_le _
               (PreparedNestedPrimitiveComparison.LocalRequest.child_inside request head 0
               child.edge.baseInside)) (by decide))
-          (Geometric.Basic.quarterRadius_nonneg request.neighborhood.inverseErrorScale_positive.le _)
+          (quarterRadius_nonneg request.neighborhood.inverseErrorScale_positive.le _)
       have pointNonnegative : 0 ≤ child.edge.pointMovement := Norm.Basic.normSq_nonneg (child.edge.point 1 -
         child.edge.point 0)
       have square : child.edge.pointMovement ^ 2 ≤ distance * child.edge.pointMovement :=
@@ -221,7 +219,7 @@ private theorem charges_le (request : LocalRequest parent count target)
           ring1))
       exact (Arithmetic.add_le_add_direct childLe
         (ih fun other member => movements other (List.mem_cons_of_mem child member))).trans_eq (by
-          simp only [movementSum, List.map_cons, PathModel.totalWeightedAllowance, List.foldr_cons]
+          simp only [movementSum, List.map_cons, PathModel.totalWeightedAllowance_cons]
           ring1)
 
 open Purelib.Data.Gaussian in

@@ -3,7 +3,6 @@ module
 public import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Process.Apart
 
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Approximation

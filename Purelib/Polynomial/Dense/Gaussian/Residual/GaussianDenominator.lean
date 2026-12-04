@@ -6,9 +6,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Basic
 import Purelib.Tactic.Ring
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.GaussianInt.Conjugate
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.Gaussian.Basic

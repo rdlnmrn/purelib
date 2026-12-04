@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Measure.Event.RationalOrder
 import Purelib.Measure.Sampling.Statistic
@@ -9,7 +7,7 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.Distribution.Empirical.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite empirical quantile certificates

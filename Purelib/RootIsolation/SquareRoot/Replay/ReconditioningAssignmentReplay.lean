@@ -10,7 +10,6 @@ import Purelib.Riemann.RootContinuation.SquareRootReconditioning
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 public import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

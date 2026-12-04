@@ -3,7 +3,6 @@ public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Init.Prelude
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

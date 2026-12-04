@@ -4,7 +4,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Data.Nat.Order
-import Purelib.Data.List.Append
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Polygon.Chain
 import Purelib.Polynomial.Dense.Gaussian.Basic

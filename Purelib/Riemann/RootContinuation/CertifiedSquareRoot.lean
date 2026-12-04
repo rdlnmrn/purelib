@@ -19,7 +19,7 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -30,7 +30,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Riemann.RootContinuation.SquareRootContinuation
 public import Purelib.Riemann.Branches.SquareRootSheets
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -45,11 +44,11 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Approximation.Gaussian.Name.Coherent
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -165,7 +164,7 @@ theorem sample_residual_le {parameter : Gaussian} {ambient : Box}
     normSq
         ((approximation track).sample index *
             (approximation track).sample index - parameter) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (CoherentRoot.residualScale
           (Gaussian.rootPolynomial parameter
             SquareRootDegree.degreeTwo)
@@ -205,7 +204,7 @@ theorem sample_residual_lt_target {parameter : Gaussian} {ambient : Box}
     (Gaussian.rootPolynomial parameter
       SquareRootDegree.degreeTwo)
     ambient track
-  have baseSmall : Geometric.Basic.quarterRadius scale
+  have baseSmall : quarterRadius scale
       (baseIndex track) <
       SquareRootSheets.residualTarget parameter := by
     exact Geometric.Search.firstQuarterBelow_accurate scale
@@ -220,7 +219,7 @@ theorem sample_residual_lt_target {parameter : Gaussian} {ambient : Box}
     rw [Gaussian.rootPolynomial_degree]
     exact SquareRootDegree.degreeTwo.positive) selected
   rw [Gaussian.rootPolynomial_eval] at raw
-  have selectedSmall : Geometric.Basic.quarterRadius scale selected <
+  have selectedSmall : quarterRadius scale selected <
       SquareRootSheets.residualTarget parameter :=
     (quarterRadius_antitone
       (CoherentRoot.residualScale_nonneg
@@ -261,7 +260,7 @@ theorem residualIndex_accurate {parameter : Gaussian} {ambient : Box}
       (Gaussian.rootPolynomial parameter
         SquareRootDegree.degreeTwo) ambient)
     (target : Coordinate) (positive : 0 < target) :
-    Geometric.Basic.quarterRadius
+    quarterRadius
         (CoherentRoot.residualScale
           (Gaussian.rootPolynomial parameter
             SquareRootDegree.degreeTwo)
@@ -460,8 +459,8 @@ while retaining pointwise square samples. -/
   let scale := 4 * source.centerBound *
     CoherentRoot.scale track
   { sample := fun index => source.sample index * source.sample index
-    radiusSq := Geometric.Basic.quarterRadius scale
-    radiusSq_nonneg := Geometric.Basic.quarterRadius_nonneg
+    radiusSq := quarterRadius scale
+    radiusSq_nonneg := quarterRadius_nonneg
       (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by decide)
           source.centerBound_nonneg)
@@ -470,7 +469,7 @@ while retaining pointwise square samples. -/
       intro earlier later order
       have movement := source.later_close order
       have sourceRadiusLe : source.radiusSq earlier <=
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (CoherentRoot.scale track) earlier :=
         quarterRadius_antitone
           (CoherentRoot.scale_positive track).le
@@ -480,19 +479,19 @@ while retaining pointwise square samples. -/
       have firstTerm :
           Norm.Basic.normSq ((source.sample later - source.sample earlier) *
               source.sample later) <=
-            Geometric.Basic.quarterRadius
+            quarterRadius
                 (CoherentRoot.scale track) earlier *
               source.centerBound := by
         rw [Norm.Basic.normSq_mul]
         exact Arithmetic.mul_le_mul_direct
           (movement.trans sourceRadiusLe) (source.sample_bounded later)
-          (Norm.Basic.normSq_nonneg _) (Geometric.Basic.quarterRadius_nonneg
+          (Norm.Basic.normSq_nonneg _) (quarterRadius_nonneg
             (CoherentRoot.scale_positive track).le earlier)
       have secondTerm :
           Norm.Basic.normSq (source.sample earlier *
               (source.sample later - source.sample earlier)) <=
             source.centerBound *
-              Geometric.Basic.quarterRadius
+              quarterRadius
                 (CoherentRoot.scale track) earlier := by
         rw [Norm.Basic.normSq_mul]
         exact Arithmetic.mul_le_mul_direct
@@ -521,17 +520,17 @@ while retaining pointwise square samples. -/
                 (source.sample later - source.sample earlier))) :=
           Norm.Bounds.normSq_add_le_two _ _
         _ <= 2 *
-            (Geometric.Basic.quarterRadius
+            (quarterRadius
                 (CoherentRoot.scale track) earlier *
                 source.centerBound +
               source.centerBound *
-                Geometric.Basic.quarterRadius
+                quarterRadius
                   (CoherentRoot.scale track) earlier) :=
           Arithmetic.mul_le_mul_of_nonneg_left_direct
             (add_le_add firstTerm secondTerm) (by decide)
-        _ = Geometric.Basic.quarterRadius scale earlier := by
-          rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-            Geometric.Basic.quarterRadius_eq_mul_pow]
+        _ = quarterRadius scale earlier := by
+          rw [quarterRadius_eq_mul_pow,
+            quarterRadius_eq_mul_pow]
           dsimp only [scale]
           ring1
     refineIndex current target _ :=
@@ -592,7 +591,7 @@ below the requested tolerance. -/
         SquareRootDegree.degreeTwo)
       ambient track
     let index := Geometric.Search.firstQuarterBelow scale start target
-    have radiusSmall : Geometric.Basic.quarterRadius scale index < target :=
+    have radiusSmall : quarterRadius scale index < target :=
       Geometric.Search.firstQuarterBelow_accurate scale
         (CoherentRoot.residualScale_nonneg
           (Gaussian.rootPolynomial parameter

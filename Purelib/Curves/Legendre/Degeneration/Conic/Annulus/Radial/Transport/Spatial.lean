@@ -5,13 +5,12 @@ public import Purelib.Polynomial.Clearance.Box.Region.Point
 public import Purelib.Riemann.Paths.ClearBoxPaths
 public import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Arithmetic
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual cleared spatial connectors on a retained radial quarter
 
 The original requested-time readings supply their actual spatial endpoints.
@@ -221,7 +220,7 @@ theorem target_inside_of_payment (source : Source reading prepared)
 
 /-- The source's computed dyadic squared-width payment places that same original endpoint in its cleared square. -/
 theorem target_inside (source : Source reading prepared)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum) :
     source.box.Contains (coordinate site parameter scale quarter positive last) :=
   source.target_inside_of_payment (payment.trans
     (Geometric.Search.firstQuarterBelow_accurate
@@ -235,7 +234,7 @@ spatial endpoints come from the original quarter coordinate law; a separate
 Connector retains the supplied original target root-reading cache.
 -/
 def geometry (source : Source reading prepared)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum) :
     ClearBoxPaths.Route (Paths.polynomial parameter) source.box
       (coordinate site parameter scale quarter positive first)
       (coordinate site parameter scale quarter positive last) :=
@@ -249,7 +248,7 @@ container. Its complete route equation retains the computed local clearance
 factory; no target cubic owner is identified with a later continued owner.
 -/
 @[expose] def Connector (source : Source reading prepared) (target : Reading actual last lastInside)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum) : Type 1 :=
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum) : Type 1 :=
   { retained : Reading actual last lastInside // retained = target } ×
     { route : ClearBoxPaths.Route (Paths.polynomial parameter) source.box
         (coordinate site parameter scale quarter positive first)
@@ -257,7 +256,7 @@ factory; no target cubic owner is identified with a later continued owner.
 
 /-- Store the exact supplied original target and actual cleared spatial geometry without querying either root again. -/
 @[expose] def connect (source : Source reading prepared) (target : Reading actual last lastInside)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum) :
     source.Connector target payment :=
   let route := source.geometry payment
   ⟨⟨target, rfl⟩, ⟨route, rfl⟩⟩
@@ -265,7 +264,7 @@ factory; no target cubic owner is identified with a later continued owner.
 namespace Connector
 
 variable {source : Source reading prepared} {suppliedTarget : Reading actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum}
 
 /-- Read the identical original complete target quarter Reading, preserving its separate cofactor and cubic owners. -/
 @[expose] def target (connector : source.Connector suppliedTarget payment) :
@@ -287,12 +286,12 @@ theorem geometry_eq (connector : source.Connector suppliedTarget payment) :
 
 /-- Connecting keeps the supplied original target query as one complete cache. -/
 theorem connect_target (source : Source reading prepared) (targetReading : Reading actual last lastInside)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum) :
     (source.connect targetReading payment).target = targetReading := rfl
 
 /-- The connected route is the original constructed spatial geometry on that same retained request payment. -/
 theorem connect_geometry (source : Source reading prepared) (targetReading : Reading actual last lastInside)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 source.minimum) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 source.minimum) :
     (source.connect targetReading payment).geometry = source.geometry payment := rfl
 
 end Connector

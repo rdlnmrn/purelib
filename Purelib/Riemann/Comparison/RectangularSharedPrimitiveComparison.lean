@@ -2,7 +2,6 @@ module
 public import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Norm.Basic
@@ -15,7 +14,7 @@ public import Purelib.Riemann.Integration.RectangularSharedPrimitives
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial
 
-@[expose] public section
+public section
 
 /-!
 # Comparing different meshes using the same numerical primitive bank

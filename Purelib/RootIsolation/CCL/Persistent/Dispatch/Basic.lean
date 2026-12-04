@@ -10,11 +10,10 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.CCL.Persistent.Controller.Basic
 public import Purelib.RootIsolation.CCL.Persistent.Next.Strict
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 public import Purelib.RootIsolation.CCL.Persistent.Terminal.Prepare
 public import Purelib.RootIsolation.Curve.Boundary.Analysis
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic

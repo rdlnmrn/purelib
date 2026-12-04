@@ -146,8 +146,6 @@ theorem
         i j).exterior))) := by
   rw [assembly.localTotal_eq, assembly.exterior_eq_values, mesh.pieces.localBoundary_combination,
     mesh.exteriorSides_combination, mesh.exteriorJoins_combination]
-  conv_lhs => simp only [(pairs _ _).localTotal_eq, (pairs _ _).exterior_eq_values, mul_sub, mul_add,
-    FiniteSum.Fin.sumFin_sub, FiniteSum.Fin.sumFin_add, -eq_self, -iff_self]
   conv_rhs => simp only [(pairs _ _).localTotal_eq, (pairs _ _).exterior_eq_values, mul_sub, mul_add,
     FiniteSum.Fin.sumFin_sub, FiniteSum.Fin.sumFin_add, -eq_self, -iff_self]
 

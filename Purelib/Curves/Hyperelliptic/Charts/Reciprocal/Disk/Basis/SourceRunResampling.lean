@@ -32,11 +32,9 @@ import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.WeightedResampling
 import Purelib.Integration.Path.Dyadic.SourceDyadicResampling
 public import Purelib.Integration.Path.ConjugatePathReadback
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -100,7 +98,7 @@ open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements)
 open Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon (dyadicArea)
 open Purelib.Integration.Path.IncrementArea (pathArea)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}

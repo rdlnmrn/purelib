@@ -16,7 +16,6 @@ public import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Nat.Coprime.Basic
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction
@@ -24,7 +23,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
@@ -486,13 +484,21 @@ structure Realization {start finish : Basic.Canonical} {left : Owner (polynomial
 
 constructive_injectivity Realization
 
+/-- Select a reading index on a supplied original tail, at or after its required native floor. -/
+def ReadingIndex :=
+  ∀ {parameter : Data.Gaussian.Basic.Canonical} {owner : Owner parameter}, OwnerTail owner →
+    (minimum : Nat) → {index : Nat // minimum ≤ index}
+
 open Purelib.Data.Gaussian in
 open Purelib.Data in
-/-- Realize the original owner path while reusing its retained link tails and satisfying both endpoint index floors.
+/-- Realize the original owner path after paying one additional request at each actual vertex.
 
-The empty case selects one reading beyond both floors and the supplied tail start. Each nonempty step reuses its
-original tails, recursively selected next reading and retained edge realization. -/
-def realizeFromTail : ∀ {start finish : Basic.Canonical} {left : Owner (polynomial.eval start)}
+Select each index on the same outgoing tail, or the same final incoming
+tail, after combining all incident and endpoint floors. The selected
+reading is acquired once and serves both incident links.
+-/
+@[specialize] def realizeFromTailWith (select : ReadingIndex) :
+  ∀ {start finish : Basic.Canonical} {left : Owner (polynomial.eval start)}
     {right : Owner (polynomial.eval finish)} (path : OwnerPath polynomial start left finish right)
     (_incoming : OwnerTail left) (startMinimum finishMinimum : Nat), Realization path startMinimum finishMinimum
   | _, _, _, _, .nil point owner, tail, startMinimum, finishMinimum =>
@@ -511,17 +517,18 @@ def realizeFromTail : ∀ {start finish : Basic.Canonical} {left : Owner (polyno
       have finishBound : finishMinimum ≤ max startMinimum finishMinimum := by
         rw [Nat.Order.max_eq_natMax]
         exact Nat.Order.le_max_right _ _
-      let reading := OwnerTail.Reading.acquire tail index tailBound
+      let selected := select tail index
+      let reading := OwnerTail.Reading.acquire tail selected.val (tailBound.trans selected.property)
       let sample : OwnerReading owner := ⟨tail, reading⟩
       { first := sample
         last := sample
-        first_ge := startBound.trans floorBound
-        last_ge := finishBound.trans floorBound
+        first_ge := startBound.trans (floorBound.trans selected.property)
+        last_ge := finishBound.trans (floorBound.trans selected.property)
         roots := []
         chain := .nil sample.value point
         terminal_root := rfl }
   | _, _, _, _, .cons edge tail, _incoming, startMinimum, finishMinimum =>
-      let rest := realizeFromTail tail edge.rightTail edge.rightIndex finishMinimum
+      let rest := realizeFromTailWith select tail edge.rightTail edge.rightIndex finishMinimum
       let index := max startMinimum edge.leftIndex
       have startBound : startMinimum ≤ index := by
         dsimp only [index]
@@ -531,16 +538,39 @@ def realizeFromTail : ∀ {start finish : Basic.Canonical} {left : Owner (polyno
         dsimp only [index]
         rw [Nat.Order.max_eq_natMax]
         exact Nat.Order.le_max_right _ _
-      let first := OwnerTail.Reading.acquire edge.leftTail index (edge.left_ge.trans edgeBound)
+      let selected := select edge.leftTail index
+      have selectedEdge : edge.leftIndex ≤ selected.val := edgeBound.trans selected.property
+      let first := OwnerTail.Reading.acquire edge.leftTail selected.val (edge.left_ge.trans selectedEdge)
       let second := rest.first.inTail edge.rightTail (edge.right_ge.trans rest.first_ge)
-      let certificate := edge.realize first second edgeBound rest.first_ge
+      let certificate := edge.realize first second selectedEdge rest.first_ge
       { first := ⟨edge.leftTail, first⟩
         last := rest.last
-        first_ge := startBound
+        first_ge := startBound.trans selected.property
         last_ge := rest.last_ge
         roots := rest.first.value :: rest.roots
         chain := .cons certificate rest.chain
         terminal_root := rest.terminal_root }
+
+open Purelib.Data.Gaussian in
+/-- Realize the original owner path at its native incident and endpoint floors on the supplied tails. -/
+def realizeFromTail {start finish : Basic.Canonical} {left : Owner (polynomial.eval start)}
+    {right : Owner (polynomial.eval finish)} (path : OwnerPath polynomial start left finish right)
+    (incoming : OwnerTail left) (startMinimum finishMinimum : Nat) : Realization path startMinimum finishMinimum :=
+  path.realizeFromTailWith (fun _ index => ⟨index, Nat.le_refl index⟩) incoming startMinimum finishMinimum
+
+open Purelib.Data.Gaussian in
+/-- Realize the exact original path, with a request at every selected native vertex.
+
+The nonempty path keeps its outgoing tail. The empty path acquires one
+original tail shared by both endpoint roles.
+-/
+@[inline] def realizeWith {start finish : Basic.Canonical} {left : Owner (polynomial.eval start)}
+    {right : Owner (polynomial.eval finish)} (path : OwnerPath polynomial start left finish right)
+    (select : ReadingIndex) (startMinimum finishMinimum : Nat) : Realization path startMinimum finishMinimum :=
+  match path with
+  | .nil point owner =>
+      realizeFromTailWith select (.nil point owner) (OwnerTail.acquire owner) startMinimum finishMinimum
+  | .cons edge tail => realizeFromTailWith select (.cons edge tail) edge.leftTail startMinimum finishMinimum
 
 open Purelib.Data.Gaussian in
 /-- Produce a retained sampled trace of the original owner path beyond the supplied endpoint index floors.
@@ -550,9 +580,7 @@ A nonempty path reuses its first link's original tail; only an empty path acquir
 def realize {start finish : Basic.Canonical} {left : Owner (polynomial.eval start)}
     {right : Owner (polynomial.eval finish)} (path : OwnerPath polynomial start left finish right)
     (startMinimum finishMinimum : Nat) : Realization path startMinimum finishMinimum :=
-  match path with
-  | .nil point owner => realizeFromTail (.nil point owner) (OwnerTail.acquire owner) startMinimum finishMinimum
-  | .cons edge tail => realizeFromTail (.cons edge tail) edge.leftTail startMinimum finishMinimum
+  path.realizeWith (fun _ index => ⟨index, Nat.le_refl index⟩) startMinimum finishMinimum
 
 section
 

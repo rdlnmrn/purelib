@@ -8,7 +8,7 @@ import Purelib.Geometry.Plane.Reflection.Line
 
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Geometry.Plane.Line.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 

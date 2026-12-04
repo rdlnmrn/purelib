@@ -1,4 +1,6 @@
 module
+import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Gaussian.Basic
@@ -653,14 +655,14 @@ theorem coordinateSum_single (value : Fraction.Rational) : ∀ position count,
                 (fun index => if index = count then value else 0) count = 0 := by
           rw [coordinateSum_congr_lt count (by
             intro index order
-            rw [if_neg (Nat.ne_of_lt order)])]
+            rw [ite_eq_right (Nat.ne_of_lt order)])]
           exact coordinateSum_all_zero (fun _ => (0 : Fraction.Rational))
             (fun _ => rfl) count
-        rw [if_pos rfl, prefixZero,
+        rw [ite_eq_left rfl, prefixZero,
           _root_.zero_add]
       · have earlier : position < count :=
           Nat.lt_of_le_of_ne (Nat.le_of_lt_succ order) final
-        rw [if_neg (Ne.symm final),
+        rw [ite_eq_right (Ne.symm final),
           coordinateSum_single value position count earlier]
         ring1
 
@@ -707,5 +709,140 @@ theorem term_le_prefixSum (count : Nat) (term : Nat → Fraction.Rational)
             (Fraction.Order.Arithmetic.add_le_add_direct (nonnegative 0) (le_refl _)))
 
 end
+
+end Purelib.Algebra.FiniteSum.Prefix
+
+namespace Purelib.Algebra.FiniteSum.Prefix
+
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat
+open Purelib.Data.Rat.Fraction.Order
+
+/-- A small actual accumulated sum leaves a positive rational denominator. -/
+private theorem growth_denominator (accumulated : Rational) (small : accumulated ≤ 1 / 2) : 0 < 1 - accumulated :=
+  (by decide : (0 : Rational) < 1 / 2).trans_le
+    ((show (1 : Rational) / 2 = 1 - 1 / 2 by decide).trans_le
+      (Arithmetic.sub_le_sub_left_direct small 1))
+
+/-- The original nonnegative increment pays one reciprocal growth step. -/
+private theorem reciprocal_growth (accumulated increment : Rational)
+    (partialNonnegative : 0 ≤ accumulated) (incrementNonnegative : 0 ≤ increment)
+    (small : accumulated ≤ 1 / 2) (nextSmall : accumulated + increment ≤ 1 / 2) :
+    (1 + increment) / (1 - accumulated) ≤ 1 / (1 - (accumulated + increment)) := by
+  apply Field.div_le_div_of_cross (growth_denominator accumulated small)
+    (growth_denominator (accumulated + increment) nextSmall)
+  have nonnegative := Arithmetic.add_le_add_direct
+    (Arithmetic.mul_nonneg_direct incrementNonnegative partialNonnegative)
+    (Arithmetic.sq_nonneg_direct increment)
+  exact Arithmetic.le_of_sub_nonneg_direct (nonnegative.trans_eq (by ring1))
+
+/-- The same finite scalar recurrence follows its actual partial-sum reciprocal payment. -/
+private theorem growth_core (energy increment accumulated : Nat → Rational) (count : Nat)
+    (initialNonnegative : 0 ≤ energy 0) (initial : accumulated 0 = 0)
+    (partials : ∀ index, index < count → accumulated (index + 1) = accumulated index + increment index)
+    (increments : ∀ index, index < count → 0 ≤ increment index)
+    (small : ∀ index, index ≤ count → accumulated index ≤ 1 / 2)
+    (growth : ∀ index, index < count → energy (index + 1) ≤ (1 + increment index) * energy index) :
+    ∀ index, index ≤ count → 0 ≤ accumulated index ∧ energy index ≤ energy 0 / (1 - accumulated index)
+  | 0, _ => by
+      have quotient := Fraction.Field.div_mul_cancel_of_ne (energy 0) 1 (by decide)
+      rewrite [Fraction.Field.mul_one_direct] at quotient
+      refine ⟨(Basic.le_refl (0 : Rational)).trans_eq initial.symm, ?_⟩
+      rewrite [initial, show (1 : Rational) - 0 = 1 by ring1]
+      exact (Basic.le_refl (energy 0)).trans_eq quotient.symm
+  | index + 1, bound => by
+      have previousBound : index ≤ count := (Nat.le_succ index).trans bound
+      have previous := growth_core energy increment accumulated count initialNonnegative initial partials
+        increments small growth index previousBound
+      have incrementNonnegative := increments index bound
+      have nextPartial := partials index bound
+      have nextNonnegative := Arithmetic.add_le_add_direct previous.1 incrementNonnegative
+      have multiplierNonnegative := Arithmetic.add_le_add_direct
+        (by decide : (0 : Rational) ≤ 1) incrementNonnegative
+      have reciprocal := reciprocal_growth (accumulated index) (increment index) previous.1 incrementNonnegative
+        (small index previousBound) (nextPartial.symm.trans_le (small (index + 1) bound))
+      have advanced := (growth index bound).trans
+        (Arithmetic.mul_le_mul_of_nonneg_left_direct previous.2 multiplierNonnegative)
+      have paid := Arithmetic.mul_le_mul_of_nonneg_left_direct reciprocal initialNonnegative
+      refine ⟨(show (0 : Rational) = 0 + 0 by ring1).trans_le (nextNonnegative.trans_eq nextPartial.symm), ?_⟩
+      calc
+        energy (index + 1) ≤ (1 + increment index) * (energy 0 / (1 - accumulated index)) := advanced
+        _ = energy 0 * ((1 + increment index) / (1 - accumulated index)) := by
+          simp only [Fraction.Field.div_eq_mul_inv_direct]
+          ring1
+        _ ≤ energy 0 * (1 / (1 - (accumulated index + increment index))) := paid
+        _ = energy 0 / (1 - accumulated (index + 1)) := by
+          rewrite [← nextPartial]
+          simp only [Fraction.Field.div_eq_mul_inv_direct]
+          ring1
+
+/-- Division by the fixed half reads twice the same original rational weight. -/
+private theorem divide_half (value : Rational) : value / (1 / 2) = 2 * value := by
+  apply Fraction.Field.mul_right_cancel_of_ne (by decide : (1 : Rational) / 2 ≠ 0)
+  rewrite [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide : (1 : Rational) / 2 ≠ 0)]
+  calc
+    value = value * 1 := (Fraction.Field.mul_one_direct value).symm
+    _ = value * ((2 : Rational) * (1 / 2)) :=
+      congrArg (fun coefficient : Rational => value * coefficient) (by decide : (1 : Rational) = 2 * (1 / 2))
+    _ = _ := by ring1
+
+/-- A reciprocal energy payment bounds the actual difference from its original initial value. -/
+private theorem growth_excess (current initial accumulated : Rational)
+    (paid : current * (1 - accumulated) ≤ initial) : current - initial ≤ accumulated * current := by
+  have translated := Arithmetic.add_le_add_direct paid (Basic.le_refl (accumulated * current - initial))
+  exact (show current - initial = current * (1 - accumulated) + (accumulated * current - initial) by ring1).trans_le
+    (translated.trans_eq (by ring1))
+
+/-- Nonnegative finite growth with small retained accumulated sums has a uniform rational energy bound.
+
+The partial-sum equations and scalar growth estimates concern the supplied
+original families. Every bounded prefix has energy at most twice its initial
+value, and its increase is paid by twice that value times the same accumulated
+sum. Zero initial energy needs no division or separate construction.
+-/
+public theorem growth_le (energy increment accumulated : Nat → Rational) (count : Nat)
+    (initialNonnegative : 0 ≤ energy 0) (initial : accumulated 0 = 0)
+    (partials : ∀ index, index < count → accumulated (index + 1) = accumulated index + increment index)
+    (increments : ∀ index, index < count → 0 ≤ increment index)
+    (small : ∀ index, index ≤ count → accumulated index ≤ 1 / 2)
+    (growth : ∀ index, index < count → energy (index + 1) ≤ (1 + increment index) * energy index)
+    (index : Nat) (within : index ≤ count) :
+    0 ≤ accumulated index ∧ energy index ≤ energy 0 / (1 - accumulated index) ∧
+      energy index ≤ 2 * energy 0 ∧ energy index - energy 0 ≤ 2 * energy 0 * accumulated index := by
+  have core := growth_core energy increment accumulated count initialNonnegative initial partials increments
+    small growth index within
+  have denominator := growth_denominator (accumulated index) (small index within)
+  have floor : (1 : Rational) / 2 ≤ 1 - accumulated index :=
+    (show (1 : Rational) / 2 = 1 - 1 / 2 by decide).trans_le
+      (Arithmetic.sub_le_sub_left_direct (small index within) 1)
+  have upper := core.2.trans ((Field.div_le_div_of_nonneg_left_direct initialNonnegative
+    (by decide : (0 : Rational) < 1 / 2) floor).trans_eq (divide_half (energy 0)))
+  have multiplied := (Field.le_div_iff_pos denominator).mp core.2
+  have error := (growth_excess _ _ _ multiplied).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct upper core.1)
+  exact ⟨core.1, core.2, upper, error.trans_eq (by ring1)⟩
+
+end Purelib.Algebra.FiniteSum.Prefix
+
+namespace Purelib.Algebra.FiniteSum.Prefix
+
+open Purelib.Data.Rat
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat.Fraction.Order
+
+/-- A genuine common entry bound pays the original finite coordinate prefix by its actual count. -/
+public theorem coordinateSum_le_mul (term : Nat → Rational) (upper : Rational) : ∀ count,
+    (∀ index, index < count → term index ≤ upper) → coordinateSum term count ≤ (count : Rational) * upper
+  | 0, _ => by
+      change (0 : Rational) ≤ 0 * upper
+      rewrite [Fraction.Field.zero_mul_direct]
+      exact Basic.le_refl _
+  | count + 1, bounded => by
+      have previous := coordinateSum_le_mul term upper count
+        (fun index within => bounded index (Nat.lt_succ_of_lt within))
+      have next := Arithmetic.add_le_add_direct previous (bounded count (Nat.lt_succ_self count))
+      rewrite [coordinateSum_succ, Fraction.Cast.natCast_add_direct]
+      change coordinateSum term count + term count ≤ ((count : Rational) + 1) * upper
+      exact next.trans_eq (by ring1)
 
 end Purelib.Algebra.FiniteSum.Prefix

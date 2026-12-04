@@ -15,7 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Product
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Transport
 import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)

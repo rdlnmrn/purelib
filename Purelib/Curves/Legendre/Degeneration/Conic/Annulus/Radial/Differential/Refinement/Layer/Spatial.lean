@@ -6,10 +6,9 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differen
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Query
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Distance
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Dyadic
-import Purelib.Data.List.Membership
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual finer-layer source queries and internally paid sharp spatial geometry
 
 The original scalar Layer supplies its exact pieces and cached source
@@ -73,10 +72,10 @@ variable {initial : Piece data actual accuracy} {depth : Nat} (layer : Layer ini
 /-- The exact original layer width equation pays every original piece at any chosen sufficient finite depth. -/
 theorem width_le (minimum : Nat) (enough : minimum ≤ depth)
     (piece : Piece data actual layer.accuracy) (member : piece ∈ layer.pieces) :
-    piece.span.width ^ 2 ≤ Geometric.Basic.quarterRadius 1 minimum := by
+    piece.span.width ^ 2 ≤ quarterRadius 1 minimum := by
   rewrite [layer.widths piece member]
-  exact (Geometric.Basic.quarterRadius_scale_mono initial.width_sq_le_one depth).trans
-    (Geometric.Basic.quarterRadius_antitone (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1) enough)
+  exact (quarterRadius_scale_mono initial.width_sq_le_one depth).trans
+    (quarterRadius_antitone (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1) enough)
 
 variable {start finish : Fraction.Rational}
 variable (chain : Interval.Chain start finish (Piece.chartIntervals layer.pieces))
@@ -94,7 +93,7 @@ theorem next_width :
 /-- The original width and Chain derive the depth-seven sharp-box payment for these literal cached source queries. -/
 theorem next_payment (enough : 7 ≤ depth) :
     ((layer.pieces[index + 1]'nextBound).span.lower - (layer.pieces[index]'bound).span.lower) ^ 2 ≤
-      Geometric.Basic.quarterRadius 1 7 := by
+      quarterRadius 1 7 := by
   rewrite [layer.next_width chain index bound nextBound]
   exact layer.width_le 7 enough _ (List.getElem_mem bound)
 

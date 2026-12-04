@@ -6,7 +6,7 @@ public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Positive natural casts to canonical rationals

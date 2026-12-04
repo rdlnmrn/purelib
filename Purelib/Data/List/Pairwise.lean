@@ -4,8 +4,6 @@ import Purelib.Data.List.Membership
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Separation
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Data.List
 
 open Purelib.Geometry.Rational (Box)
@@ -217,19 +215,7 @@ end
 end
 
 section
-@[expose] public section
-
-/-!
-# Finite ownership of persistent CCL events
-
-One boundary-event request must be compared with a complete finite family of
-pairwise-separated winding regions, not just one selected pair.  This module
-computes a single positive rational request width below every pair-specific
-width and proves uniqueness of any explicit region meeting at that request.
-
-The construction folds finite lists of displayed rationals.  It introduces
-no root set, completed point, infinite minimum, or choice operation.
--/
+public section
 
 namespace Purelib.Data.List.Pairwise
 
@@ -257,13 +243,7 @@ end Purelib.Data.List.Pairwise
 end
 
 section
-@[expose] public section
-
-/-!
-# Ordered retained list entries
-
-A pairwise relation holds between retained entries whose finite indices are ordered.
--/
+public section
 
 namespace Purelib.Data.List.Pairwise
 
@@ -308,3 +288,36 @@ public theorem ordered_eq {Alpha : Type} {key : Alpha → Fraction.Rational} {en
         · exact ih (List.pairwise_cons.mp ordered).2 firstMember secondMember
 
 end Purelib.Data.List.Pairwise
+
+public section
+
+namespace Purelib.Data.List.Pairwise
+
+universe u
+
+variable {Item : Type u} {relation : Item → Item → Prop}
+
+/-- Split a retained pairwise list into its two internal certificates and every ordered cross relation. -/
+theorem split_append {left right : List Item} (ordered : (left ++ right).Pairwise relation) :
+    left.Pairwise relation ∧ right.Pairwise relation ∧
+      ∀ first ∈ left, ∀ last ∈ right, relation first last := by
+  induction left with
+  | nil =>
+      refine ⟨.nil, ordered, ?_⟩
+      intro first impossible
+      nomatch impossible
+  | cons head tail retained =>
+      cases ordered with
+      | cons headRelated tailOrdered =>
+          rcases retained tailOrdered with ⟨leftOrdered, rightOrdered, cross⟩
+          refine ⟨.cons ?_ leftOrdered, rightOrdered, ?_⟩
+          · intro value member
+            exact headRelated value (Membership.mem_append.mpr (.inl member))
+          · intro first firstMember last lastMember
+            cases firstMember with
+            | head => exact headRelated last (Membership.mem_append.mpr (.inr lastMember))
+            | tail _ member => exact cross first member last lastMember
+
+end Purelib.Data.List.Pairwise
+
+end

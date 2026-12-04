@@ -1,25 +1,27 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Sign.Products
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
-# Sign constancy from a uniform finite clearance
+# Uniform local equality on rational intervals
 
-A coefficient-computed Lipschitz bound and a positive squared-value floor
-force one sign throughout a rational interval.  The proof uses a bounded
-midpoint subdivision, not an intermediate-value theorem or a root set.
-The subdivision is proof-only: a consumer computes its sign at one point.
+A positive local radius allows finite midpoint subdivision to join any
+two original parameters. A squared difference bound and a positive
+squared-value floor make the sign locally constant.
 -/
 
 namespace Purelib.Data.Rat.Interval.Bounds
@@ -85,7 +87,6 @@ private theorem eq_at_depth {Alpha : Type} (value : Fraction.Rational →
       exact (ih xInside middleInside leftSmall).trans
         (ih middleInside yInside (by rw [rightWidth]; exact leftSmall))
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- A function uniformly locally constant at a positive square-radius is constant on the whole retained rational
 interval.
@@ -101,9 +102,66 @@ theorem eq_of_uniform_local {Alpha : Type} (value : Fraction.Rational →
     {x y : Fraction.Rational} (xInside : interval.Contains x) (yInside : interval.Contains y) :
     value x = value y :=
   eq_at_depth value interval radius localEq
-    (Contraction.geometricDepth ((x - y) ^ 2) radius) xInside yInside
-    (Contraction.geometricDepth_sufficient (Arithmetic.sq_nonneg_direct _) positive)
+    (Depth.geometricDepth ((x - y) ^ 2) radius) xInside yInside
+    (Depth.geometricDepth_sufficient (Arithmetic.sq_nonneg_direct _) positive)
 
+open Purelib.Data.Rat.Fraction (Rational)
+
+/-- A positive squared floor and a uniform squared Lipschitz bound fix the sign across the interval.
+
+The original values at any two admitted parameters have equal nonnegativity
+decisions. The supplied modulus determines a positive local radius, and
+finite midpoint subdivision connects the two original observations.
+-/
+theorem sign_eq_of_squared_lower (interval : Bounds) (value : Rational → Rational)
+    {floor slope : Rational} (positive : 0 < floor) (slopeNonnegative : 0 ≤ slope)
+    (clearance : ∀ t, interval.Contains t → floor ≤ value t ^ 2)
+    (variation : ∀ {x y}, interval.Contains x → interval.Contains y →
+      (value x - value y) ^ 2 ≤ slope * (x - y) ^ 2)
+    {x y : Rational} (xInside : interval.Contains x) (yInside : interval.Contains y) :
+    decide (0 ≤ value x) = decide (0 ≤ value y) := by
+  have onePositive : (0 : Rational) < 1 := by decide +kernel
+  have denominatorPositive : 0 < slope + 1 :=
+    Arithmetic.add_pos_of_nonneg_of_pos_direct slopeNonnegative onePositive
+  let radius := (floor / 2) / (slope + 1)
+  have radiusPositive : 0 < radius :=
+    Field.div_pos_direct (Field.div_pos_direct positive (by decide +kernel)) denominatorPositive
+  have weighted : slope * radius < floor := calc
+    _ ≤ (slope + 1) * radius := Arithmetic.mul_le_mul_of_nonneg_right_direct
+      ((show slope + 0 = slope by ring1).symm.trans_le
+        (Arithmetic.add_le_add_direct (Basic.le_refl _) onePositive.le)) radiusPositive.le
+    _ = floor / 2 := (Fraction.Field.mul_comm _ _).trans
+      (Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne')
+    _ < floor := Field.half_lt_self positive
+  apply interval.eq_of_uniform_local (fun t => decide (0 ≤ value t)) radiusPositive
+    (xInside := xInside) (yInside := yInside)
+  intro left right leftInside rightInside close
+  apply Sign.Products.nonnegative_sign_eq_of_mul_pos
+  apply Sign.Products.mul_pos_of_sub_sq_lt_sq
+  exact (variation leftInside rightInside).trans_lt
+    ((Arithmetic.mul_le_mul_of_nonneg_left_direct close slopeNonnegative).trans_lt
+      (weighted.trans_le (clearance right rightInside)))
+
+/-- A positive value at one admitted point remains positive at every admitted point.
+
+The same uniform squared Lipschitz bound and positive squared floor
+transport the sign from the original sample to the supplied parameter.
+-/
+theorem pos_of_squared_lower (interval : Bounds) (value : Rational → Rational)
+    {floor slope : Rational} (positive : 0 < floor) (slopeNonnegative : 0 ≤ slope)
+    (clearance : ∀ t, interval.Contains t → floor ≤ value t ^ 2)
+    (variation : ∀ {x y}, interval.Contains x → interval.Contains y →
+      (value x - value y) ^ 2 ≤ slope * (x - y) ^ 2)
+    {x y : Rational} (xInside : interval.Contains x) (yInside : interval.Contains y)
+    (samplePositive : 0 < value x) : 0 < value y := by
+  have same := interval.sign_eq_of_squared_lower value positive slopeNonnegative clearance variation xInside yInside
+  have nonnegative := of_decide_eq_true (same.symm.trans (decide_eq_true samplePositive.le))
+  refine ⟨nonnegative, ?_⟩
+  intro nonpositive
+  have valueZero := Basic.le_antisymm _ _ nonpositive nonnegative
+  have squarePositive := positive.trans_le (clearance y yInside)
+  rewrite [valueZero, show (0 : Rational) ^ 2 = 0 by decide +kernel] at squarePositive
+  exact squarePositive.2 (Basic.le_refl _)
 end Purelib.Data.Rat.Interval.Bounds
 
 end

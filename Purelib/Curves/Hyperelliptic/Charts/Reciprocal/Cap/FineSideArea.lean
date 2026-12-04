@@ -35,18 +35,14 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineArea
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathArea
-import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
-import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.EndpointComparison
@@ -58,7 +54,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

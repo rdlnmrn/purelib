@@ -14,7 +14,6 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Polynomial.Geometry.Grid.Inclusion.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.CellSeparation
 public import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
@@ -118,7 +117,7 @@ theorem sum_balance (region : OriginalRegularFaces grid face) (value : Cell curv
     hole.cell else 0) grid.faces.holes = 0 := by
     rw [sumValues_congr _ (fun _ => 0) grid.faces.holes (by
       intro hole _
-      rw [if_neg (regular_excludes_hole grid face hole)]), sumValues_zero]
+      rw [ite_eq_right (regular_excludes_hole grid face hole)]), sumValues_zero]
   rw [holes, add_zero] at balance
   exact balance
 
@@ -177,7 +176,8 @@ theorem triangleEdges_area (region : OriginalRegularFaces grid face) (lifted : L
     lifted.edges.edgeValues_walk lifted.vertices primitive
       (fun point member => (Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy.BranchCellBank.referenceAt
         grid.shrunk.prepared.toBranchCellBank point member).toLoop) walk
-  rw [(region.allLifted lifted).triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
+  rw (config := {transparency := .default})
+    [(region.allLifted lifted).triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
   have readback := sumValues_congr
     (fun entry : RegularFace grid.shrunk.prepared.toBranchCellBank => lifted.edges.twoSheetArea lifted.vertices
       primitive entry.boundary)

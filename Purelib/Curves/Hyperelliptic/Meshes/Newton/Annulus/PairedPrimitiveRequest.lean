@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -24,14 +23,12 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -45,7 +42,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -61,7 +57,6 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public section
 

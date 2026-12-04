@@ -22,8 +22,6 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriods
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SynchronizedPeriodSamples
-import Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
 import Init.Data.Int.Basic
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Geometric
@@ -31,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

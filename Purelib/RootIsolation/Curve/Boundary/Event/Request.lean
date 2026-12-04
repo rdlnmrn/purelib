@@ -18,7 +18,6 @@ import Purelib.Data.Rat.Interval.Width
 import Purelib.RootIsolation.Curve.Event.Chordal
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -27,7 +26,6 @@ import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Chart.Basic
 import Purelib.Geometry.Projective.Hermitian.Chart.Bounds
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RationalFunctions.Curve.Basic

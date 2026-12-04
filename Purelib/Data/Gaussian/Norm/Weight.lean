@@ -4,7 +4,6 @@ public import Purelib.Algebra.Ring.Weight
 public import Purelib.Data.Gaussian.Norm.Basic
 -- The exposed weight retains the original squared triangle certificate.
 public import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-! The original Gaussian quadrance supplies a rational squared weight. -/

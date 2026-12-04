@@ -5,7 +5,6 @@ import Purelib.Polynomial.Geometry.ClearPath
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 

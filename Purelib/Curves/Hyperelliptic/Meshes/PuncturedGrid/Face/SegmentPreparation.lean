@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -38,7 +37,6 @@ import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

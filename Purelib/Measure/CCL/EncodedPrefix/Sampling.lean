@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Encoding.Encoder.Blocks
-public import Purelib.Approximation.Rational.Budget.ReciprocalSquare
+public import Purelib.Measure.Distribution.Sampling.ChebyshevCount
 import Purelib.Data.CCL.Encoding.Cylinder.Projective
 import Purelib.Geometry.Projective.Chordal.Probe.Omega
 import Purelib.Geometry.Projective.Chordal.Probe.OmegaSensitivity
@@ -9,11 +9,9 @@ public import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.CCL.Cylinder.Sampling
 public import Purelib.Measure.CCL.EncodedPrefix.Concentration
 import Purelib.Measure.Distribution.Sampling.Basic
@@ -21,10 +19,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Weighted.Basic
 public import Purelib.Measure.Distribution.Sampling.Deviation
-import Purelib.Tactic.QuotientFreeOmega
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite iid sampling certificates from CCL encoder cylinders

@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Square
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Hermitian.Basic
@@ -48,7 +47,7 @@ open Purelib.RationalFunctions
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Persistent projective shrinking of nonzero CCL curve events

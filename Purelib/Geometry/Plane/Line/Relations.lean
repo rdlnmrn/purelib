@@ -2,7 +2,6 @@ module
 public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Construction
@@ -368,15 +367,6 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, Exercise 15.6: ribbons
-
-A ribbon is kept as finite coefficient data for the cleared equation
-`(ax+by+c)² = K(a²+b²)`.  The presentation retains its arbitrary nonzero
-conic scale, while equality of displayed lines remains the quotient-free
-relation `Line.Equivalent`.
--/
-
 namespace Purelib.Geometry.Plane.Line.Relations
 
 variable {K : Type*} [ExplicitField K]
@@ -479,16 +469,7 @@ end Purelib.Geometry.Plane.Line.Relations
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Exercises 3.3–3.10
-
-These line relations and coordinate formulas use only the three displayed
-coefficients of each line.  Parallel directions are related by an explicit
-nonzero scale; no slope quotient or projective representative is selected.
--/
 
 namespace Purelib.Geometry.Plane.Line.Relations
 
@@ -571,19 +552,8 @@ end Purelib.Geometry.Plane.Line.Relations
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Theorem 98: polygon corner triangles
-
-The source construction uses only three successive polygon vertices and the
-three finite reflections relating them.  `PolygonTriangleConfiguration`
-stores precisely that finite window; no polygon indexed by all integers is
-introduced.
--/
 
 namespace Purelib.Geometry.Plane.Line.Relations
 
@@ -606,14 +576,6 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, Chapter 10: the isosceles median
-
-The line in Theorem 67 is represented by its vertex and its displayed
-intersection with the opposite side.  This keeps all three conditions—altitude,
-median, and equal-spread vertex bisector—finite and executable.
--/
-
 namespace Purelib.Geometry.Plane.Line.Relations
 
 variable {K : Type*} [ExplicitField K]
@@ -635,16 +597,7 @@ end Purelib.Geometry.Plane.Line.Relations
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Chapter 21: two-dimensional problems
-
-The applications are separated into their finite metric identities and the
-geometric incidence arguments that supply those identities.  Denominators are
-always accompanied by explicit nonzero certificates.
--/
 
 namespace Purelib.Geometry.Plane.Line.Relations
 
@@ -668,7 +621,5 @@ public theorem perpendicular_of_parallel_left_direct [DecidableEq K]
 
 end
 end Purelib.Geometry.Plane.Line.Relations
-
-end
 
 end

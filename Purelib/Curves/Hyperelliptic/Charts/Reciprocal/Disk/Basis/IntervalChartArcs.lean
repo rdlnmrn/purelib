@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.HomogeneousTraceConnection
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -39,11 +38,9 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisTrace
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
@@ -68,7 +65,6 @@ import Purelib.Tactic.Ring
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -167,7 +163,7 @@ variable {plan :
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 /-- The acquired common-interval chart path has the retained arc geometry when the origin is simple and the square and
 dyadic mesh bounds are paid. -/

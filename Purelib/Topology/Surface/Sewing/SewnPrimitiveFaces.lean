@@ -12,7 +12,6 @@ import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PolygonSewing
@@ -23,7 +22,6 @@ import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Mathlib.Algebra.Group.Defs

@@ -1,10 +1,10 @@
 module
 public import Purelib.Approximation.Gaussian.Logarithm.Relation.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Difference
-public import Purelib.Approximation.Relation.Selection
+public import Purelib.Data.Relation.Selection
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
-import Purelib.Approximation.Relation.Fibre
+import Purelib.Data.Relation.Fibre
 
 open Purelib.Approximation.Gaussian.Logarithm.Relation.Basic (Candidate)
 
@@ -14,7 +14,7 @@ open Purelib.Approximation.Gaussian.Logarithm
 
 open Purelib.Approximation.Gaussian.Name.Coherent
 
-open Purelib.Approximation.Relation
+open Purelib.Data.Relation
 
 section
 @[expose] public section

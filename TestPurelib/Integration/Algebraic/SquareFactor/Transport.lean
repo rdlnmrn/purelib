@@ -3,13 +3,10 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 public import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

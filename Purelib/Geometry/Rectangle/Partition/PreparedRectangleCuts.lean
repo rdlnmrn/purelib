@@ -2,14 +2,12 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Append
 import Purelib.Data.Nat.Multiplication
 import Purelib.Data.List.Map
 import Purelib.Data.List.Pairwise
 import Purelib.Geometry.Rational.Box.Content
-import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Geometry.Rational.Box.Separation
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
@@ -26,7 +24,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Rectangular partitions through a prescribed finite point bank

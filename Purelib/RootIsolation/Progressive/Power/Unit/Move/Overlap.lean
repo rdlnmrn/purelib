@@ -186,7 +186,7 @@ def unitMoveOverlap
     exact Box.refines_refl _
   bridge_refines_right := by
     intro index
-    rw [unitMoveBridge_box,
+    rw (config := {transparency := .default}) [unitMoveBridge_box,
       Data.Fin.Bijection.cast_forward,
       Frame.unitTransportedFrame_owner_box]
     exact Box.refines_refl _

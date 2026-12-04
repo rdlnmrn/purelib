@@ -52,11 +52,9 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Basic
@@ -65,7 +63,6 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.Deriving.Repr
 
 open Purelib.Data.Rat.Fraction.Order
@@ -1956,7 +1953,7 @@ Each bridge retains the original connector box and its refinement into the cross
       exact ⟨by decide, by decide, by decide, by decide⟩
   bridge_refines_right := by
     intro index
-    rw [topLeftBridge_box]
+    rw (config := {transparency := .default}) [topLeftBridge_box]
     exact Rational.Box.refines_refl _
 
 /-- The identity-matched chamber overlap from the connector frame to the lower crossing frame.
@@ -1969,7 +1966,7 @@ Each bridge retains the original connector box and its refinement into the cross
   bridge := bottomLeftBridge
   bridge_refines_left := by
     intro index
-    rw [bottomLeftBridge_box]
+    rw (config := {transparency := .default}) [bottomLeftBridge_box]
     exact Rational.Box.refines_refl _
   bridge_refines_right := by
     intro index
@@ -2007,7 +2004,7 @@ Each bridge retains the original connector box and its refinement into the cross
       exact ⟨by decide, by decide, by decide, by decide⟩
   bridge_refines_right := by
     intro index
-    rw [bottomRightBridge_box]
+    rw (config := {transparency := .default}) [bottomRightBridge_box]
     exact Rational.Box.refines_refl _
 
 /-- The identity-matched chamber overlap from the connector frame to the upper crossing frame.
@@ -2020,7 +2017,7 @@ Each bridge retains the original connector box and its refinement into the cross
   bridge := topRightBridge
   bridge_refines_left := by
     intro index
-    rw [topRightBridge_box]
+    rw (config := {transparency := .default}) [topRightBridge_box]
     exact Rational.Box.refines_refl _
   bridge_refines_right := by
     intro index
@@ -2257,11 +2254,11 @@ local-owner clearance. -/
   positive := transitionSheetBound_positive .left 2
   leftLower := by
     intro index
-    rw [topLeftOverlap_leftClearance_bound]
+    rw (config := {transparency := .default}) [topLeftOverlap_leftClearance_bound]
     exact transitionSheetBound_le .left 2 index
   rightLower := by
     intro index
-    rw [topLeftOverlap_rightClearance_bound]
+    rw (config := {transparency := .default}) [topLeftOverlap_rightClearance_bound]
     exact transitionSheetBound_le .left 2 index
 
 /-- The positive sheet clearance from the connector frame to the lower crossing frame, bounded by each retained
@@ -2274,11 +2271,11 @@ local-owner clearance. -/
   positive := transitionSheetBound_positive .left (-2)
   leftLower := by
     intro index
-    rw [bottomLeftOverlap_leftClearance_bound]
+    rw (config := {transparency := .default}) [bottomLeftOverlap_leftClearance_bound]
     exact transitionSheetBound_le .left (-2) index
   rightLower := by
     intro index
-    rw [bottomLeftOverlap_rightClearance_bound]
+    rw (config := {transparency := .default}) [bottomLeftOverlap_rightClearance_bound]
     exact transitionSheetBound_le .left (-2) index
 
 /-- The positive sheet clearance from the lower crossing frame to the connector frame, bounded by each retained
@@ -2291,11 +2288,11 @@ local-owner clearance. -/
   positive := transitionSheetBound_positive .right (-2)
   leftLower := by
     intro index
-    rw [bottomRightOverlap_leftClearance_bound]
+    rw (config := {transparency := .default}) [bottomRightOverlap_leftClearance_bound]
     exact transitionSheetBound_le .right (-2) index
   rightLower := by
     intro index
-    rw [bottomRightOverlap_rightClearance_bound]
+    rw (config := {transparency := .default}) [bottomRightOverlap_rightClearance_bound]
     exact transitionSheetBound_le .right (-2) index
 
 /-- The positive sheet clearance from the connector frame to the upper crossing frame, bounded by each retained
@@ -2308,11 +2305,11 @@ local-owner clearance. -/
   positive := transitionSheetBound_positive .right 2
   leftLower := by
     intro index
-    rw [topRightOverlap_leftClearance_bound]
+    rw (config := {transparency := .default}) [topRightOverlap_leftClearance_bound]
     exact transitionSheetBound_le .right 2 index
   rightLower := by
     intro index
-    rw [topRightOverlap_rightClearance_bound]
+    rw (config := {transparency := .default}) [topRightOverlap_rightClearance_bound]
     exact transitionSheetBound_le .right 2 index
 
 /-- The constant vertical parameter segment at the selected side and height. -/

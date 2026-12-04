@@ -5,11 +5,8 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Basic
 public import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic

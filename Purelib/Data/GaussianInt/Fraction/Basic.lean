@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Algebra.NatCast
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Gaussian.Basic
@@ -15,7 +14,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.SignedFraction.Arithmetic
 public import Purelib.Data.Rat.SignedFraction.Normalization
 meta import Purelib.Elab.Deriving.Repr
-import Purelib.Tactic.QuotientFreeOmega
 
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Tactic.Ring

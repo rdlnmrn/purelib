@@ -3,13 +3,13 @@ module
 public import Purelib.Approximation.Rational.Grid.Basic
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Data.Rat.Rounding.Nearest
 import Purelib.Data.Int.Order
+import Purelib.Data.Nat.Multiplication
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.NatCast
 import Purelib.Tactic.Ring
@@ -150,6 +150,65 @@ theorem node_scaled {denominator : Nat} (positive : 0 < denominator) (index : Fi
   rewrite [node, Fraction.Arithmetic.normalizedDiv_eq]
   exact Fraction.Field.div_mul_cancel_of_ne _ _ (Fraction.Cast.Order.natCast_pos_direct positive).ne'
 
+/-- Embed an original unit-grid node into a uniformly refined grid. -/
+@[expose] def refinedIndex {denominator : Nat} (factor : Nat) (index : Fin (denominator + 1)) :
+    Fin (denominator * factor + 1) :=
+  ⟨index.val * factor, Nat.lt_succ_of_le (Nat.mul_le_mul_right factor (Nat.le_of_lt_succ index.isLt))⟩
+
+/-- A uniformly refined positive grid retains the original node's rational coordinate.
+
+The refined index is the original bounded index multiplied by the positive
+subdivision factor, including both endpoints of the unit interval.
+-/
+theorem node_refined {denominator factor : Nat} (positive : 0 < denominator) (factorPositive : 0 < factor)
+    (index : Fin (denominator + 1)) :
+    node (denominator * factor) (refinedIndex factor index) = node denominator index := by
+  apply Fraction.Field.mul_right_cancel_of_ne
+    (Fraction.Cast.Order.natCast_pos_direct (Nat.mul_pos positive factorPositive)).ne'
+  rw [node_scaled (Nat.mul_pos positive factorPositive) (refinedIndex factor index)]
+  change ((index.val * factor : Nat) : Fraction.Rational) =
+    node denominator index * ((denominator * factor : Nat) : Fraction.Rational)
+  rw [Purelib.Algebra.NatCast.mul, Purelib.Algebra.NatCast.mul]
+  change (index.val : Fraction.Rational) * (factor : Fraction.Rational) =
+    node denominator index * ((denominator : Fraction.Rational) * (factor : Fraction.Rational))
+  rw [← node_scaled positive index]
+  ring1
+
+/-- Embed a dyadic grid node at a finer dyadic depth, retaining its original index. -/
+@[expose] def dyadicRefinedIndex (depth extra : Nat) (index : Fin (2 ^ depth + 1)) :
+    Fin (2 ^ (depth + extra) + 1) :=
+  ⟨index.val * Nat.Multiplication.twoPow extra, by
+    rw [Nat.Multiplication.twoPow_eq, Nat.pow_add]
+    exact Nat.lt_succ_of_le (Nat.mul_le_mul_right (2 ^ extra) (Nat.le_of_lt_succ index.isLt))⟩
+
+/-- Dyadic refinement reads the same rational node at the original and finer depths. -/
+theorem node_dyadicRefined (depth extra : Nat) (index : Fin (2 ^ depth + 1)) :
+    node (2 ^ (depth + extra)) (dyadicRefinedIndex depth extra index) = node (2 ^ depth) index := by
+  apply Fraction.Field.mul_right_cancel_of_ne
+    (Fraction.Cast.Order.natCast_pos_direct (show 0 < 2 ^ (depth + extra) from Nat.pow_pos (by decide))).ne'
+  rw [node_scaled (Nat.pow_pos (by decide)) (dyadicRefinedIndex depth extra index)]
+  change ((index.val * Nat.Multiplication.twoPow extra : Nat) : Fraction.Rational) =
+    node (2 ^ depth) index * ((2 ^ (depth + extra) : Nat) : Fraction.Rational)
+  have scale : Nat.Multiplication.twoPow extra = (2 : Nat) ^ extra := Nat.Multiplication.twoPow_eq extra
+  rw [scale, Nat.pow_add, Purelib.Algebra.NatCast.mul, Purelib.Algebra.NatCast.mul]
+  rw [← node_scaled (Nat.pow_pos (by decide)) index]
+  ring1
+
+/-- The exact closed unit-grid step is the half-power at its depth. -/
+theorem node_dyadicStep (depth : Nat) (part : Fin (2 ^ depth)) :
+    node (2 ^ depth) part.succ - node (2 ^ depth) part.castSucc = (1 / 2 : Fraction.Rational) ^ depth := by
+  rw [node, node, Fraction.Arithmetic.normalizedDiv_eq, Fraction.Arithmetic.normalizedDiv_eq]
+  change (((part.val + 1 : Nat) : Fraction.Rational) / ((2 ^ depth : Nat) : Fraction.Rational)) -
+    (part.val : Fraction.Rational) / ((2 ^ depth : Nat) : Fraction.Rational) = _
+  rw [Purelib.Algebra.NatCast.add, Purelib.Algebra.NatCast.pow,
+    show ((1 : Nat) : Fraction.Rational) = 1 by decide +kernel,
+    show ((2 : Nat) : Fraction.Rational) = 2 by decide +kernel]
+  rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
+  have reciprocal : (((2 : Fraction.Rational) ^ depth)⁻¹) = (1 / 2 : Fraction.Rational) ^ depth := by
+    rw [Fraction.Field.inv_pow_direct, show (2 : Fraction.Rational)⁻¹ = 1 / 2 by decide +kernel]
+  rw [← reciprocal]
+  ring1
+
 /-- The first bounded unit-grid node is exactly zero. -/
 theorem node_zero {denominator : Nat} (index : Fin (denominator + 1)) (first : index.val = 0) :
     node denominator index = 0 := by
@@ -184,9 +243,9 @@ theorem node_halfMesh_caps {denominator : Nat} (positive : 0 < denominator) (ind
     (denominator : Fraction.Rational) denominatorPositive.ne'
   constructor
   · by_cases first : node denominator index = 0
-    · rewrite [if_pos first]
+    · rewrite [ite_eq_left first]
       exact halfMeshAtMostOne
-    · rewrite [if_neg first]
+    · rewrite [ite_eq_right first]
       have indexPositive : 0 < index.val := Nat.zero_lt_of_ne_zero (fun zero => first (node_zero index zero))
       have oneLeIndex : (1 : Fraction.Rational) ≤ (index.val : Fraction.Rational) :=
         Fraction.Cast.Order.natCast_le_direct indexPositive
@@ -199,9 +258,9 @@ theorem node_halfMesh_caps {denominator : Nat} (positive : 0 < denominator) (ind
         _ ≤ (index.val : Fraction.Rational) := oneLeIndex
         _ = node denominator index * denominator := (node_scaled positive index).symm
   · by_cases last : node denominator index = 1
-    · rewrite [if_pos last]
+    · rewrite [ite_eq_left last]
       exact halfMeshAtMostOne
-    · rewrite [if_neg last]
+    · rewrite [ite_eq_right last]
       have indexLess : index.val < denominator := Nat.lt_of_le_of_ne
         (Nat.le_of_lt_succ index.isLt) (fun equal => last (node_one positive index equal))
       have successorLe : ((index.val + 1 : Nat) : Fraction.Rational) ≤ (denominator : Fraction.Rational) :=

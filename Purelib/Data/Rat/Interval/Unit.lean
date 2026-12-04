@@ -8,7 +8,7 @@ public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Nondegeneracy of the finite CCL boundary charts

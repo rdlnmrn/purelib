@@ -6,7 +6,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -40,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
@@ -50,13 +49,11 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.AffineBasisEnergy
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledRequests
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartBudget
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonDepthRequest
@@ -81,9 +78,8 @@ open Purelib.Algebra
 
 open Purelib.Algebra.FiniteSum.Rational
 
-open Purelib.Approximation.Rational
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -156,7 +152,7 @@ open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements)
 open Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon (dyadicArea)
 open Purelib.Integration.Path.IncrementArea (pathArea)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
@@ -312,7 +308,7 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements)
 open Purelib.Integration.Path.IncrementArea (pathArea traceArea)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
 
 /-- A coefficient-independent slope is selected from the retained covers. -/

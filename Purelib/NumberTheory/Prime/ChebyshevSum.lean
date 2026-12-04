@@ -1,6 +1,7 @@
 module
 import Purelib.NumberTheory.Prime.Basic
 import Purelib.Data.Nat.Subtraction
+import Purelib.Data.Nat.Induction
 public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
 import Purelib.Algebra.FiniteSum.Prefix
 
@@ -8,7 +9,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.NumberTheory.Prime.PowerSum
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Prime.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Recurrence.Chebyshev.First
@@ -125,8 +125,8 @@ theorem prime_centered_chebyshev_moment_zero
     (primeCastZero : (prime : K) = 0) (oneNonzero : (1 : K) ≠ 0)
     (power index : Nat) (totalBelow : power + index < prime - 1) :
     centeredChebyshevMoment (K := K) prime power index = 0 := by
-  induction index using Nat.strong_induction_on generalizing power with
-  | h index inductionHypothesis =>
+  induction index using Induction.strong generalizing power with
+  | step index inductionHypothesis =>
       rcases index with _ | _ | index
       · rw [centeredChebyshevMoment_zero]
         exact PowerSum.prime_centered_power_sum_zero_below prime primeIsPrime
@@ -148,8 +148,8 @@ theorem prime_centered_chebyshev_moment_boundary
     (power index : Nat) (totalEquation : power + index = prime - 1) :
     centeredChebyshevMoment (K := K) prime power index =
       -(2 : K) ^ (index - 1) := by
-  induction index using Nat.strong_induction_on generalizing power with
-  | h index inductionHypothesis =>
+  induction index using Induction.strong generalizing power with
+  | step index inductionHypothesis =>
       rcases index with _ | _ | index
       · rw [centeredChebyshevMoment_zero]
         rw [show power = prime - 1 by omega0,

@@ -1,0 +1,66 @@
+module
+
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.AffineCut.Common.Complete
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.Direction
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RegionComparisonSweep
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RepairInventory
+
+/-! # Compare two checked closed meshes of the same original polynomial equation -/
+
+namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut
+
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Geometry.Space (Box)
+open Purelib.Polynomial.Multivariate (Sparse)
+open RightFacetSweep (State Trace transferFuel)
+
+variable {box : Box} {input nextInput : SectionInput box} {equation : Sparse Rational 3}
+  {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
+  {next : Prepared nextInput equation} {nextProposal : MeshProposal next.flat.source}
+
+/-- The actual common source refinement and bounded repair trace over the original target mesh subdivision.
+
+The initial projection bank has the exact common-cut endpoint. The
+right-cut allowance counts original source faces, target faces and
+target tetrahedra. The retained terminal certificate excludes exhausting it.
+-/
+public abbrev ProjectionRun (mesh : SectionMesh proposal) (next : Prepared nextInput equation)
+    (direction : Fin prepared.flat.faceCount → Fin 3 → Rational) :=
+  (common : Completed mesh nextInput.partition) ×
+    (start : { state : State (mesh := mesh) next common.1 direction //
+      state.stage = (common.2.2.val.result common.2.1).1 }) ×
+    { trace : Trace start.val
+        (transferFuel prepared.flat.faceCount next.flat.faceCount (nextInput.partition.leaves.length * 6)) //
+      ¬ (trace.result start.val).2.2.Exhausted }
+
+/-- Carry both completed cuts into a checked comparison using explicit original source directions.
+
+The terminal result retains an actual projection, gluing, or target
+placement obstruction when one occurs. A successful placement adds
+the checked coverage, signed patch, target tiling and source link comparison.
+-/
+public def compareUsing (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal)
+    (direction : Fin prepared.flat.faceCount → Fin 3 → Rational) :
+    (run : ProjectionRun mesh next direction) ×
+      Trace.ComparisonAt (next := next) mesh rightMesh run.1.1 direction :=
+  let common := complete mesh nextInput.partition
+  let located := common.2.2.val.result common.2.1
+  let start := State.start (next := next) located.1 located.2.2.1 common.2.2.property direction
+  let unique : start.stage.planes.Nodup :=
+    (congrArg (fun stage => stage.planes)
+      (State.start_stage located.1 located.2.2.1 common.2.2.property direction)).symm ▸
+        complete_final_unique mesh nextInput.partition
+  let trace := RightFacetSweep.complete start unique
+  let run : ProjectionRun mesh next direction :=
+    ⟨common, ⟨start, State.start_stage located.1 located.2.2.1 common.2.2.property direction⟩, trace⟩
+  ⟨run, trace.val.compare rightMesh⟩
+
+/-- Compare the original checked meshes with a computed rational transverse direction for each source face. -/
+public def compareClosed (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal) :
+    (directions : ProjectionDirections prepared next) ×
+      (run : ProjectionRun mesh next directions.direction) ×
+        Trace.ComparisonAt (next := next) mesh rightMesh run.1.1 directions.direction :=
+  let directions := prepared.prepareProjectionDirections next
+  ⟨directions, compareUsing mesh rightMesh directions.direction⟩
+
+end Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut

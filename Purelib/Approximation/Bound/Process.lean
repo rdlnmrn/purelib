@@ -5,14 +5,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Interval.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic

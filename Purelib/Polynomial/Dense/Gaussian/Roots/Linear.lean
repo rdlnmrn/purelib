@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

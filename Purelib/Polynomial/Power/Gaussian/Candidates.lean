@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Rational.Power
 public import Purelib.Polynomial.Dense.Rational.RootCandidates
 public import Purelib.Polynomial.Elimination.Gaussian.PowerCoordinates
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Polynomial.Dense.Basic
 

@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Riemann.Integration.PreparedQueryNegation
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedPathParentCaches
@@ -30,7 +29,6 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MeshContactRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SeamReadings
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -42,13 +40,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -292,9 +287,10 @@ sheet without rebuilding its domain. -/
           (OwnerTraceReadings.ownerName (PreparedEdge.ownerAtPoint firstRight.parent.edge firstRight.interval.lower
             firstRight.assigned.fractionInside
             firstRight.first firstRight.fragment.located.first_eq.symm)) (OwnerTraceReadings.ownerName owner) := by
-        rw [PreparedEdge.ownerAtPoint_name,
-          LiftedFragment.finishOwner_name]
-        exact roots.symm
+        have sourceName := PreparedEdge.ownerAtPoint_name firstRight.parent.edge firstRight.interval.lower
+          firstRight.assigned.fractionInside firstRight.first firstRight.fragment.located.first_eq.symm
+        have targetName := LiftedFragment.finishOwner_name firstLeft
+        exact NamedEquivalent.transport sourceName.symm targetName.symm roots.symm
       exact reached.append (Reached.ofEquivalentAt firstCoordinate.symm equivalent)⟩
   let left := EnteredPath.ofEntry leftEntry firstLeft.assigned.domain prepared
     (InBox.ofWithin route.path route.within leftStart) source 0 cache

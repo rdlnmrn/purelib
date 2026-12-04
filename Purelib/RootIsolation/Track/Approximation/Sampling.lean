@@ -3,7 +3,6 @@ module
 public import Purelib.RootIsolation.Track.Approximation.Name
 public import Purelib.Approximation.Gaussian.Process.Sampling
 public import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
 
 /-! # Actual sampled states of the original winding-track arithmetic process -/
 

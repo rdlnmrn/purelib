@@ -11,12 +11,10 @@ public import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Division.CancelLead
 public import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
-import Mathlib.Algebra.GroupWithZero.Nat
 
 open Purelib.Algebra.Field
 

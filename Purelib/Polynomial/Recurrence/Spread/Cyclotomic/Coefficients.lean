@@ -7,7 +7,7 @@ import Purelib.Data.Nat.Decide
 import Purelib.Data.Nat.FiniteSum
 import Purelib.Data.Nat.Division
 public import Purelib.NumberTheory.Cyclotomic.Integer
-import Purelib.NumberTheory.Totient.Basic
+import Purelib.NumberTheory.Totient
 import Purelib.Polynomial.Ascending.Integer.Basic
 public import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Reduction
 import Purelib.Polynomial.Dense.Basic
@@ -18,7 +18,6 @@ public import Purelib.Polynomial.Recurrence.Spread.Cyclotomic.Substitution
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Polynomial.Dense.Rational.AscendingInteger
 
@@ -189,8 +188,8 @@ theorem
             notOne ((Data.Nat.Decide.natEquals_eq_true _ _).1 equal))
         have selected : 2 ≤ divisor.val ∧ divisor.val ∣ number :=
           ⟨large, divides⟩
-        rewrite [if_pos rfl, if_pos selected, notEndpoint,
-          if_neg (by decide : ¬(false = true)), Nat.add_zero]
+        rewrite [ite_eq_left rfl, ite_eq_left selected, notEndpoint,
+          ite_eq_right (by decide : ¬(false = true)), Nat.add_zero]
         rfl
       · have positive : 0 < divisor.val := by
           by_contra notPositive
@@ -205,8 +204,8 @@ theorem
           fun selected => large selected.1
         have endpointTrue : Data.Nat.Decide.natEquals 1 1 = true :=
           (Data.Nat.Decide.natEquals_eq_true 1 1).2 rfl
-        rw [if_neg notSelected, one, Data.Nat.Division.div_one]
-        rewrite [if_pos rfl, endpointTrue, if_pos rfl, Nat.zero_add]
+        rw [ite_eq_right notSelected, one, Data.Nat.Division.div_one]
+        rewrite [ite_eq_left rfl, endpointTrue, ite_eq_left rfl, Nat.zero_add]
         rfl
     · dsimp only [whole, proper, endpoint]
       have notSelected : ¬(2 ≤ divisor.val ∧ divisor.val ∣ number) :=
@@ -219,7 +218,7 @@ theorem
       rw [show Data.Nat.Decide.divisibilityTest divisor.val number = false by
             exact Data.Bool.Decide.bool_eq_false_of_not_eq_true _ (fun truth =>
               divides ((Data.Nat.Decide.divisibilityTest_eq_true _ _).1 truth)),
-        if_neg notSelected]
+        ite_eq_right notSelected]
       have endpointFalse : Data.Nat.Decide.natEquals divisor.val 1 = false :=
         Data.Bool.Decide.bool_eq_false_of_not_eq_true _ (fun equal =>
           notOne ((Data.Nat.Decide.natEquals_eq_true _ _).1 equal))
@@ -245,7 +244,7 @@ theorem
   have finalDivides : Data.Nat.Decide.divisibilityTest number number = true :=
     (Data.Nat.Decide.divisibilityTest_eq_true number number).2 (dvd_refl number)
   dsimp only [whole] at total
-  rw [finalDivides, if_pos rfl, Data.Nat.Division.div_self (by omega0),
+  rw [finalDivides, ite_eq_left rfl, Data.Nat.Division.div_self (by omega0),
     Totient.Basic.totient_one] at total
   unfold
     properSpreadCyclotomicTotientSum

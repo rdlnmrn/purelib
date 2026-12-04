@@ -20,7 +20,6 @@ import Purelib.Riemann.Paths.PreparedPathDifferentialRecasting
 public import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
-import Purelib.Data.Gaussian.Field
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic

@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -20,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.List.Membership
 import Purelib.Algebra.Group.Negation
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -38,12 +37,9 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -133,7 +129,7 @@ open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge 
 open Purelib.Riemann.Normalization.InverseModelOverlap (SignAlignment)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Model Gaussian Coordinate Box)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
@@ -343,7 +339,7 @@ theorem flip_false (cell : Cell data edge) (index : Nat)
     rw [Data.Gaussian.Basic.sub_self, normSq_zero]
     exact normSq_nonneg (value + value)
   unfold SignAlignment.build
-  rw [dif_pos nearest]
+  rw [dite_eq_left nearest]
 
 /-- Throughout the original covered subarc, synchronized inverse models satisfy the retained residual and
 inverse-ceiling discrepancy bound. -/
@@ -503,6 +499,22 @@ inductive ParentCovers : List (CenteredEdge curve differential) → Type 2
 constructive_injectivity ParentCovers
 
 namespace ParentCovers
+
+universe u
+
+/-- Consume the retained head cover and exact tail of a nonempty original parent bank.
+
+The original patch, genus-indexed model data, complete cover and unchanged
+parent tail are passed directly to the supplied consumer. No source model,
+cover, mesh or parent is rebuilt.
+-/
+@[expose] def withCons {parent : CenteredEdge curve differential}
+    {remaining : List (CenteredEdge curve differential)}
+    (covers : ParentCovers (parent :: remaining)) {Result : Type u}
+    (consume : (patch : PreparedPatch parent) → (data : Data patch genus) →
+      Cover data → ParentCovers remaining → Result) : Result :=
+  match covers with
+  | .cons patch data cover tail => consume patch data cover tail
 
 /-- Construct complete reciprocal covers for every original retained source parent from its existing covered primitive
 cache. -/

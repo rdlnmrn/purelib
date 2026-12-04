@@ -11,12 +11,10 @@ import Purelib.RootIsolation.Newton.Restart.Uniform.Anchored
 public import Purelib.RootIsolation.Newton.Restart.Uniform.Budget
 import Purelib.RootIsolation.State.WindingOne.Count
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RootIsolation.Newton.Restart.Seed.State
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

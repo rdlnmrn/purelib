@@ -1,9 +1,10 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Projection
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
@@ -39,15 +40,15 @@ theorem root_radius_eq {increment : Nat →
   Canonical}
     (trace : Trace increment) (index : Nat) :
     (trace.incrementApproximation.toProcess.ball index).radiusSq =
-        Rational.Geometric.Basic.quarterRadius trace.errorScale index ∧
+        quarterRadius trace.errorScale index ∧
       (trace.baseApproximation.toProcess.ball index).radiusSq =
-        Rational.Geometric.Basic.quarterRadius trace.errorScale index ∧
+        quarterRadius trace.errorScale index ∧
       (trace.outputApproximation.toProcess.ball index).radiusSq =
-        Rational.Geometric.Basic.quarterRadius trace.errorScale index ∧
+        quarterRadius trace.errorScale index ∧
       (trace.slopeApproximation.toProcess.ball index).radiusSq =
-        Rational.Geometric.Basic.quarterRadius trace.errorScale index ∧
+        quarterRadius trace.errorScale index ∧
       (trace.remainderApproximation.toProcess.ball index).radiusSq =
-        Rational.Geometric.Basic.quarterRadius trace.errorScale index :=
+        quarterRadius trace.errorScale index :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 open Purelib.Data

@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Certificate
 import Purelib.Data.Function.Rat.Distance
@@ -19,7 +18,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Interval.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite tail bounds from CCL prefix moments

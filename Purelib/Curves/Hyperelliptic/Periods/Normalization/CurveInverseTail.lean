@@ -1,9 +1,9 @@
 module
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.CurveRawRequest
 public import Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound
@@ -13,8 +13,6 @@ import Init.Prelude
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Matrix
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 open Purelib
@@ -64,8 +62,8 @@ def scalarTailLower : ScalarTailLower.ScalarTailLowerCertificate bank.periodData
   positive := InverseScalarLower.scalarNormLower_positive genus bound.lower bound.positive
   sample_lower := by
     intro stage later
-    have read := PivotedScaledInverse.completeApproximation_sample (PeriodMatrix.geometricMatrixOfNamed
-      bank.periodData.aMatrix) stage
+    have read := Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
+      (PeriodMatrix.geometricMatrixOfNamed bank.periodData.aMatrix) stage
     rw [PeriodMatrix.sample_geometricMatrixOfNamed] at read
     have scalarRead : (PeriodMatrix.canonicalScaledInverse bank.periodData.aMatrix).scalar.sample stage =
         (PivotedScaledInverse.completeScaledInverse (PeriodMatrix.sampledMatrix bank.periodData.aMatrix stage)).scalar

@@ -106,7 +106,7 @@ unchanged; the equality identifies the same original coefficient transport.
       rewrite [Owner.Family.Transport.castOwnerFamily_owner, Owner.Local.Transport.castOwner_inverse]
       apply Owner.Transport.transportedOwner_congr
       dsimp only [Unit.Frame.robustChamberFrame, Chamber.Frame.ChamberFrame.owner]
-      rewrite [Owner.Family.Transport.castOwnerFamilyFull_owner_target]
+      rewrite (config := {transparency := .default}) [Owner.Family.Transport.castOwnerFamilyFull_owner_target]
       change Owner.Local.Transport.castOwner
         (Coefficients.coefficientTable_polynomial source degree)
         (Owner.Local.Transport.castOwner
@@ -278,8 +278,16 @@ source occurrence, four ambient lines, boundary certificate and winding.
   ⟨retained, by
     rcases raw with ⟨raw, rawEq⟩
     cases rawEq
-    cases same
-    rfl⟩
+    exact congrArg (fun output => (show State target degree from
+      { box := output.box
+        refinesAmbient := output.refinesAmbient
+        proper := output.proper
+        clearance := output.clearance
+        rawWindingFour := output.rawWindingFour
+        ambientLeftClearance := output.ambientLeftClearance
+        ambientRightClearance := output.ambientRightClearance
+        ambientBottomClearance := output.ambientBottomClearance
+        ambientTopClearance := output.ambientTopClearance })) same⟩
 
 /-- Read the original transported state from a band paid with the same cached input and elimination.
 

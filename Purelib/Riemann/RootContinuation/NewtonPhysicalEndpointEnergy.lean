@@ -57,7 +57,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisAccuracy
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshReindex
 
@@ -142,8 +141,11 @@ private theorem neighbor_combination {face : RegularFace grid.shrunk.prepared.to
   cases neighbor with
   | exterior equal => rfl
   | neighbor cell member matching location =>
-      cases location <;> simp only [componentValue, mul_zero,
-        sumFin_zero, -eq_self, -iff_self] <;> rfl
+      have row_zero (first : Fin genus) :
+          sumFin (fun second => conj (coefficients first) * coefficients second * (0 : Basic.Canonical)) = 0 :=
+        (sumFin_congr (fun _ => Basic.mul_zero _)).trans sumFin_zero
+      have total_zero := (sumFin_congr row_zero).trans sumFin_zero
+      cases location <;> exact total_zero.symm
 
 /-- Commute the exterior component sum with the conjugate coefficient combination.
 

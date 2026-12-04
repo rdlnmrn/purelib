@@ -1,5 +1,4 @@
 module
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Mixture.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 

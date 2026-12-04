@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Path.Axis
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic

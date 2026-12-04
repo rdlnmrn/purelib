@@ -41,7 +41,7 @@ variable {within : segment.WithinAmbient} {completed : Segment budgets segment w
 variable {current : Endpoint} {request : StepRequest}
 variable {firstReading : Reading completed current.parameter current.inside}
 variable {lastReading : Reading completed request.endpoint.parameter request.endpoint.inside}
-variable {firstUnit firstNormal lastUnit lastNormal : Approximation.AccuracyRequest}
+variable {firstUnit firstNormal lastUnit lastNormal : Data.Rat.AccuracyRequest}
 
 section PreviousSegment
 

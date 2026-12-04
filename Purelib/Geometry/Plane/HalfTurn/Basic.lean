@@ -9,16 +9,12 @@ import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Quadrance
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Transformation.Affine
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 
@@ -32,8 +28,6 @@ open Purelib.Geometry.Plane.Point
 
 open Purelib.Geometry.Plane.Transformation
 
-section
-section
 public section
 
 /-!
@@ -117,20 +111,8 @@ end Purelib.Geometry.Plane.HalfTurn.Basic
 
 end
 
-end
-
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, §16.1: diameters
-
-The source's midpoint proof of Theorem 103 requires a non-null diameter side,
-the same visible hypothesis as the already formalized midpoint-uniqueness
-theorem.  The statement below exposes that characteristic-dependent omission.
--/
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -161,21 +143,7 @@ end Purelib.Curves.Plane.Conic
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, regular polygon construction
-
-The source uses a doubly infinite reflection sequence.  Here every line and
-point is obtained from the already executable natural-number iterator.  A
-request for vertex `k` computes exactly the first `k` reflection steps.
-
-The point-reflection product identity below is the finite natural-index form
-of Exercise 14.1.  It is then used to prove that the closed formula
-`A₂ₖ = σ_{lₖ}(A₀)` agrees with the source's successive construction through
-the intervening mirrors `l₂ₖ₊₁`.
--/
 
 namespace Purelib.Geometry.Plane.HalfTurn.Basic
 
@@ -229,7 +197,5 @@ theorem rotateInPoint_fixed_iff_center
       ring1
 
 end Purelib.Geometry.Plane.HalfTurn.Basic
-
-end
 
 end

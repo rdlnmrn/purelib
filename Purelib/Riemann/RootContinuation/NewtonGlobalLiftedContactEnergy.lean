@@ -12,7 +12,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Riemann.RootContinuation.NewtonGlobalLiftedContacts
-import Purelib.Integration.Budget.Surface.Contact
 import Purelib.Riemann.RootContinuation.NewtonGlobalCenteredBoundary
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Meshes.GridLiftedFaceLocations
@@ -43,7 +42,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
 
 public section

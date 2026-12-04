@@ -2,12 +2,11 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Field
+public import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.IncrementArea
-import Purelib.Integration.Path.HomogeneousTraceRestoration
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -23,7 +22,6 @@ the homogeneous detour and incoming-potential costs. -/
 namespace Purelib.Integration.Budget.Trace.Restoration
 
 open Purelib.Integration.Path.IncrementArea (Coordinate)
-open Purelib.Data.Rat.Fraction.Compatibility
 
 set_option genInjectivity false in
 open Purelib.Approximation.Rational in
@@ -61,9 +59,12 @@ certificate. -/
 @[expose] def build (allowance : Coordinate) (positive : 0 < allowance) :
   BasisCommonRestorationAllowance allowance := by
   let source := min (1 / 4) (Budget.Weighted.allowance ((4 * allowance)^2) 1744)
+  have weightNonnegative : (0 : Coordinate) ≤ 1744 := by
+    change (0 : Coordinate) ≤ ((1744 : Nat) : Coordinate)
+    rewrite [Fraction.Cast.natCast_eq_fromInt 1744]
+    decide +kernel
   have sourcePositive : 0 < source := Basic.lt_min (by decide) (Budget.Weighted.allowance_positive
-    (Arithmetic.pow_pos_direct (Arithmetic.mul_pos_direct (by decide) positive) 2) (by
-      decide +kernel))
+    (Arithmetic.pow_pos_direct (Arithmetic.mul_pos_direct (by decide) positive) 2) weightNonnegative)
   have quarter : source ≤ 1 / 4 := Basic.min_le_left _ _
   have one : source ≤ 1 := quarter.trans (by decide)
   have squared : source^2 ≤ source := by
@@ -76,8 +77,8 @@ certificate. -/
   have paid := (Arithmetic.mul_le_mul_of_nonneg_left_direct
     (squared.trans (show source ≤ Budget.Weighted.allowance ((4 * allowance)^2) 1744 from
       Basic.min_le_right _ _))
-    (by decide +kernel : (0 : Coordinate) ≤ 1744)).trans
-      (Budget.Weighted.mul_allowance_le (Arithmetic.sq_nonneg_direct _) (by decide +kernel))
+    weightNonnegative).trans
+      (Budget.Weighted.mul_allowance_le (Arithmetic.sq_nonneg_direct _) weightNonnegative)
   refine ⟨source, rfl, sourcePositive, 4 * source^2, rfl,
     Arithmetic.mul_pos_direct (by decide) (Arithmetic.pow_pos_direct sourcePositive 2),
       small, ?_, ?_⟩

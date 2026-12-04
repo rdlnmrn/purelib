@@ -10,7 +10,7 @@ open Purelib.Geometry.Trigonometry.Spread.Triple
 open Purelib.Geometry.Trigonometry.Spread
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11 exercises

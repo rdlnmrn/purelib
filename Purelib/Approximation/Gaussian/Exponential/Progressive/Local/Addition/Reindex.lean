@@ -12,7 +12,7 @@ import Purelib.Approximation.Gaussian.Name.UnitDisk
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -22,15 +22,12 @@ import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Bounds.Fraction
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
@@ -43,9 +40,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone quarterRadius_scale_mono)
+open Purelib.Data.Rat.Fraction.Order
 
 public section
 
@@ -175,7 +172,7 @@ productive sampled-sum input wrapper. -/
             dynamicSumReindexMasterScale start
               smallTarget
         have masterSmall :
-            Basic.quarterRadius
+            quarterRadius
                 dynamicSumReindexMasterScale
                   rightIndex < smallTarget :=
           Search.firstQuarterBelow_accurate
@@ -228,7 +225,7 @@ productive sampled-sum input wrapper. -/
                     (source.sample leftIndex) leftIndex -
                   Horner.Sample.sample
                     (source.sample sourceIndex) rightIndex) <
-              Basic.quarterRadius
+              quarterRadius
 
                   dynamicSumReindexDirectScale
                   rightIndex := by
@@ -251,20 +248,20 @@ productive sampled-sum input wrapper. -/
                         (source.sample sourceIndex) rightIndex)) :=
               Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _
             _ < 2 *
-                (Basic.quarterRadius 10 rightIndex +
+                (quarterRadius 10 rightIndex +
                   16 * Process.Sampling.refinementTarget
                     rightIndex) :=
               Bounds.Sum.twice_add_lt_twice_add_of_le_of_lt truncation inputStrict
-            _ = Basic.quarterRadius
+            _ = quarterRadius
 
                   dynamicSumReindexDirectScale
                   rightIndex := by
               unfold
                 dynamicSumReindexDirectScale
-              rw [Basic.quarterRadius_eq_mul_pow,
+              rw [quarterRadius_eq_mul_pow,
                 Process.Sampling.refinementTarget,
-                Basic.quarterRadius_eq_mul_pow,
-                Basic.quarterRadius_eq_mul_pow]
+                quarterRadius_eq_mul_pow,
+                quarterRadius_eq_mul_pow]
               ring1
         have directSmall :
             Gaussian.Norm.Basic.normSq
@@ -288,9 +285,9 @@ productive sampled-sum input wrapper. -/
                 (Sequence.dynamicExpSumApproximation left.name right.name
                   sumDomain).later_close leftOrder
               have leftRadiusToMaster :
-                  Basic.quarterRadius
+                  quarterRadius
                       Sequence.dynamicExpSumErrorScale leftIndex ≤
-                    Basic.quarterRadius
+                    quarterRadius
                       dynamicSumReindexMasterScale
                         rightIndex :=
                 (quarterRadius_scale_mono

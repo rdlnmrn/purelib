@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCompleteness
 public import Purelib.Topology.Surface.Cut.Spanning
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
@@ -28,11 +27,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -41,9 +38,7 @@ import Purelib.Riemann.Readings.PreparedBoundaryGluing
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Surface.Cut.BoundaryWord
-import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree

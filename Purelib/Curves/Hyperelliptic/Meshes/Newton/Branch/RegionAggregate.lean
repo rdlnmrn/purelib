@@ -2,8 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
@@ -35,14 +33,12 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.RegionSamples
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.RegionAggregate
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalCutBalance
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -311,16 +307,16 @@ private theorem sum_unique {Item : Type} {count : Nat} (key : Item → Fin count
   | [], _, found => by obtain ⟨_, member, _⟩ := found; cases member
   | head :: tail, unique, found => by
       by_cases same : key head = index
-      · rw [CellBoundary.sumValues, if_pos same]
+      · rw [CellBoundary.sumValues, ite_eq_left same]
         have zero : CellBoundary.sumValues (fun entry => if key entry = index then value else 0) tail = 0
           := by
           rw [CellBoundary.sumValues_congr _ (fun _ => 0) tail (by
             intro entry member
             have different : key entry ≠ index := fun equal =>
               (List.pairwise_cons.mp unique).1 entry member (same.trans equal.symm)
-            rw [if_neg different]), CellBoundary.sumValues_zero]
+            rw [ite_eq_right different]), CellBoundary.sumValues_zero]
         rw [zero, add_zero]
-      · rw [CellBoundary.sumValues, if_neg same, zero_add]
+      · rw [CellBoundary.sumValues, ite_eq_right same, zero_add]
         apply Ordered.sum_unique key index value tail
           (List.pairwise_cons.mp unique).2
         obtain ⟨entry, member, equal⟩ := found
@@ -362,8 +358,8 @@ theorem branch_entries_sum {sheet : Fin 2} (ordered :
     apply CellBoundary.sumValues_congr
     intro index _
     by_cases same : index = entry.hole.index
-    · cases same; rw [if_pos rfl]
-    · rw [if_neg same, if_neg (Ne.symm same)]
+    · cases same; rw [ite_eq_left rfl]
+    · rw [ite_eq_right same, ite_eq_right (Ne.symm same)]
   exact scalar.trans (Ordered.sum_unique (fun index => index)
     entry.hole.index _ ordered.prepared.labels ordered.prepared.unique
     ⟨entry.hole.index, ordered.complete entry.hole.index, rfl⟩)

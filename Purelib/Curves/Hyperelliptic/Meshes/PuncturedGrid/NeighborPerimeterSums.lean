@@ -11,10 +11,8 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborCons
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.UnmatchedPhysicalSides
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -98,9 +96,9 @@ theorem SideNeighbor.sum_regular (neighbor : PuncturedGridFaces.PuncturedFaces.S
               (if found = position then value else 0) = (if position = found then value else 0) := by
             intro position
             by_cases equal : found = position
-            · rewrite [if_pos equal, if_pos equal.symm]
+            · rewrite [ite_eq_left equal, ite_eq_left equal.symm]
               exact Eq.refl _
-            · rewrite [if_neg equal, if_neg (fun h => equal h.symm)]
+            · rewrite [ite_eq_right equal, ite_eq_right (fun h => equal h.symm)]
               exact Eq.refl _
           rw [FiniteSum.Fin.sumFin_congr swap]
           exact FiniteSum.Fin.sumFin_ite_eq found (fun _ => value)
@@ -130,11 +128,11 @@ theorem SideNeighbor.sum_matching (neighbor : PuncturedGridFaces.PuncturedFaces.
     by_cases regular : neighbor.RegularAt position
     · have matching : side.Matches face.cell.box (faces.regulars.get position).cell.box :=
         neighbor.matches_of_regular position regular
-      rewrite [if_pos regular, if_pos matching]
+      rewrite [ite_eq_left regular, ite_eq_left matching]
       exact Eq.refl _
     · have unmatched : ¬side.Matches face.cell.box (faces.regulars.get position).cell.box :=
         fun matching => regular (neighbor.regular_of_matches position matching)
-      rewrite [if_neg regular, if_neg unmatched]
+      rewrite [ite_eq_right regular, ite_eq_right unmatched]
       exact Eq.refl _
   rw [FiniteSum.Fin.sumFin_congr equal]
   exact SideNeighbor.sum_regular
@@ -177,9 +175,9 @@ theorem NeighborBank.pair_sum (neighbors : PuncturedGridFaces.PuncturedFaces.Nei
           := by
     intro first next
     by_cases matching : side.Matches faces.regulars[first.val].cell.box faces.regulars[next.val].cell.box
-    · rewrite [if_pos matching, if_pos matching, if_pos matching]
+    · rewrite [ite_eq_left matching, ite_eq_left matching, ite_eq_left matching]
       exact Eq.refl _
-    · rewrite [if_neg matching, if_neg matching, if_neg matching, Gaussian.Basic.sub_zero]
+    · rewrite [ite_eq_right matching, ite_eq_right matching, ite_eq_right matching, Gaussian.Basic.sub_zero]
       exact Eq.refl _
   rw [FiniteSum.Fin.sumFin_congr (fun first => FiniteSum.Fin.sumFin_congr (split first))]
   simp only [FiniteSum.Fin.sumFin_sub]
@@ -209,8 +207,8 @@ theorem NeighborBank.pair_sum (neighbors : PuncturedGridFaces.PuncturedFaces.Nei
         side.opposite.Matches faces.regulars[next.val].cell.box faces.regulars[first.val].cell.box := by
       cases side <;> exact ⟨fun matching => matching.reverse, fun matching => matching.reverse⟩
     by_cases matching : side.Matches faces.regulars[first.val].cell.box faces.regulars[next.val].cell.box
-    · rw [if_pos matching, if_pos (equivalence.mp matching)]
-    · rw [if_neg matching, if_neg (fun h => matching (equivalence.mpr h))]
+    · rw [ite_eq_left matching, ite_eq_left (equivalence.mp matching)]
+    · rw [ite_eq_right matching, ite_eq_right (fun h => matching (equivalence.mpr h))]
   rw [FiniteSum.Fin.sumFin_congr reversed]
   exact SideNeighbor.sum_matching
     (FaceNeighbors.at

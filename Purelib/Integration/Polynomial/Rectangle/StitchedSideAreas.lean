@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.OfFn.Basic
 
 public import Purelib.Topology.Polygon.Stokes
-import Purelib.Integration.Path.JoinedTrace
 import Purelib.Tactic.Ring
 
 public section

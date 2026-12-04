@@ -1,13 +1,14 @@
 module
 
 public import Purelib.Integration.Path.Primitive.Cells
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Computed requests for original finite primitive paths
 
@@ -25,7 +26,6 @@ open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
-open Purelib.Approximation.Rational.Geometric
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Data.Gaussian
@@ -54,7 +54,7 @@ structure Targets {sheets : Nat} {start finish : LiftedPoint sheets}
   /-- The retained original geometric target budget. -/
   budget : Rational
   /-- The budget is the actual unit-scale quarter-radius request. -/
-  budget_eq : budget = Basic.quarterRadius 1 stage
+  budget_eq : budget = quarterRadius 1 stage
   /-- The cached positive denominator for both local allocations. -/
   denominator : Rational
   /-- The denominator pays the actual finite primitive Cauchy factors. -/
@@ -80,7 +80,7 @@ variable {sheets : Nat} {start finish : LiftedPoint sheets}
   let count := original.cellCount
   let countSquare := (count : Rational) * (count : Rational)
   let cost := countSquare + 1
-  let budget := Basic.quarterRadius 1 stage
+  let budget := quarterRadius 1 stage
   let denominator := 16 * cost
   let localBound := budget / denominator
   ⟨count, rfl, countSquare, rfl, cost, rfl, budget, rfl, denominator, rfl, localBound, rfl, localBound, rfl⟩
@@ -120,7 +120,7 @@ theorem cost_positive (targets : Targets original stage) : 0 < targets.cost := b
 /-- The original geometric request is strictly positive. -/
 theorem budget_positive (targets : Targets original stage) : 0 < targets.budget := by
   rewrite [targets.budget_eq]
-  exact Basic.quarterRadius_pos (by decide) _
+  exact quarterRadius_pos (by decide) _
 
 /-- The cached denominator of the original local allocation is strictly positive. -/
 theorem denominator_positive (targets : Targets original stage) : 0 < targets.denominator := by
@@ -160,14 +160,14 @@ theorem localBound_le_budget (targets : Targets original stage) : targets.localB
 
 /-- Every original local allocation obeys the literal unit-scale quarter-radius schedule. -/
 theorem localBound_le_quarterRadius (targets : Targets original stage) :
-    targets.localBound ≤ Basic.quarterRadius 1 stage := targets.localBound_le_budget.trans_eq targets.budget_eq
+    targets.localBound ≤ quarterRadius 1 stage := targets.localBound_le_budget.trans_eq targets.budget_eq
 
 /-- A nonnegative fixed scalar times the original local allocation follows that same geometric schedule. -/
 theorem mul_localBound_le_quarterRadius (targets : Targets original stage) (scale : Rational)
-    (nonnegative : 0 ≤ scale) : scale * targets.localBound ≤ Basic.quarterRadius scale stage := by
+    (nonnegative : 0 ≤ scale) : scale * targets.localBound ≤ quarterRadius scale stage := by
   exact (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct targets.localBound_le_quarterRadius
     nonnegative).trans_eq (by
-      rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1)
 
 /-- Requests on the identical original finite path retain the same count-derived denominator at all stages. -/
@@ -185,7 +185,7 @@ theorem localBound_antitone {earlier later : Nat}
   rewrite [last.localBound_eq, first.localBound_eq, last.budget_eq, first.budget_eq,
     ← first.denominator_eq_of_path last, Field.div_eq_mul_inv_direct, Field.div_eq_mul_inv_direct]
   exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (Basic.quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 1) order)
+    (quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 1) order)
     (Order.Field.inv_pos_direct first.denominator_positive).le
 
 /-- The computed allocations pay the actual original count-squared primitive error estimate. -/
@@ -232,7 +232,7 @@ theorem integral_error_le (targets : Targets original stage)
     {endpoint : LiftedPoint sheets → Basic.Canonical} {cells : List CellModel}
     (chain : Cells endpoint targets.localBound targets.endpoint cells original) :
     Norm.Basic.normSq ((PathModel.mk cells).integralSample - (endpoint finish - endpoint start)) ≤
-      Basic.quarterRadius 1 stage := by
+      quarterRadius 1 stage := by
   have bound := chain.integral_error_le
   have countEqual := LiftedPath.followedBy_length chain.follows
   rw [← targets.count_eq] at countEqual

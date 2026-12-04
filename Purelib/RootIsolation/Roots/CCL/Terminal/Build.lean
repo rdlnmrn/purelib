@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 public import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Polynomial.Dense.Evaluation
 

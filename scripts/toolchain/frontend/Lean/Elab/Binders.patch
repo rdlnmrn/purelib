@@ -1,0 +1,54 @@
+--- a/Lean/Elab/Binders.lean
++++ b/Lean/Elab/Binders.lean
+@@ -8,6 +8,7 @@
+ prelude
+ public import Lean.Elab.Match
+ import Lean.Linter.Init
++import Lean.Compiler.MetaAttr
+ 
+ public section
+ 
+@@ -100,6 +101,14 @@
+     addDecl decl
+     modifyEnv (markMeta · name)
+     compileDecl decl
++    -- Public helpers are exported independently of expression reachability.
++    -- Do not replace this interface with a private-name lookup or mod-use hint.
++    let env ← getEnv
++    if env.header.isModule && env.isExporting then
++      unless env.find? name |>.any (·.hasValue) do
++        throwError "Auto-parameter syntax helper `{name}` was not retained in its public interface"
++      unless isMarkedMeta env name do
++        throwError "Auto-parameter syntax helper `{name}` lost its original meta phase"
+     return name
+ 
+ /--
+@@ -205,13 +214,27 @@
+     throwError "invalid parametric local instance, parameter with type{indentExpr d}\ndoes not have forward dependencies, type class resolution cannot use this kind of local instance because it will not be able to infer a value for this parameter."
+   withLocalDecl n bi d fun x => checkLocalInstanceParameters (b.instantiate1 x)
+ 
++/-- Migrate only an original constant syntax helper, retaining unrelated metadata. -/
++private def toAutoParamHint (type : Expr) : TermElabM Expr := do
++  match type with
++  | .mdata data body => return .mdata data (← toAutoParamHint body)
++  | _ =>
++    if type.isAppOfArity ``autoParam 2 then
++      if let .const helper [] := type.appArg! then
++        if let some info := (← getEnv).find? helper then
++          if info.levelParams.isEmpty && info.type.isConstOf ``Syntax then
++            return type.appFn!.appArg!.mkAutoParamHint helper
++    -- Unsupported constant aliases and arbitrary tactic expressions retain
++    -- their original representation and omission-time failure behavior.
++    return type
++
+ private partial def elabBinderViews (binderViews : Array BinderView) (fvars : Array (Syntax × Expr)) (k : Array (Syntax × Expr) → TermElabM α)
+     : TermElabM α :=
+   let rec loop (i : Nat) (fvars : Array (Syntax × Expr)) : TermElabM α := do
+     if h : i < binderViews.size then
+       let binderView := binderViews[i]
+       ensureAtomicBinderName binderView
+-      let type ← elabType binderView.type
++      let type ← toAutoParamHint (← elabType binderView.type)
+       registerFailedToInferBinderTypeInfo type binderView
+       if binderView.bi.isInstImplicit && checkBinderAnnotations.get (← getOptions) then
+         unless (← isClass? type).isSome do

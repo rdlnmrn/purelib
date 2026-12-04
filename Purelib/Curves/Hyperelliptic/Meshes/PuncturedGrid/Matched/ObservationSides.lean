@@ -10,14 +10,10 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinear
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Riemann.Readings.RectangularMatchedObservationSides
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -21,7 +21,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 public import Purelib.Riemann.RootContinuation.IntersectedRootContinuation
 public import Purelib.Riemann.Integration.CheckedPrimitiveNeighborhoods
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot

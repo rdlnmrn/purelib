@@ -4,8 +4,6 @@ public import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Polynomial.Clearance.Box.Region (ProtectedAmbient)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
@@ -33,8 +31,6 @@ count into a root.  The only distinguished point is the supplied rational
 anchor of `source`.
 -/
 
-section
-
 namespace Purelib.Polynomial.Clearance.Box.Region.ProtectedAmbient
 
 /-- Forget the winding count of an ordinary winding-one state. -/
@@ -59,30 +55,8 @@ end Purelib.RootIsolation.Winding.Residual
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Comparing complete CCL profile children with winding-one states
-
-The complete profile refinement is parameterized by an arbitrary finite
-pairwise-separated box family.  This module instantiates that interface with
-the boxes carried by explicit finite winding-one states.  Every retained
-profile child is then compared with the actual numerical states, not with an
-unrelated list of boxes.
-
-An owned result records only a displayed Gaussian-rational curve sample in
-one state, together with its small polynomial residual and nonzero derivative.
-The sample-owner comparison remains pointwise and is never promoted to root
-existence.  A separate affine-family scan preserves the stronger semantics
-already computed for each profile: either displayed rational factor zeros are
-inside the dispatched box, or the complete rational non-pole event cylinder
-is outside it.  Neither alternative asserts that a factor zero exists.
--/
-
-section
 
 namespace Purelib.RootIsolation.State.WindingOne.Region
 
@@ -95,7 +69,5 @@ abbrev protectedAmbient
   ProtectedAmbient.ofWindingOne state
 
 end Purelib.RootIsolation.State.WindingOne.Region
-
-end
 
 end

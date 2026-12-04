@@ -8,7 +8,7 @@ open Purelib.Algebra.Field
 open Purelib
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11 exercises

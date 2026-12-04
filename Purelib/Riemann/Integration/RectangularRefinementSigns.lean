@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 
 import Purelib.Topology.Grid.Signs
-import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Normalization.InverseModelRefinementSigns
 public import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Normalization.InverseModelOverlap

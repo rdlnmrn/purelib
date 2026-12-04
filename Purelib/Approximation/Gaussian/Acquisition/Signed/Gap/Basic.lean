@@ -7,13 +7,11 @@ public import Purelib.Approximation.Gaussian.Acquisition.State.Schedule
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Sampling
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

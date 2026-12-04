@@ -5,9 +5,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 
-import Purelib.RootIsolation.SquareRoot.Replay.BoundedPreparedSourceReplay
 public import Purelib.Riemann.Readings.BoundedPreparedBanks
-import Purelib.RootIsolation.SquareRoot.Replay.PreparedRetainedTransportReplay
 
 public section
 
@@ -48,7 +46,7 @@ theorem advanceCached_stationary {start finish : Gaussian}
     advanceCached segment within current owner request accepted.cached accepted.small =
       retainedAtReserve (same ▸ accepted.cached.preparedOwner) (preparedClearanceLower segment current request) := by
   unfold advanceCached ExactQuadraticOwnerClearance.reservedTransport
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 /-- Force only the selected failure thunk, leaving successful values unchanged. -/
 @[expose] def forceFailure {α β : Type} : Except (Thunk α) β → Except α β
@@ -221,7 +219,7 @@ failure retains the visited step and defers only the unresolved tail. -/
             accepted rest⟩
       refine ⟨.ok combined, ?_⟩
       unfold BoundedPreparedBanks.steps
-      rw [dif_pos ordered]
+      rw [dite_eq_left ordered]
       split
       · rename_i failure observed
         cases observed.symm.trans found

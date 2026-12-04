@@ -29,13 +29,11 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 public import Purelib.Integration.Path.IncrementArea
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Integration.PreparedOwnerClosedBridges

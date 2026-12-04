@@ -1,0 +1,207 @@
+diff --git a/crates/con-ron-core/src/frontend/olean/files.rs b/crates/con-ron-core/src/frontend/olean/files.rs
+index 4989fff283e7e54eba9f5020b736a7cfc5fd3c32..e6d02b1e35948da38dbd65e45c08538e84ba8784 100644
+--- a/crates/con-ron-core/src/frontend/olean/files.rs
++++ b/crates/con-ron-core/src/frontend/olean/files.rs
+@@ -642,7 +642,7 @@ pub fn hdr_fin(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, path: &Vec<u32>
+ /// con-leche: ConLeche/Frontend/Olean/Files.lean:244-251 hdrStep
+ /// `hdrWalk acc dataStart` ran off the bytes read.
+ pub fn hdr_short(acc: &Vec<u8>) -> bool {
+-    match header::hdr_walk(acc, region::DATA_START) {
++    match header::hdr_walk(acc, region::object_start(acc)) {
+         HdrWalk::Short => true,
+         _ => false,
+     }
+diff --git a/crates/con-ron-core/src/frontend/olean/header.rs b/crates/con-ron-core/src/frontend/olean/header.rs
+index 243389692f15ae397371c62aab95a6afd3655ad1..67c749c60099d40e0e44a5f6c6dc84f54da0b978 100644
+--- a/crates/con-ron-core/src/frontend/olean/header.rs
++++ b/crates/con-ron-core/src/frontend/olean/header.rs
+@@ -133,11 +133,11 @@ pub fn imports_in(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, bs: &[u8], r
+ /// imports array, and the array decoded in the region of the bytes up to its end
+ /// (the base address from the header).
+ pub fn imports_pre(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, b: &[u8]) -> Result<Vec<ImportRec>, RdErr> {
+-    match hdr_walk(b, region::DATA_START) {
++    match hdr_walk(b, region::object_start(b)) {
+         HdrWalk::Found(c, e) => {
+             let pre: &[u8] = &b[0..(e as usize)];
+             let mut segs: Vec<Seg> = Vec::with_capacity(1);
+-            segs.push(Seg { base: region::rd_u64(pre, 80), off: 0, size: e });
++            segs.push(Seg { base: region::rd_u64(pre, 80), off: 0, size: region::payload_size(pre), first_object: region::object_start(pre) });
+             imports_in(pk, pers, ar, pre, &Region { segs }, c)
+         }
+         _ => Err(RdErr::Bad),
+diff --git a/crates/con-ron-core/src/frontend/olean/lazy.rs b/crates/con-ron-core/src/frontend/olean/lazy.rs
+index 62c194efe11a1b137a29166f2dca3ada7aa2bc63..b4d4350bdbd6efffc7ba9eb916b2cb01de333ec3 100644
+--- a/crates/con-ron-core/src/frontend/olean/lazy.rs
++++ b/crates/con-ron-core/src/frontend/olean/lazy.rs
+@@ -700,7 +700,7 @@ mod tests {
+             .spawn(|| {
+                 let n: u64 = 1 << 20;
+                 let base: u64 = 1 << 32;
+-                let r = Region { segs: vec![Seg { base, off: 0, size: DATA_START + 8 * n + 8 }] };
++                let r = Region { segs: vec![Seg { base, off: 0, first_object: DATA_START, size: DATA_START + 8 * n + 8 }] };
+                 let skels: Vec<CEntryF<u64, u64>> = (0..n)
+                     .map(|i| CEntryF { name: i, level_params: Vec::new(), ty: 0, kind: CKindF::Thm(base + DATA_START + 8 * i, Vec::new()) })
+                     .collect();
+diff --git a/crates/con-ron-core/src/frontend/olean/region.rs b/crates/con-ron-core/src/frontend/olean/region.rs
+index ab02b6c11a79a29e7d7efb1f5fa3652eb6913f9a..4dfd3dc50f888f89fb2809abe0257dc1f56ea334 100644
+--- a/crates/con-ron-core/src/frontend/olean/region.rs
++++ b/crates/con-ron-core/src/frontend/olean/region.rs
+@@ -110,6 +110,22 @@ pub const HEADER_SIZE: u64 = 88;
+ /// con-leche: ConLeche/Frontend/Olean/Region.lean:94-94 dataStart
+ pub const DATA_START: u64 = 96;
+ 
++/// The first object follows the format-dependent root slot.
++pub fn object_start(bytes: &[u8]) -> u64 {
++    if rd_u8(bytes, 5) == 4 { HEADER_SIZE + 16 } else { DATA_START }
++}
++
++/// Format 4 has non-object relocation data after the compacted objects.
++pub fn payload_size(bytes: &[u8]) -> u64 {
++    let length = bytes.len() as u64;
++    if rd_u8(bytes, 5) == 4 { length.min(sat_add(96, rd_u64(bytes, 88))) } else { length }
++}
++
++/// Format 4 appends the two constant tries to the leading ModuleData fields.
++pub fn module_fields(bytes: &[u8]) -> u64 {
++    if rd_u8(bytes, 5) == 4 { 7 } else { 5 }
++}
++
+ /// con-leche: none — the port's cap on a file's size, the reason a location
+ /// fits its word (module note).  2^60 bytes is an exbibyte.
+ pub const PART_MAX: u64 = 1 << 60;
+@@ -123,11 +139,12 @@ pub fn part_of_bytes(path: &Vec<u32>, b: Vec<u8>) -> Result<Part, CheckError> {
+     if PART_MAX <= size {
+         return Err(core_types::native(path_msg(path, { const M: [u32; 43] = [58, 32, 97, 110, 32, 46, 111, 108, 101, 97, 110, 32, 102, 105, 108, 101, 32, 112, 97, 115, 116, 32, 116, 104, 101, 32, 112, 111, 114, 116, 39, 115, 32, 115, 105, 122, 101, 32, 108, 105, 109, 105, 116]; crate::kernel::core_types::code_points(&M) })));
+     }
+-    if size < DATA_START {
++    let min_size = object_start(&b);
++    if size < min_size {
+         let m = path_msg(path, { const M: [u32; 13] = [58, 32, 116, 114, 117, 110, 99, 97, 116, 101, 100, 58, 32]; crate::kernel::core_types::code_points(&M) });
+         let m = text::cat(m, &text::u64_str(size));
+         let m = text::cat(m, &{ const M: [u32; 28] = [32, 98, 121, 116, 101, 115, 44, 32, 97, 110, 32, 46, 111, 108, 101, 97, 110, 32, 104, 101, 97, 100, 101, 114, 32, 105, 115, 32]; crate::kernel::core_types::code_points(&M) });
+-        return Err(core_types::internal(text::cat(m, &text::u64_str(DATA_START))));
++        return Err(core_types::internal(text::cat(m, &text::u64_str(min_size))));
+     }
+     if !(b[0] == 111 && b[1] == 108 && b[2] == 101 && b[3] == 97 && b[4] == 110) {
+         let shown: Vec<u32> = match scan_fast::utf8_decode(&b, 0, 5) {
+@@ -139,10 +156,10 @@ pub fn part_of_bytes(path: &Vec<u32>, b: Vec<u8>) -> Result<Part, CheckError> {
+         return Err(core_types::internal(text::cat(m, &{ const M: [u32; 18] = [44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 96, 111, 108, 101, 97, 110, 96]; crate::kernel::core_types::code_points(&M) })));
+     }
+     let ver = rd_u8(&b, 5);
+-    if ver != 2 {
++    if ver != 2 && ver != 4 {
+         let m = path_msg(path, { const M: [u32; 24] = [58, 32, 46, 111, 108, 101, 97, 110, 32, 102, 111, 114, 109, 97, 116, 32, 118, 101, 114, 115, 105, 111, 110, 32]; crate::kernel::core_types::code_points(&M) });
+         let m = text::cat(m, &text::u64_str(ver as u64));
+-        return Err(core_types::not_implemented(text::cat(m, &{ const M: [u32; 30] = [32, 40, 116, 104, 105, 115, 32, 114, 101, 97, 100, 101, 114, 32, 114, 101, 97, 100, 115, 32, 118, 101, 114, 115, 105, 111, 110, 32, 50, 41]; crate::kernel::core_types::code_points(&M) })));
++        return Err(core_types::not_implemented(text::cat(m, &{ const M: [u32; 37] = [32, 40, 116, 104, 105, 115, 32, 114, 101, 97, 100, 101, 114, 32, 114, 101, 97, 100, 115, 32, 118, 101, 114, 115, 105, 111, 110, 115, 32, 50, 32, 97, 110, 100, 32, 52, 41]; crate::kernel::core_types::code_points(&M) })));
+     }
+     if rd_u8(&b, 6) & 1 != 1 {
+         return Err(core_types::not_implemented(path_msg(path, { const M: [u32; 29] = [58, 32, 46, 111, 108, 101, 97, 110, 32, 119, 105, 116, 104, 32, 110, 111, 110, 45, 71, 77, 80, 32, 98, 105, 103, 110, 117, 109, 115]; crate::kernel::core_types::code_points(&M) })));
+@@ -192,7 +209,7 @@ pub fn path_is_plain(p: &Vec<u32>) -> bool {
+ /// con-leche: ConLeche/Frontend/Olean/Region.lean:121-122 Part.moduleDataAddr
+ /// The address of a file's `ModuleData` (the slot after the header).
+ pub fn part_module_data_addr(p: &Part) -> u64 {
+-    rd_u64(&p.bytes, HEADER_SIZE)
++    rd_u64(&p.bytes, object_start(&p.bytes) - 8)
+ }
+ 
+ /// con-leche: ConLeche/Frontend/Olean/Region.lean:126-131 Seg
+@@ -201,6 +218,7 @@ pub struct Seg {
+     pub base: u64,
+     pub off: u64,
+     pub size: u64,
++    pub first_object: u64,
+ }
+ 
+ /// con-leche: ConLeche/Frontend/Olean/Region.lean:133-137 Region
+@@ -222,7 +240,7 @@ pub struct RegionBuf {
+ /// The region of one file.
+ pub fn region_single(p: &Part) -> Region {
+     let mut segs: Vec<Seg> = Vec::with_capacity(1);
+-    segs.push(Seg { base: p.base, off: 0, size: p.bytes.len() as u64 });
++    segs.push(Seg { base: p.base, off: 0, size: payload_size(&p.bytes), first_object: object_start(&p.bytes) });
+     Region { segs }
+ }
+ 
+@@ -241,7 +259,7 @@ pub fn region_push(bytes: Vec<u8>, segs: Vec<Seg>, p: &Part) -> (Vec<u8>, Vec<Se
+     let mut segs = segs;
+     let off = bytes.len() as u64;
+     bytes.extend_from_slice(&p.bytes);
+-    segs.push(Seg { base: p.base, off, size: p.bytes.len() as u64 });
++    segs.push(Seg { base: p.base, off, size: payload_size(&p.bytes), first_object: object_start(&p.bytes) });
+     (bytes, segs)
+ }
+ 
+@@ -296,7 +314,7 @@ pub fn region_loc_go(r: &Region, a: u64, i: usize) -> u64 {
+         if base <= a && a - base < size {
+             let o = a - base;
+             let g = r.segs[i].off + o;
+-            if g % 8 == 0 && DATA_START <= o && o + 8 <= size {
++            if g % 8 == 0 && r.segs[i].first_object <= o && o + 8 <= size {
+                 return g;
+             } else {
+                 return 0;
+@@ -649,3 +667,28 @@ pub fn region_list(bs: &[u8], r: &Region, g: u64, v: u64) -> Option<Vec<u64>> {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod part_header_tests {
++    use super::*;
++
++    #[test]
++    fn part_header_requires_the_format_specific_root_slot() {
++        let mut bytes = vec![0; DATA_START as usize];
++        bytes[..5].copy_from_slice(b"olean");
++        bytes[5] = 2;
++        bytes[6] = 1;
++        assert!(part_of_bytes(&Vec::new(), bytes.clone()).is_ok());
++
++        bytes[5] = 4;
++        let result = part_of_bytes(&Vec::new(), bytes.clone());
++        let expected: Vec<u32> =
++            ": truncated: 96 bytes, an .olean header is 104".chars().map(u32::from).collect();
++        assert!(matches!(result, Err(CheckError::Internal(msg)) if msg == expected));
++
++        bytes.resize(104, 0);
++        bytes[96..104].copy_from_slice(&32_u64.to_le_bytes());
++        let result = part_of_bytes(&Vec::new(), bytes);
++        assert!(matches!(result, Ok(part) if part_module_data_addr(&part) == 32));
++    }
++}
+diff --git a/crates/con-ron-core/src/frontend/olean/spec.rs b/crates/con-ron-core/src/frontend/olean/spec.rs
+index 95c1ba544c56a61df94adabecaca5251d31d05d0..55efcad7529909eb5e0a8dc32812bb909ede924a 100644
+--- a/crates/con-ron-core/src/frontend/olean/spec.rs
++++ b/crates/con-ron-core/src/frontend/olean/spec.rs
+@@ -1181,7 +1181,7 @@ pub fn module_skel(bs: &[u8], r: &Region, root: u64) -> Option<ModSkel> {
+         None => return None,
+         Some(g) => g,
+     };
+-    if !region::region_is_ctor(bs, r, g, 0, 5) {
++    if !region::region_is_ctor(bs, r, g, 0, region::module_fields(bs)) {
+         return None;
+     }
+     let is_module = match region::region_bool(bs, r, g, 0) {
+@@ -1276,7 +1276,7 @@ pub fn const_names_ok(pk: &OleanPins, pers: &PersTier, ar: &mut EStore, bs: &[u8
+         None => return Ok(false),
+         Some(g) => g,
+     };
+-    if !region::region_is_ctor(bs, r, g, 0, 5) {
++    if !region::region_is_ctor(bs, r, g, 0, region::module_fields(bs)) {
+         return Ok(false);
+     }
+     let ns = match region::region_obj_array(bs, r, g, region::region_fld(bs, g, 1)) {
+diff --git a/crates/con-ron-core/src/frontend/olean/view.rs b/crates/con-ron-core/src/frontend/olean/view.rs
+index 811cf570ec0b4b014fd6f91a238d43c65076abc6..6a9e6a64c9dc638121c8a3f0997d1ac61c2070c8 100644
+--- a/crates/con-ron-core/src/frontend/olean/view.rs
++++ b/crates/con-ron-core/src/frontend/olean/view.rs
+@@ -86,7 +86,7 @@ pub fn region_dup(r: &Region) -> Region {
+     let mut segs: Vec<region::Seg> = Vec::with_capacity(r.segs.len());
+     let mut i = 0usize;
+     while i < r.segs.len() {
+-        segs.push(region::Seg { base: r.segs[i].base, off: r.segs[i].off, size: r.segs[i].size });
++        segs.push(region::Seg { base: r.segs[i].base, off: r.segs[i].off, size: r.segs[i].size, first_object: r.segs[i].first_object });
+         i += 1;
+     }
+     Region { segs }

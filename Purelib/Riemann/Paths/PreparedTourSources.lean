@@ -11,7 +11,6 @@ import Purelib.Riemann.Integration.PreparedOwnerClosedSchedules
 import Purelib.Riemann.RootContinuation.PreparedDirectedRootRefinements
 import Purelib.Riemann.Readings.PreparedBoundaryGluing
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements

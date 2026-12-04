@@ -29,7 +29,7 @@ open Purelib
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
 /-! The original cell boundary and the fine window boundary have the same
 lifted ordered polygon, not merely the same sum of unlifted edge values. -/

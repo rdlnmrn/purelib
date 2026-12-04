@@ -1,13 +1,14 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
+public import Purelib.Polynomial.Elimination.Axis.Certificate
+public import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Count
 import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.Geometry.Rational.Box.Refinement
@@ -39,7 +40,7 @@ open Purelib.Data.Gaussian
 positively separated.  A further strict refinement of each state would split
 the region into two contributions of raw winding at least four, contradicting
 the region's displayed raw winding four. -/
-private theorem windingOneStates_not_separated_in_region
+theorem windingOneStates_not_separated_in_region
     {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient :
       Purelib.Geometry.Rational.Box}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)

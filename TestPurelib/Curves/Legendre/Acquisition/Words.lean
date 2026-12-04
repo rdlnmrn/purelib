@@ -9,7 +9,6 @@ import Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 import Purelib.Curves.Legendre.Acquisition.Words
 import Purelib.Curves.Legendre.Acquisition.Words.State
 import Purelib.Curves.Legendre.SeparatedWords
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Examples.Approximation.Gaussian.Acquisition.Automation.WorkedExamples
 import Purelib.Examples.Approximation.Gaussian.Acquisition.Signed.WorkedExamples
 import Mathlib.Algebra.Ring.Defs
@@ -28,7 +27,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Topology.Knot.Braid.Basic
-import Purelib.Polynomial.Multivariate.Sparse
 
 open Purelib.Curves.Legendre.Acquisition
 

@@ -56,4 +56,4 @@ and mathematical demonstrations belong under `Purelib/Examples/`; command-line
 harnesses and generators remain under `scripts/`.
 Keep shared worked constructions in their subject example modules and let
 regressions import them. Library, example and publication modules do not import
-regressions; `scripts/check-purelib-surfaces.py` checks this transitively.
+regressions; `scripts/check-purelib-surfaces.sh` checks this transitively.

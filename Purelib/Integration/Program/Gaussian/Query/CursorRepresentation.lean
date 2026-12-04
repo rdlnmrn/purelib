@@ -119,7 +119,7 @@ public theorem observe {program : Basic.CachedProgram} {cursor : Process.Recipe.
   rw [Protocol.map_run_value, observed]
   change (Replay.Check.checkedBall _ target (Enclosure.Ball.Data.BallData.ofBall (process.ball (process.refine state
     target positive)))).map _ = _
-  rw [Replay.Check.checkedBall, dif_pos ⟨(process.ball _).radiusSq_nonneg, process.accurate state target positive⟩]
+  rw [Replay.Check.checkedBall, dite_eq_left ⟨(process.ball _).radiusSq_nonneg, process.accurate state target positive⟩]
   rfl
 
 open Purelib.Integration.Program.Gaussian.Cached in
@@ -196,7 +196,8 @@ public theorem inverse {program : Basic.CachedProgram} {cursor : Process.Recipe.
   refine ⟨(((representation.based state).apartified candidate).divided gamma⁻¹
     (Process.Apart.Preparation.apartifyApart candidate)).scaled (Power.natPow Basic.Canonical.gamma count)⁻¹, ?_⟩
   change representation.index (process.refine state (certificate.lowerSq / 12) _) = _
-  rw [representation.refine_eq, indexEqual]
+  refine (representation.refine_eq state (certificate.lowerSq / 12) _).trans ?_
+  rewrite [indexEqual]
   rfl
 
 end

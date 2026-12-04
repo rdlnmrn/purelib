@@ -34,11 +34,9 @@ import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Budget.Trace.Restoration
-import Purelib.Integration.Path.IncrementArea
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Paths.PreparedPathGluing

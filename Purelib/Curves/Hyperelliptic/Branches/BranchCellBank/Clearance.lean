@@ -13,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.List.Map
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Extension

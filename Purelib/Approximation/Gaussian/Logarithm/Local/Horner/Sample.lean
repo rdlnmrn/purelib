@@ -11,13 +11,11 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -122,6 +120,33 @@ theorem sample_eq (z : Basic.Canonical) (depth : Nat) :
     sample z depth = outputFactor z * Basic.horner (squaredArgument z) 1 depth :=
   Basic.canonical_eq _
 
+/-- Every finite sample of a nonnegative imaginary reduced argument retains at least its input height.
+
+The original Horner factor has real coordinate at least one half. The
+actual output factor is twice the same pure-imaginary input, so its
+imaginary product has the displayed uniform lower bound at every depth.
+-/
+theorem im_le_sample_im {z : Basic.Canonical} (zBound : Norm.Basic.normSq z ≤ 1 / 9)
+    (real_zero : z.re = 0) (imaginary_nonnegative : 0 ≤ z.im) (depth : Nat) :
+    z.im ≤ (sample z depth).im := by
+  have lower := Bounds.half_le_horner_re (squaredArgument_bound zBound) depth 1 (by decide)
+  have product := Arithmetic.mul_le_mul_of_nonneg_left_direct lower
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 2) imaginary_nonnegative)
+  have half : (2 : Fraction.Rational) * (1 / 2) = 1 := by decide
+  have input : (2 * z.im) * (1 / 2 : Fraction.Rational) = z.im := by
+    calc
+      (2 * z.im) * (1 / 2 : Fraction.Rational) = (2 * (1 / 2)) * z.im := by ring1
+      _ = z.im := by rewrite [half, Fraction.Field.one_mul]; rfl
+  rewrite [input] at product
+  have output : (sample z depth).im =
+      (2 * z.im) * (Basic.horner (squaredArgument z) 1 depth).re := by
+    rewrite [sample_eq, outputFactor_eq, Basic.mul_im, Basic.mul_re, Basic.mul_im]
+    dsimp only [ComplexLog.scalar]
+    rewrite [real_zero]
+    ring1
+  rewrite [output]
+  exact product
+
 /-- Every finite logarithm sample on the one-ninth reduced disk has squared norm at most four. -/
 theorem sample_bounded {z : Basic.Canonical} (zBound : Norm.Basic.normSq z ≤ 1 / 9)
     (depth : Nat) : Norm.Basic.normSq (sample z depth) ≤ 4 := by
@@ -152,6 +177,25 @@ theorem sample_bounded_one {z : Basic.Canonical} (zBound : Norm.Basic.normSq z �
             depth 1 (by decide))
           (Norm.Basic.normSq_nonneg _) (by decide)
     _ = 1 := by decide
+
+/-- Every finite local logarithm sample has quadrance at most nine times its original reduced input's quadrance.
+
+The estimate retains the actual finite Horner depth. The original
+nine-fourths bound for its Horner factor supplies the estimate even when a
+smaller input disk is available inside the admitted one-ninth disk.
+-/
+theorem sample_normSq_le_nine {z : Basic.Canonical} (zBound : Norm.Basic.normSq z ≤ 1 / 9)
+    (depth : Nat) : Norm.Basic.normSq (sample z depth) ≤ 9 * Norm.Basic.normSq z := by
+  rw [sample_eq, Norm.Basic.normSq_mul, outputFactor_eq, Norm.Basic.normSq_mul,
+    RationalEmbedding.normSq_scalar, show (2 : Fraction.Rational) ^ 2 = 4 by decide]
+  calc
+    (4 * Norm.Basic.normSq z) * Norm.Basic.normSq (Basic.horner (squaredArgument z) 1 depth) ≤
+        (4 * Norm.Basic.normSq z) * (9 / 4) :=
+      Arithmetic.mul_le_mul_of_nonneg_left_direct
+        (Bounds.horner_bound_nine_four (squaredArgument_bound zBound) depth 1 (by decide))
+        (Arithmetic.mul_nonneg_direct (by decide) (Norm.Basic.normSq_nonneg z))
+    _ = (4 * (9 / 4 : Fraction.Rational)) * Norm.Basic.normSq z := by ring1
+    _ = 9 * Norm.Basic.normSq z := by rw [show (4 : Fraction.Rational) * (9 / 4) = 9 by decide]
 
 /-- Later logarithm Horner samples obey the earlier quarter-power bound.
 

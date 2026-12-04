@@ -1,9 +1,6 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Integral
 public import Purelib.Measure.Weighted.Error
@@ -11,7 +8,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite expectation stability

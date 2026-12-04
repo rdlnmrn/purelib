@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation

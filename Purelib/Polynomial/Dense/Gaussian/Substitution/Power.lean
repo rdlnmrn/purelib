@@ -5,7 +5,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 
 open Purelib.Data
 

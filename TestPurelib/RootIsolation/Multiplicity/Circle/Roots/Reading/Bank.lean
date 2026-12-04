@@ -2,7 +2,6 @@ module
 
 import Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bank
 import Purelib.Polynomial.Clearance.Circle
-import Purelib.Data.Gaussian.Field
 import Purelib.System.IO
 
 /-!

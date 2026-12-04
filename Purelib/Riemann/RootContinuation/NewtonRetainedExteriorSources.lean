@@ -14,7 +14,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -39,24 +38,10 @@ import Purelib.Integration.Path.Dyadic.SourceListResampling
 import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.Resampling.OrientedBounds
-import Purelib.Riemann.RootContinuation.NewtonRequestedHoleComparison
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IncrementAreas
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedChordPolygon
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceCuts
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPoints
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.MatchedSourceFragments
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.MatchedSourceJunctions
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.JoinedFragmentComparison
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CertifiedSideFragments
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FragmentFamilies
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FamilyBounds
-import Purelib.Integration.Polynomial.Rectangle.Perimeter.RetainedIncrements
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SharedPointReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedJunctions
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.JunctionOwnerBounds
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedSideBlocks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourcePathComparison
 import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
@@ -76,7 +61,6 @@ import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
@@ -187,12 +171,14 @@ theorem retained_exterior_points (prepared : BoundaryPreparation preparation fir
     (retained : ParentSplits.Member split occurrence.compared.entered.mesh.splits)
     {point : Basic.Canonical} (present : point ∈ split.points) :
     point ∈ ((prepared.paid.cut.exterior.prepared.energy.entries.get sheet).meshes.entries.get position).points := by
-  rw [(prepared.paid.cut.exterior.prepared.energy.entries.get sheet).mesh_eq,
+  rewrite (config := {transparency := .default})
+    [(prepared.paid.cut.exterior.prepared.energy.entries.get sheet).mesh_eq position,
     ((prepared.paid.cut.exterior.prepared.energy.entries.get sheet).entries.get position).mesh_eq]
   change point ∈ ((RegularMeshes.build prepared.domains prepared.paid.cut.cuts
     sheet 0).entries.get position).points
-  rw [RegularMeshes.build_points, prepared.cut_points_eq]
-  exact prepared.exterior.selected.split_points member retained present
+  have points := (RegularMeshes.build_points prepared.domains prepared.paid.cut.cuts sheet 0 position).trans
+    prepared.cut_points_eq
+  exact points.symm ▸ prepared.exterior.selected.split_points member retained present
 
 open Purelib.Geometry.Rectangle in
 open Purelib.Geometry.Rectangle.Partition in
@@ -460,14 +446,14 @@ theorem retained_exterior_source_junction
   have consecutive := RetainedJunctions.RetainedPerimeterPiece.junction_interval
     ((prepared.traces.get occurrence.sideOccurrence.position).get occurrence.sideOccurrence.sheet) side i
   if same : after.index = before.index then
-    exact (before.same_parent_join after same consecutive).trans (if_pos same).symm
+    exact (before.same_parent_join after same consecutive).trans (ite_eq_left same).symm
   else
     have separated := retained_exterior_parent_separation prepared componentIndex comparison outer i same
     have endpoints := before.cross_parent_endpoints after occurrence.sourceForward rfl rfl consecutive separated
     have readback := congrArg₂ Stokes.PrimitivePoint.sub
       (congrArg (comparison.sourceValues after.index) endpoints.2)
       (congrArg (comparison.sourceValues before.index) endpoints.1)
-    exact readback.trans (if_neg same).symm
+    exact readback.trans (ite_eq_right same).symm
 
 /-- An oriented strict index step with its junction condition identifies the immediate successor. -/
 private theorem successor_in_orientation {count : Nat} (forward : Bool) (i j : Fin count) {left right : Prop}

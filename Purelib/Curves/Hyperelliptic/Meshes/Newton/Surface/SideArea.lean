@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.State.Raw
@@ -12,8 +11,6 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CenteredPerimeters
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
 import Purelib.Data.Vector.Dependent
@@ -27,28 +24,21 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.RootContinuation.NewtonBandBounds
 import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
 import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.BasisReadings
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterLengths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonConjugateSideArea
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

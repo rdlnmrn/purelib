@@ -3,9 +3,7 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.Multiplicity.Observation.Separation
 public import Purelib.RootIsolation.Multiplicity.Side.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side

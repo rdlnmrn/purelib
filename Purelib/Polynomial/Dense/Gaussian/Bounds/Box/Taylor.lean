@@ -14,7 +14,7 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor
 -- Reduce the original private coefficient-fold specification in the retained jet proofs.
-import all Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor
+import Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor
 
 public import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Tactic.Ring

@@ -13,14 +13,12 @@ import Purelib.RootIsolation.CCL.Persistent.Track.Basic
 import Purelib.RootIsolation.Progressive.HigherChamber.Basic
 import Purelib.RootIsolation.Track.CCL.Sample.Basic
 public import Purelib.RootIsolation.Track.CCL.Sample.Build
-import Purelib.Tactic.Ring
 public import Purelib.RootIsolation.Progressive.HigherChamber.Refinement
 public import Purelib.RootIsolation.CCL.Persistent.Track.Request
 import Purelib.RootIsolation.Track.CCL.Sample.Residual
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

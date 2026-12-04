@@ -1,6 +1,5 @@
 module
 public import Mathlib.Algebra.Divisibility.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Coprime.Basic
 import Purelib.Data.Nat.GCD.Coprime
@@ -23,7 +22,6 @@ import Purelib.Data.Nat.Multiplication
 open Purelib.Data.Nat
 open Purelib.Data.Rat
 
-section
 @[expose] public section
 
 /-!
@@ -415,118 +413,104 @@ theorem reducedAddRaw_equivalent (left right : Rational) :
     rw [← numeratorReconstruct]
   ring1
 
-/-- Execute canonical addition with a direct denominator-one integer branch.
+/-- Compute reduction-aware canonical addition on the retained reduced carrier.
 
-The remaining inputs use the original reduced addition display. Both branches
-return the same complete canonical fraction as the logical addition operation.
--/
-private def addExecutable (left right : Rational) : Rational :=
+A denominator-one pair takes the direct integer branch. Other inputs remove
+the denominator gcd before assembling the sum and its remaining common factor. -/
+def add (left right : Rational) : Rational :=
   if left.den = 1 ∧ right.den = 1 then
     Cast.fromInt (left.num + right.num)
   else
     let raw := reducedAddRaw left right
     ⟨raw.num, raw.den, raw.den_pos, reducedAddRaw_reduced left right⟩
 
-/-- Compute reduction-aware canonical addition on the retained reduced carrier.
-
-The original arithmetic removes the denominator gcd before assembling the sum, then removes only the remaining
-common-factor gcd. The readback alias retains that same operation. -/
-@[implemented_by addExecutable] def add (left right : Rational) : Rational :=
-  let raw := reducedAddRaw left right
-  ⟨raw.num, raw.den, raw.den_pos, reducedAddRaw_reduced left right⟩
-
 /-- Compute canonical negation on the identical reduced working carrier. -/
 def neg (source : Rational) : Rational :=
   ⟨-source.num, source.den, source.den_pos, by
     simpa only [Reduced, Int.natAbs_neg] using source.reduced⟩
 
-/-- Execute canonical multiplication with a direct denominator-one integer branch.
+/-- Compute cross-cancelled canonical multiplication on the retained reduced carrier.
 
-The remaining inputs use the original cross-cancelled product display. Both
-branches return the same complete canonical fraction as logical multiplication.
--/
-private def mulExecutable (left right : Rational) : Rational :=
+A denominator-one pair takes the direct integer branch. Other inputs cancel
+each numerator against the opposite denominator, producing a reduced record. -/
+def mul (left right : Rational) : Rational :=
   if left.den = 1 ∧ right.den = 1 then
     Cast.fromInt (left.num * right.num)
   else
     let raw := mulRaw left right
     ⟨raw.num, raw.den, raw.den_pos, mulRaw_reduced left right⟩
 
-/-- Compute cross-cancelled canonical multiplication on the retained reduced carrier.
-
-The original arithmetic cancels each numerator against the opposite denominator before forming products. The resulting
-record is already reduced, and the readback alias retains that operation. -/
-@[implemented_by mulExecutable] def mul (left right : Rational) : Rational :=
-  let raw := mulRaw left right
-  ⟨raw.num, raw.den, raw.den_pos, mulRaw_reduced left right⟩
-
 /-- Exact canonical equality with normalizing the lcm-sized sum display. -/
 theorem add_eq_normalize (left right : Rational) :
     add left right = normalize (addRaw left right) := by
-  apply eq_of_cross
-  exact equivalent_trans (reducedAddRaw_equivalent left right)
-    (equivalent_symm (normalize_equivalent (addRaw left right)))
+  by_cases integral : left.den = 1 ∧ right.den = 1
+  · rewrite [add, ite_eq_left integral]
+    apply eq_of_cross
+    have reference : Equivalent (Cast.fromInt (left.num + right.num)).toRaw
+        (referenceAddRaw left right) := by
+      change (left.num + right.num) * ((left.den * right.den : Nat) : Int) =
+        (left.num * (right.den : Int) + right.num * (left.den : Int)) * (1 : Int)
+      rewrite [integral.1, integral.2]
+      change (left.num + right.num) * (1 : Int) =
+        (left.num * (1 : Int) + right.num * (1 : Int)) * (1 : Int)
+      exact congrArg (fun numerator : Int => numerator * (1 : Int))
+        (congrArg₂ (· + ·) (Int.Arithmetic.mul_one left.num)
+          (Int.Arithmetic.mul_one right.num)).symm
+    exact equivalent_trans reference
+      (equivalent_trans (equivalent_symm (addRaw_equivalent left right))
+        (equivalent_symm (normalize_equivalent (addRaw left right))))
+  · rewrite [add, ite_eq_right integral]
+    apply eq_of_cross
+    exact equivalent_trans (reducedAddRaw_equivalent left right)
+      (equivalent_symm (normalize_equivalent (addRaw left right)))
 
 /-- Cross-cancellation already returns the unique normalized product record. -/
 theorem mul_eq_normalize (left right : Rational) :
     mul left right = normalize (mulRaw left right) := by
+  by_cases integral : left.den = 1 ∧ right.den = 1
+  · rewrite [mul, ite_eq_left integral]
+    apply eq_of_cross
+    have reference : Equivalent (Cast.fromInt (left.num * right.num)).toRaw
+        (referenceMulRaw left right) := by
+      change (left.num * right.num) * ((left.den * right.den : Nat) : Int) =
+        (left.num * right.num) * (1 : Int)
+      rewrite [integral.1, integral.2]
+      rfl
+    exact equivalent_trans reference
+      (equivalent_trans (equivalent_symm (mulRaw_equivalent left right))
+        (equivalent_symm (normalize_equivalent (mulRaw left right))))
+  · rewrite [mul, ite_eq_right integral]
+    apply eq_of_cross
+    exact equivalent_symm (normalize_equivalent (mulRaw left right))
+
+/-- The canonical sum equals the original reduced-denominator record for every input pair.
+
+The equality retains the complete numerator and denominator, including the
+direct integer branch and the unchanged reduced-denominator fallback.
+-/
+theorem add_eq_reducedAddRaw (left right : Rational) :
+    add left right =
+      ⟨(reducedAddRaw left right).num, (reducedAddRaw left right).den,
+        (reducedAddRaw left right).den_pos, reducedAddRaw_reduced left right⟩ := by
   apply eq_of_cross
-  exact equivalent_symm (normalize_equivalent (mulRaw left right))
+  change Equivalent (add left right).toRaw (reducedAddRaw left right)
+  rw [add_eq_normalize]
+  exact equivalent_trans (normalize_equivalent (addRaw left right))
+    (equivalent_symm (reducedAddRaw_equivalent left right))
 
-/-- The executable addition returns the complete original canonical fraction.
+/-- The canonical product equals the original cross-cancelled record for every input pair.
 
-The equality holds for every input pair, including mixed denominators; it
-identifies the numerator, denominator and retained reducedness certificates.
+The equality retains the complete numerator and denominator, including the
+direct integer branch and the unchanged cross-cancelled fallback.
 -/
-private theorem addExecutable_eq_add (left right : Rational) :
-    addExecutable left right = add left right := by
-  have normalized : addExecutable left right = normalize (addRaw left right) := by
-    by_cases integral : left.den = 1 ∧ right.den = 1
-    · rewrite [addExecutable, if_pos integral]
-      apply eq_of_cross
-      have reference : Equivalent (Cast.fromInt (left.num + right.num)).toRaw
-          (referenceAddRaw left right) := by
-        change (left.num + right.num) * ((left.den * right.den : Nat) : Int) =
-          (left.num * (right.den : Int) + right.num * (left.den : Int)) * (1 : Int)
-        rewrite [integral.1, integral.2]
-        change (left.num + right.num) * (1 : Int) =
-          (left.num * (1 : Int) + right.num * (1 : Int)) * (1 : Int)
-        exact congrArg (fun numerator : Int => numerator * (1 : Int))
-          (congrArg₂ (· + ·) (Int.Arithmetic.mul_one left.num)
-            (Int.Arithmetic.mul_one right.num)).symm
-      exact equivalent_trans reference
-        (equivalent_trans (equivalent_symm (addRaw_equivalent left right))
-          (equivalent_symm (normalize_equivalent (addRaw left right))))
-    · rewrite [addExecutable, if_neg integral]
-      apply eq_of_cross
-      exact equivalent_trans (reducedAddRaw_equivalent left right)
-        (equivalent_symm (normalize_equivalent (addRaw left right)))
-  exact normalized.trans (add_eq_normalize left right).symm
-
-/-- The executable product returns the complete original canonical fraction.
-
-The equality holds for every input pair, including mixed denominators; it
-identifies the numerator, denominator and retained reducedness certificates.
--/
-private theorem mulExecutable_eq_mul (left right : Rational) :
-    mulExecutable left right = mul left right := by
-  have normalized : mulExecutable left right = normalize (mulRaw left right) := by
-    by_cases integral : left.den = 1 ∧ right.den = 1
-    · rewrite [mulExecutable, if_pos integral]
-      apply eq_of_cross
-      have reference : Equivalent (Cast.fromInt (left.num * right.num)).toRaw
-          (referenceMulRaw left right) := by
-        change (left.num * right.num) * ((left.den * right.den : Nat) : Int) =
-          (left.num * right.num) * (1 : Int)
-        rewrite [integral.1, integral.2]
-        rfl
-      exact equivalent_trans reference
-        (equivalent_trans (equivalent_symm (mulRaw_equivalent left right))
-          (equivalent_symm (normalize_equivalent (mulRaw left right))))
-    · rewrite [mulExecutable, if_neg integral]
-      apply eq_of_cross
-      exact equivalent_symm (normalize_equivalent (mulRaw left right))
-  exact normalized.trans (mul_eq_normalize left right).symm
+theorem mul_eq_mulRaw (left right : Rational) :
+    mul left right =
+      ⟨(mulRaw left right).num, (mulRaw left right).den,
+        (mulRaw left right).den_pos, mulRaw_reduced left right⟩ := by
+  apply eq_of_cross
+  change Equivalent (mul left right).toRaw (mulRaw left right)
+  rw [mul_eq_normalize]
+  exact normalize_equivalent (mulRaw left right)
 
 /-- Compute the sign-canonical total reciprocal of a reduced rational.
 
@@ -611,24 +595,7 @@ end Purelib.Data.Rat.Fraction
 
 end
 
-end
-
-section
 @[expose] public section
-
-/-!
-# Compatibility surface for canonical fractions
-
-This module provides the compatibility operations now owned by
-`Purelib.Data.Rat.Fraction.Compatibility` over the quotient-free rational carrier.  All operations use the canonical
-structural rational carrier.
-
-The signed-denominator `SignedFraction` record remains available as input syntax.
-Its positivity proof makes conversion to the canonical natural-denominator
-display total and executable.  Semantic rationals themselves are reduced
-structural records; `representative` therefore exposes data already present
-in the value rather than selecting a member of a quotient.
--/
 
 namespace Purelib.Data.Rat.Fraction.Arithmetic
 
@@ -639,25 +606,8 @@ end Purelib.Data.Rat.Fraction.Arithmetic
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Arithmetic
 open Purelib.Data.Rat.Fraction.Basic (value Rational ReducedFraction)
@@ -910,17 +860,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit field compatibility for canonical normalized arithmetic
-
-Normalized fractions and Gaussian rationals now are the canonical semantic
-carriers themselves.  Their existing `CommRing` and `Purelib.Algebra.Field.ExplicitField`
-instances therefore already govern the named normalized operations.  This
-module retains the erasure-map theorems used by generic finite polynomial
-programs without installing duplicate arithmetic instances for the same
-carrier.
--/
 
 namespace Purelib.Data.Rat.Fraction.Arithmetic
 open Purelib.Data.Rat.Fraction.Basic (value Rational ReducedFraction)

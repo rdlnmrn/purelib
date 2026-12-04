@@ -2,10 +2,11 @@ module
 
 public import Purelib.RootIsolation.SquareRoot.Preparation.Terminal
 public import Purelib.Riemann.Branches.PreparedSheetContinuation.Subdivision.Width
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Finite width checking of an unchanged dyadic acquisition
 
 The original acquired result remains the index of the entire check. The
@@ -36,7 +37,7 @@ variable {owner : Owner (polynomial.eval start)} {diameter : Fraction.Rational} 
 
 /-- The original acquired depth pays its identical request list at the exact unit-interval dyadic width bound. -/
 theorem requests_widthsFit (acquired : AcquiredDyadic segment within owner diameter positive) :
-    Subdivision.WidthsFit (Geometric.Basic.quarterRadius 1 acquired.depth) zeroEndpoint acquired.requests := by
+    Subdivision.WidthsFit (quarterRadius 1 acquired.depth) zeroEndpoint acquired.requests := by
   have paid := Subdivision.tryDyadic_widthsFit acquired.depth diameter positive acquired.success
   have unitWidth : (zeroEndpoint.parameter - oneEndpoint.parameter) ^ 2 = (1 : Fraction.Rational) :=
     by decide +kernel
@@ -54,7 +55,7 @@ old terminal Owner remains an additional geometric obligation.
     (request : AccuracyRequest) (checkedBound : Fraction.Rational) :=
   { required : Nat // required = Geometric.Search.firstQuarterBelow 1 0 request.tolerance ∧
       request.tolerance < checkedBound ∧ acquired.depth < required ∧
-        Geometric.Basic.quarterRadius 1 required < request.tolerance }
+        quarterRadius 1 required < request.tolerance }
 
 /-- The retained required depth is the exact original finite search on the unchanged positive width request. -/
 theorem WidthRefinement.required_eq {acquired : AcquiredDyadic segment within owner diameter positive}
@@ -72,7 +73,7 @@ theorem WidthRefinement.depth_lt {acquired : AcquiredDyadic segment within owner
 theorem WidthRefinement.required_paid {acquired : AcquiredDyadic segment within owner diameter positive}
     {request : AccuracyRequest} {checkedBound : Fraction.Rational}
     (refinement : WidthRefinement acquired request checkedBound) :
-    Geometric.Basic.quarterRadius 1 refinement.val < request.tolerance := refinement.property.2.2.2
+    quarterRadius 1 refinement.val < request.tolerance := refinement.property.2.2.2
 
 /-- The actual finite checked bound missed its same retained positive width request. -/
 theorem WidthRefinement.unpaid {acquired : AcquiredDyadic segment within owner diameter positive}
@@ -88,7 +89,7 @@ the actual computed stronger depth, without reacquiring any root owner.
 -/
 @[expose] def WidthOutcome (acquired : AcquiredDyadic segment within owner diameter positive)
     (request : AccuracyRequest) :=
-  Σ checked : { retained : Fraction.Rational // retained = Geometric.Basic.quarterRadius 1 acquired.depth },
+  Σ checked : { retained : Fraction.Rational // retained = quarterRadius 1 acquired.depth },
     { _paid : checked.val ≤ request.tolerance //
         Subdivision.WidthsFit request.tolerance zeroEndpoint acquired.requests } ⊕
       WidthRefinement acquired request checked.val
@@ -99,26 +100,26 @@ variable {acquired : AcquiredDyadic segment within owner diameter positive} {req
 
 /-- Retain an already computed original width bound and check it against the exact supplied positive request. -/
 def ofChecked (checkedBound : Fraction.Rational)
-    (checked_eq : checkedBound = Geometric.Basic.quarterRadius 1 acquired.depth) : WidthOutcome acquired request :=
+    (checked_eq : checkedBound = quarterRadius 1 acquired.depth) : WidthOutcome acquired request :=
   if paid : checkedBound ≤ request.tolerance then
     ⟨⟨checkedBound, checked_eq⟩, .inl ⟨paid, Subdivision.WidthsFit.mono
       (checked_eq ▸ paid) zeroEndpoint acquired.requests acquired.requests_widthsFit⟩⟩
   else
     let required := Geometric.Search.firstQuarterBelow 1 0 request.tolerance
-    have requiredPaid : Geometric.Basic.quarterRadius 1 required < request.tolerance :=
+    have requiredPaid : quarterRadius 1 required < request.tolerance :=
       Geometric.Search.firstQuarterBelow_accurate 1 (by decide +kernel) 0 request.tolerance request.positive
     have depth : acquired.depth < required := by
       apply Nat.lt_of_not_ge
       intro notFiner
       exact paid ((checked_eq.trans_le
-        (Geometric.Basic.quarterRadius_antitone (by decide +kernel) notFiner)).trans requiredPaid.le)
+        (quarterRadius_antitone (by decide +kernel) notFiner)).trans requiredPaid.le)
     ⟨⟨checkedBound, checked_eq⟩,
       .inr ⟨required, rfl, Fraction.Order.Arithmetic.lt_of_not_ge_direct paid, depth, requiredPaid⟩⟩
 
 /-- Compute the original depth width once and retain the complete scalar decision on the unchanged acquired result. -/
 def check (acquired : AcquiredDyadic segment within owner diameter positive) (request : AccuracyRequest) :
     WidthOutcome acquired request :=
-  let checkedBound := Geometric.Basic.quarterRadius 1 acquired.depth
+  let checkedBound := quarterRadius 1 acquired.depth
   ofChecked checkedBound rfl
 
 /-- Read the actual cached scalar bound checked for this original acquired depth. -/
@@ -126,7 +127,7 @@ def check (acquired : AcquiredDyadic segment within owner diameter positive) (re
 
 /-- The checked scalar cache is the original exact unit-interval quarter-radius at the retained depth. -/
 theorem bound_eq (outcome : WidthOutcome acquired request) :
-    outcome.bound = Geometric.Basic.quarterRadius 1 acquired.depth := outcome.1.property
+    outcome.bound = quarterRadius 1 acquired.depth := outcome.1.property
 
 /-- Read the retained typed payment or additional-depth request on the same original acquisition. -/
 @[expose] def result (outcome : WidthOutcome acquired request) :
@@ -136,10 +137,14 @@ theorem bound_eq (outcome : WidthOutcome acquired request) :
 
 /-- The completed-bound constructor retains its exact supplied scalar cache in both decision branches. -/
 theorem ofChecked_bound (checkedBound : Fraction.Rational)
-    (checked_eq : checkedBound = Geometric.Basic.quarterRadius 1 acquired.depth) :
+    (checked_eq : checkedBound = quarterRadius 1 acquired.depth) :
     (ofChecked (request := request) checkedBound checked_eq).bound = checkedBound := by
   unfold ofChecked
-  split <;> rfl
+  by_cases paid : checkedBound ≤ request.tolerance
+  · rewrite (config := {transparency := .default}) [dite_eq_left paid]
+    rfl
+  · rewrite (config := {transparency := .default}) [dite_eq_right paid]
+    rfl
 
 end WidthOutcome
 
@@ -155,7 +160,7 @@ theorem WidthRefinement.next_widthsFit {acquired : AcquiredDyadic segment within
     (next : AcquiredDyadic segment within owner diameter positive) (deepEnough : refinement.val ≤ next.depth) :
     Subdivision.WidthsFit request.tolerance zeroEndpoint next.requests :=
   Subdivision.WidthsFit.mono
-    ((Geometric.Basic.quarterRadius_antitone (by decide +kernel) deepEnough).trans refinement.required_paid.le)
+    ((quarterRadius_antitone (by decide +kernel) deepEnough).trans refinement.required_paid.le)
     zeroEndpoint next.requests next.requests_widthsFit
 
 end Purelib.RootIsolation.SquareRoot.Preparation.Terminal.AcquiredDyadic

@@ -4,7 +4,7 @@ import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 public import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
@@ -18,7 +18,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
@@ -26,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -45,8 +43,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -55,7 +51,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
@@ -115,7 +110,7 @@ open Purelib.Polynomial.Dense.Basic.DensePolynomial (eval_mul)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 variable {genus count index : Nat} {curve : HyperellipticCurve genus} {differential :

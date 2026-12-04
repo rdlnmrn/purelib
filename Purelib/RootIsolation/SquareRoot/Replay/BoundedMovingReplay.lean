@@ -9,15 +9,12 @@ import Purelib.RootIsolation.SquareRoot.Replay.PreparedSourceReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.BoundedPreparedSourceReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.MovingRecenterReplay
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
@@ -61,7 +58,7 @@ def later (inputs : PreparedSourceReplay.Inputs segment request.rootDiameter) (v
         BoundedPreparedSource.LaterAccepted.strengthened ready strengthened rfl carries
       exact .done ⟨.ok accepted, by
         unfold BoundedPreparedSource.checkLater
-        rw [dif_pos ready, dif_pos carries]⟩
+        rw [dite_eq_left ready, dite_eq_left carries]⟩
     else
       exact (MovingRecenterReplay.moving owner).map fun restored => by
         rcases restored with ⟨restored, equal⟩
@@ -81,14 +78,14 @@ def later (inputs : PreparedSourceReplay.Inputs segment request.rootDiameter) (v
                     resetCarries
                 refine ⟨.ok accepted, ?_⟩
                 unfold BoundedPreparedSource.checkLater
-                rw [dif_pos ready, dif_neg carries]
+                rw [dite_eq_left ready, dite_eq_right carries]
                 split
                 · rename_i absent
                   cases absent.symm.trans equal.symm
                 · rename_i other observed
                   have same := Option.some.inj (observed.symm.trans equal.symm)
                   cases same
-                  rw [dif_pos resetReady, dif_pos resetCarries]
+                  rw [dite_eq_left resetReady, dite_eq_left resetCarries]
               else
                 let failure : BoundedPreparedSource.LaterMiss segment current owner request variation :=
                   .exhausted ready strengthened rfl carries (.notCarrying reset equal.symm resetReady resetCarries)
@@ -220,9 +217,9 @@ def finishMoves (pending : BoundedPreparedSourceReplay.PendingMoves segment curr
         pending.strengthened_eq directMiss (.unavailable equal.symm) owner movedEq).map fun result =>
         ⟨result.val, by
           unfold BoundedPreparedSource.check
-          rw [dif_pos ready, dif_neg inheritedMiss]
+          rw [dite_eq_left ready, dite_eq_right inheritedMiss]
           dsimp only
-          rw [dif_neg canonicalMiss]
+          rw [dite_eq_right canonicalMiss]
           split
           · exact result.property.symm
           · rename_i reset observed
@@ -242,16 +239,16 @@ def finishMoves (pending : BoundedPreparedSourceReplay.PendingMoves segment curr
             reset equal.symm resetReady resetCarries
           exact .done ⟨.ok accepted, by
             unfold BoundedPreparedSource.check
-            rw [dif_pos ready, dif_neg inheritedMiss]
+            rw [dite_eq_left ready, dite_eq_right inheritedMiss]
             dsimp only
-            rw [dif_neg canonicalMiss]
+            rw [dite_eq_right canonicalMiss]
             split
             · rename_i absent
               cases equal.trans absent
             · rename_i other observed
               have same := Option.some.inj (observed.symm.trans equal.symm)
               cases same
-              rw [dif_pos resetReady, dif_pos resetCarries]⟩
+              rw [dite_eq_left resetReady, dite_eq_left resetCarries]⟩
         else
           exact (afterMove segment current owner request pending.readiness.inputs
             ready inheritedMiss pending.strengthened
@@ -259,16 +256,16 @@ def finishMoves (pending : BoundedPreparedSourceReplay.PendingMoves segment curr
             reset.owner movedEq).map fun result =>
             ⟨result.val, by
               unfold BoundedPreparedSource.check
-              rw [dif_pos ready, dif_neg inheritedMiss]
+              rw [dite_eq_left ready, dite_eq_right inheritedMiss]
               dsimp only
-              rw [dif_neg canonicalMiss]
+              rw [dite_eq_right canonicalMiss]
               split
               · rename_i absent
                 cases equal.trans absent
               · rename_i other observed
                 have same := Option.some.inj (observed.symm.trans equal.symm)
                 cases same
-                rw [dif_pos resetReady, dif_neg resetCarries]
+                rw [dite_eq_left resetReady, dite_eq_right resetCarries]
                 exact result.property.symm⟩
       else
         have resetReady : ¬ AlreadyPrepared segment current reset.owner
@@ -280,16 +277,16 @@ def finishMoves (pending : BoundedPreparedSourceReplay.PendingMoves segment curr
           reset.owner movedEq).map fun result =>
           ⟨result.val, by
             unfold BoundedPreparedSource.check
-            rw [dif_pos ready, dif_neg inheritedMiss]
+            rw [dite_eq_left ready, dite_eq_right inheritedMiss]
             dsimp only
-            rw [dif_neg canonicalMiss]
+            rw [dite_eq_right canonicalMiss]
             split
             · rename_i absent
               cases equal.trans absent
             · rename_i other observed
               have same := Option.some.inj (observed.symm.trans equal.symm)
               cases same
-              rw [dif_neg resetReady]
+              rw [dite_eq_right resetReady]
               exact result.property.symm⟩
 
 end Purelib.RootIsolation.SquareRoot.Replay.BoundedMovingReplay

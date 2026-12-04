@@ -10,7 +10,6 @@ public import Purelib.Riemann.Integration.RectangularPerimeterLengths
 import Purelib.Integration.Path.WeightedPathComparison
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Meshes.RectangularObservationMesh
@@ -32,7 +31,7 @@ import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Riemann.Integration.RectangularCenteredPerimeter
 
-@[expose] public section
+public section
 
 /-! Full source-area comparisons on the actual retained perimeter traces.
 Geometric length and zero-length owner junctions use their existing caches.

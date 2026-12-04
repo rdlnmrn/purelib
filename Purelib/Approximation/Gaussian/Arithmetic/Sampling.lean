@@ -13,7 +13,7 @@ public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum.Congruence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -25,13 +25,13 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Sequence.Coherence
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Norm
 
@@ -68,9 +68,9 @@ are introduced only through the terminating Gaussian-rational constructor.
     ((Sampling.approximation left).sample index +
       (Sampling.approximation middle).sample index) +
         (Sampling.approximation right).sample index
-  radiusSq := Basic.quarterRadius 40
+  radiusSq := quarterRadius 40
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (Fraction.Cast.Order.natCast_pos_direct
         (n := 40) (by decide)).le
   later_close := by
@@ -110,9 +110,9 @@ are introduced only through the terminating Gaussian-rational constructor.
         Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
           (2 *
-              (Basic.quarterRadius 4 earlier +
-                Basic.quarterRadius 4 earlier) +
-            Basic.quarterRadius 4 earlier) :=
+              (quarterRadius 4 earlier +
+                quarterRadius 4 earlier) +
+            quarterRadius 4 earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add
             ((Bounds.normSq_add_le_two _ _).trans
@@ -120,9 +120,9 @@ are introduced only through the terminating Gaussian-rational constructor.
                 (add_le_add leftMovement middleMovement) (by decide)))
             rightMovement)
           (by decide)
-      _ = Basic.quarterRadius 40 earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+      _ = quarterRadius 40 earlier := by
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   refineIndex current target _ :=
     Search.firstQuarterBelow 40 current target
@@ -215,9 +215,9 @@ their pointwise sum samples. -/
   exact
     { sample := fun index =>
         leftProduct.sample index + rightProduct.sample index
-      radiusSq := Basic.quarterRadius scale
+      radiusSq := quarterRadius scale
       radiusSq_nonneg :=
-        Basic.quarterRadius_nonneg
+        quarterRadius_nonneg
           (Arithmetic.mul_nonneg_direct (by decide)
             (add_nonneg
               (Arithmetic.Product.sampledProductErrorScale_nonneg left middle)
@@ -246,17 +246,17 @@ their pointwise sum samples. -/
                   (rightProduct.sample later - rightProduct.sample earlier)) :=
             Bounds.normSq_add_le_two _ _
           _ ≤ 2 *
-              (Basic.quarterRadius
+              (quarterRadius
                   (Arithmetic.Product.sampledProductErrorScale left middle) earlier +
-                Basic.quarterRadius
+                quarterRadius
                   (Arithmetic.Product.sampledProductErrorScale left right) earlier) :=
             Arithmetic.mul_le_mul_of_nonneg_left_direct
               (add_le_add leftMovement rightMovement) (by decide)
-          _ = Basic.quarterRadius scale earlier := by
+          _ = quarterRadius scale earlier := by
             dsimp only [scale]
-            rw [Basic.quarterRadius_eq_mul_pow,
-              Basic.quarterRadius_eq_mul_pow,
-              Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow]
             ring1
       refineIndex := fun current target _ =>
         Search.firstQuarterBelow scale current target
@@ -296,5 +296,55 @@ their pointwise sum samples. -/
   rfl
 
 end
+
+end Purelib.Approximation.Gaussian.Arithmetic.Sampling
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Arithmetic.Sampling
+
+open Purelib.Approximation.Gaussian.Sequence (ApproximationData)
+open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
+open Purelib.Approximation.Gaussian.Name.Basic (Named)
+open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
+open Purelib.Approximation.Gaussian.Equivalence
+
+/-- Actual supplied productive heads realize genuine pointwise addition of their original approximation samples.
+
+All three heads retain their exact original name-factory equations. The
+comparison reads those same processes and states, normalizes the actual
+stateful addition through its original sampler, and consumes the supplied
+sample law. No head, programme, geometric view or old controller is rebuilt.
+-/
+def addToNamed_equivalent_ofHeads (left right sum : ApproximationData)
+    (leftHead rightHead sumHead : CoherentNamed)
+    (leftOriginal : leftHead.name = left.toNamed) (rightOriginal : rightHead.name = right.toNamed)
+    (sumOriginal : sumHead.name = sum.toNamed)
+    (samples : ∀ index, sum.sample index = left.sample index + right.sample index) :
+    NamedEquivalent (Named.add leftHead.name rightHead.name) sumHead.name := by
+  let first := Equivalent.toNamed_sampling_ofName left leftHead.name leftOriginal
+  let last := Equivalent.toNamed_sampling_ofName right rightHead.name rightOriginal
+  let source := Sequence.Arithmetic.Sum.sampledSumApproximation leftHead.name rightHead.name
+  let middle : Equivalent source sum := Sequence.Arithmetic.Sum.Congruence.pointwiseSumApproximation_respects first last
+    (Sequence.Arithmetic.Sum.sampledSumApproximation_sample leftHead.name rightHead.name) samples
+  let target := Equivalent.toNamed_sampling_ofName sum sumHead.name sumOriginal
+  exact (Bridge.coherentAdd_toSampled leftHead rightHead).trans (middle.trans target.symm)
+
+/-- The supplied-head addition retains its exact original sampler and newly adopted controller association. -/
+theorem addToNamed_equivalent_ofHeads_original (left right sum : ApproximationData)
+    (leftHead rightHead sumHead : CoherentNamed)
+    (leftOriginal : leftHead.name = left.toNamed) (rightOriginal : rightHead.name = right.toNamed)
+    (sumOriginal : sumHead.name = sum.toNamed)
+    (samples : ∀ index, sum.sample index = left.sample index + right.sample index) :
+    addToNamed_equivalent_ofHeads left right sum leftHead rightHead sumHead
+      leftOriginal rightOriginal sumOriginal samples =
+      (let first := Equivalent.toNamed_sampling_ofName left leftHead.name leftOriginal
+       let last := Equivalent.toNamed_sampling_ofName right rightHead.name rightOriginal
+       let source := Sequence.Arithmetic.Sum.sampledSumApproximation leftHead.name rightHead.name
+       let middle : Equivalent source sum :=
+         Sequence.Arithmetic.Sum.Congruence.pointwiseSumApproximation_respects first last
+         (Sequence.Arithmetic.Sum.sampledSumApproximation_sample leftHead.name rightHead.name) samples
+       let target := Equivalent.toNamed_sampling_ofName sum sumHead.name sumOriginal
+       (Bridge.coherentAdd_toSampled leftHead rightHead).trans (middle.trans target.symm)) := by rfl
 
 end Purelib.Approximation.Gaussian.Arithmetic.Sampling

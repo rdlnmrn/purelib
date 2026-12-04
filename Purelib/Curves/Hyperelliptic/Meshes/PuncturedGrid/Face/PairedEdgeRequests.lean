@@ -14,7 +14,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -27,17 +26,14 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Polynomial.Dense.Basic
@@ -53,7 +49,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Normalization.RegularFaceInverseModels
 import Purelib.Riemann.Normalization.TransportedFaceInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 

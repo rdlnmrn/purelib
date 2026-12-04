@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Fraction.Field
 
 /-! Nonzero natural casts into the canonical rational carrier. -/

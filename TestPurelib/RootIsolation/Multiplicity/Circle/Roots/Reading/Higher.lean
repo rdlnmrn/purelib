@@ -4,7 +4,6 @@ import Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Higher
 public import scripts.checkpoint.Circle
 import Purelib.Polynomial.Dense.Map.Basic
 import Purelib.Data.Gaussian.Field
-import Purelib.System.IO
 
 /-!
 # Actual exterior higher roots through their retained source schedule

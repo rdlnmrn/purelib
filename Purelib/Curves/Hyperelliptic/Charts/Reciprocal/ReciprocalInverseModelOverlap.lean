@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -26,14 +26,12 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Rational.Sign.Interval.Uniform
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 public import Purelib.Riemann.Normalization.InverseModelEdgeOverlap
 import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
@@ -47,6 +45,7 @@ import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -63,7 +62,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves
 
@@ -372,12 +370,14 @@ theorem scaled_equivalent_nearest {sourcePolynomial targetPolynomial : Polynomia
       (right.base.refine rightIndex).value.eval target) ≤
       Norm.Basic.normSq ((left.base.refine leftIndex).value.eval source + factor *
         (right.base.refine rightIndex).value.eval target) := by
-  let firstRoot := first.certificate.value.based (first.residualState (1 / 4096) (by decide +kernel))
-  let secondRoot := second.certificate.value.based (second.residualState (1 / 4096) (by decide +kernel))
+  let firstState := first.residualState (1 / 4096) ContinuedNeighborhood.relativeRootError_base_positive
+  let secondState := second.residualState (1 / 4096) ContinuedNeighborhood.relativeRootError_base_positive
+  let firstRoot := first.certificate.value.based firstState
+  let secondRoot := second.certificate.value.based secondState
   have based := (Congruence.coherentMul_respects (exact factor) (exact factor)
     firstRoot first.certificate.value (NamedEquivalent.refl _)
-    (first.certificate.value.basedEquivalent (first.residualState (1 / 4096) (by decide +kernel))).symm).trans
-    (roots.trans (second.certificate.value.basedEquivalent (second.residualState (1 / 4096) (by decide +kernel))))
+    (first.certificate.value.basedEquivalent firstState).symm).trans
+    (roots.trans (second.certificate.value.basedEquivalent secondState))
   let product := Gaussian.Sequence.Arithmetic.Product.sampledProductApproximation (exact factor).name
     firstRoot.name
   have toProduct : Equivalent (Sampling.approximation (mul (exact factor)
@@ -401,18 +401,21 @@ theorem scaled_equivalent_nearest {sourcePolynomial targetPolynomial : Polynomia
     secondRoot.name.state comparison.rightIndex
   have firstMismatch : Norm.Basic.normSq (1 - firstValue * (left.base.refine
     leftIndex).value.eval source) ≤ 1 / 128 := by
-    have scalar := first.polynomial_mismatch leftInside (1 / 4096) (by decide +kernel) le_rfl firstPossible leftIndex
+    have scalar := first.polynomial_mismatch leftInside (1 / 4096)
+      ContinuedNeighborhood.relativeRootError_base_positive le_rfl firstPossible leftIndex
     rw [← Norm.Basic.normSq_eq_canonical] at scalar
     exact scalar.trans
-      ((add_le_add (Geometric.Basic.quarterRadius_le_scale (by decide +kernel) leftIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))
+      ((add_le_add (quarterRadius_le_scale
+        (ContinuedNeighborhood.Point.alignmentScale_positive).le leftIndex) le_rfl).trans_eq
+        ContinuedNeighborhood.Point.maximum_mismatch_eq)
   have secondMismatch : Norm.Basic.normSq (1 - secondValue * rightValue) ≤ 1 / 128 := by
-    have scalar := second.polynomial_mismatch rightInside (1 / 4096) (by decide +kernel) le_rfl secondPossible
-      rightIndex
+    have scalar := second.polynomial_mismatch rightInside (1 / 4096)
+      ContinuedNeighborhood.relativeRootError_base_positive le_rfl secondPossible rightIndex
     rw [← Norm.Basic.normSq_eq_canonical] at scalar
     exact scalar.trans
-      ((add_le_add (Geometric.Basic.quarterRadius_le_scale (by decide +kernel) rightIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))
+      ((add_le_add (quarterRadius_le_scale
+        (ContinuedNeighborhood.Point.alignmentScale_positive).le rightIndex) le_rfl).trans_eq
+        ContinuedNeighborhood.Point.maximum_mismatch_eq)
   have close : Norm.Basic.normSq (factor * firstValue - secondValue) ≤ error := (comparison.close
     (Nat.le_refl _) (Nat.le_refl _)).le
   have multiplied : Norm.Basic.normSq ((factor * firstValue - secondValue) * rightValue) ≤ 1 /

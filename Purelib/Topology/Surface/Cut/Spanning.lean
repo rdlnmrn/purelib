@@ -12,7 +12,6 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Mesh.CornerWalks
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
@@ -31,7 +30,6 @@ import Purelib.LinearAlgebra.Vector.Weighted
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 public import Purelib.LinearAlgebra.Alternating.NormalForm.Spanning
 import Purelib.Data.Rat.Fraction.Field
-import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingTree

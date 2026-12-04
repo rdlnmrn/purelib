@@ -5,8 +5,6 @@ public import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.List.Basic
 import Purelib.Data.List.Append
 
-import Purelib.Tactic.QuotientFreeOmega
-
 /-!
 # Productive progressive CCL output transducer
 

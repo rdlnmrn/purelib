@@ -13,7 +13,7 @@ open Purelib
 
 open Purelib.LinearAlgebra.Vector
 
-@[expose] public section
+public section
 
 /-! Finite bilinear evaluation of a displayed sum of row wedges. -/
 namespace Purelib.LinearAlgebra.Bilinear.Matrix.Wedge

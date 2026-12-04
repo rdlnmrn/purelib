@@ -7,11 +7,10 @@ import Purelib.Data.List.Replicate
 import Purelib.Data.Nat.Divisibility
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Vector.Boolean.Basic
+import Purelib.Data.Vector.Boolean
 import Purelib.LinearAlgebra.Span.Boolean.Basic
 
 import Purelib.Algebra.Quaternion.Projective.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Geometry.Rotations.Projective.Correspondence
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.NumberTheory.SquareClass.Rational.Signature
@@ -21,13 +20,11 @@ import Purelib.Geometry.Rotations.Basic
 import Init.Data.List.Basic
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

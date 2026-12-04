@@ -1,16 +1,13 @@
 module
-import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Riemann.Branches.PreparedSheetContinuation
-public import Purelib.Riemann.Paths.PreparedClearPathModels
+public import Purelib.Riemann.Paths.PreparedClearPathModels.Execution
 import Purelib.Riemann.Paths.PreparedPathGluing
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -57,10 +54,10 @@ private theorem tryDyadic_provenance {polynomial : GaussianPolynomial} {ambient 
       exact ⟨trivial, trivial⟩
   | cons head tail ih =>
       rw [tryDyadic] at success
+      dsimp only at success
       split at success
       · contradiction
       · rename_i subdivision headSuccess
-        simp only at success
         split at success
         · contradiction
         · rename_i preparedTail tailSuccess
@@ -119,7 +116,7 @@ theorem prepared_provenance {polynomial : GaussianPolynomial} {ambient :
   | certified certificate => exact ⟨certificate.generated, certificate.prepared_allEdgesProper⟩
 
 /-- Retain the actual prepared spine once.  Correctness proofs consume its
-existing evidence, not a replay of the executable comparisons. -/
+existing request, geometry and properness evidence. -/
 @[expose] def cache {polynomial : GaussianPolynomial} {ambient :
   Box}
     {depth : Nat} {diameter : Fraction.Rational} {positive : 0 < diameter}
@@ -138,6 +135,11 @@ existing evidence, not a replay of the executable comparisons. -/
 end DyadicBank
 
 namespace CertifiedDyadic
+
+section
+
+-- Keep rational fast paths folded in this dependent construction.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
 
 open Purelib.Data.Nat in
 /-- Construct the certified dyadic cache from the original clear-path spine.
@@ -165,31 +167,13 @@ provenance, cell counts and clear-path equality are proved from those same cache
       have safe := Riemann.Branches.PreparedSheetContinuation.Subdivision.dyadicMeshSafe_of_sufficientDepth_le
         head zeroEndpoint oneEndpoint
           (ownerAtStart head owner) depth diameter positive (by decide) headEnough
-      let first := CompleteSegment.ofSafeDyadic head within.head owner depth
-        diameter positive safe
+      let first := DyadicBank.Segment.ofSafe head within.head owner depth diameter positive safe
       let rest := CertifiedDyadic.totalCachedAt depth diameter
-        positive tail within.tail first.finishOwner tailEnough
-      exact
-        { within := within
-          prepared := .cons head tail owner within.head first rest.prepared
-          generated := ⟨CompleteSegment.ofSafeDyadic_requests head within.head owner depth diameter positive safe,
-            rest.generated⟩
-          prepared_allEdgesProper := ⟨by
-            rw [CompleteSegment.ofSafeDyadic_parameterEdges]
-            exact dyadicEdges_strictParameterEdges depth
-              zeroEndpoint oneEndpoint (by
-              decide),
-            rest.prepared_allEdgesProper⟩
-          prepared_stepCount := by
-            change first.subdivision.stepCount + rest.prepared.stepCount = _
-            rw [rest.prepared_stepCount, CompleteSegment.ofSafeDyadic_stepCount]
-            dsimp only [Geometry.ClearPath.segmentCount]
-            rw [Multiplication.left_distrib, Nat.mul_one]
-            exact Nat.add_comm _ _
-          prepared_toClearPath := by
-            change first.clearPath.append rest.prepared.toClearPath = _
-            rw [rest.prepared_toClearPath, CompleteSegment.ofSafeDyadic_clearPath]
-            rfl }
+        positive tail within.tail first.prepared.finishOwner tailEnough
+      exact first.prepend tail rest
+termination_by structural _ _ path _ _ _ => path
+
+end
 
 end CertifiedDyadic
 

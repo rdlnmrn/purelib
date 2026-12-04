@@ -14,7 +14,6 @@ import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
@@ -23,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -37,7 +35,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners

@@ -27,9 +27,7 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalConjugateRequest
-import Purelib.Riemann.Integration.RectangularMatchedSideEndpoints
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample

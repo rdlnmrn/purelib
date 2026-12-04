@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Dense.Rational.Bounds.Horner.Pair
 
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -112,6 +111,24 @@ public theorem denseHornerSqBounds_nonneg (p : Basic.CoordinatePolynomial) (inte
       change (0 : Fraction.Rational) ≤ 0 * 0 ^ 2
       rw [zero_mul])
   exact ⟨specification.1, specification.2.1⟩
+
+/-- The original paired Horner value component bounds every actual squared evaluation on its retained interval.
+
+The same coefficient fold already supplies the difference-slope bound.
+This projection uses its retained value component without a second
+independent value-majorant computation.
+-/
+public theorem eval_sq_le (p : Basic.CoordinatePolynomial) (interval : Data.Rat.Interval.Bounds)
+    {x : Fraction.Rational} (inside : interval.Contains x) : p.eval x ^ 2 ≤ denseEvalSqBound p interval := by
+  have specification := Horner.Pair.evalSqBoundsCoeffs_spec p.coeffs
+    (radiusSq := interval.squareBound) (x := x) (y := x)
+    interval.squareBound_nonneg (interval.sq_le_squareBound inside)
+    (interval.sq_le_squareBound inside) 0 0 ⟨0, 0⟩
+    (le_refl 0) (le_refl 0) (le_refl 0) (le_refl 0) (by
+      change (0 : Fraction.Rational) ≤ 0 * (x - x) ^ 2
+      rewrite [zero_mul]
+      exact le_refl 0)
+  exact specification.2.2.1
 
 /-- Bound the squared difference of two polynomial values on the same interval.
 

@@ -10,7 +10,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Total variation distance between finite rational laws

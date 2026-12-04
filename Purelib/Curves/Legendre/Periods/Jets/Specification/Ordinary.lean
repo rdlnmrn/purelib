@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Specification
 public import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Provenance.Power
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian

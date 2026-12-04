@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Geometry.Circles.Conic.Basic
@@ -24,8 +23,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
 
@@ -102,18 +100,21 @@ def ninePointCenterFormula (first second third :
 /-- Exercise 18.2's coordinate calculation: the midpoint of the displayed circumcenter and orthocenter is exactly the
 printed bracket formula. -/
 theorem exercise_18_2_formula
-    [Nontrivial K] [DecidableEq K]
+    [DecidableEq K]
     (first second third : Plane.Point K)
     (firstThirdDistinct : first ≠ third)
     (secondThirdDistinct : second ≠ third)
     (notCollinear : ¬ Incidence.Collinear first second third)
     (twoNonzero : (2 : K) ≠ 0) :
+    let _ : Nontrivial K := ⟨2, 0, twoNonzero⟩
     ninePointCenter
         (Circumcenter.Basic.circumcenterPoint first second third firstThirdDistinct
           secondThirdDistinct notCollinear)
         (Orthocenter.Basic.orthocenterPoint first second third firstThirdDistinct
           secondThirdDistinct notCollinear) =
       ninePointCenterFormula first second third := by
+  let _ : Nontrivial K := ⟨2, 0, twoNonzero⟩
+  dsimp only
   rw [Formula.circumcenter_formula first second third firstThirdDistinct
     secondThirdDistinct notCollinear twoNonzero]
   rw [Formula.orthocenter_formula first second third firstThirdDistinct
@@ -210,11 +211,12 @@ open Purelib.Geometry.Triangles.Circumcenter.Basic Purelib.Geometry.Triangles.Or
 /-- Exercise 18.2's deduction: the nine-point center is the midpoint of `OC`, hence is collinear with the two Euler-line
 centers. -/
 theorem exercise_18_2_center_on_euler_line
-    [Nontrivial K] [DecidableEq K]
+    [DecidableEq K]
     (circumcenter orthocenter : Plane.Point K)
     (twoNonzero : (2 : K) ≠ 0) :
     Incidence.Collinear circumcenter orthocenter
       (ninePointCenter circumcenter orthocenter) := by
+  let _ : Nontrivial K := ⟨2, 0, twoNonzero⟩
   have weightsSum : (1 / 2 : K) + 1 / 2 = 1 := by
     apply ExplicitField.eq_of_mul_eq_mul_right twoNonzero
     calc
@@ -442,7 +444,7 @@ theorem ninePoint_altitude_foot_quadrance
 /-- Theorem 117 (Nine point circle): for a non-null triangle, all three side midpoints, all three altitude feet, and all
 three vertex--orthocenter midpoints lie on one explicitly constructed circle. -/
 theorem nine_point_circle
-    [Nontrivial K] [DecidableEq K]
+    [DecidableEq K]
     (first second third : Plane.Point K)
     (firstSecondDistinct : first ≠ second)
     (firstThirdDistinct : first ≠ third)
@@ -455,6 +457,7 @@ theorem nine_point_circle
       ¬ (Incidence.lineThrough first third firstThirdDistinct).IsNull)
     (thirdSideNonNull :
       ¬ (Incidence.lineThrough first second firstSecondDistinct).IsNull) :
+    let _ : Nontrivial K := ⟨2, 0, twoNonzero⟩
     let circumcenter :=
       Circumcenter.Basic.circumcenterPoint first second third firstThirdDistinct
         secondThirdDistinct notCollinear
@@ -475,6 +478,7 @@ theorem nine_point_circle
       circle.Contains (vertexOrthocenterMidpoint first orthocenter) ∧
       circle.Contains (vertexOrthocenterMidpoint second orthocenter) ∧
       circle.Contains (vertexOrthocenterMidpoint third orthocenter) := by
+  let _ : Nontrivial K := ⟨2, 0, twoNonzero⟩
   dsimp only
   let circumcenter :=
     Circumcenter.Basic.circumcenterPoint first second third firstThirdDistinct

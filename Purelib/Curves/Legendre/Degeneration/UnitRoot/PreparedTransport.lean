@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.Riemann.Paths.PreparedSubdivisionTrace
 public import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Paths.PreparedPathGluing
@@ -51,7 +50,7 @@ open Purelib.Riemann.Branches
 open Purelib.Riemann.Branches.PreparedSheetContinuation
   (Endpoint StepRequest CachedSource Subdivision prepared parameterAt parameterAt_inside parameterAt_between
     parameterAt_zero parameterAt_one parameterAt_eq_affine transported advance sourceRootEquivalent
-    retainedAtReserveRootEquivalent preparedClearanceLower)
+    retainedAtReserve retainedAtReserveRootEquivalent preparedClearanceLower)
 open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
@@ -239,21 +238,47 @@ one compact dependent signature. It introduces no additional comparison record.
   ReadingAgreement site (segment.pointAt endpoint.parameter)
     (segment.pointAt_contains within endpoint.parameter endpoint.inside) actual
 
-/-- An actual accepted prepared step preserves agreement with the independent signed patch root.
+section RetainedComparisonTypes
 
-The retained cache supplies source preparation, the moving fixed-box comparison
-and the actual endpoint-retention handoff. All three comparisons retain their
-original owners; an internally computed comparison depth pays both boxes.
--/
-def step_agrees (segment : Segment site start finish) (within : segment.WithinAmbient)
+/- Keep the original named relation and root-name constructors intact while
+   the dependent stop/next equations compare their stored Owner inputs. -/
+attribute [local irreducible] NamedEquivalent ClearSegment.pointAt ownerRootName
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
+attribute [local irreducible] Purelib.Polynomial.Dense.Basic.DensePolynomial.eval unitPolynomial
+
+section
+
+/-- Reserve retention preserves the transported comparison with the independent endpoint owner. -/
+private def retainedStepAgreement (segment : Segment site start finish) (within : segment.WithinAmbient)
+    (left : Endpoint) (source : Owner ((unitPolynomial site).eval (segment.pointAt left.parameter)))
+    (request : StepRequest)
+    (small : ClearSheetContinuation.variationBound segment left.parameter request.endpoint.parameter <
+      (prepared segment left source request).track.initial.clearance.bound)
+    (comparison : ReadingAgreement site (segment.pointAt request.endpoint.parameter)
+      (segment.pointAt_contains within request.endpoint.parameter request.endpoint.inside)
+      (transported segment within left source request small)) :
+    Agreement segment within request.endpoint (advance segment within left source request small) := by
+  unfold ReadingAgreement at comparison
+  unfold Agreement ReadingAgreement advance
+  exact (retainedAtReserveRootEquivalent
+    (transported segment within left source request small)
+    (preparedClearanceLower segment left request)).symm.trans comparison
+
+end
+
+/-- Compare an original moved owner with the independent endpoint through the retained fixed-box path. -/
+private def movedStepAgreement (segment : Segment site start finish) (within : segment.WithinAmbient)
     (left : Endpoint) (source : Owner ((unitPolynomial site).eval (segment.pointAt left.parameter)))
     (request : StepRequest) (cached : CachedSource segment left source request)
     (ordered : left.parameter ≤ request.endpoint.parameter)
     (small : ClearSheetContinuation.variationBound segment left.parameter request.endpoint.parameter <
       (prepared segment left source request).track.initial.clearance.bound)
-    (initial : Agreement segment within left source) :
-    Agreement segment within request.endpoint (advance segment within left source request small) := by
-  unfold Agreement ReadingAgreement at initial ⊢
+    (initial : Agreement segment within left source)
+    (moved : Owner ((unitPolynomial site).eval (segment.pointAt request.endpoint.parameter)))
+    (movedRefines : moved.track.initial.box.Refines cached.preparedOwner.track.initial.box) :
+    ReadingAgreement site (segment.pointAt request.endpoint.parameter)
+      (segment.pointAt_contains within request.endpoint.parameter request.endpoint.inside) moved := by
+  unfold Agreement ReadingAgreement at initial
   have cachedSmall : ClearSheetContinuation.variationBound segment left.parameter request.endpoint.parameter <
       cached.preparedOwner.track.initial.clearance.bound := by
     rewrite [cached.preparedOwner_eq]
@@ -265,11 +290,17 @@ def step_agrees (segment : Segment site start finish) (within : segment.WithinAm
     (segment.pointAt_contains within left.parameter left.inside)
   let independentLast := owner site (segment.pointAt request.endpoint.parameter)
     (segment.pointAt_contains within request.endpoint.parameter request.endpoint.inside)
-  let moved := transported segment within left source request small
+  let preparedSource := prepared segment left source request
+  have preparation : NamedEquivalent (ownerRootName source.parameterNonzero source)
+      (ownerRootName preparedSource.parameterNonzero preparedSource) := by
+    unfold ownerRootName
+    exact sourceRootEquivalent segment left source request
   have preparedAgreement : NamedEquivalent (ownerRootName cached.preparedOwner.parameterNonzero cached.preparedOwner)
       (ownerRootName independentFirst.parameterNonzero independentFirst) := by
-    rewrite [cached.preparedOwner_eq]
-    exact (sourceRootEquivalent segment left source request).symm.trans initial
+    have nameEq := congrArg (fun owner : Owner ((unitPolynomial site).eval (segment.pointAt left.parameter)) =>
+      ownerRootName owner.parameterNonzero owner) cached.preparedOwner_eq
+    exact NamedEquivalent.transport nameEq.symm rfl
+      (preparation.symm.trans initial)
   let firstStart := Owner.Transport.castOwnerParameter zeroEq.symm cached.preparedOwner
   let secondStart := Owner.Transport.castOwnerParameter zeroEq.symm independentFirst
   let firstFinish := Owner.Transport.castOwnerParameter oneEq.symm moved
@@ -285,19 +316,41 @@ def step_agrees (segment : Segment site start finish) (within : segment.WithinAm
     rewrite [Owner.Transport.castOwnerParameter_initial_box, owner_initial_box, Transport.source_box]
     exact Box.refines_refl _
   have firstFinishRefines : firstFinish.track.initial.box.Refines cached.preparedOwner.track.initial.box := by
-    rewrite [Owner.Transport.castOwnerParameter_initial_box, cached.preparedOwner_eq]
-    unfold moved transported
-    exact SquareRoot.Clearance.ExactQuadraticOwnerClearance.reservedTransport_initial_box_refines _ _ _ _
+    rewrite [Owner.Transport.castOwnerParameter_initial_box]
+    exact movedRefines
   have secondFinishRefines : secondFinish.track.initial.box.Refines (Transport.source site).track.initial.box := by
     rewrite [Owner.Transport.castOwnerParameter_initial_box, owner_initial_box, Transport.source_box]
     exact Box.refines_refl _
   let compared := path.retainedEquivalent firstStart secondStart firstStartRefines secondStartRefines sourceAgreement
     firstFinish secondFinish firstFinishRefines secondFinishRefines
-  have targetAgreement : NamedEquivalent (ownerRootName moved.parameterNonzero moved)
-      (ownerRootName independentLast.parameterNonzero independentLast) :=
-    NamedEquivalent.transport (ownerRootName_castOwnerParameter oneEq.symm moved)
+  unfold ReadingAgreement
+  exact NamedEquivalent.transport (ownerRootName_castOwnerParameter oneEq.symm moved)
       (ownerRootName_castOwnerParameter oneEq.symm independentLast) compared
-  exact (retainedAtReserveRootEquivalent moved (preparedClearanceLower segment left request)).symm.trans targetAgreement
+
+/-- An actual accepted prepared step preserves agreement with the independent signed patch root.
+
+The retained cache supplies source preparation, the moving fixed-box comparison
+and the actual endpoint-retention handoff. All three comparisons retain their
+original owners; an internally computed comparison depth pays both boxes.
+-/
+def step_agrees (segment : Segment site start finish) (within : segment.WithinAmbient)
+    (left : Endpoint) (source : Owner ((unitPolynomial site).eval (segment.pointAt left.parameter)))
+    (request : StepRequest) (cached : CachedSource segment left source request)
+    (ordered : left.parameter ≤ request.endpoint.parameter)
+    (small : ClearSheetContinuation.variationBound segment left.parameter request.endpoint.parameter <
+      (prepared segment left source request).track.initial.clearance.bound)
+    (initial : Agreement segment within left source) :
+    Agreement segment within request.endpoint (advance segment within left source request small) := by
+  let moved := transported segment within left source request small
+  have movedRefines : moved.track.initial.box.Refines cached.preparedOwner.track.initial.box := by
+    rewrite [cached.preparedOwner_eq]
+    unfold moved transported
+    exact SquareRoot.Clearance.ExactQuadraticOwnerClearance.reservedTransport_initial_box_refines _ _ _ _
+  exact retainedStepAgreement (site := site) (start := start) (finish := finish) segment within left source request
+    small
+    (movedStepAgreement (site := site) (start := start) (finish := finish)
+      segment within left source request cached ordered small initial moved movedRefines)
+
 
 /-- Every actual prepared subdivision carries its original signed cofactor root to the independent endpoint reading.
 
@@ -314,6 +367,8 @@ def subdivision_agrees (segment : Segment site start finish) (within : segment.W
   | _, _, .next left source request cached ordered small remaining, initial =>
       subdivision_agrees segment within remaining
         (step_agrees segment within left source request cached ordered small initial)
+
+end RetainedComparisonTypes
 
 /-- An actual complete segment ends at the independently constructed signed patch root.
 

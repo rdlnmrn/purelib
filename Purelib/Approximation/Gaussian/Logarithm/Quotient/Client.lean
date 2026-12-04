@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Data.Gaussian.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 

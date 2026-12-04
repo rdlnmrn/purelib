@@ -17,7 +17,6 @@ import Purelib.Polynomial.Geometry.Grid.WindowAxes
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Data.List.Sort.RationalKey.Size
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega

@@ -12,7 +12,6 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Rat.Fraction.Order.Basic

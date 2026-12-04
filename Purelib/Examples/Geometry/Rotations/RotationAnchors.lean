@@ -162,9 +162,7 @@ theorem recovered_vector :
             displayedTwoNonzero) =
       Caps.ExampleTwentyFive.vector := by
   apply Coordinates3.Antisymmetric.anchor_injective
-  rw [Recovery.anchor_rotationAnchorVector rotation _
-    displayedTwoNonzero,
-    recovered_anchor]
+  exact (Recovery.anchor_rotationAnchorVector rotation _ displayedTwoNonzero).trans recovered_anchor
 
 end ExampleThirtySix
 namespace ExampleThirtyNine

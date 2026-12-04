@@ -2,7 +2,7 @@ module
 import Purelib.Data.Int.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.List.Attach
 import Purelib.Data.List.FilterMap
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -92,7 +92,7 @@ variable {analysis : CCL.Boundary.Charts.SourcePersistentProfileRequestFamilyPro
 def completeRequestDepth (leaf :
   SourcePersistentProfileRequestFamilyProfileEventLeafAlias analysis)
     (epsilon : Fraction.Rational) : Nat :=
-  Approximation.Rational.Contraction.geometricDepth (Bounds.width leaf.cell.interval)
+  Data.Rat.Geometric.Depth.geometricDepth (Bounds.width leaf.cell.interval)
     epsilon
 
 /-- Subdivide the original counted profile leaf at the depth chosen for the requested accuracy.
@@ -137,7 +137,7 @@ theorem completeRequestCell_width_le
     (member : cell ∈ (completeRequestSubdivision leaf epsilon).leaves) :
     (Bounds.width cell.interval) ≤ epsilon := by
   have geometric :=
-    Approximation.Rational.Contraction.geometricDepth_sufficient
+    Data.Rat.Geometric.Depth.geometricDepth_sufficient
       (Bounds.width_nonneg leaf.cell.interval) positive
   exact
     (Subdivision.build_leaf_width_le
@@ -227,7 +227,7 @@ theorem completeRequestLeaf?_eq_some
     (entry : CompleteRequestLeaf leaf epsilon) :
     completeRequestLeaf? leaf epsilon entry.cell entry.member = some entry := by
   simp only [completeRequestLeaf?,
-    dif_pos entry.countNonzero, -eq_self, -iff_self]
+    dite_eq_left entry.countNonzero, -eq_self, -iff_self]
   rfl
 
 /-- Every retained nonzero-count child occurs in the computed requested family. -/

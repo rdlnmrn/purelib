@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation

@@ -14,7 +14,6 @@ public import Purelib.RootIsolation.Sturm.Count.Basic
 import Purelib.RootIsolation.Sturm.Count.Squarefree
 public import Purelib.RootIsolation.Sturm.Orientation.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -30,7 +29,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite Taylor orientation for coordinate polynomials

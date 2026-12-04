@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.LogarithmState
 
-@[expose] public section
+public section
 
 /-!
 # Executable examples for retryable anchored-logarithm preflight

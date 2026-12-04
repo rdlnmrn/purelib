@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Integral
 import Purelib.Tactic.Ring

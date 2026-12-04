@@ -6,8 +6,6 @@ import Purelib.Data.GaussianInt.Norm.Bounds
 import Purelib.Data.Nat.Division
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Divisibility.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
@@ -17,20 +15,16 @@ import Purelib.Data.GaussianInt.Pair.LinearCombination
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.NumberTheory.Approximation.Best.Basic
 public import Purelib.NumberTheory.Approximation.Best.Consecutive.Basic
 import Purelib.NumberTheory.Approximation.Best.Consecutive.RepeatedIndex
 import Purelib.NumberTheory.Approximation.Best.Error
 public import Purelib.NumberTheory.Approximation.Best.Search
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Enumeration
-import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Conjugate
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Index
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
@@ -405,10 +399,10 @@ theorem selectDenominatorMinimum_mem
           by_cases candidateLe :
               Error.denominatorQuadrance candidate ≤
                 Error.denominatorQuadrance recursiveSelected
-          · simp only [recursive, if_pos candidateLe] at selection
+          · simp only [recursive, ite_eq_left candidateLe] at selection
             cases selection
             exact List.mem_cons_self
-          · simp only [recursive, if_neg candidateLe] at selection
+          · simp only [recursive, ite_eq_right candidateLe] at selection
             cases selection
             exact List.mem_cons_of_mem _ (inductionHypothesis recursive)
 
@@ -429,9 +423,9 @@ theorem selectDenominatorMinimum_eq_none_iff (list : List Basic.ConvergentPair) 
             by_cases candidateLe :
                 Error.denominatorQuadrance candidate ≤
                   Error.denominatorQuadrance selected
-            · simp only [recursive, if_pos candidateLe] at impossible
+            · simp only [recursive, ite_eq_left candidateLe] at impossible
               cases impossible
-            · simp only [recursive, if_neg candidateLe] at impossible
+            · simp only [recursive, ite_eq_right candidateLe] at impossible
               cases impossible
       · intro impossible
         cases impossible
@@ -462,7 +456,7 @@ theorem selectDenominatorMinimum_le_of_mem
           by_cases headLe :
               Error.denominatorQuadrance head ≤
                 Error.denominatorQuadrance recursiveSelected
-          · simp only [recursive, if_pos headLe] at selection
+          · simp only [recursive, ite_eq_left headLe] at selection
             have selectedIdentity : head = selected := Option.some.inj selection
             subst selected
             rcases List.Membership.mem_cons.mp member with headIdentity | remainingMember
@@ -470,7 +464,7 @@ theorem selectDenominatorMinimum_le_of_mem
               exact Nat.le_refl _
             · exact headLe.trans
                 (inductionHypothesis recursive remainingMember)
-          · simp only [recursive, if_neg headLe] at selection
+          · simp only [recursive, ite_eq_right headLe] at selection
             have selectedIdentity : recursiveSelected = selected :=
               Option.some.inj selection
             subst selected

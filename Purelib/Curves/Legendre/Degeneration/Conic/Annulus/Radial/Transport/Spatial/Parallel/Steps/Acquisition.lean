@@ -13,7 +13,6 @@ import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.List.Map
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 
@@ -133,12 +132,12 @@ head, route, query, root selection or comparison is prepared again.
     (prepared : DetourSpine elimination clearances grid reference (target :: targets) current reading
       originalOwner original
       sourceOwner agreement paid lines onGrid cached supplied) → Result (finalTarget target targets)
-  | [], target, current, reading, originalOwner, original, sourceOwner, agreement,
-      paid, lines, onGrid, cached, supplied, prepared =>
+  | [] => fun target current reading originalOwner original sourceOwner agreement
+      paid lines onGrid cached supplied prepared =>
       consume target current reading originalOwner original sourceOwner agreement
         paid lines onGrid cached supplied prepared
-  | next :: targets, target, _current, _reading, _originalOwner, original, _sourceOwner, _agreement,
-      paid, lines, onGrid, cached, _supplied, prepared =>
+  | next :: targets => fun target _current _reading _originalOwner original _sourceOwner _agreement
+      paid lines onGrid cached _supplied prepared =>
       let suffix := Geometry.Lines.Bank.tail
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       withLast reference consume targets next target original.nextReading original.headCovered.finishOwner
@@ -171,10 +170,10 @@ attribute [local irreducible] Block.DetourCache DetourWalkCache
     (prepared : DetourSpine elimination clearances grid reference targets current reading originalOwner original
       sourceOwner agreement paid lines onGrid cached supplied) →
     OwnerAt site parameter unitQuarter positive (finalTarget current targets)
-  | [], _current, _reading, _originalOwner, _original, sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, supplied, _prepared => Block.Start.owner sourceOwner supplied
-  | target :: targets, current, reading, originalOwner, original, sourceOwner, agreement,
-      paid, lines, onGrid, cached, supplied, prepared =>
+  | [] => fun _current _reading _originalOwner _original sourceOwner _agreement
+      _paid _lines _onGrid _cached supplied _prepared => Block.Start.owner sourceOwner supplied
+  | target :: targets => fun current reading originalOwner original sourceOwner agreement
+      paid lines onGrid cached supplied prepared =>
       withLast (actual := actual) (regular := regular) elimination clearances grid reference
         (fun _target _current _reading _originalOwner _original _sourceOwner _agreement
           _paid _lines _onGrid _cached _supplied terminal => Block.DetourCache.finishOwner terminal.1)
@@ -391,10 +390,10 @@ once; no route, comparison, root selection or numerical factory is run.
       sourceOwner agreement paid lines onGrid cached supplied) → (nonempty : targets ≠ []) →
     LastReturn (site := site) (parameter := parameter) (unitQuarter := unitQuarter) (positive := positive)
       (regular := regular) (finish := finalTarget current targets) elimination
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied, _prepared, nonempty => False.elim (nonempty rfl)
-  | target :: targets, current, reading, originalOwner, original, sourceOwner, agreement,
-      paid, lines, onGrid, cached, supplied, prepared, _nonempty =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied _prepared nonempty => False.elim (nonempty rfl)
+  | target :: targets => fun current reading originalOwner original sourceOwner agreement
+      paid lines onGrid cached supplied prepared _nonempty =>
     withLast (actual := actual) (regular := regular)
       (Result := fun finish => LastReturn (site := site) (parameter := parameter) (unitQuarter := unitQuarter)
         (positive := positive) (regular := regular) (finish := finish) elimination)
@@ -522,10 +521,10 @@ def equivalent
     NamedEquivalent (ownerName (finishOwner elimination clearances grid reference targets current reading
       originalOwner original sourceOwner agreement paid lines onGrid cached supplied prepared))
       (ownerName paid.finishOwner)
-  | [], _current, _reading, _originalOwner, _original, sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, supplied, _prepared => Block.Start.equivalent sourceOwner supplied
-  | target :: targets, _current, _reading, _originalOwner, original, _sourceOwner, _agreement,
-      paid, lines, onGrid, cached, _supplied, prepared =>
+  | [] => fun _current _reading _originalOwner _original sourceOwner _agreement
+      _paid _lines _onGrid _cached supplied _prepared => Block.Start.equivalent sourceOwner supplied
+  | target :: targets => fun _current _reading _originalOwner original _sourceOwner _agreement
+      paid lines onGrid cached _supplied prepared =>
       let suffix := Geometry.Lines.Bank.tail
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let retained := equivalent reference targets target original.nextReading original.headCovered.finishOwner
@@ -566,10 +565,10 @@ def equivalent
       (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter)
       (finishOwner elimination clearances grid reference targets current reading originalOwner original
         sourceOwner agreement paid lines onGrid cached supplied prepared)
-  | [], _current, _reading, _originalOwner, _original, sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, supplied, _prepared => .nil _ (Block.Start.owner sourceOwner supplied)
-  | target :: targets, _current, _reading, _originalOwner, original, _sourceOwner, _agreement,
-      paid, lines, onGrid, cached, _supplied, prepared =>
+  | [] => fun _current _reading _originalOwner _original sourceOwner _agreement
+      _paid _lines _onGrid _cached supplied _prepared => .nil _ (Block.Start.owner sourceOwner supplied)
+  | target :: targets => fun _current _reading _originalOwner original _sourceOwner _agreement
+      paid lines onGrid cached _supplied prepared =>
       let suffix := Geometry.Lines.Bank.tail
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let joined := (Block.DetourCache.blocks prepared.1).append
@@ -611,10 +610,10 @@ excludes the empty branch.
     let source := Geometry.Lines.Bank.head
       (elimination := elimination) (clearances := clearances) (regular := regular) lines
     Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point)
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied, _prepared, nonempty => False.elim (nonempty rfl)
-  | _target :: _targets, _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied, prepared, _nonempty =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied _prepared nonempty => False.elim (nonempty rfl)
+  | _target :: _targets => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied prepared _nonempty =>
       Block.DetourCache.entryOwner prepared.1
 
 /-- Read the first actual middle Owner from a retained nonempty original Steps signed spine.
@@ -641,10 +640,10 @@ the empty branch is excluded by the actual target-list witness.
     (nonempty : targets ≠ []) →
     Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
       (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter positive current.parameter)))
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied, _prepared, nonempty => False.elim (nonempty rfl)
-  | _target :: _targets, _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, lines, _onGrid, _cached, _supplied, prepared, _nonempty =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied _prepared nonempty => False.elim (nonempty rfl)
+  | _target :: _targets => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid lines _onGrid _cached _supplied prepared _nonempty =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
@@ -681,7 +680,12 @@ theorem middleSource_name
   cases targets with
   | nil => exact False.elim (nonempty rfl)
   | cons first rest =>
-      with_unfolding_all exact ownerRootName_castOwnerParameter _ _
+      let source := Geometry.Lines.Bank.head
+        (elimination := elimination) (clearances := clearances) (regular := regular) lines
+      with_unfolding_all exact (ownerRootName_castOwnerParameter
+        (congrArg (Paths.polynomial parameter).eval source.point_eq)
+        (entryOwner elimination clearances grid reference (first :: rest) current reading originalOwner original
+          sourceOwner agreement paid lines onGrid cached supplied prepared nonempty))
 
 /-- Read the same cached first entry path at the original moved-source index of a nonempty signed spine.
 
@@ -710,10 +714,10 @@ entry links and numerical head remain unchanged.
       (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter positive current.parameter))
       (middleSource elimination clearances grid reference targets current reading originalOwner original
         sourceOwner agreement paid lines onGrid cached supplied prepared nonempty)
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied, _prepared, nonempty => False.elim (nonempty rfl)
-  | _target :: _targets, _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, lines, _onGrid, _cached, _supplied, prepared, _nonempty =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied _prepared nonempty => False.elim (nonempty rfl)
+  | _target :: _targets => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid lines _onGrid _cached _supplied prepared _nonempty =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       OwnerPath.castEndpoints rfl source.point_eq HEq.rfl

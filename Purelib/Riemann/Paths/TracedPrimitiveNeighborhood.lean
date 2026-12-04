@@ -17,13 +17,7 @@ public import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.RootIsolation.Track.Basic
-import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Polynomial.Power.Gaussian
-import Purelib.RootIsolation.State.WindingOne.Basic
 
 @[expose] public section
 
@@ -125,7 +119,7 @@ def build (traced : TracedPath path source) (count : Nat) : Neighborhood traced 
   refine ⟨patch, rfl, ?_⟩
   change Equivalence.NamedEquivalent (ownerName traced.finishOwner) (ownerName (ContinuedNeighborhood.ofAligned site
     aligned).base.seed.owner)
-  rw [ofAligned_seed]
+  rw (config := {transparency := .default}) [ofAligned_seed]
   exact alignedEquivalent traced.finishOwner aligned
 
 /-- The original traced finish point lies in its retained continued neighborhood box. -/

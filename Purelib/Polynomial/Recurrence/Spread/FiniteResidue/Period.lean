@@ -19,7 +19,6 @@ import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Nat.Prime.Defs
 import Purelib.Tactic.Ring
-import Mathlib.Data.Nat.Prime.Basic
 
 open Purelib.Algebra.Field
 open scoped Purelib.Data.Nat

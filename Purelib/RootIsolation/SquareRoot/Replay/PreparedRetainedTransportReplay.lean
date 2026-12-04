@@ -13,7 +13,6 @@ public import Purelib.Riemann.Branches.PreparedSheetContinuation
 
 import Purelib.Elab.Deriving.Repr
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
@@ -103,7 +102,7 @@ theorem NeedsReset.canonical_reset
     rw [← report.refreshed_eq, ← report.refreshedBound_eq]
     exact report.refreshedMiss
   unfold PreparedSheetContinuation.retainedAtReserve
-  rw [if_neg originalMiss, if_neg refreshedMiss]
+  rw [ite_eq_right originalMiss, ite_eq_right refreshedMiss]
 
 set_option genInjectivity false in
 /-- The retained endpoint owner meeting the requested floor with its exact original branch identity.
@@ -185,7 +184,7 @@ theorem NeedsReset.retain_error
       cases refreshedEq
       cases refreshedBoundEq
       unfold retain
-      rw [dif_neg originalMiss, dif_neg refreshedMiss]
+      rw [dite_eq_right originalMiss, dite_eq_right refreshedMiss]
 
 /-- The initial state's already checked association suffices for the whole
 retained transport, regardless of the original incoming refinement function. -/

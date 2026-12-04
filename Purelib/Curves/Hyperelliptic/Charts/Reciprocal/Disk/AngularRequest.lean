@@ -20,25 +20,20 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.ReciprocalDiskCoordinateOrientation
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Rat.Fraction
 
@@ -195,7 +190,7 @@ theorem lower {depth : Nat} {lower upper : Coordinate} (request :
       (Cast.Order.natCast_pos_direct (Nat.pow_pos (by decide : 0 < 2)) (n := 2 ^ depth)).ne']
     exact width.symm.trans (by ring1)
   have angularPositive : 0 < request.angular := request.angular_eq.symm ▸ oriented
-  rw [request.margin_eq, if_pos angularPositive,
+  rw [request.margin_eq, ite_eq_left angularPositive,
     inverse_area,
     source_area, ← request.angular_eq, ←
     widthEq]

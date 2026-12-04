@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceFragmentRuns
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -35,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -241,11 +239,11 @@ private theorem insert_flatten (item :
   | nil => rfl
   | cons run rest =>
     if same : item.parent = run.parent then
-      rw [insert, dif_pos
+      rw [insert, dite_eq_left
         same]
       rfl
     else
-      rw [insert, dif_neg
+      rw [insert, dite_eq_right
         same]
       rfl
 
@@ -277,11 +275,11 @@ private theorem insert_separated (item :
   | nil => exact ⟨True.intro, True.intro⟩
   | cons run rest =>
     if same : item.parent = run.parent then
-      rw [insert, dif_pos
+      rw [insert, dite_eq_left
         same]
       exact apart
     else
-      rw [insert, dif_neg
+      rw [insert, dite_eq_right
         same]
       exact ⟨same, apart⟩
 

@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Basic
 
 public import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Riemann.Periods.BilinearCombination
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Field
@@ -14,7 +13,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Exact coefficient expansion of centered path areas. Cached pair samples
 supply homogeneous bounds without losing any open endpoint correction. -/

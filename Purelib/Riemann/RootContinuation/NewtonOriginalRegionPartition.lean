@@ -228,7 +228,7 @@ theorem original_regions_area_partition (ordered :
     grid.shrunk.included current.edges current.vertices
     reference (Meshes.PuncturedGrid.BasedBranchTours.FramedBranchCellBank.baseMember base.bank)
       ordered.prepared.partition newSheet (fun cell => (selected cell).area)
-  rw [CircuitPartition.kept_cell_sum] at split
+  rw (config := {transparency := .default}) [CircuitPartition.kept_cell_sum] at split
   have labels := congrArg (sumValues (fun index => (selected (base.bank.cell index)).area))
     ordered.prepared.labels_eq
   exact (congrArg (fun area => sumValues (fun occurrence => (selected occurrence.cell).area)

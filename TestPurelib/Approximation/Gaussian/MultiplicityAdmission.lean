@@ -12,7 +12,6 @@ public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Persistent
 import Purelib.Data.CCL.Transducer.Machine.History
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
 import Purelib.Tactic.OperationalEquivalence
-import Purelib.Data.List.Map
 import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
 import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
@@ -879,13 +878,27 @@ private def compareSidecars {α : Type} {first second : CoherentNamed}
   | none => use ⟨left.compare right firstStart secondStart, rfl⟩
   | some (columns, winding, directory) =>
       let control : RootRefinementCheckpoint.Control :=
-        { savedOnly := columns.savedOnly, inputDigest := winding.inputDigest }
+        { savedOnly := columns.savedOnly, inputDigest := winding.inputDigest,
+          inputControl := (winding.withPolicy false (pure ()) none) }
       RootSelectionCheckpoint.compareSidecars left right firstStart secondStart
         (fun inputs => pure (leftStates inputs.1, rightStates inputs.2))
         (fun _ algebra degree => do
           progress "admission comparison: original nonlinear union elimination requested"
           pure (FTA.Squarefree.Input.Elimination.ofInput ⟨algebra.squarefree, degree⟩))
         columns winding control (join directory label) true true true use
+
+/-- Allocate a single original state bank for its supplied indexed reader.
+
+Only storage administration is supplied. The reader retains its original root,
+complete states, indices and mathematical successor certificates.
+-/
+private abbrev StateReaderAllocation :=
+  {polynomial : CoherentRoot.GaussianPolynomial} → {ambient : CoherentRoot.Box} →
+  {track : CoherentRoot.WindingOneTrack polynomial ambient} →
+  (root : CoherentRoot.CertifiedName track) →
+  (IO (List (CoherentRoot.StateCache.Entry track)) →
+    (List (CoherentRoot.StateCache.Entry track) → IO Unit) → (index : Nat) → IO (State root index)) →
+  List (CoherentRoot.StateCache.Entry track) → IO ((index : Nat) → IO (State root index))
 
 /-- Execute computed equality and separation for independent nonnested roots of different displayed squarefree inputs.
 
@@ -896,7 +909,8 @@ channel; distinctness supplies its actual positive rational gap and preparation.
 The coarse observation mode pays starts zero/one with tolerance64. The optional
 saved-state restoration retains its original request and prefix contract.
 -/
-public def checkIndependent (restore : Option StateRestorer := none)
+private def checkIndependentWith (allocate : StateReaderAllocation)
+    (restore : Option StateRestorer := none)
     (controls : Option (ClearanceCheckpoint.Control IO × WindingCheckpoint.Control IO × System.FilePath) := none)
     (coarse : Bool := false) :
     IO Unit := do
@@ -919,14 +933,14 @@ public def checkIndependent (restore : Option StateRestorer := none)
                 FTA.Squarefree.Input.Elimination.ofCertificate focusedInput elimination rfl
               let qElimination : Thunk (FTA.Squarefree.Input.Elimination expandedFocusedInput) := Thunk.mk fun _ =>
                 FTA.Squarefree.Input.Elimination.ofCertificate expandedFocusedInput expandedElimination rfl
-              let left ← stateReader (track := firstSite.track) first.root
+              let left ← allocate (track := firstSite.track) first.root
                 (readStateWith (track := firstSite.track) first.root
                   (nextState (track := firstSite.track) first.root focusedInput pElimination
-                    firstSite_refine columns winding (join directory "independent-p")))
-              let right ← stateReader (track := originalSite.track) originalEqual.root
+                    firstSite_refine columns winding (join directory "independent-p"))) []
+              let right ← allocate (track := originalSite.track) originalEqual.root
                 (readStateWith (track := originalSite.track) originalEqual.root
                   (nextState (track := originalSite.track) originalEqual.root expandedFocusedInput qElimination
-                    (expandedSite_refine ⟨0, by decide⟩) columns winding (join directory "independent-q-equal")))
+                    (expandedSite_refine ⟨0, by decide⟩) columns winding (join directory "independent-q-equal"))) []
               pure (left, right)
         compareSidecars originalLeft (realizationInputState first states.1) 1 2 controls "independent-initial"
           originalRight (realizationInputState originalEqual states.2) fun retained => do
@@ -1116,6 +1130,12 @@ public def checkIndependent (restore : Option StateRestorer := none)
         throw (IO.userError "actual distinct-root gap, original cache reads or difference preparation were lost")
       progress
         "multiplicity: computed distinct original roots retain their positive gap and exact difference preparation"
+
+/-- Run the original independent-root comparison with host allocation of each retained state bank. -/
+public unsafe def checkIndependent (restore : Option StateRestorer := none)
+    (controls : Option (ClearanceCheckpoint.Control IO × WindingCheckpoint.Control IO × System.FilePath) := none)
+    (coarse : Bool := false) : IO Unit :=
+  checkIndependentWith @stateReader restore controls coarse
 
 /-- One original dependent root index, its admission, shared state readers and actual stored algebraic Sidecar.
 
@@ -1516,6 +1536,20 @@ private def checkDistinctComparison {first second : CoherentNamed} {left : Algeb
   unless !comparisonEqual compared.comparison do
     throw (IO.userError "the actual distinct higher-admission outcome was replaced")
 
+/-- Produce the original coefficient-first result with its complete defining equation. -/
+public def originalProducer (request : Option Rational) (_label : String) (source : CoefficientPolynomial) :
+    IO {result : CCL.Polynomial.Basic.Result source // result = CCL.Polynomial.Build.isolate source request} :=
+  pure ⟨CCL.Polynomial.Build.isolate source request, rfl⟩
+
+/-- Retain the original indexed admission and its exact original state reader. -/
+public def originalAdmissions {request : Option Rational} (_label : String) (source : CoefficientPolynomial)
+    (result : NonzeroResult source)
+    (_same : (.nonzero result : CCL.Polynomial.Basic.Result source) = CCL.Polynomial.Build.isolate source request)
+    (index : RootIndex result) (_occurrence _count : Nat)
+    (consume : (admission : Admission result index) → admission = Admission.ofResult result index →
+      Admission.StateReaders IO admission → IO Unit) : IO Unit :=
+  consume (Admission.ofResult result index) rfl (fun view _ stage => pure ⟨view.root.stateAt stage, rfl⟩)
+
 /-- Exercise higher-admission comparison on actual once-produced polynomial banks and separate certified references.
 
 Each displayed source is isolated once for its own original result/attachment
@@ -1527,20 +1561,19 @@ coefficient-first constructor for the actual optional request; checked cold
 replay therefore keeps exactly those source parents and indices. None retains
 the original producer; an opt-in result supplies its own actual admission owners.
 -/
-public def checkHigherAdmissions
+private def checkHigherAdmissionsWith (allocate : StateReaderAllocation)
     (request : Option Rational := none)
     (produce : String → (source : CoefficientPolynomial) →
       IO {result : CCL.Polynomial.Basic.Result source //
         result = CCL.Polynomial.Build.isolate source request} :=
-      fun _ source => pure ⟨CCL.Polynomial.Build.isolate source request, rfl⟩)
+      originalProducer request)
     (admissions : (label : String) → (source : CoefficientPolynomial) → (result : NonzeroResult source) →
       (.nonzero result : CCL.Polynomial.Basic.Result source) =
         CCL.Polynomial.Build.isolate source request →
       (index : RootIndex result) → (occurrence count : Nat) →
       (consume : (admission : Admission result index) →
         admission = Admission.ofResult result index → Admission.StateReaders IO admission → IO Unit) → IO Unit :=
-      fun _ _ result _ index _ _ consume => consume (Admission.ofResult result index) rfl
-        (fun view _ stage => pure ⟨view.root.stateAt stage, rfl⟩))
+      originalAdmissions (request := request))
     (prepare : Option (BankPreparation request) := none)
     (comparisons : Option (ClearanceCheckpoint.Control IO × WindingCheckpoint.Control IO × System.FilePath) := none) :
     IO Unit := do
@@ -1593,21 +1626,21 @@ public def checkHigherAdmissions
                 FTA.Squarefree.Input.Elimination.ofCertificate focusedInput elimination rfl
               let qElimination : Thunk (FTA.Squarefree.Input.Elimination expandedFocusedInput) := Thunk.mk fun _ =>
                 FTA.Squarefree.Input.Elimination.ofCertificate expandedFocusedInput expandedElimination rfl
-              let pStates ← stateReader (track := firstSite.track) first.root
+              let pStates ← allocate (track := firstSite.track) first.root
                 (readStateWith (track := firstSite.track) first.root
                 (nextState (track := firstSite.track) first.root focusedInput pElimination
                   firstSite_refine columns winding
-                  (join directory "reference-p")))
-              let qStates ← stateReader (track := qSite.track) qRealization.root
+                  (join directory "reference-p"))) []
+              let qStates ← allocate (track := qSite.track) qRealization.root
                 (readStateWith (track := qSite.track) qRealization.root
                 (nextState (track := qSite.track) qRealization.root expandedFocusedInput qElimination
                   (expandedSite_refine ⟨0, by decide⟩)
-                  columns winding (join directory "reference-q-equal")))
-              let threeStates ← stateReader (track := threeSite.track) threeRealization.root
+                  columns winding (join directory "reference-q-equal"))) []
+              let threeStates ← allocate (track := threeSite.track) threeRealization.root
                 (readStateWith (track := threeSite.track) threeRealization.root
                 (nextState (track := threeSite.track) threeRealization.root expandedFocusedInput qElimination
                   (expandedSite_refine ⟨1, by decide⟩)
-                  columns winding (join directory "reference-q-three")))
+                  columns winding (join directory "reference-q-three"))) []
               pure (pStates, qStates, threeStates)
         let selectP {otherSource : CoefficientPolynomial} {otherResult : NonzeroResult otherSource}
             (leftStart rightStart : Nat)
@@ -1702,5 +1735,24 @@ public def checkHigherAdmissions
             )
           )
         ) pEntries
+
+/-- Run the original higher-admission checks with host allocation of their shared reference banks. -/
+public unsafe def checkHigherAdmissions
+    (request : Option Rational := none)
+    (produce : String → (source : CoefficientPolynomial) →
+      IO {result : CCL.Polynomial.Basic.Result source //
+        result = CCL.Polynomial.Build.isolate source request} := originalProducer request)
+    (admissions : (label : String) → (source : CoefficientPolynomial) → (result : NonzeroResult source) →
+      (.nonzero result : CCL.Polynomial.Basic.Result source) =
+        CCL.Polynomial.Build.isolate source request →
+      (index : RootIndex result) → (occurrence count : Nat) →
+      (consume : (admission : Admission result index) →
+        admission = Admission.ofResult result index → Admission.StateReaders IO admission → IO Unit) → IO Unit :=
+      originalAdmissions (request := request))
+    (prepare : Option (BankPreparation request) := none)
+    (comparisons : Option (ClearanceCheckpoint.Control IO × WindingCheckpoint.Control IO × System.FilePath) := none) :
+    IO Unit :=
+  checkHigherAdmissionsWith @stateReader
+    request produce admissions prepare comparisons
 
 end TestPurelib.Approximation.Gaussian.MultiplicityAdmission

@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -15,6 +15,8 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
 public import Purelib.Riemann.Paths.PreparedPrimitivePathArea
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -36,7 +38,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
 open Purelib.Integration.Path.IncrementArea (Summary pathArea)
 
@@ -203,7 +204,7 @@ theorem dyadic_area_error {parents : List (CenteredEdge curve differential)} (re
         128 * accuracy * (density * distance + accuracy) := by
   have firstBound : density * quarterRadius distance depth + target ≤ density * distance + accuracy :=
     add_le_add (Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Basic.quarterRadius_le_scale distanceNonnegative depth) densityNonnegative) targetLe
+      (quarterRadius_le_scale distanceNonnegative depth) densityNonnegative) targetLe
   have firstNonnegative : 0 ≤ density * quarterRadius distance depth + target :=
     add_nonneg (Arithmetic.mul_nonneg_direct densityNonnegative (quarterRadius_nonneg distanceNonnegative depth))
       positive.le

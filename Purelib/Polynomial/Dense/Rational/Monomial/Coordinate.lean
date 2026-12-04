@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 
 /-!

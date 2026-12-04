@@ -34,7 +34,6 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-import Purelib.Riemann.Readings.PreparedBoundaryEquivalence
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
@@ -640,26 +639,6 @@ theorem ballIntegralRealLower_le {genus : Nat}
   centered.edge.centeredBallIntegralRealDyadicLower_le centered.center
     exponentZero
 
-/-- The dyadic lower estimate from the retained denominator projection box for the negated real coordinate of the
-centered integral sample. -/
-@[expose] def ballNegatedIntegralRealLower {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {differential : Basic.Differential genus}
-    (centered : CenteredEdge curve differential) : Coordinate :=
-  centered.edge.centeredBallNegatedIntegralRealDyadicLower centered.center
-
-/-- For exponent zero, the retained denominator projection-box estimate is below the negated real coordinate of the
-actual integral sample. -/
-theorem ballNegatedIntegralRealLower_le {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {differential : Basic.Differential genus}
-    (centered : CenteredEdge curve differential)
-    (exponentZero : differential.exponent = 0) :
-    centered.ballNegatedIntegralRealLower <=
-      -centered.model.integralSample.re :=
-  centered.edge.centeredBallNegatedIntegralRealDyadicLower_le centered.center
-    exponentZero
-
 /-- The dyadic lower estimate from the retained denominator projection box for the scalar projection onto the supplied
 Gaussian direction of the centered integral sample. -/
 @[expose] def ballDirectionalIntegralLower {genus : Nat}
@@ -831,6 +810,7 @@ open Purelib.Integration.Polynomial.Gaussian.Path in
       simp only [models, List.length_cons]
       rw [remaining.models_length]
 
+open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- Recaching preserves the total of the original cells' weighted error allowances. -/
 theorem totalWeightedAllowance_eq {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -841,11 +821,15 @@ theorem totalWeightedAllowance_eq {genus : Nat}
         (canonicalModel edges).totalWeightedAllowance
   | [], .nil => rfl
   | head :: tail, .cons certificate remaining => by
-      change certificate.model.weightedAllowance +
-          remaining.literalModel.totalWeightedAllowance =
-        head.model.weightedAllowance +
-          (canonicalModel tail).totalWeightedAllowance
-      rw [certificate.model_weightedAllowance,
+      have literalReadback :
+          (CenteredPathRecache.cons certificate remaining).literalModel.totalWeightedAllowance =
+            certificate.model.weightedAllowance + remaining.literalModel.totalWeightedAllowance :=
+        Basic.PathModel.totalWeightedAllowance_cons certificate.model remaining.models
+      have canonicalReadback :
+          (canonicalModel (head :: tail)).totalWeightedAllowance =
+            head.model.weightedAllowance + (canonicalModel tail).totalWeightedAllowance :=
+        Basic.PathModel.totalWeightedAllowance_cons head.model (tail.map CenteredEdge.model)
+      rw [literalReadback, canonicalReadback, certificate.model_weightedAllowance,
         remaining.totalWeightedAllowance_eq]
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -974,6 +958,68 @@ end CenteredPathRecache
   edges.foldr (fun edge total => edge.integralRealLower + total) 0
 
 open Purelib.Data.Rat in
+/-- The ordered sum of scalar estimates distributes over the original two lists. -/
+private theorem foldLower_append {Edge : Type} (estimate : Edge → Coordinate)
+    (first second : List Edge) :
+    (first ++ second).foldr (fun edge total => estimate edge + total) 0 =
+      first.foldr (fun edge total => estimate edge + total) 0 +
+        second.foldr (fun edge total => estimate edge + total) 0 := by
+  induction first with
+  | nil => exact (Fraction.Field.zero_add _).symm
+  | cons edge remaining inductionHypothesis =>
+      exact (congrArg (estimate edge + ·) inductionHypothesis).trans
+        (Fraction.Field.add_assoc _ _ _).symm
+
+open Purelib.Data.Gaussian in
+open Purelib.Integration.Polynomial.Gaussian.Path in
+/-- A sum of pointwise lower estimates bounds an additive coordinate of the ordered path integral.
+
+The estimate and the cell model are independent of the original edge type. The
+proof combines the current cell's estimate with the retained list tail. -/
+private theorem foldLower_le {Edge : Type}
+    (estimate : Edge → Coordinate) (model : Edge → CellModel)
+    (project : Gaussian → Coordinate)
+    (projectZero : project 0 = 0)
+    (projectAdd : ∀ head tail, project (head + tail) = project head + project tail)
+    (pointwise : ∀ edge, estimate edge ≤ project (model edge).integralSample)
+    (edges : List Edge) :
+    edges.foldr (fun edge total => estimate edge + total) 0 ≤
+      project (Basic.PathModel.mk (edges.map model)).integralSample := by
+  induction edges with
+  | nil =>
+      change 0 ≤ project 0
+      rw [projectZero]
+  | cons edge remaining inductionHypothesis =>
+      change estimate edge + remaining.foldr (fun entry total => estimate entry + total) 0 ≤
+        project (Basic.PathModel.mk (model edge :: remaining.map model)).integralSample
+      rw [Basic.PathModel.integralSample_cons, projectAdd]
+      exact add_le_add (pointwise edge) inductionHypothesis
+
+open Purelib.Data.Gaussian in
+/-- Projection onto the negated real coordinate distributes over Gaussian addition. -/
+private theorem negatedReal_add (head tail : Gaussian) :
+    -(head + tail).re = -head.re + -tail.re := by
+  rw [Basic.add_re]
+  ring1
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+/-- Projection onto a fixed Gaussian direction distributes over Gaussian addition. -/
+private theorem directional_add (direction head tail : Gaussian) :
+    direction.re * (head + tail).re + direction.im * (head + tail).im =
+      (direction.re * head.re + direction.im * head.im) +
+        (direction.re * tail.re + direction.im * tail.im) := by
+  rw [Basic.add_re, Basic.add_im]
+  ring1
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+/-- The origin projects to zero in every Gaussian direction. -/
+private theorem directional_zero (direction : Gaussian) :
+    direction.re * (0 : Gaussian).re + direction.im * (0 : Gaussian).im = 0 := by
+  rw [Basic.zero_re, Basic.zero_im, Fraction.Field.mul_zero_direct,
+    Fraction.Field.mul_zero_direct, zero_add]
+
 /-- The sum of geometric estimates for the real coordinate splits over concatenated edge lists.
 
 Structural recursion follows the left edge list and preserves each geometric
@@ -984,20 +1030,10 @@ theorem centeredEdgesIntegralRealLower_append {genus : Nat}
     (first second : List (CenteredEdge curve differential)) :
     centeredEdgesIntegralRealLower (first ++ second) =
       centeredEdgesIntegralRealLower first +
-        centeredEdgesIntegralRealLower second := by
-  induction first with
-  | nil =>
-      change centeredEdgesIntegralRealLower second =
-        0 + centeredEdgesIntegralRealLower second
-      exact (Fraction.Field.zero_add _).symm
-  | cons edge remaining inductionHypothesis =>
-      change edge.integralRealLower +
-          centeredEdgesIntegralRealLower (remaining ++ second) =
-        (edge.integralRealLower + centeredEdgesIntegralRealLower remaining) +
-          centeredEdgesIntegralRealLower second
-      exact (congrArg (fun total => edge.integralRealLower + total)
-        inductionHypothesis).trans (Fraction.Field.add_assoc _ _ _).symm
+        centeredEdgesIntegralRealLower second :=
+  foldLower_append CenteredEdge.integralRealLower first second
 
+open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- For exponent zero, the sum of the retained geometric estimates is below the real coordinate of the path integral
 sample. -/
@@ -1008,17 +1044,10 @@ theorem centeredEdgesIntegralRealLower_le {genus : Nat}
     forall edges : List (CenteredEdge curve differential),
       centeredEdgesIntegralRealLower edges <=
         (Basic.PathModel.mk
-          (edges.map CenteredEdge.model)).integralSample.re
-  | [] => by
-      unfold centeredEdgesIntegralRealLower
-        Basic.PathModel.integralSample
-      rfl
-  | edge :: remaining => by
-      unfold centeredEdgesIntegralRealLower
-      simp only [List.foldr_cons, List.map_cons,
-        Basic.PathModel.integralSample]
-      exact add_le_add (edge.integralRealLower_le exponentZero)
-        (centeredEdgesIntegralRealLower_le exponentZero remaining)
+          (edges.map CenteredEdge.model)).integralSample.re :=
+  foldLower_le CenteredEdge.integralRealLower CenteredEdge.model
+    (fun sample => sample.re) Basic.zero_re Basic.add_re
+    (fun edge => edge.integralRealLower_le exponentZero)
 
 /-- Sum the geometric lower estimates for the negated real coordinate over the original ordered centered edges. -/
 @[expose] def centeredEdgesNegatedIntegralRealLower {genus : Nat}
@@ -1038,22 +1067,10 @@ theorem centeredEdgesNegatedIntegralRealLower_le {genus : Nat}
     forall edges : List (CenteredEdge curve differential),
       centeredEdgesNegatedIntegralRealLower edges <=
         -(Basic.PathModel.mk
-          (edges.map CenteredEdge.model)).integralSample.re
-  | [] => by
-      unfold centeredEdgesNegatedIntegralRealLower
-        Basic.PathModel.integralSample
-      rfl
-  | edge :: remaining => by
-      unfold centeredEdgesNegatedIntegralRealLower
-      simp only [List.foldr_cons, List.map_cons,
-        Basic.PathModel.integralSample]
-      have combined := add_le_add
-        (edge.negatedIntegralRealLower_le exponentZero)
-        (centeredEdgesNegatedIntegralRealLower_le exponentZero remaining)
-      unfold centeredEdgesNegatedIntegralRealLower at combined
-      unfold Basic.PathModel.integralSample at combined
-      rw [Basic.add_re]
-      exact combined.trans_eq (by ring1)
+          (edges.map CenteredEdge.model)).integralSample.re :=
+  foldLower_le CenteredEdge.negatedIntegralRealLower CenteredEdge.model
+    (fun sample => -sample.re) rfl negatedReal_add
+    (fun edge => edge.negatedIntegralRealLower_le exponentZero)
 
 /-- Sum the geometric lower estimates for the scalar projection onto the supplied Gaussian direction over the original
 ordered centered edges. -/
@@ -1065,7 +1082,6 @@ ordered centered edges. -/
   edges.foldr (fun edge total =>
     edge.directionalIntegralLower direction + total) 0
 
-open Purelib.Data.Rat in
 /-- The sum of geometric estimates for the scalar projection onto the supplied Gaussian direction splits over
 concatenated edge lists.
 
@@ -1079,22 +1095,12 @@ theorem centeredEdgesDirectionalIntegralLower_append {genus : Nat}
     centeredEdgesDirectionalIntegralLower direction (first ++ second) =
       centeredEdgesDirectionalIntegralLower direction first +
         centeredEdgesDirectionalIntegralLower direction second := by
-  induction first with
-  | nil =>
-      change centeredEdgesDirectionalIntegralLower direction second =
-        0 + centeredEdgesDirectionalIntegralLower direction second
-      exact (Fraction.Field.zero_add _).symm
-  | cons edge remaining inductionHypothesis =>
-      change edge.directionalIntegralLower direction +
-          centeredEdgesDirectionalIntegralLower direction (remaining ++ second) =
-        (edge.directionalIntegralLower direction +
-          centeredEdgesDirectionalIntegralLower direction remaining) +
-          centeredEdgesDirectionalIntegralLower direction second
-      exact (congrArg (fun total => edge.directionalIntegralLower direction + total)
-        inductionHypothesis).trans (Fraction.Field.add_assoc _ _ _).symm
+  delta centeredEdgesDirectionalIntegralLower
+  have estimate := @foldLower_append (CenteredEdge curve differential)
+    (fun edge => edge.directionalIntegralLower direction) first second
+  exact estimate
 
 open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- For exponent zero, the sum of the retained geometric estimates is below the scalar projection onto the supplied
 Gaussian direction of the path integral sample. -/
@@ -1110,28 +1116,12 @@ theorem centeredEdgesDirectionalIntegralLower_le {genus : Nat}
               (edges.map CenteredEdge.model)).integralSample.re +
           direction.im *
             (Basic.PathModel.mk
-              (edges.map CenteredEdge.model)).integralSample.im
-  | [] => by
-      unfold centeredEdgesDirectionalIntegralLower
-        Basic.PathModel.integralSample
-      simp only [List.map_nil, List.foldr_nil,
-        Basic.zero_re,
-        Basic.zero_im,
-        Fraction.Field.mul_zero_direct, zero_add]
-      exact (le_refl (0 : Coordinate))
-  | edge :: remaining => by
-      unfold centeredEdgesDirectionalIntegralLower
-      simp only [List.foldr_cons, List.map_cons,
-        Basic.PathModel.integralSample,
-        Basic.add_re,
-        Basic.add_im]
-      have combined := add_le_add
-        (edge.directionalIntegralLower_le direction exponentZero)
-        (centeredEdgesDirectionalIntegralLower_le direction exponentZero
-          remaining)
-      unfold centeredEdgesDirectionalIntegralLower at combined
-      unfold Basic.PathModel.integralSample at combined
-      exact combined.trans_eq (by ring1)
+              (edges.map CenteredEdge.model)).integralSample.im :=
+  foldLower_le (fun edge => edge.directionalIntegralLower direction)
+    CenteredEdge.model
+    (fun sample => direction.re * sample.re + direction.im * sample.im)
+    (directional_zero direction) (directional_add direction)
+    (fun edge => edge.directionalIntegralLower_le direction exponentZero)
 
 /-- Sum the retained denominator projection-box lower estimates for the real coordinate over the original ordered
 centered edges. -/
@@ -1141,8 +1131,9 @@ centered edges. -/
     (edges : List (CenteredEdge curve differential)) : Coordinate :=
   edges.foldr (fun edge total => edge.ballIntegralRealLower + total) 0
 
+open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-/-- For exponent zero, the sum of the retained retained denominator projection-box estimates is below the real
+/-- For exponent zero, the sum of the retained denominator projection-box estimates is below the real
 coordinate of the path integral sample. -/
 theorem centeredEdgesBallIntegralRealLower_le {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -1151,53 +1142,10 @@ theorem centeredEdgesBallIntegralRealLower_le {genus : Nat}
     forall edges : List (CenteredEdge curve differential),
       centeredEdgesBallIntegralRealLower edges <=
         (Basic.PathModel.mk
-          (edges.map CenteredEdge.model)).integralSample.re
-  | [] => by
-      unfold centeredEdgesBallIntegralRealLower
-        Basic.PathModel.integralSample
-      rfl
-  | edge :: remaining => by
-      unfold centeredEdgesBallIntegralRealLower
-      simp only [List.foldr_cons, List.map_cons,
-        Basic.PathModel.integralSample]
-      exact add_le_add (edge.ballIntegralRealLower_le exponentZero)
-        (centeredEdgesBallIntegralRealLower_le exponentZero remaining)
-
-/-- Sum the retained denominator projection-box lower estimates for the negated real coordinate over the original
-ordered centered edges. -/
-@[expose] def centeredEdgesBallNegatedIntegralRealLower {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {differential : Basic.Differential genus}
-    (edges : List (CenteredEdge curve differential)) : Coordinate :=
-  edges.foldr (fun edge total => edge.ballNegatedIntegralRealLower + total) 0
-
-open Purelib.Data.Gaussian in
-open Purelib.Integration.Polynomial.Gaussian.Path in
-/-- For exponent zero, the sum of the retained retained denominator projection-box estimates is below the negated real
-coordinate of the path integral sample. -/
-theorem centeredEdgesBallNegatedIntegralRealLower_le {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {differential : Basic.Differential genus}
-    (exponentZero : differential.exponent = 0) :
-    forall edges : List (CenteredEdge curve differential),
-      centeredEdgesBallNegatedIntegralRealLower edges <=
-        -(Basic.PathModel.mk
-          (edges.map CenteredEdge.model)).integralSample.re
-  | [] => by
-      unfold centeredEdgesBallNegatedIntegralRealLower
-        Basic.PathModel.integralSample
-      rfl
-  | edge :: remaining => by
-      unfold centeredEdgesBallNegatedIntegralRealLower
-      simp only [List.foldr_cons, List.map_cons,
-        Basic.PathModel.integralSample]
-      have combined := add_le_add
-        (edge.ballNegatedIntegralRealLower_le exponentZero)
-        (centeredEdgesBallNegatedIntegralRealLower_le exponentZero remaining)
-      unfold centeredEdgesBallNegatedIntegralRealLower at combined
-      unfold Basic.PathModel.integralSample at combined
-      rw [Basic.add_re]
-      exact combined.trans_eq (by ring1)
+          (edges.map CenteredEdge.model)).integralSample.re :=
+  foldLower_le CenteredEdge.ballIntegralRealLower CenteredEdge.model
+    (fun sample => sample.re) Basic.zero_re Basic.add_re
+    (fun edge => edge.ballIntegralRealLower_le exponentZero)
 
 /-- Sum the retained denominator projection-box lower estimates for the scalar projection onto the supplied Gaussian
 direction over the original ordered centered edges. -/
@@ -1210,9 +1158,8 @@ direction over the original ordered centered edges. -/
     edge.ballDirectionalIntegralLower direction + total) 0
 
 open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-/-- For exponent zero, the sum of the retained retained denominator projection-box estimates is below the scalar
+/-- For exponent zero, the sum of the retained denominator projection-box estimates is below the scalar
 projection onto the supplied Gaussian direction of the path integral sample. -/
 theorem centeredEdgesBallDirectionalIntegralLower_le {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -1226,28 +1173,12 @@ theorem centeredEdgesBallDirectionalIntegralLower_le {genus : Nat}
               (edges.map CenteredEdge.model)).integralSample.re +
           direction.im *
             (Basic.PathModel.mk
-              (edges.map CenteredEdge.model)).integralSample.im
-  | [] => by
-      unfold centeredEdgesBallDirectionalIntegralLower
-        Basic.PathModel.integralSample
-      simp only [List.map_nil, List.foldr_nil,
-        Basic.zero_re,
-        Basic.zero_im,
-        Fraction.Field.mul_zero_direct, zero_add]
-      exact (le_refl (0 : Coordinate))
-  | edge :: remaining => by
-      unfold centeredEdgesBallDirectionalIntegralLower
-      simp only [List.foldr_cons, List.map_cons,
-        Basic.PathModel.integralSample,
-        Basic.add_re,
-        Basic.add_im]
-      have combined := add_le_add
-        (edge.ballDirectionalIntegralLower_le direction exponentZero)
-        (centeredEdgesBallDirectionalIntegralLower_le direction exponentZero
-          remaining)
-      unfold centeredEdgesBallDirectionalIntegralLower at combined
-      unfold Basic.PathModel.integralSample at combined
-      exact combined.trans_eq (by ring1)
+              (edges.map CenteredEdge.model)).integralSample.im :=
+  foldLower_le (fun edge => edge.ballDirectionalIntegralLower direction)
+    CenteredEdge.model
+    (fun sample => direction.re * sample.re + direction.im * sample.im)
+    (directional_zero direction) (directional_add direction)
+    (fun edge => edge.ballDirectionalIntegralLower_le direction exponentZero)
 
 section
 open Purelib.Polynomial
@@ -1780,8 +1711,30 @@ The resulting ordered edges retain the original owners, caches, requests and sel
         center := centers.1 } ::
         centeredEdges curve differential sheet remaining centers.2
 
+/- The pointwise score equations allow the subdivision proof to transport the
+   current edge and the remaining sum without reducing their rational addition. -/
+
+/-- The centered real score reads the geometric estimate of the same prepared edge. -/
+private theorem geometricIntegralRealLower_eq_centered {genus : Nat}
+    {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (centered : CenteredEdge curve differential) :
+    centered.edge.geometricIntegralRealDyadicLower = centered.integralRealLower := (rfl)
+
+/-- The centered directional score reads the geometric estimate of the same prepared edge. -/
+private theorem geometricDirectionalIntegralLower_eq_centered {genus : Nat}
+    {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (centered : CenteredEdge curve differential)
+    (direction : Gaussian) :
+    centered.edge.geometricDirectionalIntegralDyadicLower direction =
+      centered.directionalIntegralLower direction := (rfl)
+
+/-- The centered negated real score reads the geometric estimate of the same prepared edge. -/
+private theorem geometricNegatedIntegralRealLower_eq_centered {genus : Nat}
+    {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (centered : CenteredEdge curve differential) :
+    centered.edge.geometricNegatedIntegralRealDyadicLower = centered.negatedIntegralRealLower := (rfl)
+
 open Purelib.Polynomial in
-open Purelib.Riemann.Integration in
 /-- The geometric subdivision estimate for the real coordinate equals the corresponding centered-edge sum for every
 retained center family. -/
 theorem preparedSubdivisionIntegralRealLower_eq_centeredEdges
@@ -1801,13 +1754,17 @@ theorem preparedSubdivisionIntegralRealLower_eq_centeredEdges
           (centeredEdges curve differential sheet subdivision centers)
   | .stop _ _, _centers => rfl
   | .next current owner request cached ordered small remaining, centers => by
-      simp only [preparedSubdivisionIntegralRealLower, centeredEdges,
-        centeredEdgesIntegralRealLower, List.foldr_cons,
-        CenteredEdge.integralRealLower,
-        PreparedConstantModels.PreparedEdge.centeredModelIntegralRealDyadicLower]
-      rw [preparedSubdivisionIntegralRealLower_eq_centeredEdges curve
-        differential sheet remaining centers.2]
-      rfl
+      rewrite [preparedSubdivisionIntegralRealLower.eq_2, centeredEdges.eq_2,
+        centeredEdgesIntegralRealLower.eq_1, List.foldr_cons]
+      let edge : CenteredEdge curve differential :=
+        { edge := edgeOfStep curve differential segment within current owner request
+            cached ordered small sheet
+          center := centers.1 }
+      exact congrArg₂ (fun head tail : Coordinate => head + tail)
+        (geometricIntegralRealLower_eq_centered edge)
+        ((preparedSubdivisionIntegralRealLower_eq_centeredEdges curve
+          differential sheet remaining centers.2).trans
+          (centeredEdgesIntegralRealLower.eq_1 _))
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Polynomial in
@@ -1854,12 +1811,17 @@ theorem preparedSubdivisionDirectionalIntegralLower_eq_centeredEdges
           (centeredEdges curve differential sheet subdivision centers)
   | .stop _ _, _centers => rfl
   | .next current owner request cached ordered small remaining, centers => by
-      simp only [preparedSubdivisionDirectionalIntegralLower, centeredEdges,
-        centeredEdgesDirectionalIntegralLower, List.foldr_cons,
-        CenteredEdge.directionalIntegralLower]
-      rw [preparedSubdivisionDirectionalIntegralLower_eq_centeredEdges curve
-        differential sheet direction remaining centers.2]
-      rfl
+      rewrite [preparedSubdivisionDirectionalIntegralLower.eq_2, centeredEdges.eq_2,
+        centeredEdgesDirectionalIntegralLower.eq_1, List.foldr_cons]
+      let edge : CenteredEdge curve differential :=
+        { edge := edgeOfStep curve differential segment within current owner request
+            cached ordered small sheet
+          center := centers.1 }
+      exact congrArg₂ (fun head tail : Coordinate => head + tail)
+        (geometricDirectionalIntegralLower_eq_centered edge direction)
+        ((preparedSubdivisionDirectionalIntegralLower_eq_centeredEdges curve
+          differential sheet direction remaining centers.2).trans
+          (centeredEdgesDirectionalIntegralLower.eq_1 _ _))
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Polynomial in
@@ -1912,12 +1874,17 @@ theorem preparedSubdivisionNegatedIntegralRealLower_eq_centeredEdges
           (centeredEdges curve differential sheet subdivision centers)
   | .stop _ _, _centers => rfl
   | .next current owner request cached ordered small remaining, centers => by
-      simp only [preparedSubdivisionNegatedIntegralRealLower, centeredEdges,
-        centeredEdgesNegatedIntegralRealLower, List.foldr_cons,
-        CenteredEdge.negatedIntegralRealLower]
-      rw [preparedSubdivisionNegatedIntegralRealLower_eq_centeredEdges curve
-        differential sheet remaining centers.2]
-      rfl
+      rewrite [preparedSubdivisionNegatedIntegralRealLower.eq_2, centeredEdges.eq_2,
+        centeredEdgesNegatedIntegralRealLower.eq_1, List.foldr_cons]
+      let edge : CenteredEdge curve differential :=
+        { edge := edgeOfStep curve differential segment within current owner request
+            cached ordered small sheet
+          center := centers.1 }
+      exact congrArg₂ (fun head tail : Coordinate => head + tail)
+        (geometricNegatedIntegralRealLower_eq_centered edge)
+        ((preparedSubdivisionNegatedIntegralRealLower_eq_centeredEdges curve
+          differential sheet remaining centers.2).trans
+          (centeredEdgesNegatedIntegralRealLower.eq_1 _))
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Polynomial in

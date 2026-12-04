@@ -3,16 +3,12 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 public import Purelib.Approximation.Gaussian.Enclosure.Sector.Budget
 public import Purelib.Approximation.Rational.Request.Common
-import Purelib.Data.Gaussian.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -15,7 +15,6 @@ import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.BoundaryWinding
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover

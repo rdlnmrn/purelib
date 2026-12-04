@@ -1,7 +1,7 @@
 module
+public import Purelib.Data.List.Path
 import Purelib.Data.List.Search
 import Purelib.Data.List.Flatten
-import Purelib.Data.List.Permutation
 import Purelib.Data.Fin
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.FiniteSum.Rational.Squares
@@ -12,7 +12,6 @@ public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -238,6 +237,7 @@ public section
 namespace Purelib.Data.Gaussian.Norm.Sum.Basic
 
 open Purelib.Data.Gaussian
+open Purelib.Data.Rat.Fraction (Rational)
 /-- Summing pointwise Gaussian differences gives the difference of the two sums.
 
 Structural induction retains the original entry order. The head equality is
@@ -263,6 +263,25 @@ public theorem gaussianSum_map_add {Alpha : Type u} (values : List Alpha) (first
       simp only [List.map_cons, gaussianSum, -eq_self, -iff_self]
       rw [← ih]
       ring1
+
+/-- Taking the imaginary coordinate commutes with the same original finite Gaussian sum.
+
+The real embedding keeps every original occurrence and addition order.
+Only the current scalar pair is projected; the unchanged tail uses its
+retained recursive sum.
+-/
+theorem gaussianSum_imaginary : ∀ values : List Basic.Canonical,
+    gaussianSum (values.map (fun value => (⟨value.im, 0⟩ : Basic.Canonical))) =
+      (⟨(gaussianSum values).im, 0⟩ : Basic.Canonical)
+  | [] => rfl
+  | value :: values => by
+      change (⟨value.im, 0⟩ : Basic.Canonical) +
+        gaussianSum (values.map (fun value => (⟨value.im, 0⟩ : Basic.Canonical))) = _
+      rewrite [gaussianSum_imaginary values]
+      apply Basic.Canonical.ext
+      · rfl
+      · change (0 : Rational) + 0 = 0
+        ring1
 
 open Purelib.Data.List
 
@@ -321,7 +340,7 @@ public theorem gaussianSum_mask_of_pairwise {Alpha : Type u} (entries : List Alp
     rw [List.map_cons, gaussianSum, ih pair.2, List.any_cons]
     cases equal : keep head with
     | false =>
-      simp only [if_neg Bool.false_ne_true, Bool.false_or, Basic.zero_add, -eq_self, -iff_self]
+      simp only [ite_eq_right Bool.false_ne_true, Bool.false_or, Basic.zero_add, -eq_self, -iff_self]
       rfl
     | true =>
       have absent : tail.any keep = false := by
@@ -330,8 +349,43 @@ public theorem gaussianSum_mask_of_pairwise {Alpha : Type u} (entries : List Alp
         | true =>
           obtain ⟨other, member, accepted⟩ := Search.any_witness keep tail selected
           exact (pair.1 other member equal accepted).elim
-      simp only [absent, Bool.true_or, if_neg Bool.false_ne_true, if_pos (rfl : true = true),
+      simp only [absent, Bool.true_or, ite_eq_right Bool.false_ne_true, ite_eq_left (rfl : true = true),
         Basic.add_zero, -eq_self, -iff_self]
       rfl
+
+/-- Coefficient conjugation commutes with the same finite Gaussian addition fold.
+
+Structural recursion preserves every original ordered occurrence. The
+original conjugation-of-addition law supplies each scalar head step.
+-/
+public theorem gaussianSum_conj (values : List Basic.Canonical) :
+    gaussianSum (values.map Basic.Canonical.conj) = Basic.Canonical.conj (gaussianSum values) := by
+  induction values with
+  | nil => rfl
+  | cons head tail retained =>
+      change Basic.Canonical.conj head + gaussianSum (tail.map Basic.Canonical.conj) =
+        Basic.Canonical.conj (head + gaussianSum tail)
+      exact (congrArg (Basic.Canonical.conj head + ·) retained).trans
+        (Basic.Canonical.conj_add head (gaussianSum tail)).symm
+
+/-- Endpoint potentials telescope along the same actual ordered dependent path.
+
+The original path retains each step's source and target, including
+repetitions, zero increments and reversed traversals. Only endpoint
+subtraction is summed; no new path or endpoint enumeration is constructed.
+-/
+public theorem gaussianSum_path_differences {Alpha : Type u} {Step : Alpha → Alpha → Type v}
+    {Included : Alpha → Prop} (potential : Alpha → Basic.Canonical)
+    {source : Alpha} {targets : List Alpha} (path : Path Step Included source targets) :
+    gaussianSum (path.readSteps (fun {first last} (_ : Step first last) => potential last - potential first)) =
+      potential path.terminal - potential source := by
+  induction path with
+  | nil start included =>
+      change (0 : Basic.Canonical) = potential start - potential start
+      ring1
+  | cons head tail retained =>
+      dsimp only [Path.readSteps, Path.terminal, gaussianSum]
+      rewrite [retained]
+      ring1
 
 end Purelib.Data.Gaussian.Norm.Sum.Basic

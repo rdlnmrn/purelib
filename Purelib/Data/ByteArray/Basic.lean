@@ -1,18 +1,34 @@
 module
 
 public import Init.Data.ByteArray.Basic
+-- Exposed byte materialization retains the original finite-index enumeration.
+public import Init.Data.List.OfFn
 import Purelib.Data.List.Append
+import Purelib.Data.List.OfFn.Basic
 
 /-!
 # Byte-array materialization and comparison
 
-The readback laws follow the original list-to-byte-array accumulator and relate
-concatenation of retained byte lists to the original byte-array append operation.
+The readback laws follow the original list-to-byte-array accumulator and retain
+its displayed finite byte list. Comparison consumes those bytes in order.
 -/
 
 namespace Purelib.Data.ByteArray
 
 open Purelib.Data.List
+
+/-- Materialize the original bytes at their exact finite indices.
+
+The original size bounds every get operation. The structural finite fold
+reads that same byte array without the generic array-to-list adapter.
+Its result retains every original occurrence in increasing index order.
+-/
+@[expose] public def toList (bytes : @& _root_.ByteArray) : List UInt8 :=
+  List.ofFn (fun index : Fin bytes.size => bytes.get index.val index.isLt)
+
+/-- Finite-index materialization reads the original packed byte array's complete list field. -/
+public theorem toList_eq_data : ∀ (bytes : _root_.ByteArray), toList bytes = bytes.data.toList
+  | ⟨⟨bytes⟩⟩ => OfFn.Basic.ofFn_getElem bytes
 
 /-- Appending one byte at the end of a byte list is singleton concatenation.
 
@@ -63,20 +79,9 @@ public theorem toList_data_toByteArray (bytes : List UInt8) :
 
 Both packed arrays contain the same original finite list of byte entries. Pattern
 matching on their two record layers transports that scalar list equality directly. -/
-private theorem eq_of_readback_eq : ∀ {left right : _root_.ByteArray},
+public theorem eq_of_readback_eq : ∀ {left right : _root_.ByteArray},
     left.data.toList = right.data.toList → left = right
   | ⟨⟨_⟩⟩, ⟨⟨_⟩⟩, rfl => rfl
-
-/-- Materializing a concatenated byte list appends its two materialized arrays.
-
-The original list-to-array builder retains every displayed byte. Both readbacks
-are the same concatenation, using the original byte-array append operation. -/
-public theorem toByteArray_append (left right : List UInt8) :
-    (left ++ right).toByteArray = left.toByteArray ++ right.toByteArray := by
-  apply eq_of_readback_eq
-  change (left ++ right).toByteArray.data.toList =
-    left.toByteArray.data.toList ++ right.toByteArray.data.toList
-  rw [toList_data_toByteArray, toList_data_toByteArray, toList_data_toByteArray]
 
 /-- Compare retained finite byte lists in lexicographic order.
 
@@ -96,7 +101,7 @@ remaining lists, with an empty list preceding a nonempty list. -/
 
 The positive branch transports only the value equality through the original
 UInt8, BitVec and Fin records. Their bound proofs are propositionally irrelevant. -/
-private def byteDecEq (left right : UInt8) : Decidable (left = right) :=
+@[expose] public def byteDecEq (left right : UInt8) : Decidable (left = right) :=
   match left, right with
   | ⟨⟨⟨leftValue, _⟩⟩⟩, ⟨⟨⟨rightValue, _⟩⟩⟩ =>
     match _root_.decEq leftValue rightValue with
@@ -108,7 +113,7 @@ private def byteDecEq (left right : UInt8) : Decidable (left = right) :=
 
 Each recursive step compares the original head bytes and then the original
 suffixes. A negative branch projects the particular head or suffix disagreement. -/
-private def bytesDecEq : (left right : List UInt8) → Decidable (left = right)
+@[expose] public def bytesDecEq : (left right : List UInt8) → Decidable (left = right)
   | [], [] => .isTrue rfl
   | [], _ :: _ => .isFalse (by intro same; cases same)
   | _ :: _, [] => .isFalse (by intro same; cases same)
@@ -124,13 +129,14 @@ private def bytesDecEq : (left right : List UInt8) → Decidable (left = right)
 
 /-- Decide equality of the original byte arrays through their retained list data.
 
-Kernel computation compares both readbacks structurally and transports the
-original record layers. Native execution borrows both inputs for the original
-packed-byte runtime comparator on that same carrier and decision result. -/
-@[extern "lean_sarray_dec_eq"] public def decEq (left right : @& _root_.ByteArray) : Decidable (left = right) :=
-  match bytesDecEq left.data.toList right.data.toList with
-  | .isTrue same => .isTrue (eq_of_readback_eq same)
+The finite program compares both readbacks structurally and transports the
+original record layers. Generated native code executes the same definition
+with both original inputs borrowed, without a separate foreign override. -/
+@[expose] public def decEq (left right : @& _root_.ByteArray) : Decidable (left = right) :=
+  match bytesDecEq (toList left) (toList right) with
+  | .isTrue same => .isTrue (eq_of_readback_eq
+      ((toList_eq_data left).symm.trans (same.trans (toList_eq_data right))))
   | .isFalse different =>
-      .isFalse (fun same => different (congrArg (fun bytes => bytes.data.toList) same))
+      .isFalse (fun same => different (congrArg toList same))
 
 end Purelib.Data.ByteArray

@@ -14,7 +14,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
@@ -29,8 +28,6 @@ import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Riemann.Readings.PreparedPrimitiveRequestBatches
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CornerRequests
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.RootContinuation.PreparedRefinementRootEndpoints
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
@@ -43,15 +40,12 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

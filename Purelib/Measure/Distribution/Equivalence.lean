@@ -1,7 +1,6 @@
 module
 public import Purelib.Measure.Distribution.Moments.Covariance
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 public import Purelib.Measure.Distribution.Kernel.Basic

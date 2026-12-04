@@ -28,7 +28,7 @@ import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
 import Mathlib.Order.Basic
 import Purelib.Riemann.Readings.RectangularSharedClippedBoundary
 
-@[expose] public section
+public section
 
 /-! The actual clipped-boundary comparison with its finite count fully paid. -/
 namespace Purelib.Riemann.Readings.RectangularRequestedClippedBoundary

@@ -89,9 +89,9 @@ theorem Cache.get_eq {program : Basic.CachedProgram} {count : Nat} (cache : Pref
   | @snoc count previous value valueEqual induction =>
       unfold Prefix.Cache.get
       by_cases old : index < count
-      · rw [dif_pos old]
+      · rw [dite_eq_left old]
         exact induction old
-      · rw [dif_neg old]
+      · rw [dite_eq_right old]
         have equal : index = count := by omega
         exact equal ▸ valueEqual
 
@@ -107,7 +107,7 @@ theorem Cache.get_extend {program : Basic.CachedProgram} {count : Nat} (cache : 
   | succ extra induction =>
       change (if old : index < count + extra then (cache.extend extra).get index old
         else (⟨fun _ => program.stage (count + extra)⟩ : Thunk Basic.CachedModel)) = cache.get index within
-      rw [dif_pos (within.trans_le (Nat.le_add_right count extra))]
+      rw [dite_eq_left (within.trans_le (Nat.le_add_right count extra))]
       exact induction
 
 /-- Use the retained cached thunk for an in-range stage and the original program stage outside the cached prefix.

@@ -31,7 +31,6 @@ import Purelib.Approximation.Gaussian.Process.Normalization.Data.Correspondence
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Computation.Query.Computation
 import Purelib.Data.Gaussian.Norm.Comparison
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Representation
 import Purelib.Integration.Program.Gaussian.Query.CursorRepresentation
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -54,7 +53,7 @@ open Purelib.Approximation.Gaussian.Enclosure.Ball.Data (BallData)
 open Purelib.Approximation.Gaussian.Process.Recipe (Cursor)
 
 section
-@[expose] public section
+public section
 
 /-! # Certified projection of the recorded productive chunks -/
 
@@ -88,14 +87,14 @@ theorem initialAfter_rep (program :
       (actual.process.ball (Preparation.initialRefinedState actual.process actual.state)).center
   · have normalizedAdapter := normalized
     rw [← Norm.Basic.normSq_eq_canonical] at normalizedAdapter
-    rw [if_pos normalizedAdapter, dif_pos normalizedAdapter]
+    rewrite (config := {transparency := .default}) [ite_eq_left normalizedAdapter, dite_eq_left normalizedAdapter]
     unfold Enclosure.Sector.Decision.decide
     by_cases upper : normSq
         (actual.process.ball (Preparation.initialRefinedState actual.process actual.state)).center ≤ 13
           / 6
     · have upperAdapter := upper
       rw [← Norm.Basic.normSq_eq_canonical] at upperAdapter
-      rw [if_pos upperAdapter, dif_pos upperAdapter]
+      rewrite (config := {transparency := .default}) [ite_eq_left upperAdapter, dite_eq_left upperAdapter]
       dsimp only [Representation.EmissionRep, Replay.Emission.Step.sectorNext]
       refine ⟨rfl, ?_⟩
       simp only [Bounds.residualUpper, Norm.Comparison.normSqFromReduced_eq]
@@ -103,7 +102,7 @@ theorem initialAfter_rep (program :
       exact represented.residual _
     · have upperAdapter := upper
       rw [← Norm.Basic.normSq_eq_canonical] at upperAdapter
-      rw [if_neg upperAdapter, dif_neg upperAdapter]
+      rewrite (config := {transparency := .default}) [ite_eq_right upperAdapter, dite_eq_right upperAdapter]
       dsimp only [Representation.EmissionRep, Replay.Emission.Step.unaryNext]
       refine ⟨rfl, ?_⟩
       simp only [Bounds.unaryLower, Norm.Comparison.normSqFromReduced_eq]
@@ -111,7 +110,7 @@ theorem initialAfter_rep (program :
       exact represented.unary
   · have normalizedAdapter := normalized
     rw [← Norm.Basic.normSq_eq_canonical] at normalizedAdapter
-    rw [if_neg normalizedAdapter, dif_neg normalizedAdapter]
+    rewrite (config := {transparency := .default}) [ite_eq_right normalizedAdapter, dite_eq_right normalizedAdapter]
     dsimp only [Representation.EmissionRep, Replay.Emission.Step.lowNext]
     refine ⟨rfl, ?_⟩
     apply Representation.ModeRep.low
@@ -162,8 +161,8 @@ theorem lowAfter_rep (program :
       (actual.process.ball (Preparation.initialRefinedState actual.process actual.state)).center
   · have normalizedAdapter := normalized
     rw [← Norm.Basic.normSq_eq_canonical] at normalizedAdapter
-    rw [if_pos normalizedAdapter, dif_pos normalizedAdapter,
-      dif_pos (Emission.Low.Preparation.low_center_lt_extended_upper actual)]
+    rewrite (config := {transparency := .default}) [ite_eq_left normalizedAdapter, dite_eq_left normalizedAdapter,
+      dite_eq_left (Emission.Low.Preparation.low_center_lt_extended_upper actual)]
     refine ⟨_, rfl, rfl, ?_⟩
     dsimp only [Replay.Emission.Step.sectorNext]
     simp only [Bounds.residualUpper, Norm.Comparison.normSqFromReduced_eq]
@@ -171,7 +170,7 @@ theorem lowAfter_rep (program :
     exact represented.residual _
   · have normalizedAdapter := normalized
     rw [← Norm.Basic.normSq_eq_canonical] at normalizedAdapter
-    rw [if_neg normalizedAdapter, dif_neg normalizedAdapter]
+    rewrite (config := {transparency := .default}) [ite_eq_right normalizedAdapter, dite_eq_right normalizedAdapter]
     refine ⟨_, rfl, rfl, ?_⟩
     dsimp only [Replay.Emission.Step.lowNext]
     apply Representation.ModeRep.low
@@ -215,13 +214,13 @@ theorem loopAfter_rep (program :
       Representation.EmissionRep program emission (Emission.Loop.loopStep actual) := by
   unfold Replay.Emission.Step.loopAfter
   dsimp only [BallData.ofBall]
-  rw [dif_pos (actual.domain.refined_center_normalized actual.state)]
+  rewrite (config := {transparency := .default}) [dite_eq_left (actual.domain.refined_center_normalized actual.state)]
   rewrite [Emission.Loop.loopStep_eq]
   unfold Process.Normalization.Basic.LoopDomain.decide Enclosure.Sector.Decision.decide
   by_cases upper : normSq (actual.process.ball (actual.domain.refinedState actual.state)).center ≤ 13 / 6
   · have upperAdapter := upper
     rw [← Norm.Basic.normSq_eq_canonical] at upperAdapter
-    rw [if_pos upperAdapter, dif_pos upperAdapter]
+    rewrite (config := {transparency := .default}) [ite_eq_left upperAdapter, dite_eq_left upperAdapter]
     refine ⟨_, rfl, rfl, ?_⟩
     dsimp only [Replay.Emission.Step.sectorNext]
     simp only [Bounds.residualUpper, Norm.Comparison.normSqFromReduced_eq]
@@ -229,7 +228,7 @@ theorem loopAfter_rep (program :
     exact represented.residual _
   · have upperAdapter := upper
     rw [← Norm.Basic.normSq_eq_canonical] at upperAdapter
-    rw [if_neg upperAdapter, dif_neg upperAdapter]
+    rewrite (config := {transparency := .default}) [ite_eq_right upperAdapter, dite_eq_right upperAdapter]
     refine ⟨_, rfl, rfl, ?_⟩
     dsimp only [Replay.Emission.Step.unaryNext]
     simp only [Bounds.unaryLower, Norm.Comparison.normSqFromReduced_eq]
@@ -301,7 +300,7 @@ theorem residualStep_rep (program :
   | small certificate =>
       rw [decision] at fields
       rewrite [Controller.residualAfter_run]
-      rw [if_pos fields]
+      rw [ite_eq_left fields]
       refine ⟨_, rfl, ?_⟩
       rewrite [Emission.Residual.residualStep_eq]
       unfold Padding.Process.decideResidual
@@ -315,7 +314,7 @@ theorem residualStep_rep (program :
   | apart certificate =>
       rw [decision] at fields
       rewrite [Controller.residualAfter_run]
-      rw [if_neg fields.1]
+      rw [ite_eq_right fields.1]
       dsimp only [BallData.ofBall]
       rw [Norm.Comparison.normSqFromReduced_eq]
       rw [← fields.2]

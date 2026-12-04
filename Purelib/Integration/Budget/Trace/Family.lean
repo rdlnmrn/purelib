@@ -5,7 +5,6 @@ public import Purelib.Approximation.Rational.Budget.Weighted
 public import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.IncrementArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -22,7 +21,6 @@ internal connectors and source restoration. -/
 namespace Purelib.Integration.Budget.Trace.Family
 
 open Purelib.Integration.Path.IncrementArea (Coordinate)
-open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Integration.Path in
 /-- Sum each retained count times the common energy plus the per-parent allowance in original family order. -/

@@ -27,12 +27,10 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.SynchronizedPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SharedCornerRequests
-import Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -40,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SharedPrimitiveRequests
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -55,7 +52,6 @@ import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Riemann.Readings.PreparedPrimitiveRequestWeakening
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.Readings.UniformPreparedRequests
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

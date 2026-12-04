@@ -1,5 +1,4 @@
 module
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -37,7 +36,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -161,8 +159,9 @@ theorem occurrence_parent_handoff
     before after _ consecutive
   intro parent member
   have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
-  simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true by
-    decide), if_pos (rfl : (true : Bool) = true)] using ordered
+  simpa only [-eq_self, -iff_self, forward, SourceBlockParameters.signedAxis,
+    ite_eq_right (show (false : Bool) ≠ true by
+    decide), ite_eq_left (rfl : (true : Bool) = true)] using ordered
 
 end SourceBlockParameters
 

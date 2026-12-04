@@ -12,7 +12,6 @@ public import Purelib.Geometry.Rational.Box.Outside.Sum
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate.Derivative
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -116,7 +115,7 @@ theorem powerPolynomial_derivative_eval (primitive : OddPowerDifferential radica
 
 /-- The original fourth-order request pays one actual retained root observation with a unit residual factor. -/
 private theorem paid_residual {parameter increment : Canonical}
-    {root : CertifiedSquareRoot.Certificate parameter} {accuracy : Approximation.AccuracyRequest}
+    {root : CertifiedSquareRoot.Certificate parameter} {accuracy : Data.Rat.AccuracyRequest}
     (sample : CertifiedSquareRoot.Sampling.ResidualObservation root accuracy)
     (accuracy_eq : accuracy.tolerance = Norm.Basic.normSq increment ^ 2) :
     Norm.Basic.normSq (sample.reading * sample.reading - parameter) ≤
@@ -147,7 +146,7 @@ structure Expansion (polynomial : CoefficientPolynomial) (primitive : OddPowerDi
     (box inverseBox window : Box) (side : Box.OutsideSide window 0) (first last : Canonical)
     (source : CertifiedSquareRoot.Certificate (polynomial.eval first))
     (target : CertifiedSquareRoot.Certificate (polynomial.eval last))
-    (accuracy : Approximation.AccuracyRequest)
+    (accuracy : Data.Rat.AccuracyRequest)
     (sourceSample : CertifiedSquareRoot.Sampling.ResidualObservation source accuracy)
     (targetSample : CertifiedSquareRoot.Sampling.ResidualObservation target accuracy) where
   /-- Both actual selected observations pay the original spatial increment's fourth-order request. -/
@@ -186,7 +185,7 @@ def build (polynomial : CoefficientPolynomial) (primitive : OddPowerDifferential
     (box inverseBox window : Box) (side : Box.OutsideSide window 0) (first last : Canonical)
     (source : CertifiedSquareRoot.Certificate (polynomial.eval first))
     (target : CertifiedSquareRoot.Certificate (polynomial.eval last))
-    (accuracy : Approximation.AccuracyRequest)
+    (accuracy : Data.Rat.AccuracyRequest)
     (sourceSample : CertifiedSquareRoot.Sampling.ResidualObservation source accuracy)
     (targetSample : CertifiedSquareRoot.Sampling.ResidualObservation target accuracy)
     (accuracy_eq : accuracy.tolerance = Norm.Basic.normSq (last - first) ^ 2)
@@ -328,7 +327,7 @@ namespace Expansion
 theorem remainder_le {polynomial : CoefficientPolynomial} {primitive : OddPowerDifferential polynomial}
     {box inverseBox window : Box} {side : Box.OutsideSide window 0} {first last : Canonical}
     {source : CertifiedSquareRoot.Certificate (polynomial.eval first)}
-    {target : CertifiedSquareRoot.Certificate (polynomial.eval last)} {accuracy : Approximation.AccuracyRequest}
+    {target : CertifiedSquareRoot.Certificate (polynomial.eval last)} {accuracy : Data.Rat.AccuracyRequest}
     {sourceSample : CertifiedSquareRoot.Sampling.ResidualObservation source accuracy}
     {targetSample : CertifiedSquareRoot.Sampling.ResidualObservation target accuracy}
     (expansion : Expansion polynomial primitive box inverseBox window side first last source target accuracy

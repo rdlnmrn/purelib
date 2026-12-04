@@ -14,17 +14,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.EndpointComponents
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.EndpointReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
@@ -36,7 +32,7 @@ import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.ObservationComponents
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.EndpointReadback
+import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.EndpointComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CanonicalSurfaceEnergy
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -44,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -60,7 +55,6 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
-import Purelib.Tactic.Ring
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
@@ -85,6 +79,9 @@ public section
 
 /-! Assemble observed component bounds with the original cached endpoint subtraction. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.ObservationBoundary
+
+open Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.EndpointComponents.SynchronizedSurfaceRequests.PerimeterSamples
+  (commonBasis_component_endpoints)
 
 open Purelib
 
@@ -129,23 +126,7 @@ theorem AllSurfacePreparation.cachedEndpoints_sum_newton
         neighbors .exterior
         (PerimeterSamples.cachedEndpointSideSum
         cache coefficients) := by
-  apply (Exterior.Basis.EndpointComponents.componentCachedEndpoints_sum prepared
-    neighbors cache coefficients).trans
-  unfold SelectedPhysicalComponents.componentEvaluation
-    PerimeterSamples.componentSum
-  simp only [SelectedPerimeterIdentity.SelectedSides.value, -eq_self, -iff_self]
-  have sides (side : Meshes.GridLiftedDualSteps.GridSide) (position : Fin grid.faces.regulars.length) :
-      FiniteSum.Fin.sumFin (fun sheet =>
-        Exterior.Basis.EndpointReadback.SharedPerimeter.cachedEndpoint cache
-        coefficients position sheet side) =
-
-          PerimeterSamples.cachedEndpointSideSum
-          cache coefficients side position :=
-    FiniteSum.Fin.sumFin_congr (fun sheet =>
-      EndpointReadback.SynchronizedSurfaceRequests.PerimeterSamples.commonBasis_endpoint_eq_cached
-      position sheet side)
-  simp only [sides, -eq_self, -iff_self]
-  rfl
+  exact commonBasis_component_endpoints (cache := cache) (coefficients := coefficients) prepared neighbors
 
 /-- The centered component sum keeps exactly the exterior endpoint correction. -/
 theorem AllSurfacePreparation.observedBoundary_sum

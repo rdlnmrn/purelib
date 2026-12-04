@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.Ring.Multiplication
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
@@ -17,7 +16,6 @@ import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.SignedWord
 import Purelib.Topology.Surface.Cut.CoordinatePairing
 public import Purelib.Topology.Mesh.RetracingWords
-import Purelib.Topology.Surface.Cut.WordArea
 
 open Purelib.Topology.Surface.Sewing.VertexSewing
 
@@ -110,18 +108,18 @@ theorem SignedGenerator.combine_value {count : Nat} (letter : SignedGenerator co
     intro index
     rw [SignedGenerator.coefficients, vectorOfFn_apply]
     by_cases same : index = letter.index
-    · rw [if_pos same, if_pos same]
+    · rw [ite_eq_left same, ite_eq_left same]
       cases direction : letter.reversed with
       | false =>
-          rw [if_neg (by intro impossible; nomatch impossible),
-            if_neg (by intro impossible; nomatch impossible), Int.cast_one, Basic.one_mul]
+          rw [ite_eq_right (by intro impossible; nomatch impossible),
+            ite_eq_right (by intro impossible; nomatch impossible), Int.cast_one, Basic.one_mul]
       | true =>
-          rw [if_pos (Eq.refl true), if_pos (Eq.refl true)]
+          rw [ite_eq_left (Eq.refl true), ite_eq_left (Eq.refl true)]
           change ((Int.negSucc 0 : Int) : Canonical) * values index = -values index
           rw [IntCast.cast_negSucc]
           change -(1 : Canonical) * values index = -values index
           rw [Multiplication.neg_mul, Basic.one_mul]
-    · rw [if_neg same, if_neg same, IntCast.cast_zero, Basic.zero_mul]
+    · rw [ite_eq_right same, ite_eq_right same, IntCast.cast_zero, Basic.zero_mul]
   exact expanded.trans (sumFin_ite_eq letter.index _)
 
 variable {source target count : Nat} {labels : Fin source → Fin target}
@@ -141,10 +139,10 @@ theorem CutWordEntry.value_eq_combine (entry : CutWordEntry labels generators)
   rw [entry.projected_eq, SignedGenerator.combine_value entry.letter]
   cases direction : entry.letter.reversed with
   | false =>
-      rw [if_neg (by intro impossible; nomatch impossible),
-        if_neg (by intro impossible; nomatch impossible)]
+      rw [ite_eq_right (by intro impossible; nomatch impossible),
+        ite_eq_right (by intro impossible; nomatch impossible)]
   | true =>
-      rw [if_pos (Eq.refl true), if_pos (Eq.refl true)]
+      rw [ite_eq_left (Eq.refl true), ite_eq_left (Eq.refl true)]
       exact anti _
 
 namespace CutBoundaryWord

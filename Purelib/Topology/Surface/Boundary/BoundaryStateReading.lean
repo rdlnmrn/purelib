@@ -7,7 +7,6 @@ public import Purelib.Topology.Chain.PathBoundary
 
 public import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PolygonSewing
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 
@@ -75,7 +74,7 @@ theorem read_start (edge : Alpha → Stokes.OrientedEdge source) (step : Alpha �
     BoundaryStateReading.read edge step entries current first = current := by
   cases entries with
   | nil => rfl
-  | cons entry entries => cases path; exact if_pos rfl
+  | cons entry entries => cases path; exact ite_eq_left rfl
 
 /-- Reading a source in a simple boundary gives the state after its literal prefix. -/
 theorem read_split (edge : Alpha → Stokes.OrientedEdge source) (step : Alpha → Fin target → Fin target)
@@ -84,12 +83,12 @@ theorem read_split (edge : Alpha → Stokes.OrientedEdge source) (step : Alpha �
     BoundaryStateReading.read edge step (before ++ entry :: after) current (edge entry).start =
       BoundaryStateReading.advance step before current := by
   induction before generalizing current with
-  | nil => exact if_pos rfl
+  | nil => exact ite_eq_left rfl
   | cons head before ih =>
       have parts := List.pairwise_cons.mp simple
       have different : (edge entry).start ≠ (edge head).start := Ne.symm (parts.1 _
         (Map.mem_map_of_mem (Map.mem_map_of_mem (List.mem_append_right _ List.mem_cons_self))))
-      rw [List.cons_append, BoundaryStateReading.read, if_neg different]
+      rw [List.cons_append, BoundaryStateReading.read, ite_eq_right different]
       exact ih parts.2 _
 
 /-- Reading an edge's finish gives the state immediately after its transition.

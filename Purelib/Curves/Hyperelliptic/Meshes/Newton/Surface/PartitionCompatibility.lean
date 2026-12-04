@@ -12,7 +12,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts

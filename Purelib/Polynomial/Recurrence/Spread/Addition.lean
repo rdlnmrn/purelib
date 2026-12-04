@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Triple
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

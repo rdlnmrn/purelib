@@ -4,13 +4,10 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Approximation.Gaussian.Sequence.Process
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Components.Projection
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -33,7 +30,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence.Observation (Reading)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar
 

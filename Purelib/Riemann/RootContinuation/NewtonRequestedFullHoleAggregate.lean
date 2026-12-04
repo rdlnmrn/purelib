@@ -30,13 +30,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryReq
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedRemaining
 import Purelib.Riemann.Branches.NewtonRequestedCutComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineTransport
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedAnnuli
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest

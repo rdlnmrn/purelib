@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Incidence
 import Purelib.Geometry.Plane.Line.Quadrance
@@ -13,7 +12,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
 
@@ -35,7 +33,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Trigonometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §§6.4–6.7: triangle ratio theorems

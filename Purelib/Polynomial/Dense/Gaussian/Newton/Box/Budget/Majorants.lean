@@ -99,9 +99,9 @@ theorem majorizedProtectedRadius_le
     majorizedProtectedRadius clearance majorants ≤
       Clearance.Box.ProtectedRadius.protectedBoundaryRadius p ambient clearance := by
   unfold majorizedProtectedRadius Clearance.Box.ProtectedRadius.protectedBoundaryRadius
-  apply le_min
+  apply Basic.le_min
   · exact Basic.min_le_left _ _
-  · apply le_min
+  · apply Basic.le_min
     · have actualDenominatorPositive :
           0 < (2 : Fraction.Rational) * Bounds.Box.denseLipschitzBound p ambient :=
         Arithmetic.mul_pos_direct (by decide)
@@ -175,15 +175,15 @@ theorem majorizedExtractionRadius_le
     majorizedExtractionRadius separation clearance majorants epsilon ≤
       Separated.separatedExtractionRadius separation ambient clearance epsilon := by
   unfold majorizedExtractionRadius Separated.separatedExtractionRadius
-  apply le_min
+  apply Basic.le_min
   · apply (Basic.min_le_left _ _).trans
     unfold Separated.separatedBaseExtractionRadius
-    apply le_min
+    apply Basic.le_min
     · exact (Basic.min_le_left _ _).trans
         (Arithmetic.mul_le_mul_of_nonneg_left_direct
           (majorizedProtectedRadius_le clearance majorants) (by decide))
     · apply (Basic.min_le_right _ _).trans
-      apply le_min
+      apply Basic.le_min
       · exact Basic.min_le_left _ _
       · have actualDenominatorPositive :
             0 < (72 : Fraction.Rational) * Bounds.Box.Taylor.denseTaylorRemainderBound p ambient :=

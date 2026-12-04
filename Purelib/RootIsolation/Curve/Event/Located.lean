@@ -16,7 +16,6 @@ import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
 public import Purelib.RootIsolation.Curve.Event.Family
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Proper
@@ -28,7 +27,6 @@ import Purelib.Polynomial.Dense.Rational.Squarefree.Decomposition
 import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RootIsolation.Curve.Event.Factor
 import Purelib.RootIsolation.Curve.Event.Partition.Squarefree.Basic
-import Purelib.RootIsolation.Curve.Event.Partition.Subdivision
 
 open Purelib.Geometry.Projective.Hermitian.Chart (BoundedChart)
 open Purelib.Geometry.Projective.Hermitian (HermitianForm)

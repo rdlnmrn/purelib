@@ -710,6 +710,72 @@ theorem criticalWindowSharpness
     Pair.criticalPairs_areConsecutiveBest _,
     one_lt_sharperThreshold_mul_criticalWindow certificate requestedScale⟩
 
+/-- Effective sharpness threshold clamped below one when testing thresholds at or above one. -/
+@[expose] def effectiveSharpnessThreshold (threshold : Fraction.Rational) : Fraction.Rational :=
+  if threshold < 1 then threshold else (11 / 12 : Fraction.Rational)
+
+/-- Effective Pell stage for any sharper threshold without an upper cap at one. -/
+@[expose] def unboundedSharpnessStage (threshold : Fraction.Rational) (requestedScale : Nat) : Nat :=
+  sharpnessStage (effectiveSharpnessThreshold threshold) requestedScale
+
+/-- Unbounded sharpness theorem: every rational threshold above the optimal boundary (with no artificial
+`threshold < 1` cap) fails on an explicit consecutive-best Pell window beyond every requested finite scale. -/
+theorem criticalWindowSharpness_unbounded
+    {threshold : Fraction.Rational}
+    (threeFourthsLe : (3 / 4 : Fraction.Rational) ≤ threshold)
+    (sharper : (1 : Fraction.Rational) ≤ threshold ∨ windowBoundaryPolynomial threshold < 0)
+    (requestedScale : Nat) :
+    requestedScale < Best.Error.denominatorQuadrance
+        (Pair.criticalUpperPair (unboundedSharpnessStage threshold requestedScale)) ∧
+      Best.Consecutive.Basic.AreConsecutiveBest
+        (Pair.criticalSource (unboundedSharpnessStage threshold requestedScale)).value
+        (Pair.criticalLowerPair (unboundedSharpnessStage threshold requestedScale))
+        (Pair.criticalUpperPair (unboundedSharpnessStage threshold requestedScale)) ∧
+      1 < threshold *
+        Window.SourceBound.dirichletWindowQuadrance
+          (Pair.criticalSource (unboundedSharpnessStage threshold requestedScale)).value
+          (Pair.criticalLowerPair (unboundedSharpnessStage threshold requestedScale))
+          (Pair.criticalUpperPair (unboundedSharpnessStage threshold requestedScale)) := by
+  by_cases hLt : threshold < 1
+  · have hNeg : windowBoundaryPolynomial threshold < 0 := by
+      cases sharper with
+      | inl hGe => exact False.elim (hLt.2 hGe)
+      | inr hNeg => exact hNeg
+    have hEff : effectiveSharpnessThreshold threshold = threshold := by
+      unfold effectiveSharpnessThreshold
+      exact ite_eq_left hLt
+    have hStage : unboundedSharpnessStage threshold requestedScale =
+        sharpnessStage threshold requestedScale := by
+      unfold unboundedSharpnessStage
+      rw [hEff]
+    rw [hStage]
+    exact criticalWindowSharpness ⟨threeFourthsLe, hLt, hNeg⟩ requestedScale
+  · have hGeOne : (1 : Fraction.Rational) ≤ threshold := by
+      cases sharper with
+      | inl hGe => exact hGe
+      | inr _ =>
+          by_cases hLe : (1 : Fraction.Rational) ≤ threshold
+          · exact hLe
+          · exact False.elim (hLt ⟨(Basic.le_total threshold 1).resolve_right hLe, hLe⟩)
+    have hEff : effectiveSharpnessThreshold threshold = (11 / 12 : Fraction.Rational) := by
+      unfold effectiveSharpnessThreshold
+      exact ite_eq_right hLt
+    have hStage : unboundedSharpnessStage threshold requestedScale =
+        sharpnessStage (11 / 12 : Fraction.Rational) requestedScale := by
+      unfold unboundedSharpnessStage
+      rw [hEff]
+    have hWitness : IsSharperWindowThreshold (11 / 12 : Fraction.Rational) := by
+      refine ⟨by decide, by decide, ?_⟩
+      unfold windowBoundaryPolynomial
+      decide
+    have hBase := criticalWindowSharpness hWitness requestedScale
+    rw [hStage]
+    refine ⟨hBase.1, hBase.2.1, ?_⟩
+    have hWinPos := criticalDirichletWindow_pos (sharpnessStage (11 / 12 : Fraction.Rational) requestedScale)
+    have hThreshLt : (11 / 12 : Fraction.Rational) < threshold :=
+      (show (11 / 12 : Fraction.Rational) < 1 by decide).trans_le hGeOne
+    exact hBase.2.2.trans (Arithmetic.mul_lt_mul_of_pos_right_direct hThreshLt hWinPos)
+
 end Purelib.NumberTheory.Approximation.Dirichlet.Critical.Sharpness
 
 end

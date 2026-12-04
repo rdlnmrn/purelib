@@ -3,7 +3,6 @@ module
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Polynomial.Dense.Arithmetic
 
 /-!
 # Retained characteristic and adjugate coefficient proposals

@@ -1,9 +1,8 @@
 module
 public import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -15,11 +14,11 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -127,9 +126,9 @@ theorem remove_quartic (value : Fraction.Rational →
   have scaleNonnegative : 0 ≤ quartic * (x - y) ^ 4 := Arithmetic.mul_nonneg_direct quarticNonnegative
     (Arithmetic.pow_nonneg_direct (Arithmetic.sq_nonneg_direct (x - y)) 2 |>.trans_eq (by
       ring1))
-  let depth := Contraction.geometricDepth (quartic * (x - y) ^ 4) (gap / 2)
+  let depth := Depth.geometricDepth (quartic * (x - y) ^ 4) (gap / 2)
   have small : (2 / 3 : Fraction.Rational) ^ depth * (quartic * (x - y) ^ 4) ≤ gap / 2 :=
-    Contraction.geometricDepth_sufficient scaleNonnegative (Field.div_pos_direct gapPositive (by decide))
+    Depth.geometricDepth_sufficient scaleNonnegative (Field.div_pos_direct gapPositive (by decide))
   have halfLt : gap / 2 < gap := (Field.div_lt_iff_pos (by decide : (0 : Fraction.Rational) < 2)).2
     ((by ring1 : gap = gap * 1).trans_lt (Arithmetic.mul_lt_mul_of_pos_left_direct gapPositive (by
       decide)))

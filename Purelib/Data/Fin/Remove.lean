@@ -1,6 +1,5 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Order.Basic
 public import Mathlib.Data.Nat.Basic
 import Purelib.Data.Nat.Subtraction

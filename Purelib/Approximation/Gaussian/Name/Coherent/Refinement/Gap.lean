@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Rational.Request.Sixth
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -8,11 +7,9 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Small
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

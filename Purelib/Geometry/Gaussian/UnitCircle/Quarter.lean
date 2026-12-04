@@ -3,12 +3,10 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Polynomial.Dense.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 meta import Purelib.Elab.Deriving.Repr
@@ -36,7 +34,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Four successive rotations of the primary rational quarter chart. -/
@@ -54,23 +51,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The quarter-turn multiplier `1`, `i`, `-1`, or `-i` for the selected circuit quarter. -/
@@ -87,23 +68,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Every circuit-quarter multiplier has quadrance one. -/
@@ -119,23 +84,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The quadrance-two Gaussian multiplier aligning the selected circuit quarter.
@@ -154,23 +103,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The aligning multiplier times the circuit-quarter multiplier is `1 - i`. -/
@@ -187,23 +120,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Every circuit alignment multiplier has quadrance two. -/
@@ -219,23 +136,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Quarter
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Every circuit alignment multiplier is nonzero. -/

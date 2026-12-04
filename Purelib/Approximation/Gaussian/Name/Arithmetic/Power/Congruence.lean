@@ -5,7 +5,6 @@ public import Purelib.Approximation.Gaussian.Name.Arithmetic.Power.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Square.Congruence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 
 namespace Purelib.Approximation.Gaussian.Name.Arithmetic.Power.Congruence

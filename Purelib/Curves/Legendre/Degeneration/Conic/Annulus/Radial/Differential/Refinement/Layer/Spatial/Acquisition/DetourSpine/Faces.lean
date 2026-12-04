@@ -25,7 +25,7 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
@@ -59,7 +59,6 @@ open Purelib.Riemann.RootContinuation
 open Purelib.RootIsolation.SquareRoot.Grid
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)

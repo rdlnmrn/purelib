@@ -8,8 +8,6 @@ import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Product
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 public import Purelib.Polynomial.Power.Gaussian
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 
 open Purelib.Data.Gaussian.Basic (Canonical)

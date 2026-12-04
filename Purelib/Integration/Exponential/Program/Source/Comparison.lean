@@ -2,7 +2,6 @@ module
 public import Purelib.Integration.Exponential.Program.Source
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Real.Comparison
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 
 /-!
 # Quantitative comparison of original exponential program stages

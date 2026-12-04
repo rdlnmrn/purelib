@@ -31,6 +31,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Riemann.RootContinuation
+open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling (ResidualObservation)
 
 variable {site : Fin 2} {parameter : Canonical} {original : UnitVertex}
 variable {unit : Owner ((unitPolynomial site).eval (sourcePoint site parameter original).base)}
@@ -78,10 +79,10 @@ theorem targetRoot_value (roots : Roots step sourcePrepared) : (targetRoot roots
 def ofPair {roots : Roots step sourcePrepared} {accuracy : AccuracyRequest}
     (pair : Pair roots accuracy accuracy) (accuracy_eq : accuracy.tolerance = Norm.Basic.normSq increment ^ 2) :
     Core roots :=
-  let sourceSample := CertifiedSquareRoot.Sampling.ResidualObservation.castParameter
+  let sourceSample := ResidualObservation.castParameter
     (last := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
     (Paths.polynomial_eval parameter (sourcePoint site parameter original).base) pair.source
-  let targetSample := CertifiedSquareRoot.Sampling.ResidualObservation.castParameter
+  let targetSample := ResidualObservation.castParameter
     (last := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
     (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base) pair.target
   let clearance := pair.clearance.castParameters
@@ -91,6 +92,8 @@ def ofPair {roots : Roots step sourcePrepared} {accuracy : AccuracyRequest}
     (sourceRoot roots) (targetRoot roots) accuracy accuracy_eq sourceSample targetSample clearance (increment_unit step)
 
 section Readbacks
+
+attribute [local irreducible] CertifiedSquareRoot.Certificate.castParameter
 
 variable {roots : Roots step sourcePrepared} {accuracy : AccuracyRequest}
 variable (pair : Pair roots accuracy accuracy) (accuracy_eq : accuracy.tolerance = Norm.Basic.normSq increment ^ 2)
@@ -103,14 +106,14 @@ theorem ofPair_accuracy : (ofPair pair accuracy_eq).accuracy = accuracy := by
 /-- The core retains the complete original source observation after its exact curve-index cast. -/
 theorem ofPair_sourceObservation : (ofPair pair accuracy_eq).sourceSample.observation = pair.source.observation := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_sourceSample]
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_sourceSample]
   exact pair.source.castParameter_observation
     (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
 
 /-- The core retains the complete distinct original target observation after its same-value curve-index cast. -/
 theorem ofPair_targetObservation : (ofPair pair accuracy_eq).targetSample.observation = pair.target.observation := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_targetSample]
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_targetSample]
   exact pair.target.castParameter_observation
     (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
 
@@ -127,82 +130,152 @@ theorem ofPair_targetReading : (ofPair pair accuracy_eq).targetSample.reading = 
       (ofPair_targetObservation pair accuracy_eq)
 
 /-- The core source retains the exact original sampled process state under its complete value-cache equality. -/
-theorem ofPair_sourceState : Name.Coherent.CoherentNamed.castState (sourceRoot_value roots)
+theorem ofPair_sourceState : Name.Coherent.CoherentNamed.castState
+    (first := (sourceRoot roots).value) (last := roots.sourceRoot.value) (sourceRoot_value roots)
     (ofPair pair accuracy_eq).sourceSample.state = pair.source.state := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_sourceSample]
-  exact pair.source.castParameter_state (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_sourceSample]
+  exact pair.source.castParameter_state
+    (first := (Paths.polynomial parameter).eval (sourcePoint site parameter original).base)
+    (last := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+    (root := roots.sourceRoot) (accuracy := accuracy)
+    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
 
 /-- The core target retains the exact original distinct sampled state under its complete value-cache equality. -/
-theorem ofPair_targetState : Name.Coherent.CoherentNamed.castState (targetRoot_value roots)
+theorem ofPair_targetState : Name.Coherent.CoherentNamed.castState
+    (first := (targetRoot roots).value) (last := roots.targetRoot.value) (targetRoot_value roots)
     (ofPair pair accuracy_eq).targetSample.state = pair.target.state := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_targetSample]
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_targetSample]
   exact pair.target.castParameter_state
+    (first := (Paths.polynomial (parameter + increment)).eval (sourcePoint site parameter original).base)
+    (last := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+    (root := roots.targetRoot) (accuracy := accuracy)
     (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
+
+/-- The core stores the complete original source sample after its exact parameter cast. -/
+private theorem ofPair_sourceSample : (ofPair pair accuracy_eq).sourceSample =
+    pair.source.castParameter
+      (last := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+      (Paths.polynomial_eval parameter (sourcePoint site parameter original).base) := by
+  unfold ofPair
+  exact Variation.Sampling.ofObservations_sourceSample _ _ _ _ _ _ _ _ _ _ _
+
+/-- The core stores the complete original target sample after its exact parameter cast. -/
+private theorem ofPair_targetSample : (ofPair pair accuracy_eq).targetSample =
+    pair.target.castParameter
+      (last := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+      (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base) := by
+  unfold ofPair
+  exact Variation.Sampling.ofObservations_targetSample _ _ _ _ _ _ _ _ _ _ _
 
 /-- The core source uses the original pair's selected left sampling index. -/
 theorem ofPair_sourceIndex : (ofPair pair accuracy_eq).sourceSample.comparison.leftIndex =
     pair.source.comparison.leftIndex := by
-  unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_sourceSample]
-  exact pair.source.castParameter_leftIndex (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
+  have retainedIndex := ResidualObservation.castParameter_leftIndex_of_heq
+    (first := (Paths.polynomial parameter).eval (sourcePoint site parameter original).base)
+    (last := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+    (root := roots.sourceRoot) (accuracy := accuracy)
+    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base) pair.source
+    (retainedRoot := sourceRoot roots) (retainedAccuracy := (ofPair pair accuracy_eq).accuracy)
+    rfl (ofPair_accuracy pair accuracy_eq) (ofPair pair accuracy_eq).sourceSample
+    (heq_of_eq (ofPair_sourceSample pair accuracy_eq))
+  exact retainedIndex
 
 /-- The core target uses the original pair's independently selected left sampling index. -/
 theorem ofPair_targetIndex : (ofPair pair accuracy_eq).targetSample.comparison.leftIndex =
     pair.target.comparison.leftIndex := by
-  unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_targetSample]
-  exact pair.target.castParameter_leftIndex
-    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
+  have retainedIndex := ResidualObservation.castParameter_leftIndex_of_heq
+    (first := (Paths.polynomial (parameter + increment)).eval (sourcePoint site parameter original).base)
+    (last := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+    (root := roots.targetRoot) (accuracy := accuracy)
+    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base) pair.target
+    (retainedRoot := targetRoot roots) (retainedAccuracy := (ofPair pair accuracy_eq).accuracy)
+    rfl (ofPair_accuracy pair accuracy_eq) (ofPair pair accuracy_eq).targetSample
+    (heq_of_eq (ofPair_targetSample pair accuracy_eq))
+  exact retainedIndex
 
 /-- The core source also retains the original selected right square-comparison index. -/
 theorem ofPair_sourceRightIndex : (ofPair pair accuracy_eq).sourceSample.comparison.rightIndex =
     pair.source.comparison.rightIndex := by
-  unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_sourceSample]
-  exact pair.source.castParameter_rightIndex
-    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
+  have retainedIndex := ResidualObservation.castParameter_rightIndex_of_heq
+    (first := (Paths.polynomial parameter).eval (sourcePoint site parameter original).base)
+    (last := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+    (root := roots.sourceRoot) (accuracy := accuracy)
+    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base) pair.source
+    (retainedRoot := sourceRoot roots) (retainedAccuracy := (ofPair pair accuracy_eq).accuracy)
+    rfl (ofPair_accuracy pair accuracy_eq) (ofPair pair accuracy_eq).sourceSample
+    (heq_of_eq (ofPair_sourceSample pair accuracy_eq))
+  exact retainedIndex
 
 /-- The core target retains its distinct original selected right square-comparison index. -/
 theorem ofPair_targetRightIndex : (ofPair pair accuracy_eq).targetSample.comparison.rightIndex =
     pair.target.comparison.rightIndex := by
-  unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_targetSample]
-  exact pair.target.castParameter_rightIndex
-    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
+  have retainedIndex := ResidualObservation.castParameter_rightIndex_of_heq
+    (first := (Paths.polynomial (parameter + increment)).eval (sourcePoint site parameter original).base)
+    (last := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+    (root := roots.targetRoot) (accuracy := accuracy)
+    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base) pair.target
+    (retainedRoot := targetRoot roots) (retainedAccuracy := (ofPair pair accuracy_eq).accuracy)
+    rfl (ofPair_accuracy pair accuracy_eq) (ofPair pair accuracy_eq).targetSample
+    (heq_of_eq (ofPair_targetSample pair accuracy_eq))
+  exact retainedIndex
 
 /-- The core source retains the original minimum index paying its square-residual spread. -/
 theorem ofPair_sourceMinimum : (ofPair pair accuracy_eq).sourceSample.minimumIndex = pair.source.minimumIndex := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_sourceSample]
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_sourceSample]
   exact pair.source.castParameter_minimumIndex
     (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
 
 /-- The core target retains its independently computed original residual-spread minimum. -/
 theorem ofPair_targetMinimum : (ofPair pair accuracy_eq).targetSample.minimumIndex = pair.target.minimumIndex := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_targetSample]
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_targetSample]
   exact pair.target.castParameter_minimumIndex
     (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
 
 /-- The sampled core retains the source floor of its same original geometric observation pair. -/
 theorem ofPair_sourceFloor : (ofPair pair accuracy_eq).clearance.sourceFloor = pair.clearance.sourceFloor := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_clearance]
-  exact pair.clearance.castParameters_sourceFloor _ _
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_clearance]
+  exact pair.clearance.castParameters_sourceFloor
+    (firstParameter := (Paths.polynomial parameter).eval (sourcePoint site parameter original).base)
+    (firstTarget := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+    (lastParameter := (Paths.polynomial (parameter + increment)).eval (sourcePoint site parameter original).base)
+    (lastTarget := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+    (firstRoot := roots.sourceRoot) (lastRoot := roots.targetRoot)
+    (firstAccuracy := accuracy) (lastAccuracy := accuracy) (first := pair.source) (last := pair.target)
+    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
+    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
 
 /-- The sampled core retains the distinct target floor on that same original geometric observation pair. -/
 theorem ofPair_targetFloor : (ofPair pair accuracy_eq).clearance.targetFloor = pair.clearance.targetFloor := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_clearance]
-  exact pair.clearance.castParameters_targetFloor _ _
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_clearance]
+  exact pair.clearance.castParameters_targetFloor
+    (firstParameter := (Paths.polynomial parameter).eval (sourcePoint site parameter original).base)
+    (firstTarget := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+    (lastParameter := (Paths.polynomial (parameter + increment)).eval (sourcePoint site parameter original).base)
+    (lastTarget := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+    (firstRoot := roots.sourceRoot) (lastRoot := roots.targetRoot)
+    (firstAccuracy := accuracy) (lastAccuracy := accuracy) (first := pair.source) (last := pair.target)
+    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
+    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
 
 /-- The sampled core preserves the exact paired-observation sum margin under its original curve-index casts. -/
 theorem ofPair_sumFloor : (ofPair pair accuracy_eq).clearance.sumFloor = pair.clearance.sumFloor := by
   unfold ofPair
-  rewrite [Variation.Sampling.ofObservations_clearance]
-  exact pair.clearance.castParameters_sumFloor _ _
+  rewrite (config := {transparency := .default}) [Variation.Sampling.ofObservations_clearance]
+  exact pair.clearance.castParameters_sumFloor
+    (firstParameter := (Paths.polynomial parameter).eval (sourcePoint site parameter original).base)
+    (firstTarget := Polynomials.curveValue parameter (sourcePoint site parameter original).base)
+    (lastParameter := (Paths.polynomial (parameter + increment)).eval (sourcePoint site parameter original).base)
+    (lastTarget := Polynomials.curveValue (parameter + increment) (sourcePoint site parameter original).base)
+    (firstRoot := roots.sourceRoot) (lastRoot := roots.targetRoot)
+    (firstAccuracy := accuracy) (lastAccuracy := accuracy) (first := pair.source) (last := pair.target)
+    (Paths.polynomial_eval parameter (sourcePoint site parameter original).base)
+    (Paths.polynomial_eval (parameter + increment) (sourcePoint site parameter original).base)
 
 end Readbacks
 

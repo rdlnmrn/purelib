@@ -6,7 +6,7 @@ import Mathlib.Algebra.Ring.Defs
 open Purelib.Geometry.Coordinates.Polar.Squared
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Appendix A: rational polar equations of curves

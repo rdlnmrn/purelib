@@ -3,14 +3,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryTraceParameters
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceChordData
 public import Purelib.Integration.Path.Dyadic.SourceListResampling
 import Purelib.Integration.Path.Dyadic.DyadicSteps
@@ -48,7 +46,7 @@ open Purelib.Riemann.Normalization in
 theorem orientParameter_twice (forward : Bool) (parameter : Coordinate) :
     orientParameter forward (orientParameter forward parameter) =
       parameter := by
-  cases forward <;> simp only [orientParameter, if_neg Bool.false_ne_true, if_pos (rfl : true
+  cases forward <;> simp only [orientParameter, ite_eq_right Bool.false_ne_true, ite_eq_left (rfl : true
     = true), -eq_self, -iff_self] <;> first | rfl | ring1
 
 section
@@ -56,13 +54,13 @@ open Purelib.Integration.Path
 /-- The original oriented start parameter maps to zero. -/
 theorem orientParameter_start (forward : Bool) : orientParameter forward (if forward then 0
   else 1) = 0 := by
-  cases forward <;> simp only [orientParameter, if_neg Bool.false_ne_true, if_pos (rfl : true
+  cases forward <;> simp only [orientParameter, ite_eq_right Bool.false_ne_true, ite_eq_left (rfl : true
     = true), sub_self, -eq_self, -iff_self] <;> rfl
 
 /-- The original oriented finish parameter maps to one. -/
 theorem orientParameter_finish (forward : Bool) : orientParameter forward (if forward then 1
   else 0) = 1 := by
-  cases forward <;> simp only [orientParameter, if_neg Bool.false_ne_true, if_pos (rfl : true
+  cases forward <;> simp only [orientParameter, ite_eq_right Bool.false_ne_true, ite_eq_left (rfl : true
     = true), (show ∀ x : Fraction.Rational, x - 0 = x by intro x; ring1), -eq_self, -iff_self] <;> rfl
 
 end
@@ -111,7 +109,7 @@ theorem sourceParameters_step (forward : Bool) (range : PreparedAxisPartitions.I
             (DyadicTrace.tail depth 0 1) edge.castSucc) := by
     cases forward <;> simp only [orientParameter, sourceParameters,
       firstParameter, lastParameter,
-      if_neg Bool.false_ne_true, if_pos (rfl : true = true), -eq_self, -iff_self] <;> ring1
+      ite_eq_right Bool.false_ne_true, ite_eq_left (rfl : true = true), -eq_self, -iff_self] <;> ring1
   exact affine.trans ((congrArg (fun step => (range.upper - range.lower) * step) step).trans (by ring1))
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in

@@ -10,6 +10,7 @@ public import Purelib.Data.Rat.Fraction.Order.Square
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite comparison of the two pi constructions
 
@@ -46,9 +47,9 @@ pair pays the actual endpoint-mesh and retained integral-frontier widths. -/
     have budgetPos : 0 < budget := Arithmetic.pow_pos_direct halfPos 2
     let leftIndex := Geometric.Search.firstQuarterBelow 1 leftStart budget
     let rightIndex := Geometric.Search.firstQuarterBelow 1 rightStart budget
-    have leftAccurate : Geometric.Basic.quarterRadius 1 leftIndex < budget :=
+    have leftAccurate : quarterRadius 1 leftIndex < budget :=
       Geometric.Search.firstQuarterBelow_accurate 1 (by decide) leftStart budget budgetPos
-    have rightAccurate : Geometric.Basic.quarterRadius 1 rightIndex < budget :=
+    have rightAccurate : quarterRadius 1 rightIndex < budget :=
       Geometric.Search.firstQuarterBelow_accurate 1 (by decide) rightStart budget budgetPos
     refine ⟨leftIndex, rightIndex,
       Geometric.Search.firstQuarterBelow_ge 1 leftStart budget,
@@ -61,18 +62,18 @@ pair pays the actual endpoint-mesh and retained integral-frontier widths. -/
     let mesh : Fraction.Rational := 2 / ((2 ^ stage : Nat) : Fraction.Rational)
     have polygonAccurate := Process.Sampling.stateAt_accurate Polygon.approximation.toProcess
       (show Polygon.approximation.toProcess.State from (0 : Nat)) leftLater
-    change Polygon.approximation.radiusSq stage < Geometric.Basic.quarterRadius 1 leftLater at polygonAccurate
+    change Polygon.approximation.radiusSq stage < quarterRadius 1 leftLater at polygonAccurate
     have meshSq : mesh ^ 2 < budget := by
       change (2 / ((2 ^ stage : Nat) : Fraction.Rational)) ^ 2 < budget
       rw [Rational.Pi.Polygon.dyadic_mesh_width_sq]
       exact (polygonAccurate.trans_le
-        (Geometric.Basic.quarterRadius_antitone (by decide) leftOrder)).trans leftAccurate
+        (quarterRadius_antitone (by decide) leftOrder)).trans leftAccurate
     have integralAccurate := Process.Sampling.stateAt_accurate Integral.process
       Rational.Pi.Source.boundProcess.initial rightLater
-    change width ^ 2 < Geometric.Basic.quarterRadius 1 rightLater at integralAccurate
+    change width ^ 2 < quarterRadius 1 rightLater at integralAccurate
     have widthSq : width ^ 2 < budget :=
       (integralAccurate.trans_le
-        (Geometric.Basic.quarterRadius_antitone (by decide) rightOrder)).trans rightAccurate
+        (quarterRadius_antitone (by decide) rightOrder)).trans rightAccurate
     have meshSmall : mesh < half := Bounds.Square.lt_of_sq_lt_sq_of_nonneg halfPos.le meshSq
     have widthSmall : width < half := Bounds.Square.lt_of_sq_lt_sq_of_nonneg halfPos.le widthSq
     have comparison := Integral.answer_endpoint_difference_le_mesh state

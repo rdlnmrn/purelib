@@ -7,11 +7,11 @@ public import Purelib.Data.List.DependentProduct
 public import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 public import Purelib.Integration.Program.Gaussian.Concatenation.Uniform
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Tactic.Ring
 public import Purelib.Polynomial.Ascending.Gaussian.Antiderivative.Reciprocal
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Logarithmic integration on the original rational circle
 
@@ -57,8 +57,12 @@ cancellation derives the original polynomial and movement bounds.
   have integrand_eq : ∀ time, integrand time = Stereographic.Tangent.logarithmicVelocity time :=
     fun time => logarithmicVelocity_eq base nonzero time curve
   let models := fun index => Stereographic.Integral.model index integrand integrand_eq
-  Stereographic.Integral.program.withModels models (fun _ => rfl)
-    (fun index => Stereographic.Integral.program.modelAllowance_le index)
+  Stereographic.Integral.program.withModels models
+    (fun index => by
+      exact (Stereographic.Integral.model_integralSample index integrand integrand_eq).trans
+        (Stereographic.Integral.model_integralSample index).symm)
+    (fun index => by
+      exact Stereographic.Integral.program.modelAllowance_le index)
 
 /-- Each actual circle stage retains the complete shared model with both original point-and-tangent observations. -/
 theorem program_model (base : Canonical) (nonzero : base ≠ 0)
@@ -189,7 +193,8 @@ theorem Entries.finish {base : Canonical} {nonzero : base ≠ 0} (entries : Entr
 /-- Successive stored original quarter curves have exactly the same physical endpoint. -/
 theorem Entries.join {base : Canonical} {nonzero : base ≠ 0} (entries : Entries base nonzero) (index : Fin 3) :
     (entries.get index.castSucc).1.val.point 1 = (entries.get index.succ).1.val.point 0 := by
-  rw [entries.finish, entries.start, quarterBase, quarterBase, Basic.mul_assoc]
+  refine (entries.finish index.castSucc).trans (Eq.trans ?_ (entries.start index.succ).symm)
+  refine (Basic.mul_assoc _ _ _).trans ?_
   apply congrArg (fun value => base * value)
   refine Fin.cases ?_
     (fun tail => Fin.cases ?_ (fun last => Fin.cases ?_ (fun impossible => Fin.elim0 impossible) last) tail) index <;>
@@ -325,17 +330,17 @@ theorem Circuit.initial_separated {base : Canonical} {nonzero : base ≠ 0} (cac
     let state := Refinement.State.initial cached.channel
     2 * (cached.channel.name.process.ball state.source).radiusSq <
       Norm.Basic.normSq (cached.channel.name.process.ball state.source).center := by
-  change 2 * Geometric.Basic.quarterRadius cached.2.val.errorScale 0 <
+  change 2 * quarterRadius cached.2.val.errorScale 0 <
     Norm.Basic.normSq (cached.2.val.model 0).integralSample
   rw [Circuit.errorScale, Circuit.sample_normSq]
   have quarter := Stereographic.Integral.initial_separated
-  change 2 * Geometric.Basic.quarterRadius (1 / 16) 0 <
+  change 2 * quarterRadius (1 / 16) 0 <
     Norm.Basic.normSq (Stereographic.Integral.program.model 0).integralSample at quarter
   have paid := Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct
     (by decide +kernel : (0 : Fraction.Rational) < 16) quarter
   rw [show (16 : Fraction.Rational) *
-    (2 * Geometric.Basic.quarterRadius (1 / 16) 0) =
-      2 * Geometric.Basic.quarterRadius 1 0 by decide +kernel] at paid
+    (2 * quarterRadius (1 / 16) 0) =
+      2 * quarterRadius 1 0 by decide +kernel] at paid
   exact paid
 
 /-- Prepare the actual closed-loop logarithmic integral from its same retained first observation.
@@ -373,7 +378,7 @@ theorem Circuit.prepared_lowerSq {base : Canonical} {nonzero : base ≠ 0} (cach
     (cached.channel.name.process.ball (Refinement.State.initial cached.channel).source) rfl cached.initial_separated
   change cached.prepared.apart.certificate.lowerSq =
     (Norm.Basic.normSq (cached.2.val.model 0).integralSample / 2 -
-      Geometric.Basic.quarterRadius cached.2.val.errorScale 0) / 8 at actual
+      quarterRadius cached.2.val.errorScale 0) / 8 at actual
   rewrite [Circuit.sample_normSq, Circuit.errorScale] at actual
   exact actual
 

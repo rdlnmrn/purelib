@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Algebra.Field

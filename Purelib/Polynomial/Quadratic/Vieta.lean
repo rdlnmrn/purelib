@@ -2,7 +2,6 @@ module
 public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 public import Purelib.Algebra.Field.ExplicitField
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring

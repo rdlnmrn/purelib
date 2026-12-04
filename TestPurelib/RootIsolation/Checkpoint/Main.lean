@@ -42,7 +42,7 @@ import scripts.checkpoint.RootRefinement
 set_option backward.match.sparseCases false
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.List Purelib.Data.Range Purelib.Data.String
+open scoped Purelib.Data.List Purelib.Data.Range
 open Purelib.Data.Json (toJson)
 open TestPurelib.Polynomial
 open TestPurelib.Polynomial.Dense.Rational
@@ -52,6 +52,14 @@ open TestPurelib.Data.String
 public section
 
 namespace CanonicalIsolationCheckpointHarness
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the actual exit codes by exact fixed-width equality. -/
+local instance (priority := high) : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
 
 open IntegrationCheckpoint
 
@@ -185,7 +193,7 @@ Each branch consumes its supplied checkpoint directory, artifact path or
 fixed regression input. Stored rational profiles read the original column
 and coordinate without changing the numerical request.
 -/
-@[expose] def main (arguments : List String) : IO Unit := do
+@[expose] unsafe def main (arguments : List String) : IO Unit := do
   match arguments with
   | ["prepared-inverse-self-test"] => Prepared.check
   | ["prepared-inverse-profile", path] => do
@@ -195,12 +203,21 @@ and coordinate without changing the numerical request.
       Prepared.profile ⟨coordinate, 0⟩
   | ["sturm-seed-check"] => TestPurelib.RootIsolation.Newton.InitialSeeds.check
   | ["sturm-extraction-check", directory, mode] =>
-      TestPurelib.RootIsolation.Newton.InitialSeeds.checkExtraction directory mode
+      TestPurelib.RootIsolation.Newton.InitialSeeds.checkExtraction
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["sturm-isolation-check", directory, mode] =>
-      TestPurelib.RootIsolation.Newton.InitialSeeds.checkIsolation directory mode
+      TestPurelib.RootIsolation.Newton.InitialSeeds.checkIsolation
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["winding-child", directory, mode, "--input-digest-stdio-v1"] =>
-      TestPurelib.RootIsolation.Checkpoint.Winding.child directory mode (some WindingCheckpoint.streamedInputDigest)
-  | ["winding-child", directory, mode] => TestPurelib.RootIsolation.Checkpoint.Winding.child directory mode
+      TestPurelib.RootIsolation.Checkpoint.Winding.child
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode (some WindingCheckpoint.streamedInputDigest)
+  | ["winding-child", directory, mode] =>
+      TestPurelib.RootIsolation.Checkpoint.Winding.child
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["winding-self-test", directory] => TestPurelib.RootIsolation.Checkpoint.Winding.selfTest directory
   | ["quadratic-self-test", directory] => TestPurelib.Polynomial.SeparatedQuadratic.selfTest directory
   | "quadratic-columns" :: paths =>
@@ -219,6 +236,7 @@ and coordinate without changing the numerical request.
       for path in paths do Dense.Rational.DivisionCodec.profile path
   | "division-check-profile" :: path :: paths =>
       for input in path :: paths do Dense.Rational.DivisionCodec.profile input false
+  | ["fraction-decoding-self-test"] => Dense.Rational.DivisionCodec.checkParallelDecoding
   | "fraction-decoding-profile" :: path :: paths =>
       for input in path :: paths do Dense.Rational.DivisionCodec.profileDecoding input
   | ["decimal-parser-self-test"] => Parsing.check
@@ -227,7 +245,9 @@ and coordinate without changing the numerical request.
       Parsing.profile raw.parameter.denominator
   | ["string-length-self-test"] => TestPurelib.Data.String.checkLength
   | ["multiplicity-replay-self-test", directory] =>
-      TestPurelib.RootIsolation.Checkpoint.Multiplicity.check (System.FilePath.mk directory)
+      TestPurelib.RootIsolation.Checkpoint.Multiplicity.check
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory)
   | "decimal-render-profile" :: paths =>
       for path in paths do Dense.Rational.DivisionCodec.profileRendering path
   | ["decimal-render-self-test"] => TestPurelib.Data.Nat.Decimal.check
@@ -255,21 +275,35 @@ and coordinate without changing the numerical request.
   | "column-product-profile" :: path :: paths =>
       for input in path :: paths do Elimination.Separated.Replay.profileProductsStored input
   | ["initial-fallback-child", directory, mode] =>
-    CanonicalIsolationCheckpointHarness.InitialFallback.child directory mode
+    CanonicalIsolationCheckpointHarness.InitialFallback.child
+      (WindingCheckpoint.Control.standardIO false (pure ()) none)
+      directory mode
   | ["counts", directory] => CanonicalIsolationCheckpointHarness.checkCounts directory
   | ["self-test", directory] => CanonicalIsolationCheckpointHarness.selfTest directory
-  | ["child", directory, mode] => CanonicalIsolationCheckpointHarness.child directory mode
+  | ["child", directory, mode] =>
+      CanonicalIsolationCheckpointHarness.child
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["newton-child", directory, mode] => CanonicalIsolationCheckpointHarness.NewtonRefinement.child directory mode
   | ["newton-resume-test", directory] => CanonicalIsolationCheckpointHarness.newtonSelfTest directory true
   | ["newton-self-test", directory] => CanonicalIsolationCheckpointHarness.newtonSelfTest directory
   | ["newton-depth"] => CanonicalIsolationCheckpointHarness.Subdivision.newtonDepth
   | ["subdivision-child", directory, mode] => CanonicalIsolationCheckpointHarness.Subdivision.child directory mode
   | ["subdivision-self-test", directory] => CanonicalIsolationCheckpointHarness.subdivisionSelfTest directory
-  | ["grid-frames-child", directory, mode] => CanonicalIsolationCheckpointHarness.FrameGrid.child directory mode
+  | ["grid-frames-child", directory, mode] =>
+      CanonicalIsolationCheckpointHarness.FrameGrid.child
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["grid-frames-self-test", directory] => CanonicalIsolationCheckpointHarness.gridFramesSelfTest directory
-  | ["frame-child", directory, mode] => CanonicalIsolationCheckpointHarness.frameChild directory mode
+  | ["frame-child", directory, mode] =>
+      CanonicalIsolationCheckpointHarness.frameChild
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["frame-self-test", directory] => CanonicalIsolationCheckpointHarness.frameSelfTest directory
-  | ["family-child", directory, mode] => CanonicalIsolationCheckpointHarness.familyChild directory mode
+  | ["family-child", directory, mode] =>
+      CanonicalIsolationCheckpointHarness.familyChild
+        (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        directory mode
   | ["family-self-test", directory] => CanonicalIsolationCheckpointHarness.familySelfTest directory
   | ["resume-test", source, directory] => CanonicalIsolationCheckpointHarness.resumeTest source directory
   | ["family-resume-test", source, directory] => CanonicalIsolationCheckpointHarness.resumeTest source directory true

@@ -15,7 +15,6 @@ public import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Topology.Grid.Signs
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
-import Purelib.Riemann.Periods.RectangularSharedBilinearError
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Readings.RectangularSeamBounds
 

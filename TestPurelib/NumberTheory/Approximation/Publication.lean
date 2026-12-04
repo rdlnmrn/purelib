@@ -17,36 +17,36 @@ open Purelib
 open Purelib.NumberTheory.Approximation.Dirichlet.Critical
 open Purelib.Data.CCL
 
-#check Robust.WindowHistory.ofRobustRun
-#check Run.criticalBadWindowRun
-#check Robust.Run.criticalFullyRobustRun
-#check Robust.WindowHistory.extend
-#check Robust.WindowHistory.extendRequests
-#check Robust.WindowHistory.Extension.windowsEq
-#check Robust.WindowHistory.Extension.nested
-#check Robust.WindowHistory.Extension.earlierConsecutive
-#check Robust.WindowHistory.Extension.earlierViolation
-#check Robust.WindowHistory.scalesStrict
+example := @Robust.WindowHistory.ofRobustRun
+example := @Run.criticalBadWindowRun
+example := @Robust.Run.criticalFullyRobustRun
+example := @Robust.WindowHistory.extend
+example := @Robust.WindowHistory.extendRequests
+example := @Robust.WindowHistory.Extension.windowsEq
+example := @Robust.WindowHistory.Extension.nested
+example := @Robust.WindowHistory.Extension.earlierConsecutive
+example := @Robust.WindowHistory.Extension.earlierViolation
+example := @Robust.WindowHistory.scalesStrict
 
-#check CCL.History.reserve
-#check CCL.History.ofWindowHistory
-#check CCL.History.extend
-#check CCL.History.Extension.next
-#check CCL.History.Extension.prefixStart_state
-#check CCL.History.Extension.prefixStart_inverse
-#check CCL.History.Extension.windowsEq
-#check CCL.History.Extension.windowCount
-#check CCL.History.Extension.wordEq
-#check CCL.History.Extension.wordLength
-#check CCL.History.Extension.nested
-#check CCL.History.Extension.earlierWordRepresented
-#check CCL.History.Extension.earlierConsecutive
-#check CCL.History.Extension.earlierViolation
+example := @CCL.History.reserve
+example := @CCL.History.ofWindowHistory
+example := @CCL.History.extend
+example := @CCL.History.Extension.next
+example := @CCL.History.Extension.prefixStart_state
+example := @CCL.History.Extension.prefixStart_inverse
+example := @CCL.History.Extension.windowsEq
+example := @CCL.History.Extension.windowCount
+example := @CCL.History.Extension.wordEq
+example := @CCL.History.Extension.wordLength
+example := @CCL.History.Extension.nested
+example := @CCL.History.Extension.earlierWordRepresented
+example := @CCL.History.Extension.earlierConsecutive
+example := @CCL.History.Extension.earlierViolation
 
-#check Encoding.Prefix.Enclosure.refine
-#check Encoding.Prefix.Enclosure.realize
-#check Encoding.Prefix.Enclosure.Realization.fractionRepresented
-#check Geometry.CCL.Prefix.Path.build
-#check Geometry.CCL.Prefix.Path.result_word
+example := @Encoding.Prefix.Enclosure.refine
+example := @Encoding.Prefix.Enclosure.realize
+example := @Encoding.Prefix.Enclosure.Realization.fractionRepresented
+example := @Geometry.CCL.Prefix.Path.build
+example := @Geometry.CCL.Prefix.Path.result_word
 
 end TestPurelib.NumberTheory.Approximation.Publication

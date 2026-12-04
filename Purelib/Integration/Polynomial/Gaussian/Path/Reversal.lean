@@ -4,6 +4,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Reversal
 public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
+public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
+import Purelib.Data.List.Reverse
+import Purelib.Data.List.Map
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -60,7 +63,7 @@ theorem integralSample_reversed :
       -(Basic.PathModel.mk cells).integralSample
   | [], .nil => by
       apply Basic.ext <;>
-        simp only [reversed, Basic.PathModel.integralSample, List.foldr_nil,
+        simp only [reversed, Basic.PathModel.integralSample_eq_foldr, List.foldr_nil,
           Basic.neg_re, Basic.neg_im,
           Basic.zero_re, Basic.zero_im] <;> ring1
   | cell :: remaining, .cons head tail => by
@@ -74,10 +77,8 @@ theorem integralSample_reversed :
             (Basic.PathModel.mk [Basic.CellModel.reverse cell head]) from rfl,
         Basic.PathModel.integralSample_concat,
           integralSample_reversed tail,
-        Basic.PathModel.singleton_integralSample, Basic.CellModel.reverse_integralSample]
-      change
-        -(Basic.PathModel.mk remaining).integralSample + -cell.integralSample =
-          -(cell.integralSample + (Basic.PathModel.mk remaining).integralSample)
+        Basic.PathModel.singleton_integralSample, Basic.CellModel.reverse_integralSample,
+        Basic.PathModel.integralSample_cons]
       apply Basic.ext <;>
         simp only [Basic.add_re, Basic.add_im, Basic.neg_re, Basic.neg_im] <;> ring1
 
@@ -108,5 +109,67 @@ theorem Basic.PathModel.reverse_integralSample (path :
 end PathModel
 
 end Purelib.Integration.Polynomial.Gaussian.Path
+
+end
+
+public section
+
+namespace Purelib.Integration.Polynomial.Gaussian.Path.Basic.PathModel
+
+open Purelib
+open Purelib.Data.Gaussian
+open Purelib.Data.List
+open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
+
+/-- Reverse every original cell occurrence and its local parameter in the original reversed list order.
+
+Each retained source cell supplies its actual coefficient substitution and
+all transported original observations. No replacement integral or dropped
+observation list determines the reversed model.
+-/
+@[expose] def reverseParameter (path : PathModel) : PathModel :=
+  ⟨path.cells.reverse.map CellModel.reverseParameter⟩
+
+/-- Genuine path reversal retains every original cell occurrence exactly once. -/
+theorem reverseParameter_length (path : PathModel) : path.reverseParameter.cells.length = path.cells.length :=
+  (Map.length_map _ _).trans (Reverse.length_reverse _)
+
+/-- The actual coefficient integrals of the geometrically reversed original cells negate the original finite sum. -/
+theorem reverseParameter_integralSample (path : PathModel) :
+    path.reverseParameter.integralSample = -path.integralSample := by
+  rcases path with ⟨cells⟩
+  unfold reverseParameter
+  induction cells with
+  | nil =>
+    change (0 : Basic.Canonical) = -0
+    decide
+  | cons cell remaining induction =>
+    rw [Reverse.reverse_cons, Map.map_append, List.map_cons, List.map_nil,
+      integralSample_mk_append, singleton_integralSample, CellModel.reverseParameter_integralSample, induction]
+    rw [integralSample_cons cell remaining]
+    ring1
+
+/-- Geometric reversal preserves the exact original sum of displacement-weighted allowances. -/
+theorem reverseParameter_totalWeightedAllowance (path : PathModel) :
+    path.reverseParameter.totalWeightedAllowance = path.totalWeightedAllowance := by
+  rcases path with ⟨cells⟩
+  unfold reverseParameter
+  induction cells with
+  | nil => rfl
+  | cons cell remaining induction =>
+    rw [Reverse.reverse_cons, Map.map_append, List.map_cons, List.map_nil, totalWeightedAllowance_append, induction]
+    rw [totalWeightedAllowance_cons cell remaining]
+    change (mk remaining).totalWeightedAllowance + (cell.reverseParameter.weightedAllowance + 0) =
+      cell.weightedAllowance + (mk remaining).totalWeightedAllowance
+    rw [CellModel.reverseParameter_weightedAllowance]
+    ring1
+
+/-- The same original count and weighted sum give identical aggregate error payment under reversal. -/
+theorem reverseParameter_aggregateAllowance (path : PathModel) :
+    path.reverseParameter.aggregateAllowance = path.aggregateAllowance := by
+  unfold aggregateAllowance
+  rw [reverseParameter_length, reverseParameter_totalWeightedAllowance]
+
+end Purelib.Integration.Polynomial.Gaussian.Path.Basic.PathModel
 
 end

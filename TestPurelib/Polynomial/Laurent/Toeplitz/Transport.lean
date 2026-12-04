@@ -1,7 +1,6 @@
 module
 
 import Purelib.Polynomial.Laurent.Toeplitz.Transport
-import Purelib.System.IO
 
 /-!
 # Actual transformed-symbol recurrence ledgers
@@ -12,6 +11,10 @@ minimal support, repeated roots and actual target evaluations remain checked.
 -/
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz.Transport
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Purelib.Polynomial.Laurent

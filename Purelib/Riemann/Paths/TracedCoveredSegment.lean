@@ -6,12 +6,13 @@ import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuation
@@ -20,12 +21,10 @@ import Purelib.Riemann.Paths.OwnerTracePath
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace
 
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedDyadicTrace
 
 open Purelib.Riemann.Branches
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 open Purelib.Data
 
@@ -88,6 +87,11 @@ constructive_injectivity TracedCoveredSegment
 
 namespace TracedCoveredSegment
 
+section
+
+-- Keep rational fast paths folded in this indexed segment construction.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
+
 open Purelib.Riemann in
 open Purelib.Curves in
 open Purelib.Approximation in
@@ -147,6 +151,8 @@ primitive models and the certified trace requests. -/
   apply (quarterRadius_antitone variationNonnegative tracedEnough).trans
   rw [← budget.leafVariation_eq]
   exact budget.leafSmall.le.trans (Rat.Fraction.Order.Basic.min_le_right _ _)
+
+end
 
 open Purelib.Riemann
 /-- The owner path traced along the exact requests of the retained covered subdivision. -/

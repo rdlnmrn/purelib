@@ -9,9 +9,6 @@ public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Resolution
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Signs
 import Purelib.Polynomial.Dense.Rational.Pair.Reduction
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Interval.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs.Radius
 meta import Purelib.Elab.ConstructiveInjectivity

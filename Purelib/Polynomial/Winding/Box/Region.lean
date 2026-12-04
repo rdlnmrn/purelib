@@ -6,7 +6,6 @@ public import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.RootIsolation.Exact.Extraction
 import Purelib.RootIsolation.State.WindingOne.Count
-import Purelib.Data.Int.Order
 
 /-! # Finite winding counts for positive clear regions -/
 

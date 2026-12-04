@@ -2,7 +2,6 @@ module
 public import Mathlib.Algebra.Group.Nat.Defs
 
 public import Purelib.Data.GaussianInt.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Purelib.Data.Int.Order
 import Purelib.Data.Int.Arithmetic
@@ -10,15 +9,12 @@ import Purelib.Data.Int.Arithmetic
 open Purelib.Data
 
 section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
 open Purelib.Data.Int
 
 end Purelib.Data.GaussianInt
-end
-
 end
 
 /-!
@@ -31,8 +27,6 @@ that every appeal to the Hurwitz fundamental square is explicit.
 
 end
 
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -41,20 +35,6 @@ open Purelib.Data.Int
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -72,20 +52,6 @@ private theorem natAbs_pos_of_pos {value : Int} (positive : 0 < value) :
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -94,20 +60,6 @@ def normInt (z : GaussianInt) : Int := z.re * z.re + z.im * z.im
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -133,20 +85,6 @@ theorem normInt_eq_zero {z : GaussianInt} : normInt z = 0 ↔ z = 0 := by
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -158,20 +96,6 @@ theorem normInt_mul (z w : GaussianInt) :
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -183,20 +107,6 @@ theorem normInt_nonneg (z : GaussianInt) : 0 ≤ normInt z := by
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -210,20 +120,6 @@ theorem normInt_pos {z : GaussianInt} (nonzero : z ≠ 0) : 0 < normInt z := by
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -233,20 +129,6 @@ def normNat (z : GaussianInt) : Nat := (normInt z).natAbs
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -260,20 +142,6 @@ open Purelib.Data.Int
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -285,20 +153,6 @@ namespace Purelib.Data.GaussianInt
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -313,20 +167,6 @@ namespace Purelib.Data.GaussianInt
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Data.GaussianInt
 
@@ -336,30 +176,8 @@ theorem normNat_pos {z : GaussianInt} (nonzero : z ≠ 0) : 0 < normNat z := by
 end Purelib.Data.GaussianInt
 end
 
-end
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
-
-end
-
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -387,16 +205,7 @@ end Purelib.Data.GaussianInt.Norm.Basic
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -409,19 +218,8 @@ end Purelib.Data.GaussianInt.Norm.Basic
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -436,19 +234,8 @@ end Purelib.Data.GaussianInt.Norm.Basic
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -462,19 +249,8 @@ end Purelib.Data.GaussianInt.Norm.Basic
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -493,19 +269,8 @@ end Purelib.Data.GaussianInt.Norm.Basic
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -521,19 +286,8 @@ end Purelib.Data.GaussianInt.Norm.Basic
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite geometry for Hurwitz approximation
-
-This module contains the square-root-free geometric facts used in the
-finite Lakein comparison.  They are kept separate from the trace algebra so
-that every appeal to the Hurwitz fundamental square is explicit.
--/
 
 namespace Purelib.Data.GaussianInt.Norm.Basic
 
@@ -547,7 +301,5 @@ theorem eq_zero_of_normNat_eq_zero {value : GaussianInt}
   rw [normInt_eq_natCast_normNat, zeroNorm]
   rfl
 end Purelib.Data.GaussianInt.Norm.Basic
-
-end
 
 end

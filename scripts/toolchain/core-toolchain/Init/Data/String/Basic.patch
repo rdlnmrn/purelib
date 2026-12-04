@@ -25,12 +25,12 @@
  theorem ByteArray.IsValidUTF8.push {b : ByteArray} (h : IsValidUTF8 b) {c : Char} (hc : c.utf8Size = 1) :
 @@ -72,18 +86,18 @@
  -/
- @[inline, expose]
+ @[inline, expose, implicit_reducible]
  def ByteArray.utf8Decode? (b : ByteArray) : Option (Array Char) :=
 -  go 0 #[] (by simp)
 +  go 0 #[] (Nat.zero_le _)
  where
-   @[semireducible]
+   @[semireducible, implicit_reducible]
    go (i : Nat) (acc : Array Char) (hi : i ≤ b.size) : Option (Array Char) :=
      if i < b.size then
        match h : utf8DecodeChar? b i with
@@ -95,7 +95,7 @@
  
  @[simp]
  theorem ByteArray.validateUTF8_eq_true_iff {b : ByteArray} :
-@@ -455,33 +469,123 @@
+@@ -497,33 +511,123 @@
      refine ⟨(l.utf8Encode ++ b).utf8Decode?.get hx |>.toList, ?_, by simp⟩
      exact List.toArray_inj (Option.some_inj.1 (by simp [← h]))
  
@@ -239,7 +239,7 @@
  
  theorem Pos.Raw.isValid_iff_exists_append {s : String} {p : Pos.Raw} :
      p.IsValid s ↔ ∃ s₁ s₂ : String, s = s₁ ++ s₂ ∧ p = s₁.rawEndPos := by
-@@ -617,34 +721,74 @@
+@@ -654,34 +758,74 @@
        rw [List.reverse_cons]
        exact append_singleton _ _ ih
  
@@ -340,7 +340,7 @@
  
  /--
  Returns `true` if `p` is a valid UTF-8 position in the string `s`.
-@@ -710,16 +854,6 @@
+@@ -747,16 +891,6 @@
      · rw [getUTF8Byte]
        exact ByteArray.isUTF8FirstByte_of_isSome_utf8DecodeChar? h
  
@@ -357,7 +357,7 @@
  
  theorem isUTF8FirstByte_getUTF8Byte_zero {b : String} {h} : (b.getUTF8Byte 0 h).IsUTF8FirstByte :=
    b.isValidUTF8.isUTF8FirstByte_getElem_zero _
-@@ -727,32 +861,50 @@
+@@ -764,32 +898,50 @@
  set_option backward.isDefEq.respectTransparency false in
  theorem Pos.Raw.isValidUTF8_extract_iff {s : String} (p₁ p₂ : Pos.Raw) (hle : p₁ ≤ p₂) (hle' : p₂ ≤ s.rawEndPos) :
      (s.toByteArray.extract p₁.byteIdx p₂.byteIdx).IsValidUTF8 ↔ p₁ = p₂ ∨ (p₁.IsValid s ∧ p₂.IsValid s) := by
@@ -432,7 +432,7 @@
  
  theorem Pos.Raw.isValid_iff_isValidUTF8_extract_utf8ByteSize {s : String} {p : Pos.Raw} :
      p.IsValid s ↔ p ≤ s.rawEndPos ∧ (s.toByteArray.extract p.byteIdx s.utf8ByteSize).IsValidUTF8 := by
-@@ -766,13 +918,13 @@
+@@ -803,13 +955,13 @@
      (s.toByteArray.extract pos₁.offset.byteIdx pos₂.offset.byteIdx).IsValidUTF8 := by
    by_cases h : pos₁ ≤ pos₂
    · exact (Pos.Raw.isValidUTF8_extract_iff _ _   h pos₂.isValid.le_rawEndPos).2 (Or.inr ⟨pos₁.isValid, pos₂.isValid⟩)
@@ -453,7 +453,7 @@
  
  /--
  Copies a region of a string to a new string.
-@@ -870,7 +1022,23 @@
+@@ -907,7 +1059,23 @@
  
  theorem Pos.Raw.isValidForSlice_iff_isUTF8FirstByte {s : Slice} {p : Pos.Raw} :
      p.IsValidForSlice s ↔ (p = s.rawEndPos ∨ (∃ (h : p < s.rawEndPos), (s.getUTF8Byte p h).IsUTF8FirstByte)) := by
@@ -478,7 +478,7 @@
  
  theorem Pos.Raw.isValidForSlice_iff_exists_append {s : Slice} {p : Pos.Raw} :
      p.IsValidForSlice s ↔ ∃ t₁ t₂, s.copy = t₁ ++ t₂ ∧ p = t₁.rawEndPos := by
-@@ -966,11 +1134,11 @@
+@@ -1003,11 +1171,11 @@
  @[simp]
  theorem Slice.Pos.offset_str_le_offset_endExclusive {s : Slice} {pos : s.Pos} :
      pos.str.offset ≤ s.endExclusive.offset := by
@@ -495,7 +495,7 @@
  
  theorem Slice.Pos.offset_le_offset_str {s : Slice} {pos : s.Pos} :
      pos.offset ≤ pos.str.offset := by
-@@ -1554,7 +1722,7 @@
+@@ -1586,7 +1754,7 @@
    isValidForSlice := by
      obtain ⟨t₁, t₂, ht, ht'⟩ := copy_eq_append_get h
      replace ht' : pos.offset = t₁.rawEndPos := Eq.symm (String.Pos.Raw.ext ht')
@@ -504,7 +504,7 @@
      refine Pos.Raw.IsValid.append_right ?_ t₂
      rw [Pos.Raw.increaseBy_charUtf8Size]
      refine Pos.Raw.IsValid.append_left ?_ t₁
-@@ -1598,9 +1766,9 @@
+@@ -1618,9 +1786,9 @@
  @[inline, expose]
  def Slice.Pos.prevAux {s : Slice} (pos : s.Pos) (h : pos ≠ s.startPos) : String.Pos.Raw :=
    go (pos.offset.byteIdx - 1) (by
@@ -517,7 +517,7 @@
  where
    go (off : Nat) (h₁ : off < s.utf8ByteSize) : String.Pos.Raw :=
      if hbyte : (s.getUTF8Byte ⟨off⟩ h₁).IsUTF8FirstByte then
-@@ -1608,11 +1776,11 @@
+@@ -1628,11 +1796,11 @@
      else
        have : 0 ≠ off := by
          intro h

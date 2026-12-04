@@ -2,14 +2,12 @@ module
 
 import Purelib.Approximation.Rational.QuadraticTarget.Basic
 public import Purelib.Approximation.Rational.QuadraticTarget.Resource
-import Purelib.Data.Gaussian.Basic
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.Approximation.Height.Budget
 import Purelib.RationalFunctions.Residual.Local.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 section
@@ -52,16 +50,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.RationalFunctions.Approximation.Height.Resource
 

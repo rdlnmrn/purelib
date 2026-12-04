@@ -15,7 +15,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Periods.CenteredBilinearPath
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartPaths
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RecastJoins
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover

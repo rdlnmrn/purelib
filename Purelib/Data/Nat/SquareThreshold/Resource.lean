@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.Nat.SquareThreshold.Basic
 import Purelib.Data.Nat.Subtraction
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Data.Nat.Basic
 

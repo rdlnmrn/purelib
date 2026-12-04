@@ -55,7 +55,7 @@ example (box : Box) : ((literalCertificate box).polynomialAt (1 / 2)).coeffs = [
   change ((if (1 / 2 : Rational) = 0 then literalBase
     else if (1 / 2 : Rational) = 1 then literalBase + DensePolynomial.constant 1
     else literalBase + DensePolynomial.scale (⟨1 / 2, 0⟩ : Canonical) (DensePolynomial.constant 1))).coeffs = [5 / 2]
-  rw [if_neg (by decide), if_neg (by decide)]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide)]
   decide
 
 /-- Reversing the actual forward certificate retains its original leading-zero table at the reversed endpoint. -/

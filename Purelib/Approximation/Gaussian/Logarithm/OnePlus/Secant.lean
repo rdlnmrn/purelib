@@ -8,7 +8,6 @@ import Purelib.Polynomial.Ascending.Rational.Derivative
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 public import Purelib.Polynomial.Ascending.Rational.Secant
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 
 open Purelib.Data.Gaussian.Basic (Canonical)

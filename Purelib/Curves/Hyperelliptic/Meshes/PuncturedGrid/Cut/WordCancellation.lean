@@ -5,7 +5,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Surface.Word.NormalForm
 public import Purelib.Topology.Surface.Word.PairedWord
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordNormalForm
 public import Purelib.Topology.Surface.Word.ZeroReduction
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -14,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -25,7 +23,6 @@ import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
-import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.SignedWord
 
 open Purelib.Riemann

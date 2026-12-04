@@ -30,7 +30,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Field.Defs

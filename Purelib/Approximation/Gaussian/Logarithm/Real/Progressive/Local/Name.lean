@@ -1,4 +1,7 @@
 module
+public import Purelib.Approximation.Gaussian.Logarithm.Local.Primitive
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
+import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Logarithm.Rational.Sample
 public import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Gaussian.Norm.Basic
@@ -8,19 +11,19 @@ import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Sampling
 import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Sequence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 
 open Purelib
@@ -66,7 +69,7 @@ theorem domainSample_later_close {input :
     Data.Gaussian.Norm.Basic.normSq
       (Sample.sampleFrom (Sequence.chartSamples input chart) newIndex -
         Sample.sampleFrom (Sequence.chartSamples input chart) oldIndex) ≤
-      Geometric.Basic.quarterRadius Sample.errorScale oldIndex :=
+      quarterRadius Sample.errorScale oldIndex :=
   Sample.sampleFrom_later_close (Sequence.chartSamples input chart) indexOrder
 
 /-- Every chart logarithm sample has squared norm at most four. -/
@@ -83,9 +86,9 @@ norm bound. -/
 def approximation (input :
   Named) (chart : Domain.Chart input) : ApproximationData where
   sample := domainSample input chart
-  radiusSq := Geometric.Basic.quarterRadius Sample.errorScale
+  radiusSq := quarterRadius Sample.errorScale
   radiusSq_nonneg index :=
-    Geometric.Basic.quarterRadius_nonneg Sample.errorScale_nonneg index
+    quarterRadius_nonneg Sample.errorScale_nonneg index
   later_close := domainSample_later_close chart
   refineIndex current target _ :=
     Search.firstQuarterBelow Sample.errorScale current target
@@ -102,6 +105,49 @@ def approximation (input :
 def named (input :
   Named) (chart : Domain.Chart input) : Named :=
   (approximation input chart).toNamed
+end Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Name
+
+end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Name
+
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
+open Purelib.Riemann.Periods
+open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
+
+/-- The original exact real input names the same finite Cayley source through its actual local logarithm controller.
+
+Every possible original input reading is the supplied physical rational
+coordinate. Its retained chart and same reduced source cache determine
+both finite sample streams. Their equality constructs the operational
+comparison; no source-output or integral relation is supplied.
+-/
+def source_equivalent_ofExact (input : Named) (chart : Domain.Chart input) (value : Rational)
+    (inputOriginal : ∀ candidate, input.process.Possible input.state candidate → candidate = coordinate value)
+    (reduced : Canonical)
+    (reducedOriginal : reduced = coordinate (Rat.Logarithm.Reduction.reducedArgument value))
+    (bound : Purelib.Data.Gaussian.Norm.Basic.normSq reduced ≤ 1 / 9)
+    (source : GeometricApproximation) (sourceOriginal : source = Logarithm.Local.Primitive.source reduced bound) :
+    Gaussian.Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed source).name (named input chart) := by
+  exact Gaussian.Sequence.Name.Equivalence.approximationEquivalent_toNamed
+    (Gaussian.Sequence.Equivalence.approximationEquivalentOfSamplesEq
+      source.toApproximation (approximation input chart)
+      (by
+        intro depth
+        have original := inputOriginal _ (Gaussian.Name.Sampling.Log.inputWitness_possible_start input depth)
+        have scalar := congrArg Purelib.Data.Gaussian.Basic.re original
+        change Sampling.inputSample input depth = value at scalar
+        change source.sample depth = Logarithm.Rational.Sample.sample (Sampling.inputSample input depth) depth
+        rewrite [sourceOriginal]
+        change Logarithm.Local.Horner.Sample.sample reduced depth =
+          Logarithm.Rational.Sample.sample (Sampling.inputSample input depth) depth
+        rewrite [scalar, Logarithm.Rational.Sample.sample_eq_local, ← reducedOriginal]
+        rfl))
+
 end Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Name
 
 end

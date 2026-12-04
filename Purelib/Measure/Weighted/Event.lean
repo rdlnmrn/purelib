@@ -5,7 +5,6 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.Weighted.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -314,15 +313,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite concentration inside one completed CCL cylinder
-
-A finite probability law of explicitly supplied realizations of one completed
-prefix is concentrated because the CCL cylinder has a rational diameter.
-The statements quantify only over the displayed finite distribution and its
-realization certificates; no distribution on the full cylinder is formed.
--/
-
 namespace Purelib.CCL.Measure.CylinderConcentration
 
 open Purelib in
@@ -348,18 +338,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Concentration of squared-sensitive probes inside one finite CCL cylinder
-
-For a probe satisfying a squared-separation sensitivity estimate, CCL's
-`2^-k` squared-chordal cylinder contraction gives a `factor * 2^-k` second
-moment bound directly.  This is the natural rate for nonconstant Lipschitz
-observables and avoids selecting a square root.
-
-Every statement concerns an explicitly supplied finite distribution and
-finite realization traces.  No measure on an infinite cylinder is formed.
--/
 
 namespace Purelib.CCL.Measure.SquaredCylinderConcentration
 
@@ -387,15 +365,6 @@ end Purelib.CCL.Measure.SquaredCylinderConcentration
 end
 
 section
-/-!
-# Exact finite absorption from a decreasing rank
-
-An absorbing Boolean event and a displayed natural-valued rank give an exact
-finite hitting theorem when every transition outside the event either enters
-the event or strictly decreases the rank.  The proof follows atom-table
-membership through finite binds.  It uses no limiting argument, infinite
-path, compactness principle, or choice.
--/
 
 @[expose] public section
 

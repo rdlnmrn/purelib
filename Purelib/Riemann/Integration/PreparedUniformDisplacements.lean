@@ -4,7 +4,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -23,6 +23,7 @@ import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.LinearAlgebra.Norm.GaussianRigidity
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -97,7 +98,7 @@ open Purelib.Data in
 /-- The common step's squared norm equals the parent geometric movement scaled by the dyadic quarter-radius. -/
 private theorem step_norm {parent : CenteredEdge curve source} (block : DirectParentBlock parent) :
     normSq (step block) =
-      Rational.Geometric.Basic.quarterRadius
+      quarterRadius
       (PreparedDirectDyadicRefinements.geometricMovement parent.edge.segment parent.edge.left.parameter
         parent.edge.request.endpoint.parameter) block.depth := by
   rw [step, Gaussian.Field.normSq_div _ _ (dyadic_nonzero _), dyadic_norm]

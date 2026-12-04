@@ -16,7 +16,6 @@ open Purelib.Data
 open Purelib
 
 section
-section
 public section
 
 /-!
@@ -108,22 +107,8 @@ end Purelib.Topology.Knot.Braid.Word
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Coprime torus braids close to knots
-
-This file proves the constructive coprime case of the torus-link component
-theorem.  Each positive band decreases the finite strand label by one, with a
-displayed wrap count.  Telescoping those finite equalities shows that a return
-after `k` bands forces the strand count to divide `k`.  A stored Bézout
-certificate then cancels the `q` factor for the braid
-`(σ₁…σₚ₋₁)^q`, ruling out every early return when `p` and `q` are
-coprime.
--/
 
 namespace Purelib.Topology.Knot.Braid.Word
 

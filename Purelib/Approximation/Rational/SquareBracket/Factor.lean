@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.Rat.Fraction.Constants
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Approximation.Rational.SquareBracket.Basic
 public import Purelib.Approximation.Rational.SquareBracket.Dyadic
 import Purelib.Approximation.Rational.SquareBracket.Interval
@@ -11,19 +11,17 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Approximation.Rational.SquareBracket.Refinement
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -109,7 +107,7 @@ constructive_injectivity AdjustableBracket
 
 /-- The coefficient-computed number of bisections required for a requested multiplicative square factor. -/
 @[expose] def refinementFuel (factor : Fraction.Rational) : Nat :=
-  Contraction.geometricDepth 1 (factorGap factor)
+  Depth.geometricDepth 1 (factorGap factor)
 
 /-- Select a rational square bracket with any displayed factor greater than one.
 
@@ -125,7 +123,7 @@ retained refinement, with both square comparisons at the original target. -/
   let gap := factorGap factor
   have gapPositive : 0 < gap := factorGap_pos factorGreater
   have halfPowerLeGap : (1 / 2 : Fraction.Rational) ^ fuel ≤ gap := by
-    have geometric := Contraction.geometricDepth_sufficient
+    have geometric := Depth.geometricDepth_sufficient
       (width := (1 : Fraction.Rational)) (epsilon := gap)
       (by decide) gapPositive
     change (2 / 3 : Fraction.Rational) ^ fuel * 1 ≤ gap at geometric

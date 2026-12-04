@@ -11,6 +11,7 @@ import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Original regular-chart sources for synchronized Legendre differential models
 
@@ -198,6 +199,7 @@ namespace Cache
 end Cache
 namespace Request
 
+open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian
 open Basic.DensePolynomial
@@ -304,14 +306,14 @@ private theorem primitive_derivative_readback {box : InverseRootPolynomial.Box}
     (numerator primitive : InverseRootPolynomial.Polynomial) (index : Nat)
     (readback : ∀ point, primitive.eval point = numerator.eval point * model.value.eval point ^ (index + 1))
     (point : Canonical) :
-    (Derivative.derivative primitive).eval point =
-      (Derivative.derivative (numerator * Power.power model.value (index + 1))).eval point := by
+    (Dense.Derivative.derivative primitive).eval point =
+      (Dense.Derivative.derivative (numerator * Power.power model.value (index + 1))).eval point := by
   have same : (primitive - numerator * Power.power model.value (index + 1)).isZero = true := by
     apply Extensionality.isZero_of_eval_eq_zero
     intro sample
     rw [eval_sub, readback sample, eval_mul, Power.eval_power]
     exact sub_self _
-  exact Derivative.eval_derivative_eq_of_sub_isZero same point
+  exact Dense.Derivative.eval_derivative_eq_of_sub_isZero same point
 
 /-- The original finite connection identity uses the exact same cached cleared primitive coefficient. -/
 private theorem connection_defect {box : InverseRootPolynomial.Box}
@@ -321,13 +323,15 @@ private theorem connection_defect {box : InverseRootPolynomial.Box}
     (readback : ∀ point, primitive.eval point = reduction.primitiveNumerator.eval point * model.value.eval point)
     (coefficient : InverseRootPolynomial.Polynomial)
     (coefficientReadback : ∀ point, coefficient.eval point =
-      2 * (Paths.polynomial parameter).eval point * (Derivative.derivative reduction.primitiveNumerator).eval point -
-        reduction.primitiveNumerator.eval point * (Derivative.derivative (Paths.polynomial parameter)).eval point)
+      2 * (Paths.polynomial parameter).eval point *
+        (Dense.Derivative.derivative reduction.primitiveNumerator).eval point -
+        reduction.primitiveNumerator.eval point * (Dense.Derivative.derivative (Paths.polynomial parameter)).eval point)
     (point : Canonical) :
     Clearance.connectionDenominator parameter *
         (InverseRootPolynomial.half *
           (reduction.parameterDerivativeNumerator.eval point * model.value.eval point ^ 3)) -
-      reduction.basisNumerator.eval point * model.value.eval point - (Derivative.derivative primitive).eval point =
+      reduction.basisNumerator.eval point * model.value.eval point -
+        (Dense.Derivative.derivative primitive).eval point =
     -(reduction.basisNumerator.eval point * model.value.eval point * model.residual.eval point) -
       primitiveMismatch model reduction.primitiveNumerator coefficient 0 point := by
   rw [primitive_derivative_readback model reduction.primitiveNumerator primitive 0
@@ -346,7 +350,7 @@ private theorem connection_defect {box : InverseRootPolynomial.Box}
     ring1
   rw [coefficientEqual] at identity
   change _ = -(reduction.basisNumerator.eval point * model.value.eval point * model.residual.eval point) -
-    ((Derivative.derivative (reduction.primitiveNumerator * Power.power model.value 1)).eval point -
+    ((Dense.Derivative.derivative (reduction.primitiveNumerator * Power.power model.value 1)).eval point -
       InverseRootPolynomial.half * coefficient.eval point * model.value.eval point ^ 3)
   exact identity
 
@@ -354,8 +358,8 @@ private theorem connection_defect {box : InverseRootPolynomial.Box}
 theorem zero_error_le (request : Request cache current target) {point : Canonical}
     (inside : patch.box.Contains point) :
     Norm.Basic.normSq
-      (request.rows.zero.eval point - (Derivative.derivative request.models.primitiveZero).eval point) ≤
-        Geometric.Basic.quarterRadius cache.scale request.selection.stage := by
+      (request.rows.zero.eval point - (Dense.Derivative.derivative request.models.primitiveZero).eval point) ≤
+        quarterRadius cache.scale request.selection.stage := by
   have pointInside := patch.box_refines.contains inside
   have bound := cache.zeroRemainder.connection_bound cache.zeroDelta request.selection.stage pointInside
   have primitiveReadback (sample : Canonical) : request.models.primitiveZero.eval sample =
@@ -364,9 +368,9 @@ theorem zero_error_le (request : Request cache current target) {point : Canonica
     rfl
   have coefficientReadback (sample : Canonical) : cache.zeroDelta.coefficient.eval sample =
       2 * (Paths.polynomial parameter).eval sample *
-          (Derivative.derivative cache.zeroReduction.primitiveNumerator).eval sample -
+          (Dense.Derivative.derivative cache.zeroReduction.primitiveNumerator).eval sample -
         cache.zeroReduction.primitiveNumerator.eval sample *
-          (Derivative.derivative (Paths.polynomial parameter)).eval sample := by
+          (Dense.Derivative.derivative (Paths.polynomial parameter)).eval sample := by
     rw [cache.zeroDelta.coefficient_eq, cache.zeroDelta.factor_eq, Nat.cast_zero, zero_add, one_mul]
   have identity := connection_defect cache.zeroReduction request.model request.models.primitiveZero
     primitiveReadback cache.zeroDelta.coefficient coefficientReadback point
@@ -374,14 +378,14 @@ theorem zero_error_le (request : Request cache current target) {point : Canonica
   rw [← cache.zeroReduction_eq] at actual
   rw [actual, identity]
   rw [request.model_eq, Norm.Basic.normSq_eq_canonical]
-  exact bound.trans (Geometric.Basic.quarterRadius_scale_mono cache.zeroScale_le request.selection.stage)
+  exact bound.trans (quarterRadius_scale_mono cache.zeroScale_le request.selection.stage)
 
 /-- The cached original second connection coefficient and primitive share the computed common source bound. -/
 theorem one_error_le (request : Request cache current target) {point : Canonical}
     (inside : patch.box.Contains point) :
     Norm.Basic.normSq
-      (request.rows.one.eval point - (Derivative.derivative request.models.primitiveOne).eval point) ≤
-        Geometric.Basic.quarterRadius cache.scale request.selection.stage := by
+      (request.rows.one.eval point - (Dense.Derivative.derivative request.models.primitiveOne).eval point) ≤
+        quarterRadius cache.scale request.selection.stage := by
   have pointInside := patch.box_refines.contains inside
   have bound := cache.oneRemainder.connection_bound cache.oneDelta request.selection.stage pointInside
   have primitiveReadback (sample : Canonical) : request.models.primitiveOne.eval sample =
@@ -390,16 +394,16 @@ theorem one_error_le (request : Request cache current target) {point : Canonical
     rfl
   have coefficientReadback (sample : Canonical) : cache.oneDelta.coefficient.eval sample =
       2 * (Paths.polynomial parameter).eval sample *
-          (Derivative.derivative cache.oneReduction.primitiveNumerator).eval sample -
+          (Dense.Derivative.derivative cache.oneReduction.primitiveNumerator).eval sample -
         cache.oneReduction.primitiveNumerator.eval sample *
-          (Derivative.derivative (Paths.polynomial parameter)).eval sample := by
+          (Dense.Derivative.derivative (Paths.polynomial parameter)).eval sample := by
     rw [cache.oneDelta.coefficient_eq, cache.oneDelta.factor_eq, Nat.cast_zero, zero_add, one_mul]
   have identity := connection_defect cache.oneReduction request.model request.models.primitiveOne
     primitiveReadback cache.oneDelta.coefficient coefficientReadback point
   have actual := request.rows.one_form point
   rw [← cache.oneReduction_eq] at actual
   rw [actual, identity, request.model_eq, Norm.Basic.normSq_eq_canonical]
-  exact bound.trans (Geometric.Basic.quarterRadius_scale_mono cache.oneScale_le request.selection.stage)
+  exact bound.trans (quarterRadius_scale_mono cache.oneScale_le request.selection.stage)
 
 /-- A denominator-cleared scalar primitive identity identifies the same retained half coefficient. -/
 private theorem half_coefficient {E N : Canonical} (cleared : 2 * E = N) :
@@ -422,7 +426,7 @@ private theorem scalar_defect {box : InverseRootPolynomial.Box}
     (point : Canonical) :
     3 * parameter * (1 - parameter) * Polynomials.baseValue point ^ 2 * model.value.eval point ^ 5 +
         2 * (1 - 2 * parameter) * Polynomials.baseValue point * model.value.eval point ^ 3 - model.value.eval point -
-        (Derivative.derivative primitive).eval point =
+        (Dense.Derivative.derivative primitive).eval point =
       model.residual.eval point *
           (2 * (1 - 2 * parameter) * Polynomials.baseValue point * model.value.eval point ^ 3 -
             model.value.eval point * (2 - model.residual.eval point)) -
@@ -440,8 +444,8 @@ private theorem scalar_defect {box : InverseRootPolynomial.Box}
 theorem scalar_error_le (request : Request cache current target) {point : Canonical}
     (inside : patch.box.Contains point) :
     Norm.Basic.normSq
-      (request.rows.scalar.eval point - (Derivative.derivative request.models.scalarPrimitive).eval point) ≤
-        Geometric.Basic.quarterRadius cache.scale request.selection.stage := by
+      (request.rows.scalar.eval point - (Dense.Derivative.derivative request.models.scalarPrimitive).eval point) ≤
+        quarterRadius cache.scale request.selection.stage := by
   have pointInside := patch.box_refines.contains inside
   have bound := cache.scalarRemainder.scalar_bound cache.scalarDelta request.selection.stage pointInside
   have primitiveReadback := request.models.scalarPrimitive_eval
@@ -458,9 +462,9 @@ theorem scalar_error_le (request : Request cache current target) {point : Canoni
         cache.scalarDelta.coefficient.eval sample := by
       rw [sameCoefficient]
       calc
-        _ = 2 * (Derivative.derivative cache.scalarReduction.primitiveNumerator).eval sample *
+        _ = 2 * (Dense.Derivative.derivative cache.scalarReduction.primitiveNumerator).eval sample *
             (Paths.polynomial parameter).eval sample - 3 * cache.scalarReduction.primitiveNumerator.eval sample *
-              (Derivative.derivative (Paths.polynomial parameter)).eval sample := cleared
+              (Dense.Derivative.derivative (Paths.polynomial parameter)).eval sample := cleared
         _ = _ := by ring1
     have result := half_coefficient same
     have residualEqual : cache.scalarReduction.residualNumerator =
@@ -485,7 +489,7 @@ theorem scalar_error_le (request : Request cache current target) {point : Canoni
     rfl
   rw [sameCoefficient] at bound
   rw [request.rows.scalar_form, identity, request.model_eq, Norm.Basic.normSq_eq_canonical]
-  exact bound.trans (Geometric.Basic.quarterRadius_scale_mono cache.scalarScale_le request.selection.stage)
+  exact bound.trans (quarterRadius_scale_mono cache.scalarScale_le request.selection.stage)
 
 end Request
 

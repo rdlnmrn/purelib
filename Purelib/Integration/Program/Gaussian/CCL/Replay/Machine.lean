@@ -1,9 +1,7 @@
 module
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
-import Purelib.Computation.Query.Program
 import Purelib.Computation.Query.Iteration
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.CCL.Transducer.Replay.Machine.Basic
@@ -15,9 +13,9 @@ import Purelib.Computation.Query.Replay
 /-!
 # Finite numerical controller and adaptive replay
 
-The finite query construction consumes retained pending bits before querying
-the shared controller. Failures stop subsequent finite steps. Both ordinary
-replay and expanded model reads compile or substitute this same construction.
+The finite replay operations consume retained pending bits before querying
+the shared controller. Failures stop subsequent finite steps. Expanded model
+reads thread acquisition state through the corresponding operations.
 -/
 
 @[expose] public section
@@ -25,26 +23,17 @@ replay and expanded model reads compile or substitute this same construction.
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Machine
 
 open Purelib.CCL.Progressive
-open Purelib.Computation.Query (Program Protocol)
+open Purelib.Computation.Query (Protocol)
 open Purelib.Data.CCL.Transducer
 open Purelib.Integration.Program.Gaussian.CCL.Replay
-
-/-- Construct the next pending-bit emission or one controller emission when the retained queue is empty.
-
-The original mode and emitted prefix remain fixed until the same checked
-controller result is consumed. Explicit failures retain their original boundary.
--/
-def nextBitProgram (control : IntegrationReplay.Control) (machine : Replay.Machine) :
-    IntegrationReplay.QueryProgram (Except Replay.Failure Replay.Machine) :=
-  match machine.pending with
-  | bit :: rest => .pure (.ok ⟨machine.mode, machine.emitted ++ [bit], rest⟩)
-  | [] => (Controller.stepProgram control machine.mode).map fun result =>
-      result.bind (Replay.Machine.Consume.consume machine.emitted)
 
 /-- Execute the shared next-bit construction, consuming the actual retained pending queue. -/
 def nextBit (control : IntegrationReplay.Control) (machine : Replay.Machine) :
     IntegrationReplay.QueryComputation (Except Replay.Failure Replay.Machine) :=
-  (nextBitProgram control machine).protocol
+  match machine.pending with
+  | bit :: rest => .pure (.ok ⟨machine.mode, machine.emitted ++ [bit], rest⟩)
+  | [] => (Controller.step control machine.mode).map fun result =>
+      result.bind (Replay.Machine.Consume.consume machine.emitted)
 
 /-- Next-bit execution retains the exact queue, controller result and complete ordered model-query log. -/
 theorem nextBit_run (control : IntegrationReplay.Control) (machine : Replay.Machine)
@@ -54,24 +43,37 @@ theorem nextBit_run (control : IntegrationReplay.Control) (machine : Replay.Mach
       | bit :: rest => .pure (.ok ⟨machine.mode, machine.emitted ++ [bit], rest⟩)
       | [] => (Controller.step control machine.mode).map fun result =>
           result.bind (Replay.Machine.Consume.consume machine.emitted)) :
-        IntegrationReplay.QueryComputation (Except Replay.Failure Replay.Machine)).run oracle := by
-  unfold nextBit nextBitProgram
-  cases machine.pending with
-  | cons bit rest => rfl
-  | nil => exact Program.map_execution _ _ oracle
-
-/-- Construct the displayed finite advance, preserving encountered failure and the same pending-bit steps. -/
-def advanceProgram (control : IntegrationReplay.Control) (machine : Replay.Machine) (count : Nat) :
-    IntegrationReplay.QueryProgram (Except Replay.Failure Replay.Machine) :=
-  Program.iterate (fun result =>
-    match result with
-    | .error error => .pure (.error error)
-    | .ok current => nextBitProgram control current) count (.ok machine)
+        IntegrationReplay.QueryComputation (Except Replay.Failure Replay.Machine)).run oracle := rfl
 
 /-- Execute the shared finite machine advance construction. -/
 def advance (control : IntegrationReplay.Control) (machine : Replay.Machine) (count : Nat) :
     IntegrationReplay.QueryComputation (Except Replay.Failure Replay.Machine) :=
-  (advanceProgram control machine count).protocol
+  Protocol.iterate (fun result =>
+    match result with
+    | .error error => .pure (.error error)
+    | .ok current => nextBit control current) count (.ok machine)
+
+/-- Emit one bit or run one controller step using the actual current acquisition state. -/
+def nextBitUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
+    (control : IntegrationReplay.Control)
+    (reader : Nat → State → Protocol Question Reply (Except Error (IntegrationReplay.CachedModel × State)))
+    (machine : Replay.Machine) (state : State) :
+    Protocol Question Reply (Except Error (Except Replay.Failure Replay.Machine × State)) :=
+  match machine.pending with
+  | bit :: rest => Protocol.pure (.ok (.ok ⟨machine.mode, machine.emitted ++ [bit], rest⟩, state))
+  | [] => (Controller.stepUsing control reader machine.mode state).map fun result => result.map fun (emission, next) =>
+      (emission.bind (Replay.Machine.Consume.consume machine.emitted), next)
+
+/-- Advance the actual machine for the requested finite bit count, threading model acquisition state. -/
+def advanceUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
+    (control : IntegrationReplay.Control)
+    (reader : Nat → State → Protocol Question Reply (Except Error (IntegrationReplay.CachedModel × State))) :
+    Nat → Replay.Machine → State → Protocol Question Reply (Except Error (Except Replay.Failure Replay.Machine × State))
+  | 0, machine, state => Protocol.pure (.ok (.ok machine, state))
+  | count + 1, machine, state => (nextBitUsing control reader machine state).bind fun result => match result with
+    | .error error => Protocol.pure (.error error)
+    | .ok (.error failure, next) => Protocol.pure (.ok (.error failure, next))
+    | .ok (.ok nextMachine, next) => advanceUsing control reader count nextMachine next
 
 /-- Finite advance execution preserves every actual bit step, explicit failure and complete ordered model-query log. -/
 theorem advance_run (control : IntegrationReplay.Control) (machine : Replay.Machine) (count : Nat)
@@ -80,11 +82,7 @@ theorem advance_run (control : IntegrationReplay.Control) (machine : Replay.Mach
       (Protocol.iterate (fun result =>
         match result with
         | .error error => .pure (.error error)
-        | .ok current => nextBit control current) count (.ok machine)).run oracle := by
-  rewrite [advance, advanceProgram, Program.iterate_execution]
-  apply Protocol.iterate_execution_eq _ _ _ _ oracle
-  intro result
-  cases result <;> rfl
+        | .ok current => nextBit control current) count (.ok machine)).run oracle := rfl
 
 /-- Replaying the exact recorded query trace recovers the original finite advance result. -/
 theorem advance_replay (control : IntegrationReplay.Control) (machine : Replay.Machine) (count : Nat)

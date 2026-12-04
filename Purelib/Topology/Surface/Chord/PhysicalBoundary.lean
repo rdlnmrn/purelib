@@ -11,7 +11,6 @@ import Purelib.Topology.Surface.Cut.Spanning
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Surface.Chord.Spanning
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -87,7 +86,8 @@ theorem boundary_zero (coordinate : ChordCycleBank.ChordCoordinate word) (integr
       apply (FiniteSum.Fin.sumFin_congr ?_).trans FiniteSum.Fin.sumFin_zero
       intro column
       change (integral.paired index column + (Data.Vector.Basic.vectorOfFn fun _ => (0 : Int)) column) * _ = 0
-      rw [integral.paired_eq, side, Bool.true_or, if_pos rfl, Data.Vector.Basic.vectorOfFn_apply, zero_add, zero_mul]
+      rw [integral.paired_eq, side, Bool.true_or, ite_eq_left rfl, Data.Vector.Basic.vectorOfFn_apply,
+        zero_add, zero_mul]
   | paired index side chord route =>
       refine (FiniteSum.Fin.sumFin_congr ?_).trans (Coordinates.coordinates_boundary_zero chord closed vertex)
       intro column

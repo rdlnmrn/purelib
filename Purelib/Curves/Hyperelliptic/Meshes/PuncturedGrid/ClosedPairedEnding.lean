@@ -19,7 +19,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedSheetReplay
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -28,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchArea
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder

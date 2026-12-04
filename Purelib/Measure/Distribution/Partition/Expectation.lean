@@ -1,11 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Distribution.Partition.Basic
 import Purelib.Measure.Event.Family
 import Purelib.Measure.Event.IndicatorFamily

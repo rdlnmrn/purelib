@@ -19,7 +19,6 @@ public import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchHoleSourceComparison
 public import Purelib.Topology.Surface.Word.GeneratorValuations
 import Batteries.Logic
 import Init.Core
@@ -30,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops

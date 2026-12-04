@@ -61,7 +61,7 @@ that state as its initial state, checks bounded rounded-center candidates and
 falls back to total winding-one subdivision when none is accepted. Its API
 does not report which branch supplied the resulting state.
 -/
-private def run (label : String) (indices : List Nat)
+private def run (inputControl : WindingCheckpoint.Control IO) (label : String) (indices : List Nat)
     {polynomial : CoherentRoot.GaussianPolynomial}
     (input : Input polynomial) (initial : WindingOneState polynomial ambient)
     (initialEq : initial.box = ambient) (acquire : Bool := false)
@@ -84,7 +84,7 @@ private def run (label : String) (indices : List Nat)
     | some directory =>
         report "accelerated-original-zero-begin"
         let zero ← CoherentRootCheckpoint.stateAt original input retainedElimination (fun _ _ _ => rfl)
-          ⟨true, pure (), false⟩ ⟨true, pure (), none⟩ directory 0
+          ⟨true, pure (), false⟩ (inputControl.withPolicy true (pure ()) none) directory 0
         unless zero.val.box.anchor = initial.box.anchor do
           throw (IO.userError "original state zero lost its unchanged initial reading")
         report "accelerated-original-zero-end"
@@ -95,7 +95,7 @@ private def run (label : String) (indices : List Nat)
           { current : WindingOneState polynomial ambient // current = original.stateAt 1 })
     | some directory => do
         let restored ← CoherentRootCheckpoint.stateAt original input retainedElimination (fun _ _ _ => rfl)
-          ⟨true, pure (), false⟩ ⟨true, pure (), none⟩ directory 1
+          ⟨true, pure (), false⟩ (inputControl.withPolicy true (pure ()) none) directory 1
         report ("accelerated-original-reused root=" ++ label ++ " index=1 producers=forbidden")
         pure restored
   let paid := CoherentRoot.Refinement.ofTargetFromState original 1 1 (by decide)
@@ -142,32 +142,36 @@ end TestPurelib.Riemann.AcceleratedRootMain
 open TestPurelib.Riemann
 
 /-- Measure only the selected finite root prefix without scheduling another case. -/
-public def main (arguments : List String) : IO Unit := do
+private def mainWithInput (inputControl : WindingCheckpoint.Control IO) (arguments : List String) : IO Unit := do
   match arguments with
   | ["--sqrt2-one"] =>
-      AcceleratedRootMain.run "sqrt2" [1]
+      AcceleratedRootMain.run inputControl "sqrt2" [1]
         (Power.powerInput ⟨2, by decide⟩ (by decide))
         Power.squareInitial Power.squareInitial_box
   | ["--sqrt2-seven"] =>
-      AcceleratedRootMain.run "sqrt2" [1, 2, 3, 4, 5, 6, 7]
+      AcceleratedRootMain.run inputControl "sqrt2" [1, 2, 3, 4, 5, 6, 7]
         (Power.powerInput ⟨2, by decide⟩ (by decide))
         Power.squareInitial Power.squareInitial_box
   | ["--cbrt2-seven"] =>
-      AcceleratedRootMain.run "cbrt2" [1, 2, 3, 4, 5, 6, 7]
+      AcceleratedRootMain.run inputControl "cbrt2" [1, 2, 3, 4, 5, 6, 7]
         (Power.powerInput ⟨3, by decide⟩ (by decide))
         Power.cubeInitial Power.cubeInitial_box
   | ["--cbrt2-seven-acquire"] =>
-      AcceleratedRootMain.run "cbrt2" [1, 2, 3, 4, 5, 6, 7]
+      AcceleratedRootMain.run inputControl "cbrt2" [1, 2, 3, 4, 5, 6, 7]
         (Power.powerInput ⟨3, by decide⟩ (by decide))
         Power.cubeInitial Power.cubeInitial_box true
   | ["--cbrt2-seven-acquire", directory] =>
-      AcceleratedRootMain.run "cbrt2" [1, 2, 3, 4, 5, 6, 7]
+      AcceleratedRootMain.run inputControl "cbrt2" [1, 2, 3, 4, 5, 6, 7]
         (Power.powerInput ⟨3, by decide⟩ (by decide))
         Power.cubeInitial Power.cubeInitial_box true (some (System.FilePath.mk directory))
   | ["--cbrt2-seven-acquire-cache", directory] =>
-      AcceleratedRootMain.run "cbrt2" [1, 2, 3, 4, 5, 6, 7]
+      AcceleratedRootMain.run inputControl "cbrt2" [1, 2, 3, 4, 5, 6, 7]
         (Power.powerInput ⟨3, by decide⟩ (by decide))
         Power.cubeInitial Power.cubeInitial_box true (some (System.FilePath.mk directory)) true
   | _ => throw (IO.userError
       "expected --sqrt2-one, --sqrt2-seven, --cbrt2-seven, --cbrt2-seven-acquire [SAVED_ORIGINAL_DIRECTORY] or \
         --cbrt2-seven-acquire-cache SAVED_ORIGINAL_DIRECTORY")
+
+/-- Supply the standard host actions to the checked accelerated-root dispatch. -/
+public unsafe def main (arguments : List String) : IO Unit :=
+  mainWithInput (WindingCheckpoint.Control.standardIO false (pure ()) none) arguments

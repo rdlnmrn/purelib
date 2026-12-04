@@ -1,7 +1,6 @@
 module
 import Purelib.Geometry.Stars.Regular.OrderSeven.Construction
 import Purelib.Geometry.Plane.Line.Spread.Realization
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Relations
@@ -15,8 +14,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -43,7 +41,7 @@ open Purelib.Polynomial.Recurrence
 open Purelib.Polynomial.Recurrence.Spread
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Theorem 97: regular stars of order seven

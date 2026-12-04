@@ -74,7 +74,7 @@ public theorem signedStepCellCertificate?_isSome_of_resolution
     exact Sign.Products.sub_mul_neg_of_sq_lt_sq productSquares
   unfold Prepare.signedStepCellCertificate?
   dsimp only
-  rw [dif_pos headMargin, dif_pos nextMargin, dif_pos outerOpposite]
+  rw [dite_eq_left headMargin, dite_eq_left nextMargin, dite_eq_left outerOpposite]
   rfl
 
 end Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs.Step.Resolution

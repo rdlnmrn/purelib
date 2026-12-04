@@ -5,7 +5,6 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.In
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Distance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 
@@ -55,7 +54,7 @@ theorem asReading_value : uniform.asReading.value = uniform.observation.integran
 
 variable {point : Canonical} {sheet : CoherentNamed} {apart : Named.Apart sheet.name}
     {state : sheet.name.process.State} {rootObservation : RootObservation}
-    {accuracy : Approximation.AccuracyRequest}
+    {accuracy : Data.Rat.AccuracyRequest}
     (numeric : Reading differential point sheet apart state rootObservation accuracy)
     (identity : PowerIdentity sheet 2 (curve.polynomial.eval point))
     (samePoint : point = uniform.algebraic.point)
@@ -132,7 +131,7 @@ theorem polynomial_error_le :
   exact total.trans_eq (by ring1)
 
 /-- The exact sixteenth arithmetic radius and eighth comparison request pay the factor seven halves. -/
-private theorem request_budget (accuracy : Approximation.AccuracyRequest) :
+private theorem request_budget (accuracy : Data.Rat.AccuracyRequest) :
     16 * (radiusRequest accuracy).tolerance + 4 * (comparisonRequest accuracy).tolerance +
         2 * accuracy.tolerance = (7 / 2 : Fraction.Rational) * accuracy.tolerance := by
   change 16 * (accuracy.tolerance / 16) + 4 * (accuracy.tolerance / 8) + 2 * accuracy.tolerance = _

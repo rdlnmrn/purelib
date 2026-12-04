@@ -41,7 +41,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic

@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Calculus.Jet.Quadratic.Weighted.Bounds
@@ -12,6 +10,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Fixed physical nodes and weights of the original parallel refinement
 
 Each retained original piece supplies its actual source spatial point and
@@ -129,14 +128,14 @@ theorem weights_apply (layer : Layer initial depth) (index : Fin layer.pieces.le
 /-- Every original physical weight has its internally paid dyadic bound, with one common parameter and initial span. -/
 theorem weights_normSq_le (layer : Layer initial depth) (index : Fin layer.pieces.length) :
     Norm.Basic.normSq (layer.weights index) ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (((25 / 4) * Norm.Basic.normSq (halfGap site parameter)) * initial.span.width ^ 2) depth := by
   rewrite [layer.weights_apply]
   have bound := (layer.node index).weight_normSq_le
   have member : layer.node index ∈ layer.pieces := List.getElem_mem index.isLt
-  rewrite [layer.widths (layer.node index) member, Geometric.Basic.quarterRadius_eq_mul_pow] at bound
+  rewrite [layer.widths (layer.node index) member, quarterRadius_eq_mul_pow] at bound
   exact bound.trans_eq (by
-    rewrite [Geometric.Basic.quarterRadius_eq_mul_pow]
+    rewrite [quarterRadius_eq_mul_pow]
     ring1)
 
 /-- A common original entry ceiling bounds weighted Taylor factors on the actual parallel nodes at every depth. -/

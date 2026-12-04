@@ -9,7 +9,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 import Purelib.Polynomial.Dense.Gaussian.Path.Pair.NoCommonZero
 public import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Rational.Pair.Path.NoCommonZero
 

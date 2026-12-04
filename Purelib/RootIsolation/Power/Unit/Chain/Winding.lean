@@ -5,7 +5,6 @@ import Purelib.Algebra.NatCast
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 public import Purelib.Polynomial.Winding.Polygon.Basic

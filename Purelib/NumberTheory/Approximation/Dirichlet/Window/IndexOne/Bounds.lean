@@ -35,7 +35,6 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Norm.Bounds
 
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.NumberTheory.Approximation.Dirichlet.Window.IndexTwo.Bounds

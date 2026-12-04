@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

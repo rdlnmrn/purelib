@@ -5,8 +5,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Constants
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

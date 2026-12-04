@@ -7,6 +7,7 @@ public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 public import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Original six-program Legendre source attachment
 
@@ -115,7 +116,7 @@ theorem zero_error_le (attached : Attachment frame cycle value first second) (in
       (Clearance.connectionDenominator parameter * ((first 0).integral.model index).integralSample -
         (parameter * ((value 0).integral.model index).integralSample -
           ((value 1).integral.model index).integralSample)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 1 index := by
+      quarterRadius 1 index := by
   have bound := (attached.stages index).zero_error_le
   rewrite [attached.zero_integralSample index] at bound
   exact bound
@@ -126,7 +127,7 @@ theorem one_error_le (attached : Attachment frame cycle value first second) (ind
       (Clearance.connectionDenominator parameter * ((first 1).integral.model index).integralSample -
         (parameter * ((value 0).integral.model index).integralSample -
           parameter * ((value 1).integral.model index).integralSample)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 1 index := by
+      quarterRadius 1 index := by
   have bound := (attached.stages index).one_error_le
   rewrite [attached.one_integralSample index] at bound
   exact bound
@@ -137,7 +138,7 @@ theorem scalar_error_le (attached : Attachment frame cycle value first second) (
       (4 * parameter * (1 - parameter) * ((second 0).integral.model index).integralSample +
         4 * (1 - 2 * parameter) * ((first 0).integral.model index).integralSample -
           ((value 0).integral.model index).integralSample) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 1 index := by
+      quarterRadius 1 index := by
   have bound := (attached.stages index).scalar_error_le
   rewrite [attached.scalar_integralSample index] at bound
   exact bound

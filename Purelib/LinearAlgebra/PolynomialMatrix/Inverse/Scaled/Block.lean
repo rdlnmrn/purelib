@@ -7,7 +7,6 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
 
 /-!
 # Polynomial-valued fraction-free matrix inversion

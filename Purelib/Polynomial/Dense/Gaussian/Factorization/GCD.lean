@@ -1,8 +1,6 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.GCD
@@ -14,7 +12,7 @@ import Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite irreducibility implies squarefreeness

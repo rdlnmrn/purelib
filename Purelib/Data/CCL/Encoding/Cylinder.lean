@@ -47,7 +47,8 @@ theorem rawWord_append (stem suffix : List Data.CCL.Encoding.Block) :
   | nil => rfl
   | cons block remaining inductionHypothesis =>
       simp only [-eq_self, -iff_self, List.cons_append, Block.Basic.rawWord_cons,
-        inductionHypothesis, Append.append_assoc]; try rfl
+        inductionHypothesis, Append.append_assoc]
+      rfl
 
 /-- A retained block list is no longer than its encoded bit word. -/
 theorem blocks_length_le_rawWord_length (blocks : List
@@ -57,7 +58,7 @@ theorem blocks_length_le_rawWord_length (blocks : List
   | nil => exact le_rfl
   | cons block remaining inductionHypothesis =>
       simp only [-eq_self, -iff_self, List.length_cons, Block.Basic.rawWord_cons,
-        Append.length_append]; try rfl
+        Append.length_append]
       have oneLeWord : 1 ≤ block.word.length :=
         (by decide : 1 ≤ 4).trans block.word_length_ge_four
       calc
@@ -98,21 +99,6 @@ end
 section
 public section
 
-/-!
-# Root-free L2 stability of finite CCL prefix probes
-
-Direct Lipschitz control by `chordalSq` is stronger than is natural for many
-nonconstant projective observables.  This module instead accepts the
-square-root-free estimate
-
-`rationalSeparation (probe x) (probe y) ^ 2 ≤ factor * chordalSq x y`.
-
-CCL cylinder contraction then controls exact finite powered-L2 distances.
-Finite Cauchy--Schwarz transfers that control to squared expectation error,
-and a request at the square of a supplied rational tolerance recovers an
-ordinary strict expectation-separation theorem.  No square root is selected.
--/
-
 namespace Purelib.Data.CCL.Encoding.Cylinder
 
 open Purelib.Data.CCL.Encoding in
@@ -134,19 +120,6 @@ end
 
 section
 public section
-
-/-!
-# Finite measure bounds for projectively rescaled CCL prefixes
-
-The integral CCL encoder retains arbitrary nonzero homogeneous rescalings at
-intermediate decoding stages.  Its certificates therefore use
-`ProjectiveRealizes`, rather than the canonical-tail `Realizes` relation used
-by the original prefix profile.  This module gives those exact encoder-facing
-certificates the same finite observation and rational-enclosure interface.
-
-No projective normalization, representative choice, completed point, or
-infinite continuation is introduced.
--/
 
 namespace Purelib.Data.CCL.Encoding.Cylinder
 

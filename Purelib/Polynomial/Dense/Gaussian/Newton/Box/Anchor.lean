@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 

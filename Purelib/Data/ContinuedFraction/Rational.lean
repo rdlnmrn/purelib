@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Ring.IntCast
 public import Purelib.Data.ContinuedFraction.Matrix
@@ -9,7 +8,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Rational.Equivalence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
@@ -90,6 +88,7 @@ private theorem cfEncodeFuel_reconstruct : ∀ (fuel : Nat)
       (Nat.not_succ_le_zero denominator bounded).elim
   | fuel + 1, numerator, denominator, positive, bounded => by
       rw [cfEncodeFuel]
+      dsimp only
       split
       · rename_i remainderZero
         rw [cfDecode_singleton]

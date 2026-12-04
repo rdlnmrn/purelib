@@ -1,0 +1,7 @@
+module -- shake: keep-all
+
+import TestPurelib.RationalFunctions.MappedBoxSewing.FrameChange.Domain.ConstructionCoverage
+import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.ColumnProduct
+import TestPurelib.RationalFunctions.MappedBoxSewing.FrameChange.Domain.CheckedRegression
+import TestPurelib.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Observations
+import TestPurelib.RationalFunctions.MappedBoxSewing.FrameChange.Domain.CurveRegression

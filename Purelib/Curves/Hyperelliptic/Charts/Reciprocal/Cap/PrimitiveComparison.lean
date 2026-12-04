@@ -1,6 +1,4 @@
 module
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
@@ -21,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.EndpointComparison
@@ -30,7 +27,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric
@@ -45,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.CoordinateSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

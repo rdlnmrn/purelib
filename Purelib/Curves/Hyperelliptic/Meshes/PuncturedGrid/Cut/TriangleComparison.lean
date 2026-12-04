@@ -32,7 +32,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -43,7 +42,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.SynchronizedPrimiti
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

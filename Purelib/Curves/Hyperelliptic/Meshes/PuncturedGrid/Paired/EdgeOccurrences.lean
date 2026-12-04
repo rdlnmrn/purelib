@@ -31,14 +31,12 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSheetCancellation
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.VertexLiftChoices
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -55,7 +53,6 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
 
 public section
@@ -181,13 +178,13 @@ private theorem side_projects (cell : PuncturedEdgeFaces.RegularEdgeCell base st
   | false =>
       have firstEq : cell.geometry.side.start cell.geometry.cell.box = start := by
         have retained := cell.geometry.start_eq
-        rw [orientation, if_neg (show false ≠ true by intro impossible; nomatch impossible)] at retained
+        rw [orientation, ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)] at retained
         exact retained
       have lastEq : cell.geometry.side.finish cell.geometry.cell.box = finish := by
         have retained := cell.geometry.finish_eq
-        rw [orientation, if_neg (show false ≠ true by intro impossible; nomatch impossible)] at retained
+        rw [orientation, ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)] at retained
         exact retained
-      rw [if_neg (show false ≠ true by intro impossible; nomatch impossible)]
+      rw [ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)]
       rw [lifted.value.located.lifted.side_edge_eq, lifted.startSheet_at cell.geometry.side firstEq]
       exact indexedEdge_same edge side (by
           rw [cellEq];
@@ -195,11 +192,11 @@ private theorem side_projects (cell : PuncturedEdgeFaces.RegularEdgeCell base st
   | true =>
       have firstEq : cell.geometry.side.finish cell.geometry.cell.box = start := by
         have retained := cell.geometry.start_eq
-        rw [orientation, if_pos (Eq.refl true)] at retained
+        rw [orientation, ite_eq_left (Eq.refl true)] at retained
         exact retained
       have lastEq : cell.geometry.side.start cell.geometry.cell.box = finish := by
         have retained := cell.geometry.finish_eq
-        rw [orientation, if_pos (Eq.refl true)] at retained
+        rw [orientation, ite_eq_left (Eq.refl true)] at retained
         exact retained
       have opposite := edges.indexedEdge_opposite_of_endpoints vertices side edge
         (by rw [cellEq]; exact firstEq.symm) (by rw [cellEq]; exact lastEq.symm)
@@ -211,7 +208,7 @@ private theorem side_projects (cell : PuncturedEdgeFaces.RegularEdgeCell base st
         (lifted.value.located.lifted.side_transport cell.geometry.side).trans (lifted.finishSheet_at cell.geometry.side
           firstEq)
       rw [transported] at opposite
-      rw [if_pos (Eq.refl true)]
+      rw [ite_eq_left (Eq.refl true)]
       rw [lifted.value.located.lifted.side_edge_eq]
       exact opposite.symm
 
@@ -239,12 +236,12 @@ theorem selectedSource_project (cell : PuncturedEdgeFaces.RegularEdgeCell base s
       else lifted.value.located.lifted.quad.edge cell.geometry.side.kind := by
     cases orientation : cell.geometry.reversed
     · dsimp only [selectedSource]
-      rw [orientation, if_neg (show false ≠ true by intro impossible; nomatch impossible)]
+      rw [orientation, ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)]
       dsimp only [SourceEdge.project]
       rw [mesh.triangleIndex_face, FaceCorners.source_edge, quadEq,
-        if_neg (show false ≠ true by intro impossible; nomatch impossible)]
+        ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)]
     · dsimp only [selectedSource]
-      rw [orientation, if_pos (Eq.refl true)]
+      rw [orientation, ite_eq_left (Eq.refl true)]
       dsimp only [SourceEdge.project]
       rw [mesh.triangleIndex_face]
       exact congrArg OrientedEdge.reverse ((FaceCorners.source_edge _ _).trans (congrArg (fun quad => quad.edge
@@ -352,12 +349,12 @@ theorem accurate (paired : EdgeOccurrences mesh edge) {domains :
     rw [paired.zeroSource_eq, paired.oneSource_eq]
     cases orientation : paired.cell.geometry.reversed
     · dsimp only [selectedSource]
-      rw [orientation, if_neg (show false ≠ true by intro impossible; nomatch impossible)]
+      rw [orientation, ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)]
       dsimp only [SourceEdge.increment]
       rw [zero, other]
       exact bound
     · dsimp only [selectedSource]
-      rw [orientation, if_pos (Eq.refl true)]
+      rw [orientation, ite_eq_left (Eq.refl true)]
       dsimp only [SourceEdge.increment]
       rw [zero, other]
       have same (a b c d : Data.Gaussian.Basic.Canonical) : a - b + (c - d) = -(b - a + (d - c)) := by ring1
@@ -370,13 +367,13 @@ theorem accurate (paired : EdgeOccurrences mesh edge) {domains :
     rw [paired.zeroSource_eq, paired.oneSource_eq]
     cases orientation : paired.cell.geometry.reversed
     · dsimp only [selectedSource]
-      rw [orientation, if_neg (show false ≠ true by intro impossible; nomatch impossible)]
+      rw [orientation, ite_eq_right (show false ≠ true by intro impossible; nomatch impossible)]
       dsimp only [SourceEdge.increment]
       rw [one, other]
       rw [add_comm]
       exact bound
     · dsimp only [selectedSource]
-      rw [orientation, if_pos (Eq.refl true)]
+      rw [orientation, ite_eq_left (Eq.refl true)]
       dsimp only [SourceEdge.increment]
       rw [one, other]
       have same (a b c d : Data.Gaussian.Basic.Canonical) : a - b + (c - d) = -(d - c + (b - a)) := by ring1

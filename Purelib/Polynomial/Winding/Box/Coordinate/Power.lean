@@ -8,13 +8,11 @@ public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Coordinate
 import Purelib.Polynomial.Winding.Box.Product
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Algebra.Group.Negation
 
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational

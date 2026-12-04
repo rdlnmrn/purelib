@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Data.Rat.Fraction.Arithmetic

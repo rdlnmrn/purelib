@@ -18,7 +18,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Clearance.Pair.Cover.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Clearance.Pair.Enclosure
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 

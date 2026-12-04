@@ -88,9 +88,9 @@ theorem left_centered_top
     have last := RectangularMatchedCornerReadback.MatchedHorizontalSide.Trace.left_corner trace (above := true) values
       equal true
     have firstRead := (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).symm.trans first
+      (ite_eq_right (by decide : false ≠ true))).symm.trans first
     have lastRead := (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).symm.trans last
+      (ite_eq_left (Eq.refl true))).symm.trans last
     erw [firstRead, lastRead, topOwned_first traces values, topOwned_last traces values]
     dsimp only [edgeArea, PrimitivePoint.sub]
     ring1
@@ -127,9 +127,9 @@ theorem right_centered_bottom
     have last := RectangularMatchedCornerReadback.MatchedHorizontalSide.Trace.right_corner trace (above := false) values
       equal true
     have firstRead := (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).symm.trans first
+      (ite_eq_right (by decide : false ≠ true))).symm.trans first
     have lastRead := (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).symm.trans last
+      (ite_eq_left (Eq.refl true))).symm.trans last
     erw [firstRead, lastRead, bottomOwned_first traces values, bottomOwned_last traces values]
     dsimp only [edgeArea, PrimitivePoint.sub]
     ring1
@@ -171,9 +171,9 @@ theorem left_centered_right
     have last := RectangularMatchedCornerReadback.MatchedVerticalSide.Trace.left_corner trace (rightward := true) values
       equal true
     have firstRead := (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).symm.trans first
+      (ite_eq_right (by decide : false ≠ true))).symm.trans first
     have lastRead := (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).symm.trans last
+      (ite_eq_left (Eq.refl true))).symm.trans last
     erw [firstRead, lastRead, rightOwned_first traces values, rightOwned_last traces values]
     dsimp only [edgeArea, PrimitivePoint.sub]
     ring1
@@ -210,9 +210,9 @@ theorem right_centered_left
     have last := RectangularMatchedCornerReadback.MatchedVerticalSide.Trace.right_corner trace (rightward := false)
       values equal true
     have firstRead := (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).symm.trans first
+      (ite_eq_right (by decide : false ≠ true))).symm.trans first
     have lastRead := (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).symm.trans last
+      (ite_eq_left (Eq.refl true))).symm.trans last
     erw [firstRead, lastRead, leftOwned_first traces values, leftOwned_last traces values]
     dsimp only [edgeArea, PrimitivePoint.sub]
     ring1

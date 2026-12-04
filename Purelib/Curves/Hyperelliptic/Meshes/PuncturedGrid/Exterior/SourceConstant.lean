@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -95,7 +94,8 @@ theorem
       sourceConstant,
       SurfaceOccurrence.sideEndpoints, side, backward,
       SourceIntervals.axisCoordinate, GridSide.kind, RectangleEdge.coordinates,
-      Bool.not_false, Bool.not_true, if_pos (rfl : true = true), if_neg Bool.false_ne_true, -eq_self, -iff_self] <;>
+      Bool.not_false, Bool.not_true, ite_eq_left (rfl : true = true), ite_eq_right Bool.false_ne_true,
+        -eq_self, -iff_self] <;>
         exact ⟨rfl, rfl⟩
 
 /-- A horizontal occurrence's endpoints have the retained constant imaginary coordinate. -/
@@ -111,7 +111,7 @@ theorem
   have fixed :=
     source_constant_endpoints
     occurrence
-  simpa only [axis, Bool.not_false, SourceIntervals.axisCoordinate, if_pos (rfl : true = true), if_neg
+  simpa only [axis, Bool.not_false, SourceIntervals.axisCoordinate, ite_eq_left (rfl : true = true), ite_eq_right
     Bool.false_ne_true, -eq_self, -iff_self] using fixed
 
 /-- A vertical occurrence's endpoints have the retained constant real coordinate. -/
@@ -127,7 +127,7 @@ theorem
   have fixed :=
     source_constant_endpoints
     occurrence
-  simpa only [axis, Bool.not_true, SourceIntervals.axisCoordinate, if_pos (rfl : true = true), if_neg
+  simpa only [axis, Bool.not_true, SourceIntervals.axisCoordinate, ite_eq_left (rfl : true = true), ite_eq_right
     Bool.false_ne_true, -eq_self, -iff_self] using fixed
 
 /-- The rectangle side determines the axis without an independent hypothesis. -/

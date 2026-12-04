@@ -29,18 +29,15 @@ public import Purelib.RootIsolation.Owner.Local.Transport
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Coherent.State
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Fraction.Order
 

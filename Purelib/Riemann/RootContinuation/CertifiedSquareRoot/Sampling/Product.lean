@@ -3,7 +3,6 @@ module
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 public import Purelib.Approximation.Gaussian.Name.Coherent.Transport
-import Purelib.Approximation.Gaussian.Process.Multiplication
 
 /-! # Actual product readings of retained root observations
 
@@ -25,7 +24,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 variable {firstParameter lastParameter : Canonical}
 variable {firstRoot : Certificate firstParameter} {lastRoot : Certificate lastParameter}
-variable {firstAccuracy lastAccuracy : Approximation.AccuracyRequest}
+variable {firstAccuracy lastAccuracy : Data.Rat.AccuracyRequest}
 
 /-- The same original multiplication state on both supplied retained factor-observation states. -/
 @[expose] def productState (first : ResidualObservation firstRoot firstAccuracy)

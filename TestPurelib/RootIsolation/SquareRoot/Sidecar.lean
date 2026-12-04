@@ -13,20 +13,13 @@ public import Purelib.Examples.Approximation.Gaussian.Provenance.Rational.Cancel
 import Purelib.Riemann.RootContinuation.SquareRootProvenance
 public import Purelib.Riemann.RootContinuation.SquareRootSidecar
 import Init.Prelude
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 open Purelib
@@ -83,7 +76,7 @@ theorem rootTwo_prepared (sheet : Fin 2) :
 theorem rootTwo_retains_owner (sheet : Fin 2) :
     ∃ owner, (rootTwo sheet).2.owner = some owner := by
   unfold rootTwo isolated
-  rw [dif_pos two_nonzero]
+  rw [dite_eq_left two_nonzero]
   exact ⟨_, rfl⟩
 
 /-- The retained observation is not below its nonzero gap. -/
@@ -110,7 +103,7 @@ theorem zero_has_no_simple_owner : zeroSidecar.owner = none := rfl
 theorem isolated_zero (sheet : Fin 2) :
     (isolated 0 sheet).1 = Coherence.exact 0 := by
   unfold isolated
-  rw [dif_neg (not_not_intro rfl)]
+  rw [dite_eq_right (not_not_intro rfl)]
 
 /-- Every positive tolerance bounds the zero observation. -/
 theorem zero_observation_small :

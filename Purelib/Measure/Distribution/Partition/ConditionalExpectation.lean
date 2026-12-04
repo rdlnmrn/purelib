@@ -1,13 +1,11 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Conditioning.Basic
 import Purelib.Measure.Distribution.Conditioning.Mean
 public import Purelib.Measure.Distribution.Conditioning.Moments
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Partition.Expectation
 public import Purelib.Measure.Distribution.Partition.Positive
 import Purelib.Measure.Event.Family
@@ -64,7 +62,7 @@ theorem conditionalExpectation_congr {α : Type}
   induction partition.events with
   | nil => rfl
   | cons event remaining inductionHypothesis =>
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
       rw [distribution.conditionalMean_congr event left right pointwise,
         inductionHypothesis]
 
@@ -80,9 +78,11 @@ private theorem conditionalExpectationSum_add {α : Type}
         distribution.conditionalMean event left).sum +
       (events.map fun event => Distribution.indicator event item *
         distribution.conditionalMean event right).sum
-  | [] => by simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, zero_add]; try rfl
+  | [] => by
+      simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, zero_add]
+      rfl
   | event :: remaining => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
       rw [distribution.conditionalMean_add,
         conditionalExpectationSum_add distribution item left right remaining]
       ring1
@@ -99,9 +99,11 @@ private theorem conditionalExpectationSum_sub {α : Type}
         distribution.conditionalMean event left).sum -
       (events.map fun event => Distribution.indicator event item *
         distribution.conditionalMean event right).sum
-  | [] => by simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, sub_self]; try rfl
+  | [] => by
+      simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, sub_self]
+      rfl
   | event :: remaining => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
       rw [distribution.conditionalMean_sub,
         conditionalExpectationSum_sub distribution item left right remaining]
       ring1
@@ -116,9 +118,11 @@ private theorem conditionalExpectationSum_scale {α : Type}
           (fun candidate => factor * value candidate)).sum =
       factor * (events.map fun event => Distribution.indicator event item *
         distribution.conditionalMean event value).sum
-  | [] => by simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, mul_zero]; try rfl
+  | [] => by
+      simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, mul_zero]
+      rfl
   | event :: remaining => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
       rw [distribution.conditionalMean_scale,
         conditionalExpectationSum_scale distribution item factor value
           remaining]
@@ -185,9 +189,10 @@ private theorem conditionalMeanIndicatorSum_of_selected
           · rfl
           · exact (disjoint.1 atom atomMember
               ⟨selected, tailSelected⟩).elim
-        simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+        simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
         have headIndicator : Distribution.indicator event atom.item = 1 := by
-          simp only [-eq_self, -iff_self, Distribution.indicator, selected]; try rfl
+          simp only [-eq_self, -iff_self, Distribution.indicator, selected]
+          rfl
         rw [headIndicator, one_mul]
         have tailSum :=
           indicatorWeightedSum_eq_zero_of_unionEvents_false atom.item
@@ -206,7 +211,7 @@ private theorem conditionalMeanIndicatorSum_of_selected
           · exact (disjoint.1 atom atomMember
               ⟨headSelected, tailUnionTrue⟩).elim
         simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons, Distribution.indicator,
-          headFalse, zero_mul, zero_add]; try rfl
+          headFalse, zero_mul, zero_add]
         exact conditionalMeanIndicatorSum_of_selected distribution value atom
           atomMember remaining disjoint.2 target tailMember selected
 
@@ -237,14 +242,19 @@ private theorem expectation_conditionalMeanIndicators
         (events.map fun event =>
           distribution.probability event *
             distribution.conditionalMean event value).sum
-  | [] => by
-      simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil]; try rfl
-      exact distribution.expectation_constant 0
+  | [] => distribution.expectation_constant 0
   | event :: remaining => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
-      rw [distribution.expectation_add,
-        distribution.expectation_indicator_mul_constant,
-        expectation_conditionalMeanIndicators distribution value remaining]
+      let head : α → Fraction.Rational := fun item =>
+        Distribution.indicator event item * distribution.conditionalMean event value
+      let tail : α → Fraction.Rational := fun item =>
+        (remaining.map fun entry => Distribution.indicator entry item *
+          distribution.conditionalMean entry value).sum
+      calc
+        _ = distribution.expectation head + distribution.expectation tail :=
+          distribution.expectation_add head tail
+        _ = _ := congrArg₂ (· + ·)
+          (distribution.expectation_indicator_mul_constant event (distribution.conditionalMean event value))
+          (expectation_conditionalMeanIndicators distribution value remaining)
 
 /-- For positive-probability events, conditional means of a constant sum to the event indicator sum times that constant.
 -/
@@ -259,9 +269,10 @@ private theorem conditionalMeanIndicators_constant
           distribution.conditionalMean event (fun _ => constant)).sum =
         sumIndicators events item * constant
   | [], positive => by
-      simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, sumIndicators, zero_mul]; try rfl
+      simp only [-eq_self, -iff_self, List.map_nil, List.sum_nil, sumIndicators, zero_mul]
+      rfl
   | event :: remaining, positive => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons, sumIndicators]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons, sumIndicators]
       rw [distribution.conditionalMean_constant event
         (positive event List.mem_cons_self) constant]
       rw [conditionalMeanIndicators_constant distribution item constant
@@ -362,7 +373,7 @@ private theorem weightedConditionalMeans_eq_eventIntegrals
           distribution.eventIntegral event value).sum
   | [], positive => rfl
   | event :: remaining, positive => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
       rw [distribution.probability_mul_conditionalMean event value
         (positive event List.mem_cons_self)]
       rw [weightedConditionalMeans_eq_eventIntegrals distribution value
@@ -401,8 +412,9 @@ theorem eventIntegral_conditionalExpectation {α : Type}
       intro atom atomMember
       apply Or.inr
       cases selected : event atom.item
-      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, zero_mul]; try rfl
-      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, one_mul]; try rfl
+      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, zero_mul]
+        rfl
+      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, one_mul]
         exact partition.conditionalExpectation_eq_conditionalMean_on_cell
           value event eventMember atom atomMember selected
     _ = distribution.probability event *
@@ -454,8 +466,9 @@ theorem conditionalVariance_conditionalExpectation_eq_zero {α : Type}
         intro atom atomMember
         apply Or.inr
         cases selected : event atom.item
-        · simp only [-eq_self, -iff_self, Distribution.indicator, selected, zero_mul]; try rfl
-        · simp only [-eq_self, -iff_self, Distribution.indicator, selected, one_mul]; try rfl
+        · simp only [-eq_self, -iff_self, Distribution.indicator, selected, zero_mul]
+          rfl
+        · simp only [-eq_self, -iff_self, Distribution.indicator, selected, one_mul]
           rw [partition.conditionalExpectation_eq_conditionalMean_on_cell
             value event eventMember atom atomMember selected]
           unfold Distribution.conditionalMean
@@ -479,7 +492,7 @@ private theorem conditionalExpectationSum_idempotent {α : Type}
         distribution.conditionalMean event value).sum
   | [], subset => rfl
   | event :: remaining, subset => by
-      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]; try rfl
+      simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons]
       rw [partition.conditionalMean_conditionalExpectation value event
         (subset event List.mem_cons_self)]
       rw [conditionalExpectationSum_idempotent partition value item remaining

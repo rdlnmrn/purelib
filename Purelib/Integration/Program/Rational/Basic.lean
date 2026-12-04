@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Polynomial.Rational.Path.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Integration.Polynomial.Rational.Path.Allowance
@@ -10,6 +10,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -29,7 +30,6 @@ supplied finite program.
 
 namespace Purelib.Integration.Program.Rational.Basic
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Rational.Path in
@@ -44,11 +44,11 @@ structure RefinementProgram where
   /-- The retained error scale is nonnegative. -/ errorScale_nonneg : 0 ≤ errorScale
   /-- Each original model allowance obeys the retained stagewise geometric bound. -/ modelAllowance_le : ∀ index,
     (model index).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius errorScale index
+      quarterRadius errorScale index
   /-- Original later and earlier model samples are close at the earlier stage's geometric scale. -/ later_close : ∀
     {earlier later : Nat}, earlier ≤ later →
     Basic.Canonical.normSq ((model later).integralSample - (model earlier).integralSample) ≤
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The retained uniform sample squared-norm bound. -/ centerBound : Fraction.Rational
   /-- The retained center bound is nonnegative. -/ centerBound_nonneg : 0 ≤ centerBound
   /-- Every original model sample satisfies the retained center bound. -/ sample_bounded : ∀ index,

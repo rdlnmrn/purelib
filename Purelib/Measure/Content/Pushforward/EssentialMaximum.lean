@@ -2,8 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Measure.Weighted.EssentialMaximum
 import Purelib.Measure.Content.Basic
-import Purelib.Measure.Weighted.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Content.Lp.AlmostEverywhere
 import Purelib.Measure.Content.Operations
@@ -19,7 +17,7 @@ change-of-variables laws.  No quotient function space or measurable-map
 side condition is needed on a displayed finite table.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 namespace Content

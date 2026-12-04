@@ -4,7 +4,7 @@ public import Purelib.Data.Nat.Addition
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -32,7 +32,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularEndpoints
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder
@@ -53,7 +52,7 @@ public section
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBank
@@ -87,7 +86,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentComparison (Prepa
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Integration.Path.IncrementArea (Summary)
 open Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon (dyadicArea)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :

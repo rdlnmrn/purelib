@@ -1,13 +1,11 @@
 module
 import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 public import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Geometry.Rectangle.Partition.PreparedAxisAdjacency
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
@@ -16,7 +14,7 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Tactic.QuotientFreeOmega
 
-@[expose] public section
+public section
 
 /-! The retained first and last intervals meet the original face boundary. -/
 namespace Purelib

@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Dense.Rational.FiniteProduct
 public import Purelib.Polynomial.Dense.Rational.IntegerCoefficients.Basic
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 

@@ -6,7 +6,6 @@ public import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs.Operational
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Taylor
 import Purelib.Curves.Legendre.Paths
 public import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Data.Rat.Fraction.Cast
 
 /-! # Uniform spatial expansions of the original Legendre primitives
 

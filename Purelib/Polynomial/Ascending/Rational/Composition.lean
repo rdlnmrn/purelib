@@ -8,7 +8,6 @@ import Purelib.Polynomial.Ascending.Rational.Convolution
 public import Purelib.Polynomial.Ascending.Rational.Derivative
 import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -266,7 +265,7 @@ theorem coefficient_compose_zero_of_inner_zero (inner : Basic.CoefficientPolynom
   | outer :: remaining => by
       rw [composeCoefficients, Basic.coefficient_add,
         Coefficientwise.coefficient_constant,
-        if_pos rfl, Convolution.coefficient_mul,
+        ite_eq_left rfl, Convolution.coefficient_mul,
           Algebra.FiniteSum.Prefix.coordinateSum_succ,
         Algebra.FiniteSum.Prefix.coordinateSum_zero, Nat.zero_sub, zeroConstant,
         Fraction.Field.zero_mul_direct,

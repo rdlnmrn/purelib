@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Refinement
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Data.Rat.Interval.Bisection
@@ -48,11 +46,17 @@ variable {site : Fin 2} {parameter : Canonical} {differential : OddPowerDifferen
 variable {quarter : UnitCircuitQuarter} {regular : parameter ≠ criticalValue site}
 variable {bound : normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
 variable {span : Interval.Bounds}
-variable {unit : Owner ((unitPolynomial site).eval
-  (point site parameter (direction quarter span.lower) regular bound).base)}
+variable {unit : Conic.Lift.CofactorOwner
+  (point site parameter (direction quarter span.lower) regular bound)}
 variable {data : Bounds.Data site parameter differential} {simple : differential.denominatorPairs = 0}
-variable {lift : Conic.Lift (point site parameter (direction quarter span.lower) regular bound) unit}
+variable {lift : Conic.Lift (site := site) (parameter := parameter)
+  (point site parameter (direction quarter span.lower) regular bound) unit}
 variable {accuracy : Fraction.Rational}
+
+section RetainedCofactorFields
+
+-- Keep the original cofactor coordinate abstract while comparing the child field types.
+attribute [local irreducible] Conic.Point.base
 
 set_option genInjectivity false in
 /-- The actual ordered midpoint children of one retained original waist cell.
@@ -64,7 +68,7 @@ structure Split (parent : Cell data simple lift accuracy) where
   /-- The actual left child on the original left half and unchanged starting lift. -/
   left : Cell (span := Interval.Bisection.leftHalf span) data simple lift (accuracy / 4)
   /-- The complete original signed cubic lift cached once at the exact midpoint. -/
-  rightLift : Conic.Lift
+  rightLift : Conic.Lift (site := site) (parameter := parameter)
     (point site parameter (direction quarter (Interval.Bisection.midpoint span)) regular bound)
     (UnitRoot.owner site
       (point site parameter (direction quarter (Interval.Bisection.midpoint span)) regular bound).base
@@ -73,6 +77,8 @@ structure Split (parent : Cell data simple lift accuracy) where
   right : Cell (span := Interval.Bisection.rightHalf span) data simple rightLift (accuracy / 4)
 
 constructive_injectivity Split
+
+end RetainedCofactorFields
 
 namespace Split
 

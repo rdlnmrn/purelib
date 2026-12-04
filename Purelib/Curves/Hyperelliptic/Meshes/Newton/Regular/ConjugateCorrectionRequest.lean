@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest
@@ -31,17 +30,14 @@ import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Riemann.Topology.NewtonSelectedConjugateSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.ConjugateWindowSelectedRequest
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -52,7 +48,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh

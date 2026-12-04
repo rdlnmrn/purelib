@@ -132,9 +132,10 @@ public theorem evalSqBound_three_le
   simp only [List.foldl_cons, List.foldl_nil]
   have firstLe : evalSqBoundStep interval.squareBound 0 a ≤
       2 * aSqCeiling := by
-    convert evalSqBoundStep_le interval.squareBound_nonneg radiusLe le_rfl
-      aSqLe (show (0 : Fraction.Rational) ≤ 0 by exact le_rfl) using 1
-    all_goals ring1
+    have initial := evalSqBoundStep_le interval.squareBound_nonneg radiusLe
+      (show (0 : Fraction.Rational) ≤ 0 from le_rfl) aSqLe (le_refl 0)
+    rewrite [Fraction.Field.zero_mul_direct, Fraction.Field.zero_add] at initial
+    exact initial
   have firstCeilingNonnegative : 0 ≤ 2 * aSqCeiling :=
     Order.Arithmetic.mul_nonneg_direct (by decide)
       aSqCeilingNonnegative

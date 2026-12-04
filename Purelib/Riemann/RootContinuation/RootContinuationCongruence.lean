@@ -62,6 +62,27 @@ def retainedOwnersEquivalent {source target : Gaussian} (targetNonzero : target 
     common.strictFirst common.strictSecond firstSmall secondSmall firstTarget secondTarget firstRefines secondRefines
 
 open Purelib.Data.Gaussian in
+/-- Owners at equal parameters agree when the first initial box refines the second.
+
+The supplied parameter equality changes only indices. Both original owners and
+the first-to-second box witness feed the existing common-refinement comparison;
+no root, track or cached certificate is reconstructed.
+-/
+@[no_expose] def refiningOwnersEquivalent {source target : Gaussian}
+    (sameParameter : source = target) (first : Owner source) (second : Owner target)
+    (refines : first.track.initial.box.Refines second.track.initial.box) :
+    NamedEquivalent (ownerRootName first.parameterNonzero first)
+      (ownerRootName second.parameterNonzero second) := by
+  cases sameParameter
+  have small : normSq (source - source) < second.track.initial.clearance.bound :=
+    ((congrArg normSq (Basic.sub_self source)).trans normSq_zero).trans_lt
+      second.track.initial.clearance.positive
+  exact retainedOwnersEquivalent second.parameterNonzero second second
+    (Purelib.Approximation.Gaussian.Equivalence.NamedEquivalent.refl
+      (ownerRootName second.parameterNonzero second)) small small
+    first second refines (Purelib.Geometry.Rational.Box.refines_refl _)
+
+open Purelib.Data.Gaussian in
 open Purelib.Riemann.RootContinuation in
 /-- Advancing two equivalent original root owners to the same nonzero target preserves their operational name
 equivalence.

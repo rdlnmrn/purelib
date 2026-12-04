@@ -58,7 +58,7 @@ theorem reduceAux_eq_gcdAux (fuel leftInput rightInput : Nat) :
       cases rightInput with
       | zero => rfl
       | succ rightInput =>
-          rewrite [reduceAux, if_neg (Nat.succ_ne_zero rightInput)]
+          rewrite [reduceAux, ite_eq_right (Nat.succ_ne_zero rightInput)]
           exact inductionHypothesis (rightInput + 1) (leftInput % (rightInput + 1))
 
 /-- Scalar Euclidean recursion equals the gcd projection of extended execution.

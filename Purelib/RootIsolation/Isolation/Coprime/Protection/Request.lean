@@ -19,7 +19,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Winding.Bounds.Residual
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

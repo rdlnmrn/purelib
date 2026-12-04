@@ -1,12 +1,10 @@
 module
 public import Purelib.Geometry.Trigonometry.Spread.Triple
 import Purelib.Algebra.Field.ExplicitField
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -14,7 +12,7 @@ open Purelib
 open Purelib.Geometry.Trigonometry.Spread.Triple
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercise 10.12

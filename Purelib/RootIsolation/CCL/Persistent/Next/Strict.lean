@@ -14,13 +14,10 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.CCL.Persistent.Controller.Basic
 public import Purelib.RootIsolation.CCL.Persistent.Sample.Extension
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.BinaryPrefix.Basic
-import Purelib.Geometry.Projective.Hermitian.Basic
 import Purelib.Geometry.Projective.Hermitian.Formula.Basic
 import Purelib.RootIsolation.CCL.Persistent.Sample.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
@@ -228,31 +225,6 @@ one-step output contract. -/
 end StableNext
 
 end Purelib.RootIsolation.CCL.Persistent.Next.Strict
-
-/-!
-# Finite equality ownership for CCL formula atoms
-
-The parser's weak/strict convention decides every atom exactly at a zero of
-its Hermitian form.  This module records that decision as finite data and
-lets formula inspection reuse boundaries already proved identically zero.
-Consequently a universal boundary is discharged once, and structural
-reinspection either proves the complete formula stable or returns a
-different unresolved atom.
--/
-
-/-!
-# Finite dispatch through initial CCL boundary ownership
-
-One persistent controller step first separates the current box from the
-single affine pole of its decoder matrix, then removes the bounded set of
-rational terminals, and finally inspects the current nonterminal child
-formula.  It either executes a box-stable strict-sign/equality-owned step or
-retains the first genuinely parameterized Hermitian boundary with its
-analysis and a uniform positive decoder-denominator margin.  Universal zero
-boundaries are discharged structurally, and finite zero sets are exhausted
-by a bounded form-cache loop.  Coupling the remaining curve events to the
-persistent sample provider remains.
--/
 
 namespace Purelib.RootIsolation.CCL.Persistent.Next.Strict
 /-- The original unresolved next-bit certificate for the finite dispatcher's state. -/

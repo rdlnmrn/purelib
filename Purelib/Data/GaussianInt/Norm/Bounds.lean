@@ -3,9 +3,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Algebra.NatCast
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.GaussianInt.Basic
@@ -13,7 +11,6 @@ import Purelib.Data.GaussianInt.Embedding
 public import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data
@@ -30,8 +27,7 @@ open Purelib.Data.Rat.Fraction.Cast
 
 open scoped Purelib.Data.Nat
 
-section
-@[expose] public section
+public section
 namespace Purelib.Data.GaussianInt
 
 open Purelib.Data
@@ -47,10 +43,7 @@ theorem normNat_eq_component_squares (z : GaussianInt) :
 end Purelib.Data.GaussianInt
 end
 
-end
-
-section
-@[expose] public section
+public section
 namespace Purelib.Data.GaussianInt
 
 open Purelib.Data
@@ -68,10 +61,7 @@ theorem imaginaryComponent_natAbs_le_normNat (z : GaussianInt) :
 end Purelib.Data.GaussianInt
 end
 
-end
-
-section
-@[expose] public section
+public section
 namespace Purelib.Data.GaussianInt
 
 open Purelib.Data
@@ -88,10 +78,8 @@ theorem realComponent_natAbs_le_normNat (z : GaussianInt) :
 end Purelib.Data.GaussianInt
 end
 
-end
-
 section
-@[expose] public section
+public section
 
 /-!
 # Explicit arithmetic envelopes for RFAP-II
@@ -117,17 +105,7 @@ end Purelib.Data.GaussianInt.Norm.Bounds
 end
 
 section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
+public section
 
 namespace Purelib.Data.GaussianInt.Norm.Bounds
 open Purelib.Data.Gaussian
@@ -157,17 +135,7 @@ end Purelib.Data.GaussianInt.Norm.Bounds
 end
 
 section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
+public section
 
 namespace Purelib.Data.GaussianInt.Norm.Bounds
 open Purelib.Data.Gaussian

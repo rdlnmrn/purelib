@@ -10,7 +10,6 @@ import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 public import Purelib.Geometry.Projective.SectorBlock.Safe.Tail
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.CCL.Encoding.Block.Matrix
 import Purelib.Data.CCL.Encoding.Block.SafeContraction
 import Purelib.Data.Rat.Fraction.Field
@@ -190,17 +189,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Optional contraction accounting for progressive arithmetic cursors
-
-The canonical encoder, raw parser, and progressive `List Bool` cursor do not
-carry an error symbol.  This module is a separate proof sidecar.  It packages
-neutral chart changes and normalized sector emissions into finite traces of
-projectively coherent redundant blocks, then combines their dyadic
-contraction with the explicit coefficient of any already committed decoder
-prefix.
--/
 
 namespace Purelib.CCL.Progressive.MachineContraction
 end Purelib.CCL.Progressive.MachineContraction

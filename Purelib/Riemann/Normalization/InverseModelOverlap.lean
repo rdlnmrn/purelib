@@ -7,7 +7,6 @@ public import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Riemann.Normalization.InverseRootComparison
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Normalization.InverseRootPolynomial

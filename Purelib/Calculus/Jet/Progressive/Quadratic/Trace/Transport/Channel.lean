@@ -2,13 +2,11 @@ module
 
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
-import Purelib.Approximation.Rational.Geometric.Scale
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport
 import Purelib.Calculus.Jet.Quadratic.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Approximation.Gaussian.Sequence.Geometric (Channel)
 open Purelib.Calculus.Jet.Progressive.Quadratic.Trace (Transport)
@@ -17,7 +15,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_scale_mono)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_scale_mono)
 
 section
 @[expose] public section

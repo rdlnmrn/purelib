@@ -20,7 +20,6 @@ import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.SectorBlock.Safe.Tail
 import Purelib.Geometry.Rational.Sector.Eight.Safe
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Process.Gamma.Downscale
 import Purelib.Data.CCL.Encoding.Block.Basic

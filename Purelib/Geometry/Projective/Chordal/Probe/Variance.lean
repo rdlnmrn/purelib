@@ -4,10 +4,8 @@ public import Purelib.Data.Function.Rat.Algebra
 public import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -20,7 +20,6 @@ public import Purelib.RootIsolation.SquareRoot.Grid.Walk.Joining
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -241,7 +240,7 @@ theorem boundary_eq_basedBoundary (lifted : Meshes.LiftedPuncturedGrid
   base) (primitive : Fin lifted.vertices.count → Stokes.PrimitivePoint) :
     Stokes.edgeListArea primitive lifted.mesh.triangulation.boundary = lifted.basedBoundary.area lifted.vertices
       primitive := by
-  rw [basedBoundary, joinBasedLoops,
+  rewrite (config := {transparency := .default}) [basedBoundary, joinBasedLoops,
     LiftedWalk.concatenate_area, basedLoops, CellBoundary.sumValues_append,
     lifted.basedExteriorLoops_area, CellBoundary.sumValues_map, lifted.boundary_eq_exterior_and_holes]
   exact congrArg (fun holes => lifted.edges.twoSheetArea lifted.vertices primitive base.bank.exterior + holes)

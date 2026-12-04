@@ -1,0 +1,95 @@
+module
+
+public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.ClosedWord
+
+/-! # Readback of retained closed crop gaps -/
+
+public section
+
+namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops
+
+open Purelib
+open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets.BranchCellBank
+open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
+open Purelib.Curves.Legendre.Periods
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Gaussian
+open Purelib.Data.List (DependentProduct)
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
+open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
+open Purelib.Integration.Path.Primitive.PrimitiveEdge
+open Purelib.Riemann.Integration
+open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+
+variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
+variable {count floor : Nat} {sheet : Fin 2}
+variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
+variable {targets : CellEndpoints.Targets original stage}
+variable {sourceStage : Nat} {sourceTargets : CellEndpoints.Targets original sourceStage}
+variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
+variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
+variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
+variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
+variable {located : LocatedPrimitiveSplits axes splits}
+variable {classified : LocatedPrimitiveSplits.Classifications faces located}
+variable {regular : LocatedPrimitiveSplits.RegularLocations located faces classified}
+variable {localCount : Nat} {target : Rational} {requests : RequestedParents localCount target parents}
+variable {occurrences : DependentProduct parents (fun index =>
+  ParentOccurrence (frame := frame) (basis := basis) (count := count) (floor := floor)
+    (sheet := sheet) (targets := targets) (parents[index.val]'index.isLt))}
+variable {domains : FaceDomainBank frames faces.regulars}
+open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+
+open Purelib.Data.Vector (DependentVector)
+open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
+open PrimitiveFragmentCell.RegularRequest.UpperEndpoint.CommonReadings (Preparation)
+
+open ParentOccurrence.CroppedLeaf (EndpointReadings)
+
+namespace FaceBank
+
+variable (kept : RegularCrops located classified regular requests occurrences domains)
+variable {fragments : Nat} {scalarTarget tolerance : Rational} {positive : 0 < tolerance}
+variable (budgets : FaceScalarBudgets basis fragments scalarTarget domains)
+variable (bank : FaceBank kept budgets tolerance positive) (views : EndpointBank kept budgets bank)
+variable (banked : ParentBank (kept := kept))
+variable {root : Named} {point : LiftedPoint 2}
+variable (geometry : CenteredPathChain parents (start := point) (finish := point))
+variable (roots : RootChain parents root root)
+variable (joined : ParentBank.ClosedJoins (banked := banked) (geometry := geometry) (roots := roots))
+
+/-- The stored internal-gap total equals the original seam-gap scalar sum.
+
+Each equality is the signed endpoint identity carried by the actual cached
+occurrence; it does not reconstruct or evaluate the gap factory.
+-/
+theorem ClosedGaps.internalTotal_eq
+    (gaps : ClosedGaps kept budgets bank views banked geometry roots joined) :
+    gaps.internalTotal = sumFin (fun index : Fin parents.length =>
+      sumFin (fun position : Fin ((splits.partitionAt index).intervals.length - 1) =>
+        (internalGap kept budgets bank views banked index position).value)) := by
+  apply sumFin_congr
+  intro index
+  apply sumFin_congr
+  intro position
+  exact ((DependentProduct.get parents gaps.1 index).get position).property |>.trans
+    (internalGap_value kept budgets bank views banked index position).symm
+
+end FaceBank
+end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops
+
+end

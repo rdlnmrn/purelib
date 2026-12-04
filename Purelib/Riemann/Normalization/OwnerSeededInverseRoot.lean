@@ -33,6 +33,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Geometry.Rational.Box.Square.Centered
 
 open Purelib.Data.Rat.Fraction.Order
@@ -438,6 +439,14 @@ theorem box_refines {polynomial : Polynomial} {count : Nat} (patch : SeededNeigh
 /-- Refine the retained inverse-root polynomial model at the requested index on the same original box. -/
 def refine {polynomial : Polynomial} {count : Nat} (patch : SeededNeighborhood polynomial count)
     (index : Nat) : Model polynomial patch.box := patch.model.refine index
+
+/-- The original seeded inverse-root bound decays at its exact numerical refinement index. -/
+theorem refine_bound {polynomial : Polynomial} {count : Nat} (patch : SeededNeighborhood polynomial count)
+    (index : Nat) :
+    (patch.refine index).bound =
+      quarterRadius patch.model.bound index := by
+  unfold refine
+  exact Model.refine_bound patch.model index
 
 end SeededNeighborhood
 

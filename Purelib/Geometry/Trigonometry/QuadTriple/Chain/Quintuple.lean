@@ -5,7 +5,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.FiniteSum.List.Basic
 public import Purelib.Geometry.Trigonometry.QuadTriple.Chain.Basic
 import Purelib.Geometry.Trigonometry.QuadTriple.Chain.ClosedSteps
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring

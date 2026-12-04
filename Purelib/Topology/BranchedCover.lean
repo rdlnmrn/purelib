@@ -1,13 +1,10 @@
 module
 
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Data.List.Range.Basic
-import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Nat.Subtraction
@@ -317,7 +314,7 @@ theorem genusCertificate?_isSome (profile : BranchProfile)
     (certificate : GenusCertificate profile) :
     (genusCertificate? profile).isSome = true := by
   unfold genusCertificate?
-  rw [dif_pos certificate.enoughDefect, dif_pos certificate.evenNumerator]
+  rw [dite_eq_left certificate.enoughDefect, dite_eq_left certificate.evenNumerator]
   rfl
 
 /-- Construct the canonical finite cover model over the equatorial polygon.

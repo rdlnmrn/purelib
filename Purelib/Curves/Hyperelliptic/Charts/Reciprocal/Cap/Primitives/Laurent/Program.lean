@@ -3,14 +3,13 @@ module
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Integral
 import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Integration.Program.Comparison
-import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # The actual principal cap programme on the retained logarithmic mesh -/
 
 public section
@@ -269,20 +268,20 @@ def build (cached : ParameterPrimitives retained circuit)
   let original := reference.certifiedView.program
   let stages := stage logarithmic cached
   have distance (index : Nat) : Norm.Basic.normSq ((stages index).sample - (original.stage index).sample) ≤
-      Basic.quarterRadius 0 index := by
+      quarterRadius 0 index := by
     rewrite [stage_sample logarithmic cached polar regular, RefinementProgram.certifiedView_sample,
       Integration.Program.Comparison.geometricRefinementProgram_integralSample,
       Data.Gaussian.Basic.sub_self, Norm.Basic.normSq_zero]
-    exact Basic.quarterRadius_nonneg (Fraction.Order.Basic.le_refl _) index
+    exact quarterRadius_nonneg (Fraction.Order.Basic.le_refl _) index
   have allowances : CertifiedProgram.Allowances stages (original.perturbationScale 0) := by
     intro index
     change (circuit.1.dyadicModel (coefficient cached) (depth logarithmic index)).aggregateAllowance ≤ _
     rewrite [Circle.Integral.Entries.dyadicModel_allowance]
-    exact Basic.quarterRadius_nonneg (original.perturbationScale_nonnegative 0
+    exact quarterRadius_nonneg (original.perturbationScale_nonnegative 0
       (Fraction.Order.Basic.le_refl _)) index
   let produced := original.perturb stages 0 (Fraction.Order.Basic.le_refl _) distance allowances
   have close (index : Nat) : Norm.Basic.normSq ((original.stage index).sample - (produced.stage index).sample) ≤
-      Basic.quarterRadius 0 index := by
+      quarterRadius 0 index := by
     rewrite [CertifiedProgram.Program.perturb_stage, Norm.Bounds.normSq_sub_symm]
     exact distance index
   let compared := original.output_equivalent_of_samples_close produced 0

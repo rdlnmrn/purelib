@@ -13,7 +13,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite Lucas reduction for spread-cyclotomic factorization

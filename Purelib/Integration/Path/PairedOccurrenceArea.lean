@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Tactic.Ring
 

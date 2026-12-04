@@ -5,7 +5,6 @@ public import Purelib.Approximation.Gaussian.Budget.Aggregate
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
-import Purelib.Topology.Chain.PathBoundary
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Tactic.Ring
 

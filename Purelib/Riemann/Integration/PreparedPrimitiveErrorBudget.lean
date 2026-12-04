@@ -1,6 +1,6 @@
 module
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction
@@ -13,7 +13,7 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-@[expose] public section
+public section
 
 /-!
 # Numeric budget for sheet-equivalent prepared primitive comparisons
@@ -30,7 +30,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (Request movement rootScale errorWeight)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :

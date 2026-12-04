@@ -16,7 +16,6 @@ public import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 public import Purelib.Polynomial.Elimination.Separated.Bezout.Prepared
 import Purelib.Polynomial.Elimination.Separated.Preparation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

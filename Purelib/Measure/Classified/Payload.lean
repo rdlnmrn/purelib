@@ -4,7 +4,6 @@ public import Purelib.Measure.Classified.Basic
 import Purelib.Measure.Weighted.Basic
 public import Purelib.Measure.Weighted.Event
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 
 open Purelib.Data.List.BinaryPrefix (CCLMeasureWord)

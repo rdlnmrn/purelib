@@ -16,7 +16,6 @@ public import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)

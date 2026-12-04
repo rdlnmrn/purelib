@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.Field.Ratio
 import Purelib.Data.Rat.Fraction.Order.Cast
 import Purelib.Geometry.Plane.Line.Spread.Triple
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
@@ -15,7 +14,6 @@ import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 public import Purelib.Geometry.Triangles.Quadrea.Basic
 import Purelib.Geometry.Trigonometry.QuadTriple.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Plane.Line

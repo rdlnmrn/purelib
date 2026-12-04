@@ -6,7 +6,7 @@ public import Purelib.Measure.Distribution.Enclosure.Basic
 import Purelib.Measure.Distribution.Expectation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Expectations of finitely enclosed observables

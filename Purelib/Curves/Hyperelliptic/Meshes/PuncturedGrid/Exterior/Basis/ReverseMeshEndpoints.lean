@@ -21,7 +21,6 @@ import Purelib.Riemann.Meshes.RectangularObservationMesh
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.MeshEndpoints
 import Purelib.Riemann.Readings.RectangularObservationEndpoints
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -32,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
@@ -134,7 +132,7 @@ theorem horizontal_reverse_endpoints (bank : ParentBank.ParentBlockBank occurren
   have start := occurrence.source_span_endpoints.1
   have finish := occurrence.source_span_endpoints.2
   simp only [SurfaceOccurrence.sourceSpan, axis, forward, SourceBlockParameters.signedAxis,
-    SourceBlockParameters.signedInterval, if_neg Bool.false_ne_true, -eq_self, -iff_self] at start finish
+    SourceBlockParameters.signedInterval, ite_eq_right Bool.false_ne_true, -eq_self, -iff_self] at start finish
   have startUnsigned := congrArg (fun value : Coordinate => -value) start
   have finishUnsigned := congrArg (fun value : Coordinate => -value) finish
   simp only [neg_neg, -eq_self, -iff_self] at startUnsigned finishUnsigned
@@ -159,7 +157,7 @@ theorem vertical_reverse_endpoints (bank : ParentBank.ParentBlockBank occurrence
   have start := occurrence.source_span_endpoints.1
   have finish := occurrence.source_span_endpoints.2
   simp only [SurfaceOccurrence.sourceSpan, axis, forward, SourceBlockParameters.signedAxis,
-    SourceBlockParameters.signedInterval, if_neg Bool.false_ne_true, -eq_self, -iff_self] at start finish
+    SourceBlockParameters.signedInterval, ite_eq_right Bool.false_ne_true, -eq_self, -iff_self] at start finish
   have startUnsigned := congrArg (fun value : Coordinate => -value) start
   have finishUnsigned := congrArg (fun value : Coordinate => -value) finish
   simp only [neg_neg, -eq_self, -iff_self] at startUnsigned finishUnsigned

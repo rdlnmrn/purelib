@@ -1,6 +1,5 @@
 module
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Name
-import Purelib.Approximation.Gaussian.Sequence.Name
 public import Purelib.Approximation.Gaussian.Name.Arithmetic.Power
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.DyadicReduction

@@ -49,15 +49,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Denominator height for rational-function residuals
-
-The same finite height bounds apply to a rational function once the
-nonvanishing opposite polynomial is kept explicit.  A zero track uses the
-numerator as source and the denominator as opposite; a pole track swaps them,
-so its shrinking quantity is the reciprocal residual.
--/
-
 namespace Purelib.RationalFunctions.DenominatorHeight
 end Purelib.RationalFunctions.DenominatorHeight
 

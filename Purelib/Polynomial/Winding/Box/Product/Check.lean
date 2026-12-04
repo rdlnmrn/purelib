@@ -8,8 +8,6 @@ import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Winding.Box.Product
 public import Purelib.Polynomial.Winding.Edge.Product.Check
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 

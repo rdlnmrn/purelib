@@ -8,14 +8,12 @@ import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.Topology.PreparedObservationSurface
 public import Purelib.Riemann.Readings.CurveRawRequest
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.RawCoercivityCells
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic

@@ -4,7 +4,6 @@ public import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 section

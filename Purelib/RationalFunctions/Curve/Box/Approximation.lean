@@ -10,7 +10,7 @@ import Purelib.Tactic.Ring
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite box conditions along a rational curve

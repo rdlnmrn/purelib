@@ -133,7 +133,7 @@ theorem step_is_blocked_of_safe
         (targetInput.name.process.ball state.source) state.nextIndex,
       step sourceInput targetInput source state =
         .blocked (.overlap discovered) := by
-  rw [step, dif_pos certificate]
+  rw [step, dite_eq_left certificate]
   exact ⟨certificate, rfl⟩
 
 /-- Failure of the finite chart-safety predicate performs exactly the canonical refinement step. -/
@@ -145,7 +145,7 @@ theorem step_eq_progressed_of_not_safe
       (targetInput.name.process.ball state.source) state.nextIndex) :
     step sourceInput targetInput source state =
       .progressed state.advance (.refined state) := by
-  rw [step, dif_neg notSafe]
+  rw [step, dite_eq_right notSafe]
 
 /-- Satisfy one exact typed requirement. An overlap witness is combined with the retained safety proof; a complete
 extension is used directly. -/

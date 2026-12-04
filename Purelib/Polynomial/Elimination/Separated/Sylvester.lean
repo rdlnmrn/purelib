@@ -101,9 +101,9 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
       apply Leading.DegreeAtMost.of_equal entryEqual degreeEqual
       by_cases included : (left : Nat) ≤ (row : Nat) ∧
           (row : Nat) ≤ (left : Nat) + p.natDegree
-      · exact Leading.DegreeAtMost.of_equal (if_pos included) rfl
+      · exact Leading.DegreeAtMost.of_equal (ite_eq_left included) rfl
           (Reflection.Shape.reflectedCoeff_atMost p nonzero _)
-      · exact Leading.DegreeAtMost.of_equal (if_neg included) rfl
+      · exact Leading.DegreeAtMost.of_equal (ite_eq_right included) rfl
           (Leading.DegreeAtMost.zero p.natDegree)
     · have entryEqual :
           separatedSylvester p row (Fin.natAdd p.natDegree right) =
@@ -122,9 +122,9 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
       apply Leading.DegreeAtMost.of_equal entryEqual degreeEqual
       by_cases included : (right : Nat) ≤ (row : Nat) ∧
           (row : Nat) ≤ (right : Nat) + p.natDegree
-      · exact Leading.DegreeAtMost.of_equal (if_pos included) rfl
+      · exact Leading.DegreeAtMost.of_equal (ite_eq_left included) rfl
           (Lift.liftedCoeff_atMost p _)
-      · exact Leading.DegreeAtMost.of_equal (if_neg included) rfl
+      · exact Leading.DegreeAtMost.of_equal (ite_eq_right included) rfl
           (Leading.DegreeAtMost.zero 0)
   below := by
     intro row column belowDiagonal
@@ -148,7 +148,7 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
       apply Leading.DegreeBelow.of_equal entryEqual degreeEqual
       by_cases included : (left : Nat) ≤ (row : Nat) ∧
           (row : Nat) ≤ (left : Nat) + p.natDegree
-      · apply Leading.DegreeBelow.of_equal (if_pos included) rfl
+      · apply Leading.DegreeBelow.of_equal (ite_eq_left included) rfl
         have positive : 0 < (row : Nat) - (left : Nat) := by
           have leftLt : (left : Nat) < (row : Nat) := belowDiagonal
           omega0
@@ -164,7 +164,7 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
               (SeparatedVariables.reflected p))
             successorIdentity)
           rfl (Reflection.Shape.reflectedCoeff_below_of_pos p nonzero _)
-      · exact Leading.DegreeBelow.of_equal (if_neg included) rfl
+      · exact Leading.DegreeBelow.of_equal (ite_eq_right included) rfl
           (Leading.DegreeBelow.zero p.natDegree)
     · have entryEqual :
           separatedSylvester p row (Fin.natAdd p.natDegree right) =
@@ -183,7 +183,7 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
       apply Leading.DegreeBelow.of_equal entryEqual degreeEqual
       by_cases included : (right : Nat) ≤ (row : Nat) ∧
           (row : Nat) ≤ (right : Nat) + p.natDegree
-      · apply Leading.DegreeBelow.of_equal (if_pos included) rfl
+      · apply Leading.DegreeBelow.of_equal (ite_eq_left included) rfl
         have beyond :
             p.natDegree < (row : Nat) - (right : Nat) := by
           have rightBelow :
@@ -192,7 +192,7 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
         exact Leading.DegreeBelow.of_equal
           (Lift.liftedCoeff_eq_zero_of_degree_lt p nonzero beyond)
           rfl (Leading.DegreeBelow.zero 0)
-      · exact Leading.DegreeBelow.of_equal (if_neg included) rfl
+      · exact Leading.DegreeBelow.of_equal (ite_eq_right included) rfl
           (Leading.DegreeBelow.zero 0)
   diagonalLeading := by
     intro index
@@ -207,7 +207,7 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
         rw [separatedSylvester,
           Bivariate.Resultant.sylvester_left_apply,
           Fin.val_castAdd,
-          if_pos ⟨le_rfl, Nat.le_add_right _ _⟩,
+          ite_eq_left ⟨le_rfl, Nat.le_add_right _ _⟩,
           Nat.sub_self]
       have degreeEqual :
           separatedDegrees p (Fin.castAdd p.natDegree left) =
@@ -233,7 +233,7 @@ theorem separatedSylvester_leading (p : Gaussian.Basic.CanonicalCoefficients.Coe
         rw [separatedSylvester,
           Bivariate.Resultant.sylvester_right_apply,
           Fin.val_natAdd,
-          if_pos ⟨Nat.le_add_left _ _, (Nat.add_comm _ _).le⟩,
+          ite_eq_left ⟨Nat.le_add_left _ _, (Nat.add_comm _ _).le⟩,
           difference]
       have degreeEqual :
           separatedDegrees p (Fin.natAdd p.natDegree right) = 0 := by

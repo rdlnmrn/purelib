@@ -2,7 +2,6 @@ module
 public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Geometry.Circles.Conic.Basic
@@ -24,9 +23,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -54,7 +51,6 @@ open Purelib.Geometry.Plane.Point
 
 open Purelib.Geometry.Plane.Point.Affine
 
-section
 public section
 
 /-!
@@ -161,17 +157,6 @@ theorem altitudeFoot_diameter_quadrance
 end Purelib.Geometry.Circles.Diameter.Quadrance
 
 end
-
-section
-/-!
-# Divine Proportions, Exercise 16.6: antipodal quadrance sums
-
-The printed exercise omits a non-null hypothesis.  An executable `F₅`
-counterexample below shows that the claim fails on a null circle.  For a
-non-null circle, its displayed intersection makes every diameter non-null;
-midpoint uniqueness then identifies the two equidistant diameter points as
-antipodes, giving an explicit constant quadrance sum.
--/
 
 public section
 
@@ -285,9 +270,5 @@ theorem exercise_16_6_independent [DecidableEq K]
 end
 
 end Purelib.Curves.Plane.Conic
-
-end
-
-end
 
 end

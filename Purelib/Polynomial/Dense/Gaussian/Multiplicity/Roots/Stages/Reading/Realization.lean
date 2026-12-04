@@ -37,6 +37,8 @@ universe u
     (parameters : Parameters radii stages parent gain) : Type u :=
   GaussianReading parameters.finalWeight (fun coefficient => stages.embed (function coefficient))
 
+-- Trace proofs recurse directly on the retained stage constructors.
+set_option genSizeOf false in
 set_option genInjectivity false in
 /-- The paid original tower realizations producing one exact retained common endpoint.
 

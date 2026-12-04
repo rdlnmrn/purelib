@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Integral
 public import Purelib.Measure.Weighted.Consolidation

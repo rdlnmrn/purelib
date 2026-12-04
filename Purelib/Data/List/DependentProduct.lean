@@ -1,6 +1,7 @@
 module
 
 import Purelib.Data.List.OfFn.Basic
+public import Purelib.Data.List.Map
 
 /-!
 # Retained products at bounded list occurrences
@@ -441,6 +442,76 @@ theorem get_zipWith {α : Type u} :
       intro tail
       exact get_zipWith remaining left.2 right.2 (fun index => result index.succ)
         (fun index first last sameFirst sameLast => mapped index.succ first last sameFirst sameLast) tail
+
+/-- Pair two supplied stored products through their original whole mapped-list factory.
+
+The parent and native lists may have different carriers and entry
+families. The full map equality identifies their ordered occurrences;
+its head and tail identities guide the same retained product spines.
+Neither length equality alone nor equality of cached values supplies
+this coupling, and no entry constructor or mapper is executed.
+-/
+def zipMap {Parent : Type u} {Native : Type v} (projection : Parent → Native) :
+    (parents : List Parent) → (natives : List Native) →
+    (factory : natives = parents.map projection) →
+    {parentFamily : Fin parents.length → Type w} → {nativeFamily : Fin natives.length → Type x} →
+    DependentProduct parents parentFamily → DependentProduct natives nativeFamily →
+      DependentProduct parents (fun index => parentFamily index × nativeFamily
+        (Fin.cast ((congrArg List.length factory).trans (Map.length_map projection parents)).symm index))
+  | [], [], _, _, _, _, _ => PUnit.unit
+  | [], _ :: _, factory, _, _, _, _ => by nomatch factory
+  | _ :: _, [], factory, _, _, _, _ => by nomatch factory
+  | _ :: remaining, _ :: nativeTail, factory, _, _, left, right =>
+      ((left.1, right.1),
+        zipMap projection remaining nativeTail (List.cons.inj factory).2 left.2 right.2)
+
+/-- Pairing the two original empty spines retains their empty product outcome. -/
+theorem zipMap_nil {Parent : Type u} {Native : Type v} (projection : Parent → Native)
+    (factory : ([] : List Native) = ([] : List Parent).map projection)
+    {parentFamily : Fin ([] : List Parent).length → Type w}
+    {nativeFamily : Fin ([] : List Native).length → Type x}
+    (left : DependentProduct [] parentFamily) (right : DependentProduct [] nativeFamily) :
+    zipMap projection [] [] factory left right = PUnit.unit := (rfl)
+
+/-- Pairing nonempty spines forwards both original heads and their literal tails with the original tail factory.
+
+The tail equality is the second constructor readback of the supplied
+whole map factory. The complete original head caches are retained as
+data; neither event labels nor cache values are searched or compared.
+-/
+theorem zipMap_cons {Parent : Type u} {Native : Type v} (projection : Parent → Native)
+    (head : Parent) (remaining : List Parent) (native : Native) (nativeTail : List Native)
+    (factory : native :: nativeTail = (head :: remaining).map projection)
+    {parentFamily : Fin (head :: remaining).length → Type w}
+    {nativeFamily : Fin (native :: nativeTail).length → Type x}
+    (left : DependentProduct (head :: remaining) parentFamily)
+    (right : DependentProduct (native :: nativeTail) nativeFamily) :
+    zipMap projection (head :: remaining) (native :: nativeTail) factory left right =
+      ((left.1, right.1),
+        zipMap projection remaining nativeTail (List.cons.inj factory).2 left.2 right.2) := (rfl)
+
+/-- The paired lookup retains both complete original cache entries at the same original bounded occurrence.
+
+The native index is transported by the given whole map factory and the
+original map-length law. Structural recursion consumes only the actual
+stored heads and tails; no mapped list or stored product is rebuilt.
+-/
+theorem get_zipMap {Parent : Type u} {Native : Type v} (projection : Parent → Native) :
+    (parents : List Parent) → (natives : List Native) →
+    (factory : natives = parents.map projection) →
+    {parentFamily : Fin parents.length → Type w} → {nativeFamily : Fin natives.length → Type x} →
+    (left : DependentProduct parents parentFamily) → (right : DependentProduct natives nativeFamily) →
+    (index : Fin parents.length) →
+      get parents (zipMap projection parents natives factory left right) index =
+        (get parents left index,
+          get natives right
+            (Fin.cast ((congrArg List.length factory).trans (Map.length_map projection parents)).symm index))
+  | [], _, _, _, _, _, _, index => Fin.elim0 index
+  | _ :: _, [], factory, _, _, _, _, _ => by nomatch factory
+  | _ :: remaining, _ :: nativeTail, factory, _, _, left, right, index => by
+      refine _root_.Fin.cases (Eq.refl _) ?_ index
+      intro tail
+      exact get_zipMap projection remaining nativeTail (List.cons.inj factory).2 left.2 right.2 tail
 
 /-- Map the actual stored dependent entries into a list in their original occurrence order.
 

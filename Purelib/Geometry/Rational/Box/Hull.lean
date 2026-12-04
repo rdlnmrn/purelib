@@ -4,10 +4,8 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Point
 public import Purelib.Geometry.Rational.Box.Bounds
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 import Init.Prelude
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic

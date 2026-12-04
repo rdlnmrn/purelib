@@ -5,7 +5,7 @@ import Purelib.Data.List.Append
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
@@ -29,9 +29,7 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 
-import Purelib.Riemann.Integration.PreparedSubdivisionModels
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian
@@ -43,6 +41,7 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Polynomial.Geometry
 
 open Purelib.Curves.Hyperelliptic
@@ -1257,7 +1256,7 @@ def executedDyadicPathSafeDecidable
                     (CompleteSegment.ofExecutedDyadic head within.head owner
                       depth rootDiameter rootDiameterPositive witness).finishOwner
               else False)
-              simpa only [dif_pos safe] using tailSafe)
+              simpa only [dite_eq_left safe] using tailSafe)
         | isFalse tailNotSafe =>
             exact isFalse (fun pathSafe => by
               change (if witness :
@@ -1273,7 +1272,7 @@ def executedDyadicPathSafeDecidable
               have tailSafe : ExecutedDyadicPathSafe depth rootDiameter
                   rootDiameterPositive tail within.tail
                     preparedHead.finishOwner := by
-                simpa only [dif_pos safe] using pathSafe
+                simpa only [dite_eq_left safe] using pathSafe
               exact tailNotSafe tailSafe)
       else
         exact isFalse (fun pathSafe => by
@@ -1287,7 +1286,7 @@ def executedDyadicPathSafeDecidable
                 (CompleteSegment.ofExecutedDyadic head within.head owner depth
                   rootDiameter rootDiameterPositive witness).finishOwner
           else False) at pathSafe
-          simp only [dif_neg safe] at pathSafe)
+          simp only [dite_eq_right safe] at pathSafe)
 
 end
 
@@ -1340,7 +1339,7 @@ def ofExecutedDyadicPathSafe
                 (CompleteSegment.ofExecutedDyadic head within.head owner depth
                   rootDiameter rootDiameterPositive witness).finishOwner
           else False) at pathSafe
-          simpa only [dif_pos safe] using pathSafe
+          simpa only [dite_eq_left safe] using pathSafe
         exact .cons head tail owner within.head preparedHead
           (ofExecutedDyadicPathSafe depth rootDiameter rootDiameterPositive tail
             within.tail preparedHead.finishOwner tailSafe)
@@ -1356,7 +1355,7 @@ def ofExecutedDyadicPathSafe
                 (CompleteSegment.ofExecutedDyadic head within.head owner depth
                   rootDiameter rootDiameterPositive witness).finishOwner
           else False) at pathSafe
-          simp only [dif_neg safe] at pathSafe
+          simp only [dite_eq_right safe] at pathSafe
         exact impossible.elim
 
 end
@@ -1462,6 +1461,11 @@ constructive_injectivity CheckedDyadic
 
 namespace CheckedDyadic
 
+section
+
+-- Keep rational addition folded while elaborating the path-indexed recursion.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
+
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
@@ -1499,6 +1503,8 @@ def totalAt {polynomial : GaussianPolynomial} {ambient : Box} :
       exact .cons head tail owner within.head headSafe
         (totalAt tail within.tail preparedHead.finishOwner depth rootDiameter
           rootDiameterPositive tailEnough)
+
+end
 
 set_option linter.defProp false in
 open Purelib.Data.Rat in
@@ -1666,7 +1672,7 @@ def ofPathSafe {polynomial : GaussianPolynomial} {ambient : Box}
                 (CompleteSegment.ofExecutedDyadic head within.head owner depth
                   rootDiameter rootDiameterPositive witness).finishOwner
           else False) at pathSafe
-          simpa only [dif_pos safe] using pathSafe
+          simpa only [dite_eq_left safe] using pathSafe
         exact .cons head tail owner within.head safe
           (ofPathSafe depth rootDiameter rootDiameterPositive tail within.tail
             preparedHead.finishOwner tailSafe)
@@ -1682,7 +1688,7 @@ def ofPathSafe {polynomial : GaussianPolynomial} {ambient : Box}
                 (CompleteSegment.ofExecutedDyadic head within.head owner depth
                   rootDiameter rootDiameterPositive witness).finishOwner
           else False) at pathSafe
-          simp only [dif_neg safe] at pathSafe
+          simp only [dite_eq_right safe] at pathSafe
         exact impossible.elim
 
 open Purelib.Data.Rat in
@@ -1841,7 +1847,6 @@ theorem prepared_stepCount
 end CheckedDyadic
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Riemann.Branches
@@ -1853,7 +1858,7 @@ theorem dyadicSafeOfVariation {polynomial : GaussianPolynomial} {ambient : Box}
     (depth : Nat) (rootDiameter : Fraction.Rational)
     (rootDiameterPositive : 0 < rootDiameter)
     (below :
-      Geometric.Basic.quarterRadius
+      quarterRadius
           (ClearSheetContinuation.variationBound segment
             zeroEndpoint.parameter oneEndpoint.parameter) depth <
         PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor
@@ -1875,7 +1880,7 @@ def completeSegmentOfVariation {polynomial : GaussianPolynomial}
     (depth : Nat) (rootDiameter : Fraction.Rational)
     (rootDiameterPositive : 0 < rootDiameter)
     (below :
-      Geometric.Basic.quarterRadius
+      quarterRadius
           (ClearSheetContinuation.variationBound segment
             zeroEndpoint.parameter oneEndpoint.parameter) depth <
         PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor
@@ -1915,7 +1920,7 @@ inductive ClearanceCheckedDyadic {polynomial : GaussianPolynomial}
       (owner : Owner (polynomial.eval start))
       (headWithin : head.WithinAmbient)
       (below :
-        Geometric.Basic.quarterRadius
+        quarterRadius
             (ClearSheetContinuation.variationBound head
               zeroEndpoint.parameter oneEndpoint.parameter) depth <
           PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor
@@ -1933,7 +1938,6 @@ constructive_injectivity ClearanceCheckedDyadic
 namespace ClearanceCheckedDyadic
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Riemann.Branches
@@ -1952,7 +1956,7 @@ def execute? {polynomial : GaussianPolynomial} {ambient : Box}
   | _, _, .nil point, _within, owner => some (.nil point owner)
   | _, _, .cons head tail, within, owner =>
       if below :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (ClearSheetContinuation.variationBound head
                 zeroEndpoint.parameter oneEndpoint.parameter) depth <
             PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor
@@ -1983,13 +1987,13 @@ def executeUniform? {polynomial : GaussianPolynomial} {ambient : Box}
   | _, _, .nil point, _within, owner => some (.nil point owner)
   | _, _, .cons head tail, within, owner =>
       if below :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (ClearSheetContinuation.variationBound head
                 zeroEndpoint.parameter oneEndpoint.parameter) depth <
             PreparedSheetContinuation.uniformPreparedClearanceFloor
               head rootDiameter then
         have predictedBelow :
-            Geometric.Basic.quarterRadius
+            quarterRadius
                 (ClearSheetContinuation.variationBound head
                   zeroEndpoint.parameter oneEndpoint.parameter) depth <
               PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor
@@ -2144,10 +2148,10 @@ theorem tryDyadic_stepCount {polynomial : GaussianPolynomial} {ambient : Box}
       rfl
   | cons head tail inductionHypothesis =>
       rw [tryDyadic] at success
+      dsimp only at success
       split at success
       · contradiction
       · rename_i subdivision headSuccess
-        simp only at success
         split at success
         · contradiction
         · rename_i preparedTail tailSuccess
@@ -2178,10 +2182,10 @@ theorem tryDyadic_toClearPath_eq_dyadicRefinePath
       rfl
   | cons head tail inductionHypothesis =>
       rw [tryDyadic] at success
+      dsimp only at success
       split at success
       · contradiction
       · rename_i subdivision headSuccess
-        simp only at success
         split at success
         · contradiction
         · rename_i preparedTail tailSuccess
@@ -2760,13 +2764,8 @@ theorem directionalIntegralLower_le_certify {genus : Nat}
             (Basic.PathModel.mk
               (certify curve differential sheet prepared).cells).integralSample.im
   | .nil _point _owner => by
-      unfold directionalIntegralLower certify
-        Basic.PathModel.integralSample
-      simp only [List.foldr_nil,
-        Basic.zero_re,
-        Basic.zero_im,
-        Fraction.Field.mul_zero_direct, zero_add]
-      exact le_rfl
+      change (0 : Fraction.Rational) <= direction.re * 0 + direction.im * 0
+      rw [Fraction.Field.mul_zero_direct, Fraction.Field.mul_zero_direct, Fraction.Field.zero_add]
   | .cons _head _tail _owner _headWithin preparedHead preparedTail => by
       let centers :=
         PreparedSubdivisionAutomaticModels.automaticAlignedCenterStates

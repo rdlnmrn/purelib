@@ -9,7 +9,7 @@ import Purelib.Riemann.RootContinuation.PreparedNewtonPairedSide
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -36,11 +36,12 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data
 
@@ -79,7 +80,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
 open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 namespace PreparedNewtonPairedBank.PairedBoundaryParents
 variable {request : PreparedBandRequest fixed target} {other :
@@ -99,7 +99,7 @@ theorem total_density_bound
     (bank : PairedBoundaryParents request other parents) (otherProfile : DifferentialProfile profile other.exponent)
     (movement : Fraction.Rational) (depth : Nat) (nonnegative : 0 ≤ movement) (count : parents.length = 2 ^ depth)
     (movements : ∀ parent ∈ parents,
-      PreparedPrimitiveRequests.movement parent ≤ Geometric.Basic.quarterRadius movement depth) :
+      PreparedPrimitiveRequests.movement parent ≤ quarterRadius movement depth) :
     Bounded (PairedIncrementArea.total bank.incrementBlocks.flatten)
       ((preparedDensity request.sample fixed request.error +
         preparedDensity request.sample otherProfile request.error) * movement) := by
@@ -111,17 +111,17 @@ theorem total_density_bound
     (preparedDensity_nonnegative request.sample otherProfile request.errorPositive.le)
   have bound := PairedIncrementArea.total_bound
     (Fraction.Order.Arithmetic.mul_nonneg_direct densityNonnegative
-      (Geometric.Basic.quarterRadius_nonneg nonnegative depth))
+      (quarterRadius_nonneg nonnegative depth))
     (values := bank.incrementBlocks.map PairedIncrementArea.total)
     (fun value member => by
       obtain ⟨block, inBlocks, rfl⟩ := Map.mem_map.mp member
       exact (bank.block_bounds otherProfile movements block inBlocks).2)
     (count := 2 ^ depth) (by rw [List.Map.length_map, bank.incrementBlocks_length, count])
-  have cancel : (((2 ^ depth : Nat) : Fraction.Rational)^2 * (density * Geometric.Basic.quarterRadius movement depth)) =
+  have cancel : (((2 ^ depth : Nat) : Fraction.Rational)^2 * (density * quarterRadius movement depth)) =
     density * movement := by
     calc
       _ = density * (((2 ^ depth : Nat) : Fraction.Rational) *
-        (((2 ^ depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius movement depth)) := by ring1
+        (((2 ^ depth : Nat) : Fraction.Rational) * quarterRadius movement depth)) := by ring1
       _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
   rwa [cancel] at bound
 

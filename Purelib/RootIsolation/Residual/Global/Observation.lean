@@ -9,7 +9,6 @@ public import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.RootIsolation.Residual.Global.Bounds
 import Purelib.Data.Gaussian.Norm.Basic
 import Mathlib.Order.Defs.LinearOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -76,13 +75,13 @@ of the explicit positive small-residual hypothesis. -/
     if residualSmall : Gaussian.Norm.Basic.normSq (p.eval sample) <
         Assignment.residualThreshold input sample epsilon then
       .assigned (Assignment.assignInside input sample inside epsilonPositive (by
-        rw [Assignment.residualThreshold, if_pos inside] at residualSmall
+        rw [Assignment.residualThreshold, ite_eq_left inside] at residualSmall
         exact residualSmall))
     else
       .residualNotSmall (le_of_not_gt residualSmall)
   else
     .residualNotSmall (by
-      rw [Assignment.residualThreshold, if_neg inside]
+      rw [Assignment.residualThreshold, ite_eq_right inside]
       exact Bounds.outsideResidualThreshold_le input.degreeAtLeastTwo sample inside)
 
 end Observation

@@ -11,7 +11,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Constant
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Triangulated finite surface energy

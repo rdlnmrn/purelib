@@ -10,7 +10,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.CCL.Sample.Basic
 public import Purelib.RootIsolation.Track.CCL.Sample.Build
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds

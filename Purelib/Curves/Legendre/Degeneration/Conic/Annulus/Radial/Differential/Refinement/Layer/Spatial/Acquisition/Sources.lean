@@ -23,7 +23,6 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 namespace Spatial.Acquisition
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
@@ -192,7 +191,7 @@ theorem assemble_parents : (remaining : List (Piece data actual accuracy)) → (
         (fun piece member => queried piece (List.Mem.tail next member))
         retained.1.finishOwner retained.1.nextAgreement retained.2 sources.2
       change (head.append following).geometry.parents = head.geometry.parents ++ _
-      rewrite [Spine.Sources.Assembled.append_parents]
+      rewrite (config := {transparency := .default}) [Spine.Sources.Assembled.append_parents]
       exact congrArg (List.append head.geometry.parents)
         (assemble_parents remaining next (fun piece member => queried piece (List.Mem.tail next member))
           retained.1.finishOwner retained.1.nextAgreement retained.2 sources.2)

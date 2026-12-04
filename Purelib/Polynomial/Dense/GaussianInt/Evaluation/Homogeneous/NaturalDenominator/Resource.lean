@@ -2,15 +2,12 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Norm.Bounds
 import Purelib.Data.GaussianInt.Power
 public import Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-import Mathlib.Algebra.Group.Nat.Defs
 
 open Purelib.Data
 
@@ -50,16 +47,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
 open Purelib.Data.GaussianInt
@@ -80,16 +67,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
@@ -114,16 +91,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
@@ -155,16 +122,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
 open Purelib.Data.GaussianInt
@@ -179,16 +136,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
@@ -210,16 +157,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
@@ -246,16 +183,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian
 open Purelib.Data.GaussianInt
@@ -278,16 +205,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator.Resource
 open Purelib.Data.Gaussian

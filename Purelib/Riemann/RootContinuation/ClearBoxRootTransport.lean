@@ -21,7 +21,6 @@ import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.Riemann.RootContinuation.RootPathTransport.RoundTrip
 import Purelib.Data.Int.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.QuotientFreeOmega

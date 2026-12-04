@@ -8,16 +8,14 @@ public import Purelib.Approximation.Gaussian.Logarithm.Chart.Exact.Inverse.Seque
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Sequence.Constant
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Geometric.Quarter
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Norm.Basic
@@ -26,6 +24,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Exact.Inverse.Law
 
 open Purelib
@@ -81,7 +80,7 @@ that tolerance. -/
       (Sequence.expChartedLogErrorScale input chart) leftStart target
     have leftSmall :
         Sequence.expChartedLogErrorScale input chart * (1 / 4) ^ leftIndex < target := by
-      simpa only [Geometric.Basic.quarterRadius_eq_mul_pow]
+      simpa only [quarterRadius_eq_mul_pow]
         using Search.firstQuarterBelow_accurate
           (Sequence.expChartedLogErrorScale input chart)
           (Sequence.expChartedLogErrorScale_nonnegative input chart)

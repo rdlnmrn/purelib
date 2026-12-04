@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 public import Purelib.Riemann.Normalization.NewtonOriginalDeterminantRequest
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.SurfacePeriods
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Topology.Surface.Boundary.HandleAreaBudgets

@@ -31,7 +31,6 @@ import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
 
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
@@ -42,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -346,8 +344,7 @@ theorem ofSegments_corner_sum (prepared : CyclePrograms.CutCycleProgram lifted s
     (AssignedSegments.build segments.pieces prepared.pathFaces)) = _
   rw [BranchCellBank.LiftedMesh.AssignedSegments.build_cornerIncrements]
   rw [prepared.pathFaces_eq]
-  simp only [PathFaces.ofRoutes_values,
-    RouteSpine.values_castWord]
+  rw (config := {transparency := .default}) [PathFaces.ofRoutes_values, RouteSpine.values_castWord]
   exact BranchCellBank.LiftedMesh.RouteSpine.detoured_sum
     cached prepared.routed.spine
 

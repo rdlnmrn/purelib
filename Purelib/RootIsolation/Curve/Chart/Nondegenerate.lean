@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Projective.Hermitian.Chart.Nondegenerate
 import Purelib.Data.Gaussian.Norm.Basic
@@ -20,7 +19,6 @@ import Purelib.RationalFunctions.Curve.Nondegenerate
 import Purelib.RationalFunctions.Curve.Substitution
 public import Purelib.RationalFunctions.Curve.Substitution.GCD
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field

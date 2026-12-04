@@ -19,14 +19,12 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.IntersectionResolution
 import Purelib.LinearAlgebra.Alternating.Handle.UnitPairing
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -105,8 +103,8 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleColumns
 private theorem pivot_delta (first last : Fin genus) :
     (if cut.pivotAt first = cut.pivotAt last then (1 : Int) else 0) = if first = last then 1 else 0 := by
   by_cases same : first = last
-  · rw [if_pos same, if_pos (congrArg cut.pivotAt same)]
-  · rw [if_neg same, if_neg (fun equal => same (cut.pivotAt_injective equal))]
+  · rw [ite_eq_left same, ite_eq_left (congrArg cut.pivotAt same)]
+  · rw [ite_eq_right same, ite_eq_right (fun equal => same (cut.pivotAt_injective equal))]
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleColumns
 

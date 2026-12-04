@@ -13,7 +13,6 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Riemann.RootContinuation.RootContinuationCongruence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic

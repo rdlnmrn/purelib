@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalBasisR
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 public import Purelib.Riemann.Topology.NewtonRawSurfaceSchedule
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisAccuracy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -49,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisSourceCuts
 

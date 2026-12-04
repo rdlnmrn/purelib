@@ -5,20 +5,8 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Measure.Classified.Basic
 public import Purelib.Measure.Classified.Process
 import Purelib.Measure.Refinement
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.BinaryPrefix.Decision.Classification
 import Purelib.Measure.BinaryPrefix.Decision.Valuation
-import Purelib.Data.List.Prefix.Cursor
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction

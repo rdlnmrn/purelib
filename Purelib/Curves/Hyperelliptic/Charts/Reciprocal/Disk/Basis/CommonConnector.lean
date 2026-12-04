@@ -32,7 +32,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonJunctions
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic

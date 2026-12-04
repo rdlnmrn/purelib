@@ -34,28 +34,50 @@ constructive_injectivity PathModel
 namespace PathModel
 
 open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
+open Purelib.Data.List
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial in
-/-- Sum the original cell integral samples in retained list order. -/
+/-- Sum the original cell integral samples in retained list order.
+
+The reversed original cells supply the right-to-left traversal. Each sample
+is added on the left of the same accumulated tail sum, retaining the original
+right-fold association without materializing an array.
+-/
 def integralSample (path :
   PathModel) : Basic.Canonical :=
-  path.cells.foldr (fun cell total => cell.integralSample + total) 0
+  path.cells.reverse.foldl (fun total cell => cell.integralSample + total) 0
+
+/-- Read the original retained-cell right fold from its order-preserving execution. -/
+theorem integralSample_eq_foldr (path : PathModel) :
+    path.integralSample = path.cells.foldr (fun cell total => cell.integralSample + total) 0 :=
+  Fold.foldl_reverse (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total)
+    0 path.cells
+
+/-- A retained head contributes its original sample before the unchanged tail sum. -/
+theorem integralSample_cons (cell : CellModel) (remaining : List CellModel) :
+    (mk (cell :: remaining)).integralSample = cell.integralSample + (mk remaining).integralSample :=
+  (integralSample_eq_foldr (mk (cell :: remaining))).trans
+    (congrArg (cell.integralSample + ·) (integralSample_eq_foldr (mk remaining)).symm)
 
 open Purelib.Data.Gaussian in
 /-- The original ordered path integral is the Gaussian list sum of those SAME retained cell integral samples. -/
 theorem integralSample_eq_gaussianSum (path : PathModel) :
     path.integralSample = Norm.Sum.Basic.gaussianSum
       (path.cells.map (fun cell => cell.integralSample)) := by
-  cases path with
-  | mk cells =>
-    induction cells with
+  have retained :
+      path.cells.foldr (fun cell total => cell.integralSample + total) 0 =
+        Norm.Sum.Basic.gaussianSum (path.cells.map (fun cell => cell.integralSample)) := by
+    induction path.cells with
     | nil => rfl
     | cons head remaining inductionHypothesis =>
-      change head.integralSample + (PathModel.mk remaining).integralSample =
+      change head.integralSample + remaining.foldr (fun cell total => cell.integralSample + total) 0 =
         head.integralSample + Norm.Sum.Basic.gaussianSum
           (remaining.map (fun cell => cell.integralSample))
       exact congrArg (head.integralSample + ·) inductionHypothesis
+  exact (Fold.foldl_reverse (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total)
+    0 path.cells).trans retained
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial in
@@ -64,9 +86,8 @@ open Purelib.Integration.Polynomial.Gaussian.Cell in
 @[simp] theorem singleton_integralSample (cell :
   Basic.CellModel) :
     (mk [cell]).integralSample = cell.integralSample := by
-  unfold integralSample
-  simp only [List.foldr_cons, List.foldr_nil]
-  exact Basic.add_zero _
+  exact (Fold.foldl_reverse (fun (total : Canonical) (entry : CellModel) => entry.integralSample + total)
+    0 [cell]).trans (Basic.add_zero _)
 
 open Purelib.Integration.Polynomial in
 /-- Concatenate the exact two original ordered cell lists. -/
@@ -82,14 +103,25 @@ theorem integralSample_concat (first second :
   PathModel) :
     (first.concat second).integralSample =
       first.integralSample + second.integralSample := by
-  unfold concat integralSample
-  rw [Fold.foldr_append]
-  induction first.cells with
-  | nil => exact (Basic.zero_add _).symm
-  | cons cell remaining inductionHypothesis =>
+  have retained :
+      (first.cells ++ second.cells).foldr (fun cell total => cell.integralSample + total) 0 =
+        first.cells.foldr (fun cell total => cell.integralSample + total) 0 +
+          second.cells.foldr (fun cell total => cell.integralSample + total) 0 := by
+    rw [Fold.foldr_append]
+    induction first.cells with
+    | nil => exact (Basic.zero_add _).symm
+    | cons cell remaining inductionHypothesis =>
       simp only [List.foldr_cons]
       rw [inductionHypothesis]
       exact (Basic.add_assoc _ _ _).symm
+  have firstReading := Fold.foldl_reverse
+    (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total) 0 first.cells
+  have secondReading := Fold.foldl_reverse
+    (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total) 0 second.cells
+  exact (Fold.foldl_reverse (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total)
+    0 (first.cells ++ second.cells)).trans (retained.trans
+      ((congrArg (fun value => value + second.cells.foldr (fun cell total => cell.integralSample + total) 0)
+        firstReading.symm).trans (congrArg (first.integralSample + ·) secondReading.symm)))
 
 open Purelib.Integration.Polynomial in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
@@ -115,8 +147,15 @@ theorem integralSample_rotateHead (path : PathModel) : path.rotateHead.integralS
     cases cells with
     | nil => rfl
     | cons first remaining =>
-      change (mk (remaining ++ [first])).integralSample = first.integralSample + (mk remaining).integralSample
-      rewrite [integralSample_mk_append, singleton_integralSample]
+      have retained : (mk (first :: remaining)).integralSample =
+          first.integralSample + (mk remaining).integralSample :=
+        (Fold.foldl_reverse (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total)
+          0 (first :: remaining)).trans
+            (congrArg (first.integralSample + ·)
+              (Fold.foldl_reverse (fun (total : Canonical) (cell : CellModel) => cell.integralSample + total)
+                0 remaining).symm)
+      change (mk (remaining ++ [first])).integralSample = (mk (first :: remaining)).integralSample
+      rewrite [retained, integralSample_mk_append, singleton_integralSample]
       exact Canonical.add_comm _ _
 end PathModel
 

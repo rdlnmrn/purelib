@@ -7,7 +7,6 @@ public import Purelib.LinearAlgebra.Coordinates3.Vector.Permutation
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Trigonometry
@@ -41,8 +40,9 @@ theorem archimedesValue_eq_of_sameEntries
     ⟨first, second, third⟩ | ⟨first, second, third⟩ |
     ⟨first, second, third⟩ | ⟨first, second, third⟩
   all_goals
-    (unfold archimedesValue QuadTriple.Basic.archimedesFunction
-     rw [first, second, third] <;> ring1)
+    unfold archimedesValue QuadTriple.Basic.archimedesFunction
+    rewrite [first, second, third]
+    ring1
 
 /-- Permuting three entries permutes the three complementary products in the same way.
 

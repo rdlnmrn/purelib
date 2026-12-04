@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.RootIsolation.FTA.Squarefree.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Build
 import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.Data.Gaussian.Field
 
 open Purelib.Data
 

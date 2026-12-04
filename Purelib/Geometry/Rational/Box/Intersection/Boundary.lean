@@ -3,13 +3,11 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Boundary
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Geometry.Rational.Box.Intersection
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Refinement
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Boundary points of retained coordinate intersections
@@ -55,10 +53,10 @@ theorem intersection_boundary {point : Data.Gaussian.Basic.Canonical}
       exact Or.inl ⟨firstInside, Or.inl left⟩
   · by_cases order : first.xUpper ≤ second.xUpper
     · change point.re = (if first.xUpper ≤ second.xUpper then first.xUpper else second.xUpper) at right
-      rw [if_pos order] at right
+      rw [ite_eq_left order] at right
       exact Or.inl ⟨firstInside, Or.inr (Or.inl right)⟩
     · change point.re = (if first.xUpper ≤ second.xUpper then first.xUpper else second.xUpper) at right
-      rw [if_neg order] at right
+      rw [ite_eq_right order] at right
       exact Or.inr ⟨secondInside, Or.inr (Or.inl right)⟩
   · by_cases order : first.yLower ≤ second.yLower
     · change point.im = max first.yLower second.yLower at bottom
@@ -70,10 +68,10 @@ theorem intersection_boundary {point : Data.Gaussian.Basic.Canonical}
       exact Or.inl ⟨firstInside, Or.inr (Or.inr (Or.inl bottom))⟩
   · by_cases order : first.yUpper ≤ second.yUpper
     · change point.im = (if first.yUpper ≤ second.yUpper then first.yUpper else second.yUpper) at top
-      rw [if_pos order] at top
+      rw [ite_eq_left order] at top
       exact Or.inl ⟨firstInside, Or.inr (Or.inr (Or.inr top))⟩
     · change point.im = (if first.yUpper ≤ second.yUpper then first.yUpper else second.yUpper) at top
-      rw [if_neg order] at top
+      rw [ite_eq_right order] at top
       exact Or.inr ⟨secondInside, Or.inr (Or.inr (Or.inr top))⟩
 
 end Boxes.Box

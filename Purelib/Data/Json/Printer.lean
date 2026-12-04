@@ -3,9 +3,9 @@ module
 -- Printing clients retain this original JSON value owner and its scalar fields.
 public import Purelib.Data.Json.Basic
 import Purelib.Data.Json.Number
-import Purelib.Data.String.Basic
+import Init.Data.String.Defs
 import Init.Data.String.Bootstrap
-import Init.Data.Format.Basic
+import Purelib.Data.Format
 
 /-!
 # JSON rendering
@@ -17,7 +17,7 @@ Decimal fields and string escapes keep their original JSON wire conventions.
 
 namespace Purelib.Data.Json
 
-open Purelib.Data.String (append)
+open _root_.String (append)
 
 /-- Detect bytes requiring the original JSON string escape path.
 
@@ -48,11 +48,22 @@ private def escapeChar (output : String) (character : Char) : String :=
 
 /-- Append a JSON string's escaped contents to the retained output.
 
-The ASCII fast path appends the input string directly. The character path uses
-Lean's original bootstrap fold primitive and the same scalar escape convention. -/
+The ASCII fast path appends the input string directly. The character path visits
+the original UTF-8 scalar boundaries in order. The original byte count bounds
+that scan because each cursor advance consumes at least one byte. -/
 private def escape (value output : String) : String :=
-  if needEscape value then String.Internal.foldl escapeChar output value
+  if needEscape value then scan value.utf8ByteSize ⟨0⟩ output
   else append output value
+where
+  /-- Escape the remaining scalars of the original string into the same accumulator. -/
+  scan : Nat → String.Pos.Raw → String → String
+    | 0, _, retained => retained
+    | fuel + 1, position, retained =>
+        if String.Internal.atEnd value position then retained
+        else
+          let character := String.Internal.get value position
+          let next := String.Internal.next value position
+          scan fuel next (escapeChar retained character)
 
 /-- Append the quoted and escaped representation of a JSON string.
 
@@ -61,36 +72,62 @@ The supplied output prefix is retained before those bytes. -/
 private def renderString (value : String) (output : String := "") : String :=
   append (escape value (append output "\"")) "\""
 
+/-- Fold the original entries, providing a proof for each selected entry.
+
+The accumulator advances in list order. Membership and the supplied bound are
+erased, and the fold consumes the original list spine. -/
+@[specialize] private def foldEntries {Entry Accumulator : Type} {Ready : Entry → Prop}
+    (step : Accumulator → (entry : Entry) → Ready entry → Accumulator) (output : Accumulator)
+    (entries : List Entry) (ready : ∀ entry, entry ∈ entries → Ready entry) : Accumulator :=
+  match entries with
+  | [] => output
+  | entry :: rest =>
+      foldEntries step (step output entry (ready entry (.head _))) rest
+        (fun candidate member => ready candidate (.tail _ member))
+termination_by structural entries
+
+/-- A selected child fits in the predecessor of its parent's bound. -/
+private theorem childFuel {child parent : Json} {fuel : Nat}
+    (bound : parent.depth ≤ fuel + 1) (strict : child.depth < parent.depth) : child.depth ≤ fuel :=
+  Nat.le_of_succ_le_succ (Nat.le_trans strict bound)
+
 set_option backward.match.sparseCases false in
-/-- Build the original grouped pretty layout for a finite JSON value.
+/-- Build the original grouped pretty layout under the supplied depth bound.
 
 Arrays retain their entry order. Object fields use decreasing canonical key order,
 as in the original format fold, independently of the compact printer's key order. -/
-private partial def render : Json → Std.Format
-  | .null => .text "null"
-  | .bool true => .text "true"
-  | .bool false => .text "false"
-  | .num number => .text (Number.repr number)
-  | .str value => .text (renderString value)
-  | .arr entries =>
-      let separator := Std.Format.append (.text ",") .line
-      let contents := Std.Format.joinSep (entries.toList.map render) separator
-      Std.Format.bracket "[" contents "]"
-  | .obj fields =>
-      let layouts := (objectFields fields).foldl (fun retained field =>
-        let layout := Std.Format.group
-          (Std.Format.append (.text (renderString field.1))
-            (Std.Format.append (.text ":") (Std.Format.append .line (render field.2))))
-        layout :: retained) []
-      let separator := Std.Format.append (.text ",") .line
-      Std.Format.bracket "{" (Std.Format.joinSep layouts separator) "}"
+private def render (fuel : Nat) (value : Json) (bound : value.depth ≤ fuel) : Std.Format :=
+  match fuel with
+  | 0 => False.elim (Nat.not_lt_of_ge bound (depthPositive value))
+  | fuel + 1 =>
+    match value with
+    | .null => .text "null"
+    | .bool true => .text "true"
+    | .bool false => .text "false"
+    | .num number => .text (Number.repr number)
+    | .str value => .text (renderString value)
+    | .arr entries =>
+        let layouts := foldEntries (fun layouts entry ready => render fuel entry ready :: layouts)
+          [] entries.toList (fun _ member => childFuel bound (depthArray member))
+        let separator := Std.Format.append (.text ",") .line
+        Std.Format.bracket "[" (Std.Format.joinSep layouts.reverse separator) "]"
+    | .obj fields =>
+        let layouts := foldEntries (fun retained field ready =>
+          let layout := Std.Format.group
+            (Std.Format.append (.text (renderString field.1))
+              (Std.Format.append (.text ":") (Std.Format.append .line (render fuel field.2 ready))))
+          layout :: retained) [] (objectFields fields)
+          (fun _ member => childFuel bound (depthObjectField member))
+        let separator := Std.Format.append (.text ",") .line
+        Std.Format.bracket "{" (Std.Format.joinSep layouts separator) "}"
+termination_by structural fuel
 
 /-- Render a finite JSON value using the original grouped pretty layout.
 
 The default line width is eighty, matching the original JSON display convention.
 Nested layout groups retain the original formatter's indentation and line choices. -/
 public def pretty (value : Json) (lineWidth : Nat := 80) : String :=
-  Std.Format.pretty (render value) lineWidth
+  Format.pretty (render value.depth value (Nat.le_refl _)) lineWidth
 
 set_option backward.match.sparseCases false in
 /-- Render a finite JSON value without insignificant whitespace.
@@ -98,37 +135,49 @@ set_option backward.match.sparseCases false in
 Arrays retain their original order, and normalized objects retain increasing key
 order with the last input value at each key. String escapes and decimal scalars
 use the same wire representation as the original JSON encoder. -/
-public partial def compress (value : Json) : String :=
-  write value ""
+public def compress (value : Json) : String :=
+  write value.depth value (Nat.le_refl _) ""
 where
-  /-- Append one retained JSON value to the compact output prefix.
+  /-- Append one retained JSON value under its supplied depth bound.
 
   Scalar contents append their encoded bytes directly. Arrays and canonical
-  objects fold their retained entries in order with explicit comma separators. -/
-  write (value : Json) (output : String) : String :=
-    match value with
-    | .null => append output "null"
-    | .bool true => append output "true"
-    | .bool false => append output "false"
-    | .num number => append output (Number.repr number)
-    | .str value => renderString value output
-    | .arr entries =>
-        let output := append output "["
-        let output := match entries.toList with
-          | [] => output
-          | first :: rest =>
-              rest.foldl (fun output entry => write entry (append output ","))
-                (write first output)
-        append output "]"
-    | .obj fields =>
-        let output := append output "{"
-        let output := match objectFields fields with
-          | [] => output
-          | first :: rest =>
-              let output := write first.2 (append (renderString first.1 output) ":")
-              rest.foldl (fun output field =>
-                write field.2 (append (renderString field.1 (append output ",")) ":")) output
-        append output "}"
+  objects fold their retained entries in order with explicit comma separators.
+  Every selected child fits in the predecessor fuel. -/
+  write (fuel : Nat) (value : Json) (bound : value.depth ≤ fuel) (output : String) : String :=
+    match fuel with
+    | 0 => False.elim (Nat.not_lt_of_ge bound (depthPositive value))
+    | fuel + 1 =>
+      match value with
+      | .null => append output "null"
+      | .bool true => append output "true"
+      | .bool false => append output "false"
+      | .num number => append output (Number.repr number)
+      | .str value => renderString value output
+      | .arr entries =>
+          let output := append output "["
+          let output := match original : entries.toList with
+            | [] => output
+            | first :: rest =>
+                let ready : ∀ entry, entry ∈ first :: rest → entry.depth ≤ fuel :=
+                  fun _ member => childFuel bound (depthArray (original.symm ▸ member))
+                let output := write fuel first (ready first (.head _)) output
+                foldEntries (fun output entry evidence => write fuel entry evidence (append output ","))
+                  output rest (fun entry member => ready entry (.tail _ member))
+          append output "]"
+      | .obj fields =>
+          let output := append output "{"
+          let output := match original : objectFields fields with
+            | [] => output
+            | first :: rest =>
+                let ready : ∀ field, field ∈ first :: rest → field.2.depth ≤ fuel :=
+                  fun _ member => childFuel bound (depthObjectField (original.symm ▸ member))
+                let output := write fuel first.2 (ready first (.head _))
+                  (append (renderString first.1 output) ":")
+                foldEntries (fun output field evidence =>
+                  write fuel field.2 evidence (append (renderString field.1 (append output ",")) ":"))
+                  output rest (fun field member => ready field (.tail _ member))
+          append output "}"
+  termination_by structural fuel
 
 /-- Display JSON using the original default-width pretty representation.
 

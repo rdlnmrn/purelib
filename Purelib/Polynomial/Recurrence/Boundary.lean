@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Dense.Basic
 public import Purelib.LinearAlgebra.Matrix.Rectangular
 public import Purelib.Data.List.GetD
-import Purelib.Data.List.Reverse
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -36,25 +35,25 @@ variable {K : Type*} [CommRing K]
 /-- An in-range horizon reading is the same retained structural coordinate. -/
 theorem sample_at {count : Nat} (values : Vec K count) (index : Fin count) :
     sample values index.val = values index := by
-  rw [sample, dif_pos index.isLt]
+  rw [sample, dite_eq_left index.isLt]
 
 /-- A finite delta sum reads the retained entry or zero outside its horizon. -/
 private theorem delta_sum {count : Nat} (values : Fin count → K) (position : Nat) :
     sumFin (fun index => if index.val = position then values index else 0) =
       if bound : position < count then values ⟨position, bound⟩ else 0 := by
   by_cases bound : position < count
-  · rw [dif_pos bound]
+  · rw [dite_eq_left bound]
     let target : Fin count := ⟨position, bound⟩
     have entries : sumFin (fun index => if index.val = position then values index else 0) =
         sumFin (fun index => if index = target then values index else 0) := by
       apply sumFin_congr
       intro index
       by_cases equal : index.val = position
-      · rw [if_pos equal, if_pos (Fin.ext equal)]
+      · rw [ite_eq_left equal, ite_eq_left (Fin.ext equal)]
       · have different : index ≠ target := fun same => equal (congrArg Fin.val same)
-        rw [if_neg equal, if_neg different]
+        rw [ite_eq_right equal, ite_eq_right different]
     exact entries.trans (sumFin_ite_eq target values)
-  · rw [dif_neg bound]
+  · rw [dite_eq_right bound]
     have entries : sumFin (fun index : Fin count => if index.val = position then values index else 0) =
         sumFin (fun _ : Fin count => (0 : K)) := by
       apply sumFin_congr
@@ -62,7 +61,7 @@ private theorem delta_sum {count : Nat} (values : Fin count → K) (position : N
       have different : index.val ≠ position := by
         intro equal
         exact bound (equal ▸ index.isLt)
-      rw [if_neg different]
+      rw [ite_eq_right different]
     exact entries.trans sumFin_zero
 
 /-- A startup reading has the exact finite delta expansion on the original input horizon. -/
@@ -71,7 +70,7 @@ private theorem startup_sum {count : Nat} (values : Vec K count) (shift row coef
       sumFin (fun index : Fin count =>
         if index.val + shift = row + coefficient then values index else 0) := by
   by_cases included : shift ≤ row + coefficient
-  · rw [if_pos included]
+  · rw [ite_eq_left included]
     have terms : sumFin (fun index : Fin count =>
           if index.val + shift = row + coefficient then values index else 0) =
         sumFin (fun index => if index.val = row + coefficient - shift then values index else 0) := by
@@ -79,18 +78,18 @@ private theorem startup_sum {count : Nat} (values : Vec K count) (shift row coef
       intro index
       by_cases equal : index.val + shift = row + coefficient
       · have position : index.val = row + coefficient - shift := by omega0
-        rw [if_pos equal, if_pos position]
+        rw [ite_eq_left equal, ite_eq_left position]
       · have different : index.val ≠ row + coefficient - shift := by omega0
-        rw [if_neg equal, if_neg different]
+        rw [ite_eq_right equal, ite_eq_right different]
     exact (terms.trans (delta_sum _ _)).symm
-  · rw [if_neg included]
+  · rw [ite_eq_right included]
     have terms : sumFin (fun index : Fin count =>
           if index.val + shift = row + coefficient then values index else 0) =
         sumFin (fun _ : Fin count => (0 : K)) := by
       apply sumFin_congr
       intro index
       have different : index.val + shift ≠ row + coefficient := by omega0
-      rw [if_neg different]
+      rw [ite_eq_right different]
     exact (terms.trans sumFin_zero).symm
 
 /-- Read one actual zero-left Laurent row from the original polynomial table.
@@ -135,7 +134,7 @@ theorem row_tail (polynomial : DensePolynomial K) (shift : Nat)
   apply sumFin_congr
   intro coefficient
   have included : shift ≤ shift + index + coefficient.val := by omega0
-  rw [if_pos included]
+  rw [ite_eq_left included]
   have position : shift + index + coefficient.val - shift = index + coefficient.val := by omega0
   rw [position]
 
@@ -229,12 +228,12 @@ theorem row_eq_plus_apply (polynomial : DensePolynomial K) (shift rows columns :
         apply sumFin_congr
         intro coefficient
         by_cases included : input.val + shift = index.val + coefficient.val
-        · rw [if_pos included, if_pos included]
-        · rw [if_neg included, if_neg included, mul_zero, zero_mul]
+        · rw [ite_eq_left included, ite_eq_left included]
+        · rw [ite_eq_right included, ite_eq_right included, mul_zero, zero_mul]
       rw [factor]
       apply congrArg (fun scalar => scalar * values input)
       by_cases included : index.val ≤ input.val + shift
-      · rw [if_pos included]
+      · rw [ite_eq_left included]
         have terms : sumFin (fun coefficient : Fin polynomial.coeffs.reverse.length =>
               if input.val + shift = index.val + coefficient.val then
                 getD polynomial.coeffs.reverse coefficient.val 0 else 0) =
@@ -245,15 +244,15 @@ theorem row_eq_plus_apply (polynomial : DensePolynomial K) (shift rows columns :
           intro coefficient
           by_cases equal : input.val + shift = index.val + coefficient.val
           · have position : coefficient.val = input.val + shift - index.val := by omega0
-            rw [if_pos equal, if_pos position]
+            rw [ite_eq_left equal, ite_eq_left position]
           · have different : coefficient.val ≠ input.val + shift - index.val := by omega0
-            rw [if_neg equal, if_neg different]
+            rw [ite_eq_right equal, ite_eq_right different]
         rw [terms, delta_sum]
         split
         · rfl
         · rename_i outside
           exact (getD_eq_default_of_length_le _ _ 0 (Nat.le_of_not_gt outside)).symm
-      · rw [if_neg included]
+      · rw [ite_eq_right included]
         have terms : sumFin (fun coefficient : Fin polynomial.coeffs.reverse.length =>
               if input.val + shift = index.val + coefficient.val then
                 getD polynomial.coeffs.reverse coefficient.val 0 else 0) =
@@ -261,7 +260,7 @@ theorem row_eq_plus_apply (polynomial : DensePolynomial K) (shift rows columns :
           apply sumFin_congr
           intro coefficient
           have different : input.val + shift ≠ index.val + coefficient.val := by omega0
-          rw [if_neg different]
+          rw [ite_eq_right different]
         exact terms.trans sumFin_zero
 
 end Purelib.Polynomial.Recurrence

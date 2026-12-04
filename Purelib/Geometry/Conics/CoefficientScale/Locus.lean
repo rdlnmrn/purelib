@@ -13,7 +13,7 @@ open Purelib.Curves.Plane
 open Purelib.Geometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 15 worked examples

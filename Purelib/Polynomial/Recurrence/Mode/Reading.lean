@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -146,7 +145,7 @@ theorem entry_bound {scalar : Canonical → K} (reading : GaussianReading weight
       reading.error * parameters.coefficients index := by
   rewrite [parameters.coefficients_eq, coefficient]
   by_cases afterStartup : order ≤ index.val
-  · rewrite [if_pos afterStartup, entry, if_pos afterStartup, entry, if_pos afterStartup,
+  · rewrite [ite_eq_left afterStartup, entry, ite_eq_left afterStartup, entry, ite_eq_left afterStartup,
       reading.read_natMul]
     have identity : (Pascal.choose index.val order : Canonical) * reading.read (root ^ (index.val - order)) -
         (Pascal.choose index.val order : Canonical) * reading.read root ^ (index.val - order) =
@@ -157,7 +156,7 @@ theorem entry_bound {scalar : Canonical → K} (reading : GaussianReading weight
       (parameters.powers.bound reading gain_eq (powerIndex order index)) (Arithmetic.sq_nonneg_direct
         (Pascal.choose index.val order : Rational))
     exact bounded.trans_eq (by ring1)
-  · rewrite [if_neg afterStartup, entry, if_neg afterStartup, entry, if_neg afterStartup,
+  · rewrite [ite_eq_right afterStartup, entry, ite_eq_right afterStartup, entry, ite_eq_right afterStartup,
       reading.mapZero, sub_self, Norm.Basic.normSq_zero, mul_zero]
     exact le_refl _
 

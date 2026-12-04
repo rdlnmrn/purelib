@@ -9,7 +9,6 @@ import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
 public import Purelib.RootIsolation.Newton.Restart.Seed.State
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Geometry.Rational

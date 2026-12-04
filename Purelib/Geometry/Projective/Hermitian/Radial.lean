@@ -4,11 +4,9 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Projective.Hermitian.Affine
 import Purelib.Geometry.Projective.Hermitian.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

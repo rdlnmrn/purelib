@@ -1,21 +1,20 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.NatCast
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Nat.Multiplication
 public import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Normalization.RectangularInverseModels
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -29,8 +28,8 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Uniform rectangular coordinates from an actual cleared box
 
@@ -45,7 +44,6 @@ public section
 namespace Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Riemann.Normalization
 
@@ -258,16 +256,15 @@ theorem uniform_diagonalSq (box : InverseRootPolynomial.Box) (proper : box.Prope
 
 The original natural power gives one more cell than interior cuts. Natural
 subtraction retains exactly that interior count, including the zero-depth case. -/
-@[expose] def dyadicSteps (depth : Nat) : Nat := Nat.pow 2 depth - 1
+@[expose] def dyadicSteps (depth : Nat) : Nat := Data.Nat.Multiplication.twoPow depth - 1
 
 /-- The dyadic interior-cut count plus one is exactly two to the depth.
 
 Positivity of the displayed natural power ensures that the preceding natural subtraction reconstructs the full cell
 count. -/
 theorem dyadicSteps_count (depth : Nat) : dyadicSteps depth + 1 = Nat.pow 2 depth := by
-  have positive : 0 < Nat.pow 2 depth := Nat.pow_pos (by decide)
-  unfold dyadicSteps
-  omega
+  rw [dyadicSteps, Data.Nat.Multiplication.twoPow_eq]
+  exact Nat.sub_add_cancel (Nat.pow_pos (by decide +kernel : 0 < 2))
 
 /-- At dyadic depth, every uniform cell has the specified quarter-radius squared diagonal.
 
@@ -276,7 +273,7 @@ exactly the original quarter-radius value. -/
 theorem uniform_dyadic_diagonalSq (box : InverseRootPolynomial.Box) (proper : box.Proper) (depth : Nat)
     (column row : Fin (dyadicSteps depth + 1)) :
     ((uniform box proper (dyadicSteps depth)).box column row).diagonalSq =
-      Geometric.Basic.quarterRadius box.diagonalSq depth := by
+      quarterRadius box.diagonalSq depth := by
   rw [uniform_diagonalSq, dyadicSteps_count]
   have castPower : ((Nat.pow 2 depth : Nat) : InverseRootPolynomial.Coordinate) =
       (2 : InverseRootPolynomial.Coordinate) ^ depth := by

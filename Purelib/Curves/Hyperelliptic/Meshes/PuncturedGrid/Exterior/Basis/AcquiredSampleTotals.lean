@@ -28,7 +28,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalSample
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedOccurrenceTotals
 import Purelib.Approximation.Budget.RequestedLengthBudget
@@ -45,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.NoisyPathArea

@@ -107,7 +107,7 @@ theorem build_self (clearance : Clearance.Box.Region.RegionClearance polynomial 
     (point : Gaussian.Basic.Canonical) (inside : box.Contains point) :
     (build clearance point point inside inside).path = .nil point := by
   unfold build
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 section
 

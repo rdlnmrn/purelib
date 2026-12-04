@@ -4,7 +4,6 @@ import Purelib.Integration.Cell.Basic
 public import Purelib.Measure.Box.Cover
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Integration.Box.Cell
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

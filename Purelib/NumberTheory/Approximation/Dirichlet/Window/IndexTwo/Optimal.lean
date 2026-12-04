@@ -324,7 +324,7 @@ private theorem
         (two_mul_normCut_le_complement_sq certificate) cutNonnegative
     dsimp only [cut, complement] at multiplied ⊢
     convert multiplied using 1
-    all_goals ring1
+    ring1
   apply (Field.le_div_iff_pos
     (show (0 : Fraction.Rational) < 2 by decide)).mpr
   apply Arithmetic.le_of_mul_le_mul_right_direct

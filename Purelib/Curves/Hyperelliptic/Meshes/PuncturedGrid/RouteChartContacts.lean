@@ -1,5 +1,4 @@
 module
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples.Numerator
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Ordinary
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -29,7 +28,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactPreparation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

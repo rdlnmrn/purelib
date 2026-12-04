@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Multiplication
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Subtraction
@@ -14,7 +13,6 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Replicate
 import Purelib.Data.List.Zip
 import Purelib.Data.List.Map
-import Purelib.Data.List.Membership
 import Purelib.Data.List.DropWhile.Basic
 
 /-!

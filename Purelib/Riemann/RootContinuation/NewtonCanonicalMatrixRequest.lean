@@ -4,7 +4,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Dependent
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -25,7 +25,6 @@ public import Purelib.Riemann.Periods.NewtonCombinedPeriodArea
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Riemann.Periods.NewtonCanonicalPeriodData
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
@@ -33,7 +32,6 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Periods.NewtonPairedPeriodFragments
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -56,11 +54,9 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
@@ -93,7 +89,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues (edge
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -287,7 +283,8 @@ theorem a_accurate (request : CanonicalMatrixRequest prepared geometry target mi
     geometry.lifted.edges
     geometry.lifted.vertices
     (canonicalPeriodSheet (lifted := lifted) (sheet := sheet) geometry) values false differential cycle - _) ≤ target
-  rw [resplitPeriodMatrix, LinearAlgebra.Matrix.matrixOfFn_apply]
+  dsimp only [resplitPeriodMatrix]
+  rewrite (config := {transparency := .default}) [LinearAlgebra.Matrix.matrixOfFn_apply]
   exact close.trans paid
 
 /-- Bound each canonical B-period matrix entry by the requested target.
@@ -328,7 +325,8 @@ theorem b_accurate (request : CanonicalMatrixRequest prepared geometry target mi
     geometry.lifted.edges
     geometry.lifted.vertices
     (canonicalPeriodSheet (lifted := lifted) (sheet := sheet) geometry) values true differential cycle - _) ≤ target
-  rw [resplitPeriodMatrix, LinearAlgebra.Matrix.matrixOfFn_apply]
+  dsimp only [resplitPeriodMatrix]
+  rewrite (config := {transparency := .default}) [LinearAlgebra.Matrix.matrixOfFn_apply]
   exact close.trans paid
 
 end CanonicalMatrixRequest

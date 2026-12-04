@@ -1,18 +1,15 @@
 module
 
 import Purelib.Algebra.Field.Squares
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Nat.Order
 import Purelib.Algebra.Group.Negation
 public import Purelib.Geometry.Trigonometry.QuadTriple.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open scoped Purelib.Data.Nat
@@ -84,17 +81,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Appendix B: the ellipson
-
-This module formalizes every finite algebraic assertion in Appendix B: the
-defining surface, its full coordinate symmetry, its tetrahedral intersection
-with the algebraic boundary of the unit cube, the coordinate-plane ellipse
-sections and their four tangencies, the oblique section, and its rational
-polar equation.  The volume calculation in Exercise B.1 is an analytic
-integral and remains outside the agreed finite boundary.
--/
-
 namespace Purelib.Geometry.Trigonometry.Spread.Triple.Ellipson
 
 section
@@ -153,15 +139,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 58: finite reflection chains
-
-The book writes a two-sided infinite reflection sequence.  The constructive
-content needed by Theorem 58 is instead an executable finite iterator: after
-`n` calls it contains exactly the adjacent pair `(lₙ,lₙ₊₁)`.  No completed
-sequence is defined or quantified over.
--/
 
 namespace Purelib.Geometry.Trigonometry.Spread.Triple
 
@@ -224,15 +201,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, §7.7: quadruple spread and cross formulas
-
-The scalar elimination is kept separate from the geometric specialization.
-Two displayed spread triples give two explicit quadratic equations with a
-common root; the finite quadratic-compatibility calculation then yields the
-four-variable polynomial.
--/
-
 namespace Purelib.Geometry.Trigonometry.Spread.Triple
 
 variable {K : Type*} [ExplicitField K]
@@ -265,14 +233,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 7: the triple spread formula
-
-The proof is performed directly on the six finite line coefficients.  A
-single explicit common denominator replaces the book's auxiliary triangle,
-and every cancellation is witnessed by the three non-null hypotheses.
--/
 
 namespace Purelib.Geometry.Trigonometry.Spread.Triple
 
@@ -555,21 +515,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 110: cyclic quadrilateral spreads
-
-The six subtended spreads are finite field scalars.  Their four triangle
-views are stored as explicit `SpreadTriple` certificates; Theorem 110 is then
-exactly two applications of the Two spread triples theorem.
-
-For an actual displayed cyclic quadrilateral on a non-null circle,
-`normalizedCyclicSubtendedSpreads` constructs those six scalars as
-`Q(A_i,A_j)/(4*K)` and derives every triple certificate from the finite
-Subtended spread theorem.  The nonzero circle quadrance is visible because
-over a general finite field a null circle can have null chords, for which the
-book's spread quotients are not defined.
--/
 
 namespace Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
 

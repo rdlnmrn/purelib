@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniquenes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeWalks
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Basic

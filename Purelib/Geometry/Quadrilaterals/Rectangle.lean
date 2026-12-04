@@ -1,7 +1,6 @@
 module
 
 import Purelib.Algebra.Field.Characteristic.Nonzero
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Incidence
 import Purelib.Geometry.Plane.Point.Basic
@@ -12,7 +11,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib

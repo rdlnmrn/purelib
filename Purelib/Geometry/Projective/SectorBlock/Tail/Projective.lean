@@ -4,10 +4,8 @@ import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Gaussian
 public import Purelib.Geometry.Projective.SectorBlock.Tail
-import Purelib.Tactic.QuotientFreeOmega
 
 import Purelib.Data.Gaussian.Basic
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib

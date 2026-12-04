@@ -10,7 +10,7 @@ public import Purelib.Riemann.Readings.RectangularClippedLocalBoundary
 public import Purelib.Riemann.Readings.RectangularSeamBounds
 public import Purelib.Riemann.Integration.RectangularSharedPrimitives
 
-@[expose] public section
+public section
 
 /-! Shared paired mesh boundary compared with the actual clipped local sides. -/
 namespace Purelib.Riemann.Readings.RectangularSharedClippedBoundary

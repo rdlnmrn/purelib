@@ -21,7 +21,6 @@ import Purelib.Riemann.Topology.NewtonSewnExcision
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.WindowSelectedRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.PairedRegion
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSewnBilinearRequest
 import Purelib.Riemann.Periods.BilinearBoundaryReadback
@@ -31,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent

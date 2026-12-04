@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.Readings.AffineBasisEnergy
@@ -20,7 +19,7 @@ import Purelib.Data.Gaussian.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Homogeneous mass bounds for coefficient-weighted increments on one
 ordered mesh. Summing row masses preserves nonuniform refinement charges. -/

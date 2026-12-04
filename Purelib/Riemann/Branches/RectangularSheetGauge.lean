@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Topology.Grid.Signs
 public import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

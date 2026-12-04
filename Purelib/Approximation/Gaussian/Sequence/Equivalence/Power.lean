@@ -1,13 +1,14 @@
 module
 
 public import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Order
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Operational constant comparisons from finite power bounds -/
 
 public section
@@ -32,7 +33,7 @@ or replacing either approximation program.
 def constant_after (source : ApproximationData) (point : Canonical) (degree : Nat)
     (_positiveDegree : 0 < degree) (floor : Nat) (scale : Rational) (nonnegative : 0 ≤ scale)
     (samples : ∀ index, floor ≤ index → normSq (source.sample index - point) ^ degree ≤
-      Basic.quarterRadius scale index) :
+      quarterRadius scale index) :
     Gaussian.Equivalence.Equivalent source (Constant.constantApproximation point) where
   compare firstStart secondStart target targetPositive := by
     let start := Nat.max firstStart floor
@@ -52,7 +53,7 @@ def constant_after (source : ApproximationData) (point : Canonical) (degree : Na
       ((Data.Nat.Order.le_max_right _ _).trans startLe).trans firstOrder
     have powered : normSq (source.sample firstLater - point) ^ degree < target ^ degree :=
       (samples firstLater floorLe).trans_lt
-        ((Basic.quarterRadius_antitone nonnegative firstOrder).trans_lt
+        ((quarterRadius_antitone nonnegative firstOrder).trans_lt
           (Search.firstQuarterBelow_accurate scale nonnegative start targetPower targetPowerPositive))
     if small : normSq (source.sample firstLater - point) < target then
       exact small

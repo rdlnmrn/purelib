@@ -23,6 +23,8 @@ open Purelib.Computation.Query
 
 namespace Compilation
 
+universe v
+
 variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.Request}
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
   {data : PathInput.Data prepared segment} {safe : data.Safe}
@@ -52,16 +54,24 @@ def ofCells : {parents : List (OwnedCells.Cell safe)} → (bank : MeshBank diame
             (MeshBank.compile_eq_sequential (MeshBank.cons head tail)).symm
       ⟨.cons block remaining.val, same⟩
 
-/-- Construct the original mesh-bank expansion with every ordered root and polynomial cell reading displayed. -/
-def program {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
-    Program (OwnedCells.Compilation.Question bank.edges) (OwnedCells.Compilation.Reply bank.edges)
-      (Except OwnedCells.Compilation.Invalidity (Realization bank)) :=
-  (OwnedCells.Compilation.program bank.edges).map (Except.map (ofCells bank))
+/-- Compile the original mesh bank using the supplied finite cell reader.
+
+The returned expansion consumes the exact ordered cache produced by the
+reader. Failure preserves the original cell invalidity and stops before
+assembly; no model or prepared edge is reconstructed.
+-/
+def compileUsing {m : Type 1 → Type v} [Monad m]
+    {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents)
+    (read : OwnedCells.Compilation.Question bank.edges → m (OwnedCells.Compilation.Reply bank.edges)) :
+    m (Except OwnedCells.Compilation.Invalidity (Realization bank)) := do
+  let result ← OwnedCells.Compilation.compileUsing bank.edges read
+  pure (result.map (ofCells bank))
 
 /-- Record the original retained mesh bank's cell construction and complete expansion result. -/
 def compile {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
     Protocol (OwnedCells.Compilation.Question bank.edges) (OwnedCells.Compilation.Reply bank.edges)
-      (Except OwnedCells.Compilation.Invalidity (Realization bank)) := (program bank).protocol
+      (Except OwnedCells.Compilation.Invalidity (Realization bank)) :=
+  compileUsing bank Protocol.query
 
 /-- The original source reads the actual retained mesh bank's edge list at each displayed cell position. -/
 def answer {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
@@ -76,28 +86,36 @@ private theorem realization_eq {parents : List (OwnedCells.Cell safe)} {bank : M
       cases same
       rfl
 
-/-- The original displayed cell replies preserve the same original complete compiled mesh-bank expansion. -/
-private theorem program_value_spec {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
-    ((program bank).protocol.run (answer bank)).value = .ok ⟨bank.compile, rfl⟩ := by
-  rewrite [program, Program.map_execution, Protocol.map_run_value]
-  change Except.map (ofCells bank)
-    ((OwnedCells.Compilation.program bank.edges).protocol.run OwnedCells.Compilation.answer).value = _
-  rewrite [OwnedCells.Compilation.program_value]
-  exact congrArg Except.ok (realization_eq _)
+/-- Pointwise original cell replies retain the same complete compiled mesh-bank expansion. -/
+theorem compileUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents)
+    (read : OwnedCells.Compilation.Question bank.edges → m (OwnedCells.Compilation.Reply bank.edges))
+    (correct : ∀ question, laws.Holds (read question) (answer bank question)) :
+    laws.Holds (compileUsing bank read) (.ok ⟨bank.compile, rfl⟩) := by
+  change laws.Holds (OwnedCells.Compilation.compileUsing bank.edges read >>= fun result =>
+    pure (result.map (ofCells bank))) _
+  apply laws.bind (OwnedCells.Compilation.compileUsing_returns laws bank.edges read correct)
+  have same := realization_eq (ofCells bank ⟨OwnedCells.compileEdges bank.edges, rfl⟩)
+  change laws.Holds
+    (pure (Except.ok (ε := OwnedCells.Compilation.Invalidity)
+      (ofCells bank ⟨OwnedCells.compileEdges bank.edges, rfl⟩))) _
+  rewrite [same]
+  exact laws.pure _
 
-/-- The expandable bank construction returns the original compiled expansion with its exact defining identity. -/
-theorem program_value {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
-    ((program bank).protocol.run (answer bank)).value = .ok ⟨bank.compile, rfl⟩ := program_value_spec bank
+/-- Original displayed cell replies preserve the original complete compiled mesh-bank expansion. -/
+theorem compile_value {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
+    ((compile bank).run (answer bank)).value = .ok ⟨bank.compile, rfl⟩ :=
+  compileUsing_returns (Protocol.Returns.ofRun (answer bank)) bank Protocol.query (fun _ => rfl)
 
 /-- Whole bank compilation preserves the original expansion and each reached cell callback in parent order. -/
 theorem compile_execution {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
     (compile bank).run (answer bank) = ⟨.ok ⟨bank.compile, rfl⟩, ((compile bank).run (answer bank)).trace⟩ :=
-  Basic.Execution.ext (program_value bank) rfl
+  Basic.Execution.ext (compile_value bank) rfl
 
 /-- Replay consumes the same saved cell caches and reconstructs the original bank without source callbacks. -/
 theorem compile_replay {parents : List (OwnedCells.Cell safe)} (bank : MeshBank diameter depth parents) :
     (compile bank).replayExact ((compile bank).run (answer bank)).trace = .ok (.ok ⟨bank.compile, rfl⟩) :=
-  ((compile bank).replayExact_run _).trans (congrArg Except.ok (program_value bank))
+  ((compile bank).replayExact_run _).trans (congrArg Except.ok (compile_value bank))
 
 /-- Changes outside reached bank requests preserve the whole original expansion and ordered source trace. -/
 theorem payload_erasure {Payload : Type} {parents : List (OwnedCells.Cell safe)}

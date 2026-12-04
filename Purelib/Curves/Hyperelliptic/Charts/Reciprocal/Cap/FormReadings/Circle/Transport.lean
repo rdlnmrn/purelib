@@ -5,6 +5,7 @@ import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Same-model negative-sheet cap integration programmes
 
 Each new model retains its actual source model cache, the once-built signed
@@ -61,13 +62,13 @@ abbrev EvenNegative (differential reference : OddPowerDifferential curve.polynom
     (operations (differential := reference) (cap := cap) (base := base) (unitBound := unitBound)
       (collarBound := collarBound) (actual := actual) left right referenceBudget)) ×
   (bank : Readings.EvenNegative differential reference cap base unitBound collarBound actual
-    source.model.1 left right (Basic.quarterRadius 1 source.model.1) source.model.2.1) ×
+    source.model.1 left right (quarterRadius 1 source.model.1) source.model.2.1) ×
     { target : Model differential cap base unitBound collarBound actual left right evenNegativeBudget
         source.model.1 (fun _ => -1) //
       target = Stage.ofReadings (Readings.EvenNegative.readings bank)
-        (some ⟨evenNegativeBudget.val * Basic.quarterRadius 1 source.model.1,
+        (some ⟨evenNegativeBudget.val * quarterRadius 1 source.model.1,
           Arithmetic.mul_nonneg_direct evenNegativeBudget.property
-            (Basic.quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.2.1 }
+            (quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.2.1 }
 
 namespace EvenNegative
 
@@ -109,12 +110,12 @@ def build (nonzero : base ≠ 0)
     EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget :=
   let bank := Readings.evenNegative differential reference cap pairs referencePairs sameNumerator oppositeScale
     base nonzero unitBound collarBound actual parity source.model.1 left right
-    (Basic.quarterRadius 1 source.model.1) (Basic.quarterRadius_pos (by decide) source.model.1) source.model.2.1
+    (quarterRadius 1 source.model.1) (quarterRadius_pos (by decide) source.model.1) source.model.2.1
   let readings := Readings.EvenNegative.readings bank
   let target := Stage.ofReadings readings
-    (some ⟨evenNegativeBudget.val * Basic.quarterRadius 1 source.model.1,
+    (some ⟨evenNegativeBudget.val * quarterRadius 1 source.model.1,
       Arithmetic.mul_nonneg_direct evenNegativeBudget.property
-        (Basic.quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.2.1
+        (quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.2.1
   ⟨source, bank, ⟨target, rfl⟩⟩
 
 /-- The signed model retains the complete supplied source model cache without reconstruction. -/
@@ -131,7 +132,7 @@ theorem build_source (nonzero : base ≠ 0)
 /-- The actual target path allowance is bounded at the source model's unchanged dyadic index. -/
 theorem allowance_le
     (retained : EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget) :
-    operations.allowance retained ≤ evenNegativeBudget.val * Basic.quarterRadius 1 retained.1.model.1 := by
+    operations.allowance retained ≤ evenNegativeBudget.val * quarterRadius 1 retained.1.model.1 := by
   exact (Circle.operations_allowance left right evenNegativeBudget
     ⟨retained.1.model.1, retained.2.2.val⟩).trans_le
     (model_allowance_le left right evenNegativeBudget retained.1.model.1 retained.2.2.val)
@@ -140,11 +141,11 @@ theorem allowance_le
 theorem distance_le
     (retained : EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget) :
     Norm.Basic.normSq (operations.sample retained - retained.1.sample) ≤
-      272 * Basic.quarterRadius 1 retained.1.model.1 := by
+      272 * quarterRadius 1 retained.1.model.1 := by
   let sourceAllowance : { value : Fraction.Rational // 0 ≤ value } :=
-    ⟨referenceBudget.val * Basic.quarterRadius 1 retained.1.model.1,
+    ⟨referenceBudget.val * quarterRadius 1 retained.1.model.1,
       Arithmetic.mul_nonneg_direct referenceBudget.property
-        (Basic.quarterRadius_nonneg (by decide) retained.1.model.1)⟩
+        (quarterRadius_nonneg (by decide) retained.1.model.1)⟩
   have first := retained.1.sample_eq.trans
     (operations_sample left right referenceBudget retained.1.model)
   have source := first.trans (Stage.sample retained.1.model.2)
@@ -155,7 +156,7 @@ theorem distance_le
   have observed := sample_path retained
   rewrite [observed, source, Stage.sample retained.2.2.val, target]
   exact Readings.EvenNegative.integralSample_distance_le retained.2.1 (some sourceAllowance)
-    (Basic.quarterRadius_pos (by decide) retained.1.model.1)
+    (quarterRadius_pos (by decide) retained.1.model.1)
 
 end EvenNegative
 
@@ -188,13 +189,13 @@ def evenNegative (nonzero : base ≠ 0)
   let stage := fun index => CertifiedProgram.CachedModel.canonical (operations := Model.EvenNegative.operations)
     (Model.EvenNegative.build nonzero pairs referencePairs sameNumerator oppositeScale parity (source.stage index))
   have distance : ∀ index, Norm.Basic.normSq ((stage index).sample - (source.stage index).sample) ≤
-      Basic.quarterRadius 272 index := by
+      quarterRadius 272 index := by
     intro index
     have bound := Model.EvenNegative.distance_le
       (Model.EvenNegative.build nonzero pairs referencePairs sameNumerator oppositeScale parity (source.stage index))
     rewrite [Model.EvenNegative.build_source] at bound
     exact bound.trans_eq (by
-      rewrite [indices index, Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+      rewrite [indices index, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1)
   have allowances : CertifiedProgram.Allowances stage (source.perturbationScale 272) := by
     intro index
@@ -214,9 +215,9 @@ def evenNegative (nonzero : base ≠ 0)
       exact reserve.trans_eq (by unfold CertifiedProgram.Program.perturbationScale; ring1)
     have budget := budgetFor 272 Model.evenNegativeBudget.property
     have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct budget
-      (Basic.quarterRadius_nonneg (by decide : (0 : Fraction.Rational) ≤ 1) index)
+      (quarterRadius_nonneg (by decide : (0 : Fraction.Rational) ≤ 1) index)
     exact (bound.trans_eq (by rewrite [indices index]; rfl)).trans
-      (scaled.trans_eq (by rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]; ring1))
+      (scaled.trans_eq (by rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]; ring1))
   let target := source.perturb stage 272 (by decide +kernel) distance allowances
   have equivalent := CertifiedProgram.Program.output_equivalent_of_samples_close target source 272 (by decide +kernel)
     (by

@@ -5,7 +5,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Subdivision
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Tactic.Ring
 
@@ -14,7 +13,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free eight-cell complement of a central band

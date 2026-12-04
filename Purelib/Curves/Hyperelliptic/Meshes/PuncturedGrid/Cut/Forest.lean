@@ -7,13 +7,11 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingForest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBoundary
 public import Purelib.Riemann.Meshes.GridLiftedEdgeUniqueness
-import Purelib.Topology.Mesh.Replay.DualReplay
 public import Purelib.Riemann.Meshes.GridLiftedDualConnectivity
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid

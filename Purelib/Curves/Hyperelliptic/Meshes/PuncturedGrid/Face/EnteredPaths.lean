@@ -19,7 +19,6 @@ import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -33,10 +32,8 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentSums
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -54,7 +51,6 @@ import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularOwnedTriangulation
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
@@ -317,6 +313,20 @@ def acquire (models : BranchCellBank.FaceModels frames face) (member :
   let entry := Entry.acquire models member inside.start owner
   ofEntry entry (PeriodDomain.build models
     entry.sheet) prepared inside differential parentSheet
+    (ParentCache.build prepared differential parentSheet)
+
+/-- Reuse the actual contained preparation when its inherited source is not a grid vertex.
+
+The return connector classifies the original source Owner in the retained
+face frame. The existing entered-path constructor then reuses the given
+preparation, with its actual parents, primitive cover and endpoint slots.
+-/
+def acquireContained (models : BranchCellBank.FaceModels frames face)
+    (prepared : CoveredTracedPath path owner) (inside : InBox face.cell.box path)
+    (differential : Differential genus) (parentSheet : Fin 2) :
+    EnteredPath models prepared differential parentSheet :=
+  let entry := Entry.acquireContained models inside.start owner
+  ofEntry entry (PeriodDomain.build models entry.sheet) prepared inside differential parentSheet
     (ParentCache.build prepared differential parentSheet)
 
 /-- Pay a new numerical target on the original cached entered-path geometry, parents and face bounds. -/

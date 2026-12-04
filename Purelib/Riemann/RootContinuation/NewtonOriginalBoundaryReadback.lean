@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation

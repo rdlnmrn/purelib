@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Gaussian.Norm.Basic
@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -24,7 +25,6 @@ coefficient before multiplication by the complex path displacement.
 
 namespace Purelib.Integration.Program.Gaussian.Basic
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -40,11 +40,11 @@ structure RefinementProgram where
   /-- Each original path's aggregate allowance lies below the corresponding quarter-radius bound. -/ modelAllowance_le :
     forall index,
     (model index).aggregateAllowance <=
-      Geometric.Basic.quarterRadius errorScale index
+      quarterRadius errorScale index
   /-- Each later sample differs from the original earlier sample by at most its quarter-radius squared allowance. -/
     later_close : forall {earlier later : Nat}, earlier <= later ->
     Basic.Canonical.normSq ((model later).integralSample - (model earlier).integralSample) <=
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The retained common squared-norm bound for path samples. -/ centerBound : Fraction.Rational
   /-- The common sample bound is nonnegative. -/ centerBound_nonneg : 0 <= centerBound
   /-- Every original path sample obeys the retained common bound. -/ sample_bounded : forall index,
@@ -54,7 +54,6 @@ constructive_injectivity RefinementProgram
 
 namespace RefinementProgram
 
-open Purelib.Approximation.Rational.Geometric
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
 /-- Retain supplied original models with the same stage samples and certified allowances.
@@ -64,7 +63,7 @@ program. Only the retained model sequence changes; scalar sample readbacks
 transport those same guarantees to the supplied cells. -/
 def withModels (program : RefinementProgram) (models : Nat → PathModel)
     (samples : ∀ index, (models index).integralSample = (program.model index).integralSample)
-    (allowances : ∀ index, (models index).aggregateAllowance ≤ Basic.quarterRadius program.errorScale index) :
+    (allowances : ∀ index, (models index).aggregateAllowance ≤ quarterRadius program.errorScale index) :
     RefinementProgram where
   model := models
   errorScale := program.errorScale
@@ -84,7 +83,7 @@ def withModels (program : RefinementProgram) (models : Nat → PathModel)
 /-- Replacing the model sequence retains each supplied original model literally. -/
 theorem withModels_model (program : RefinementProgram) (models : Nat → PathModel)
     (samples : ∀ index, (models index).integralSample = (program.model index).integralSample)
-    (allowances : ∀ index, (models index).aggregateAllowance ≤ Basic.quarterRadius program.errorScale index)
+    (allowances : ∀ index, (models index).aggregateAllowance ≤ quarterRadius program.errorScale index)
     (index : Nat) : (program.withModels models samples allowances).model index = models index := rfl
 
 end RefinementProgram

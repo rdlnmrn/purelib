@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.SmallOrApart
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 import Purelib.Approximation.Gaussian.Acquisition.Provenance
 public import Purelib.Approximation.Gaussian.Division.Acquisition.Report
@@ -17,14 +16,11 @@ import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Gaussian.Division.Search.State
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.GapDecision
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Riemann.RootContinuation.SquareRootSidecar
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Residual
@@ -201,7 +197,7 @@ theorem start_rational_zero (numerator :
           dsimp only
           dsimp only [Provenance.exact]
           unfold Provenance.Rational.Basic.RationalSidecar.decide
-          rw [dif_pos valueZero]
+          rw [dite_eq_left valueZero]
           rfl
 end Purelib.Approximation.Gaussian.Division.Acquisition.Dispatch
 

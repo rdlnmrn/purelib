@@ -6,6 +6,7 @@ import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Approximation.Gaussian.Provenance.Power
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original odd-power coefficient observations on a retained owner path
 
 The original indexed differential supplies its already cached coefficient
@@ -23,7 +24,6 @@ namespace Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerP
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Data.Gaussian.Basic (Canonical)

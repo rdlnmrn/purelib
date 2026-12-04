@@ -11,7 +11,6 @@ import Purelib.Data.Json.Codec
 import Purelib.Data.String.Basic
 -- IntegrationCheckpoint retains these deliberate public paths for exposed clients.
 import Purelib.System.IO
-import Purelib.Data.List.ToString
 import Purelib.Data.List.Control
 import scripts.checkpoint.Integration
 import Purelib.CCL.Progressive.IntegrationQueries
@@ -25,7 +24,9 @@ import Purelib.Integration.CertifiedProgram
 public import scripts.checkpoint.Integration.Import
 import Init.Util
 import all Init.Util
+import Init.Control.Except
 import Init.Core
+import Init.Data.String.Defs
 import Init.Data.List.Basic
 import Init.Prelude
 import Init.System.FilePath
@@ -66,7 +67,7 @@ open Purelib.Polynomial
 
 open Purelib.Data (Json)
 open Purelib.System.IO
-open scoped Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List
 
 public section
 
@@ -76,11 +77,31 @@ a systemd memory bound.  Completed stores are retained for separate-process
 replay and restart tests rather than being silently deleted. -/
 
 namespace IntegrationCheckpointHarness
+/-- Compare the exact text returned by checkpoint operations. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the original exit codes as fixed-width values. -/
+local instance (priority := high) : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
+
+/-- Compare every retained byte of the readback. -/
+local instance (priority := high) : BEq ByteArray :=
+  ⟨fun left right => @decide _ (Purelib.Data.ByteArray.decEq left right)⟩
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 
 open Purelib.CCL.Progressive.IntegrationReplay
 open IntegrationCheckpoint
+
+-- Compare original String values through the same decision used by checkpoint stores.
+local notation "sameText" => (fun left right : String => @decide (left = right) (String.decEq left right))
+
+/-- The checkpoint denominator readback retains the original rational denominator. -/
+example (value : Purelib.Data.Rat.Fraction.Rational) :
+    (IntegrationCheckpoint.fractionData value).denominator =
+      String.ofList (Nat.toDigits 10 value.den) :=
+  IntegrationCheckpoint.fractionData_denominator value
 
 /-- The exact cached integration program for the constant polynomial one on the unit segment. -/
 @[expose] def source : CachedProgram :=
@@ -181,21 +202,102 @@ must satisfy the same marker and replay checks. -/
   let hasMarker (output : IO.Process.Output) :=
     ((Purelib.Data.String.splitOn (output.stdout ++ output.stderr) "CHECKPOINT_ORIGINAL_CONSTRUCTOR_FORCED")).length > 1
   let calibration ← Process.output { cmd := executable, args := #["marker-child"] }
-  unless calibration.exitCode == 0 && hasMarker calibration do
+  unless Nat.beq calibration.exitCode.toNat 0 && hasMarker calibration do
     throw (IO.userError "constructor-marker calibration failed")
   let output ← Process.output { cmd := executable, args := #["phased-child", directory.toString] }
-  unless output.exitCode == 0 do throw (IO.userError (output.stdout ++ output.stderr))
+  unless Nat.beq output.exitCode.toNat 0 do throw (IO.userError (output.stdout ++ output.stderr))
   unless !hasMarker output do throw (IO.userError "phased replay forced the original source constructor")
   IO.print output.stdout
   let checkedOutput ← Process.output
     { cmd := executable, args := #["checked-child", ((Purelib.System.FilePath.join directory (System.FilePath.mk
       ("checked")))).toString] }
-  unless checkedOutput.exitCode == 0 && !hasMarker checkedOutput do
+  unless Nat.beq checkedOutput.exitCode.toNat 0 && !hasMarker checkedOutput do
     throw (IO.userError (checkedOutput.stdout ++ checkedOutput.stderr))
   IO.print checkedOutput.stdout
   println
     "Phased preparation, original-runner comparison and disk replay passed without forcing the marked source \
       constructor."
+
+/-- Read through a completed line within a finite prefix of the captured output. -/
+private def readThroughLine (handle : IO.FS.Handle) (expected : String) :
+    Nat → String → IO (String × Bool)
+  | 0, output => pure (output, false)
+  | remaining + 1, output => do
+      let line ← handle.getLine
+      if line.isEmpty then return (output, false)
+      let output := output ++ line
+      if sameText line expected then return (output, true)
+      readThroughLine handle expected remaining output
+
+set_option genInjectivity false in
+/-- The observed boundary of a child waiting to be interrupted. -/
+private inductive ChildPublication where
+  /-- The original completion condition held before the deadline. -/
+  | ready
+  /-- The child exited before publication and has already been reaped. -/
+  | exited (code : UInt32)
+  /-- The publication deadline elapsed. -/
+  | expired
+
+/-- Poll the original publication condition and child exit, retaining the absolute deadline. -/
+private def awaitPublication (published : IO Bool) (tryWait : IO (Option UInt32))
+    (deadline : Nat) : Nat → IO ChildPublication
+  | 0 => pure .expired
+  | remaining + 1 => do
+      if deadline ≤ (← IO.monoMsNow) then return .expired
+      let ready ← published
+      if deadline ≤ (← IO.monoMsNow) then return .expired
+      if ready then return .ready
+      if let some code ← tryWait then return .exited code
+      IO.sleep 10
+      awaitPublication published tryWait deadline remaining
+
+/-- Interrupt an original child after its existing atomic publication and reap both owned processes.
+
+The child retains a piped stdin while waiting at its publication boundary.
+The parent captures both streams and retains the thirty-second deadline. An
+optional line request checks a finite stdout prefix before interruption. -/
+def interruptPublishedChild (arguments : Array String) (published : IO Bool)
+    (readyLine : Option (String × Nat) := none) : IO IO.Process.Output := do
+  let executable := (← IO.appPath).toString
+  let deadline := (← IO.monoMsNow) + 30000
+  let child ← IO.Process.spawn
+    { cmd := executable, args := arguments, stdin := .piped, stdout := .piped, stderr := .piped }
+  let stdout ← IO.asTask (match readyLine with
+    | none => do pure ((← FS.Handle.readToEnd child.stdout), true)
+    | some (expected, lines) => readThroughLine child.stdout expected lines "") Task.Priority.dedicated
+  let stderr ← IO.asTask (FS.Handle.readToEnd child.stderr) Task.Priority.dedicated
+  let waitForPublication := awaitPublication (do
+    unless ← published do return false
+    if readyLine.isNone then return true
+    unless ← IO.hasFinished stdout do return false
+    return (← liftExcept (← IO.wait stdout)).2) child.tryWait deadline
+  -- Sample once immediately, then allow one further poll per 10-millisecond interval.
+  let publication ← (waitForPublication (30000 / 10 + 1)).toBaseIO
+  let exitCode ← try
+    match publication with
+    | .ok (.exited code) => pure code
+    | _ => do
+        let killed ← try
+          Process.output { cmd := "/bin/kill", args := #["-KILL", toString child.pid] }
+        catch failure =>
+          try child.kill finally discard <| child.wait
+          throw failure
+        unless Nat.beq killed.exitCode.toNat 0 do
+          try child.kill finally discard <| child.wait
+          throw (IO.userError ("checkpoint child interruption failed\n" ++ killed.stdout ++ killed.stderr))
+        child.wait
+  finally
+    discard <| IO.wait stdout
+    discard <| IO.wait stderr
+  let publication ← liftExcept publication
+  let stderr ← liftExcept (← IO.wait stderr)
+  let (captured, _) ← liftExcept (← IO.wait stdout)
+  let stdout ← if readyLine.isSome then pure (captured ++ (← FS.Handle.readToEnd child.stdout)) else pure captured
+  match publication with
+  | .ready => pure { exitCode, stdout, stderr }
+  | .expired => throw (IO.userError ("checkpoint child did not publish within 30 seconds\n" ++ stdout ++ stderr))
+  | .exited _ => throw (IO.userError ("checkpoint child exited before readiness\n" ++ stdout ++ stderr))
 
 /-- Construct one adjacent exact constant-one cell with its per-index generation marker. -/
 @[expose, noinline] def markedCell (index : Nat) : CellModel :=
@@ -211,21 +313,19 @@ so later reuse preserves its data and numerical verification boundary. -/
 @[expose] def cellsChild (directory : System.FilePath) (mode : String) : IO Unit := do
   openStore directory "incremental checkpoint regression: two adjacent constant-one cells"
   let work := [Thunk.mk fun _ => markedCell 0] ++
-    (if mode == "prefix" || mode == "crash" then [] else [Thunk.mk fun _ => markedCell 1])
+    (if sameText mode "prefix" || sameText mode "crash" then [] else [Thunk.mk fun _ => markedCell 1])
   let batch ← materializeCells directory 0 0 (work.map CellTask.numerical)
-  unless batch.cells.length == work.length && batch.source_eq.isSome == (mode != "resume") do
+  unless batch.cells.length == work.length && batch.source_eq.isSome == (!sameText mode "resume") do
     throw (IO.userError "incremental cells lost count or incorrectly claimed a source equality")
   let model : PathModel := ⟨batch.cells⟩
   unless model.integralSample == (work.length : Gaussian) && model.aggregateAllowance == 0 do
     throw (IO.userError "incremental cell data failed exact numerical checks")
   println s!"Incremental cells {mode}: count={batch.cells.length}; fresh={batch.source_eq.isSome}"
   (← IO.getStdout).flush
-  if mode == "crash" then
-    -- Signal this child only after the atomic checkpoint exists.  This avoids
-    -- a short wall-clock race on the shared machine; the parent also applies
-    -- an explicit timeout in case the child fails to reach this boundary.
-    let pid ← IO.Process.getPID
-    discard <| Process.output { cmd := "/bin/kill", args := #["-KILL", toString pid] }
+  if sameText mode "crash" then
+    -- The parent interrupts only after this original atomic checkpoint exists.
+    -- Keep its input pipe open until that parent sends and waits the signal.
+    discard <| (← IO.getStdin).getLine
     throw (IO.userError "SIGKILL did not terminate the checkpoint child")
 
 /-- Check that interruption preserves the completed first cell and resume generates only the missing second cell.
@@ -240,12 +340,14 @@ forcing its generator during resumed materialization. -/
   let fresh ← Process.output
     { cmd := executable, args := #["cells-child", ((Purelib.System.FilePath.join directory (System.FilePath.mk
       ("fresh")))).toString, "fresh"] }
-  unless fresh.exitCode == 0 && hasMarker fresh 0 && hasMarker fresh 1 do
+  unless Nat.beq fresh.exitCode.toNat 0 && hasMarker fresh 0 && hasMarker fresh 1 do
     throw (IO.userError ("fresh-cell marker calibration failed\n" ++ fresh.stdout ++ fresh.stderr))
-  let partialOutput ← Process.output
-    { cmd := "/usr/bin/timeout", args := #["--signal=KILL", "30s", executable,
-      "cells-child", ((Purelib.System.FilePath.join directory (System.FilePath.mk ("resume")))).toString, "crash"] }
-  unless partialOutput.exitCode == 137 && hasMarker partialOutput 0 && !hasMarker partialOutput 1 &&
+  let resumedDirectory := Purelib.System.FilePath.join directory (System.FilePath.mk "resume")
+  let published := Purelib.System.FilePath.join resumedDirectory (System.FilePath.mk "model-0.cells/cell-0.json")
+  -- The fresh single cell emits store opening, generation start/end, then its checked summary.
+  let partialOutput ← interruptPublishedChild #["cells-child", resumedDirectory.toString, "crash"]
+    published.pathExists (some ("Incremental cells crash: count=1; fresh=true\n", 4))
+  unless Nat.beq partialOutput.exitCode.toNat 137 && hasMarker partialOutput 0 && !hasMarker partialOutput 1 &&
       (← ((Purelib.System.FilePath.join (Purelib.System.FilePath.join (Purelib.System.FilePath.join directory
         (System.FilePath.mk ("resume"))) (System.FilePath.mk ("model-0.cells"))) (System.FilePath.mk
         ("cell-0.json")))).pathExists) do
@@ -253,7 +355,7 @@ forcing its generator during resumed materialization. -/
   let resumed ← Process.output
     { cmd := executable, args := #["cells-child", ((Purelib.System.FilePath.join directory (System.FilePath.mk
       ("resume")))).toString, "resume"] }
-  unless resumed.exitCode == 0 && !hasMarker resumed 0 && hasMarker resumed 1 do
+  unless Nat.beq resumed.exitCode.toNat 0 && !hasMarker resumed 0 && hasMarker resumed 1 do
     throw (IO.userError ("restart regenerated a saved cell or failed to generate the missing cell\n" ++ resumed.stdout
       ++ resumed.stderr))
   IO.print fresh.stdout
@@ -269,7 +371,7 @@ source cells. Crash mode publishes its certified prefix before interruption;
 the other modes retain the same checked source identity. -/
 @[expose] def certifiedCellsChild (directory : System.FilePath) (mode : String) : IO Unit := do
   openStore directory "source-certified incremental cell regression"
-  let indices := if mode == "crash" then [0] else [0, 1]
+  let indices := if sameText mode "crash" then [0] else [0, 1]
   let tasks := indices.map fun index =>
     CellTask.fromCached (Thunk.mk fun _ => markedCell index)
       (Thunk.mk fun _ => CellModel.exact (index : Gaussian)
@@ -279,9 +381,8 @@ the other modes retain the same checked source identity. -/
     throw (IO.userError "checked cell reload lost its source equation")
   saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"certified-cells-{mode}.json"))))
     (batch.cells.length, batch.source_eq.isSome)
-  if mode == "crash" then
-    let pid ← IO.Process.getPID
-    discard <| Process.output { cmd := "/bin/kill", args := #["-KILL", toString pid] }
+  if sameText mode "crash" then
+    discard <| (← IO.getStdin).getLine
     throw (IO.userError "SIGKILL did not terminate the certified-cell child")
   println "Every loaded cell retains its original-source equation."
 
@@ -293,8 +394,12 @@ do not justify replacing its original polynomial. -/
 @[expose] def certifiedCellsSelfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then throw (IO.userError "certified-cell regression requires a fresh directory")
   let executable := (← IO.appPath).toString
-  let child := fun mode => Process.output
-    { cmd := "/usr/bin/timeout", args := #["--signal=KILL", "30s", executable,
+  let child := fun mode =>
+    if sameText mode "crash" then
+      interruptPublishedChild #["certified-cells-child", directory.toString, mode]
+        (Purelib.System.FilePath.join directory (System.FilePath.mk "certified-cells-crash.json")).pathExists
+    else
+      Process.output { cmd := "/usr/bin/timeout", args := #["--signal=KILL", "30s", executable,
         "certified-cells-child", directory.toString, mode] }
   let marked := fun (output : IO.Process.Output) index =>
     ((Purelib.Data.String.splitOn (output.stdout ++ output.stderr) s!"CHECKPOINT_CELL_FORCED_{index}")).length > 1
@@ -303,15 +408,15 @@ do not justify replacing its original polynomial. -/
       (output.exitCode.toNat, output.stdout, output.stderr)
   let crash ← child "crash"
   record "crash" crash
-  unless crash.exitCode == 137 && marked crash 0 && !marked crash 1 do
+  unless Nat.beq crash.exitCode.toNat 137 && marked crash 0 && !marked crash 1 do
     throw (IO.userError ("certified-cell interruption failed\n" ++ crash.stdout ++ crash.stderr))
   let resume ← child "resume"
   record "resume" resume
-  unless resume.exitCode == 0 && !marked resume 0 && marked resume 1 do
+  unless Nat.beq resume.exitCode.toNat 0 && !marked resume 0 && marked resume 1 do
     throw (IO.userError ("certified-cell resume regenerated a completed cell\n" ++ resume.stdout ++ resume.stderr))
   let replay ← child "replay"
   record "replay" replay
-  unless replay.exitCode == 0 && !marked replay 0 && !marked replay 1 do
+  unless Nat.beq replay.exitCode.toNat 0 && !marked replay 0 && !marked replay 1 do
     throw (IO.userError ("cold certified-cell replay forced a generator\n" ++ replay.stdout ++ replay.stderr))
   let path := (Purelib.System.FilePath.join directory (System.FilePath.mk ("model-0.cells/cell-0.json")))
   let saved : CellData ← loadJson path
@@ -319,7 +424,7 @@ do not justify replacing its original polynomial. -/
   saveJson path { saved with coefficients := [gaussianData 0, gaussianData 2] }
   let corrupt ← child "replay"
   record "different-source-same-integral" corrupt
-  unless corrupt.exitCode != 0 &&
+  unless !Nat.beq corrupt.exitCode.toNat 0 &&
       (← ((Purelib.System.FilePath.join directory (System.FilePath.mk
         ("model-0.cells/cell-0-source-mismatch.json")))).pathExists) do
     throw (IO.userError "same-integral replacement polynomial was accepted as the original source")
@@ -364,18 +469,17 @@ and model generators are all forbidden on reload; only the independent finite re
   let identity := "source-certified whole observation reload regression"
   openStore directory identity
   let retained := Thunk.mk fun _ => markedSource ()
-  if mode == "crash" || mode == "model-crash" then
+  if sameText mode "crash" || sameText mode "model-crash" then
     for index in List.range 16 do
       let reply := source.stage index
       saveModel directory index reply.model
-      if mode == "crash" then saveReply directory index reply
+      if sameText mode "crash" then saveReply directory index reply
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("control.json")))) (controlData
       (IntegrationReplay.control source))
-    let pid ← IO.Process.getPID
-    discard <| Process.output { cmd := "/bin/kill", args := #["-KILL", toString pid] }
+    discard <| (← IO.getStdin).getLine
     throw (IO.userError "SIGKILL did not terminate the source-observation child")
   let prepare : IO (Preparation retained.get) := do
-    unless mode == "numerical" do
+    unless sameText mode "numerical" do
       throw (IO.userError "saved control reran the preparation generator")
     let seeds : List (KnownReply retained.get) := (List.range 16).map fun index =>
       ⟨index, source.stage index, by rfl⟩
@@ -385,14 +489,14 @@ and model generators are all forbidden on reload; only the independent finite re
     pure (.checked (IntegrationReplay.control source)
       (seeds.map fun seed => (seed.index, seed.reply)))
   let reload : Reload retained.get HighState :=
-    if mode == "numerical" then .numericalOnly else
+    if sameText mode "numerical" then .numericalOnly else
       ⟨.certified (pure ⟨IntegrationReplay.control source, by rfl, by rfl⟩),
         .certified fun index state done =>
           done ⟨(source.stage index).model, by rfl⟩ ⟨index :: state.seen⟩⟩
   observeWithState directory identity retained prepare (HighState.mk [])
     (fun _ _ _ => throw (IO.userError "saved reply reran the model generator")) reload request 8
   replayOnly directory 8
-  if mode != "numerical" then
+  if !sameText mode "numerical" then
     let receipt : ReceiptData ← loadJson ((Purelib.System.FilePath.join directory (System.FilePath.mk
       ("source-verified-receipt-8.json"))))
     unless receipt.freshSourceVerified do
@@ -407,8 +511,12 @@ Preserve historical numerical receipts and reject numerically valid substitutes 
   if ← directory.pathExists then throw (IO.userError "source-observation regression requires a fresh directory")
   IO.FS.createDirAll directory
   let executable := (← IO.appPath).toString
-  let child := fun (store : System.FilePath) mode => Process.output
-    { cmd := "/usr/bin/timeout", args := #["--signal=KILL", "30s", executable,
+  let child := fun (store : System.FilePath) mode =>
+    if sameText mode "crash" || sameText mode "model-crash" then
+      interruptPublishedChild #["certified-observation-child", store.toString, mode]
+        (Purelib.System.FilePath.join store (System.FilePath.mk "control.json")).pathExists
+    else
+      Process.output { cmd := "/usr/bin/timeout", args := #["--signal=KILL", "30s", executable,
         "certified-observation-child", store.toString, mode] }
   let run := fun name store mode => do
     let output ← child store mode
@@ -421,24 +529,25 @@ Preserve historical numerical receipts and reject numerically valid substitutes 
   for mode in ["crash", "model-crash"] do
     let store := (Purelib.System.FilePath.join directory (System.FilePath.mk (mode)))
     let crash ← run mode store mode
-    unless crash.exitCode == 137 do
+    unless Nat.beq crash.exitCode.toNat 137 do
       throw (IO.userError ("source-observation crash checkpoint failed\n" ++ crash.stdout ++ crash.stderr))
     let resumed ← run s!"{mode}-resume" store "resume"
-    unless resumed.exitCode == 0 do throw (IO.userError (resumed.stdout ++ resumed.stderr))
-    if mode == "crash" then
+    unless Nat.beq resumed.exitCode.toNat 0 do throw (IO.userError (resumed.stdout ++ resumed.stderr))
+    if sameText mode "crash" then
       unless ((Purelib.Data.String.splitOn resumed.stdout "BEGIN aggregate integral/allowance")).length == 1 do
         throw (IO.userError "saved reply reran its aggregate generator")
     let cold ← run s!"{mode}-cold" store "resume"
-    unless cold.exitCode == 0 && ((Purelib.Data.String.splitOn cold.stdout "BEGIN aggregate integral/allowance")).length
-      == 1 do
+    unless Nat.beq cold.exitCode.toNat 0 &&
+      ((Purelib.Data.String.splitOn cold.stdout "BEGIN aggregate integral/allowance")).length == 1 do
       throw (IO.userError ("cold source-observation restart repeated aggregation\n" ++ cold.stdout ++ cold.stderr))
   let numericalStore := (Purelib.System.FilePath.join directory (System.FilePath.mk ("numerical")))
   let numerical ← run "numerical" numericalStore "numerical"
-  unless numerical.exitCode == 0 do throw (IO.userError (numerical.stdout ++ numerical.stderr))
+  unless Nat.beq numerical.exitCode.toNat 0 do throw (IO.userError (numerical.stdout ++ numerical.stderr))
   let historical ← FS.readFile ((Purelib.System.FilePath.join numericalStore (System.FilePath.mk ("receipt-8.json"))))
   let certified ← run "numerical-new-source-acceptance" numericalStore "resume"
-  unless certified.exitCode == 0 && historical == (← FS.readFile ((Purelib.System.FilePath.join numericalStore
-    (System.FilePath.mk ("receipt-8.json"))))) do
+  unless Nat.beq certified.exitCode.toNat 0 &&
+      sameText historical (← FS.readFile ((Purelib.System.FilePath.join numericalStore
+        (System.FilePath.mk ("receipt-8.json"))))) do
     throw (IO.userError "source re-verification failed or silently rewrote the historical numerical-only receipt")
   let store := (Purelib.System.FilePath.join directory (System.FilePath.mk ("crash")))
   let originalControl : ControlData ← loadJson ((Purelib.System.FilePath.join store (System.FilePath.mk
@@ -446,7 +555,7 @@ Preserve historical numerical receipts and reject numerically valid substitutes 
   saveJson ((Purelib.System.FilePath.join store (System.FilePath.mk ("control.json")))) { originalControl with
     centerBound := fractionData 99 }
   let badControl ← run "wrong-source-control" store "resume"
-  unless badControl.exitCode != 0 && (← ((Purelib.System.FilePath.join store (System.FilePath.mk
+  unless !Nat.beq badControl.exitCode.toNat 0 && (← ((Purelib.System.FilePath.join store (System.FilePath.mk
     ("control-source-mismatch.json")))).pathExists) do
     throw (IO.userError "numerically valid but wrong-source control was not rejected")
   saveJson ((Purelib.System.FilePath.join store (System.FilePath.mk ("control.json")))) originalControl
@@ -459,7 +568,7 @@ Preserve historical numerical receipts and reject numerically valid substitutes 
     throw (IO.userError "whole-model source-substitution test is not same-integral")
   saveModel store index substitute
   let badModel ← run "same-integral-wrong-source-model" store "resume"
-  unless badModel.exitCode != 0 && (← ((Purelib.System.FilePath.join store (System.FilePath.mk
+  unless !Nat.beq badModel.exitCode.toNat 0 && (← ((Purelib.System.FilePath.join store (System.FilePath.mk
     (s!"model-{index}-source-mismatch.json")))).pathExists) do
     throw (IO.userError "same-integral whole-model substitution bypassed source comparison")
   saveModel store index originalModel
@@ -522,6 +631,21 @@ destination provenance record. -/
 
 Preserve the original store, retain validated cell prefixes and avoid importing source-ownership claims. -/
 @[expose] def importSelfTest (directory : System.FilePath) : IO Unit := do
+  -- Exercise the actual filename recognizers, including the decimal parser's
+  -- accepted separators which the canonical round trip subsequently rejects.
+  for (name, expected) in [("model-0.cells.jsonl", some 0), ("model-12.reply.json", some 12),
+      ("model-345.cells", some 345), ("model-01.cells", none), ("model-1_0.cells", none),
+      ("model-١.cells", none), ("model-é.cells", none), ("model--1.cells", none),
+      ("model-1..cells", none), ("model-1.cells.", none), ("model-1.cells-jsonl", none),
+      ("model-1.cells.jsonl.extra", none), ("model-.cells", none)] do
+    unless modelFileIndex name == expected do
+      throw (IO.userError s!"model filename discovery mismatch: {name}")
+  for (name, expected) in [("cell-0.json", some 0), ("cell-42.json", some 42),
+      ("cell-00.json", none), ("cell-1_0.json", none), ("cell-１.json", none),
+      ("cell-é.json", none), ("cell--1.json", none), ("cell-1..json", none),
+      ("cell-1.json.", none), ("cell-1-json", none), ("cell-.json", none)] do
+    unless cellFileIndex name == expected do
+      throw (IO.userError s!"cell filename discovery mismatch: {name}")
   let identity := "checkpoint regression: integral of 1 on [0,1]"
   let original := (Purelib.System.FilePath.join directory (System.FilePath.mk ("original")))
   let imported := (Purelib.System.FilePath.join directory (System.FilePath.mk ("imported")))
@@ -545,18 +669,18 @@ Preserve the original store, retain validated cell prefixes and avoid importing 
     throw (IO.userError "import lost completed numerical work")
   unless !(← ((Purelib.System.FilePath.join imported (System.FilePath.mk ("receipt-8.json")))).pathExists) do
     throw (IO.userError "import copied a receipt/source-verification claim")
-  unless (← FS.readFile ((Purelib.System.FilePath.join original (System.FilePath.mk ("manifest.json"))))) ==
+  unless sameText (← FS.readFile ((Purelib.System.FilePath.join original (System.FilePath.mk ("manifest.json")))))
     manifestBefore do
     throw (IO.userError "import changed the original store")
   let executable := (← IO.appPath).toString
   let resumed ← Process.output
     { cmd := executable, args := #["resume-without-source", imported.toString] }
-  unless resumed.exitCode == 0 do throw (IO.userError (resumed.stdout ++ resumed.stderr))
+  unless Nat.beq resumed.exitCode.toNat 0 do throw (IO.userError (resumed.stdout ++ resumed.stderr))
   let oldReceipt : ReceiptData ← loadJson ((Purelib.System.FilePath.join original (System.FilePath.mk
     ("receipt-8.json"))))
   let newReceipt : ReceiptData ← loadJson ((Purelib.System.FilePath.join imported (System.FilePath.mk
     ("receipt-8.json"))))
-  unless jsonText { oldReceipt with freshSourceVerified := false } == jsonText newReceipt do
+  unless sameText (jsonText { oldReceipt with freshSourceVerified := false }) (jsonText newReceipt) do
     throw (IO.userError "imported observation changed its numerical result or claimed fresh source ownership")
   replayOnly imported 8
   IO.print resumed.stdout
@@ -565,17 +689,85 @@ Preserve the original store, retain validated cell prefixes and avoid importing 
   let importedCells := (Purelib.System.FilePath.join directory (System.FilePath.mk ("imported-cells")))
   let prefixRun ← Process.output
     { cmd := executable, args := #["cells-child", originalCells.toString, "prefix"] }
-  unless prefixRun.exitCode == 0 do throw (IO.userError (prefixRun.stdout ++ prefixRun.stderr))
+  unless Nat.beq prefixRun.exitCode.toNat 0 do throw (IO.userError (prefixRun.stdout ++ prefixRun.stderr))
   retagImportFixture originalCells
   discard <| importNumerical originalCells importedCells cellsIdentity
   let continued ← Process.output
     { cmd := executable, args := #["cells-child", importedCells.toString, "resume"] }
   let output := continued.stdout ++ continued.stderr
-  unless continued.exitCode == 0 &&
+  unless Nat.beq continued.exitCode.toNat 0 &&
       ((Purelib.Data.String.splitOn output "CHECKPOINT_CELL_FORCED_0")).length == 1 &&
       1 < ((Purelib.Data.String.splitOn output "CHECKPOINT_CELL_FORCED_1")).length do
     throw (IO.userError ("cross-executable partial restart regenerated completed work\n" ++ output))
   IO.print continued.stdout
+  -- Create entries in reverse index order. Multiple model suffixes identify
+  -- the same index; malformed decoys must not be opened as canonical files.
+  let discovery := Purelib.System.FilePath.join directory (System.FilePath.mk "discovery")
+  let selected := Purelib.System.FilePath.join directory (System.FilePath.mk "selected")
+  let model2 := Purelib.System.FilePath.join discovery (System.FilePath.mk "model-2.cells")
+  openStore discovery cellsIdentity
+  let model : PathModel := ⟨[CellModel.exact 0 1 (Basic.constant 1)]⟩
+  saveModel discovery 10 model
+  IO.FS.createDirAll model2
+  let good := cellData (CellModel.exact 0 1 (Basic.constant 1))
+  let bad := { good with allowance := fractionData (-1) }
+  saveJson (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-11.json")) bad
+  saveJson (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-10.json")) bad
+  saveJson (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-2.json")) good
+  saveJson (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-1.json")) good
+  saveModel discovery 2 model
+  saveModel discovery 1 model
+  let decoys := ["model-01.cells.jsonl", "model-3_0.cells.jsonl", "model-４.cells.jsonl",
+    "model-5..cells.jsonl", "model-6-cells.jsonl"]
+  for name in decoys do
+    IO.FS.writeFile (Purelib.System.FilePath.join discovery (System.FilePath.mk name)) "invalid decoy"
+  for name in ["cell-01.json", "cell-3_0.json", "cell-４.json", "cell-5..json", "cell-6-json"] do
+    IO.FS.writeFile (Purelib.System.FilePath.join model2 (System.FilePath.mk name)) "invalid decoy"
+  let sourceManifestPath := Purelib.System.FilePath.join discovery (System.FilePath.mk "manifest.json")
+  let sourceModelPath := Purelib.System.FilePath.join discovery (System.FilePath.mk "model-2.cells.jsonl")
+  let sourceManifest ← IO.FS.readBinFile sourceManifestPath
+  let sourceManifestData : Manifest ← loadJson sourceManifestPath
+  let sourceModel ← IO.FS.readBinFile sourceModelPath
+  let sourceBad ← IO.FS.readBinFile (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-10.json"))
+  let failure ← try
+    discard <| importNumerical discovery selected cellsIdentity
+    pure "unexpected success"
+  catch
+    | .userError message => pure message
+    | failure => throw failure
+  unless 1 < (Purelib.Data.String.splitOn failure "import model 2, cell 10").length do
+    throw (IO.userError s!"discovery did not report the first sorted failure: {failure}")
+  let selected2 := Purelib.System.FilePath.join selected (System.FilePath.mk "model-2.cells")
+  let firstPath := Purelib.System.FilePath.join selected2 (System.FilePath.mk "cell-1.json")
+  let secondPath := Purelib.System.FilePath.join selected2 (System.FilePath.mk "cell-2.json")
+  unless (← firstPath.pathExists) && (← secondPath.pathExists) &&
+      !(← (Purelib.System.FilePath.join selected2 (System.FilePath.mk "cell-10.json")).pathExists) &&
+      !(← (Purelib.System.FilePath.join selected (System.FilePath.mk "model-10.cells.jsonl")).pathExists) do
+    throw (IO.userError "discovery did not retain exactly the sorted checked prefix")
+  let progress : ImportReport ← loadJson
+    (Purelib.System.FilePath.join selected (System.FilePath.mk "import-progress.json"))
+  unless progress.models == [1] && progress.cells == 0 do
+    throw (IO.userError "discovery progress did not retain the first sorted model")
+  let firstBytes ← IO.FS.readBinFile firstPath
+  let secondBytes ← IO.FS.readBinFile secondPath
+  unless (← IO.FS.readBinFile sourceManifestPath) == sourceManifest &&
+      (← IO.FS.readBinFile sourceModelPath) == sourceModel &&
+      (← IO.FS.readBinFile (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-10.json"))) == sourceBad do
+    throw (IO.userError "discovery import changed original source files")
+  saveJson (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-10.json")) good
+  saveJson (Purelib.System.FilePath.join model2 (System.FilePath.mk "cell-11.json")) good
+  let selectedReport ← importNumerical discovery selected cellsIdentity
+  unless selectedReport.models == [1, 2, 10] && selectedReport.cells == 4 &&
+      (← IO.FS.readBinFile firstPath) == firstBytes && (← IO.FS.readBinFile secondPath) == secondBytes do
+    throw (IO.userError "discovery resume changed order, counts or retained checked cells")
+  let origin : ImportOrigin ← loadJson (Purelib.System.FilePath.join selected (System.FilePath.mk "import-origin.json"))
+  let destinationManifest : Manifest ← loadJson
+    (Purelib.System.FilePath.join selected (System.FilePath.mk "manifest.json"))
+  unless sameText origin.sourceDirectory (← IO.FS.realPath discovery).toString &&
+      origin.sourceManifest == sourceManifestData && origin.destinationManifest == destinationManifest &&
+      sameText origin.sourceManifest.sourceIdentity cellsIdentity &&
+      sameText origin.destinationManifest.sourceIdentity cellsIdentity do
+    throw (IO.userError "discovery import lost its original source or destination identity")
   -- A malformed second cell stops an import after the first cell has been
   -- durably copied.  Repair only this test fixture, then resume that import.
   let malformed := (Purelib.System.FilePath.join directory (System.FilePath.mk ("malformed")))
@@ -605,8 +797,8 @@ Preserve the original store, retain validated cell prefixes and avoid importing 
     ("model-0.cells"))) (System.FilePath.mk ("cell-1.json")))) second
   let completed ← importNumerical malformed repairedImport cellsIdentity
   unless completed.cells == 2 &&
-      (← FS.readFile ((Purelib.System.FilePath.join (Purelib.System.FilePath.join repairedImport (System.FilePath.mk
-        ("model-0.cells"))) (System.FilePath.mk ("cell-0.json"))))) == firstBefore do
+      sameText (← FS.readFile ((Purelib.System.FilePath.join (Purelib.System.FilePath.join repairedImport
+        (System.FilePath.mk ("model-0.cells"))) (System.FilePath.mk ("cell-0.json"))))) firstBefore do
     throw (IO.userError "interrupted import did not resume with its checked prefix intact")
   println
     "PASS checked cross-executable numerical import, cold reply/cell reuse, typed identity rejection and \
@@ -617,6 +809,103 @@ Preserve the original store, retain validated cell prefixes and avoid importing 
   unless (← IO.FS.readBinFile path) == bytes do
     throw (IO.userError s!"shared JSON changed checkpoint bytes at {path}")
 
+/-- Check real UTF8 byte fixtures and preserve the first file or codec failure. -/
+@[expose] def readerSelfTest (directory : System.FilePath) : IO Unit := do
+  IO.FS.createDirAll directory
+  let path := Purelib.System.FilePath.join directory (System.FilePath.mk "input ü.json")
+  let valid := "[\"é\",\"𝄞\",\"\\u0000\"]\n".toUTF8
+  IO.FS.writeBinFile path valid
+  let values : List String ← loadJson path
+  unless @List.beq String ⟨sameText⟩ values ["é", "𝄞", "\u0000"] do
+    throw (IO.userError "checkpoint reader changed valid UTF-8 JSON values")
+  requireBytes path valid
+  let controls : List (ByteArray × Option String) := [
+    (ByteArray.mk #[0], some "\u0000"), ("é𝄞".toUTF8, some "é𝄞"), (ByteArray.mk #[0xc0, 0x80], none),
+    (ByteArray.mk #[0xed, 0xa0, 0x80], none), (ByteArray.mk #[0xf4, 0x90, 0x80, 0x80], none),
+    (ByteArray.mk #[0xe2, 0x82], none), (ByteArray.mk #[0x80], none)]
+  for (bytes, expected) in controls do
+    IO.FS.writeBinFile path bytes
+    match (← (FS.readFile path).toBaseIO), expected with
+    | .ok text, some expected =>
+        unless sameText text expected && text.toUTF8 == bytes do
+          throw (IO.userError "text reader changed valid input bytes")
+    | .error (.userError actual), none =>
+        let expected := s!"Tried to read file '{path}' containing non UTF-8 data."
+        unless sameText actual expected do
+          throw (IO.userError "text reader changed invalid UTF-8 diagnostics")
+        match (← (loadJson (α := List String) path).toBaseIO) with
+        | .error (.userError message) =>
+            unless sameText message expected do throw (IO.userError "UTF-8 failure lost precedence")
+        | _ => throw (IO.userError "invalid UTF-8 JSON was accepted")
+    | _, _ => throw (IO.userError "text reader changed fixture UTF-8 validity")
+  let missing := Purelib.System.FilePath.join directory (System.FilePath.mk "missing.json")
+  match (← (FS.readFile missing).toBaseIO), (← (loadJson (α := List String) missing).toBaseIO) with
+  | .error (.noFileOrDirectory a b c), .error (.noFileOrDirectory x y z) =>
+      unless sameText a x && Nat.beq b.toNat y.toNat && sameText c z do
+        throw (IO.userError "missing-path error changed")
+  | _, _ => throw (IO.userError "missing-path failure was not retained")
+  let malformed := "[true,"
+  IO.FS.writeBinFile path malformed.toUTF8
+  match (← (parseJson (α := List Bool) path.toString malformed).toBaseIO),
+      (← (loadJson (α := List Bool) path).toBaseIO) with
+  | .error (.userError expected), .error (.userError actual) =>
+      unless sameText actual expected do throw (IO.userError "JSON syntax error changed")
+  | _, _ => throw (IO.userError "malformed JSON was accepted")
+  IO.FS.writeBinFile path "{\"numerator\":false,\"denominator\":false}".toUTF8
+  match (← (loadJson (α := FractionData) path).toBaseIO) with
+  | .error (.userError actual) =>
+      unless sameText actual s!"{path}: IntegrationCheckpoint.FractionData.numerator: String expected" do
+        throw (IO.userError "first record codec failure changed")
+  | _ => throw (IO.userError "invalid record was accepted")
+  println "PASS checkpoint reader UTF-8, path, syntax and first codec-failure controls."
+
+/-- Exercise counter journals and first snapshots through the original file-backed operations.
+
+Check exact-path selection, legacy fallback and ordered failures with real journal
+bytes, including invalid UTF-8 and a matching entry without counters. -/
+@[expose] def countsSelfTest (directory : System.FilePath) : IO Unit := do
+  IO.FS.createDirAll directory
+  let path := Purelib.System.FilePath.join directory "counts.json"
+  let other := Purelib.System.FilePath.join directory "other.json"
+  let legacy := Purelib.System.FilePath.join directory "legacy.json"
+  let journal := Purelib.System.FilePath.join directory "profile.jsonl"
+  recordCounts path (1 : Nat)
+  let first ← IO.FS.readBinFile path
+  recordCounts other (9 : Nat)
+  recordCounts path (2 : Nat)
+  requireBytes path first
+  unless (← loadJson (α := Nat) path) == 1 && (← loadCounts (α := Nat) path) == 2 &&
+      (← loadCounts (α := Nat) other) == 9 do
+    throw (IO.userError "counter journal did not select the latest exact path")
+  saveJson legacy (7 : Nat)
+  profile directory "ordinary unrelated phase"
+  profile directory "{\"countsPath\":false}"
+  unless (← loadCounts (α := Nat) legacy) == 7 && (← loadCounts (α := Nat) path) == 2 do
+    throw (IO.userError "unrelated phases changed counter selection or legacy fallback")
+  let invalid := ByteArray.mk #[0xc0, 0x80]
+  IO.FS.writeBinFile journal invalid
+  match (← (FS.readFile journal).toBaseIO), (← (loadCounts (α := Nat) path).toBaseIO) with
+  | .error (.userError expected), .error (.userError actual) =>
+      unless sameText actual expected do throw (IO.userError "journal UTF-8 failure changed")
+  | _, _ => throw (IO.userError "invalid journal UTF-8 was accepted")
+  let malformed := "{\"phase\":false,\"monotonicMs\":false}"
+  IO.FS.writeFile journal (malformed ++ "\nnot json\n")
+  match (← (parseJson (α := Profile) journal.toString malformed).toBaseIO),
+      (← (loadCounts (α := Nat) path).toBaseIO) with
+  | .error (.userError expected), .error (.userError actual) =>
+      unless sameText actual expected do throw (IO.userError "first malformed profile failure changed")
+  | _, _ => throw (IO.userError "malformed profile was accepted")
+  let missing := Json.mkObj [("countsPath", Json.ToJson.toJson path.toString)]
+  let envelope : Profile := ⟨jsonText missing, 0, "0", "0", []⟩
+  IO.FS.writeFile journal (jsonText envelope ++ "\nnot json\n")
+  match missing.getObjVal? "counts", (← (loadCounts (α := Nat) path).toBaseIO) with
+  | .error expected, .error (.userError actual) =>
+      unless sameText actual s!"{journal}: {expected}" do
+        throw (IO.userError "missing matching counts failure changed")
+  | _, _ => throw (IO.userError "matching profile without counts was accepted")
+  requireBytes path first
+  println "PASS counter journal selection, fallback, ordered failures and first snapshot."
+
 /-- Interrupt after publishing the first record. Subsequent processes must reuse it; a missing completed record fails
 instead of invoking its producer. -/
 @[expose] def sharedJsonChild (directory : System.FilePath) (mode : String) : IO Unit := do
@@ -624,17 +913,16 @@ instead of invoking its producer. -/
   let objects := (Purelib.System.FilePath.join directory (System.FilePath.mk ("objects")))
   let first := (Purelib.System.FilePath.join directory (System.FilePath.mk ("first.json")))
   let bytes := "{\"value\":1}\n".toUTF8
-  if mode == "crash" then
+  if sameText mode "crash" then
     if ← first.pathExists then throw (IO.userError "completed producer called again")
     SharedJson.write objects first bytes
-    let pid ← IO.Process.getPID
-    discard <| Process.output { cmd := "/bin/kill", args := #["-KILL", toString pid] }
+    discard <| (← IO.getStdin).getLine
     throw (IO.userError "shared JSON interruption unexpectedly returned")
-  unless mode == "resume" || mode == "replay" do
+  unless sameText mode "resume" || sameText mode "replay" do
     throw (IO.userError "unknown shared JSON child mode")
   requireBytes first bytes
   let second := (Purelib.System.FilePath.join directory (System.FilePath.mk ("second.json")))
-  if mode == "resume" then SharedJson.write objects second bytes
+  if sameText mode "resume" then SharedJson.write objects second bytes
   requireBytes second bytes
   unless 3 ≤ (← first.metadata).numLinks do
     throw (IO.userError "equal JSON records did not share an immutable object")
@@ -647,14 +935,14 @@ Verify unchanged retained objects, safe adoption and independent appendable logs
   if ← directory.pathExists then
     throw (IO.userError "shared JSON self-test requires a fresh directory")
   let executable := (← IO.appPath).toString
-  let crash ← Process.output
-    { cmd := executable, args := #["shared-json-child", directory.toString, "crash"] }
-  unless crash.exitCode == 137 do
+  let crash ← interruptPublishedChild #["shared-json-child", directory.toString, "crash"]
+    (Purelib.System.FilePath.join directory (System.FilePath.mk "first.json")).pathExists
+  unless Nat.beq crash.exitCode.toNat 137 do
     throw (IO.userError s!"shared JSON expected SIGKILL, received {crash.exitCode}")
   for mode in ["resume", "replay"] do
     let output ← Process.output
       { cmd := executable, args := #["shared-json-child", directory.toString, mode] }
-    unless output.exitCode == 0 do throw (IO.userError (output.stdout ++ output.stderr))
+    unless Nat.beq output.exitCode.toNat 0 do throw (IO.userError (output.stdout ++ output.stderr))
     IO.print output.stdout
   let objects := (Purelib.System.FilePath.join directory (System.FilePath.mk ("objects")))
   let first := (Purelib.System.FilePath.join directory (System.FilePath.mk ("first.json")))
@@ -709,6 +997,8 @@ Verify unchanged retained objects, safe adoption and independent appendable logs
 @[expose] def selfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then
     throw (IO.userError "checkpoint self-test requires a fresh directory")
+  readerSelfTest (Purelib.System.FilePath.join directory (System.FilePath.mk "reader"))
+  countsSelfTest (Purelib.System.FilePath.join directory (System.FilePath.mk "counts"))
   sharedJsonSelfTest ((Purelib.System.FilePath.join directory (System.FilePath.mk ("shared-json"))))
   generate ((Purelib.System.FilePath.join directory (System.FilePath.mk ("generated"))))
   checkModel ((Purelib.System.FilePath.join directory (System.FilePath.mk ("generated")))) 0
@@ -717,7 +1007,7 @@ Verify unchanged retained objects, safe adoption and independent appendable logs
     let output ← Process.output
       { cmd := executable, args := #[mode, ((Purelib.System.FilePath.join directory (System.FilePath.mk
         ("generated")))).toString] }
-    unless output.exitCode == 0 do throw (IO.userError (output.stdout ++ output.stderr))
+    unless Nat.beq output.exitCode.toNat 0 do throw (IO.userError (output.stdout ++ output.stderr))
     IO.print output.stdout
   phasedSelfTest ((Purelib.System.FilePath.join directory (System.FilePath.mk ("phased"))))
   cellsSelfTest ((Purelib.System.FilePath.join directory (System.FilePath.mk ("cells"))))

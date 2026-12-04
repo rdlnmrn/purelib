@@ -19,13 +19,10 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleSourceChords
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic

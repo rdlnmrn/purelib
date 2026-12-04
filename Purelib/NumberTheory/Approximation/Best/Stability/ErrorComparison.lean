@@ -12,7 +12,6 @@ public import Purelib.Data.Rat.Rounding.Floor
 public import Purelib.NumberTheory.Approximation.Best.Error
 import Purelib.NumberTheory.Approximation.Best.Error.Bounds
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Embedding
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic

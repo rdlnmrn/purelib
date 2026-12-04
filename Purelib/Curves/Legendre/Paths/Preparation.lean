@@ -49,7 +49,7 @@ theorem branchOrder_of_negative (lambda : Gaussian) (slope : Coordinate)
     (negative : (branchProjection lambda 1 slope).re < 0) :
     branchOrder lambda slope = Transposition.transposition 0 1 := by
   unfold branchOrder
-  rewrite [if_pos negative]
+  rewrite [ite_eq_left negative]
   rfl
 
 /-- A moving-branch reading strictly between the fixed readings gives the original identity label order. -/
@@ -57,7 +57,7 @@ theorem branchOrder_of_between (lambda : Gaussian) (slope : Coordinate)
     (positive : 0 < (branchProjection lambda 1 slope).re)
     (belowOne : (branchProjection lambda 1 slope).re < 1) : branchOrder lambda slope = identity 3 := by
   unfold branchOrder
-  rewrite [if_neg (fun negative => lt_asymm negative positive), if_pos belowOne]
+  rewrite [ite_eq_right (fun negative => lt_asymm negative positive), ite_eq_left belowOne]
   rfl
 
 /-- A moving-branch reading above one gives the original upper adjacent transposition of logical labels. -/
@@ -66,8 +66,8 @@ theorem branchOrder_of_above_one (lambda : Gaussian) (slope : Coordinate)
     branchOrder lambda slope = Transposition.transposition 1 2 := by
   have positive := (by decide : (0 : Coordinate) < 1).trans aboveOne
   unfold branchOrder
-  rewrite [if_neg (fun negative => lt_asymm negative positive),
-    if_neg (fun belowOne => lt_asymm belowOne aboveOne)]
+  rewrite [ite_eq_right (fun negative => lt_asymm negative positive),
+    ite_eq_right (fun belowOne => lt_asymm belowOne aboveOne)]
   rfl
 
 /-- The actual moving branch retains the original parameter reading in every displayed chart. -/
@@ -170,7 +170,7 @@ theorem branchOrder_real_lt (lambda : Gaussian) (slope : Coordinate)
     (branchProjection lambda ((branchOrder lambda slope).forward left) slope).re <
       (branchProjection lambda ((branchOrder lambda slope).forward right) slope).re := by
   rcases lt_trichotomy (branchProjection lambda 1 slope).re 0 with negative | equalZero | positive
-  · rewrite [branchOrder, if_pos negative]
+  · rewrite [branchOrder, ite_eq_left negative]
     apply ordered_three _ _ _ left right ordered
     · change (branchProjection lambda 1 slope).re < (branchProjection lambda 0 slope).re
       rewrite [zero_real]
@@ -182,9 +182,9 @@ theorem branchOrder_real_lt (lambda : Gaussian) (slope : Coordinate)
       (equalZero.trans (zero_real lambda slope).symm)).elim
   · have notNegative : ¬ (branchProjection lambda 1 slope).re < 0 :=
       fun negative => lt_asymm negative positive
-    rewrite [branchOrder, if_neg notNegative]
+    rewrite [branchOrder, ite_eq_right notNegative]
     rcases lt_trichotomy (branchProjection lambda 1 slope).re 1 with between | equalOne | above
-    · rewrite [if_pos between]
+    · rewrite [ite_eq_left between]
       apply ordered_three _ _ _ left right ordered
       · change (branchProjection lambda 0 slope).re < (branchProjection lambda 1 slope).re
         rewrite [zero_real]
@@ -196,7 +196,7 @@ theorem branchOrder_real_lt (lambda : Gaussian) (slope : Coordinate)
         (equalOne.trans (one_real lambda slope).symm)).elim
     · have notBetween : ¬ (branchProjection lambda 1 slope).re < 1 :=
         fun between => lt_asymm between above
-      rewrite [if_neg notBetween]
+      rewrite [ite_eq_right notBetween]
       apply ordered_three _ _ _ left right ordered
       · change (branchProjection lambda 0 slope).re < (branchProjection lambda 2 slope).re
         rewrite [zero_real, one_real]
@@ -247,9 +247,9 @@ theorem branchProjectionGap_lower_bound (lambda : Gaussian) (slope floor : Coord
     exact Basic.le_min zero fixed
   · have nonnegative := le_of_not_gt negative
     unfold branchProjectionGap branchOrder
-    rewrite [if_neg negative]
+    rewrite [ite_eq_right negative]
     by_cases belowOne : (branchProjection lambda 1 slope).re < 1
-    · rewrite [if_pos belowOne]
+    · rewrite [ite_eq_left belowOne]
       change floor ≤ min ((branchProjection lambda 1 slope).re - (branchProjection lambda 0 slope).re)
         ((branchProjection lambda 2 slope).re - (branchProjection lambda 1 slope).re)
       rewrite [zero_real, one_real,
@@ -260,7 +260,7 @@ theorem branchProjectionGap_lower_bound (lambda : Gaussian) (slope floor : Coord
       rewrite [Bounds.Abs.abs_of_nonpositive shiftedNonpositive,
         show -((branchProjection lambda 1 slope).re - 1) = 1 - (branchProjection lambda 1 slope).re by ring1] at one
       exact Basic.le_min zero one
-    · rewrite [if_neg belowOne]
+    · rewrite [ite_eq_right belowOne]
       change floor ≤ min ((branchProjection lambda 2 slope).re - (branchProjection lambda 0 slope).re)
         ((branchProjection lambda 1 slope).re - (branchProjection lambda 2 slope).re)
       rewrite [zero_real, one_real, show (1 - 0 : Coordinate) = 1 by ring1]

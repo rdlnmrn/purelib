@@ -8,12 +8,10 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.Topology.Surface.Cut.WordErrors
 public import Purelib.Data.Vector.Dependent
 import Init.Data.Int.Basic
 import Init.Prelude
@@ -75,8 +73,8 @@ private theorem term_le_sum {count : Nat} (values : Fin count → Coordinate)
   have estimate := Order.Positivity.sumFin_mono (fun next => if next = index then values next else 0) values (by
     intro next
     by_cases same : next = index
-    · rw [if_pos same]
-    · rw [if_neg same]; exact nonnegative next)
+    · rw [ite_eq_left same]
+    · rw [ite_eq_right same]; exact nonnegative next)
   simpa only [sumFin_ite_eq] using estimate
 
 /-- A retained coefficient row scales a uniform primitive-point bound by its cached coefficient mass. -/

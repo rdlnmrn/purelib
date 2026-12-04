@@ -16,7 +16,6 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Topology.Surface.Sewing.SewnEnergyCombination
-import Purelib.Integration.Surface.Sewn.Selection.ConjugateReadback
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -19,11 +19,9 @@ import Purelib.Geometry.Projective.SectorBlock.Contraction
 public import Purelib.Geometry.Projective.SectorBlock.Safe.Basic
 import Purelib.Geometry.Rational.Sector.Eight.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -53,7 +51,7 @@ open Purelib.Geometry.Projective.SectorBlock
 open Purelib.Geometry.Rational.Sector
 
 section
-@[expose] public section
+public section
 
 /-!
 # Completed-block contraction for redundant CCL choices

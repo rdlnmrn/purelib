@@ -1,7 +1,4 @@
 module
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -18,13 +15,11 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodRequests
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 import Purelib.Integration.Program.Gaussian.Basic

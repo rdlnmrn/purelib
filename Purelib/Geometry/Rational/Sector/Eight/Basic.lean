@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

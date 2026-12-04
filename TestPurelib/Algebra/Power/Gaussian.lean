@@ -3,11 +3,9 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Algebra.Power.Gaussian.ExactRoot.Family
 import Purelib.Data.Nat.Positive
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 
 open Purelib
 

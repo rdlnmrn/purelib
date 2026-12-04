@@ -25,7 +25,6 @@ public import Purelib.RootIsolation.State.WindingOne.Region
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Newton.Restart.Seed.Track
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -147,7 +146,9 @@ inductive ResidualChordalObservation
     (current : State.WindingOne.Basic.WindingOneState p ambient)
     (sample : Gaussian.Basic.Canonical) (epsilon : Fraction.Rational) : Type where
   /-- Retain the exact zero evaluation of the displayed Gaussian sample. -/ | exact (evaluation : p.eval sample = 0)
-  /-- Retain the actual nearby winding-one state, track and residual-to-distance bounds. -/ | band
+  /-- Retain the nonzero evaluation witness and nearby winding-one state, track and residual-to-distance bounds. -/
+  | band
+      (nonzero : p.eval sample ≠ 0)
       (result : ResidualChordalResult squarefree elimination current sample
         epsilon)
 
@@ -308,7 +309,7 @@ def observeOfResidual
   if evaluation : p.eval sample = 0 then
     .exact evaluation
   else
-    .band (ofResidual degreeAtLeastTwo squarefree elimination current sample
+    .band evaluation (ofResidual degreeAtLeastTwo squarefree elimination current sample
       strict epsilonPositive residualSmall)
 
 /-- Point-independent public classifier for an ordinarily contained sample. -/
@@ -328,7 +329,7 @@ def observeOfUniformResidual
   if evaluation : p.eval sample = 0 then
     .exact evaluation
   else
-    .band (ofUniformResidual degreeAtLeastTwo squarefree elimination current
+    .band evaluation (ofUniformResidual degreeAtLeastTwo squarefree elimination current
       sample contains epsilonPositive residualSmall)
 end Purelib.RootIsolation.Residual.Chordal.Basic
 

@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.List.Membership
-public import Purelib.Data.Vector.Boolean.Basic
+public import Purelib.Data.Vector.Boolean
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Vector.Boolean

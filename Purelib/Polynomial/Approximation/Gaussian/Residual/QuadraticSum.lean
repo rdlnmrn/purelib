@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
 public import Purelib.Polynomial.Dense.Gaussian.EvenQuartic
 public import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -11,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original quadratic-root sums with a computed quartic residual -/
 
 public section
@@ -160,7 +160,7 @@ theorem scale_nonnegative (certificate : QuadraticSum first second) : 0 ≤ cert
 /-- Every actual sum sample obeys the quartic residual allowance computed from both original quadratic errors. -/
 theorem bound (certificate : QuadraticSum first second) (index : Nat) :
     normSq ((polynomial firstParameter secondParameter).eval (certificate.result.sample index)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius certificate.scale index := by
+      quarterRadius certificate.scale index := by
   have identity : (polynomial firstParameter secondParameter).eval (certificate.result.sample index) =
       (Power.Gaussian.rootPolynomial ⟨firstParameter, 0⟩ ⟨2, by decide⟩).eval
           (certificate.first.source.sample index) * certificate.firstCofactor.sample index +
@@ -191,9 +191,9 @@ theorem bound (certificate : QuadraticSum first second) (index : Nat) :
     (Arithmetic.add_le_add_direct (left.trans leftResidual) (right.trans rightResidual))
     (by decide : (0 : Rational) ≤ 2)
   apply sum.trans (paid.trans_eq _)
-  rewrite [certificate.scale_eq, Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-    Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-    Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+  rewrite [certificate.scale_eq, quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]
   ring1
 
 /-- Consume the same retained sum program and computed allowance on the unchanged original sum channel. -/

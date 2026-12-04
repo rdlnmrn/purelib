@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -23,12 +22,9 @@ import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Gaussian.Basic
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
-import Mathlib.Algebra.Group.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

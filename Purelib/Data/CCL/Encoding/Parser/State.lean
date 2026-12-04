@@ -12,8 +12,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 public import Mathlib.Data.Nat.Basic
-import Mathlib.Algebra.GroupWithZero.Nat
-import Mathlib.Algebra.Order.ZeroLEOne
 import Mathlib.Order.RelClasses
 meta import Purelib.Elab.ConstructiveInjectivity
 

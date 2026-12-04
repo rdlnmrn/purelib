@@ -1,0 +1,37 @@
+--- a/Lean/Elab/Structure.lean
++++ b/Lean/Elab/Structure.lean
+@@ -1165,7 +1165,16 @@
+       -- Add autoParams
+       if let some (.autoParam tactic) := field.resolvedDefault? then
+         let u ← getLevel (← inferType field.fvar)
+-        lctx := lctx.modifyLocalDecl fvarId fun decl => decl.setType (mkApp2 (.const ``autoParam [u]) decl.type tactic)
++        let env ← getEnv
++        lctx := lctx.modifyLocalDecl fvarId fun decl =>
++          let legacy := mkApp2 (.const ``autoParam [u]) decl.type tactic
++          let type := match tactic with
++            | .const helper [] =>
++              if env.find? helper |>.any (fun info => info.levelParams.isEmpty && info.type.isConstOf ``Syntax) then
++                decl.type.mkAutoParamHint helper
++              else legacy
++            | _ => legacy
++          decl.setType type
+   return lctx
+ 
+ /--
+@@ -1218,7 +1227,15 @@
+     let decl ← fieldInfo.fvar.fvarId!.getDecl
+     let type ←
+       match fieldInfo.resolvedDefault? with
+-      | some (.autoParam tactic) => mkAppM ``autoParam #[decl.type, tactic]
++      | some (.autoParam tactic) => do
++        let env ← getEnv
++        match tactic with
++        | .const helper [] =>
++          if env.find? helper |>.any (fun info => info.levelParams.isEmpty && info.type.isConstOf ``Syntax) then
++            pure (decl.type.mkAutoParamHint helper)
++          else
++            mkAppM ``autoParam #[decl.type, tactic]
++        | _ => mkAppM ``autoParam #[decl.type, tactic]
+       | _ => pure decl.type
+     let type ← zetaDeltaFVars (← instantiateMVars type) parentFVars
+     let type ← replaceIndFVars type

@@ -84,12 +84,12 @@ theorem difference_lower (center : K) (size : Nat) : Triangular.IsLower (differe
     have same := congrArg Fin.val equal
     omega0
   have notPrevious : ¬column.val + 1 = row.val := by omega0
-  rw [if_neg different, if_neg notPrevious]
+  rw [ite_eq_right different, ite_eq_right notPrevious]
 
 /-- Every original difference diagonal entry is one, including at the zero center. -/
 theorem difference_diagonal (center : K) (size : Nat) (index : Fin size) :
     difference center size index index = 1 := by
-  rw [difference_at, if_pos rfl]
+  rw [difference_at, ite_eq_left rfl]
 
 /-- The difference action retains the original first input coordinate. -/
 theorem difference_first (center : K) {size : Nat} (values : Vec K (size + 1)) :
@@ -102,11 +102,11 @@ theorem difference_first (center : K) {size : Nat} (values : Vec K (size + 1)) :
       rw [difference_at]
       by_cases first : column = 0
       · cases first
-        rw [if_pos rfl, if_pos rfl, one_mul]
+        rw [ite_eq_left rfl, ite_eq_left rfl, one_mul]
       · have notPrevious : ¬column.val + 1 = (0 : Fin (size + 1)).val := by
           change ¬column.val + 1 = 0
           exact Nat.succ_ne_zero column.val
-        rw [if_neg (Ne.symm first), if_neg first, if_neg notPrevious, zero_mul]
+        rw [ite_eq_right (Ne.symm first), ite_eq_right first, ite_eq_right notPrevious, zero_mul]
     _ = values 0 := sumFin_ite_eq 0 _
 
 /-- Each remaining difference coordinate is its original successor minus the center-scaled predecessor. -/
@@ -128,16 +128,16 @@ theorem difference_succ (center : K) {size : Nat} (values : Vec K (size + 1)) (r
           have values := congrArg Fin.val equal
           change row.val + 1 = row.val at values
           omega0
-        rw [if_pos rfl, if_pos rfl, if_neg different, one_mul, add_zero]
-      · rw [if_neg (Ne.symm same), if_neg same]
+        rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_right different, one_mul, add_zero]
+      · rw [ite_eq_right (Ne.symm same), ite_eq_right same]
         by_cases previous : column = row.castSucc
         · cases previous
           have adjacent : row.castSucc.val + 1 = row.succ.val := by rfl
-          rw [if_pos adjacent, if_pos rfl, zero_add]
+          rw [ite_eq_left adjacent, ite_eq_left rfl, zero_add]
         · have notPrevious : ¬column.val + 1 = row.succ.val := by
             intro equal
             exact previous (Fin.ext (Nat.succ.inj equal))
-          rw [if_neg notPrevious, if_neg previous, zero_mul, zero_add]
+          rw [ite_eq_right notPrevious, ite_eq_right previous, zero_mul, zero_add]
     _ = values row.succ + -center * values row.castSucc := by
       rw [sumFin_add, sumFin_ite_eq, sumFin_ite_eq]
     _ = values row.succ - center * values row.castSucc := by ring0
@@ -184,7 +184,7 @@ theorem columnChange_diagonal (blocks : List (Block K)) (head : Fin blocks.lengt
     columnChange blocks head tail occurrences index index =
       if tail[index.val]'index.isLt = head then 1
       else point blocks (tail[index.val]'index.isLt) - point blocks head := by
-  rw [columnChange, matrixOfFn_apply, if_pos rfl]
+  rw [columnChange, matrixOfFn_apply, ite_eq_left rfl]
 
 /-- Every off-diagonal predecessor in the same original column change lies strictly above the diagonal. -/
 theorem columnChange_upper (blocks : List (Block K)) (head : Fin blocks.length)
@@ -196,7 +196,7 @@ theorem columnChange_upper (blocks : List (Block K)) (head : Fin blocks.length)
     intro equal
     have values := congrArg Fin.val equal
     omega0
-  rw [if_neg different]
+  rw [ite_eq_right different]
   cases previous : occurrences.predecessors column with
   | none => rfl
   | some index =>
@@ -207,7 +207,7 @@ theorem columnChange_upper (blocks : List (Block K)) (head : Fin blocks.length)
         have earlier := facts.1
         omega0
       change (if index = row ∧ tail[column.val]'column.isLt ≠ head then (1 : K) else 0) = 0
-      rw [if_neg impossible]
+      rw [ite_eq_right impossible]
 
 /-- The retained column change is the sum of its original diagonal and bounded predecessor entries. -/
 theorem columnChange_at (blocks : List (Block K)) (head : Fin blocks.length)
@@ -222,7 +222,7 @@ theorem columnChange_at (blocks : List (Block K)) (head : Fin blocks.length)
   rw [columnChange, matrixOfFn_apply]
   by_cases same : row = column
   · cases same
-    rw [if_pos rfl, if_pos rfl]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
     cases previous : occurrences.predecessors row with
     | none => exact (add_zero _).symm
     | some index =>
@@ -234,19 +234,19 @@ theorem columnChange_at (blocks : List (Block K)) (head : Fin blocks.length)
           omega0
         change _ = _ + (if row = index ∧ tail[row.val]'row.isLt ≠ head then (1 : K) else 0)
         have vanishes : (if row = index ∧ tail[row.val]'row.isLt ≠ head then (1 : K) else 0) = 0 :=
-          if_neg (fun both => different both.1)
+          ite_eq_right (fun both => different both.1)
         rw [vanishes, add_zero]
-  · rw [if_neg same, if_neg same, zero_add]
+  · rw [ite_eq_right same, ite_eq_right same, zero_add]
     cases previous : occurrences.predecessors column with
     | none => rfl
     | some index =>
         change (if index = row ∧ tail[column.val]'column.isLt ≠ head then (1 : K) else 0) =
           (if row = index ∧ tail[column.val]'column.isLt ≠ head then 1 else 0)
         by_cases selected : row = index ∧ tail[column.val]'column.isLt ≠ head
-        · rw [if_pos ⟨selected.1.symm, selected.2⟩, if_pos selected]
+        · rw [ite_eq_left ⟨selected.1.symm, selected.2⟩, ite_eq_left selected]
         · have reverse : ¬(index = row ∧ tail[column.val]'column.isLt ≠ head) :=
             fun both => selected ⟨both.1.symm, both.2⟩
-          rw [if_neg reverse, if_neg selected]
+          rw [ite_eq_right reverse, ite_eq_right selected]
 
 /-- Multiplying by a column change uses exactly the original diagonal and cached predecessor columns. -/
 theorem mul_columnChange (blocks : List (Block K)) (head : Fin blocks.length)
@@ -271,8 +271,8 @@ theorem mul_columnChange (blocks : List (Block K)) (head : Fin blocks.length)
           intro index
           rw [columnChange_at, previous]
           by_cases same : index = column
-          · rw [if_pos same, if_pos same, add_zero]
-          · rw [if_neg same, if_neg same, zero_add, mul_zero]
+          · rw [ite_eq_left same, ite_eq_left same, add_zero]
+          · rw [ite_eq_right same, ite_eq_right same, zero_add, mul_zero]
         _ = _ := by rw [sumFin_ite_eq, add_zero]
   | some index =>
       calc
@@ -293,23 +293,23 @@ theorem mul_columnChange (blocks : List (Block K)) (head : Fin blocks.length)
                 (if tail[column.val]'column.isLt = head then 1
                  else point blocks (tail[column.val]'column.isLt) - point blocks head) else 0) := by
             by_cases same : position = column
-            · rw [if_pos same, if_pos same]
-            · rw [if_neg same, if_neg same, mul_zero]
+            · rw [ite_eq_left same, ite_eq_left same]
+            · rw [ite_eq_right same, ite_eq_right same, mul_zero]
           have predecessorEntry : matrix row position *
               (if position = index ∧ tail[column.val]'column.isLt ≠ head then 1 else 0) =
               (if position = index then
                 (if tail[column.val]'column.isLt ≠ head then matrix row position else 0) else 0) := by
             by_cases same : position = index
-            · rw [if_pos same]
+            · rw [ite_eq_left same]
               by_cases different : tail[column.val]'column.isLt ≠ head
               · have selected : (position = index ∧ tail[column.val]'column.isLt ≠ head) := ⟨same, different⟩
-                rw [if_pos selected, if_pos different, mul_one]
+                rw [ite_eq_left selected, ite_eq_left different, mul_one]
               · have absent : ¬(position = index ∧ tail[column.val]'column.isLt ≠ head) :=
                   fun both => different both.2
-                rw [if_neg absent, if_neg different, mul_zero]
+                rw [ite_eq_right absent, ite_eq_right different, mul_zero]
             · have absent : ¬(position = index ∧ tail[column.val]'column.isLt ≠ head) :=
                 fun both => same both.1
-              rw [if_neg same, if_neg absent, mul_zero]
+              rw [ite_eq_right same, ite_eq_right absent, mul_zero]
           exact (congrArg (fun value => value + matrix row position *
             (if position = index ∧ tail[column.val]'column.isLt ≠ head then 1 else 0)) diagonal).trans
             (congrArg (fun value => _ + value) predecessorEntry)
@@ -332,8 +332,8 @@ theorem columnChange_units (blocks : List (Block K))
     columnChange blocks head tail occurrences index index * columnInverses blocks differences head tail index = 1 := by
   rw [columnChange_diagonal, columnInverses, vectorOfFn_apply]
   by_cases same : tail[index.val]'index.isLt = head
-  · rw [if_pos same, if_pos same, one_mul]
-  · rw [if_neg same, if_neg same]
+  · rw [ite_eq_left same, ite_eq_left same, one_mul]
+  · rw [ite_eq_right same, ite_eq_right same]
     exact units _ _ same
 
 end Hermite
@@ -399,15 +399,15 @@ theorem prepend_factorization (blocks : List (Block K))
     by_cases same : head = tail[column.val]'column.isLt
     · have samePoint : point blocks head = point blocks (tail[column.val]'column.isLt) :=
         congrArg (point blocks) same
-      rw [if_pos same, if_pos same.symm, samePoint, entry_difference_same]
+      rw [ite_eq_left same, ite_eq_left same.symm, samePoint, entry_difference_same]
       rw [retained.matrix_spec, mul_one]
       cases previous : retained.occurrences.predecessors column with
       | none => exact (add_zero _).symm
       | some index =>
           change _ = _ + (if tail[column.val]'column.isLt ≠ head then _ else 0)
-          rw [if_neg (fun different => different same.symm), add_zero]
+          rw [ite_eq_right (fun different => different same.symm), add_zero]
     · have different : tail[column.val]'column.isLt ≠ head := fun equal => same equal.symm
-      rw [if_neg same, if_neg different]
+      rw [ite_eq_right same, ite_eq_right different]
       cases previous : retained.occurrences.predecessors column with
       | none =>
           have zeroOrder := retained.occurrences.none_zero column previous
@@ -418,7 +418,7 @@ theorem prepend_factorization (blocks : List (Block K))
           change _ = retained.matrix row column *
             (point blocks (tail[column.val]'column.isLt) - point blocks head) +
             (if tail[column.val]'column.isLt ≠ head then retained.matrix row index else 0)
-          rw [if_pos different, retained.matrix_spec, retained.matrix_spec, facts.2.1, facts.2.2]
+          rw [ite_eq_left different, retained.matrix_spec, retained.matrix_spec, facts.2.1, facts.2.2]
           ring0
 
 /-- Prepare the complete original confluent mode matrix and inverse by one tail recursion.
@@ -511,9 +511,9 @@ theorem readRow_at {blocks : List (Block K)} {differences : SquareMatrix K block
       entry (point blocks (word[column.val]'column.isLt)) (basis.occurrences.orders column) index := by
   rewrite [readRow]
   by_cases earlier : index < word.length
-  · rewrite [dif_pos earlier]
+  · rewrite [dite_eq_left earlier]
     exact basis.matrix_spec _ column
-  · rewrite [dif_neg earlier, row_at]
+  · rewrite [dite_eq_right earlier, row_at]
     rfl
 
 /-- Retain a finite mode horizon through the same original row selector.
@@ -566,7 +566,7 @@ theorem horizon_initial {blocks : List (Block K)} {differences : SquareMatrix K 
     basis.horizon word.length = basis.matrix := by
   apply vector_ext
   intro index
-  rw [horizon, vectorOfFn_apply, readRow, dif_pos index.isLt]
+  rw [horizon, vectorOfFn_apply, readRow, dite_eq_left index.isLt]
 
 /-- Restricting a prepared concatenation preserves the exact original prefix mode entries. -/
 theorem horizon_prefix {blocks : List (Block K)} {differences : SquareMatrix K blocks.length}

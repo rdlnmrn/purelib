@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
-public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 public import Purelib.Data.Gaussian.Affine.Integral.Bounds
 import Purelib.Data.Gaussian.Cast
 import Purelib.LinearAlgebra.Matrix.Basic
@@ -19,7 +19,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic

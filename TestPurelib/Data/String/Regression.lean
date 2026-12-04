@@ -5,6 +5,7 @@ import Purelib.Data.Char.Presentation
 import Purelib.Data.UInt32.Presentation
 import Purelib.Data.UInt8.Presentation
 import Purelib.System.IO
+meta import Purelib.Data.String.Basic
 meta import Purelib.Data.Char.Presentation
 meta import Purelib.Data.UInt32.Presentation
 meta import Purelib.Data.UInt8.Presentation
@@ -14,12 +15,36 @@ meta import Purelib.Data.UInt8.Presentation
 
 Literal results specify the original bytes independently of the append
 certificate. The checks cover empty inputs, ASCII, controls and multibyte
-UTF8, including selection of the owned scoped instance.
+UTF8, including selection of the original standard instance.
 -/
 
 namespace TestPurelib.Data.String
 
-open Purelib.Data.String (append length length_of_utf8_encoding)
+open _root_.String (append)
+open Purelib.Data.String (length length_of_utf8_encoding)
+
+/-- Runtime controls for splitting at scalar boundaries and retaining empty pieces.
+
+These finite observations exercise the two separators used by checkpoint
+filenames, as well as empty and overlapping multiscalar separators.
+-/
+private def splitControls : List Bool :=
+  let cases : List (_root_.String × _root_.String × List _root_.String) :=
+    [("", "-", [""]),
+     ("-é--中🙂-", "-", ["", "é", "", "中🙂", ""]),
+     (".e\u0301..🙂.", ".", ["", "e\u0301", "", "🙂", ""]),
+     ("a\u0000.b", ".", ["a\u0000", "b"]),
+     ("é中🙂", "-", ["é中🙂"]),
+     ("ababacabac", "aba", ["", "bac", "c"]),
+     ("é🙂xé🙂", "é🙂", ["", "x", ""]),
+     ("é🙂", "", ["é🙂"])]
+  cases.map fun (text, separator, expected) =>
+    @List.beq _root_.String ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+      (Purelib.Data.String.splitOn text separator) expected
+
+/-- info: [true, true, true, true, true, true, true, true] -/
+#guard_msgs in
+#eval splitControls
 
 namespace ScalarPresentation
 
@@ -162,12 +187,10 @@ The displayed Latin, Greek and supplementary-plane characters concatenate
 as their original consecutive UTF8 byte sequences. -/
 private theorem unicode_bytes : append "éδ" "🙂" = "éδ🙂" := rfl
 
-open scoped Purelib.Data.String in
-/-- The scoped append instance retains the same multibyte string data.
+/-- Standard append retains the same complete multibyte string data.
 
-Instance selection uses the owned concatenation operation, and its complete
-result reduces to the independently specified literal. -/
-private theorem scoped_append : "éδ" ++ "🙂" = "éδ🙂" := rfl
+The complete result reduces to the independently specified literal. -/
+private theorem standard_append : "éδ" ++ "🙂" = "éδ🙂" := rfl
 
 /-- Every original character encoding has its original finite scalar count.
 
@@ -197,6 +220,26 @@ private theorem combining_length : length "e\u0301" = 2 :=
 No terminator convention removes their retained Unicode scalar occurrences. -/
 private theorem control_length : length "\x00\t\n\r" = 4 :=
   length_of_utf8_encoding _ ['\x00', '\t', '\n', '\r'] rfl
+
+/-- The empty separator branch retains every original input, not just literals. -/
+private theorem split_empty (text : _root_.String) :
+    Purelib.Data.String.splitOn text "" = [text] :=
+  Purelib.Data.String.splitOn_empty text
+
+/- Native controls for ordered pieces, overlapping attempts and UTF8 data.
+
+The false controls distinguish missed matches and reversed or dropped pieces
+from the expected complete lists. -/
+/-- info: (true, true, true, true, true, true, false, false) -/
+#guard_msgs in
+#eval (Purelib.Data.String.splitOn "abc" "" == ["abc"],
+  Purelib.Data.String.splitOn "--a----b--" "--" == ["", "a", "", "b", ""],
+  Purelib.Data.String.splitOn "aaaab" "aaab" == ["a", ""],
+  Purelib.Data.String.splitOn "ababa" "aba" == ["", "ba"],
+  Purelib.Data.String.splitOn "é🙂é🙂中" "é🙂" == ["", "", "中"],
+  Purelib.Data.String.splitOn "\x00é\x00é🙂" "\x00é" == ["", "", "🙂"],
+  Purelib.Data.String.splitOn "aaaab" "aaab" == ["aaaab"],
+  Purelib.Data.String.splitOn "--a--" "--" == ["a"])
 
 /-- Check the owned character count on original mixed-width and control strings.
 

@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Bounds.Horner
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
-import Purelib.Polynomial.Clearance.Pair.Operations
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

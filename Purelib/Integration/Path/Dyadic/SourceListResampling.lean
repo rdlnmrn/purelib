@@ -9,8 +9,6 @@ import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Integration.Path.Dyadic.SourceSampleResampling
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

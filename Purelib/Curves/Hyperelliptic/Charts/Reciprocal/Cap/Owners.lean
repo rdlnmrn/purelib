@@ -14,7 +14,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
-import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 
@@ -25,10 +24,10 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInve
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalCollarTransport
 public import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Tactic.Ring
 
 public section
 
@@ -117,6 +116,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence 
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coherentAdd_respects)
 open Purelib.Approximation.Gaussian.Coherent.Additive (coherentNeg_respects)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Riemann.RootContinuation.CertifiedSquareRoot (Certificate)
 open Purelib.Polynomial.Ascending.Gaussian
 
@@ -131,6 +131,37 @@ private theorem cap_radicand_eval (cap : ReciprocalInnerInverse.Data curve colla
       (cap.polynomial_eq.trans (InfinityCoefficients.radicand_toDense curve).symm)).trans
     (Polynomial.Ascending.Gaussian.Dense.Evaluation.toDense_eval (InfinityCoefficients.radicand curve) point)
 
+/-- At the retained cap origin the root certificate uses the original leading coefficient. -/
+theorem origin_radicand_eq (cap : Data curve collar) :
+    cap.polynomial.eval 0 = Coefficient.coefficient (InfinityCoefficients.radicand curve) 0 :=
+  (cap_radicand_eval cap 0).trans (Evaluation.eval_at_zero _)
+
+/-- Independently retained origins of the same cap name its original signed root.
+
+The geometric comparison of the two certified channels uses the same fixed
+model and its retained primitive bounds. At their common zero coordinate
+the spatial charge vanishes, with both requested tail indices retained.
+-/
+def origin_sameSheet (first last : Point cap 0)
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial) :
+    NamedEquivalent first.certificate.value.name last.certificate.value.name := by
+  refine ⟨?_⟩
+  intro leftStart rightStart target positive
+  let compared := last.channel.comparePoints bounds first.channel leftStart rightStart target positive
+  have paid : 32 * bounds.bound * Canonical.normSq ((0 : Canonical) - 0) + target = target := by
+    rewrite [Data.Gaussian.Basic.sub_zero, Canonical.normSq_zero]
+    ring1
+  exact compared.weaken target paid.le
+
+/-- An original normalized inverse-root jet at a retained finite order on this cap.
+
+The genus-order `InfinityCoefficients.Jet` is the original special case.
+The coefficients and residual are those of the same reversed radicand.
+-/
+abbrev JetAtOrder (curve : HyperellipticCurve genus) (order : Nat) :=
+  InfinityCoefficients.JetAtOrder curve order
+
 /-- Cache the actual cleared inverse-root jet mismatch and its exact original finite-tail reading.
 
 Both square-root channels come from the supplied original cap owners. The
@@ -142,12 +173,12 @@ sidecar records the computed omitted-power reading and its operational law.
 The additional factor is multiplied, not divided, so this result alone does
 not claim its uniform neighborhood apartness.
 -/
-@[expose] def inverseJetCleared (regular : Point cap point)
+@[expose] def inverseJetClearedAtOrder (regular : Point cap point)
     (certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate })
-    (origin : Point cap 0)
-    (jet : InfinityCoefficients.Jet curve)
+    (origin : Point cap 0) {order : Nat}
+    (jet : JetAtOrder curve order)
     (remainder : InverseSquareRoot.ResidualFactor
-      (InfinityCoefficients.radicand curve) genus jet.val)
+      (InfinityCoefficients.radicand curve) order jet.val)
     (coefficientCache : { value : Gaussian // value = Evaluation.eval jet.val point } :=
       ⟨Evaluation.eval jet.val point, rfl⟩)
     (residualCache : { value : Gaussian // value = Evaluation.eval remainder.val point } :=
@@ -161,7 +192,7 @@ not claim its uniform neighborhood apartness.
   let quotient := div exactCoefficient initial origin.certificate.apart
   let channel := ((inverse.add quotient.neg).mul (initial.mul root)).mul
     (initial.add (root.mul exactCoefficient))
-  let reading := point ^ (genus + 1) * residualCache.val
+  let reading := point ^ (order + 1) * residualCache.val
   have first := Cancellation.inverse_difference_cleared root initial exactCoefficient
     certificate.val.apart origin.certificate.apart
   have coefficientSquare := Coherent.Exact.Arithmetic.exact_mul coefficient coefficient
@@ -191,10 +222,24 @@ not claim its uniform neighborhood apartness.
           cap_radicand_eval cap point, pow_two]
         rfl
       _ = _ := (remainder.property point).trans
-        (congrArg (fun value => point ^ (genus + 1) * value) residualCache.property.symm)
+        (congrArg (fun value => point ^ (order + 1) * value) residualCache.property.symm)
   refine ⟨channel, reading, ?_⟩
   exact Equivalence.NamedEquivalent.transport rfl (congrArg (fun value => (Coherence.exact value).name) scalar)
     (first.trans exactResult)
+
+/-- Read the cleared inverse-root jet at the original genus order. -/
+@[expose] def inverseJetCleared (regular : Point cap point)
+    (certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate })
+    (origin : Point cap 0)
+    (jet : InfinityCoefficients.Jet curve)
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) genus jet.val)
+    (coefficientCache : { value : Gaussian // value = Evaluation.eval jet.val point } :=
+      ⟨Evaluation.eval jet.val point, rfl⟩)
+    (residualCache : { value : Gaussian // value = Evaluation.eval remainder.val point } :=
+      ⟨Evaluation.eval remainder.val point, rfl⟩) :
+    (channel : CoherentNamed) × Provenance.Rational.Basic.RationalSidecar channel :=
+  inverseJetClearedAtOrder regular certificate origin jet remainder coefficientCache residualCache
 
 namespace JetRemainder
 
@@ -265,8 +310,8 @@ intermediate values rather than reconstructing the quotient chain.
 -/
 structure JetRemainder (regular : Point cap point)
     (certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate })
-    (origin : Point cap 0) (jet : InfinityCoefficients.Jet curve)
-    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
+    (origin : Point cap 0) {order : Nat} (jet : JetAtOrder curve order)
+    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) order jet.val)
     (coefficientCache : { value : Gaussian // value = Evaluation.eval jet.val point })
     (residualCache : { value : Gaussian // value = Evaluation.eval remainder.val point })
     (factor : Division.Prepared (origin.certificate.value.add
@@ -284,7 +329,7 @@ structure JetRemainder (regular : Point cap point)
   /-- The cached second quotient consumes the same actual first quotient. -/
   rootQuotient_eq : rootQuotient = div factorQuotient certificate.val.value certificate.val.apart
   /-- The complete original error and its operational finite-jet identity. -/
-  result : JetRemainder.Result certificate.val origin 1 coefficientCache.val (point ^ (genus + 1))
+  result : JetRemainder.Result certificate.val origin 1 coefficientCache.val (point ^ (order + 1))
   /-- The retained result consumes the actual second quotient and original origin guard. -/
   error_eq : result.1 = div rootQuotient origin.certificate.value origin.certificate.apart
 
@@ -294,8 +339,8 @@ namespace JetRemainder
 
 variable {regular : Point cap point}
   {certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate }}
-  {origin : Point cap 0} {jet : InfinityCoefficients.Jet curve}
-  {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}
+  {origin : Point cap 0} {order : Nat} {jet : JetAtOrder curve order}
+  {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) order jet.val}
   {coefficientCache : { value : Gaussian // value = Evaluation.eval jet.val point }}
   {residualCache : { value : Gaussian // value = Evaluation.eval remainder.val point }}
   {factor : Division.Prepared (origin.certificate.value.add
@@ -321,11 +366,11 @@ actual omitted-power coefficient and residual readings are shared caches;
 three original quotient operations build the retained remainder once.
 The result is an operational finite jet identity, without a completed germ.
 -/
-def inverseJetRemainder (regular : Point cap point)
+def inverseJetRemainderAtOrder (regular : Point cap point)
     (certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate })
-    (origin : Point cap 0)
-    (jet : InfinityCoefficients.Jet curve)
-    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
+    (origin : Point cap 0) {order : Nat}
+    (jet : JetAtOrder curve order)
+    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) order jet.val)
     (coefficientCache : { value : Gaussian // value = Evaluation.eval jet.val point })
     (residualCache : { value : Gaussian // value = Evaluation.eval remainder.val point })
     (factor : Division.Prepared (origin.certificate.value.add
@@ -334,17 +379,17 @@ def inverseJetRemainder (regular : Point cap point)
   let root := certificate.val.value
   let initial := origin.certificate.value
   let coefficient := Coherence.exact coefficientCache.val
-  let power := Coherence.exact (point ^ (genus + 1))
+  let power := Coherence.exact (point ^ (order + 1))
   let residual := Coherence.exact residualCache.val
   let product := initial.mul root
   let inverse := div (Coherence.exact 1) root certificate.val.apart
   let quotient := div coefficient initial origin.certificate.apart
   let difference := inverse.add quotient.neg
-  let reading := Coherence.exact (point ^ (genus + 1) * residualCache.val)
+  let reading := Coherence.exact (point ^ (order + 1) * residualCache.val)
   let first := div residual factor.denominator factor.apart
   let second := div first root certificate.val.apart
   let error := div second initial origin.certificate.apart
-  let cleared := inverseJetCleared regular certificate origin jet remainder coefficientCache residualCache
+  let cleared := inverseJetClearedAtOrder regular certificate origin jet remainder coefficientCache residualCache
   have clearing : NamedEquivalent ((difference.mul product).mul factor.denominator).name reading.name :=
     (coherentMul_respects (difference.mul product) (difference.mul product)
       factor.denominator (initial.add (root.mul coefficient)) (Equivalence.NamedEquivalent.refl _)
@@ -360,7 +405,7 @@ def inverseJetRemainder (regular : Point cap point)
       (div secondReading initial origin.certificate.apart).name :=
     Cancellation.coherentDiv_of_mul difference initial secondReading origin.certificate.apart cancelRoot
   have exactProduct : NamedEquivalent reading.name (power.mul residual).name :=
-    (Coherent.Exact.Arithmetic.exact_mul (point ^ (genus + 1)) residualCache.val).symm
+    (Coherent.Exact.Arithmetic.exact_mul (point ^ (order + 1)) residualCache.val).symm
   have firstPower : NamedEquivalent firstReading.name (power.mul first).name :=
     (Coherent.Division.Equivalence.coherentDiv_respects reading (power.mul residual)
       factor.denominator factor.denominator factor.apart factor.apart exactProduct
@@ -384,6 +429,19 @@ def inverseJetRemainder (regular : Point cap point)
   exact ⟨residual, rfl, first, rfl, second, rfl, ⟨error, recover.symm.trans
     ((coherentAdd_respects difference (power.mul error) quotient quotient remainderIdentity
       (Equivalence.NamedEquivalent.refl _)).trans (Arithmetic.Add.coherentAdd_comm (power.mul error) quotient))⟩, rfl⟩
+
+/-- Retain the original remainder and all three guarded quotients at the original genus order. -/
+def inverseJetRemainder (regular : Point cap point)
+    (certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate })
+    (origin : Point cap 0)
+    (jet : InfinityCoefficients.Jet curve)
+    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
+    (coefficientCache : { value : Gaussian // value = Evaluation.eval jet.val point })
+    (residualCache : { value : Gaussian // value = Evaluation.eval remainder.val point })
+    (factor : Division.Prepared (origin.certificate.value.add
+      (certificate.val.value.mul (Coherence.exact coefficientCache.val)))) :
+    JetRemainder regular certificate origin jet remainder coefficientCache residualCache factor :=
+  inverseJetRemainderAtOrder regular certificate origin jet remainder coefficientCache residualCache factor
 
 /-- Multiply the retained inverse-root jet by an exact numerator and retain the same original guarded error.
 

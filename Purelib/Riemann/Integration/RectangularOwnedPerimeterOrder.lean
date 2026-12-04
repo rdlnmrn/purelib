@@ -15,7 +15,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Meshes.RectangularObservationMesh
 
-@[expose] public section
+public section
 
 /-! Owned perimeter traces preserve the forward ordering and exact physical
 endpoints of the original dyadic traces. -/

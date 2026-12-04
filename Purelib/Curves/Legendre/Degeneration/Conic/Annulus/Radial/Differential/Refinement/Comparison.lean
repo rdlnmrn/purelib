@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.List.Membership
@@ -9,6 +7,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Quantitative comparison of actual consecutive regular parallel layers -/
 
 public section
@@ -92,18 +91,18 @@ variable {initial : Piece data actual accuracy} {depth : Nat}
 /-- The actual consecutive comparison pays at most four original width-times-allowance quarter radii. -/
 theorem comparisonAllowance_le (layer : Layer initial depth) (steps : Steps layer.pieces) :
     CompatibleConstantPathRefinement.comparisonAllowance (layer.compatible steps) ≤
-      Geometric.Basic.quarterRadius (4 * initial.span.width ^ 2 * initial.cell.allowance) depth := by
+      quarterRadius (4 * initial.span.width ^ 2 * initial.cell.allowance) depth := by
   rewrite [CompatibleConstantPathRefinement.comparisonAllowance,
     layer.comparisonCells_eq]
   have bounds := steps.comparison_bounds
-    (Geometric.Basic.quarterRadius (initial.span.width ^ 2) depth)
-    (Geometric.Basic.quarterRadius initial.cell.allowance depth)
+    (quarterRadius (initial.span.width ^ 2) depth)
+    (quarterRadius initial.cell.allowance depth)
     (fun parent member => ⟨layer.widths parent member, layer.allowances parent member⟩)
   have allowance := Basic.PathModel.uniform_aggregateAllowance_le
     ⟨CompatibleConstantPathRefinement.comparisonCells steps.compatible⟩
     (depth + 1) (initial.span.width ^ 2)
-    (2 * (Geometric.Basic.quarterRadius initial.cell.allowance depth +
-      Geometric.Basic.quarterRadius initial.cell.allowance depth / 4))
+    (2 * (quarterRadius initial.cell.allowance depth +
+      quarterRadius initial.cell.allowance depth / 4))
     (Fraction.Order.Arithmetic.sq_nonneg_direct _)
     (by
       rewrite [CompatibleConstantPathRefinement.comparisonCells_length]
@@ -113,18 +112,18 @@ theorem comparisonAllowance_le (layer : Layer initial depth) (steps : Steps laye
       intro cell member
       have cellBounds := bounds cell member
       constructor
-      · rewrite [cellBounds.1, Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
+      · rewrite [cellBounds.1, quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
         have quarter : (1 / 4 : Fraction.Rational) = (4 : Fraction.Rational)⁻¹ := by decide +kernel
         rewrite [quarter]
         apply Eq.le
         ring1
       · exact cellBounds.2.le)
   apply allowance.trans
-  have localNonnegative := Geometric.Basic.quarterRadius_nonneg initial.cell.allowance_nonnegative depth
-  have factorBound : 2 * (Geometric.Basic.quarterRadius initial.cell.allowance depth +
-      Geometric.Basic.quarterRadius initial.cell.allowance depth / 4) ≤
-      4 * Geometric.Basic.quarterRadius initial.cell.allowance depth := by
+  have localNonnegative := quarterRadius_nonneg initial.cell.allowance_nonnegative depth
+  have factorBound : 2 * (quarterRadius initial.cell.allowance depth +
+      quarterRadius initial.cell.allowance depth / 4) ≤
+      4 * quarterRadius initial.cell.allowance depth := by
     have scaled := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (show (5 / 2 : Fraction.Rational) ≤ 4 by decide +kernel) localNonnegative
     apply Eq.trans_le _ scaled
@@ -134,7 +133,7 @@ theorem comparisonAllowance_le (layer : Layer initial depth) (steps : Steps laye
     ring1
   apply (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct factorBound
     (Fraction.Order.Arithmetic.sq_nonneg_direct _)).trans_eq
-  rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+  rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   ring1
 
 end Layer

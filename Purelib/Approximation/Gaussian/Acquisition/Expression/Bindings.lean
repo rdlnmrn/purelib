@@ -240,7 +240,7 @@ theorem locate_zero {arity : Nat} {environment : Fin arity → Annotated}
         (⟨⟨0, Nat.zero_lt_succ _⟩, same⟩ : {index : Fin (first :: remaining).length //
           (read (first :: remaining) index).leaf = leaf})
         else _).val = ⟨0, bound⟩
-      rewrite [dif_pos selected]
+      rewrite [dite_eq_left selected]
       rfl
 
 /-- The retained lookup position reads an actual cached annotation of the requested original leaf. -/

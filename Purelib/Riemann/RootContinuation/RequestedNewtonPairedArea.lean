@@ -31,7 +31,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
 
 open Purelib.Data

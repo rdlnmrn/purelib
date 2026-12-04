@@ -1,7 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 public import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -10,7 +9,6 @@ import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic

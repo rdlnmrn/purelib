@@ -7,9 +7,9 @@ namespace Purelib.Algebra.Group
 /-- Build an additive group from associativity, a left identity and left inverses.
 
 The right inverse and right identity follow by scalar reassociation.
-Natural and integer scalar multiplication retain the standard recursive
-operations of the original minimal-axiom constructor. Subtraction retains
-the class default, addition followed by negation. -/
+Natural and integer scalar multiplication use the original structural
+recursions directly. Their zero and successor equations retain the
+original class defaults. Subtraction is addition followed by negation. -/
 @[expose, reducible] public def addGroupOfLeftAxioms {G : Type*}
     [Add G] [Neg G] [Zero G]
     (assoc : ∀ first second third : G,
@@ -34,7 +34,7 @@ the class default, addition followed by negation. -/
     zero_add := zeroAdd
     add_zero := addZero
     neg_add_cancel := negAddCancel
-    nsmul := @nsmulRecAuto G { toAdd := inferInstance, add_assoc := assoc } inferInstance
+    nsmul := nsmulRec
     zsmul := zsmulRec nsmulRec }
 
 /-- Equality follows from zero subtraction in the retained additive group.

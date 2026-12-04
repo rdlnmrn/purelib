@@ -5,7 +5,6 @@ public import Purelib.Data.Rat.Fraction.Square
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Dimensions
@@ -14,7 +13,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

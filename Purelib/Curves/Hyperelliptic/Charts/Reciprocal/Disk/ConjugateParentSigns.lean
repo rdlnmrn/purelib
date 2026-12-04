@@ -23,9 +23,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentSigns
-import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonBlockArea
 import Purelib.Data.Gaussian.Basic
@@ -128,7 +126,8 @@ private theorem Entry.signed_total (entry : PairedParentRequest.Request.Entry re
       have point (parameter : InverseRootPolynomial.Coordinate) : entry.certified.shared.values parameter =
           CommonRibbonRequest.capValues (parent := entry.plan.parent) sample otherSample parameter := by
         apply congrArg₂ PrimitivePoint.mk <;>
-          simp only [entry.certified.shared.first_eq, entry.certified.shared.second_eq, bit, if_neg (show ¬ (false =
+          simp only [entry.certified.shared.first_eq, entry.certified.shared.second_eq, bit,
+            ite_eq_right (show ¬ (false =
             true) from by decide), -eq_self, -iff_self] <;> rfl
       rw [point 0, point 1]
       rfl
@@ -138,7 +137,8 @@ private theorem Entry.signed_total (entry : PairedParentRequest.Request.Entry re
             := entry.plan.parent) sample otherSample parameter) := by
         apply congrArg₂ PrimitivePoint.mk <;>
           simp only [CommonRibbonRequest.capValues, entry.certified.shared.first_eq,
-            entry.certified.shared.second_eq, bit, if_pos (Eq.refl true), DensePolynomial.eval_neg, -eq_self, -iff_self]
+            entry.certified.shared.second_eq, bit, ite_eq_left (Eq.refl true), DensePolynomial.eval_neg,
+              -eq_self, -iff_self]
               <;> rfl
       rw [point 0, point 1]
       apply congrArg₂ PrimitivePoint.mk <;> dsimp only

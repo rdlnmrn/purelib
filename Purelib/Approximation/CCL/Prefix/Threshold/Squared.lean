@@ -10,8 +10,6 @@ public import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Event.RationalOrder
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

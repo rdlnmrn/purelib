@@ -7,8 +7,7 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Plane
@@ -18,7 +17,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Reflection
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 14 examples

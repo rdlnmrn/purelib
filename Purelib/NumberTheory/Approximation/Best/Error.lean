@@ -8,7 +8,6 @@ import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Pair.Basis
 public import Purelib.Data.GaussianInt.Pair.LinearCombination
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.GaussianInt.Fraction.Basic
@@ -23,7 +22,6 @@ open Purelib.Data
 
 open Purelib.Data.Rat
 
-section
 @[expose] public section
 
 /-!
@@ -82,26 +80,8 @@ end Purelib.NumberTheory.Approximation.Best.Error
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite best Gaussian-rational approximations
-
-Chevallier's lattice formulation uses two coordinate sizes: the error
-`|qz-p|` and the denominator `|q|`.  This file states the same comparison
-without square roots and without a completed complex carrier.  A lattice
-vector is represented by its displayed Gaussian-integer pair `(p,q)`, its
-first coordinate is the division-free rational error `qz-p`, and its second
-coordinate is the displayed denominator `q`.
-
-The main theorem proves directly that the two-tier best-approximation
-predicate is equivalent to minimality in the corresponding closed cylinder.
-All quantifiers range over supplied finite Gaussian-integer records; no
-lattice completion, global enumeration, or choice principle is used.
--/
 
 namespace Purelib.NumberTheory.Approximation.Best.Error
 

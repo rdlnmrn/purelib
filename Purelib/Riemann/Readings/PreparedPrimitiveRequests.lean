@@ -4,7 +4,7 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Approximation.Rational.Budget.Spatial
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -32,7 +32,6 @@ public import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
@@ -46,6 +45,7 @@ import Mathlib.Order.Basic
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
@@ -115,11 +115,11 @@ theorem localModelErrorBound_le_preparedScale (parent : CenteredEdge curve diffe
     {rootDiameter : Coordinate} (nonnegative : 0 ≤ rootDiameter) (depth : Nat) :
     localModelErrorBound differential parent.edge.segment rootDiameter depth
       parent.edge.left.parameter parent.edge.request.endpoint.parameter ≤
-        preparedScale parent * (Geometric.Basic.quarterRadius (movement parent) depth + rootDiameter) := by
-  have spatialNonnegative := Geometric.Basic.quarterRadius_nonneg (movement_nonnegative parent) depth
+        preparedScale parent * (quarterRadius (movement parent) depth + rootDiameter) := by
+  have spatialNonnegative := quarterRadius_nonneg (movement_nonnegative parent) depth
   have bound := add_le_add
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (le_add_of_nonneg_right nonnegative : Geometric.Basic.quarterRadius (movement parent) depth ≤ _)
+      (le_add_of_nonneg_right nonnegative : quarterRadius (movement parent) depth ≤ _)
       (PreparedConstantModels.PreparedEdge.pointErrorCoefficient_nonnegative differential parent.edge.segment))
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
       (le_add_of_nonneg_left spatialNonnegative : rootDiameter ≤ _)
@@ -176,9 +176,9 @@ open Purelib.Approximation.Rational in
 theorem coefficientError_split (patch : ContinuedNeighborhood curve.polynomial count)
     (index : Nat) (numeratorBound distance error : Coordinate) :
     coefficientError patch index numeratorBound error * distance =
-      Geometric.Basic.quarterRadius (rootScale patch numeratorBound distance) index + errorWeight patch numeratorBound
+      quarterRadius (rootScale patch numeratorBound distance) index + errorWeight patch numeratorBound
         distance * error := by
-  simp only [coefficientError, rootScale, errorWeight, denominatorLower, Geometric.Basic.quarterRadius,
+  simp only [coefficientError, rootScale, errorWeight, denominatorLower, quarterRadius,
     Field.ExplicitField.div_eq_mul_inv]
   ring1
 
@@ -205,7 +205,7 @@ structure Request (parent : CenteredEdge curve differential)
   /-- The exact primitive model at the retained neighborhood and index. -/ model : PrimitiveModel patch index
     (differentialNumerator differential)
   /-- The original geometric root-refinement error is strictly below one third of the target. -/ polynomial_accurate :
-    Geometric.Basic.quarterRadius (rootScale patch numeratorBound (movement parent)) index < target / 3
+    quarterRadius (rootScale patch numeratorBound (movement parent)) index < target / 3
   /-- The retained spatial, root-diameter and preparation-error budget for the original parent and model. -/ budget :
     SpatialBudget target (movement parent) (4 * model.primitive.remainderBound * movement parent)
     (errorWeight patch numeratorBound (movement parent)) (preparedScale parent) (denominatorLower patch)
@@ -232,7 +232,7 @@ def ofModel (parent : CenteredEdge curve differential) (patch : ContinuedNeighbo
     (numeratorLe : ∀ point, patch.box.Contains point → normSq ((differentialNumerator differential).eval point) ≤
       numeratorBound)
     (index : Nat) (model : PrimitiveModel patch index (differentialNumerator differential))
-    (accurate : Geometric.Basic.quarterRadius (rootScale patch numeratorBound (movement parent)) index < target / 3) :
+    (accurate : quarterRadius (rootScale patch numeratorBound (movement parent)) index < target / 3) :
     Request parent patch target :=
   let budget := SpatialBudget.acquire target (movement parent) (4 * model.primitive.remainderBound *
     movement parent)
@@ -304,7 +304,7 @@ def refine {parent : CenteredEdge curve differential} {patch : ContinuedNeighbor
     let model := PrimitiveModel.ofIndex patch minimum (differentialNumerator differential)
     ofModel parent patch target positive proper request.numeratorBound request.numerator_nonnegative
       request.numerator_le minimum model
-      ((Geometric.Basic.quarterRadius_antitone
+      ((quarterRadius_antitone
         (rootScale_nonnegative patch request.numerator_nonnegative (movement_nonnegative parent))
         (Nat.le_of_lt (Nat.lt_of_not_ge adequate))).trans_lt request.polynomial_accurate)
 
@@ -314,7 +314,7 @@ theorem refine_of_ge {parent : CenteredEdge curve differential} {patch : Continu
     (proper : parent.edge.left.parameter < parent.edge.request.endpoint.parameter) (minimum : Nat)
     (adequate : minimum ≤ request.index) : request.refine positive proper minimum = request := by
   unfold refine
-  rewrite [dif_pos adequate]
+  rewrite [dite_eq_left adequate]
   rfl
 
 /-- A zero minimum preserves the whole original primitive request and every cached field. -/
@@ -351,10 +351,10 @@ child block are reused, without any numerical search or preparation.
 -/
 def atTarget {parent : CenteredEdge curve differential} {patch : ContinuedNeighborhood curve.polynomial count}
     {target : Coordinate} (request : Request parent patch target) (next : Coordinate)
-    (polynomialPaid : Geometric.Basic.quarterRadius
+    (polynomialPaid : quarterRadius
       (rootScale patch request.numeratorBound (movement parent)) request.index < next / 3)
     (taylorPaid : 4 * request.model.primitive.remainderBound * movement parent *
-      Geometric.Basic.quarterRadius (movement parent) request.budget.depth ≤ next / 3)
+      quarterRadius (movement parent) request.budget.depth ≤ next / 3)
     (errorPaid : errorWeight patch request.numeratorBound (movement parent) * request.budget.error ≤ next / 3) :
     Request parent patch next :=
   { numeratorBound := request.numeratorBound
@@ -392,9 +392,9 @@ def retarget {parent : CenteredEdge curve differential} {patch : ContinuedNeighb
       (request.refine (same ▸ positive) proper minimum)
   else
     let scale := rootScale patch request.numeratorBound (movement parent)
-    if adequate : minimum ≤ request.index ∧ Geometric.Basic.quarterRadius scale request.index < next / 3 then
+    if adequate : minimum ≤ request.index ∧ quarterRadius scale request.index < next / 3 then
       if spatial : 4 * request.model.primitive.remainderBound * movement parent *
-          Geometric.Basic.quarterRadius (movement parent) request.budget.depth ≤ next / 3 ∧
+          quarterRadius (movement parent) request.budget.depth ≤ next / 3 ∧
           errorWeight patch request.numeratorBound (movement parent) * request.budget.error ≤ next / 3 then
         request.atTarget next adequate.2 spatial.1 spatial.2
       else
@@ -414,7 +414,7 @@ theorem retarget_self {parent : CenteredEdge curve differential} {patch : Contin
     (proper : parent.edge.left.parameter < parent.edge.request.endpoint.parameter) (minimum : Nat := 0) :
     request.retarget target positive proper minimum = request.refine positive proper minimum := by
   unfold retarget
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- The original target and zero floor return the same whole original request without any new numerical work. -/
@@ -436,7 +436,7 @@ theorem retarget_index_ge {parent : CenteredEdge curve differential}
     rewrite [request.retarget_self positive proper minimum]
     exact request.refine_index_ge positive proper minimum
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
     split
     · rename_i adequate
@@ -458,7 +458,7 @@ theorem retarget_numeratorBound {parent : CenteredEdge curve differential}
     rewrite [request.retarget_self positive proper minimum]
     exact request.refine_numeratorBound positive proper minimum
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
     split
     · split <;> rfl
@@ -473,9 +473,9 @@ preparation, including when the proposed target is stricter.
 def cachePays {parent : CenteredEdge curve differential} {patch : ContinuedNeighborhood curve.polynomial count}
     {target : Coordinate} (request : Request parent patch target) (next : Coordinate) (minimum : Nat) : Prop :=
   minimum ≤ request.index ∧
-    Geometric.Basic.quarterRadius (rootScale patch request.numeratorBound (movement parent)) request.index < next / 3 ∧
+    quarterRadius (rootScale patch request.numeratorBound (movement parent)) request.index < next / 3 ∧
     4 * request.model.primitive.remainderBound * movement parent *
-      Geometric.Basic.quarterRadius (movement parent) request.budget.depth ≤ next / 3 ∧
+      quarterRadius (movement parent) request.budget.depth ≤ next / 3 ∧
     errorWeight patch request.numeratorBound (movement parent) * request.budget.error ≤ next / 3
 
 /-- The actual retained scalar payments can be checked constructively without any new numerical observations. -/
@@ -514,9 +514,9 @@ theorem retarget_of_cachePays {parent : CenteredEdge curve differential}
     cases request
     rfl
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
-    rewrite [dif_pos ⟨paid.1, paid.2.1⟩, dif_pos ⟨paid.2.2.1, paid.2.2.2⟩]
+    rewrite [dite_eq_left ⟨paid.1, paid.2.1⟩, dite_eq_left ⟨paid.2.2.1, paid.2.2.2⟩]
     rfl
 
 /-- Retaining the actual paid caches preserves every additional payment already satisfied by those same caches. -/
@@ -552,10 +552,10 @@ theorem retarget_of_le {parent : CenteredEdge curve differential}
     cases request
     rfl
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
-    rewrite [dif_pos ⟨adequate, request.polynomial_accurate.trans_le thirds⟩,
-      dif_pos ⟨request.budget.taylor_le.trans thirds, request.budget.error_le.trans thirds⟩]
+    rewrite [dite_eq_left ⟨adequate, request.polynomial_accurate.trans_le thirds⟩,
+      dite_eq_left ⟨request.budget.taylor_le.trans thirds, request.budget.error_le.trans thirds⟩]
     rfl
 
 /-- A sufficient weaker target retains the actual complete primitive model at its same original index. -/
@@ -621,17 +621,17 @@ theorem integral_error_lt {parent : CenteredEdge curve differential}
     (fun _ member => PreparedPrimitivePaths.block_movement_le request.block member)
   rw [request.block_depth, coefficientError_split] at bound
   have total := (Arithmetic.add_lt_add_right_direct request.polynomial_accurate
-    (4 * request.model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius (movement parent)
+    (4 * request.model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
       request.budget.depth +
       errorWeight patch request.numeratorBound (movement parent) * request.budget.error)).trans_le
         (add_le_add le_rfl (add_le_add request.budget.taylor_le request.budget.error_le))
-  have totalBound : 4 * request.model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius
+  have totalBound : 4 * request.model.primitive.remainderBound * movement parent * quarterRadius
     (movement parent) request.budget.depth +
-      (Geometric.Basic.quarterRadius (rootScale patch request.numeratorBound (movement parent)) request.index +
+      (quarterRadius (rootScale patch request.numeratorBound (movement parent)) request.index +
         errorWeight patch request.numeratorBound (movement parent) * request.budget.error) < target := by
     calc
-      _ = Geometric.Basic.quarterRadius (rootScale patch request.numeratorBound (movement parent)) request.index +
-        (4 * request.model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius (movement parent)
+      _ = quarterRadius (rootScale patch request.numeratorBound (movement parent)) request.index +
+        (4 * request.model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
           request.budget.depth +
           errorWeight patch request.numeratorBound (movement parent) * request.budget.error) := by ring1
       _ < target / 3 + (target / 3 + target / 3) := total

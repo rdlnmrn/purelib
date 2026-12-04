@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Program.Rational.Basic
-public import Purelib.Integration.Program.Rational.Cached.Basic
+public import Purelib.Integration.Program.Rational.Cached
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Integration.Polynomial.Rational.Path.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

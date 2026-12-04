@@ -6,20 +6,6 @@ public import Purelib.Geometry.Rational.Box.Content
 public import Purelib.Integration.Cell.Basic
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
-import Purelib.Measure.IntervalIntegration
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 

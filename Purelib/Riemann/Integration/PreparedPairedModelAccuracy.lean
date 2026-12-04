@@ -4,7 +4,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Integration.PreparedEndpointSafeRefinement
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Map
@@ -29,6 +29,8 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 public section
 
 /-! Two differential error requests consume one checked geometric refinement.
@@ -47,7 +49,6 @@ open Purelib.Riemann.Integration.PreparedModelAccuracy (Profile Budget Request)
 open Purelib.Data.Rat in
 /-- The rational coordinate carrier of the paired model-accuracy request. -/
 private abbrev Coordinate := Fraction.Rational
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {source :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
@@ -113,13 +114,13 @@ exact first mesh, preserving the shared geometry and root owners. -/
     (add_nonneg firstProfile.scale_nonnegative secondProfile.scale_nonnegative) positive
   let mesh := uniformParentMesh parent proper budget.diameter budget.diameterPositive budget.depth
     ((Data.Nat.Order.le_max_right _ _).trans budget.prepared)
-  have radiusNonnegative : 0 ≤ Geometric.Basic.quarterRadius firstProfile.movement budget.depth + budget.diameter :=
-    add_nonneg (Geometric.Basic.quarterRadius_nonneg firstProfile.movement_nonnegative _) budget.diameterPositive.le
-  have firstPaid : firstProfile.scale * (Geometric.Basic.quarterRadius firstProfile.movement budget.depth +
+  have radiusNonnegative : 0 ≤ quarterRadius firstProfile.movement budget.depth + budget.diameter :=
+    add_nonneg (quarterRadius_nonneg firstProfile.movement_nonnegative _) budget.diameterPositive.le
+  have firstPaid : firstProfile.scale * (quarterRadius firstProfile.movement budget.depth +
     budget.diameter) ≤ accuracy :=
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (le_add_of_nonneg_right secondProfile.scale_nonnegative) radiusNonnegative).trans budget.paid
-  have secondPaid : secondProfile.scale * (Geometric.Basic.quarterRadius secondProfile.movement budget.depth +
+  have secondPaid : secondProfile.scale * (quarterRadius secondProfile.movement budget.depth +
     budget.diameter) ≤ accuracy :=
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (le_add_of_nonneg_left firstProfile.scale_nonnegative) radiusNonnegative).trans budget.paid
@@ -140,13 +141,15 @@ theorem first_depth_ge (request : PairedRequest parent other target) :
 /-- The original recast child block meets the retained minimum depth. -/
 theorem second_depth_ge (request : PairedRequest parent other target) :
     request.minimumDepth ≤ request.second.block.depth := by
-  rw [request.second_block, PreparedDirectDyadicRefinements.checkedParentBlock_depth]
+  rw (config := {transparency := .default})
+    [request.second_block, PreparedDirectDyadicRefinements.checkedParentBlock_depth]
   exact (Data.Nat.Order.le_max_left _ _).trans request.budget.prepared
 
 /-- The retained second child list is exactly the differential recast of the first list. -/
 theorem children_eq (request : PairedRequest parent other target) :
     request.second.block.children = request.first.block.children.map (recastCenteredEdge other) := by
-  rw [request.first_block, request.second_block, PreparedDirectDyadicRefinements.checkedParentBlock_children,
+  rw (config := {transparency := .default})
+    [request.first_block, request.second_block, PreparedDirectDyadicRefinements.checkedParentBlock_children,
     PreparedDirectDyadicRefinements.checkedParentBlock_children]
   exact request.mesh.recast_children other
 

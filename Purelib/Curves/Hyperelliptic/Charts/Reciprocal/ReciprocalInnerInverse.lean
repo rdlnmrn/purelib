@@ -15,12 +15,11 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
+public import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Multiplication
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Clearance.Box.Region
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -33,10 +32,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -81,6 +77,7 @@ open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
 
 open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Polynomial.Dense.Gaussian.Denominator
 
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
@@ -187,7 +184,8 @@ and its retained residual throughout the same indexed box. -/
 
 /-- Perform one polynomial inverse-root correction while retaining exact evaluation and residual identities.
 
-The supplied next bound must pay five quarters of the old bound squared, and the old bound must be at most one. -/
+The products are computed in Gaussian integers after clearing their least common denominators.
+The next bound pays five quarters of the old bound squared, with old bound at most one. -/
 @[expose] def step {polynomial : Polynomial} {box :
   Box} {seed :
   Gaussian} {steps : Nat} {bound :
@@ -197,17 +195,17 @@ The supplied next bound must pay five quarters of the old bound squared, and the
     (next : Coordinate) (paid : (5 / 4) * bound ^ 2 ≤
       next) : Candidate polynomial box seed (steps + 1)
       next where
-  value := candidate.value * (constant 1 + candidate.residual.scale InverseRootPolynomial.half)
+  value := Clearing.multiply candidate.value (constant 1 + candidate.residual.scale InverseRootPolynomial.half)
   value_eq := fun point => by
-    simp only [eval_mul, eval_add, eval_constant,
+    simp only [Clearing.multiply_eq, eval_mul, eval_add, eval_constant,
       eval_scale, candidate.residual_eq, candidate.value_eq,
       refineValue, correction, -eq_self,
         -iff_self]
     rfl
-  residual := (candidate.residual * candidate.residual * (constant 3 + candidate.residual)).scale
-    (InverseRootPolynomial.half ^ 2)
+  residual := (Clearing.multiply (Clearing.multiply candidate.residual candidate.residual)
+    (constant 3 + candidate.residual)).scale (InverseRootPolynomial.half ^ 2)
   residual_eq := fun point => by
-    simp only [eval_scale, eval_mul, eval_add,
+    simp only [Clearing.multiply_eq, eval_scale, eval_mul, eval_add,
       eval_constant]
     have identity := InverseRootPolynomial.correction_residual (polynomial.eval point) (candidate.value.eval point)
       (candidate.residual.eval point) (candidate.residual_eq point)
@@ -225,7 +223,7 @@ The supplied next bound must pay five quarters of the old bound squared, and the
       simp only [eval_scale, eval_mul, eval_add,
         eval_constant, residualStep]
       ring1
-    rw [evaluation]
+    rw [Clearing.multiply_eq, Clearing.multiply_eq, evaluation]
     exact (residual_step_bound (candidate.bounded point
       inside) small).trans paid
 

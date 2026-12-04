@@ -84,23 +84,23 @@ abbrev originalReply := StageComparison.originalReply (stageRequest prepared acc
 
 /-- Original source replies return the actual selected-stage and independent-stage comparison. -/
 theorem computation_original :
-    ((computation prepared accuracy right).protocol.run (originalReply prepared accuracy right)).value =
+    ((computation prepared accuracy right).run (originalReply prepared accuracy right)).value =
       .ok (StageComparison.canonical (stageRequest prepared accuracy) right) :=
   StageComparison.computation_original (stageRequest prepared accuracy) right
 
 /-- Exact source replay returns the same comparison without invoking any displayed Taylor source. -/
 theorem computation_replay :
-    (computation prepared accuracy right).protocol.replayExact
-      ((computation prepared accuracy right).protocol.run (originalReply prepared accuracy right)).trace =
+    (computation prepared accuracy right).replayExact
+      ((computation prepared accuracy right).run (originalReply prepared accuracy right)).trace =
         .ok (.ok (StageComparison.canonical (stageRequest prepared accuracy) right)) :=
   StageComparison.computation_replay (stageRequest prepared accuracy) right
 
 /-- Replies outside the actual source trace preserve the complete comparison and ordered trace. -/
 theorem payload_erasure {Payload : Type} (payload : Payload)
     (outside : Payload → Query prepared accuracy right → Reply prepared accuracy right) :
-    (computation prepared accuracy right).protocol.run (Boundary.Trace.overlay
-      ((computation prepared accuracy right).protocol.run (originalReply prepared accuracy right)).trace
-      (outside payload)) = (computation prepared accuracy right).protocol.run (originalReply prepared accuracy right) :=
+    (computation prepared accuracy right).run (Boundary.Trace.overlay
+      ((computation prepared accuracy right).run (originalReply prepared accuracy right)).trace
+      (outside payload)) = (computation prepared accuracy right).run (originalReply prepared accuracy right) :=
   StageComparison.payload_erasure (stageRequest prepared accuracy) right payload outside
 
 /-- The returned left stage uses the exact model sample already observed by the runner. -/

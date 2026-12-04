@@ -29,8 +29,6 @@ import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Integration.Polynomial.Rectangle.Perimeter.RetainedIncrements
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -38,7 +36,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Basic
@@ -347,13 +344,13 @@ theorem side_span_endpoints (occurrence : ExteriorProgram.SurfaceOccurrence regu
     cases sideEq : occurrence.sideOccurrence.side <;> cases backward : occurrence.sideOccurrence.backward <;>
       simp only [SurfaceOccurrence.sourceForward, SurfaceOccurrence.sourceSpan, SurfaceOccurrence.sourceVertical,
         sideEq, backward, SourceBlockParameters.signedInterval,
-        side, RetainedPerimeterPiece.vertical, Bool.not_false, Bool.not_true, if_neg (by decide : ¬ false = true),
-          if_pos (Eq.refl true), -eq_self, -iff_self] <;> rfl
+        side, RetainedPerimeterPiece.vertical, Bool.not_false, Bool.not_true, ite_eq_right (by decide : ¬ false = true),
+          ite_eq_left (Eq.refl true), -eq_self, -iff_self] <;> rfl
   · apply last.trans
     cases sideEq : occurrence.sideOccurrence.side <;> cases backward : occurrence.sideOccurrence.backward <;>
       simp only [SurfaceOccurrence.sourceForward, SurfaceOccurrence.sourceSpan, SurfaceOccurrence.sourceVertical,
         sideEq, backward, SourceBlockParameters.signedInterval,
-        side, RetainedPerimeterPiece.vertical, Bool.not_false, Bool.not_true, if_neg (by decide : ¬ false = true),
-          if_pos (Eq.refl true), -eq_self, -iff_self] <;> rfl
+        side, RetainedPerimeterPiece.vertical, Bool.not_false, Bool.not_true, ite_eq_right (by decide : ¬ false = true),
+          ite_eq_left (Eq.refl true), -eq_self, -iff_self] <;> rfl
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedJunctions.SurfaceOccurrence

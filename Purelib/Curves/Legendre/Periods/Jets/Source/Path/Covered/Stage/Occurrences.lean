@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage.Ent
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Preparation.Endpoint.Occurrence
 import Purelib.Riemann.Topology.PreparedRefinementRootChains.Occurrence
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
-import Purelib.Data.List.Append
 
 /-! # Ordered occurrence admissions on the same retained source-stage attempt
 
@@ -147,7 +146,7 @@ theorem boundaryKey_start (position : Fin (parent :: parents).length) :
     attempt.boundaryKey position.castSucc = attempt.sourceKey position := by
   change (if inside : position.val < (parent :: parents).length then attempt.sourceKey ⟨position.val, inside⟩
     else attempt.sourceKey 0) = attempt.sourceKey position
-  rewrite [dif_pos position.isLt]
+  rewrite [dite_eq_left position.isLt]
   rfl
 
 /-- The terminal boundary shares exactly the original first bank key, without identifying other repeated occurrences. -/
@@ -155,7 +154,7 @@ theorem boundaryKey_last :
     attempt.boundaryKey (Fin.last (parent :: parents).length) = attempt.boundaryKey 0 := by
   change (if inside : (parent :: parents).length < (parent :: parents).length then
     attempt.sourceKey ⟨(parent :: parents).length, inside⟩ else attempt.sourceKey 0) = attempt.boundaryKey 0
-  rewrite [dif_neg (Nat.lt_irrefl _)]
+  rewrite [dite_eq_right (Nat.lt_irrefl _)]
   exact (attempt.boundaryKey_start 0).symm
 
 /-- The next retained source occurrence, with only the literal last parent returning to position zero. -/
@@ -170,7 +169,7 @@ theorem followingIndex_interior (parent : CenteredEdge (Fibre.frameCurve frame) 
     followingIndex parent parents position.castSucc = position.succ := by
   unfold followingIndex
   change (if inside : position.val + 1 < parents.length + 1 then ⟨position.val + 1, inside⟩ else 0) = position.succ
-  rewrite [dif_pos (Nat.succ_lt_succ position.isLt)]
+  rewrite [dite_eq_left (Nat.succ_lt_succ position.isLt)]
   rfl
 
 /-- Only the literal final occurrence returns to the original position zero. -/
@@ -180,7 +179,7 @@ theorem followingIndex_last (parent : CenteredEdge (Fibre.frameCurve frame) basi
   unfold followingIndex
   change (if inside : parents.length + 1 < parents.length + 1 then ⟨parents.length + 1, inside⟩ else 0) =
     (0 : Fin (parents.length + 1))
-  rewrite [dif_neg (Nat.lt_irrefl (parents.length + 1))]
+  rewrite [dite_eq_right (Nat.lt_irrefl (parents.length + 1))]
   rfl
 
 /-- The finish key is the actual following source's bank position, including the original closing occurrence. -/

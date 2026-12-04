@@ -1,10 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Observation
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
-import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 import Purelib.Data.List.Append
-import Purelib.Tactic.Ring
 
 /-! # Same-cache dyadic partitions of the actual cap-form circle model
 
@@ -89,7 +86,7 @@ theorem get_split_left
       (stored.get (DependentProduct.leftIndex (dyadicEdges depth left middle)
         (dyadicEdges depth middle right) index)) := by
   dsimp only
-  rewrite [get_eq, get_eq]
+  rewrite (config := {transparency := .default}) [get_eq, get_eq]
   unfold split
   dsimp only
   exact (DependentProduct.get_transport _ _ _ _).trans
@@ -106,7 +103,7 @@ theorem get_split_right
       (stored.get (DependentProduct.rightIndex (dyadicEdges depth left middle)
         (dyadicEdges depth middle right) index)) := by
   dsimp only
-  rewrite [get_eq, get_eq]
+  rewrite (config := {transparency := .default}) [get_eq, get_eq]
   unfold split
   dsimp only
   exact (DependentProduct.get_transport _ _ _ _).trans
@@ -153,7 +150,8 @@ theorem split_cells
     stored fun index reading =>
     readingCell differential cap base unitBound collarBound actual target
       ((first ++ last)[index.val]'index.isLt) reading reference allowance) = _
-  rewrite [DependentProduct.mapToList_transport, DependentProduct.mapToList_transport,
+  rewrite (config := {transparency := .default})
+    [DependentProduct.mapToList_transport, DependentProduct.mapToList_transport,
     DependentProduct.mapToList_split]
   apply congrArg₂ (fun first last => first ++ last)
   · apply DependentProduct.mapToList_congr
@@ -201,7 +199,7 @@ theorem split_readings (differential : OddPowerDifferential curve.polynomial)
     intro index
     have original := get_split_left parent index
     dsimp only [parent] at original
-    rewrite [get_readEdge] at original
+    rewrite (config := {transparency := .default}) [get_readEdge] at original
     have selected := readEdge_heq (differential := differential) (cap := cap)
       (unitBound := unitBound) (collarBound := collarBound) (actual := actual) nonzero positive _ _
       (left_edge first last index)
@@ -212,7 +210,7 @@ theorem split_readings (differential : OddPowerDifferential curve.polynomial)
     intro index
     have original := get_split_right parent index
     dsimp only [parent] at original
-    rewrite [get_readEdge] at original
+    rewrite (config := {transparency := .default}) [get_readEdge] at original
     have selected := readEdge_heq (differential := differential) (cap := cap)
       (unitBound := unitBound) (collarBound := collarBound) (actual := actual) nonzero positive _ _
       (right_edge first last index)

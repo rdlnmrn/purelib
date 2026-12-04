@@ -26,7 +26,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.Readings.PreparedObservationCoercivity

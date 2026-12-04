@@ -21,13 +21,10 @@ import Purelib.Riemann.Paths.PreparedPrimitivePaths
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Readings.UniformPreparedRequests
 public import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
-import Purelib.Riemann.Periods.PreparedCoveredPeriodComparison
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -144,7 +141,7 @@ theorem vertical_outside (axes : PrimitiveAxes grid)
         0).re) := by
   apply partition.cut_outside member
   apply List.mem_append_left
-  rw [PreparedSegmentCuts.crossings, if_neg moving]
+  rw [PreparedSegmentCuts.crossings, ite_eq_right moving]
   apply Map.mem_map.mpr
   refine ⟨line.coordinate, ?_, rfl⟩
   rw [axes.vertical_eq]
@@ -165,7 +162,7 @@ theorem horizontal_outside (axes : PrimitiveAxes grid)
         0).im) := by
   apply partition.cut_outside member
   apply List.mem_append_right
-  rw [PreparedSegmentCuts.crossings, if_neg moving]
+  rw [PreparedSegmentCuts.crossings, ite_eq_right moving]
   apply Map.mem_map.mpr
   refine ⟨line.coordinate, ?_, rfl⟩
   rw [axes.horizontal_eq]

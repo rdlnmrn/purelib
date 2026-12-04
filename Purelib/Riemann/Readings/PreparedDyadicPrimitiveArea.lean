@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 public import Purelib.Riemann.Readings.PreparedRefinementPrimitiveArea
-import Purelib.Riemann.Paths.PreparedScheduledPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
 import Purelib.Data.Rat.Fraction.Field
@@ -16,7 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Normalization.InverseRootPrimitive

@@ -7,12 +7,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Polynomial.Dense.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -42,7 +40,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The real Gaussian denominator `t² + 1` of the stereographic chart. -/
@@ -72,7 +69,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The stereographic denominator has squared norm `(t² + 1)²`. -/
@@ -107,7 +103,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-! ## An explicit rational unit-circle circuit -/
@@ -139,7 +134,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The cleared difference of two stereographic numerators has squared norm `4(s-t)²(s²+1)(t²+1)`. -/
@@ -179,7 +173,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The stereographic numerator has squared norm `(t² + 1)²`. -/
@@ -213,7 +206,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The rational stereographic scalar denominator `t² + 1` is positive. -/
@@ -251,7 +243,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The Gaussian stereographic denominator never vanishes. -/
@@ -287,7 +278,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Primary rational stereographic quarter-circle chart, from `1` at parameter zero to `i` at parameter one. -/
@@ -318,7 +308,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Clearing the two denominators expresses the chart-point difference as a cross difference. -/
@@ -334,7 +323,7 @@ public theorem unitQuarterPoint_cross_difference
           unitCircleDenominator source := by
   unfold unitQuarterPoint
   rw [_root_.sub_mul]
-  congr 1
+  refine congrArg₂ (fun left right : Basic.Canonical => left - right) ?_ ?_
   · calc
       (unitCircleDirection source *
             Field.inv
@@ -422,7 +411,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Coarse rational Lipschitz estimate for the stereographic chart. It is obtained by an exact cross-product identity
@@ -520,7 +508,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Multiplying a stereographic point by its retained denominator recovers its numerator. -/
@@ -559,7 +546,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The stereographic point has imaginary coordinate `2t/(t²+1)`. -/
@@ -614,7 +600,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The stereographic point at parameter one is the imaginary unit. -/
@@ -644,7 +629,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The stereographic point has real coordinate `(1-t²)/(t²+1)`. -/
@@ -698,7 +682,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The fixed diagonal coordinate of the primary stereographic quarter is at least one throughout its displayed
@@ -761,7 +744,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- Every rational stereographic point has squared norm one. -/
@@ -801,7 +783,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The stereographic point at parameter zero is one. -/

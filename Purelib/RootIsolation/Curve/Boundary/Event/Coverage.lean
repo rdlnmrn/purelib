@@ -23,7 +23,6 @@ public import Purelib.RootIsolation.Curve.Boundary.Event.Family
 import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.RootIsolation.Curve.Event.Family
 public import Purelib.RootIsolation.Curve.Event.Located
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

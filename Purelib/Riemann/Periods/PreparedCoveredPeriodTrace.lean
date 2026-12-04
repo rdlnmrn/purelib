@@ -8,7 +8,7 @@ import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
 public import Purelib.Riemann.Topology.PreparedRecastRootChains
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -28,6 +28,8 @@ import Purelib.Integration.Path.IncrementArea
 public import Purelib.Riemann.Periods.PreparedCoveredPeriodComparison
 public import Purelib.Riemann.Readings.PreparedDescendantSampleBounds
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 @[expose] public section
 
@@ -131,7 +133,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
 open Purelib.Data.Rat.Fraction.Compatibility
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg quarterRadius_antitone)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
 
 open Purelib.Data in
@@ -213,7 +214,7 @@ private theorem samples_bounded (comparison : CoveredPeriodRequest initial targe
         sampleBound comparison := by
   have bounded := refinement_sample_mass_bound comparison.request.requests (traceRefinement comparison stage later)
   have allowance := (RootClosedState.flatAllowance_le initial targets differential member stage).trans
-    (Basic.quarterRadius_le_scale (initial.state.scheduleBase_positive targets).le stage)
+    (quarterRadius_le_scale (initial.state.scheduleBase_positive targets).le stage)
   exact bounded.trans (Arithmetic.add_le_add_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (trace_mass_le comparison stage later)
       (sampleDensityMaximum_nonnegative comparison.request.requests))
@@ -226,15 +227,15 @@ open Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms in
 /-- The descendant trace charge is bounded by the retained polynomial floor and geometric spatial allowance. -/
 private theorem trace_charge_le (comparison : CoveredPeriodRequest initial targets differential count minimum target)
     (member : differential ∈ targets) (stage : Nat) (later : comparison.cover.stage ≤ stage) :
-    (remainderMaximum comparison.request.requests * Basic.quarterRadius (initial.state.scheduleBase targets) stage +
+    (remainderMaximum comparison.request.requests * quarterRadius (initial.state.scheduleBase targets) stage +
       coefficientMaximum comparison.request.requests) *
         movementMass ((initial.states targets stage).state.parents.map (recastCenteredEdge differential)) +
       (5 / 2) * (RootClosedState.flatModel initial targets differential stage).aggregateAllowance ≤
-        comparison.budget.polynomialFloor + Basic.quarterRadius comparison.budget.spatialScale stage := by
+        comparison.budget.polynomialFloor + quarterRadius comparison.budget.spatialScale stage := by
   rw [← comparison.budget.remainder_eq, ← comparison.budget.coefficient_eq]
   have rateNonnegative := add_nonneg
     (Arithmetic.mul_nonneg_direct comparison.budget.remainder_nonnegative
-      (Basic.quarterRadius_nonneg (initial.state.scheduleBase_positive targets).le stage))
+      (quarterRadius_nonneg (initial.state.scheduleBase_positive targets).le stage))
         comparison.budget.coefficient_nonnegative
   have paid := Arithmetic.add_le_add_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (trace_mass_le comparison stage later) rateNonnegative)
@@ -243,17 +244,16 @@ private theorem trace_charge_le (comparison : CoveredPeriodRequest initial targe
       (by decide : (0 : Rat.Fraction.Rational) ≤ 5 / 2))
   exact paid.trans_eq (by
     rw [comparison.budget.polynomialFloor_eq, comparison.budget.spatialScale_eq]
-    rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1)
 
 open Purelib.Approximation.Rational.Geometric in
-open Purelib.Approximation.Rational.Geometric.Basic in
 open Purelib.Data.Rat in
 open Purelib.Data.Rat.Fraction.Order in
 /-- At every paid later stage, the retained polynomial and spatial allowances sum to less than the target. -/
 private theorem trace_budget_lt (comparison : CoveredPeriodRequest initial targets differential count minimum target)
     (stage : Nat) (later : comparison.stage ≤ stage) :
-    comparison.budget.polynomialFloor + Basic.quarterRadius comparison.budget.spatialScale stage < target := by
+    comparison.budget.polynomialFloor + quarterRadius comparison.budget.spatialScale stage < target := by
   have spatial := (quarterRadius_antitone
     (comparison.budget.spatialScale_nonnegative (initial.state.scheduleBase_positive targets).le) later).trans_lt
       comparison.spatial_small
@@ -292,8 +292,8 @@ theorem trace_accurate (comparison : CoveredPeriodRequest initial targets differ
   | zero => exact (Nat.not_lt_zero _ stagePositive).elim
   | succ stage =>
       let children := (initial.states targets (stage + 1)).state.parents.map (recastCenteredEdge differential)
-      let radius := Basic.quarterRadius (initial.state.scheduleBase targets) (stage + 1)
-      have radiusNonnegative : 0 ≤ radius := Basic.quarterRadius_nonneg (initial.state.scheduleBase_positive targets).le
+      let radius := quarterRadius (initial.state.scheduleBase targets) (stage + 1)
+      have radiusNonnegative : 0 ≤ radius := quarterRadius_nonneg (initial.state.scheduleBase_positive targets).le
         _
       have movements : ∀ child ∈ children, child.edge.pointMovement ≤ radius := by
         intro child belongs

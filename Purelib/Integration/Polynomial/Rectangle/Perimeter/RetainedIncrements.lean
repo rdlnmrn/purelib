@@ -12,7 +12,6 @@ import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedTracePieces
 import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
 import Purelib.Riemann.Integration.RectangularCenteredPerimeter

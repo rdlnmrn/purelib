@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Gaussian.Cast.Imaginary
 public import Purelib.Data.Gaussian.Constants
 import Purelib.Polynomial.Dense.Gaussian.Basic

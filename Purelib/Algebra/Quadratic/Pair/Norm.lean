@@ -53,6 +53,25 @@ theorem norm_scale [CommRing K] (factor : K) (value : Pair K radialSquare) :
   unfold scale norm
   ring1
 
+/-- The original affine pair norm equals its endpoint interpolation minus the exact squared displacement term.
+
+The scalar identity retains the same original parameter and two pair
+owners. It is algebraic over any commutative scalar ring and requires
+neither an order nor a nonvanishing premise.
+-/
+theorem norm_affine [CommRing K] (time : K) (first last : Pair K radialSquare) :
+    (scale (1 - time) first + scale time last).norm =
+      (1 - time) * first.norm + time * last.norm - time * (1 - time) * (last + -first).norm := by
+  dsimp only [norm, scale]
+  change ((1 - time) * first.re + time * last.re) * ((1 - time) * first.re + time * last.re) +
+    radialSquare * ((1 - time) * first.im + time * last.im) * ((1 - time) * first.im + time * last.im) =
+      (1 - time) * (first.re * first.re + radialSquare * first.im * first.im) +
+        time * (last.re * last.re + radialSquare * last.im * last.im) -
+          time * (1 - time) *
+            ((last.re + -first.re) * (last.re + -first.re) +
+              radialSquare * (last.im + -first.im) * (last.im + -first.im))
+  ring1
+
 /-- A nonsquare negative parameter makes norm zero equivalent to both original coordinates being zero.
 
 A nonzero second coordinate would turn a zero norm into a scalar square root

@@ -20,6 +20,7 @@ import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedPathTrace
+public import Purelib.Riemann.Paths.PreparedPathTrace.Reverse
 import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.RootContinuation.RootPathTransport
@@ -31,7 +32,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Init.Data.Int.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -45,10 +45,10 @@ public section
 /-!
 # Automatic face-sheet assignment for an actual incoming owner
 
-The incoming point may be any contained grid vertex, not only the face
-anchor. One retained return preparation and endpoint classification identify
-its sheet. The forward trace needed to justify that identification occurs
-only in the erased reachability proof, never in later numerical requests.
+The incoming point may be any point in the regular face box. One retained
+return preparation and endpoint classification identify its sheet. The
+opposite trace needed to justify that identification occurs only in the
+erased reachability proof, never in later numerical requests.
 -/
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
@@ -170,7 +170,7 @@ namespace Entry
 The supplied sheet and its original frame owner are retained directly. Reflexive reachability certifies the face
 occurrence without constructing a return trace. -/
 @[expose] def origin (models : BranchCellBank.FaceModels frames face) (sheet : Fin 2) :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels.Entry models face.cell.box.anchor
+    Entry models face.cell.box.anchor
       (models.frame.owners sheet) :=
   ⟨sheet, Reached.refl _⟩
 
@@ -184,7 +184,7 @@ auxiliary forward trace proves the owner relationship without adding executable 
     (route : ClearBoxPaths.Route curve.polynomial face.cell.box base face.cell.box.anchor)
     (returned : PreparedPathTrace.TracedPath route.path owner) (selected : RootOwnerFrames.OwnerSelection
       models.frame.owners returned.finishOwner) :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels.Entry models base owner := by
+    Entry models base owner := by
   refine ⟨selected.index, ?_⟩
   let forward := Route.build face.clearance face.cell.box.anchor base face.cell.box.contains_anchor inside
   let traced := TracedPath.build forward.path forward.within (models.frame.owners selected.index)
@@ -203,7 +203,52 @@ auxiliary forward trace proves the owner relationship without adding executable 
     :=
     ⟨traced.trace.get, (TracedPath.winding_original traced).trans
       (Route.winding face.clearance (BranchIsolation.degreePositive curve) forward face.cell.box.contains_anchor)⟩
-  exact reached.append (Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Reached.ofEquivalent equivalent)
+  exact reached.append (Entries.Reached.ofEquivalent equivalent)
+
+/-- Classify any contained incoming owner using its given return preparation.
+
+The actual finish Owner is selected in the original anchor frame. Reverse
+reachability follows from the original subdivision budgets, so the source
+point need not be a grid vertex and no winding-one reference is fabricated
+there. All additional trace construction is in the erased proof field.
+-/
+@[expose] def ofContainedReturn (models : BranchCellBank.FaceModels frames face)
+    (inside : face.cell.box.Contains base)
+    (route : ClearBoxPaths.Route curve.polynomial face.cell.box base face.cell.box.anchor)
+    (returned : PreparedPathTrace.TracedPath route.path owner)
+    (selected : RootOwnerFrames.OwnerSelection models.frame.owners returned.finishOwner) :
+    Entry models base owner := by
+  refine ⟨selected.index, ?_⟩
+  obtain ⟨backward, winding⟩ := returned.reverse_winding
+  have reached : PreparedFaceTracePrefixes.Reached face.cell.box returned.finishOwner owner := by
+    refine ⟨backward, ?_⟩
+    rewrite [winding, Route.winding face.clearance (BranchIsolation.degreePositive curve) route inside]
+    omega0
+  exact (Entries.Reached.ofEquivalent
+    selected.equivalent.symm).append reached
+
+/-- Assign the original face sheet to any contained point's given root Owner.
+
+One original axis route and one prepared trace reach the retained face
+anchor, whose original frame selects the actual finish Owner. Coincident
+endpoints retain the empty route and the supplied Owner; no source query
+or replacement Owner is selected.
+-/
+def acquireContained (models : BranchCellBank.FaceModels frames face)
+    (inside : face.cell.box.Contains base) (owner : Owner (curve.polynomial.eval base)) :
+    Entry models base owner :=
+  let route := Route.build face.clearance base face.cell.box.anchor inside face.cell.box.contains_anchor
+  let returned := TracedPath.build route.path route.within owner
+  let selected := models.frame.select returned.finishOwner
+  ofContainedReturn models inside route returned selected
+
+/-- The given-return constructor retains the exact supplied frame selection. -/
+theorem ofContainedReturn_sheet (models : BranchCellBank.FaceModels frames face)
+    (inside : face.cell.box.Contains base)
+    (route : ClearBoxPaths.Route curve.polynomial face.cell.box base face.cell.box.anchor)
+    (returned : PreparedPathTrace.TracedPath route.path owner)
+    (selected : RootOwnerFrames.OwnerSelection models.frame.owners returned.finishOwner) :
+    (ofContainedReturn models inside route returned selected).sheet = selected.index := rfl
 
 /-- A total finite assignment for the supplied incoming owner.
 
@@ -212,7 +257,7 @@ against the same original frame, and its selected sheet is retained with actual-
 @[expose] def acquire (models : BranchCellBank.FaceModels frames face) (member :
   Polynomial.Geometry.Grid.FromStates.ContainsVertex bank.grid base)
     (inside : face.cell.box.Contains base) (owner : SquareRootContinuationChain.Owner (curve.polynomial.eval base)) :
-      Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels.Entry models base owner :=
+      Entry models base owner :=
   let route := Route.build face.clearance base face.cell.box.anchor inside face.cell.box.contains_anchor
   let returned := TracedPath.build route.path route.within owner
   let selected := models.frame.select returned.finishOwner
@@ -224,7 +269,7 @@ retained preparation.
 
 The supplied preparation stays inside the same face box and retains its original lineage. Membership in its
 centered-parent list transports the same incoming face occurrence to the actual parent owner. -/
-theorem parent_reached (entry : Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels.Entry models base
+theorem parent_reached (entry : Entry models base
   owner) (differential : Differentials.Basic.Differential genus) (parentSheet : Fin 2)
     {ambient : Rational.Box} {finish : Data.Gaussian.Basic.Canonical} {path : Polynomial.Geometry.ClearPath
       curve.polynomial ambient base finish}

@@ -8,7 +8,6 @@ import Purelib.Polynomial.Clearance.Circle
 import Purelib.Polynomial.Clearance.Circle.Factor
 import Purelib.Polynomial.Clearance.Circle.Collar
 import Purelib.Geometry.Rational.Circle
-import Purelib.System.IO
 import Purelib.Tactic.Ring
 
 /-!
@@ -20,6 +19,10 @@ boundary contact remain different explained outcomes.
 -/
 
 namespace TestPurelib.Polynomial.Winding.Circle
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

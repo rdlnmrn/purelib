@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.SquareRoot.Newton.Observation
-public import Purelib.Computation.Query.Program
+import Purelib.Computation.Query.Computation
 
 /-!
 # Expanding each actual finite root acceptance callback
@@ -25,73 +25,115 @@ open Purelib.Computation.Query
 
 namespace Expansion
 
-/-- The finite root-query construction with its original point, Boolean reply and selected-point carriers. -/
-abbrev Construction := Query.Program Canonical Bool (Option Canonical)
+/-- The checked recording of point/Boolean exchanges, with no handler error alternative. -/
+private abbrev Recording (Question Reply : Type) :=
+  CheckedRecording Question Reply Canonical Bool Empty
 
-/-- Retain one original callback point and the numerical selection from its Boolean reply. -/
-private def check (point : Canonical) : Construction :=
-  (Query.Program.query point).map fun accepted => if accepted then some point else none
+/-- Forward one acceptance procedure and retain its actual point and Boolean reply. -/
+private def read {Question Reply : Type} (handlers : Canonical → Protocol Question Reply Bool)
+    (point : Canonical) : CheckedRecording Question Reply Canonical Bool Empty Bool :=
+  CheckedRecording.query (fun point => (handlers point).map Except.ok) point
 
-/-- Retain the original ordered axis checks and their exact short-circuit continuation. -/
-private def select (parameter point : Canonical) : Construction :=
-  if parameter.im = 0 then
-    (check ⟨point.re, 0⟩).bind fun real =>
+/-- A forwarded acceptance call records the exact original exchange. -/
+private theorem read_recorded {Question Reply : Type}
+    (handlers : Canonical → Protocol Question Reply Bool) (point : Canonical)
+    (oracle : Question → Reply) :
+    ((read handlers point).run oracle).value = .ok ((Protocol.query point).run
+      (fun point => ((handlers point).run oracle).value)) := (rfl)
+
+/-- A selected point retains the actual reply and the complete original single-check trace. -/
+private theorem check_recorded {Question Reply : Type}
+    (handlers : Canonical → Protocol Question Reply Bool) (point : Canonical)
+    (oracle : Question → Reply) :
+    ((checkUsing (m := Recording Question Reply) (read handlers) point).run oracle).value = .ok ((check point).run
+      (fun point => ((handlers point).run oracle).value)) :=
+  CheckedRecording.map_run_agreement (fun accepted : Bool => if accepted then some point else none)
+    _ _ _ _ (read_recorded handlers point oracle)
+
+/-- Forwarding the axis selector preserves its complete original short-circuit execution. -/
+private theorem select_recorded {Question Reply : Type}
+    (handlers : Canonical → Protocol Question Reply Bool) (parameter point : Canonical)
+    (oracle : Question → Reply) :
+    ((selectUsing (m := Recording Question Reply) (read handlers) parameter point).run oracle).value =
+      .ok ((select parameter point).run (fun point => ((handlers point).run oracle).value)) := by
+  change ((if parameter.im = 0 then
+    CheckedRecording.bind (checkUsing (m := Recording Question Reply) (read handlers) ⟨point.re, 0⟩) (fun real =>
       match real with
-      | some accepted => .pure (some accepted)
-      | none => (check ⟨0, point.im⟩).bind fun imaginary =>
+      | some accepted => CheckedRecording.pure (some accepted)
+      | none => CheckedRecording.bind
+          (checkUsing (m := Recording Question Reply) (read handlers) ⟨0, point.im⟩) (fun imaginary =>
           match imaginary with
-          | some accepted => .pure (some accepted)
-          | none => check point
-  else check point
-
-/-- Retain the original rounded finite attempts and same actual Newton successor after a rejected attempt. -/
-def search (parameter : Canonical) : Nat → Fraction.Rational → Canonical → Construction
-  | 0, _, _ => .pure none
-  | fuel + 1, grid, proposal =>
-      let point := Grid.Nearest.Basic.rounded grid proposal
-      (select parameter point).bind fun selected =>
-        match selected with
-        | some accepted => .pure (some accepted)
-        | none => search parameter fuel (grid / 4) (Newton.Basic.step parameter point)
-
-/-- The retained selector compiles to the complete original selection execution and callback trace. -/
-private theorem select_execution (parameter point : Canonical) (oracle : Canonical → Bool) :
-    (select parameter point).protocol.run oracle = (Observation.select parameter point).run oracle := by
-  unfold select Observation.select
+          | some accepted => CheckedRecording.pure (some accepted)
+          | none => checkUsing (m := Recording Question Reply) (read handlers) point))
+    else checkUsing (m := Recording Question Reply) (read handlers) point).run oracle).value =
+      .ok ((if parameter.im = 0 then
+        (check ⟨point.re, 0⟩).bind fun real =>
+          match real with
+          | some accepted => Protocol.pure (some accepted)
+          | none => (check ⟨0, point.im⟩).bind fun imaginary =>
+              match imaginary with
+              | some accepted => Protocol.pure (some accepted)
+              | none => check point
+        else check point).run (fun point => ((handlers point).run oracle).value))
   by_cases axis : parameter.im = 0
-  · rewrite [if_pos axis, if_pos axis, Query.Program.bind_execution]
-    apply Protocol.bind_execution_eq _ _ _ _ oracle rfl
-    cases ((check (⟨point.re, 0⟩ : Canonical)).protocol.run oracle).value with
+  · rewrite [ite_eq_left axis, ite_eq_left axis]
+    apply CheckedRecording.bind_run_agreement _ _ _ _ oracle _ (check_recorded handlers _ oracle)
+    cases ((check (⟨point.re, 0⟩ : Canonical)).run
+      (fun point => ((handlers point).run oracle).value)).value with
     | some accepted => rfl
     | none =>
-        rewrite [Query.Program.bind_execution]
-        apply Protocol.bind_execution_eq _ _ _ _ oracle rfl
-        cases ((check (⟨0, point.im⟩ : Canonical)).protocol.run oracle).value with
+        apply CheckedRecording.bind_run_agreement _ _ _ _ oracle _ (check_recorded handlers _ oracle)
+        cases ((check (⟨0, point.im⟩ : Canonical)).run
+          (fun point => ((handlers point).run oracle).value)).value with
         | some accepted => rfl
-        | none => rfl
-  · rewrite [if_neg axis, if_neg axis]
-    rfl
+        | none => exact check_recorded handlers point oracle
+  · rewrite [ite_eq_right axis, ite_eq_right axis]
+    exact check_recorded handlers point oracle
 
-/-- Compilation preserves the original finite root-search result and complete ordered callback trace for all inputs. -/
-theorem search_execution (parameter : Canonical) (fuel : Nat) (grid : Fraction.Rational)
-    (proposal : Canonical) (oracle : Canonical → Bool) :
-    (search parameter fuel grid proposal).protocol.run oracle =
-      (Observation.search parameter fuel grid proposal).run oracle := by
+/-- Forwarding the fueled search preserves its complete original execution for every input. -/
+private theorem search_recorded {Question Reply : Type}
+    (handlers : Canonical → Protocol Question Reply Bool) (parameter : Canonical)
+    (fuel : Nat) (grid : Fraction.Rational) (proposal : Canonical) (oracle : Question → Reply) :
+    ((searchUsing (m := Recording Question Reply) (read handlers) parameter fuel grid proposal).run oracle).value =
+      .ok ((search parameter fuel grid proposal).run
+        (fun point => ((handlers point).run oracle).value)) := by
   induction fuel generalizing grid proposal with
   | zero => rfl
   | succ fuel induction =>
-      rewrite [search, Query.Program.bind_execution]
-      unfold Observation.search
-      apply Protocol.bind_execution_eq _ _ _ _ oracle (select_execution _ _ _)
-      cases ((Observation.select parameter (Grid.Nearest.Basic.rounded grid proposal)).run oracle).value with
+      change ((CheckedRecording.bind
+        (selectUsing (m := Recording Question Reply) (read handlers) parameter
+          (Grid.Nearest.Basic.rounded grid proposal)) (fun selected =>
+          match selected with
+          | some accepted => CheckedRecording.pure (some accepted)
+          | none => searchUsing (m := Recording Question Reply) (read handlers) parameter fuel (grid / 4)
+              (Newton.Basic.step parameter (Grid.Nearest.Basic.rounded grid proposal)))).run oracle).value =
+        .ok (((select parameter (Grid.Nearest.Basic.rounded grid proposal)).bind fun selected =>
+          match selected with
+          | some accepted => Protocol.pure (some accepted)
+          | none => search parameter fuel (grid / 4)
+              (Newton.Basic.step parameter (Grid.Nearest.Basic.rounded grid proposal))).run
+                (fun point => ((handlers point).run oracle).value))
+      apply CheckedRecording.bind_run_agreement _ _ _ _ oracle _
+        (select_recorded handlers parameter _ oracle)
+      cases ((select parameter (Grid.Nearest.Basic.rounded grid proposal)).run
+        (fun point => ((handlers point).run oracle).value)).value with
       | some accepted => rfl
       | none => exact induction _ _
 
-/-- Expand the actual acceptance callbacks while retaining the complete original root-search execution as the value. -/
+/-- Expand the actual acceptance callbacks while retaining the complete original root-search execution as the value.
+
+Each handler runs once per actual request. Its returned Boolean is cached in
+the original point log, while its own protocol retains the internal checks.
+The error carrier is empty because these handlers return ordinary Boolean replies.
+-/
 def computation {Question Reply : Type} (handlers : Canonical → Protocol Question Reply Bool)
     (parameter : Canonical) (fuel : Nat) (grid : Fraction.Rational) (proposal : Canonical) :
     Protocol Question Reply (Basic.Execution Canonical Bool (Option Canonical)) :=
-  (search parameter fuel grid proposal).expand handlers
+  Protocol.map (fun result : Except Empty (Basic.Execution Canonical Bool (Option Canonical)) =>
+    match result with
+    | .error impossible => nomatch impossible
+    | .ok execution => execution)
+      (searchUsing (m := Recording Question Reply) (read handlers) parameter fuel grid proposal)
 
 /-- The expanded run retains the exact original numerical root search and every original Boolean callback reply. -/
 theorem computation_value {Question Reply : Type} (handlers : Canonical → Protocol Question Reply Bool)
@@ -99,9 +141,10 @@ theorem computation_value {Question Reply : Type} (handlers : Canonical → Prot
     (oracle : Question → Reply) :
     ((computation handlers parameter fuel grid proposal).run oracle).value =
       (Observation.search parameter fuel grid proposal).run
-        (fun point => ((handlers point).run oracle).value) :=
-  (Query.Program.expand_value handlers (search parameter fuel grid proposal) oracle).trans
-    (search_execution parameter fuel grid proposal _)
+        (fun point => ((handlers point).run oracle).value) := by
+  unfold computation
+  rewrite [Protocol.map_run_value, search_recorded]
+  rfl
 
 /-- Replay from the inner checks retains the complete original root-search result and outer callback log. -/
 theorem computation_replay {Question Reply : Type} (handlers : Canonical → Protocol Question Reply Bool)

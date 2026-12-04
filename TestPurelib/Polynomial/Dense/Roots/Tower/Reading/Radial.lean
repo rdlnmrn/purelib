@@ -20,6 +20,7 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Algebra.Ring (GaussianReading)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
+open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 
 /-- The actual original source has its single exact root at one half. -/
@@ -66,7 +67,8 @@ private def expansion : Interpolation.Expansion source [candidate] :=
 private theorem source_targets : sources.targets = [1/128] := by decide +kernel
 
 /-- The retained original head remainder has its independently calculated positive quadrance. -/
-private theorem residual_readback : Norm.Basic.normSq expansion.first.remainder = 1/10000 := by decide +kernel
+private theorem residual_readback :
+    Norm.Basic.normSq expansion.first.remainder = 1 / Fraction.Cast.fromInt 10000 := by decide +kernel
 
 /-- This actual original division pays its one precomputed source target. -/
 private theorem paid : expansion.Pays sources.targets := by
@@ -106,7 +108,7 @@ private theorem indexed_displacement :
 private theorem terminal_correction :
     sampled.realization.finalReading.read (tower.blocks[0]'(by decide +kernel)).point = ⟨1/2, 0⟩ ∧
       Norm.Basic.normSq (sampled.realization.finalReading.read (tower.blocks[0]'(by decide +kernel)).point -
-        candidate) = 1/10000 := by decide +kernel
+        candidate) = 1 / Fraction.Cast.fromInt 10000 := by decide +kernel
 
 /-- The new all-input composition puts that corrected original formal-root reading below the fixed inside ceiling. -/
 private theorem inside_transfer :

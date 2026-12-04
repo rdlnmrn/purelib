@@ -7,14 +7,12 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Riemann.Readings.CurveRawRequest
 public import Purelib.Riemann.Readings.NamedMatrixActionBound
 import Purelib.Riemann.Integration.RawActionLower
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

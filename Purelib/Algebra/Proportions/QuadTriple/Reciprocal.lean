@@ -12,7 +12,7 @@ open Purelib
 open Purelib.Geometry.Trigonometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 21: two-dimensional problems

@@ -13,7 +13,6 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Data.Int.Arithmetic
 import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Polynomial.Winding.Circle.Operations
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -33,7 +32,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Basic (LaurentPolynomial)
-open Path (Parameter)
+open Purelib.Polynomial.Laurent.Path (Parameter)
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Gaussian.Basic (Canonical)
 open Rat.Fraction (Rational)

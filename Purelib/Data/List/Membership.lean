@@ -1,9 +1,6 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Tactic.TypeStar
-
-open Purelib
 
 namespace Purelib.Data.List.Membership
 
@@ -37,6 +34,53 @@ public theorem mem_singleton {Alpha : Type u} {target head : Alpha} :
   · intro equal
     cases equal
     exact List.Mem.head []
+
+end Purelib.Data.List.Membership
+
+namespace Purelib.Data.List.Membership
+
+/-- A retained list occurrence has an explicit bounded natural coordinate reading that same value.
+
+Structural recursion follows the supplied membership constructors. It retains
+the original list and entry without selecting from an abstract finite set. -/
+public theorem getElem_of_mem {Alpha : Type} {entry : Alpha} :
+    ∀ {values : List Alpha}, entry ∈ values →
+      ∃ (index : Nat) (bound : index < values.length), values[index]'bound = entry
+  | [], impossible => by nomatch impossible
+  | head :: tail, member => by
+      cases member with
+      | head => exact ⟨0, Nat.zero_lt_succ tail.length, rfl⟩
+      | tail _ retained =>
+          rcases getElem_of_mem retained with ⟨index, bound, same⟩
+          exact ⟨index + 1, Nat.succ_lt_succ bound, same⟩
+
+/-- Locate a supplied present entry by comparing the original retained heads in order.
+
+The executable equality decisions select the first matching coordinate. The
+presence certificate excludes the empty case and is passed to the original
+tail when the displayed head is different. -/
+@[expose] public def indexOf {Alpha : Type} [DecidableEq Alpha] (entry : Alpha) :
+    (values : List Alpha) → entry ∈ values → Fin values.length
+  | [], impossible => False.elim (by nomatch impossible)
+  | head :: tail, member =>
+      if same : head = entry then ⟨0, Nat.zero_lt_succ tail.length⟩
+      else
+        let index := indexOf entry tail (by
+          rcases mem_cons.mp member with equal | retained
+          · exact False.elim (same equal.symm)
+          · exact retained)
+        ⟨index.val + 1, Nat.succ_lt_succ index.isLt⟩
+
+/-- The bounded coordinate returned by the original membership scan reads the supplied original entry. -/
+public theorem indexOf_getElem {Alpha : Type} [DecidableEq Alpha] (entry : Alpha) :
+    ∀ (values : List Alpha) (member : entry ∈ values),
+      values[(indexOf entry values member).val]'(indexOf entry values member).isLt = entry
+  | [], impossible => by nomatch impossible
+  | head :: tail, member => by
+      dsimp only [indexOf]
+      split
+      · assumption
+      · exact indexOf_getElem entry tail _
 
 end Purelib.Data.List.Membership
 
@@ -216,19 +260,19 @@ public theorem member_indicator_cons {Alpha : Type u} [DecidableEq Alpha]
   by_cases same : head = selected
   · cases same
     have present : selected ∈ selected :: tail := List.Mem.head tail
-    rw [if_pos present, if_pos rfl, if_neg absent]
+    rw [ite_eq_left present, ite_eq_left rfl, ite_eq_right absent]
     rfl
   · have different : selected ≠ head := fun equal => same equal.symm
     by_cases member : selected ∈ tail
     · have present : selected ∈ head :: tail := List.Mem.tail head member
-      rw [if_neg same, if_pos present, if_pos member]
+      rw [ite_eq_right same, ite_eq_left present, ite_eq_left member]
       rfl
     · have absentCons : selected ∉ head :: tail := by
         intro inCons
         cases inCons with
         | head => exact different rfl
         | tail _ inTail => exact member inTail
-      rw [if_neg same, if_neg absentCons, if_neg member]
+      rw [ite_eq_right same, ite_eq_right absentCons, ite_eq_right member]
       rfl
 
 /-- Decide list membership by the supplied equality decisions on its ordered entries.
@@ -236,7 +280,7 @@ public theorem member_indicator_cons {Alpha : Type u} [DecidableEq Alpha]
 Each displayed head is compared before its original tail. Equal heads provide
 that occurrence; unequal heads retain either the recursive occurrence or its
 pointwise absence evidence. -/
-public def decideEq {Alpha : Type u} [DecidableEq Alpha] (value : Alpha) :
+@[expose] public def decideEq {Alpha : Type u} [DecidableEq Alpha] (value : Alpha) :
     (values : List Alpha) → Decidable (value ∈ values)
   | [] => isFalse fun impossible => by nomatch impossible
   | head :: tail =>

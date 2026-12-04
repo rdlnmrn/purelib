@@ -7,12 +7,10 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.PairedAreaBlocks
 public import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction

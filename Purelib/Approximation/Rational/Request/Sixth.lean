@@ -4,7 +4,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -12,7 +11,7 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Requested-precision denominator acquisition

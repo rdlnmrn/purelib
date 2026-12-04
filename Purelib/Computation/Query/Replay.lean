@@ -1,6 +1,5 @@
 module
 
-import Init.Data.List.Lemmas
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

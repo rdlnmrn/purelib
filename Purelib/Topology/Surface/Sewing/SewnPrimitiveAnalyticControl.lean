@@ -18,9 +18,7 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Mathlib.Algebra.Group.Defs
 import Purelib.Tactic.Ring

@@ -45,7 +45,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ConjugateFacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisAccuracy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -136,8 +135,10 @@ theorem assembled_pair (first second : Fin genus) :
   intro i
   have equal := (((entries.get first).get second).get i).corrected_area
     (((retained.get first).get second).get i) polynomials
-  simpa only [samples,
-    Vector.DependentVector.ofFn_get, -eq_self, -iff_self] using equal
+  dsimp only [samples]
+  rewrite (config := {transparency := .default})
+    [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+  exact equal
 
 end Readings
 

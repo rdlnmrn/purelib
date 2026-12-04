@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodRelation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourChordPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PhysicalLoops
@@ -65,7 +64,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourSpanning
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

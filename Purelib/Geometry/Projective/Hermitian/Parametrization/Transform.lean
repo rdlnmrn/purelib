@@ -22,7 +22,6 @@ public import Purelib.RationalFunctions.Curve.Transform
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Projective.Line.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

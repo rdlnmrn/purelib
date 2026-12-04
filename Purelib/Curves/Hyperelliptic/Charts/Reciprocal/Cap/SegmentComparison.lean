@@ -1,11 +1,9 @@
 module
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Comparison
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -24,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -33,8 +30,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -60,7 +55,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 open Purelib.Data.Rat
 open Purelib.Geometry
@@ -78,7 +73,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ComparisonBounds (Bounds
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback (Preparation Sample)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Geometry.Rational.Affine (line)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 

@@ -8,7 +8,7 @@ public import Purelib.Data.CCL.Transducer.Emission.Step
 import Purelib.Data.CCL.Transducer.Mode.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact projective semantics of progressive arithmetic cursors

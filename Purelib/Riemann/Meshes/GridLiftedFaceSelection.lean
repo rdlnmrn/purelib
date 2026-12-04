@@ -17,7 +17,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
@@ -133,11 +132,11 @@ private theorem selected_cons_eq (keep : RegularFace bank → Bool) {face : Regu
           by
   by_cases kept : keep face = true
   · have equal := congrArg (fun result : Selection vertices edges keep (face :: faces) => result.selected.triangles)
-      (show select keep (.cons zero one tail) = _ from dif_pos kept)
-    exact equal.trans (if_pos kept).symm
+      (show select keep (.cons zero one tail) = _ from dite_eq_left kept)
+    exact equal.trans (ite_eq_left kept).symm
   · have equal := congrArg (fun result : Selection vertices edges keep (face :: faces) => result.selected.triangles)
-      (show select keep (.cons zero one tail) = _ from dif_neg kept)
-    exact equal.trans (if_neg kept).symm
+      (show select keep (.cons zero one tail) = _ from dite_eq_right kept)
+    exact equal.trans (ite_eq_right kept).symm
 
 /-- The original rejected triangle list keeps all four head triangles exactly when its face fails the predicate. -/
 private theorem rejected_cons_eq (keep : RegularFace bank → Bool) {face : RegularFace bank} {faces : List (RegularFace
@@ -150,11 +149,11 @@ private theorem rejected_cons_eq (keep : RegularFace bank → Bool) {face : Regu
           one.quad.secondTriangle :: (select keep tail).rejected.triangles := by
   by_cases kept : keep face = true
   · have equal := congrArg (fun result : Selection vertices edges keep (face :: faces) => result.rejected.triangles)
-      (show select keep (.cons zero one tail) = _ from dif_pos kept)
-    exact equal.trans (if_pos kept).symm
+      (show select keep (.cons zero one tail) = _ from dite_eq_left kept)
+    exact equal.trans (ite_eq_left kept).symm
   · have equal := congrArg (fun result : Selection vertices edges keep (face :: faces) => result.rejected.triangles)
-      (show select keep (.cons zero one tail) = _ from dif_neg kept)
-    exact equal.trans (if_neg kept).symm
+      (show select keep (.cons zero one tail) = _ from dite_eq_right kept)
+    exact equal.trans (ite_eq_right kept).symm
 
 end
 
@@ -170,7 +169,7 @@ theorem select_triangle_mem (keep : RegularFace bank → Bool) :
   | face :: _, .cons zero one tail, triangle, member => by
       rw [selected_cons_eq] at member
       by_cases kept : keep face = true
-      · rw [if_pos kept] at member
+      · rw [ite_eq_left kept] at member
         change triangle ∈ _ :: _ :: _ :: _ :: tail.triangles
         rcases Membership.mem_cons.mp member with rfl | member
         · exact List.mem_cons_self
@@ -184,7 +183,7 @@ theorem select_triangle_mem (keep : RegularFace bank → Bool) :
         rcases Membership.mem_cons.mp member with rfl | member
         · exact List.mem_cons_self
         exact List.mem_cons_of_mem _ (select_triangle_mem keep tail triangle member)
-      · rw [if_neg kept] at member
+      · rw [ite_eq_right kept] at member
         exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
           (List.mem_cons_of_mem _ (select_triangle_mem keep tail triangle member))))
 
@@ -201,11 +200,11 @@ theorem select_sum (keep : RegularFace bank → Bool) (value : OrientedTriangle 
   | face :: _, .cons zero one tail => by
       rw [selected_cons_eq, rejected_cons_eq]
       by_cases kept : keep face = true
-      · simp only [if_pos kept, LiftedFaces.triangles,
+      · simp only [ite_eq_left kept, LiftedFaces.triangles,
           CellBoundary.sumValues, -eq_self, -iff_self]
         rw [← select_sum keep value tail]
         ring1
-      · simp only [if_neg kept, LiftedFaces.triangles,
+      · simp only [ite_eq_right kept, LiftedFaces.triangles,
           CellBoundary.sumValues, -eq_self, -iff_self]
         rw [← select_sum keep value tail]
         ring1
@@ -232,18 +231,18 @@ theorem select_or_sum (first second : RegularFace bank → Bool)
       | false =>
           cases right : second face with
           | false =>
-              simp only [Bool.false_or, if_neg Bool.false_ne_true]
+              simp only [Bool.false_or, ite_eq_right Bool.false_ne_true]
               exact select_or_sum first second disjoint value tail
           | true =>
-              simp only [Bool.false_or, if_neg Bool.false_ne_true,
-                if_pos rfl, CellBoundary.sumValues, -eq_self, -iff_self]
+              simp only [Bool.false_or, ite_eq_right Bool.false_ne_true,
+                ite_eq_left rfl, CellBoundary.sumValues, -eq_self, -iff_self]
               rw [select_or_sum first second disjoint value tail]
               ring1
       | true =>
           cases right : second face with
           | false =>
-              simp only [Bool.or_false, if_neg Bool.false_ne_true,
-                if_pos rfl, CellBoundary.sumValues, -eq_self, -iff_self]
+              simp only [Bool.or_false, ite_eq_right Bool.false_ne_true,
+                ite_eq_left rfl, CellBoundary.sumValues, -eq_self, -iff_self]
               rw [select_or_sum first second disjoint value tail]
               ring1
           | true => exact (disjoint face left right).elim
@@ -253,7 +252,7 @@ private theorem select_false_triangles : {faces : List (RegularFace bank)} →
     (lifts : LiftedFaces vertices edges faces) → (select (fun _ => false) lifts).selected.triangles = []
   | _, .nil => rfl
   | _, .cons zero one tail => by
-      rw [selected_cons_eq, if_neg Bool.false_ne_true]
+      rw [selected_cons_eq, ite_eq_right Bool.false_ne_true]
       exact select_false_triangles tail
 
 /-- A true finite-list Boolean search has an explicit original member satisfying the test. -/

@@ -2,17 +2,17 @@ module
 
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
 public import Purelib.Polynomial.Dense.Gaussian.Companion.Arithmetic.Bounds
-import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Recursive arithmetic on original polynomial residual channels
 
@@ -164,7 +164,7 @@ theorem result_sample (arithmetic : Arithmetic operation first second) (index : 
 /-- Every actual output reading satisfies the polynomial residual bound computed from both same stored input bounds. -/
 theorem sample_residual (arithmetic : Arithmetic operation first second) (index : Nat) :
     normSq (arithmetic.polynomial.eval (arithmetic.result.sample index)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius arithmetic.residualScale index := by
+      quarterRadius arithmetic.residualScale index := by
   have estimate := arithmetic.bounds.normSq_polynomial_le
     (arithmetic.first.source.sample index) (arithmetic.second.source.sample index)
     (arithmetic.first.source.sample_bounded index) (arithmetic.second.source.sample_bounded index)
@@ -178,9 +178,9 @@ theorem sample_residual (arithmetic : Arithmetic operation first second) (index 
   rewrite [arithmetic.result_sample index]
   exact estimate.trans (paid.trans_eq (by
     rewrite [arithmetic.residualScale_eq,
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     ring0))
 
 /-- Retain the actual computed arithmetic result program as input evidence for a later original-channel operation. -/

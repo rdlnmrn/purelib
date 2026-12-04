@@ -21,7 +21,6 @@ import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Fin.Bijection.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

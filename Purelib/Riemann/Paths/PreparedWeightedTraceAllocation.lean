@@ -2,13 +2,12 @@ module
 
 import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Riemann.Integration.PreparedWeightedCoefficientBudget
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -22,8 +21,7 @@ The source and origin ceilings and resampling scale are fixed inputs. -/
 namespace Purelib.Riemann.Paths.PreparedWeightedTraceAllocation
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 open Purelib.Approximation in

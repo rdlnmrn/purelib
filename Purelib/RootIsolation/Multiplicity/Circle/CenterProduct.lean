@@ -227,8 +227,8 @@ public theorem result_eq_prepare {polynomial : CoefficientPolynomial} {ambient :
     (⟨state, selection⟩ : (next : WindingOneState polynomial ambient) ×
       Selection track current radius positive next) = prepare track current radius positive := by
   cases selection with
-  | reused accurate => unfold prepare; rw [dif_pos accurate]
-  | refined needed => unfold prepare; rw [dif_neg needed]
+  | reused accurate => unfold prepare; rw [dite_eq_left accurate]
+  | refined needed => unfold prepare; rw [dite_eq_right needed]
 
 /-- Read whether the exact selected state was reused without invoking its strict refiner. -/
 @[expose] public def isReused {polynomial : CoefficientPolynomial} {ambient : Box}
@@ -323,9 +323,9 @@ public theorem prepare_eq {polynomial : CoefficientPolynomial} {clearance : Cert
   dsimp only
   by_cases accurate : (locations.refinementAt (request.trackIndex index)).next.box.diagonalSq ≤
       request.residualRadius ^ 2
-  · rewrite [dif_pos accurate, dif_pos accurate]
+  · rewrite [dite_eq_left accurate, dite_eq_left accurate]
     rfl
-  · rewrite [dif_neg accurate, dif_neg accurate]
+  · rewrite [dite_eq_right accurate, dite_eq_right accurate]
     rfl
 
 /-- Restore the complete current sample procedure from its same typed selected-state evidence. -/
@@ -338,8 +338,8 @@ public theorem ofState_eq_prepare {polynomial : CoefficientPolynomial} {clearanc
       request.residualRadius_positive state) :
     ofState locations request index state selection = prepare locations request index := by
   cases selection with
-  | reused accurate => rw [prepare_eq, dif_pos accurate]
-  | refined needed => rw [prepare_eq, dif_neg needed]
+  | reused accurate => rw [prepare_eq, dite_eq_left accurate]
+  | refined needed => rw [prepare_eq, dite_eq_right needed]
 
 /-- The stored sample belongs to its actual returned original box. -/
 public theorem inside {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}

@@ -8,10 +8,7 @@ public import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Data.List.GetD
 import Purelib.Data.List.Reverse
 
-import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

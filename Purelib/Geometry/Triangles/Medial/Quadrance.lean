@@ -9,7 +9,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 
 open Purelib.Geometry
 
@@ -20,7 +19,7 @@ open Purelib.Geometry.Plane.Point.Affine
 open Purelib.Geometry.Triangles
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 10: the median triangle

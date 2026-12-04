@@ -1,18 +1,14 @@
 module
 
 public import Purelib.Approximation.Rational.Grid.Basic
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.Bounds
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -31,8 +27,6 @@ namespace Purelib.Approximation.Rational.Grid.Bounds
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Data.Rat
-open Purelib.Data.Gaussian
-open Purelib.Data.GaussianInt
 open Purelib.Geometry.Rational
 
 /-- Squared coordinate error of nearest rounding to a positive natural grid. -/

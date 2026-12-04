@@ -38,7 +38,6 @@ import Purelib.Curves.Legendre.Paths
 public import Purelib.Riemann.Periods.PeriodTheorem
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Vector.Basic
@@ -227,7 +226,7 @@ def ratio {parameter : Gaussian}
     data.toFibreData.rawPeriods 1 = data.bPeriod := by
   unfold toFibreData Periods.Fibre.FibreData.rawPeriods
     Periods.Fibre.FibreData.rawRefinement bPeriod
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
   rfl
 
 end
@@ -268,7 +267,7 @@ def normalized_a_mul_ratio {curve :
     have identity := inverse.right_identity 0 0
     have matrixToScalar : Equivalence.NamedEquivalent
         (matrixMul periods.aMatrix inverse.adjugate 0 0).name scalar.name := by
-      rw [scaleIdentity_apply, if_pos rfl] at identity
+      rw [scaleIdentity_apply, ite_eq_left rfl] at identity
       exact identity
     exact Equivalence.NamedEquivalent.trans
       (Equivalence.NamedEquivalent.symm (by
@@ -645,7 +644,7 @@ open Purelib.Approximation.Gaussian in
 @[simp] theorem fractionalVector_one (tau : Coherent.CoherentNamed) :
     fractionalVector tau 1 = tau := by
   unfold fractionalVector
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 open Purelib in
 /-- Read one row of the integral matrix action on the retained fractional vector. -/

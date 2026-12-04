@@ -29,7 +29,6 @@ import Purelib.Data.GaussianInt.Constants
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Power
-import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

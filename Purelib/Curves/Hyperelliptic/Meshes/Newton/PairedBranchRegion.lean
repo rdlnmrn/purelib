@@ -1,9 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -19,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.BilinearHoleRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.HoleSewing
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PairedHoleSewing
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonOriginalAnnularFaces
@@ -42,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -51,7 +46,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces

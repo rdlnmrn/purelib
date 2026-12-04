@@ -2,16 +2,15 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import all Purelib.Data.Gaussian.Power.Residual.Bounds
+import Purelib.Data.Gaussian.Power.Residual.Bounds
 
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
-import all Purelib.Data.Rat.Fraction.Order
+import Purelib.Data.Rat.Fraction.Order
 
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Segment
 
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Power.Gaussian
 public import Purelib.RootIsolation.Power.Unit.Box
 import Purelib.RootIsolation.Power.Unit.Box.Residual

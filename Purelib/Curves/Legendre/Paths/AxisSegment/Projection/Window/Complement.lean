@@ -477,9 +477,9 @@ theorem prepareCrossingComplements_crossings {start finish : Gaussian} {segment 
           packet.2.1 = zero.prepareCrossingOverlap avoidsZero avoidsOne (Or.inl rfl) startZero finishZero := by
   unfold prepareCrossingComplements
   by_cases positive : 0 < segment.projectionVelocity slope
-  · rewrite [dif_pos positive]
+  · rewrite [dite_eq_left positive]
     exact ⟨rfl, rfl⟩
-  · rewrite [dif_neg positive]
+  · rewrite [dite_eq_right positive]
     exact ⟨rfl, rfl⟩
 
 end Purelib.Curves.Legendre.Paths.AxisSegment.ProjectionCollision

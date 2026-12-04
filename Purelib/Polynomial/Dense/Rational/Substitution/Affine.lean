@@ -1,4 +1,5 @@
 module
+public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.Nat.Order
@@ -12,7 +13,6 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Division
 import Purelib.Polynomial.Dense.Rational.Extensionality
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
@@ -244,6 +244,72 @@ theorem subst_remainder (dividend divisor : CoefficientPolynomial) (origin slope
       · intro point
         rw [subst_eval, subst_eval, subst_eval, subst_eval]
         exact Basic.DensePolynomial.divMod_eval_equation dividend divisor _
+
+open Purelib.Polynomial.Dense
+
+/-- A constant coefficient has zero formal derivative in the original finite Horner jet. -/
+private theorem derivative_constant (constant point : Fraction.Rational) :
+    (Derivative.derivative (Basic.DensePolynomial.constant constant)).eval point = 0 := by
+  rewrite [Derivative.eval_derivative]
+  dsimp only [Basic.DensePolynomial.constant, Derivative.evalDerivativeCoeffs, List.foldl,
+    Derivative.evalDerivativeStep]
+  ring1
+
+/-- The original affine coefficient pair has its true retained slope as formal derivative. -/
+private theorem derivative_linear (origin slope point : Fraction.Rational) :
+    (Derivative.derivative (linear origin slope)).eval point = slope := by
+  rewrite [Derivative.eval_derivative]
+  dsimp only [linear, Derivative.evalDerivativeCoeffs, List.foldl, Derivative.evalDerivativeStep]
+  ring1
+
+/-- Each actual affine Horner step obeys the finite product rule on its same coefficient tables. -/
+private theorem derivative_step (origin slope point : Fraction.Rational)
+    (accumulator : CoefficientPolynomial) (coefficient : Fraction.Rational) :
+    (Derivative.derivative (step origin slope accumulator coefficient)).eval point =
+      (Derivative.derivative accumulator).eval point * (origin + slope * point) + accumulator.eval point * slope := by
+  rewrite [step, Derivative.eval_derivative_add, Derivative.eval_derivative_mul,
+    Derivative.derivative_normalize, derivative_constant, linear_eval, derivative_linear]
+  ring1
+
+/-- The retained affine Horner fold propagates the same scalar derivative jet with its actual slope factor. -/
+private theorem fold_derivative (origin slope point : Fraction.Rational) :
+    ∀ (coefficients : List Fraction.Rational) (accumulator : CoefficientPolynomial)
+      (value derivative : Fraction.Rational), accumulator.eval point = value →
+      (Derivative.derivative accumulator).eval point = slope * derivative →
+      (Derivative.derivative (coefficients.foldl (step origin slope) accumulator)).eval point =
+        slope * (coefficients.foldl (Derivative.evalDerivativeStep (origin + slope * point))
+          (value, derivative)).2
+  | [], _, _, _, _, same => same
+  | coefficient :: remaining, accumulator, value, derivative, actualValue, actualDerivative => by
+      dsimp only [List.foldl_cons]
+      apply fold_derivative origin slope point remaining
+        (step origin slope accumulator coefficient) (value * (origin + slope * point) + coefficient)
+        (derivative * (origin + slope * point) + value)
+      · rewrite [step, Basic.DensePolynomial.eval_add, Basic.DensePolynomial.eval_mul,
+          Basic.DensePolynomial.eval_normalize, Basic.DensePolynomial.eval_constant, linear_eval, actualValue]
+        rfl
+      · rewrite [derivative_step, actualValue, actualDerivative]
+        ring1
+
+/-- The actual finite affine-substitution algorithm has the genuine formal derivative chain rule.
+
+The original normalized coefficient spine and the existing affine Horner
+step stay unchanged. Product-rule induction follows that same finite fold,
+including zero slopes, then the original derivative jet removes only the
+representation's leading zeros. No pointwise equality is differentiated.
+-/
+theorem derivative_eval (polynomial : CoefficientPolynomial) (origin slope point : Fraction.Rational) :
+    (Derivative.derivative (subst polynomial origin slope)).eval point =
+      slope * (Derivative.derivative polynomial).eval (origin + slope * point) := by
+  have actual := fold_derivative origin slope point polynomial.normalize.coeffs 0 0 0
+    (Basic.DensePolynomial.eval_zero point) (by
+      rewrite [Derivative.eval_derivative]
+      change 0 = slope * 0
+      ring1)
+  change (Derivative.derivative (subst polynomial origin slope)).eval point =
+    slope * (Derivative.evalDerivativeCoeffs (origin + slope * point) polynomial.normalize.coeffs).2 at actual
+  rewrite [Derivative.evalDerivativeCoeffs_normalize, ← Derivative.eval_derivative] at actual
+  exact actual
 
 end
 

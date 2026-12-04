@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Winding.Circle
 import Purelib.RationalFunctions.Winding.Circle
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.HalfPlane
 import Purelib.Data.Gaussian.Power
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Tactic.Ring
 
 /-!

@@ -448,9 +448,9 @@ private theorem next_value_imaginary_upper_of_one_add_i_digit
     calc
       -rho.im = (1 / 2 : Fraction.Rational) * (2 * (-rho.im)) := by
         rw [half_two_mul]
-      _ = (1 / 2 : Fraction.Rational) * (-(2 * rho.im)) := by
-        congr 1
-        ring1
+      _ = (1 / 2 : Fraction.Rational) * (-(2 * rho.im)) :=
+        congrArg (fun value : Fraction.Rational => (1 / 2 : Fraction.Rational) * value)
+          (Ring.Multiplication.mul_neg (2 : Fraction.Rational) rho.im)
       _ < (1 / 2 : Fraction.Rational) * Gaussian.Norm.Basic.normSq rho := scaled
   have divided :=
     (Field.div_lt_iff_pos rhoPositive).2 scaledUpper
@@ -485,7 +485,7 @@ theorem successor_signs_of_one_add_i
     have digitAtMostMinusOne : followingDigit.re ≤ -1 := by omega
     have castDigitAtMostMinusOne :
         (followingDigit.re : Fraction.Rational) ≤ -1 :=
-      (Fraction.Cast.Order.intCast_le_intCast_iff_direct _ _).2
+      (Fraction.Cast.Order.intCast_le_intCast_iff_direct followingDigit.re (-1)).2
         digitAtMostMinusOne
     have valueStrict : following.value.re < -(1 / 2 : Fraction.Rational) := by
       have first := Arithmetic.add_le_add_right_direct
@@ -509,7 +509,7 @@ theorem successor_signs_of_one_add_i
     have oneLeDigit : 1 ≤ followingDigit.im := by omega
     have oneLeCast : (1 : Fraction.Rational) ≤
         (followingDigit.im : Fraction.Rational) :=
-      (Fraction.Cast.Order.intCast_le_intCast_iff_direct _ _).2
+      (Fraction.Cast.Order.intCast_le_intCast_iff_direct (1 : Int) followingDigit.im).2
         oneLeDigit
     have valueLower : (1 / 2 : Fraction.Rational) ≤ following.value.im := by
       have first := Arithmetic.add_le_add_right_direct
@@ -958,8 +958,8 @@ private theorem next_residual_real_lower_strict_of_one_sub_i
     have bound := quarter_add_square_lt_twice_of_half_interval magnitude
       magnitudeLower magnitudeUpper
     convert bound using 1
-    all_goals dsimp only [magnitude]
-    all_goals ring1
+    dsimp only [magnitude]
+    ring1
   have followingNonzero : following.value ≠ 0 := by
     intro followingZero
     have lower := Geometry.next_normSq_ge_two fraction nonterminal
@@ -1152,8 +1152,8 @@ private theorem
     have bound := quarter_add_square_lt_twice_of_half_interval magnitude
       magnitudeLower magnitudeUpper
     convert bound using 1
-    all_goals dsimp only [magnitude]
-    all_goals ring1
+    dsimp only [magnitude]
+    ring1
   have followingNonzero : following.value ≠ 0 := by
     intro followingZero
     have lower := Geometry.next_normSq_ge_two fraction nonterminal
@@ -2308,7 +2308,6 @@ private theorem exceptionalC01_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c10
     | exact Or.inl ForbiddenSmallSuccessor.c12
     | exact Or.inl ForbiddenSmallSuccessor.c16
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2329,7 +2328,6 @@ private theorem exceptionalC02_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c07
     | exact Or.inl ForbiddenSmallSuccessor.c14
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, 5, 1⟩` with following digit `⟨2, 0⟩`.
@@ -2345,7 +2343,6 @@ private theorem exceptionalC03_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c08
     | exact Or.inl ForbiddenSmallSuccessor.c11
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2366,7 +2363,6 @@ private theorem exceptionalC04_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c12
     | exact Or.inl ForbiddenSmallSuccessor.c16
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, 1, -5⟩` with following digit `⟨1, -1⟩`.
@@ -2385,7 +2381,6 @@ private theorem exceptionalC05_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c05
     | exact Or.inl ForbiddenSmallSuccessor.c07
     | exact Or.inl ForbiddenSmallSuccessor.c14
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2402,7 +2397,6 @@ private theorem exceptionalC06_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c08
     | exact Or.inl ForbiddenSmallSuccessor.c11
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2423,7 +2417,6 @@ private theorem exceptionalC07_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c07
     | exact Or.inl ForbiddenSmallSuccessor.c14
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, -5, -1⟩` with following digit `⟨-1, -1⟩`.
@@ -2442,7 +2435,6 @@ private theorem exceptionalC08_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c19
     | exact Or.inl ForbiddenSmallSuccessor.c25
     | exact Or.inl ForbiddenSmallSuccessor.c26
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2459,7 +2451,6 @@ private theorem exceptionalC09_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c06
     | exact Or.inl ForbiddenSmallSuccessor.c20
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2480,7 +2471,6 @@ private theorem exceptionalC10_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c12
     | exact Or.inl ForbiddenSmallSuccessor.c16
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, -5, 1⟩` with following digit `⟨-1, 1⟩`.
@@ -2499,7 +2489,6 @@ private theorem exceptionalC11_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c24
     | exact Or.inl ForbiddenSmallSuccessor.c27
     | exact Or.inl ForbiddenSmallSuccessor.c28
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2516,7 +2505,6 @@ private theorem exceptionalC12_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c09
     | exact Or.inl ForbiddenSmallSuccessor.c23
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2536,7 +2524,6 @@ private theorem exceptionalC13_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c05
     | exact Or.inl ForbiddenSmallSuccessor.c07
     | exact Or.inl ForbiddenSmallSuccessor.c14
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2557,7 +2544,6 @@ private theorem exceptionalC14_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c25
     | exact Or.inl ForbiddenSmallSuccessor.c26
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, 1, -5⟩` with following digit `⟨0, -2⟩`.
@@ -2573,7 +2559,6 @@ private theorem exceptionalC15_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c06
     | exact Or.inl ForbiddenSmallSuccessor.c20
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2593,7 +2578,6 @@ private theorem exceptionalC16_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c10
     | exact Or.inl ForbiddenSmallSuccessor.c12
     | exact Or.inl ForbiddenSmallSuccessor.c16
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2614,7 +2598,6 @@ private theorem exceptionalC17_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c27
     | exact Or.inl ForbiddenSmallSuccessor.c28
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, 1, 5⟩` with following digit `⟨0, 2⟩`.
@@ -2630,7 +2613,6 @@ private theorem exceptionalC18_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c09
     | exact Or.inl ForbiddenSmallSuccessor.c23
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2650,7 +2632,6 @@ private theorem exceptionalC19_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c24
     | exact Or.inl ForbiddenSmallSuccessor.c27
     | exact Or.inl ForbiddenSmallSuccessor.c28
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2671,7 +2652,6 @@ private theorem exceptionalC20_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c25
     | exact Or.inl ForbiddenSmallSuccessor.c26
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, -5, 1⟩` with following digit `⟨-2, 0⟩`.
@@ -2687,7 +2667,6 @@ private theorem exceptionalC21_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c18
     | exact Or.inl ForbiddenSmallSuccessor.c21
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2708,7 +2687,6 @@ private theorem exceptionalC22_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c27
     | exact Or.inl ForbiddenSmallSuccessor.c28
     | exact Or.inr (Or.inl (by constructor))
-    | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
 /-- Classify the second pullback of the exceptional form `⟨6, 4, -1, -5⟩` with following digit `⟨-1, -1⟩`.
@@ -2727,7 +2705,6 @@ private theorem exceptionalC23_second_classification
     | exact Or.inl ForbiddenSmallSuccessor.c19
     | exact Or.inl ForbiddenSmallSuccessor.c25
     | exact Or.inl ForbiddenSmallSuccessor.c26
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 
@@ -2744,7 +2721,6 @@ private theorem exceptionalC24_second_classification
   cases small <;> first
     | exact Or.inl ForbiddenSmallSuccessor.c18
     | exact Or.inl ForbiddenSmallSuccessor.c21
-    | exact Or.inr (Or.inl (by constructor))
     | exact Or.inr (Or.inr (Or.inl (by constructor)))
     | exact Or.inr (Or.inr (Or.inr (by decide)))
 

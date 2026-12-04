@@ -3,6 +3,7 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Grid.Basic
 import Purelib.Approximation.Rational.Grid.Basic
+import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Approximation.Rational.QuadraticTarget.Basic
 import Purelib.Data.Gaussian.Fraction.NaturalDenominator
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -20,11 +21,9 @@ public import Purelib.RootIsolation.Winding.Bounds.Residual
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -38,6 +37,7 @@ import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Polynomial.Elimination.Axis.Certificate
 
 /-!
 # Denominator-controlled root approximation
@@ -67,7 +67,7 @@ structure Output
       Nat}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p)
-    (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
     (current : State.Raw.RawWindingState p ambient) (epsilon : Fraction.Rational) where
   /-- The original checked Newton-band extraction for the retained input state and accuracy. -/ extracted :
     Newton.Band.Basic.Output squarefree current epsilon
@@ -93,7 +93,7 @@ constructive_injectivity Output
       Nat}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p)
-    (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
     (current : State.Raw.RawWindingState p ambient) {epsilon : Fraction.Rational}
     (epsilonPositive : 0 < epsilon) :
     Output degreeAtLeastTwo squarefree elimination current epsilon := by
@@ -142,7 +142,7 @@ residual coefficient. -/
       Nat}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p)
-    (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
     (current : State.Raw.RawWindingState p ambient) (target : Fraction.Rational) :
     Output degreeAtLeastTwo squarefree elimination current
       (Rational.QuadraticTarget.Basic.targetEpsilon (2 * Bounds.Box.denseLipschitzBound p ambient)
@@ -157,7 +157,7 @@ theorem approximateTarget_residual_le
       Nat}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p)
-    (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
     (current : State.Raw.RawWindingState p ambient) {target : Fraction.Rational}
     (targetPositive : 0 < target) :
     Gaussian.Basic.Canonical.normSq (p.eval
@@ -171,5 +171,39 @@ theorem approximateTarget_residual_le
     (approximateTarget degreeAtLeastTwo squarefree elimination current
       target).residual_le.trans
       (Rational.QuadraticTarget.Basic.coefficient_mul_targetEpsilon_sq_le coefficientPositive targetPositive)
+
+/-- Explicit upper bound on the denominator of the retained grid fraction in terms of the extracted band radius. -/
+theorem Output.denominator_le
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {degreeBound : Nat}
+    {degreeAtLeastTwo : 2 ≤ p.natDegree}
+    {squarefree : Squarefree.Basic.SquarefreeCertificate p}
+    {elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound}
+    {current : State.Raw.RawWindingState p ambient} {epsilon : Fraction.Rational}
+    (output : Output degreeAtLeastTwo squarefree elimination current epsilon) :
+    (output.fraction.denominator : Fraction.Rational) ≤
+      (1 / 2 : Fraction.Rational) / output.extracted.radius + 1 := by
+  rw [output.fraction_eq]
+  exact Rational.Grid.Basic.gridDenominator_le output.extracted.radiusPositive
+
+/-- Explicit upper bound on the height (squared denominator) of the retained grid fraction in terms of the extracted
+band radius. -/
+theorem Output.height_le
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {degreeBound : Nat}
+    {degreeAtLeastTwo : 2 ≤ p.natDegree}
+    {squarefree : Squarefree.Basic.SquarefreeCertificate p}
+    {elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound}
+    {current : State.Raw.RawWindingState p ambient} {epsilon : Fraction.Rational}
+    (output : Output degreeAtLeastTwo squarefree elimination current epsilon) :
+    (output.fraction.height : Fraction.Rational) ≤
+      ((1 / 2 : Fraction.Rational) / output.extracted.radius + 1) ^ 2 := by
+  have hDenLe := output.denominator_le
+  have hDenNonneg : (0 : Fraction.Rational) ≤ (output.fraction.denominator : Fraction.Rational) :=
+    (Fraction.Cast.Order.natCast_pos_direct output.fraction.denominatorPositive).le
+  have hHeightCast : (output.fraction.height : Fraction.Rational) =
+      (output.fraction.denominator : Fraction.Rational) ^ 2 := by
+    change ((output.fraction.denominator ^ 2 : Nat) : Fraction.Rational) = _
+    rw [pow_two, pow_two, Fraction.Cast.natCast_mul_direct]
+  rw [hHeightCast]
+  exact Fraction.Order.Arithmetic.pow_le_pow_direct hDenNonneg hDenLe 2
 
 end Purelib.RootIsolation.Approximation.Denominator

@@ -93,7 +93,7 @@ theorem geometricPrefix_eval_eq_prefix (z : Gaussian.Basic.Canonical) (degree : 
     rw [Truncation.coefficientCoefficients_drop]
     change Basic.coefficient (geometricPrefix degree) (degree + 1 +
       tailDegree) = 0
-    rw [geometricPrefix_coefficient, if_neg (by omega), if_neg (by omega)]
+    rw [geometricPrefix_coefficient, ite_eq_right (by omega), ite_eq_right (by omega)]
   rw [tailZero]
   apply Gaussian.Basic.ext <;>
     simp only [Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.mul_re, Gaussian.Basic.mul_im,

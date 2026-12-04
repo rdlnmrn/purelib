@@ -3,6 +3,8 @@ module
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Program
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Bounds
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Jet
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.PowerJet
+public import Purelib.Approximation.Gaussian.Geometric.Enclosure
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Program
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Dyadic
@@ -11,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Bounds
 import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 import Purelib.Integration.Polynomial.Gaussian.Path.Errors
 import Purelib.Integration.Polynomial.Gaussian.Path.ConstantComparison
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -20,6 +21,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Approximation.Rational.Request.Common
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual finite Laurent observations on the retained total-form circle banks -/
 
 public section
@@ -39,6 +41,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives (ParameterPrimitives)
+open Primitives.OddPower (clearingDegree jetOrder)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
@@ -49,8 +52,10 @@ open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Rational.Request
+open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence.Observation
+open Purelib.Approximation.Gaussian.Equivalence.Observation.Reading (SumParts)
 open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Geometry.Gaussian.UnitCircle
@@ -62,6 +67,341 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2}
   {actual : { value : RationalCurve // value = circle base }}
   {depth : Nat} {left right : Endpoint} {target : Fraction.Rational}
+
+/-- Prepare the prepared coefficient's exact root, finite Horner values and guarded factor once. -/
+private def withPowerData {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    (prepared : Preparation cap parameter inside) (order : Nat)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet)
+    (inSquare : (Geometry.Rational.Box.symmetric setup.1.val setup.1.property.le).Contains
+      (Primitives.point curve parameter)) {Result : Type 1}
+    (next : (regular : Owners.Point cap (Primitives.point curve parameter)) →
+      prepared.1.certificate = regular.certificate →
+      (coefficient : { value : Canonical // value = Evaluation.eval jet.val (Primitives.point curve parameter) }) →
+      { value : Canonical // value = Evaluation.eval remainder.val (Primitives.point curve parameter) } →
+      Division.Prepared (origin.certificate.value.add
+        (prepared.1.certificate.value.mul (Coherence.exact coefficient.val))) → Result) : Result :=
+  let point := Primitives.point curve parameter
+  let regular := Owners.Point.build cap point inside prepared.1
+  have same := (Owners.Point.build_certificate cap point inside prepared.1).symm
+  let coefficient : { value : Canonical // value = Evaluation.eval jet.val point } :=
+    ⟨Evaluation.eval jet.val point, rfl⟩
+  let residual : { value : Canonical // value = Evaluation.eval remainder.val point } :=
+    ⟨Evaluation.eval remainder.val point, rfl⟩
+  let factor := setup.2 point inside prepared.1 coefficient inSquare
+  next regular same coefficient residual factor
+
+/-- The original occurrence's parameter has the squared radius of its literal retained circle. -/
+theorem powerParameter_normSq (index : Fin (dyadicEdges depth left right).length) :
+    Norm.Basic.normSq (actual.val.point ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter) =
+      Norm.Basic.normSq base := by
+  rewrite [actual.property]
+  exact point_normSq base _
+
+/-- Pay the odd-power expansion of one original circle reading inside the computed factor square.
+
+The actual edge supplies its parameter and regular certificate. The base
+quadrance pays the common square via the original circle and cap power maps.
+The same value of the finite jet prepares the factor and the exact expansion,
+using the original signed origin and the original nonzero circle. The one
+expanded request retains both operand readings and compares its whole
+sample with the supplied reading at their requested accuracy.
+-/
+def powerJetAt (stored : Readings differential cap base unitBound collarBound actual depth left right target)
+    (index : Fin (dyadicEdges depth left right).length) (nonzero : base ≠ 0) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet) (radiusBound : Norm.Basic.normSq base ≤ setup.1.val ^ 2)
+    (expandedTarget : Fraction.Rational) (expandedPositive : 0 < expandedTarget)
+    (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
+    let reading := stored.get index
+    let parameter := actual.val.point ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter
+    (expansion : Coefficient.PoweredJetExpansion reading.2.1 order jet.val origin) ×
+      let principal := Coefficient.poweredPrincipal differential order jet.val origin parameter
+      (requested : Request (principal.add expansion.1) expandedTarget) ×
+        SumParts principal expansion.1 requested.reading ×
+        Comparison reading.request.reading requested.reading accuracy := by
+  let edge := (dyadicEdges depth left right)[index.val]'index.isLt
+  let time := edge.left.parameter
+  let parameter := actual.val.point time
+  let reading := stored.get index
+  have quadrance := powerParameter_normSq (actual := actual) index
+  have inSquare := Primitives.point_in_square curve parameter (quadrance.trans_le unitBound)
+    setup.1.val setup.1.property.le (quadrance.trans_le radiusBound)
+  refine withPowerData reading.1 order origin jet remainder setup inSquare ?_
+  intro regular same coefficient residual factor
+  let principal := Coefficient.poweredPrincipal differential order jet.val origin parameter
+  let expansion := Coefficient.powerJet reading.1 reading.2.1 order (point_nonzero base nonzero actual time)
+    bound regular same origin jet remainder coefficient residual factor ⟨principal, rfl⟩
+  let observed := Request.buildSum principal expansion.1 expandedTarget expandedPositive
+  exact ⟨expansion, observed.1, observed.2,
+    Comparison.build reading.request.reading observed.1.reading expansion.2 accuracy positive⟩
+
+/-- The paid expansion and both actual operand observations of one original cap reading. -/
+abbrev PoweredJet {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    (reading : Reading differential cap parameter inside target) (order : Nat)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (upper expandedTarget accuracy : Fraction.Rational) :=
+  (expanded : Coefficient.PoweredJetExpansion reading.2.1 order jet.val origin) ×
+    let principal := Coefficient.poweredPrincipal differential order jet.val origin parameter
+    TailBound expanded.1 upper ×
+      (requested : Request (principal.add expanded.1) expandedTarget) ×
+        SumParts principal expanded.1 requested.reading ×
+        Comparison reading.request.reading requested.reading accuracy
+
+/-- The original powered expansion and both sum observations over a retained coefficient.
+
+The same coefficient supplies the principal-plus-correction equivalence.
+The original sum request retains each operand at its actual observed state.
+-/
+abbrev PoweredObservation {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    {prepared : Preparation cap parameter inside} (cached : Coefficient differential prepared) (order : Nat)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (upper expandedTarget : Fraction.Rational)
+    (principal : CoherentNamed := Coefficient.poweredPrincipal differential order jet.val origin parameter) :=
+  (expanded : Coefficient.PoweredJetExpansion cached order jet.val origin) ×
+    TailBound expanded.1 upper ×
+      (requested : Request (principal.add expanded.1) expandedTarget) ×
+        SumParts principal expanded.1 requested.reading
+
+/-- Prepare the original powered correction and its uniform bound from the same coefficient. -/
+private def expandPoweredJet {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    (prepared : Preparation cap parameter inside) (cached : Coefficient differential prepared)
+    (nonzero : parameter ≠ 0)
+    (parameterUnit : Norm.Basic.normSq parameter ≤ 1) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet)
+    (inSquare : (Geometry.Rational.Box.symmetric setup.1.val setup.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (error : Coefficient.PoweredJetBounds differential order origin jet remainder)
+    (near : (Geometry.Rational.Box.symmetric error.1.1.val error.1.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (principal : {value : CoherentNamed //
+      value = Coefficient.poweredPrincipal differential order jet.val origin parameter} :=
+        ⟨Coefficient.poweredPrincipal differential order jet.val origin parameter, rfl⟩) :
+    (expanded : Coefficient.PoweredJetExpansion cached order jet.val origin) × TailBound expanded.1 error.upper := by
+  refine withPowerData prepared order origin jet remainder setup inSquare ?_
+  intro regular same coefficient residual factor
+  exact Coefficient.powerJetBounded prepared cached order nonzero
+    bound regular same origin jet remainder coefficient residual factor error parameterUnit
+    near principal
+
+/-- Observe the original powered expansion from the supplied prepared coefficient.
+
+The cap factor, exact principal and bounded correction use the existing
+original factories. The requested sum is the original paired observation
+of these same two channels.
+-/
+def observePoweredJet {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    (prepared : Preparation cap parameter inside) (cached : Coefficient differential prepared)
+    (nonzero : parameter ≠ 0)
+    (parameterUnit : Norm.Basic.normSq parameter ≤ 1) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet)
+    (inSquare : (Geometry.Rational.Box.symmetric setup.1.val setup.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (error : Coefficient.PoweredJetBounds differential order origin jet remainder)
+    (near : (Geometry.Rational.Box.symmetric error.1.1.val error.1.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (expandedTarget : Fraction.Rational) (expandedPositive : 0 < expandedTarget)
+    (principal : {value : CoherentNamed //
+      value = Coefficient.poweredPrincipal differential order jet.val origin parameter} :=
+        ⟨Coefficient.poweredPrincipal differential order jet.val origin parameter, rfl⟩) :
+    PoweredObservation cached order origin jet error.upper expandedTarget principal.val :=
+  let bounded := expandPoweredJet prepared cached nonzero parameterUnit order bound origin jet remainder
+    setup inSquare error near principal
+  let observed := Request.buildSum principal.val bounded.1.1 expandedTarget expandedPositive
+  ⟨bounded.1, bounded.2, observed.1, observed.2⟩
+
+/-- The original powered expansion and a strict enclosure of its whole sum.
+
+The original correction and its uniform tail bound are available on
+demand. The saved coefficient program provides the whole-sum enclosure.
+-/
+abbrev PoweredEnclosure {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    {prepared : Preparation cap parameter inside} (cached : Coefficient differential prepared) (order : Nat)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (upper precision : Fraction.Rational) :=
+  Thunk ((expanded : Coefficient.PoweredJetExpansion cached order jet.val origin) × TailBound expanded.1 upper) ×
+    {value : Geometric.Enclosure cached.channel // value.ball.radiusSq < precision}
+
+/-- Compare the requested original powered sum with the retained geometric coefficient program. -/
+@[noinline, nospecialize] private def PoweredEnclosure.compareWhole {parameter : Canonical}
+    {inside : collar.box.Contains (Primitives.point curve parameter)}
+    {prepared : Preparation cap parameter inside} {cached : Coefficient differential prepared}
+    {order : Nat} {origin : Owners.Point cap 0}
+    {jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order)} {upper precision : Fraction.Rational}
+    (observation : PoweredEnclosure cached order origin jet upper precision)
+    (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
+    let principal := Coefficient.poweredPrincipal differential order jet.val origin parameter
+    let sum := principal.add observation.1.get.1.1
+    Equivalence.Comparison (Name.Sampling.approximation sum.name)
+      (Name.Sampling.approximation observation.2.val.source.toApproximation.toNamed) leftStart rightStart target :=
+  (observation.1.get.1.2.symm.trans observation.2.val.equivalent).compare leftStart rightStart target positive
+
+/-- Read the whole powered sum with the acquired program and ball.
+
+The exact transport is invoked when comparing the enclosure with the
+original powered name. Ball extraction uses the retained coefficient.
+-/
+@[inline] def PoweredEnclosure.whole {parameter : Canonical}
+    {inside : collar.box.Contains (Primitives.point curve parameter)}
+    {prepared : Preparation cap parameter inside} {cached : Coefficient differential prepared}
+    {order : Nat} {origin : Owners.Point cap 0}
+    {jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order)} {upper precision : Fraction.Rational}
+    (observation : PoweredEnclosure cached order origin jet upper precision) :
+    let principal := Coefficient.poweredPrincipal differential order jet.val origin parameter
+    {value : Geometric.Enclosure (principal.add observation.1.get.1.1) // value.ball.radiusSq < precision} :=
+  let bounded := observation.2
+  ⟨{ source := bounded.val.source
+     equivalent := ⟨observation.compareWhole⟩
+     ball := bounded.val.ball
+     contains := bounded.val.contains }, bounded.property⟩
+
+/-- The powered whole-sum enclosure retains the literal original coefficient ball. -/
+theorem PoweredEnclosure.whole_ball {parameter : Canonical}
+    {inside : collar.box.Contains (Primitives.point curve parameter)}
+    {prepared : Preparation cap parameter inside} {cached : Coefficient differential prepared}
+    {order : Nat} {origin : Owners.Point cap 0}
+    {jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order)} {upper precision : Fraction.Rational}
+    (observation : PoweredEnclosure cached order origin jet upper precision) :
+    observation.whole.val.ball = observation.2.val.ball := (rfl)
+
+/-- Enclose the whole original powered sum with the acquired coefficient enclosure.
+
+The original expansion's equivalence transports the same sample program
+and ball. Both the correction and its uniform tail bound are retained.
+-/
+def enclosePoweredJet {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    (prepared : Preparation cap parameter inside) (cached : Coefficient differential prepared)
+    (nonzero : parameter ≠ 0)
+    (parameterUnit : Norm.Basic.normSq parameter ≤ 1) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet)
+    (inSquare : (Geometry.Rational.Box.symmetric setup.1.val setup.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (error : Coefficient.PoweredJetBounds differential order origin jet remainder)
+    (near : (Geometry.Rational.Box.symmetric error.1.1.val error.1.1.property.le).Contains
+      (Primitives.point curve parameter))
+    {precision : Fraction.Rational}
+    (bounded : {value : Geometric.Enclosure cached.channel // value.ball.radiusSq < precision}) :
+    PoweredEnclosure cached order origin jet error.upper precision :=
+  ⟨Thunk.mk (fun _ => expandPoweredJet prepared cached nonzero parameterUnit order bound origin jet remainder
+    setup inSquare error near), bounded⟩
+
+/-- Pay the expansion using the literal supplied original reading and its prepared signed root. -/
+private def payPoweredJet {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
+    (reading : Reading differential cap parameter inside target) (nonzero : parameter ≠ 0)
+    (parameterUnit : Norm.Basic.normSq parameter ≤ 1) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet)
+    (inSquare : (Geometry.Rational.Box.symmetric setup.1.val setup.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (error : Coefficient.PoweredJetBounds differential order origin jet remainder)
+    (near : (Geometry.Rational.Box.symmetric error.1.1.val error.1.1.property.le).Contains
+      (Primitives.point curve parameter))
+    (expandedTarget : Fraction.Rational) (expandedPositive : 0 < expandedTarget)
+    (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
+    PoweredJet reading order origin jet error.upper expandedTarget accuracy :=
+  let principal := Coefficient.poweredPrincipal differential order jet.val origin parameter
+  let observed := observePoweredJet reading.1 reading.2.1 nonzero parameterUnit order bound origin jet
+    remainder setup inSquare error near expandedTarget expandedPositive ⟨principal, rfl⟩
+  ⟨observed.1, observed.2.1, observed.2.2.1, observed.2.2.2,
+    Comparison.build (right := principal.add observed.1.1)
+      reading.request.reading observed.2.2.1.reading observed.1.2 accuracy positive⟩
+
+/-- Pay one original circle expansion together with a uniform bound on its retained powered correction.
+
+The actual edge supplies its parameter and regular certificate. The base
+quadrance pays the common square via the original circle and cap power maps.
+The same value of the finite jet prepares the factor and the exact expansion,
+using the original signed origin and the original nonzero circle. The one
+expanded request retains both operand readings and compares its whole
+sample with the supplied reading at their requested accuracy. The two
+square admissions pay the original factor and the uniform correction
+on this same geometric occurrence.
+-/
+def powerJetBoundedAt (stored : Readings differential cap base unitBound collarBound actual depth left right target)
+    (index : Fin (dyadicEdges depth left right).length) (nonzero : base ≠ 0) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet) (radiusBound : Norm.Basic.normSq base ≤ setup.1.val ^ 2)
+    (error : Coefficient.PoweredJetBounds differential order origin jet remainder)
+    (errorRadius : Norm.Basic.normSq base ≤ error.1.1.val ^ 2)
+    (expandedTarget : Fraction.Rational) (expandedPositive : 0 < expandedTarget)
+    (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
+    PoweredJet (stored.get index) order origin jet error.upper expandedTarget accuracy := by
+  let edge := (dyadicEdges depth left right)[index.val]'index.isLt
+  let time := edge.left.parameter
+  let parameter := actual.val.point time
+  let reading := stored.get index
+  have quadrance := powerParameter_normSq (actual := actual) index
+  have parameterUnit := quadrance.trans_le unitBound
+  have inSquare := Primitives.point_in_square curve parameter parameterUnit
+    setup.1.val setup.1.property.le (quadrance.trans_le radiusBound)
+  have near := Primitives.point_in_square curve parameter parameterUnit
+    error.1.1.val error.1.1.property.le (quadrance.trans_le errorRadius)
+  exact payPoweredJet reading (point_nonzero base nonzero actual time) parameterUnit order bound origin jet remainder
+    setup inSquare error near expandedTarget expandedPositive accuracy positive
+
+/-- The original ordered bank of paid powered observations on the supplied dyadic reading bank. -/
+abbrev PoweredJets (stored : Readings differential cap base unitBound collarBound actual depth left right target)
+    (order : Nat) (origin : Owners.Point cap 0)
+    (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (upper expandedTarget accuracy : Fraction.Rational) :=
+  DependentProduct (dyadicEdges depth left right) fun index =>
+    PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy
+
+/-- Pay every exact original reading by traversing its retained dyadic bank in order.
+
+The supplied whole reading reaches the local worker directly. The two shared
+square admissions use the same original radius and point geometry at every
+occurrence. No original coefficient observation is made again.
+-/
+def powerJets (stored : Readings differential cap base unitBound collarBound actual depth left right target)
+    (nonzero : base ≠ 0) (order : Nat)
+    (bound : (differential.numerator.scale differential.scale).natDegree ≤ clearingDegree differential order)
+    (origin : Owners.Point cap 0) (jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order))
+    (remainder : InverseSquareRoot.ResidualFactor
+      (InfinityCoefficients.radicand curve) (jetOrder differential order) jet.val)
+    (setup : RootCoordinates.JetFactors origin jet) (radiusBound : Norm.Basic.normSq base ≤ setup.1.val ^ 2)
+    (error : Coefficient.PoweredJetBounds differential order origin jet remainder)
+    (errorRadius : Norm.Basic.normSq base ≤ error.1.1.val ^ 2)
+    (expandedTarget : Fraction.Rational) (expandedPositive : 0 < expandedTarget)
+    (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
+    PoweredJets stored order origin jet error.upper expandedTarget accuracy :=
+  let edges := dyadicEdges depth left right
+  DependentProduct.map edges stored
+    (fun _ reading => PoweredJet reading order origin jet error.upper expandedTarget accuracy)
+    (fun index reading =>
+      let time := edges[index.val]'index.isLt |>.left.parameter
+      let parameter := actual.val.point time
+      have quadrance := powerParameter_normSq (actual := actual) index
+      have parameterUnit := quadrance.trans_le unitBound
+      have inSquare := Primitives.point_in_square curve parameter parameterUnit
+        setup.1.val setup.1.property.le (quadrance.trans_le radiusBound)
+      have near := Primitives.point_in_square curve parameter parameterUnit
+        error.1.1.val error.1.1.property.le (quadrance.trans_le errorRadius)
+      payPoweredJet reading (point_nonzero base nonzero actual time) parameterUnit order bound origin jet remainder
+        setup inSquare error near expandedTarget expandedPositive accuracy positive)
 
 /-- Original finite expansion caches at every bounded occurrence of the same supplied whole reading bank.
 
@@ -336,15 +676,17 @@ private theorem mapped_sample_linear {Item : Type u} (firstWeight lastWeight : C
         lastWeight * (PathModel.mk (DependentProduct.mapToList items entries last)).integralSample
   | [], _, _, _, _, _, _ => by change (0 : Canonical) = firstWeight * 0 + lastWeight * 0; ring1
   | _ :: remaining, _, entries, first, last, combined, same => by
-      change (combined 0 entries.1).integralSample +
-        (PathModel.mk (DependentProduct.mapToList remaining entries.2
+      change (PathModel.mk ((combined 0 entries.1) ::
+        DependentProduct.mapToList remaining entries.2
           (fun index entry => combined index.succ entry))).integralSample =
-        firstWeight * ((first 0 entries.1).integralSample +
-          (PathModel.mk (DependentProduct.mapToList remaining entries.2
-            (fun index entry => first index.succ entry))).integralSample) +
-        lastWeight * ((last 0 entries.1).integralSample +
-          (PathModel.mk (DependentProduct.mapToList remaining entries.2
-            (fun index entry => last index.succ entry))).integralSample)
+        firstWeight * (PathModel.mk ((first 0 entries.1) ::
+          DependentProduct.mapToList remaining entries.2
+            (fun index entry => first index.succ entry))).integralSample +
+        lastWeight * (PathModel.mk ((last 0 entries.1) ::
+          DependentProduct.mapToList remaining entries.2
+            (fun index entry => last index.succ entry))).integralSample
+      rewrite [PathModel.integralSample_cons, PathModel.integralSample_cons,
+        PathModel.integralSample_cons]
       rewrite [same 0 entries.1, mapped_sample_linear firstWeight lastWeight remaining entries.2
         (fun index entry => first index.succ entry) (fun index entry => last index.succ entry)
         (fun index entry => combined index.succ entry) (fun index entry => same index.succ entry)]
@@ -541,7 +883,7 @@ private theorem cell_displacement_le (index : Fin (dyadicEdges depth left right)
     Norm.Basic.normSq
       (cell (base := base) (actual := actual) ((dyadicEdges depth left right)[index.val]'index.isLt)
         first last difference allowance).displacement ≤
-          Geometric.Basic.quarterRadius 1 depth := by
+          quarterRadius 1 depth := by
   rewrite [cell_displacement]
   change (((dyadicEdges depth left right)[index.val]'index.isLt).right.parameter -
     ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter) ^ 2 + 0 ^ 2 ≤ _
@@ -609,13 +951,13 @@ private theorem mapped_allowance_le {family : Fin (dyadicEdges depth left right)
     (upper : Fraction.Rational)
     (paid : ∀ index entry,
       Norm.Basic.normSq (cells index entry).displacement ≤
-        Geometric.Basic.quarterRadius 1 depth ∧
+        quarterRadius 1 depth ∧
         (cells index entry).localAllowance ≤ upper) :
     (PathModel.mk (DependentProduct.mapToList (dyadicEdges depth left right) entries cells)).aggregateAllowance ≤
       upper := by
   let model := PathModel.mk (DependentProduct.mapToList (dyadicEdges depth left right) entries cells)
   have bounds : ∀ item ∈ model.cells,
-      Norm.Basic.normSq item.displacement ≤ Geometric.Basic.quarterRadius 1 depth ∧
+      Norm.Basic.normSq item.displacement ≤ quarterRadius 1 depth ∧
         item.localAllowance ≤ upper := by
     apply DependentProduct.mapToList_all
     exact paid
@@ -833,24 +1175,24 @@ theorem model_distance_le
 /-- The actual stage comparison has geometric decay when its three independent targets pay the same quarter radius. -/
 theorem model_distance_geometric
     (expanded : Jets stored origin jet remainder polynomial retained primitive expandedTarget accuracy)
-    (sourceTarget : target = Geometric.Basic.quarterRadius 1 depth)
-    (expansionTarget : expandedTarget = Geometric.Basic.quarterRadius 1 depth)
-    (comparisonTarget : accuracy = Geometric.Basic.quarterRadius 1 depth)
+    (sourceTarget : target = quarterRadius 1 depth)
+    (expansionTarget : expandedTarget = quarterRadius 1 depth)
+    (comparisonTarget : accuracy = quarterRadius 1 depth)
     (sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value })
     (targetAllowance : { value : Fraction.Rational // 0 ≤ value }) :
     Norm.Basic.normSq ((stored.model sourceAllowance).integralSample -
       (expanded.model false targetAllowance).integralSample) ≤
-        Geometric.Basic.quarterRadius (144 * Norm.Basic.normSq base) depth := by
-  have precisionPositive := Geometric.Basic.quarterRadius_pos
+        quarterRadius (144 * Norm.Basic.normSq base) depth := by
+  have precisionPositive := quarterRadius_pos
     (by decide : (0 : Fraction.Rational) < 1) depth
   have paid := expanded.model_distance_le (sourceTarget.symm ▸ precisionPositive)
     (expansionTarget.symm ▸ precisionPositive) (comparisonTarget.symm ▸ precisionPositive)
     sourceAllowance targetAllowance
   have scalar : (4 * Norm.Basic.normSq base) * (16 * (target + expandedTarget) + 4 * accuracy) =
-      Geometric.Basic.quarterRadius (144 * Norm.Basic.normSq base) depth := by
+      quarterRadius (144 * Norm.Basic.normSq base) depth := by
     rewrite [sourceTarget, expansionTarget, comparisonTarget,
-      Geometric.Basic.quarterRadius_eq_mul_pow,
-      Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     ring1
   exact paid.trans_eq scalar
 
@@ -1111,25 +1453,25 @@ theorem principal_model_distance_geometric {data : Polynomials differential} (ca
     (jetBounds : jet.Bounds collar.box) (nonzero : base ≠ 0)
     (bound : differential.numerator.natDegree ≤ 2 * genus)
     (expanded : Jets stored origin jet remainder polynomial retained primitive expandedTarget accuracy)
-    (expandedTarget_eq : expandedTarget = Geometric.Basic.quarterRadius 1 depth)
+    (expandedTarget_eq : expandedTarget = quarterRadius 1 depth)
     (reciprocal : Request (div (Coherence.exact 1) origin.certificate.value origin.certificate.apart)
-      (principalTarget cached jetBounds (Geometric.Basic.quarterRadius 1 depth)))
+      (principalTarget cached jetBounds (quarterRadius 1 depth)))
     (allowance : { value : Fraction.Rational // 0 ≤ value }) :
     Norm.Basic.normSq ((expanded.partsModel false allowance).integralSample -
       reciprocal.reading.value * (Dyadic.model base actual
         (fun parameter => Coefficient.principalValue (parameter := parameter) retained primitive)
         depth left right).integralSample) ≤
-      Geometric.Basic.quarterRadius (272 * Norm.Basic.normSq base) depth := by
-  have positive := Geometric.Basic.quarterRadius_pos
+      quarterRadius (272 * Norm.Basic.normSq base) depth := by
+  have positive := quarterRadius_pos
     (by decide : (0 : Fraction.Rational) < 1) depth
   have paid := expanded.principal_model_distance_le cached jetBounds nonzero bound
     (expandedTarget_eq.symm ▸ positive) positive positive reciprocal allowance
   have grouped : (4 * Norm.Basic.normSq base) *
-      (32 * (expandedTarget + Geometric.Basic.quarterRadius 1 depth) +
-        4 * Geometric.Basic.quarterRadius 1 depth) =
-      Geometric.Basic.quarterRadius (272 * Norm.Basic.normSq base) depth := by
-    rewrite [expandedTarget_eq, Geometric.Basic.quarterRadius_eq_mul_pow,
-      Geometric.Basic.quarterRadius_eq_mul_pow]
+      (32 * (expandedTarget + quarterRadius 1 depth) +
+        4 * quarterRadius 1 depth) =
+      quarterRadius (272 * Norm.Basic.normSq base) depth := by
+    rewrite [expandedTarget_eq, quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     ring1
   exact paid.trans_eq grouped
 
@@ -1267,6 +1609,332 @@ theorem principalRequest_request :
 end PrincipalRequest
 
 end Jets
+
+namespace PoweredJets
+
+open Purelib.Data.Rat.Fraction.Order
+
+variable {stored : Readings differential cap base unitBound collarBound actual depth left right target}
+  {order : Nat} {origin : Owners.Point cap 0}
+  {jet : InfinityCoefficients.JetAtOrder curve (jetOrder differential order)}
+  {upper expandedTarget accuracy : Fraction.Rational}
+  (expanded : PoweredJets stored order origin jet upper expandedTarget accuracy)
+
+/-- The scalar observed at each original powered entry before applying its literal quadrature weight. -/
+private abbrev Selector :=
+  (index : Fin (dyadicEdges depth left right).length) →
+    PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy → Canonical
+
+/-- Map the original ordered cells using a scalar from each supplied paid powered entry. -/
+private def model (value : Selector (stored := stored) (order := order) (origin := origin) (jet := jet)
+    (upper := upper) (expandedTarget := expandedTarget) (accuracy := accuracy))
+    (allowance : { value : Fraction.Rational // 0 ≤ value }) : PathModel :=
+  ⟨DependentProduct.mapToList (dyadicEdges depth left right) expanded fun index entry =>
+    Jets.cell (base := base) (actual := actual) ((dyadicEdges depth left right)[index.val]'index.isLt)
+      0 (value index entry) false allowance⟩
+
+/-- The complete observed powered expansion on the retained dyadic path. -/
+def fullModel : PathModel :=
+  expanded.model (fun _ entry => entry.2.2.1.reading.value) ⟨0, Fraction.Order.Basic.le_refl _⟩
+
+/-- The full powered model has one cell at every original dyadic edge. -/
+theorem fullModel_cells_length :
+    expanded.fullModel.cells.length = (dyadicEdges depth left right).length := by
+  unfold fullModel model
+  exact DependentProduct.length_mapToList (dyadicEdges depth left right) expanded _
+
+/-- The indexed full powered cell reads the exact retained expanded coefficient.
+
+The original dyadic index selects both the stored expansion and its
+physical tangent and displacement in the complete ordered model.
+-/
+theorem fullModel_cell_sample (index : Fin (dyadicEdges depth left right).length)
+    (present : index.val < expanded.fullModel.cells.length) :
+    let edge := (dyadicEdges depth left right)[index.val]'index.isLt
+    let entry := DependentProduct.get (dyadicEdges depth left right) expanded index
+    (expanded.fullModel.cells[index.val]'present).integralSample =
+      Stereographic.Tangent.increment (edge.right.parameter - edge.left.parameter) *
+        (velocity base edge.left.parameter * entry.2.2.1.reading.value) := by
+  let edges := dyadicEdges depth left right
+  let allowance : {value : Fraction.Rational // 0 ≤ value} := ⟨0, Fraction.Order.Basic.le_refl _⟩
+  let mapped := fun (i : Fin edges.length)
+      (entry : PoweredJet (stored.get i) order origin jet upper expandedTarget accuracy) =>
+    Jets.cell (base := base) (actual := actual) (edges[i.val]'i.isLt)
+      0 entry.2.2.1.reading.value false allowance
+  have cells : expanded.fullModel.cells = DependentProduct.mapToList edges expanded mapped := rfl
+  have selected := (getElem_congr cells rfl present).trans
+    (DependentProduct.get_mapToList edges expanded mapped index)
+  exact (congrArg (fun cell => cell.integralSample) selected).trans
+    (Jets.cell_sample (base := base) (actual := actual) (edges[index.val]'index.isLt) 0
+      (DependentProduct.get edges expanded index).2.2.1.reading.value false allowance)
+
+/-- The principal operand from the identical original observation states and dyadic path. -/
+def principalModel : PathModel :=
+  expanded.model (fun _ entry => entry.2.2.2.1.val.1.value) ⟨0, Fraction.Order.Basic.le_refl _⟩
+
+/-- The actual regular correction operand on the original path with the displayed local budget. -/
+def correctionModel (allowance : { value : Fraction.Rational // 0 ≤ value }) : PathModel :=
+  expanded.model (fun _ entry => entry.2.2.2.1.val.2.value) allowance
+
+/-- Linearity of the complete original ordered quadrature on the supplied scalar observations. -/
+private theorem model_linear (firstWeight lastWeight : Canonical)
+    (first last result : Selector (stored := stored) (order := order) (origin := origin) (jet := jet)
+      (upper := upper) (expandedTarget := expandedTarget) (accuracy := accuracy))
+    (firstAllowance lastAllowance resultAllowance : { value : Fraction.Rational // 0 ≤ value })
+    (same : ∀ index entry, result index entry = firstWeight * first index entry + lastWeight * last index entry) :
+    (expanded.model result resultAllowance).integralSample =
+      firstWeight * (expanded.model first firstAllowance).integralSample +
+        lastWeight * (expanded.model last lastAllowance).integralSample := by
+  unfold model
+  apply Jets.mapped_sample_linear
+  intro index entry
+  let edge := (dyadicEdges depth left right)[index.val]'index.isLt
+  let increment := Stereographic.Tangent.increment (edge.right.parameter - edge.left.parameter)
+  let rate := velocity base edge.left.parameter
+  have computed := Jets.cell_sample (base := base) (actual := actual) edge 0
+    (result index entry) false resultAllowance
+  have firstSample := Jets.cell_sample (base := base) (actual := actual) edge 0
+    (first index entry) false firstAllowance
+  have lastSample := Jets.cell_sample (base := base) (actual := actual) edge 0
+    (last index entry) false lastAllowance
+  calc
+    _ = increment * (rate * result index entry) := computed
+    _ = increment * (rate * (firstWeight * first index entry + lastWeight * last index entry)) :=
+      congrArg (fun value : Canonical => increment * (rate * value)) (same index entry)
+    _ = firstWeight * (increment * (rate * first index entry)) +
+        lastWeight * (increment * (rate * last index entry)) := by ring1
+    _ = _ := congrArg₂ (fun a b : Canonical => firstWeight * a + lastWeight * b)
+      firstSample.symm lastSample.symm
+
+/-- The realized quadrature of the expanded form splits into its actual two same-state operand quadratures. -/
+theorem fullModel_split (allowance : { value : Fraction.Rational // 0 ≤ value }) :
+    expanded.fullModel.integralSample =
+      expanded.principalModel.integralSample + (expanded.correctionModel allowance).integralSample := by
+  have split := expanded.model_linear 1 1
+    (fun _ entry => entry.2.2.2.1.val.1.value) (fun _ entry => entry.2.2.2.1.val.2.value)
+    (fun _ entry => entry.2.2.1.reading.value) ⟨0, Fraction.Order.Basic.le_refl _⟩ allowance
+    ⟨0, Fraction.Order.Basic.le_refl _⟩
+    (fun _ entry => entry.2.2.2.1.property.2.2.trans (by ring1))
+  have normalize (first last : Canonical) : 1 * first + 1 * last = first + last := by ring1
+  exact split.trans (normalize _ _)
+
+/-- The source value preserved by the exact original comparison reproduces the supplied source path sample. -/
+private theorem source_sample (allowance : Option { value : Fraction.Rational // 0 ≤ value }) :
+    (expanded.model (fun _ entry => entry.2.2.2.2.leftObservation.value)
+      ⟨0, Fraction.Order.Basic.le_refl _⟩).integralSample = (stored.model allowance).integralSample := by
+  rewrite [model, Readings.model, cells_eq, PathModel.integralSample_eq_gaussianSum,
+    PathModel.integralSample_eq_gaussianSum, DependentProduct.map_mapToList, DependentProduct.map_mapToList]
+  apply congrArg Norm.Sum.Basic.gaussianSum
+  apply DependentProduct.mapToList_eq_of_get
+  intro index
+  let edge := (dyadicEdges depth left right)[index.val]'index.isLt
+  let entry := DependentProduct.get (dyadicEdges depth left right) expanded index
+  have same := congrArg (fun reading => reading.value) entry.2.2.2.2.leftObservation_eq
+  have source := readingCell.integralSample differential base unitBound collarBound actual target edge
+    (stored.get index) none allowance
+  have expanded := Jets.cell_sample (base := base) (actual := actual) edge 0
+    entry.2.2.2.2.leftObservation.value false ⟨0, Fraction.Order.Basic.le_refl _⟩
+  let weight := Stereographic.Tangent.increment (edge.right.parameter - edge.left.parameter)
+  let rate := velocity base edge.left.parameter
+  rw [← get_eq]
+  exact expanded.trans ((congrArg (fun value : Canonical => weight * (rate * value)) same).trans source.symm)
+
+/-- Bound the original ordered quadrature by a uniform bound on its supplied coefficient readings. -/
+private theorem model_bound
+    (value : Selector (stored := stored) (order := order) (origin := origin) (jet := jet)
+      (upper := upper) (expandedTarget := expandedTarget) (accuracy := accuracy))
+    (ceiling : Fraction.Rational) (nonnegative : 0 ≤ ceiling)
+    (bounded : ∀ index entry, Norm.Basic.normSq (value index entry) ≤ ceiling)
+    (allowance : { value : Fraction.Rational // 0 ≤ value }) :
+    Norm.Basic.normSq (expanded.model value allowance).integralSample ≤ (4 * Norm.Basic.normSq base) * ceiling := by
+  let paid : { value : Fraction.Rational // 0 ≤ value } :=
+    ⟨(4 * Norm.Basic.normSq base) * ceiling,
+      Arithmetic.mul_nonneg_direct
+        (Arithmetic.mul_nonneg_direct (by decide) (Norm.Basic.normSq_nonneg _)) nonnegative⟩
+  let cells := fun index entry => Jets.cell (base := base) (actual := actual)
+    ((dyadicEdges depth left right)[index.val]'index.isLt) 0 (value index entry) false paid
+  let values := fun index entry =>
+    velocity base ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter * value index entry
+  have sample := Jets.mapped_sample_bound (dyadicEdges depth left right) expanded cells values
+    (fun _ _ => rfl) (fun index entry => Jets.cell_value_bound (base := base) _ _ _ (bounded index entry))
+  have aggregate := Jets.mapped_allowance_le expanded cells paid.val fun index entry =>
+    ⟨Jets.cell_displacement_le (base := base) (actual := actual) index 0 (value index entry) false paid,
+      Fraction.Order.Basic.le_refl _⟩
+  have same := expanded.model_linear 1 0 value value value paid paid allowance (fun _ _ => by ring1)
+  have unchanged : (expanded.model value allowance).integralSample = (expanded.model value paid).integralSample :=
+    same.trans (by ring1)
+  exact (congrArg Norm.Basic.normSq unchanged).trans_le (sample.trans aggregate)
+
+/-- The same original finite Laurent coefficient as the powered principal name, before its signed origin power. -/
+private def principalScalar (differential : OddPowerDifferential curve.polynomial) (order : Nat)
+    (jet : CoefficientPolynomial) (parameter : Canonical) : Canonical :=
+  Evaluation.eval (Primitives.OddPower.parameterTable differential order jet) parameter *
+    (parameter ^ Primitives.OddPower.parameterPole differential order)⁻¹
+
+/-- Identical dyadic coefficient readings preserve the actual constant-cell quadrature. -/
+private theorem model_scalar_sample (scalar : Canonical → Canonical)
+    (value : Selector (stored := stored) (order := order) (origin := origin) (jet := jet)
+      (upper := upper) (expandedTarget := expandedTarget) (accuracy := accuracy))
+    (allowance : { value : Fraction.Rational // 0 ≤ value })
+    (same : ∀ index entry, value index entry =
+      scalar (actual.val.point ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter)) :
+    (expanded.model value allowance).integralSample =
+      (Dyadic.model base actual scalar depth left right).integralSample := by
+  let edges := dyadicEdges depth left right
+  let actualCell := fun index entry => Jets.cell (base := base) (actual := actual)
+    (edges[index.val]'index.isLt) 0 (value index entry) false allowance
+  let scalarCell := fun edge : ParameterEdge =>
+    coefficientCell base actual scalar edge.left.parameter (edge.right.parameter - edge.left.parameter)
+  let reference := fun (index : Fin edges.length) (_entry :
+      PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy) =>
+    scalarCell (edges[index.val]'index.isLt)
+  have localSame (index : Fin edges.length)
+      (entry : PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy) :
+      (actualCell index entry).integralSample =
+        1 * (reference index entry).integralSample + 0 * (reference index entry).integralSample := by
+    dsimp only [actualCell, reference, scalarCell]
+    rewrite [Jets.cell_sample, coefficientCell_integralSample]
+    change _ * (_ * value index entry) = _
+    rewrite [same index entry]
+    ring1
+  have collected := Jets.mapped_sample_linear 1 0 edges expanded reference reference actualCell localSame
+  have ref := DependentProduct.mapToList_items edges expanded scalarCell
+  have samples := congrArg (fun cells => (PathModel.mk cells).integralSample) ref
+  unfold model Dyadic.model
+  exact collected.trans ((congrArg (fun sample : Canonical => 1 * sample + 0 * sample) samples).trans (by ring1))
+
+/-- One paid repeated reading of the signed origin controls the literal powered principal quadrature.
+
+Every left operand comes from the actual saved sum state on its original
+cell. The same supplied origin reading is scaled at every cell without
+reselecting a root, redoing a request or changing the dyadic mesh.
+-/
+theorem principal_model_distance_le {originTarget productTarget scalarUpper : Fraction.Rational}
+    (originReading : Request
+      (Name.Coherent.Power.namedPower
+        (div (Coherence.exact 1) origin.certificate.value origin.certificate.apart)
+        differential.denominatorExponent) originTarget)
+    (unit : originTarget ≤ 1) (payment : originTarget * (4 * (1 + scalarUpper)) < productTarget)
+    (positive : 0 < expandedTarget) (productPositive : 0 < productTarget)
+    (bounded : ∀ time, Norm.Basic.normSq
+      (Evaluation.eval (Primitives.OddPower.parameterTable differential order jet.val) (actual.val.point time) *
+        (actual.val.point time ^ Primitives.OddPower.parameterPole differential order)⁻¹) ≤ scalarUpper) :
+    Norm.Basic.normSq (expanded.principalModel.integralSample -
+      originReading.reading.value * (Dyadic.model base actual
+        (fun parameter => Evaluation.eval (Primitives.OddPower.parameterTable differential order jet.val) parameter *
+          (parameter ^ Primitives.OddPower.parameterPole differential order)⁻¹) depth left right).integralSample) ≤
+      (4 * Norm.Basic.normSq base) * (4 * (expandedTarget + productTarget)) := by
+  let scalar := principalScalar differential order jet.val
+  let edges := dyadicEdges depth left right
+  let coefficient := fun (index : Fin edges.length) =>
+    scalar (actual.val.point (edges[index.val]'index.isLt).left.parameter)
+  let first := fun (_index : Fin edges.length)
+      (entry : PoweredJet (stored.get _index) order origin jet upper expandedTarget accuracy) =>
+    entry.2.2.2.1.val.1.value
+  let reference := fun (index : Fin edges.length)
+      (_entry : PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy) => coefficient index
+  let difference := fun index entry => first index entry - originReading.reading.value * reference index entry
+  let zero : { value : Fraction.Rational // 0 ≤ value } := ⟨0, Fraction.Order.Basic.le_refl _⟩
+  let ceiling : Fraction.Rational := 4 * (expandedTarget + productTarget)
+  have ceilingNonnegative : 0 ≤ ceiling :=
+    Arithmetic.mul_nonneg_direct (by decide) (add_nonneg positive.le productPositive.le)
+  have localBound (index : Fin edges.length)
+      (entry : PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy) :
+      Norm.Basic.normSq (difference index entry) ≤ ceiling := by
+    let cached := entry.2.2.2.1.val.1
+    let product := originReading.reading.exact_mul (coefficient index)
+    have exactProduct := originReading.reading.exact_mul_paid (coefficient index)
+      (bounded (edges[index.val]'index.isLt).left.parameter) originReading.allowance_lt unit payment
+    have exactFirst := Equivalence.Observation.Reading.SumParts.left_allowance_lt entry.2.2.2.1
+    have comparison := (Coefficient.poweredPrincipal differential order jet.val origin
+      (actual.val.point (edges[index.val]'index.isLt).left.parameter)).coherent.possible_close
+        cached.possible product.possible
+    have paid := Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Fraction.Rational) < 4)
+      (Arithmetic.add_lt_add_direct exactFirst exactProduct)
+    have sample : product.value = originReading.reading.value * coefficient index :=
+      (originReading.reading.exact_mul_value (coefficient index)).trans (Gaussian.Basic.mul_comm _ _)
+    rewrite [sample] at comparison
+    exact comparison.trans paid.le
+  have modelBound := expanded.model_bound difference ceiling ceilingNonnegative localBound zero
+  have ref := expanded.model_scalar_sample scalar reference zero (fun _ _ => rfl)
+  have sum := expanded.model_linear 1 (-originReading.reading.value) first reference difference zero zero zero
+    (fun index entry => by dsimp only [difference]; ring1)
+  rewrite [ref] at sum
+  have sample :
+      (expanded.model difference zero).integralSample = expanded.principalModel.integralSample -
+        originReading.reading.value * (Dyadic.model base actual scalar depth left right).integralSample := by
+    exact sum.trans (by unfold principalModel; ring1)
+  rw [sample] at modelBound
+  exact modelBound
+
+/-- The paid error operand's squared magnitude is bounded by its own original semantic allowance and tail. -/
+private theorem correction_reading_bound (index : Fin (dyadicEdges depth left right).length)
+    (entry : PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy)
+    (positive : 0 < expandedTarget) :
+    Norm.Basic.normSq entry.2.2.2.1.val.2.value ≤ 64 * expandedTarget + 4 * upper := by
+  let zero := Equivalence.Observation.Reading.retain (Coherence.exact 0) (Coherence.exact 0).name.state 0 rfl
+  have zeroPaid : (Coherence.exact 0).coherent.allowance zero.state < expandedTarget := positive
+  have actual := entry.2.2.2.1.val.2.distance_le zero positive positive
+    (Equivalence.Observation.Reading.SumParts.right_allowance_lt entry.2.2.2.1) zeroPaid entry.2.1
+  change Norm.Basic.normSq (entry.2.2.2.1.val.2.value - 0) ≤
+    32 * (expandedTarget + expandedTarget) + 4 * upper at actual
+  rewrite [Gaussian.Basic.sub_zero] at actual
+  exact actual.trans_eq (by ring1)
+
+/-- The original weighted correction sample is bounded by the same retained circle's squared radius. -/
+theorem correction_bound (positive : 0 < expandedTarget) (atMostOne : expandedTarget ≤ 1)
+    (upperPositive : 0 < upper) (allowance : { value : Fraction.Rational // 0 ≤ value }) :
+    Norm.Basic.normSq (expanded.correctionModel allowance).integralSample ≤
+      (4 * Norm.Basic.normSq base) * (64 + 4 * upper) := by
+  let ceiling : Fraction.Rational := 64 + 4 * upper
+  have nonnegative : 0 ≤ ceiling :=
+    add_nonneg (Fraction.Cast.Order.natCast_le_direct (m := 0) (n := 64) (by decide))
+      (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 4) upperPositive.le)
+  have bounded (index : Fin (dyadicEdges depth left right).length)
+      (entry : PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy) :
+      Norm.Basic.normSq entry.2.2.2.1.val.2.value ≤ ceiling := by
+    have paid := correction_reading_bound index entry positive
+    have small := Arithmetic.mul_le_mul_of_nonneg_left_direct atMostOne
+      (Fraction.Cast.Order.natCast_le_direct (m := 0) (n := 64) (by decide))
+    exact paid.trans ((Arithmetic.add_le_add_direct small (Fraction.Order.Basic.le_refl _)).trans_eq (by ring1))
+  exact expanded.model_bound (fun _ entry => entry.2.2.2.1.val.2.value) ceiling nonnegative bounded allowance
+
+/-- Compare the actual total-form path sample to the actual expanded sample on the same retained dyadic list. -/
+theorem source_distance (sourcePositive : 0 < target) (targetPositive : 0 < expandedTarget)
+    (accuracyPositive : 0 < accuracy) (sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value }) :
+    Norm.Basic.normSq ((stored.model sourceAllowance).integralSample - expanded.fullModel.integralSample) ≤
+      (4 * Norm.Basic.normSq base) * (16 * (target + expandedTarget) + 4 * accuracy) := by
+  let select := Selector (stored := stored) (order := order) (origin := origin) (jet := jet)
+    (upper := upper) (expandedTarget := expandedTarget) (accuracy := accuracy)
+  let source : select := fun _ entry => entry.2.2.2.2.leftObservation.value
+  let full : select := fun _ entry => entry.2.2.1.reading.value
+  let difference : select := fun index entry => source index entry - full index entry
+  let allowance : { value : Fraction.Rational // 0 ≤ value } := ⟨0, Fraction.Order.Basic.le_refl _⟩
+  have same := expanded.model_linear 1 (-1) source full difference allowance allowance allowance
+    (fun _ _ => by ring1)
+  have normalize (first last : Canonical) : 1 * first + (-1) * last = first - last := by ring1
+  have sourceEq := expanded.source_sample sourceAllowance
+  have read : (expanded.model difference allowance).integralSample =
+      (stored.model sourceAllowance).integralSample - expanded.fullModel.integralSample :=
+    same.trans ((congrArg (fun value => 1 * value + (-1) * expanded.fullModel.integralSample) sourceEq).trans
+      (normalize _ _))
+  let ceiling : Fraction.Rational := 16 * (target + expandedTarget) + 4 * accuracy
+  have nonnegative : 0 ≤ ceiling := add_nonneg
+    (Arithmetic.mul_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (m := 0) (n := 16) (by decide))
+      (add_nonneg sourcePositive.le targetPositive.le))
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 4) accuracyPositive.le)
+  have bound (index : Fin (dyadicEdges depth left right).length)
+      (entry : PoweredJet (stored.get index) order origin jet upper expandedTarget accuracy) :
+      Norm.Basic.normSq (difference index entry) ≤ ceiling := by
+    have comparison := Comparison.requested_error_lt (stored.get index).request entry.2.2.1 entry.2.2.2.2
+    have first := congrArg (fun value => value.value) entry.2.2.2.2.leftObservation_eq
+    change Norm.Basic.normSq (entry.2.2.2.2.leftObservation.value - entry.2.2.1.reading.value) ≤ _
+    rewrite [first]
+    exact comparison.le
+  have paid := expanded.model_bound difference ceiling nonnegative bound allowance
+  exact (congrArg Norm.Basic.normSq read.symm).trans_le paid
+
+end PoweredJets
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Readings
 

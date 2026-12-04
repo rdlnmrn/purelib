@@ -5,11 +5,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Quadratic.Nonnegative
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Quadratic.Bounds
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Integral
-import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
@@ -291,16 +289,7 @@ end Purelib.Measure
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Root-free finite L2 geometry
-
-The exact rational primitive is the powered quantity `∫ f²`, not a chosen
-square root.  The parallelogram identity remains exact, while a direct
-two-factor quasi-triangle inequality gives an unconditional rational bound.
--/
 
 namespace Purelib.Measure
 namespace Content
@@ -375,8 +364,6 @@ namespace Distribution
 end Distribution
 
 end Purelib.Measure
-
-end
 
 end
 

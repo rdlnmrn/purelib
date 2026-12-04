@@ -23,7 +23,7 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial
 
-@[expose] public section
+public section
 
 /-! Coefficient expansion of each retained perimeter side, including its
 owner-junction chords. This keeps the physical component selection intact. -/

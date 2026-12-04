@@ -11,7 +11,6 @@ import Purelib.Geometry.Projective.Homography.Injectivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Geometry.Projective.Homography.Composition
 
 /-!

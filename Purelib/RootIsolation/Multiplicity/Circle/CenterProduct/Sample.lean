@@ -138,11 +138,11 @@ theorem result_eq_prepare (selection : Selection elimination track current radiu
       Selection elimination track current radius positive next) =
       prepare elimination track current radius positive := by
   cases selection with
-  | reused accurate => unfold prepare; rw [dif_pos accurate]
+  | reused accurate => unfold prepare; rw [dite_eq_left accurate]
   | accepted needed attempt result found =>
       unfold Attempt at attempt
       unfold prepare
-      rw [dif_neg needed, ← attempt.eq_run]
+      rw [dite_eq_right needed, ← attempt.eq_run]
       dsimp only
       split
       next other otherFound =>
@@ -153,7 +153,7 @@ theorem result_eq_prepare (selection : Selection elimination track current radiu
   | refined needed attempt failed =>
       unfold Attempt at attempt
       unfold prepare
-      rw [dif_neg needed, ← attempt.eq_run]
+      rw [dite_eq_right needed, ← attempt.eq_run]
       dsimp only
       split
       next other otherFound => cases failed.symm.trans otherFound
@@ -258,7 +258,7 @@ theorem prepare_reuses (sample : Sample locations original index) (request : Req
       (prepare sample request).point = sample.point ∧
         (prepare sample request).selection.isReused = true := by
   unfold prepare Selection.prepare
-  rewrite [dif_pos accurate]
+  rewrite [dite_eq_left accurate]
   exact ⟨rfl, rfl, rfl⟩
 
 /-- The selected point belongs to its same actual returned original state. -/

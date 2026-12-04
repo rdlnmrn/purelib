@@ -14,11 +14,12 @@ import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Apart
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -53,21 +54,19 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.RootIsolation.Owner.Local.Track
 public import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.QuotientFreeOmega
 
-open Purelib.Geometry.Rational.Box.Refinement
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Geometry.Rational.Box.Refinement
 
 /-!
 # Operational equivalence from finite winding-one overlap
@@ -271,19 +270,6 @@ public theorem states_not_separated_of_initial_strict
   rw [exactlyFour] at atLeastEight
   omega
 
-open Purelib.Data.Rat in
-/-- Twice the sum of two quarter-targets equals the original rational target. -/
-private theorem two_quarter_sums (target : Coordinate) :
-    2 * (target / 4 + target / 4) = target := by
-  apply Fraction.Field.mul_right_cancel_of_ne
-    (show (4 : Coordinate) ≠ 0 by decide)
-  calc
-    (2 * (target / 4 + target / 4)) * 4 =
-        2 * ((target / 4) * 4 + (target / 4) * 4) := by ring1
-    _ = 2 * (target + target) := by
-      rw [Fraction.Field.div_mul_cancel_of_ne target 4 (by decide)]
-    _ = target * 4 := by ring1
-
 open Purelib.Approximation.Gaussian in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
@@ -318,6 +304,149 @@ give the exact requested sample-distance estimate. -/
       smallTarget smallPositive
     let innerIndex := innerApprox.refineIndex innerStart
       smallTarget smallPositive
+    have close {outerLater innerLater : Nat} (outerOrder : outerIndex ≤ outerLater)
+        (innerOrder : innerIndex ≤ innerLater) :
+        Norm.Basic.normSq (outerApprox.sample outerLater - innerApprox.sample innerLater) < target := by
+      let outerRawIndex := max
+        (CertifiedSquareRoot.baseIndex outer) outerLater
+      let innerRawIndex := max
+        (CertifiedSquareRoot.baseIndex inner) innerLater
+      have outerIndexPositive : 0 < outerRawIndex := by
+        have oneLeOuterIndex : 1 ≤ outerIndex :=
+          (show 1 ≤ max outerStart 1 from by
+            rewrite [Nat.Order.max_eq_natMax]
+            exact Nat.Order.le_max_right outerStart 1).trans
+            (outerApprox.refineIndex_ge (max outerStart 1)
+              smallTarget smallPositive)
+        have oneLeLater : 1 ≤ outerLater := oneLeOuterIndex.trans outerOrder
+        exact oneLeLater.trans (by
+          dsimp only [outerRawIndex]
+          rewrite [Nat.Order.max_eq_natMax]
+          exact Nat.Order.le_max_right _ _)
+      have notSeparated := states_not_separated_of_initial_strict
+        parameterNonzero outer inner innerStrict outerIndexPositive
+          innerRawIndex
+      let overlap := Box.overlapPoint
+        (CoherentRoot.state outer outerRawIndex).box
+        (CoherentRoot.state inner innerRawIndex).box
+      have overlapInside :=
+        Box.contains_overlapPoint_of_not_separated notSeparated
+      have outerDistance :
+          normSq
+            ((CoherentRoot.state outer outerRawIndex).box.anchor -
+              overlap) ≤
+            (CoherentRoot.state outer
+              outerRawIndex).box.diagonalSq :=
+        by
+          rw [← Norm.Basic.normSq_eq_canonical]
+          exact (CoherentRoot.state outer
+          outerRawIndex).box.normSq_sub_le_diagonalSq
+            (CoherentRoot.state outer
+              outerRawIndex).box.contains_anchor overlapInside.1
+      have innerDistance :
+          normSq
+            (overlap -
+              (CoherentRoot.state inner
+                innerRawIndex).box.anchor) ≤
+            (CoherentRoot.state inner
+              innerRawIndex).box.diagonalSq :=
+        by
+          rw [← Norm.Basic.normSq_eq_canonical]
+          exact (CoherentRoot.state inner
+          innerRawIndex).box.normSq_sub_le_diagonalSq overlapInside.2
+            (CoherentRoot.state inner
+              innerRawIndex).box.contains_anchor
+      have outerRawOrder :
+          max (CertifiedSquareRoot.baseIndex outer) outerIndex ≤
+            outerRawIndex := by
+        dsimp only [outerRawIndex]
+        rewrite [Nat.Order.max_eq_natMax,
+          Nat.Order.max_eq_natMax]
+        exact Nat.Order.max_le_max (Nat.le_refl _) outerOrder
+      have innerRawOrder :
+          max (CertifiedSquareRoot.baseIndex inner) innerIndex ≤
+            innerRawIndex := by
+        dsimp only [innerRawIndex]
+        rewrite [Nat.Order.max_eq_natMax,
+          Nat.Order.max_eq_natMax]
+        exact Nat.Order.max_le_max (Nat.le_refl _) innerOrder
+      have outerDiagonalSmall :
+          (CoherentRoot.state outer
+            outerRawIndex).box.diagonalSq < smallTarget := by
+        calc
+          (CoherentRoot.state outer
+              outerRawIndex).box.diagonalSq ≤
+              quarterRadius
+                (CoherentRoot.scale outer) outerRawIndex :=
+            CoherentRoot.state_diagonal_le outer outerRawIndex
+          _ ≤ quarterRadius
+                (CoherentRoot.scale outer)
+                (max (CertifiedSquareRoot.baseIndex outer)
+                  outerIndex) :=
+            quarterRadius_antitone
+              (CoherentRoot.scale_positive outer).le
+              outerRawOrder
+          _ < smallTarget := by
+            exact outerApprox.refineIndex_accurate
+              (max outerStart 1) smallTarget smallPositive
+      have innerDiagonalSmall :
+          (CoherentRoot.state inner
+            innerRawIndex).box.diagonalSq < smallTarget := by
+        calc
+          (CoherentRoot.state inner
+              innerRawIndex).box.diagonalSq ≤
+              quarterRadius
+                (CoherentRoot.scale inner) innerRawIndex :=
+            CoherentRoot.state_diagonal_le inner innerRawIndex
+          _ ≤ quarterRadius
+                (CoherentRoot.scale inner)
+                (max (CertifiedSquareRoot.baseIndex inner)
+                  innerIndex) :=
+            quarterRadius_antitone
+              (CoherentRoot.scale_positive inner).le
+              innerRawOrder
+          _ < smallTarget := by
+            exact innerApprox.refineIndex_accurate innerStart smallTarget
+              smallPositive
+      have outerSample : outerApprox.sample outerLater =
+          (CoherentRoot.state outer outerRawIndex).box.anchor :=
+        CertifiedSquareRoot.approximation_sample outer outerLater
+      have innerSample : innerApprox.sample innerLater =
+          (CoherentRoot.state inner innerRawIndex).box.anchor :=
+        CertifiedSquareRoot.approximation_sample inner innerLater
+      have anchorDifference := congrArg₂ (fun left right : Gaussian => left - right) outerSample innerSample
+      have samples := (congrArg Norm.Basic.normSq anchorDifference).trans (Norm.Basic.normSq_eq_canonical _)
+      refine samples.trans_lt ?_
+      calc
+        normSq
+            ((CoherentRoot.state outer
+                outerRawIndex).box.anchor -
+              (CoherentRoot.state inner
+                innerRawIndex).box.anchor) ≤
+            2 * (normSq
+                ((CoherentRoot.state outer
+                  outerRawIndex).box.anchor - overlap) +
+              normSq (overlap -
+                (CoherentRoot.state inner
+                  innerRawIndex).box.anchor)) :=
+          by
+            have scalar := Norm.Bounds.normSq_sub_le_via
+              (CoherentRoot.state outer outerRawIndex).box.anchor overlap
+              (CoherentRoot.state inner innerRawIndex).box.anchor
+            simpa only [Norm.Basic.normSq_eq_canonical] using scalar
+        _ ≤ 2 *
+            ((CoherentRoot.state outer
+                outerRawIndex).box.diagonalSq +
+              (CoherentRoot.state inner
+                innerRawIndex).box.diagonalSq) :=
+          Arithmetic.mul_le_mul_of_nonneg_left_direct
+            (add_le_add outerDistance innerDistance) (by decide)
+        _ < 2 * (smallTarget + smallTarget) :=
+          Arithmetic.mul_lt_mul_of_pos_left_direct
+            (by decide)
+            (Arithmetic.add_lt_add_direct
+              outerDiagonalSmall innerDiagonalSmall)
+        _ = target := Fraction.Compatibility.two_quarter_sums target
     exact
       { leftIndex := outerIndex
         rightIndex := innerIndex
@@ -328,145 +457,7 @@ give the exact requested sample-distance estimate. -/
             smallTarget smallPositive)
         right_ge := innerApprox.refineIndex_ge innerStart
           smallTarget smallPositive
-        close := by
-          intro outerLater innerLater outerOrder innerOrder
-          let outerRawIndex := max
-            (CertifiedSquareRoot.baseIndex outer) outerLater
-          let innerRawIndex := max
-            (CertifiedSquareRoot.baseIndex inner) innerLater
-          have outerIndexPositive : 0 < outerRawIndex := by
-            have oneLeOuterIndex : 1 ≤ outerIndex :=
-              (show 1 ≤ max outerStart 1 from by
-                rewrite [Nat.Order.max_eq_natMax]
-                exact Nat.Order.le_max_right outerStart 1).trans
-                (outerApprox.refineIndex_ge (max outerStart 1)
-                  smallTarget smallPositive)
-            have oneLeLater : 1 ≤ outerLater := oneLeOuterIndex.trans outerOrder
-            exact oneLeLater.trans (by
-              dsimp only [outerRawIndex]
-              rewrite [Nat.Order.max_eq_natMax]
-              exact Nat.Order.le_max_right _ _)
-          have notSeparated := states_not_separated_of_initial_strict
-            parameterNonzero outer inner innerStrict outerIndexPositive
-              innerRawIndex
-          let overlap := Box.overlapPoint
-            (CoherentRoot.state outer outerRawIndex).box
-            (CoherentRoot.state inner innerRawIndex).box
-          have overlapInside :=
-            Box.contains_overlapPoint_of_not_separated notSeparated
-          have outerDistance :
-              normSq
-                ((CoherentRoot.state outer outerRawIndex).box.anchor -
-                  overlap) ≤
-                (CoherentRoot.state outer
-                  outerRawIndex).box.diagonalSq :=
-            by
-              rw [← Norm.Basic.normSq_eq_canonical]
-              exact (CoherentRoot.state outer
-              outerRawIndex).box.normSq_sub_le_diagonalSq
-                (CoherentRoot.state outer
-                  outerRawIndex).box.contains_anchor overlapInside.1
-          have innerDistance :
-              normSq
-                (overlap -
-                  (CoherentRoot.state inner
-                    innerRawIndex).box.anchor) ≤
-                (CoherentRoot.state inner
-                  innerRawIndex).box.diagonalSq :=
-            by
-              rw [← Norm.Basic.normSq_eq_canonical]
-              exact (CoherentRoot.state inner
-              innerRawIndex).box.normSq_sub_le_diagonalSq overlapInside.2
-                (CoherentRoot.state inner
-                  innerRawIndex).box.contains_anchor
-          have outerRawOrder :
-              max (CertifiedSquareRoot.baseIndex outer) outerIndex ≤
-                outerRawIndex := by
-            dsimp only [outerRawIndex]
-            rewrite [Nat.Order.max_eq_natMax,
-              Nat.Order.max_eq_natMax]
-            exact Nat.Order.max_le_max (Nat.le_refl _) outerOrder
-          have innerRawOrder :
-              max (CertifiedSquareRoot.baseIndex inner) innerIndex ≤
-                innerRawIndex := by
-            dsimp only [innerRawIndex]
-            rewrite [Nat.Order.max_eq_natMax,
-              Nat.Order.max_eq_natMax]
-            exact Nat.Order.max_le_max (Nat.le_refl _) innerOrder
-          have outerDiagonalSmall :
-              (CoherentRoot.state outer
-                outerRawIndex).box.diagonalSq < smallTarget := by
-            calc
-              (CoherentRoot.state outer
-                  outerRawIndex).box.diagonalSq ≤
-                  Geometric.Basic.quarterRadius
-                    (CoherentRoot.scale outer) outerRawIndex :=
-                CoherentRoot.state_diagonal_le outer outerRawIndex
-              _ ≤ Geometric.Basic.quarterRadius
-                    (CoherentRoot.scale outer)
-                    (max (CertifiedSquareRoot.baseIndex outer)
-                      outerIndex) :=
-                quarterRadius_antitone
-                  (CoherentRoot.scale_positive outer).le
-                  outerRawOrder
-              _ < smallTarget := by
-                exact outerApprox.refineIndex_accurate
-                  (max outerStart 1) smallTarget smallPositive
-          have innerDiagonalSmall :
-              (CoherentRoot.state inner
-                innerRawIndex).box.diagonalSq < smallTarget := by
-            calc
-              (CoherentRoot.state inner
-                  innerRawIndex).box.diagonalSq ≤
-                  Geometric.Basic.quarterRadius
-                    (CoherentRoot.scale inner) innerRawIndex :=
-                CoherentRoot.state_diagonal_le inner innerRawIndex
-              _ ≤ Geometric.Basic.quarterRadius
-                    (CoherentRoot.scale inner)
-                    (max (CertifiedSquareRoot.baseIndex inner)
-                      innerIndex) :=
-                quarterRadius_antitone
-                  (CoherentRoot.scale_positive inner).le
-                  innerRawOrder
-              _ < smallTarget := by
-                exact innerApprox.refineIndex_accurate innerStart smallTarget
-                  smallPositive
-          rw [Norm.Basic.normSq_eq_canonical]
-          simp only [CertifiedSquareRoot.approximation_sample]
-          change normSq
-              ((CoherentRoot.state outer outerRawIndex).box.anchor -
-                (CoherentRoot.state inner
-                  innerRawIndex).box.anchor) < target
-          calc
-            normSq
-                ((CoherentRoot.state outer
-                    outerRawIndex).box.anchor -
-                  (CoherentRoot.state inner
-                    innerRawIndex).box.anchor) ≤
-                2 * (normSq
-                    ((CoherentRoot.state outer
-                      outerRawIndex).box.anchor - overlap) +
-                  normSq (overlap -
-                    (CoherentRoot.state inner
-                      innerRawIndex).box.anchor)) :=
-              by
-                have scalar := Norm.Bounds.normSq_sub_le_via
-                  (CoherentRoot.state outer outerRawIndex).box.anchor overlap
-                  (CoherentRoot.state inner innerRawIndex).box.anchor
-                simpa only [Norm.Basic.normSq_eq_canonical] using scalar
-            _ ≤ 2 *
-                ((CoherentRoot.state outer
-                    outerRawIndex).box.diagonalSq +
-                  (CoherentRoot.state inner
-                    innerRawIndex).box.diagonalSq) :=
-              Arithmetic.mul_le_mul_of_nonneg_left_direct
-                (add_le_add outerDistance innerDistance) (by decide)
-            _ < 2 * (smallTarget + smallTarget) :=
-              Arithmetic.mul_lt_mul_of_pos_left_direct
-                (by decide)
-                (Arithmetic.add_lt_add_direct
-                  outerDiagonalSmall innerDiagonalSmall)
-            _ = target := two_quarter_sums target }
+        close := close }
 
 section
 open Purelib.Approximation.Gaussian

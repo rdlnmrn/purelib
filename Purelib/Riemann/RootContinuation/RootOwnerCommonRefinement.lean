@@ -12,12 +12,12 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
-import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Geometry.Rational.Box.Refinement
@@ -246,12 +246,8 @@ an exact second-owner refinement index whose diameter and anchor proximity estab
           normSq (owner.track.initial.box.anchor - point)) := triangle
       _ < 2 * (target + target) := Arithmetic.mul_lt_mul_of_pos_left_direct
         (by decide) (Arithmetic.add_lt_add_direct (distance.trans_lt diameter)
-          (reverse ▸ anchorsClose))
-      _ = radius ^ 2 := by
-        change 2 * (radius ^ 2 / 4 + radius ^ 2 / 4) = radius ^ 2
-        calc
-          _ = (radius ^ 2 / 4) * 4 := by ring1
-          _ = _ := Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)
+          (Eq.mpr (congrArg (fun value : Coordinate => value < target) reverse) anchorsClose))
+      _ = radius ^ 2 := Fraction.Compatibility.two_quarter_sums (radius ^ 2)
   have anchorInside := allInside owner.track.initial.box.anchor owner.track.initial.box.contains_anchor
   have cornerInside := allInside
     ⟨owner.track.initial.box.xUpper, owner.track.initial.box.yUpper⟩

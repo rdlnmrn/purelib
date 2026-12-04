@@ -8,7 +8,6 @@ public import Purelib.Data.CCL.Encoding.Padding.Process
 public import Purelib.Data.CCL.Transducer.Emission.Loop
 import Purelib.Data.CCL.Transducer.Mode.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.CCL.Transducer.Emission.Basic
 import Purelib.Data.List.Basic
@@ -166,8 +165,7 @@ theorem prepare_sourceCalls {source : Process} (current : Mode.Basic.ResidualSta
   | small certificate => rfl
   | apart certificate =>
       change route.calls + (Loop.prepare _ _).sourceCalls = 4
-      rewrite [route.calls_eq_one, Loop.prepare_sourceCalls]
-      rfl
+      exact congrArg₂ (· + ·) route.calls_eq_one (Loop.prepare_sourceCalls _ _)
 
 end Selection
 
@@ -265,7 +263,7 @@ theorem residualStep_eq (current : Mode.Basic.ResidualState) : residualStep curr
       (Padding.Process.residualState current.process current.state (current.count + 1)))
     (fun possible => current.process.refine_persists current.state _ _ possible)
     (Padding.Process.decideResidual current.process current.state (current.count + 1))).emission = _
-  rewrite [Selection.prepare_emission_eq]
+  refine (Selection.prepare_emission_eq _ _ _ _ _ _).trans ?_
   dsimp only
   cases Padding.Process.decideResidual current.process current.state (current.count + 1) with
   | small certificate => rfl

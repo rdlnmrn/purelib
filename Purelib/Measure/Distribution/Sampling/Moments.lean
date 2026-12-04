@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
@@ -15,8 +14,6 @@ public import Purelib.Measure.Sampling.Statistic
 import Purelib.Measure.Weighted.Integral
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.List.Event
-import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.NatCast.Reciprocal
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

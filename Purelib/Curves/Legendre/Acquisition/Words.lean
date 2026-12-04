@@ -19,14 +19,10 @@ import Purelib.Curves.Legendre.Acquisition.Words.State
 import Purelib.Curves.Legendre.FractionalWords.Periods
 import Purelib.Curves.Legendre.GuaranteedFold
 import Purelib.Curves.Legendre.SeparatedWords
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Certificate
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Signed
@@ -231,7 +227,7 @@ private theorem start_exact_properties (input : Annotated) (value : Canonical)
   rewrite [selected]
   unfold Provenance.infer
   dsimp only
-  rewrite [dif_neg nonreal]
+  rewrite (config := {transparency := .default}) [dite_eq_right nonreal]
   exact ⟨rfl, rfl, _, rfl⟩
 
 /-- A retained real rational reading selects complete ordered denominator inspection. -/
@@ -267,7 +263,7 @@ private theorem start_rational_properties (input : Annotated) (value : Canonical
   rewrite [selected]
   unfold Provenance.infer
   dsimp only
-  rewrite [dif_pos sidecarNonreal]
+  rewrite (config := {transparency := .default}) [dite_eq_left sidecarNonreal]
   exact ⟨rfl, rfl⟩
 
 /-- A retained nonreal rational reading selects the exact word-preparation route. -/

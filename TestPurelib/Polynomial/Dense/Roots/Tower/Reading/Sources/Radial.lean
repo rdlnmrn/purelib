@@ -2,7 +2,6 @@ module
 
 import Purelib.Polynomial.Dense.Roots.Tower.Reading.Sources.Radial
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Cast
 
 /-!
 # One original linear source with a paid nonzero radial correction

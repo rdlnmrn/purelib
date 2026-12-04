@@ -12,14 +12,12 @@ import Purelib.LinearAlgebra.Matrix.Inverse.Right
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 public import Purelib.Data.Gaussian.Affine.Integral.Bounds
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Data.Int.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Basic

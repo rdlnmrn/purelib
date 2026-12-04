@@ -93,15 +93,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Box stability of finite CCL formulas
-
-If every Hermitian atom in a finite branch formula has a strict box-sign
-certificate, evaluating the formula at any one point decides it everywhere
-in that box.  The certificate search is structural recursion over the finite
-formula; it neither enumerates points nor forms a root set.
--/
-
 namespace Purelib.Data.Rat.SignTest
 
 open Purelib.Data.Rat

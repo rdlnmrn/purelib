@@ -26,7 +26,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric
@@ -45,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

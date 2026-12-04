@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Distribution.Conditioning.EssentialBound
 import Purelib.Measure.Distribution.Conditioning.Jensen
@@ -19,7 +18,7 @@ import Mathlib.Order.Basic
 import Purelib.Measure.Distribution.Partition.Expectation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Essential bounds under finite conditional expectation

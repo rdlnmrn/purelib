@@ -292,7 +292,7 @@ theorem sheetChanging_finish {Chart : Type} {sheets count : Nat}
   have distinct := retained.sheetChanging_not_closed different
   rewrite [retained.telescopes finish]
   unfold PathBoundary.vertexIndicator
-  rewrite [if_pos rfl, if_neg (fun equal => distinct equal.symm)]
+  rewrite [ite_eq_left rfl, ite_eq_right (fun equal => distinct equal.symm)]
   ring1
 
 end Boundary

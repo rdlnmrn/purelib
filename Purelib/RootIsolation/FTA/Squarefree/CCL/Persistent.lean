@@ -12,7 +12,6 @@ public import Purelib.RootIsolation.CCL.Persistent.Track.Request
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -7,9 +7,7 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Reciprocal
-import Purelib.Polynomial.Dense.Multiplication
 public import Mathlib.Tactic.Ring.Basic
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring

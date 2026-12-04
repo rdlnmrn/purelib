@@ -21,7 +21,7 @@ open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2.Matrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite rational geometry of CCL comparisons

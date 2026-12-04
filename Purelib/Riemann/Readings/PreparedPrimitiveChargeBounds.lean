@@ -1,6 +1,6 @@
 module
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -29,7 +29,6 @@ import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -41,6 +40,7 @@ import Purelib.Data.List.Map
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -81,7 +81,7 @@ open Purelib.Approximation.Rational in
 /-- Four times the retained numerator bound and inverse-error quarter-radius. -/
 @[expose] def localCoefficient {parent : CenteredEdge curve differential} (request : LocalRequest parent count target) :
   Coordinate :=
-  4 * request.request.numeratorBound * Geometric.Basic.quarterRadius request.neighborhood.inverseErrorScale
+  4 * request.request.numeratorBound * quarterRadius request.neighborhood.inverseErrorScale
     request.request.index
 
 /-- The maximum of zero and twice each original requested primitive remainder bound. -/
@@ -167,12 +167,12 @@ private theorem childCharge_le {parent child : CenteredEdge curve differential} 
       coefficient child := by
   have coefficientLe : 4 * normSq ((PreparedPrimitiveSamples.differentialNumerator differential).eval (child.edge.point
     0)) *
-      Geometric.Basic.quarterRadius request.neighborhood.inverseErrorScale request.request.index ≤ coefficient :=
+      quarterRadius request.neighborhood.inverseErrorScale request.request.index ≤ coefficient :=
     (Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Arithmetic.mul_le_mul_of_nonneg_left_direct
         (request.request.numerator_le _ (Comparison.PreparedNestedPrimitiveComparison.LocalRequest.child_inside
           request relation 0 child.edge.baseInside)) (by decide))
-      (Geometric.Basic.quarterRadius_nonneg request.neighborhood.inverseErrorScale_positive.le _)).trans cUpper
+      (quarterRadius_nonneg request.neighborhood.inverseErrorScale_positive.le _)).trans cUpper
   have main := add_le_add
     (Arithmetic.mul_le_mul_of_nonneg_right_direct rUpper (Arithmetic.sq_nonneg_direct
       child.edge.pointMovement))
@@ -181,7 +181,7 @@ private theorem childCharge_le {parent child : CenteredEdge curve differential} 
   calc
     _ = (2 * request.request.model.primitive.remainderBound * child.edge.pointMovement ^ 2 +
       (4 * normSq ((PreparedPrimitiveSamples.differentialNumerator differential).eval (child.edge.point 0)) *
-        Geometric.Basic.quarterRadius request.neighborhood.inverseErrorScale request.request.index) *
+        quarterRadius request.neighborhood.inverseErrorScale request.request.index) *
           child.edge.pointMovement) +
           40 * child.edge.modelErrorAllowance * child.edge.pointMovement := by
       unfold Comparison.PreparedNestedPrimitiveComparison.LocalRequest.childCharge; ring1
@@ -327,7 +327,7 @@ private theorem chargeSum_le {remainder coefficient distance : Coordinate} (rNon
         exact bounded.trans_eq (by ring1)
       have total := add_le_add head (ih fun other member => movements other (List.mem_cons_of_mem child member))
       exact total.trans_eq (by
-        simp only [movementSum, List.map_cons, PathModel.totalWeightedAllowance, List.foldr_cons]
+        simp only [movementSum, List.map_cons, PathModel.totalWeightedAllowance_cons]
         ring1)
 
 /-- Bound the total primitive-versus-integral error using retained movement mass and aggregate allowance.

@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.GeneratorValuation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
@@ -28,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -40,7 +38,6 @@ import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Algebra.Ring.IntCast
-import Purelib.Data.List.Append
 open Purelib.Algebra.Ring
 
 open Purelib

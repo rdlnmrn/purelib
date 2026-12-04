@@ -2,7 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Basic
 import Purelib.Approximation.Gaussian.Exponential.Horner.Bounds
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -10,17 +10,16 @@ import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Subtraction
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite exponential Horner samples
 
@@ -33,7 +32,6 @@ namespace Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 
 open Purelib
 open Purelib.Approximation.Gaussian.Exponential
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction
@@ -132,7 +130,7 @@ difference extends the earlier inner Horner program by the same retained number 
 public theorem sample_later_close (x : Basic.Canonical) (unitInput : Norm.Basic.normSq x ≤ 1)
     {earlier later : Nat} (order : earlier ≤ later) :
     Norm.Basic.normSq (sample x later - sample x earlier) ≤
-      Geometric.Basic.quarterRadius 10 earlier := by
+      quarterRadius 10 earlier := by
   let extra := later - earlier
   have extension : earlier + extra = later := Subtraction.add_sub_of_le order
   rw [← extension]
@@ -142,8 +140,8 @@ public theorem sample_later_close (x : Basic.Canonical) (unitInput : Norm.Basic.
       sample_difference_le_inner x unitInput _ _
     _ ≤ 10 * (1 / 4 : Rational) ^ earlier :=
       Bounds.horner_add_depth_close x unitInput earlier extra 2 (by decide)
-    _ = Geometric.Basic.quarterRadius 10 earlier :=
-      (Geometric.Basic.quarterRadius_eq_mul_pow 10 earlier).symm
+    _ = quarterRadius 10 earlier :=
+      (quarterRadius_eq_mul_pow 10 earlier).symm
 
 /-- Every displayed outer sample has a uniform finite center bound.
 

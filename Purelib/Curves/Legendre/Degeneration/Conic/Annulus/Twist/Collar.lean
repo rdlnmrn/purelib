@@ -15,7 +15,6 @@ import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -40,7 +39,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar
 

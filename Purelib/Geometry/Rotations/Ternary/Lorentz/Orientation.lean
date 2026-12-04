@@ -191,7 +191,7 @@ theorem proportionTimeNumerator_pos {F : Type*} [RayOrderedExplicitField F]
     (oneNonzero : (1 : F) ≠ 0) (scalar : F) (vector : Vector3 F)
     (defined : scalar ^ 2 + (Form.lorentz oneNonzero).quadrance vector ≠ 0) :
     0 < scalar ^ 2 + vector.t ^ 2 + vector.r ^ 2 + vector.s ^ 2 := by
-  letI : DecidableEq F := OrderedExplicitField.eq_decidable
+  let : DecidableEq F := OrderedExplicitField.eq_decidable
   have positiveAt (base first second third : F) (nonzero : base ≠ 0) :
       0 < base ^ 2 + first ^ 2 + second ^ 2 + third ^ 2 :=
     RayOrderedExplicitField.add_square_pos
@@ -296,7 +296,7 @@ theorem rotation_mul_time_pos {F : Type*} [RayOrderedExplicitField F]
     (oneNonzero : (1 : F) ≠ 0) (left right : (Form.lorentz oneNonzero).SpecialOrthogonal)
     (leftPositive : 0 < left.matrix.tt) (rightPositive : 0 < right.matrix.tt) :
     0 < (SpecialOrthogonal.mul left right).matrix.tt := by
-  letI : DecidableEq F := OrderedExplicitField.eq_decidable
+  let : DecidableEq F := OrderedExplicitField.eq_decidable
   let twoNonzero : (2 : F) ≠ 0 := RayOrderedExplicitField.two_ne_zero
   let leftValue := rotationProportion oneNonzero twoNonzero left
   let rightValue := rotationProportion oneNonzero twoNonzero right
@@ -315,7 +315,7 @@ theorem rotation_inverse_time_pos {F : Type*} [RayOrderedExplicitField F]
     (oneNonzero : (1 : F) ≠ 0) (rotation : (Form.lorentz oneNonzero).SpecialOrthogonal)
     (positive : 0 < rotation.matrix.tt) :
     0 < (SpecialOrthogonal.inverse rotation).matrix.tt := by
-  letI : DecidableEq F := OrderedExplicitField.eq_decidable
+  let : DecidableEq F := OrderedExplicitField.eq_decidable
   let twoNonzero : (2 : F) ≠ 0 := RayOrderedExplicitField.two_ne_zero
   let value := rotationProportion oneNonzero twoNonzero rotation
   have readback := proportionRotation_rotationProportion oneNonzero twoNonzero rotation

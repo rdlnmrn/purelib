@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Clearance.Box.Grid.Central.Cell
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Refinement

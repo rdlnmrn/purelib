@@ -1,9 +1,7 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Chain.Basic
 
 open Purelib

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Roots.Sampling.Bounds
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Clearance
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-! # Original full-cubic observation clearance on a regular parallel quarter

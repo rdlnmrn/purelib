@@ -1,5 +1,6 @@
 module
 
+import Purelib.Data.Nat.Subtraction
 public import Purelib.Computation.Machine.Syntax
 
 /-!
@@ -109,6 +110,7 @@ theorem initial_delay (ticks : Nat) (input : Value) :
   | .number value, _ => .invalid (.number value) rfl
   | .pair left right, _ => .invalid (.pair left right) rfl
 
+set_option backward.match.sparseCases false in
 /-- Execute one deterministic instruction, retaining all original program and caller owners. -/
 @[expose] def step : Configuration → Configuration
   | .halted value => .halted value
@@ -199,7 +201,7 @@ theorem run_selfLoop (frame : Frame) (stack : List Frame)
 /-- An outermost halt observed at one bound persists at every displayed later bound. -/
 theorem halted_persists (initial : Configuration) {earlier later : Nat} (order : earlier ≤ later) (value : Value)
     (observed : run initial earlier = .halted value) : run initial later = .halted value := by
-  have remainder := Nat.add_sub_of_le order
+  have remainder := Data.Nat.Subtraction.add_sub_of_le order
   calc
     run initial later = run initial (earlier + (later - earlier)) := congrArg (run initial) remainder.symm
     _ = run (run initial earlier) (later - earlier) := run_add initial earlier _

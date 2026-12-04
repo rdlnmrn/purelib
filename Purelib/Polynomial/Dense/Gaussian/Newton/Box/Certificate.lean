@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual
 public import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -73,15 +72,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Choice-free local Newton-square extraction
-
-A finite raw-winding subdivision first crosses explicit residual, protected
-boundary, displacement, and Taylor thresholds.  The exact rational Newton
-point then centers a strictly nested winding-one square.  No root is selected
-and no completed or infinite carrier is used.
--/
-
 namespace Purelib.RootIsolation.Newton.Extraction
 end Purelib.RootIsolation.Newton.Extraction
 
@@ -89,16 +79,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
 
 namespace Purelib.RootIsolation.Newton.Winding
 end Purelib.RootIsolation.Newton.Winding

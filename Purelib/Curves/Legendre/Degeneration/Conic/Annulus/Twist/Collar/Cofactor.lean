@@ -6,6 +6,7 @@ public import Purelib.Approximation.Gaussian.Geometric.Enclosure
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
+import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
@@ -20,7 +21,7 @@ manufactured from the named base.
 
 public section
 
-namespace Purelib.Curves.Legendre.Degeneration.CoordinateChannels.Sweep.Reconstruction
+namespace Purelib.Curves.Legendre.Degeneration.Conic.NamedReconstruction
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -31,17 +32,12 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation Enclosure)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Curves.Legendre.Degeneration.UnitRoot
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Polynomial.Dense.Gaussian.Linear
 
-variable {site : Fin 2} {parameter point : Canonical} {source : CoherentNamed}
-    {unit : Owner ((unitPolynomial site).eval point)}
-    {channels : CoordinateChannels site parameter point source unit}
-    {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational)}
-    {profile : Profile channels bound} {time : Fraction.Rational}
-    {rotated : Sweep channels bound profile time} (actual : Reconstruction rotated)
+variable {site : Fin 2} {parameter : Canonical} {plus minus : CoherentNamed}
+    (actual : NamedReconstruction site parameter plus minus)
 
 /-- Enclose the SAME retained named cofactor by one original-base addition and its whole arithmetic factory. -/
 def cofactorEnclosure (base : Enclosure actual.2.1.val) : Enclosure actual.2.2.2.1.val :=
@@ -114,6 +110,28 @@ def lift (base : Enclosure actual.2.1.val)
     (roots.root.mul roots.root) actual.2.2.2.1.val actual.2.2.2.2 rootSquare
   exact ⟨cofactorCache, ⟨roots, rfl⟩, ⟨ordinate, rfl⟩, rearrange.trans factors⟩
 
-end Purelib.Curves.Legendre.Degeneration.CoordinateChannels.Sweep.Reconstruction
+namespace Lift
+
+variable {actual : NamedReconstruction site parameter plus minus} {base : Enclosure actual.2.1.val}
+    {contained : ∀ value : Canonical, base.ball.Contains value → (spatialBox site).Contains value}
+    (lifted : Lift actual base contained)
+
+/-- Read the SAME cofactor root channel retained in the supplied signed lift. -/
+@[expose] def root : CoherentNamed := lifted.2.1.val.root
+
+/-- The SAME retained root has its original cofactor square comparison through the cached enclosure. -/
+def root_square : NamedEquivalent (lifted.root.mul lifted.root).name actual.2.2.2.1.val.name :=
+  lifted.2.1.val.square.trans lifted.1.val.equivalent.symm
+
+/-- Every native reading of the SAME lifted root lies in the original node's signed root box. -/
+theorem root_native_inside (index : Nat) :
+    (UnitRoot.box site).Contains ((Name.Sampling.approximation lifted.root.name).sample index) :=
+  UnitRoot.Transport.PatchStream.native_inside (site := site) (base := base.source)
+    (radicand := lifted.1.val.source) (inside := samples_inside actual base contained)
+    (samples := cofactor_samples actual base lifted.1) lifted.2.1.val index
+
+end Lift
+
+end Purelib.Curves.Legendre.Degeneration.Conic.NamedReconstruction
 
 end

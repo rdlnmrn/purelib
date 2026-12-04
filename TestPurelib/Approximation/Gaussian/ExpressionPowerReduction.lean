@@ -58,7 +58,7 @@ private theorem opaque_form (generator : CoherentNamed) :
   let bindings := (expression.retain (environment generator)).bindings
   unfold Expr.normalize Compiled.normalize
   dsimp only
-  rewrite [Construction.normalize_form]
+  rewrite (config := {transparency := .default}) [Construction.normalize_form]
   generalize cacheEq : Binding.inspect bindings = cache
   have cachedNone : (cache.get bindings (⟨0, by change 0 < 2; decide⟩ : Fin bindings.length)).scalar = none := by
     rewrite [← cacheEq]
@@ -104,7 +104,7 @@ private theorem supplied_normal_form (generator : CoherentNamed) (sidecar : Squa
   let bindings := (expression.retain (suppliedEnvironment generator sidecar)).bindings
   unfold Expr.normalize Compiled.normalize
   dsimp only
-  rewrite [Construction.normalize_form]
+  rewrite (config := {transparency := .default}) [Construction.normalize_form]
   generalize cacheEq : Binding.inspect bindings = cache
   have cachedNone : (cache.get bindings (⟨0, by change 0 < 2; decide⟩ : Fin bindings.length)).scalar = none := by
     rewrite [← cacheEq]

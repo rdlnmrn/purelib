@@ -1,14 +1,12 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Topology.Surface.Boundary.BoundaryDefectReadings
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

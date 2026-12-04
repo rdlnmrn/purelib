@@ -3,7 +3,6 @@ module
 public import Purelib.RootIsolation.Multiplicity.Circle.Inventory
 import Purelib.RootIsolation.Multiplicity.Circle.CenterProduct.Sample
 import Purelib.RootIsolation.Multiplicity.Circle.Comparison
-import Purelib.System.IO
 
 /-!
 # Complete radial multiplicity inventory regressions
@@ -15,6 +14,10 @@ them with rational centers.
 -/
 
 namespace TestPurelib.RootIsolation.Multiplicity.Circle
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
@@ -77,7 +80,7 @@ private theorem automatic_sample_reuses {polynomial : CoefficientPolynomial} {cl
     (CenterProduct.Sample.prepare locations request index).state =
         (locations.refinementAt (request.trackIndex index)).next ∧
       (CenterProduct.Sample.prepare locations request index).selection.isReused = true := by
-  rw [CenterProduct.Sample.prepare_eq, dif_pos accurate]
+  rw [CenterProduct.Sample.prepare_eq, dite_eq_left accurate]
   exact ⟨rfl, rfl⟩
 
 /-- An insufficient preceding state invokes the same original strict refiner in the automatic sample constructor. -/
@@ -91,7 +94,7 @@ private theorem automatic_sample_refines {polynomial : CoefficientPolynomial} {c
           (locations.refinementAt (request.trackIndex index)).next
           request.residualRadius request.residualRadius_positive ∧
       (CenterProduct.Sample.prepare locations request index).selection.isReused = false := by
-  rw [CenterProduct.Sample.prepare_eq, dif_neg needed]
+  rw [CenterProduct.Sample.prepare_eq, dite_eq_right needed]
   exact ⟨rfl, rfl⟩
 
 /-- A requested continuation of an actual cached approximation pays its source target and original geometric bounds. -/

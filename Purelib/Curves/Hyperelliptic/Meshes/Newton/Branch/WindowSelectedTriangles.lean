@@ -19,7 +19,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FinePolygonAggre
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonOriginalAnnularFaces
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.WindowTriangles
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.WindowCells
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitSheets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedTrianglePartition
@@ -28,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
@@ -139,7 +137,7 @@ theorem fine_triangles_selected (region : OriginalAnnularFaces grid index)
         then
         TriangleReadings.bilinearArea left right (current.mesh.triangleIndex position sheet true) else 0))
   by_cases selected : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (original.cell index).box
-  · rw [if_pos selected]
+  · rw [ite_eq_left selected]
     have each (sheet : Fin 2) :
         (if decide ((grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (original.cell index).box) = true
           then
@@ -148,18 +146,18 @@ theorem fine_triangles_selected (region : OriginalAnnularFaces grid index)
           then
           TriangleReadings.bilinearArea left right (current.mesh.triangleIndex position sheet true) else 0) = value
             position sheet := by
-      rw [if_pos (decide_eq_true selected), if_pos (decide_eq_true selected)]
+      rw [ite_eq_left (decide_eq_true selected), ite_eq_left (decide_eq_true selected)]
     rw [FiniteSum.Fin.sumFin_congr each]
     rw [FiniteSum.Fin.sumFin_succ, FiniteSum.Fin.sumFin_succ]
     change value position 0 + value position 1 = value position 0 + (value position 1 + 0)
     rw [add_zero]
-  · rw [if_neg selected]
+  · rw [ite_eq_right selected]
     symm
     refine Eq.trans (b := FiniteSum.Fin.sumFin (fun _ : Fin 2 => (0 : Gaussian))) ?_
       FiniteSum.Fin.sumFin_zero
     apply FiniteSum.Fin.sumFin_congr
     intro sheet
-    rw [if_neg (by intro selectedTrue; exact selected (of_decide_eq_true selectedTrue)),
-      if_neg (by intro selectedTrue; exact selected (of_decide_eq_true selectedTrue)), add_zero]
+    rw [ite_eq_right (by intro selectedTrue; exact selected (of_decide_eq_true selectedTrue)),
+      ite_eq_right (by intro selectedTrue; exact selected (of_decide_eq_true selectedTrue)), add_zero]
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.WindowSelectedTriangles

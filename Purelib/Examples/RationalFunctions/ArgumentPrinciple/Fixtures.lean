@@ -1,9 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Data

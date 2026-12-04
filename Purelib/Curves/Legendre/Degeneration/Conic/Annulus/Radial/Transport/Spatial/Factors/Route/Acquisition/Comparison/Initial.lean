@@ -3,8 +3,8 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition.Comparison
 import Purelib.Data.Nat.Order
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Supplied-owner comparison on an actual paid sharp route
 
 An initial compatibility view retains an original source Owner and its
@@ -325,7 +325,7 @@ end Cache
 
 variable {last : Fraction.Rational} {lastInside : FixedRootBoxPath.Inside last}
 variable {targetReading : Transport.Reading actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Parallel.Geometry source targetReading anchor.regular payment}
 variable {factors : Route budgets geometry}
 variable (retained : Route.Acquisition factors entry.owner)

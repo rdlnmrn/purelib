@@ -1,17 +1,16 @@
 module
 
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Field
+public import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Nat.Order
 import Purelib.Algebra.Group.Negation
-import Purelib.Data.Gaussian.Field
+public import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Derivative
+public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -81,7 +80,7 @@ section
 
 Assuming both inputs lie within the displayed squared radius and the initial accumulators satisfy the bounds, the final
 values, difference and first-order Taylor error satisfy the folded bounds. -/
-private theorem evalTaylorNormBoundsCoeffs_spec
+public theorem evalTaylorNormBoundsCoeffs_spec
     (coeffs : List Gaussian.Basic.Canonical) {radiusSq : Fraction.Rational} {x y : Gaussian.Basic.Canonical}
     (radiusNonnegative : 0 ≤ radiusSq)
     (xBound : Gaussian.Norm.Basic.normSq x ≤ radiusSq) (yBound : Gaussian.Norm.Basic.normSq y ≤

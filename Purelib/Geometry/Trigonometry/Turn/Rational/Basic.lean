@@ -2,7 +2,6 @@ module
 public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Quadratic.Pair.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs

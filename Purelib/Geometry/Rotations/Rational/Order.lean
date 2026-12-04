@@ -3,13 +3,13 @@ module
 import Purelib.Data.Rat.Fraction.Order.Cast
 import Purelib.Geometry.Quadratic.Space3.Ordered
 import Purelib.Data.Nat.Divisibility
+import Purelib.Data.Nat.Induction
 import Purelib.Data.Int.Arithmetic
 import Purelib.Algebra.Monoid.Int
 import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Group.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Int.Divisibility
-import Purelib.Algebra.Quaternion.Projective.UnitObstruction
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Geometry.Rotations.Basic
 import Purelib.Data.Rat.Fraction
@@ -42,7 +42,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quaternion.Projective.SquareClass
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -289,8 +288,8 @@ theorem trace_rotationPow (rotation :
       Matrix3.trace (RotationOrder.matrixPow rotation.matrix exponent) =
         1 + RotationOrder.traceLucas exponent (traceParameter rotation) := by
   intro exponent
-  induction exponent using Nat.strong_induction_on with
-  | h exponent inductionHypothesis =>
+  induction exponent using Nat.Induction.strong with
+  | step exponent inductionHypothesis =>
       rcases exponent with _ | _ | index
       · simp only [RotationOrder.matrixPow_zero, Matrix3.trace_identity,
           RotationOrder.traceLucas_zero]
@@ -524,14 +523,14 @@ theorem traceParameter_bounds (rotation :
       Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
         complementNonnegative
     convert scaled using 1
-    all_goals ring1
+    ring1
   · apply Fraction.Order.Arithmetic.le_of_sub_nonneg_direct
     rw [traceParameter_eq_halfSpread]
     have scaled : 0 ≤ (4 : Fraction.Rational) * Spread.halfSpread rotation :=
       Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
         spreadNonnegative
     convert scaled using 1
-    all_goals ring1
+    ring1
 
 /-- A finite-order certificate reduces the integral trace parameter to five explicit values. -/
 theorem ExactOrderCertificate.traceParameter_five_cases

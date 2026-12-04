@@ -6,14 +6,12 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra.Field (ExplicitField)
 
 open Purelib
 
-section
 @[expose] public section
 
 /-!
@@ -44,24 +42,11 @@ constructive_injectivity Point
 
 end
 
-section
-
-end
-
 end Purelib.Geometry.Plane
 
 end
 
-end
-
 section
-/-!
-# Divine Proportions, Exercise 16.7: projective-circle rays
-
-Line equality remains the explicit cross-product relation `Line.Equivalent`;
-no quotient of coefficient triples is introduced.  The canonical ray for a
-parameter `λ` is `⟨-1:λ:0⟩`.
--/
 
 @[expose] public section
 
@@ -84,21 +69,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Exercise 16.8: rational polar form
-
-A Cartesian point is used as a finite Gaussian pair.  Multiplication and
-scaling are explicit coordinate operations; no completed complex carrier is
-introduced.  The unit-circle parameter is recovered by the finite quotient
-`y / (1+x)`, and the chord through `-1` has the displayed equation
-`lambda*x-y+lambda=0`.
-
-The multiplication theorem uses the same `turnComposition` operation as
-Exercise 9.2.  Its premise `1-lambda₁*lambda₂ != 0` is essential: when it
-vanishes, the product unit point is the excluded point `[-1,0]`, so the finite
-chart has no resulting parameter.
--/
-
 namespace Purelib.Curves.Plane.Conic
 
 variable {K : Type*} [ExplicitField K]
@@ -116,14 +86,6 @@ end Purelib.Curves.Plane.Conic
 end
 
 section
-/-!
-# Divine Proportions, §16.3: the unit circle
-
-The source's map `[x,y] ↦ [2y-1,2x]` is stored as an executable point
-transformation.  Its unit-circle equation is exactly four times the
-projective-circle equation, so Theorem 108 follows from Theorem 107 with one
-visible characteristic-two exclusion in the reverse direction.
--/
 
 @[expose] public section
 
@@ -143,19 +105,6 @@ end
 
 end
 
-section
-/-!
-# Divine Proportions, §13.1 and Theorem 91: finite plane isometries
-
-An isometry carries both an executable point map and an executable inverse.
-Its metric law is the finite equality asserting preservation of quadrance;
-there is no completed space, infinite carrier argument, or selected inverse.
-
-Theorem 91 follows exactly the source proof through the Triple-quad formula.
-The hypothesis `2 ≠ 0` is exposed because over characteristic two the book's
-quadrance degenerates and no longer detects collinearity.
--/
-
 @[expose] public section
 
 namespace Purelib.Geometry.Plane.Point.Basic
@@ -172,17 +121,6 @@ end
 end Purelib.Geometry.Plane.Point.Basic
 
 end
-
-end
-
-section
-/-!
-# Divine Proportions, Theorem 92: specifying an isometry
-
-The proof is the source's three finite quadrance equations.  Subtracting the
-equations at the origin and the two coordinate points recovers twice each
-coordinate; the explicit inverse of two then cancels that factor.
--/
 
 @[expose] public section
 
@@ -203,5 +141,21 @@ end
 end Purelib.Geometry.Plane.Point.Basic
 
 end
+
+public section
+
+namespace Purelib.Geometry.Plane.Point
+
+/-- Read the original point coordinates at their actual finite coordinate index. -/
+@[expose] def environment {K : Type*} (point : Point K) (index : Fin 2) : K :=
+  if index.val = 0 then point.x else point.y
+
+/-- The original first coordinate is the environment's zero-index reading. -/
+theorem environment_zero {K : Type*} (point : Point K) : environment point 0 = point.x := rfl
+
+/-- The original second coordinate is the environment's one-index reading. -/
+theorem environment_one {K : Type*} (point : Point K) : environment point 1 = point.y := rfl
+
+end Purelib.Geometry.Plane.Point
 
 end

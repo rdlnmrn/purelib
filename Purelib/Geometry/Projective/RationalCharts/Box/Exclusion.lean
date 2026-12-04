@@ -16,8 +16,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.RationalFunctions.Curve.Coordinates
 import Purelib.RationalFunctions.Curve.Projective.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -25,7 +23,6 @@ import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.RationalFunctions.Curve.Basic
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Projective.Line.Matrix
 
 open Purelib
 
@@ -48,7 +45,7 @@ open Purelib.Geometry.Projective.Line.Hermitian
 open Purelib.RationalFunctions.Curve
 
 section
-@[expose] public section
+public section
 
 /-!
 # Projective clearance from a strict rational box interior

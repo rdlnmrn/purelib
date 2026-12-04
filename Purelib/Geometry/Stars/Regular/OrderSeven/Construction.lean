@@ -19,11 +19,9 @@ import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Field.Defs
-import Mathlib.Algebra.CharZero.Defs
 public import Mathlib.Algebra.Ring.Nat
 
 open Purelib.Algebra.Field (ExplicitField)

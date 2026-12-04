@@ -8,7 +8,6 @@ import Purelib.Measure.Weighted.EssentialMaximum
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Transform
-import Purelib.Data.List.Event
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Content.Operations
@@ -23,7 +22,7 @@ the executable atom-list construction, treating zero weights directly; no
 supremum, maximizing choice, or product sigma algebra is used.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 
@@ -78,7 +77,7 @@ private theorem essentialMaximumMagnitudeOn_productAtoms {α β : Type}
           atom.nonnegative atomZero,
           essentialMaximumMagnitudeOn_productAtoms leftValue rightValue
             remaining right]
-        rw [essentialMaximumMagnitudeOn, if_pos atomZero]
+        rw [essentialMaximumMagnitudeOn, ite_eq_left atomZero]
         exact Basic.max_eq_right
           (Arithmetic.mul_nonneg_direct
             (essentialMaximumMagnitudeOn_nonnegative leftValue remaining)
@@ -88,7 +87,7 @@ private theorem essentialMaximumMagnitudeOn_productAtoms {α β : Type}
           essentialMaximumMagnitudeOn_productRow,
           essentialMaximumMagnitudeOn_productAtoms leftValue rightValue
             remaining right]
-        rw [essentialMaximumMagnitudeOn, if_neg atomZero]
+        rw [essentialMaximumMagnitudeOn, ite_eq_right atomZero]
         exact Rat.max_mul_of_nonnegative_direct _ _ _
           rightMaximumNonnegative
 

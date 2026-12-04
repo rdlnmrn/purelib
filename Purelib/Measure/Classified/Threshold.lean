@@ -41,7 +41,7 @@ theorem thresholdStatus_refines {inner outer : Data.Rat.Interval}
   · have innerInside : threshold ≤ inner.lower :=
       outerInside.trans refines.lower
     unfold Measure.thresholdStatus
-    rewrite [if_pos outerInside, if_pos innerInside]
+    rewrite [ite_eq_left outerInside, ite_eq_left innerInside]
     rfl
   · by_cases outerOutside : outer.upper < threshold
     · have innerOutside : inner.upper < threshold :=
@@ -50,11 +50,11 @@ theorem thresholdStatus_refines {inner outer : Data.Rat.Interval}
         intro selected
         exact innerOutside.2 (selected.trans inner.valid)
       unfold Measure.thresholdStatus
-      rewrite [if_neg outerInside, if_pos outerOutside,
-        if_neg innerNotInside, if_pos innerOutside]
+      rewrite [ite_eq_right outerInside, ite_eq_left outerOutside,
+        ite_eq_right innerNotInside, ite_eq_left innerOutside]
       rfl
     · unfold Measure.thresholdStatus
-      rewrite [if_neg outerInside, if_neg outerOutside]
+      rewrite [ite_eq_right outerInside, ite_eq_right outerOutside]
       trivial
 
 /-- Require the exact interval to lie wholly at or above the threshold or strictly below it. -/
@@ -82,7 +82,7 @@ public theorem unresolvedWeight_thresholdFrontier_eq_zero
         ranges threshold remaining tail]
       rcases head with definitelyInside | definitelyOutside
       · unfold Measure.thresholdStatus
-        rewrite [if_pos definitelyInside]
+        rewrite [ite_eq_left definitelyInside]
         change (0 : Fraction.Rational) + 0 = 0
         exact zero_add 0
       · have notInside : ¬threshold ≤ (ranges atom.item).lower := by
@@ -90,7 +90,7 @@ public theorem unresolvedWeight_thresholdFrontier_eq_zero
           exact definitelyOutside.2
             (selected.trans (ranges atom.item).valid)
         unfold Measure.thresholdStatus
-        rewrite [if_neg notInside, if_pos definitelyOutside]
+        rewrite [ite_eq_right notInside, ite_eq_left definitelyOutside]
         change (0 : Fraction.Rational) + 0 = 0
         exact zero_add 0
 

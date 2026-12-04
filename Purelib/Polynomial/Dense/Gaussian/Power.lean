@@ -9,7 +9,6 @@ public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Power
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Mathlib.Algebra.GroupWithZero.NeZero

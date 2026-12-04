@@ -26,7 +26,6 @@ public import Purelib.Topology.Mesh.SourceContactPositivity
 public import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

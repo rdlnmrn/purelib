@@ -45,7 +45,6 @@ import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Overlap
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -54,9 +53,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Basic
@@ -65,7 +62,6 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Curves.Legendre.Polynomial
 open Purelib.Curves.Legendre.Coefficients

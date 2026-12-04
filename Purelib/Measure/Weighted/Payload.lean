@@ -38,9 +38,9 @@ private theorem payloadPresent_insertWeighted_self {α : Type}
       exact ⟨atom, List.mem_cons_self, rfl⟩
   | current :: remaining => by
       by_cases same : atom.item = current.item
-      · rw [insertWeighted, dif_pos same]
+      · rw [insertWeighted, dite_eq_left same]
         exact ⟨_, List.mem_cons_self, same.symm⟩
-      · rw [insertWeighted, dif_neg same]
+      · rw [insertWeighted, dite_eq_right same]
         rcases payloadPresent_insertWeighted_self atom remaining with
           ⟨candidate, member, equal⟩
         exact ⟨candidate, List.mem_cons_of_mem current member, equal⟩
@@ -59,14 +59,14 @@ private theorem payloadPresent_insertWeighted_of_present {α : Type}
       rcases Membership.mem_cons.mp member with head | tail
       · subst candidate
         by_cases same : inserted.item = current.item
-        · rw [insertWeighted, dif_pos same]
+        · rw [insertWeighted, dite_eq_left same]
           exact ⟨_, List.mem_cons_self, equal⟩
-        · rw [insertWeighted, dif_neg same]
+        · rw [insertWeighted, dite_eq_right same]
           exact ⟨current, List.mem_cons_self, equal⟩
       · by_cases same : inserted.item = current.item
-        · rw [insertWeighted, dif_pos same]
+        · rw [insertWeighted, dite_eq_left same]
           exact ⟨candidate, List.mem_cons_of_mem _ tail, equal⟩
-        · rw [insertWeighted, dif_neg same]
+        · rw [insertWeighted, dite_eq_right same]
           rcases payloadPresent_insertWeighted_of_present item inserted
               remaining ⟨candidate, tail, equal⟩ with
             ⟨found, foundMember, foundEqual⟩

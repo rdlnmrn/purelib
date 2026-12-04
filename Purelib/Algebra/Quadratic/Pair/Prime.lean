@@ -9,7 +9,7 @@ public import Mathlib.Data.Nat.Prime.Defs
 open Purelib.Algebra.Field
 open Purelib
 
-@[expose] public section
+public section
 
 /-!
 # Prime powers in a finite quadratic pair

@@ -7,7 +7,6 @@ public import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Cylinder.Process
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Measure.Distribution.Quantile.Stability
@@ -28,7 +27,7 @@ pushforward theorem at a displayed rational quantile level; no limiting law,
 infimum, or completed real value is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Data.CCL.Encoding.Cylinder
 namespace PrefixFamilyProcess

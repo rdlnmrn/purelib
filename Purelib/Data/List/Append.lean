@@ -1,9 +1,22 @@
 module
+public import Batteries.Data.List.Basic
 public import Purelib.Polynomial.Dense.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 namespace Purelib.Data.List.Append
+
+/-- Tail-recursive append retains the same ordered entries as list append.
+
+Transferring a head into the reversal accumulator preserves the pointwise
+identity, with the original right list as the final suffix. -/
+public theorem appendTR_eq_append {Item : Type u} (first second : List Item) :
+    first.appendTR second = first ++ second := by
+  have cancel (remaining accumulated : List Item) :
+      List.reverseAux (List.reverseAux remaining accumulated) second =
+        List.reverseAux accumulated (remaining ++ second) := by
+    induction remaining generalizing accumulated with
+    | nil => rfl
+    | cons head tail ih => exact ih (head :: accumulated)
+  exact cancel first []
 
 /-- Regrouping three appended lists preserves the displayed entries.
 
@@ -100,6 +113,16 @@ public theorem take_length_append {Alpha : Type u} (first second : List Alpha) :
   | nil => rfl
   | cons head remaining induction => exact congrArg (List.cons head) induction
 
+/-- Equal concatenations with the same retained suffix have exactly the same original prefix. -/
+public theorem append_cancel_right {Alpha : Type u} (left right suffix : List Alpha)
+    (same : left ++ suffix = right ++ suffix) : left = right := by
+  have lengths := (length_append left suffix).symm.trans
+    ((congrArg List.length same).trans (length_append right suffix))
+  have aligned := Nat.add_right_cancel lengths
+  have prefixes := congrArg (fun entries => entries.take left.length) same
+  rewrite [take_length_append, aligned, take_length_append] at prefixes
+  exact prefixes
+
 /-- Dropping the exact original prefix length from concatenation returns its original suffix. -/
 public theorem drop_length_append {Alpha : Type u} (first second : List Alpha) :
     (first ++ second).drop first.length = second := by
@@ -131,6 +154,38 @@ public theorem getLast_append_nonempty
           | nil => exact (nonempty rfl).elim
           | cons head tail => rfl
       | cons second tail => exact inductionHypothesis
+
+/-- Concatenating two original paired lists preserves every supplied pointwise relation in order. -/
+public theorem forall₂_append {Alpha : Type u} {Beta : Type v} {relation : Alpha → Beta → Prop}
+    {first third : List Alpha} {second fourth : List Beta}
+    (left : List.Forall₂ relation first second) (right : List.Forall₂ relation third fourth) :
+    List.Forall₂ relation (first ++ third) (second ++ fourth) := by
+  induction left with
+  | nil => exact right
+  | cons head _ inductionHypothesis => exact .cons head inductionHypothesis
+
+/-- Split a retained pointwise list relation at an actual appended right-hand prefix.
+
+Both original source pieces and their exact concatenation are derived by
+structural recursion on the supplied prefix. All decomposition is proof-only;
+no source entry or pointwise relation is selected by choice.
+-/
+public theorem forall₂_split_right {Alpha : Type u} {Beta : Type v} {relation : Alpha → Beta → Prop}
+    {source : List Alpha} (first second : List Beta)
+    (paired : List.Forall₂ relation source (first ++ second)) :
+    ∃ left right : List Alpha, source = left ++ right ∧
+      List.Forall₂ relation left first ∧ List.Forall₂ relation right second := by
+  induction first generalizing source with
+  | nil => exact ⟨[], source, rfl, .nil, paired⟩
+  | cons head remaining inherited =>
+      cases source with
+      | nil => cases paired
+      | cons entry entries =>
+          cases paired with
+          | cons related tail =>
+              obtain ⟨left, right, original, leftRelated, rightRelated⟩ := inherited tail
+              exact ⟨entry :: left, right, congrArg (List.cons entry) original,
+                .cons related leftRelated, rightRelated⟩
 
 end Purelib.Data.List.Append
 

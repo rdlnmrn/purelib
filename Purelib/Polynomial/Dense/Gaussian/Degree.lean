@@ -3,7 +3,6 @@ module
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 
 /-!
 # Positive degree of dense Gaussian polynomials

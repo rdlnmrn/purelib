@@ -9,11 +9,10 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Executable, limit-free differential laws for the logarithm

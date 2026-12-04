@@ -23,10 +23,8 @@ public import Purelib.RootIsolation.State.WindingOne.Region
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Protected
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -75,7 +73,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Comparing complete CCL profile children with winding-one states

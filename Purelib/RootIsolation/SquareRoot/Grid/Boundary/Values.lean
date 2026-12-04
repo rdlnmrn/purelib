@@ -125,14 +125,14 @@ private theorem lookupArea_map (vertices : VertexBank grid) (primitive : Fin
       rw [SquareRoot.Grid.RootEdgeBank.RootEdgeEntry.lookup]
       split
       next equal =>
-        simp only [List.map_cons, lookupArea, if_pos equal]
+        simp only [List.map_cons, lookupArea, ite_eq_left equal]
         have startEq : start = head.start := congrArg Prod.fst equal
         have finishEq : finish = head.finish := congrArg Prod.snd equal
         cases startEq
         cases finishEq
         rfl
       next equal =>
-        simp only [List.map_cons, lookupArea, if_neg equal]
+        simp only [List.map_cons, lookupArea, ite_eq_right equal]
         exact lookupArea_map vertices primitive
           start finish first last tail _
 

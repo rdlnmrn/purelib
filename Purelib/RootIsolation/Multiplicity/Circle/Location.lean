@@ -6,7 +6,6 @@ public import Purelib.Data.List.DependentProduct
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

@@ -3,14 +3,13 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Transport
-import Purelib.Geometry.Rational.Box.Sum
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Fixed-point parameter continuation from an actual original source query
 
 The original continued Point supplies the full cubic root owner. Its actual
@@ -30,7 +29,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Variation.Point
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -111,17 +109,21 @@ set_option genInjectivity false in
 
 The increment is paid by the original source-owner clearances. The target
 initial box refines that same owner's original box; its cached certificate
-is retained whole and refers to the exact changed radicand.
+is retained whole and refers to the exact changed radicand. The target
+parameter defaults to that original evaluation; its equality retains the same
+radicand when the parameter is supplied explicitly.
 -/
-structure Step (increment : Canonical) where
+structure Step (increment : Canonical)
+    (target : Canonical := (Paths.polynomial (parameter + increment)).eval point)
+    (target_eq : target = (Paths.polynomial (parameter + increment)).eval point := by rfl) where
   /-- The original geometric increment request is paid. -/ admitted :
     Norm.Basic.normSq increment ≤ incrementBound source
   /-- The actual changed-radicand owner, without root re-isolation. -/ owner :
-    Owner ((Paths.polynomial (parameter + increment)).eval point)
+    Owner target
   /-- The actual target initial box refines the original source owner's initial box. -/ refines :
     owner.track.initial.box.Refines source.owner.track.initial.box
   /-- The cached complete certificate of that actual changed-radicand owner. -/ root :
-    CertifiedSquareRoot.Certificate ((Paths.polynomial (parameter + increment)).eval point)
+    CertifiedSquareRoot.Certificate target
   /-- The certificate consumes that exact retained target owner. -/ root_eq :
     root = owner.certificate owner.parameterNonzero
 
@@ -130,12 +132,13 @@ constructive_injectivity Step
 /-- Advance the actual original full-cubic point owner using its internally computed finite increment payment. -/
 def advance (increment : Canonical) (admitted : Norm.Basic.normSq increment ≤ incrementBound source) :
     Step source increment :=
-  let owner := ExactQuadraticOwnerClearance.directTransport source.owner (target_nonzero source increment admitted)
-    (movement_lt_contour source increment admitted)
-  let refines := ExactQuadraticOwnerClearance.directTransport_initial_box_refines source.owner
-    (target_nonzero source increment admitted) (movement_lt_contour source increment admitted)
-  let root := owner.certificate owner.parameterNonzero
-  ⟨admitted, owner, refines, root, rfl⟩
+  (fun (owner : Owner ((Paths.polynomial (parameter + increment)).eval point))
+      (refines : owner.track.initial.box.Refines source.owner.track.initial.box) =>
+    (⟨admitted, owner, refines, owner.certificate owner.parameterNonzero, rfl⟩ : Step source increment))
+    (ExactQuadraticOwnerClearance.directTransport source.owner (target_nonzero source increment admitted)
+      (movement_lt_contour source increment admitted))
+    (ExactQuadraticOwnerClearance.directTransport_initial_box_refines source.owner
+      (target_nonzero source increment admitted) (movement_lt_contour source increment admitted))
 
 namespace Step
 

@@ -6,15 +6,12 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
-import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Power
 import Purelib.Polynomial.Dense.Extensionality
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
-import Purelib.Polynomial.Ascending.Gaussian.Basic
-import Purelib.Polynomial.Ascending.Gaussian.Coefficient
 public import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
@@ -104,8 +101,8 @@ theorem combination_eval_columns (curve : HyperellipticCurve genus) (jet : Infin
             intro position
             rewrite [LinearAlgebra.Vector.Unit.unitVector_apply]
             by_cases same : position = index
-            · rewrite [if_pos same, if_pos same, one_mul]; rfl
-            · rewrite [if_neg same, if_neg same, zero_mul]; rfl
+            · rewrite [ite_eq_left same, ite_eq_left same, one_mul]; rfl
+            · rewrite [ite_eq_right same, ite_eq_right same, zero_mul]; rfl
           _ = _ := sumFin_ite_eq index _
       rewrite [combination, shape, eval_normalize, Evaluation.fromVector_eval_sum]
       apply sumFin_congr
@@ -161,8 +158,8 @@ theorem column_eq_combination (curve : HyperellipticCurve genus) (jet : Infinity
       intro position
       rewrite [LinearAlgebra.Vector.Unit.unitVector_apply]
       by_cases same : position = index
-      · rewrite [if_pos same, if_pos same, one_mul]; rfl
-      · rewrite [if_neg same, if_neg same, zero_mul]; rfl
+      · rewrite [ite_eq_left same, ite_eq_left same, one_mul]; rfl
+      · rewrite [ite_eq_right same, ite_eq_right same, zero_mul]; rfl
     _ = _ := sumFin_ite_eq index _
 
 /-- Both retained parity branches have at most the original affine remainder coefficient count. -/

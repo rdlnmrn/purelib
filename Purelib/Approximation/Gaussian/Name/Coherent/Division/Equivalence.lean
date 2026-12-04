@@ -31,7 +31,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Apart
@@ -40,7 +39,7 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Approximation.Gaussian.Process.Division
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -49,7 +48,7 @@ import Purelib.Tactic.QuotientFreeOmega
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Approximation.Gaussian.Process.Coherence.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 open Purelib
 
@@ -174,19 +173,33 @@ theorem coherentQuotientBridgeTarget_budget_lt
   rewrite [Weighted.allowance_eq_div_one_add] at paid
   exact (Fraction.Field.mul_comm _ _).trans_lt paid
 
-/-- The actual stateful quotient is operationally equivalent to the equal-index sampled quotient. The proof refines both
-operand coherences only to explicit rational requests and applies the finite quotient estimate. -/
-def coherentDiv_toSampled (numerator
+end Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
+
+end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
+
+/-- Adopt the actual retained equal-index quotient cache in the original finite stateful-quotient comparison.
+
+Both original operands and apartness remain the indices. The literal cache
+provenance identifies the original sampled quotient construction; the same
+finite requests and quotient estimate compare its retained samples without
+constructing that cache again.
+-/
+def coherentDiv_toSampled_ofCache (numerator
   denominator : CoherentNamed)
-    (apart : Named.Apart denominator.name) :
+    (apart : Named.Apart denominator.name)
+    (quotient : Gaussian.Sequence.ApproximationData)
+    (quotient_eq : quotient = Sample.sampledQuotientApproximation numerator denominator apart) :
     NamedEquivalent
       (Named.div numerator.name denominator.name apart)
-      (Sample.sampledQuotientApproximation numerator denominator apart).toNamed := by
+      quotient.toNamed := by
   let numeratorProcess := numerator.name.process
   let denominatorProcess := denominator.name.process
   let process := numeratorProcess.div denominatorProcess apart.certificate
   let start : process.State := (numerator.name.state, denominator.name.state)
-  let quotient := Sample.sampledQuotientApproximation numerator denominator apart
   let bridge : Equivalent
       (Sampling.approximation
         (Named.div numerator.name denominator.name
@@ -436,6 +449,7 @@ def coherentDiv_toSampled (numerator
               change Basic.normSq
                   (Process.Sampling.witnessAt process start actualLater -
                     quotient.sample sampledLater) < target
+              rewrite [quotient_eq]
               rw [Sample.sampledQuotientApproximation_sample]
               calc
                 Basic.normSq
@@ -491,8 +505,25 @@ def coherentDiv_toSampled (numerator
     (Equivalent.symm
       (Equivalent.toNamed_sampling quotient))
 
+/-- Construct the original sampled quotient once and delegate to its same finite comparison branch. -/
+@[expose] def coherentDiv_toSampled (numerator denominator : CoherentNamed)
+    (apart : Named.Apart denominator.name) :
+    NamedEquivalent (Named.div numerator.name denominator.name apart)
+      (Sample.sampledQuotientApproximation numerator denominator apart).toNamed :=
+  let quotient := Sample.sampledQuotientApproximation numerator denominator apart
+  coherentDiv_toSampled_ofCache numerator denominator apart quotient rfl
+
+/-- Literal original cache provenance preserves the complete original finite comparison value. -/
+theorem coherentDiv_toSampled_ofCache_eq (numerator denominator : CoherentNamed)
+    (apart : Named.Apart denominator.name) (quotient : Gaussian.Sequence.ApproximationData)
+    (quotient_eq : quotient = Sample.sampledQuotientApproximation numerator denominator apart) :
+    HEq (coherentDiv_toSampled_ofCache numerator denominator apart quotient quotient_eq)
+      (coherentDiv_toSampled numerator denominator apart) := by
+  cases quotient_eq
+  rfl
+
 /-- Stateful apartness-certified division respects operational equality in both coherent operands. -/
-def coherentDiv_respects
+@[expose] def coherentDiv_respects
     (firstNumerator secondNumerator firstDenominator secondDenominator :
       CoherentNamed)
     (firstApart : Named.Apart firstDenominator.name)

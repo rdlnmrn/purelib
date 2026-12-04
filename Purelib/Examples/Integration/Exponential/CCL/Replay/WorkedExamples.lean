@@ -1,11 +1,6 @@
 module
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Gaussian.Exponential.Taylor.Integral.Bounds
-import Purelib.Data.CCL.Transducer.Initial.Observation
 import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Integration.CertifiedProgram
-import Purelib.Integration.Exponential.Program
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 

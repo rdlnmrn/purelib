@@ -13,11 +13,9 @@ import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Basic
 import Purelib.RationalFunctions.Curve.Coordinates
 import Purelib.RootIsolation.Curve.Boundary.Analysis
 public import Purelib.RootIsolation.Curve.Boundary.Winding.Budget
-import Purelib.RootIsolation.Curve.Event.Profile.Classification
 import Purelib.RootIsolation.Curve.Event.Profile.Complete.Denominator
 import Purelib.RootIsolation.State.WindingOne.Family.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -56,7 +54,7 @@ open Purelib.RationalFunctions
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Comparing complete CCL profile children with winding-one states

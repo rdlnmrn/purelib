@@ -13,7 +13,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Path.Components
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Comparison.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Comparison.Dominance
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Path

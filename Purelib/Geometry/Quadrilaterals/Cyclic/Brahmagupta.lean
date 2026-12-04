@@ -14,7 +14,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 public import Purelib.Geometry.Circles.Conic.Basic
 import Purelib.Tactic.Ring
 
@@ -39,7 +38,7 @@ perpendicularity then proves directly that the opposite-side midpoint lies on
 the required altitude.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Quadrilaterals.Cyclic.Brahmagupta
 

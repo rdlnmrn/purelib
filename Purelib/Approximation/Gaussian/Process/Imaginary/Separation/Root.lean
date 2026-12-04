@@ -46,7 +46,7 @@ constructive_injectivity RootBox
 theorem inspectRootBox_above (track : WindingOneTrack polynomial ambient)
     (positive : 0 < track.initial.box.yLower) : inspectRootBox track = .above positive := by
   unfold inspectRootBox
-  rewrite [dif_pos positive]
+  rewrite [dite_eq_left positive]
   rfl
 
 /-- A negative upper endpoint selects the lower-box result after the first test fails. -/
@@ -54,7 +54,7 @@ theorem inspectRootBox_below (track : WindingOneTrack polynomial ambient)
     (notAbove : ¬ 0 < track.initial.box.yLower) (negative : track.initial.box.yUpper < 0) :
     inspectRootBox track = .below notAbove negative := by
   unfold inspectRootBox
-  rewrite [dif_neg notAbove, dif_pos negative]
+  rewrite [dite_eq_right notAbove, dite_eq_left negative]
   rfl
 
 /-- Failed endpoint tests retain the complete inconclusive original interval. -/
@@ -62,7 +62,7 @@ theorem inspectRootBox_crossing (track : WindingOneTrack polynomial ambient)
     (notAbove : ¬ 0 < track.initial.box.yLower) (notBelow : ¬ track.initial.box.yUpper < 0) :
     inspectRootBox track = .crossing notAbove notBelow := by
   unfold inspectRootBox
-  rewrite [dif_neg notAbove, dif_neg notBelow]
+  rewrite [dite_eq_right notAbove, dite_eq_right notBelow]
   rfl
 
 /-- An original root box above the real axis supplies its own positive imaginary gap.

@@ -10,7 +10,6 @@ import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Separation.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.RootIsolation.State.WindingOne.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

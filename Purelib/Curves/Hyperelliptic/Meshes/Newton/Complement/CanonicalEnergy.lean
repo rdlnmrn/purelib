@@ -25,10 +25,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
@@ -50,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.ObservationComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

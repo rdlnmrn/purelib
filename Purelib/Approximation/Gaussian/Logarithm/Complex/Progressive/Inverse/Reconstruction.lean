@@ -10,7 +10,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -28,13 +28,13 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -125,11 +125,11 @@ movement bound. -/
     ApproximationData where
   sample := dynamicLocalExpLogChartSample
     input
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
 
       dynamicLocalExpLogChartApproximationScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
 
         dynamicLocalExpLogChartApproximationScale_nonneg
   later_close := by
@@ -175,16 +175,16 @@ movement bound. -/
           Diagonal.dynamicLocalExpLogErrorScale *
             (1 / 4 : Fraction.Rational) ^ earlier := by
       change Basic.normSq (dynamic.sample later - dynamic.sample earlier) ≤
-        Basic.quarterRadius
+        quarterRadius
           Diagonal.dynamicLocalExpLogErrorScale earlier at dynamicMovement
-      simpa only [Basic.quarterRadius_eq_mul_pow]
+      simpa only [quarterRadius_eq_mul_pow]
         using dynamicMovement
     change Basic.normSq
         (dynamicLocalExpLogChartSample input
           later -
           dynamicLocalExpLogChartSample
             input earlier) ≤
-      Basic.quarterRadius
+      quarterRadius
 
           dynamicLocalExpLogChartApproximationScale
           earlier
@@ -237,11 +237,11 @@ movement bound. -/
                   (1 / 4 : Fraction.Rational) ^ earlier) :=
             Arithmetic.mul_le_mul_of_nonneg_left_direct
               (add_le_add dynamicMovementScaled earlierError) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
 
             dynamicLocalExpLogChartApproximationScale
             earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow]
         unfold
           dynamicLocalExpLogChartApproximationScale
         ring1

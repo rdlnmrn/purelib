@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-section
 public section
 
 /-!
@@ -230,17 +229,7 @@ end Purelib.Measure
 
 end
 
-end
-
 section
-/-!
-# Essential maxima under finite measure operations
-
-Restriction and nonnegative reweighting can only remove nonzero rows from
-the support relevant to the executable essential maximum.  Consequently
-restriction, change of density, and positive-event conditioning are exact
-finite `L∞` contractions.
--/
 
 public section
 

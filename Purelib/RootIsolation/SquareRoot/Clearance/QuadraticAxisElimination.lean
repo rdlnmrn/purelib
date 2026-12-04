@@ -15,7 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 public import Purelib.Polynomial.Elimination.Axis.Certificate
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring

@@ -23,11 +23,7 @@ import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Meshes.GridLiftedFaces

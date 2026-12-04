@@ -1,7 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Chamber.Basic

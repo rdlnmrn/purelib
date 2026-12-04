@@ -6,7 +6,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

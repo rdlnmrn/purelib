@@ -14,7 +14,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation.Source.Assembly
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates.Injective
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Seam
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
 import Purelib.Data.Fin
@@ -140,9 +139,13 @@ theorem assemble_parents : (assemble sources).geometry.parents = (parentWords so
   unfold assemble
   rewrite [Spine.Sources.Assembled.append_parents, Spine.Sources.Assembled.append_parents,
     Spine.Sources.Assembled.append_parents, Spine.Sources.Assembled.castEndpoints_parents,
-    Spine.Sources.Assembled.castEndpoints_parents, Spine.Sources.Assembled.castEndpoints_parents,
-    Realization.Sources.assemble_parents, Realization.Sources.assemble_parents,
-    Realization.Sources.assemble_parents, Realization.Sources.assemble_parents]
+    Spine.Sources.Assembled.castEndpoints_parents, Spine.Sources.Assembled.castEndpoints_parents]
+  have first := Realization.Sources.assemble_parents execution.first sources.1
+  have second := Realization.Sources.assemble_parents execution.second.paid sources.2.1
+  have third := Realization.Sources.assemble_parents execution.third.paid sources.2.2.1
+  have fourth := Realization.Sources.assemble_parents execution.fourth.paid sources.2.2.2
+  refine (congrArg₂ List.append first (congrArg₂ List.append second
+    (congrArg₂ List.append third fourth))).trans ?_
   change _ = _ ++ (_ ++ (_ ++ (_ ++ [])))
   rewrite [Append.append_nil]
   rfl
@@ -588,7 +591,7 @@ Each actual paid quarter is split directly on that same final grid, with
 membership derived through the original coordinate inclusions. The actual
 seam coordinate laws close the walk without any root or cycle identification.
 -/
-def prepareDetour (lines : Lines execution elimination clearances)
+@[expose] def prepareDetour (lines : Lines execution elimination clearances)
     (base : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) :
     Σ grid : Grid.ClearGrid (Paths.polynomial parameter)
@@ -647,7 +650,7 @@ Each actual paid quarter is split directly on that same final grid, with
 membership derived through the original coordinate inclusions. The actual
 seam coordinate laws close the walk without any root or cycle identification.
 -/
-def detour (lines : Lines execution elimination clearances)
+@[expose] def detour (lines : Lines execution elimination clearances)
     (base : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) :
     Σ grid : Grid.ClearGrid (Paths.polynomial parameter)
@@ -671,7 +674,7 @@ The returned ordinary dependent pairs keep the literal bank and final grid
 values. Source/sheet ownership and canonical period coordinates remain
 separate from this exact finite numeric construction.
 -/
-def detour {degreeBound : Nat} (execution : Execution.Cache initial secondInput thirdInput fourthInput)
+@[expose] def detour {degreeBound : Nat} (execution : Execution.Cache initial secondInput thirdInput fourthInput)
     (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
     (clearances : AxisClearances elimination)
     (base : Grid.ClearGrid (Paths.polynomial parameter)
@@ -842,6 +845,26 @@ def components (cached : DetourCache lines base) :
       cases retained
       rfl
 
+/-- Rebase a retained loop at a vertex of the same cleared grid.
+
+The ambient equality transports the original loop once before the actual
+grid connector is constructed; its path and winding witness stay retained.
+-/
+private def rebaseOnGrid
+    {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial}
+    {ambient : Purelib.Geometry.Rational.Box}
+    (grid : Grid.ClearGrid polynomial ambient) (moved : Canonical)
+    (reference : WindingOneLoop polynomial moved) (same : reference.ambient = ambient)
+    (point : Canonical) (member : Grid.FromStates.ContainsVertex grid point)
+    (movedMember : Grid.FromStates.ContainsVertex grid moved) :
+    WindingOneLoop polynomial point := by
+  cases reference with
+  | mk ambient path within winding =>
+      cases same
+      let connector := LoopMonodromy.Grid.connect grid point moved member movedMember
+      exact (⟨_, path, within, winding⟩ : WindingOneLoop polynomial moved).rebase
+        connector.path connector.withinAmbient
+
 /-- Rebase the same stored moved-point loop at any actual vertex of the literal cached grid.
 
 The original shared loop remains a single retained value. Each connector
@@ -854,18 +877,11 @@ def pointReferences (cached : DetourCache lines base)
         (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)))
     (same : reference.ambient = RootRadius.Box.largeSquareBox (Paths.polynomial parameter))
     (point : Canonical) (member : Grid.FromStates.ContainsVertex cached.val.1 point) :
-    WindingOneLoop (Paths.polynomial parameter) point := by
-  cases reference with
-  | mk ambient path within winding =>
-      cases same
-      let connector := LoopMonodromy.Grid.connect cached.val.1 point
-        (Geometry.move elimination circuit.first.regular
-          (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
-        member cached.val.2.2.property
-      exact (⟨_, path, within, winding⟩ : WindingOneLoop (Paths.polynomial parameter)
-        (Geometry.move elimination circuit.first.regular
-          (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))).rebase
-        connector.path connector.withinAmbient
+    WindingOneLoop (Paths.polynomial parameter) point :=
+  rebaseOnGrid cached.val.1
+    (Geometry.move elimination circuit.first.regular
+      (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
+    reference same point member cached.val.2.2.property
 
 attribute [local irreducible] Realization.DetourSpine components
 
@@ -1160,7 +1176,7 @@ reference from the SAME bank. This constructs the signed Block reference
 input; it does not assert closure of the new signed lift or any integral
 or canonical homology identification.
 -/
-def detourWithReference {degreeBound : Nat}
+@[expose] def detourWithReference {degreeBound : Nat}
     (execution : Execution.Cache initial secondInput thirdInput fourthInput)
     (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
     (clearances : AxisClearances elimination) (frame : Paths.Frame parameter)

@@ -12,8 +12,6 @@ public import Purelib.Riemann.Integration.RectangularOwnedTriangulation
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -21,7 +19,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Topology.Mesh.CoordinateTriangulation
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

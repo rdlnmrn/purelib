@@ -3,9 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Cumulative.Grid
 public import Purelib.Measure.Distribution.Mixture.Basic
 import Purelib.Measure.Distribution.Basic
@@ -14,7 +12,7 @@ import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite rational cumulative contents
@@ -44,17 +42,7 @@ end Purelib.Measure
 end
 
 section
-section
-@[expose] public section
-
-/-!
-# Stability of finite cumulative laws
-
-Total variation controls every executable lower-ray event, hence every exact
-rational cumulative probability.  A displayed finite threshold grid packages
-these pointwise bounds as the constructive finite replacement for a uniform
-CDF comparison.  No supremum over all thresholds or limiting law is formed.
--/
+public section
 
 namespace Purelib.Measure
 
@@ -120,7 +108,5 @@ theorem cumulativeGridDistance_mixture_le
 end Distribution
 
 end Purelib.Measure
-
-end
 
 end

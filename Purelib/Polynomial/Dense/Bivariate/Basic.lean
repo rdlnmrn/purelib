@@ -13,8 +13,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Multiplication
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -28,7 +26,6 @@ open Purelib.Polynomial
 
 section
 
-section
 @[expose] public section
 
 /-!
@@ -54,50 +51,11 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
 section
 
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
-
-section
 @[expose] public section
-
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 /-- Dense bivariate polynomials over canonical Gaussian rational coefficients. -/
@@ -107,20 +65,9 @@ abbrev GaussianBivariate :=
 end Purelib.Polynomial.Dense.Bivariate.Basic
 end
 
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -135,34 +82,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -178,34 +100,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -219,34 +116,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -273,34 +145,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -330,34 +177,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -380,34 +202,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -435,34 +232,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -493,34 +265,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -550,34 +297,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -590,34 +312,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -628,34 +325,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -673,34 +345,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -712,34 +359,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -758,34 +380,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -798,34 +395,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -841,34 +413,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -880,34 +427,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -920,34 +442,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -961,34 +458,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1002,34 +474,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1047,34 +494,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1106,34 +528,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1147,34 +544,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1197,34 +569,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1237,34 +584,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1289,34 +611,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1343,34 +640,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1388,34 +660,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1453,34 +700,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1491,34 +713,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1534,34 +731,9 @@ end Purelib.Polynomial.Dense.Bivariate.Basic
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 
-section
 @[expose] public section
-
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
 
 namespace Purelib.Algebra.Polynomial.Bivariate
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
@@ -1570,33 +742,8 @@ end Purelib.Algebra.Polynomial.Bivariate
 
 end
 
-/-!
-# Constructive separated-variable polynomials
-
-For a Gaussian polynomial `p`, this module constructs the finite bivariate
-pair
-
-`p(U)` and `conj(p)(2T-U)`.
-
-The second polynomial is maintained in low-to-high outer coefficients.  A
-finite invariant shows that only its constant-in-`U` coefficient reaches the
-top parameter degree.  This is precisely the triangular leading-coefficient
-fact needed by the Sylvester scaled-inverse recursion.
--/
-
-end
-
 section
 @[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 /-- Dense bivariate polynomials over the original normalized Gaussian working scalar. -/

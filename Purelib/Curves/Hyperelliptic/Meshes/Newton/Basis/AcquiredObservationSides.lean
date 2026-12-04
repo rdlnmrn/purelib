@@ -42,7 +42,6 @@ import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.RequestedPerimeters
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedEndpoints
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.ObservationComponents
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -58,7 +57,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -276,15 +274,15 @@ theorem originalSides_eq_observedSides :
         [SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence.sourceForward,
         PuncturedGrid.SideOccurrenceReadings.BranchCellBank.LiftedMesh.SideOccurrence.oriented,
         ObservationComponents.observationSide, side, backward,
-        if_pos (by decide : GridSide.top = .top ∨
+        ite_eq_left (by decide : GridSide.top = .top ∨
           GridSide.top = .left),
-        if_pos (by decide : GridSide.left = .top ∨
+        ite_eq_left (by decide : GridSide.left = .top ∨
           GridSide.left = .left),
-        if_neg (by decide : ¬ (GridSide.bottom = .top ∨
+        ite_eq_right (by decide : ¬ (GridSide.bottom = .top ∨
           GridSide.bottom = .left)),
-        if_neg (by decide : ¬ (GridSide.right = .top ∨
+        ite_eq_right (by decide : ¬ (GridSide.right = .top ∨
           GridSide.right = .left)),
-        if_pos (Eq.refl true), if_neg (by decide : ¬ false = true), -eq_self, -iff_self] <;>
+        ite_eq_left (Eq.refl true), ite_eq_right (by decide : ¬ false = true), -eq_self, -iff_self] <;>
         first | rfl | ring1)
   apply signs.trans
   exact (List.OfFn.Basic.map_ofFn).symm.trans

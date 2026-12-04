@@ -15,12 +15,9 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolationReplay
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic

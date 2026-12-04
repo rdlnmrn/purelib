@@ -18,7 +18,6 @@ import Purelib.Riemann.Integration.RectangularCenteredPerimeter
 import Purelib.Riemann.Readings.RectangularOuterCornerReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample

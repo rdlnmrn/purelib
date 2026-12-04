@@ -1,6 +1,5 @@
 module
 import Purelib.Approximation.Gaussian.Division.Cancellation
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Gaussian.Name.Coherent

@@ -47,7 +47,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Winding-one tracks as progressive arithmetic processes

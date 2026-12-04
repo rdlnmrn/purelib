@@ -9,6 +9,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
+public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
+public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
+public import Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Selection
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
@@ -21,20 +25,26 @@ import Purelib.RationalFunctions.Reduction.Basic
 import Purelib.RationalFunctions.Reduction.Build
 public import Purelib.RationalFunctions.Residual.Basic
 public import Purelib.RationalFunctions.Residual.Local.Basic
+public import Purelib.RationalFunctions.Winding.Box.Multiplicity.Observation
+public import Purelib.RationalFunctions.Winding.Box.Squarefree
 import Purelib.RootIsolation.FTA.Multiplicity.Basic
 public import Purelib.RootIsolation.FTA.Multiplicity.Build
 import Purelib.RootIsolation.FTA.Positive.Basic
 import Purelib.RootIsolation.FTA.Positive.Build
 import Purelib.RootIsolation.FTA.Positive.Input
-import Purelib.RootIsolation.FTA.Squarefree.Basic
+public import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Input
+public import Purelib.RootIsolation.Exact.Basic
+public import Purelib.RootIsolation.Exact.Ownership.Basic
+public import Purelib.RootIsolation.Newton.Restart.Uniform.Budget
 public import Purelib.RootIsolation.Residual.Chordal.Adjustable
-import Purelib.RootIsolation.Residual.Chordal.Basic
+public import Purelib.RootIsolation.Residual.Chordal.Basic
 import Purelib.RootIsolation.Residual.Chordal.Linear
 import Purelib.RootIsolation.Residual.Global.Assignment
 public import Purelib.RootIsolation.Residual.Global.Observation
 import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Dense.Gaussian.Irreducible.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Irreducible
 
@@ -285,6 +295,55 @@ squarefree factor once with its exact multiplicity. -/
 def isolateGeneralByBoxes (p : GaussianPolynomial) : GeneralBoxResult p :=
   Build.isolateByBoxes p
 
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.RootIsolation.FTA.Multiplicity in
+/-- A positive result of `isolateGeneralByBoxes` isolates the exact positive
+multiplicity entries of its retained squarefree preprocessing. -/
+theorem isolateGeneralByBoxes_factors_entries
+    {p : GaussianPolynomial}
+    {preprocessing : Squarefree.Decomposition.Compute.PositivePreprocessing p}
+    {factors : List Basic.BoxFactor}
+    {factorsNonempty : factors ≠ []}
+    {factorsPairwiseCoprime : factors.Pairwise fun left right =>
+      Multiplicity.CoprimeRelation
+        (Squarefree.Part.Factor.toPart left.factor)
+        (Squarefree.Part.Factor.toPart right.factor)}
+    (observed : isolateGeneralByBoxes p =
+      .positive preprocessing factors factorsNonempty factorsPairwiseCoprime) :
+    factors.map Basic.BoxFactor.entry =
+      preprocessing.decomposition.positiveMultiplicityEntries :=
+  Build.isolateByBoxes_positive_factors_entries observed
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.RootIsolation.FTA.Multiplicity in
+/-- The multiplicity-weighted degrees of the factors returned by
+`isolateGeneralByBoxes` sum to the degree of the input polynomial. -/
+theorem isolateGeneralByBoxes_degree_sum
+    {p : GaussianPolynomial}
+    {preprocessing : Squarefree.Decomposition.Compute.PositivePreprocessing p}
+    {factors : List Basic.BoxFactor}
+    {factorsNonempty : factors ≠ []}
+    {factorsPairwiseCoprime : factors.Pairwise fun left right =>
+      Multiplicity.CoprimeRelation
+        (Squarefree.Part.Factor.toPart left.factor)
+        (Squarefree.Part.Factor.toPart right.factor)}
+    (observed : isolateGeneralByBoxes p =
+      .positive preprocessing factors factorsNonempty factorsPairwiseCoprime) :
+    (factors.map fun boxed =>
+      boxed.occurrenceCount * boxed.factor.polynomial.natDegree).sum = p.natDegree :=
+  Build.isolateByBoxes_positive_degree_sum observed
+
+open Purelib.Geometry.Rational (Box) in
+open Purelib.RootIsolation in
+/-- Every winding-one track has a unique owner index in an exact isolation partition. -/
+theorem ownerSelection_unique
+    {p : GaussianPolynomial} {ambient : Box} {count : Nat}
+    {output : Exact.Basic.Output p ambient count}
+    {track : Track.Basic.WindingOneTrack p ambient}
+    (first second : Exact.Ownership.Basic.OwnerSelection output track) :
+    first.owner = second.owner :=
+  first.owner_unique second
+
 section
 open Purelib.RootIsolation.FTA.Positive
 /-- Box-only finite FTA in every positive degree.  Degree one returns its
@@ -356,6 +415,33 @@ def isolateNearSmallResidual
     ResidualChordalObservation squarefree elimination current sample epsilon :=
   Basic.observeOfResidual degreeAtLeastTwo squarefree
     elimination current sample strict epsilonPositive residualSmall
+
+open Purelib.Data.Gaussian.Norm.Basic in
+open Purelib.Geometry.Rational (Box) in
+open Purelib.Polynomial.Elimination.Axis.Certificate in
+open Purelib.RootIsolation.Residual.Chordal in
+open Purelib.RootIsolation.State.WindingOne in
+open Purelib.RootIsolation.Newton.Restart.Uniform.Budget in
+/-- Point-independent local residual-to-chordal classifier for an ordinarily
+contained sample under the uniform anchored residual target. -/
+def isolateNearUniformSmallResidual
+    {p : GaussianPolynomial} {ambient : Box}
+    {degreeBound : Nat}
+    (degreeAtLeastTwo : 2 <= p.natDegree)
+    (squarefree : SquarefreeCertificate p)
+    (elimination :
+      AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    (current :
+      Basic.WindingOneState p ambient)
+    (sample : Gaussian) (contains : current.box.Contains sample)
+    {epsilon : Coordinate} (epsilonPositive : 0 < epsilon)
+    (residualSmall :
+      normSq (p.eval sample) <
+        uniformAnchoredResidualTarget
+          squarefree (Basic.protectedAmbient current) epsilon) :
+    ResidualChordalObservation squarefree elimination current sample epsilon :=
+  Basic.observeOfUniformResidual degreeAtLeastTwo squarefree
+    elimination current sample contains epsilonPositive residualSmall
 
 section
 open Purelib.Geometry.Rational (Box)
@@ -490,6 +576,143 @@ def squarefreeRationalFunctionArgumentPrinciple
     (input : SquarefreeRationalInput numerator denominator) :
     SquarefreeRationalResult numerator denominator :=
   Squarefree.proveSquarefree input
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- A protected higher-degree zero site has signed local quotient winding equal
+to its retained multiplicity. -/
+theorem higherZeroBoxWinding
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (boxes : HigherBoxResult context.focus.part.polynomial)
+    (index : Fin context.focus.part.polynomial.natDegree) :
+    let site := input.higherTrackInput context boxes index
+    Winding.Box.Basic.rationalBoxWinding
+        site.representedSource opposite site.state.box =
+      context.focus.multiplicity :=
+  input.higherZeroBoxWinding context boxes index
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- A protected higher-degree pole site has signed local quotient winding equal
+to its negative retained multiplicity. -/
+theorem higherPoleBoxWinding
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (boxes : HigherBoxResult context.focus.part.polynomial)
+    (index : Fin context.focus.part.polynomial.natDegree) :
+    let site := input.higherTrackInput context boxes index
+    Winding.Box.Basic.rationalBoxWinding
+        opposite site.representedSource site.state.box =
+      -(context.focus.multiplicity : Int) :=
+  input.higherPoleBoxWinding context boxes index
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- A protected higher-degree zero site has signed local quotient winding equal
+to its retained multiplicity, stated directly for the original `source` polynomial. -/
+theorem higherZeroBoxWinding_source
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (boxes : HigherBoxResult context.focus.part.polynomial)
+    (index : Fin context.focus.part.polynomial.natDegree) :
+    let site := input.higherTrackInput context boxes index
+    Winding.Box.Basic.rationalBoxWinding source opposite site.state.box =
+      context.focus.multiplicity :=
+  input.higherZeroBoxWinding_source context boxes index
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- A protected higher-degree pole site has signed local quotient winding equal
+to its negative retained multiplicity, stated directly for the original `source` polynomial. -/
+theorem higherPoleBoxWinding_source
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (boxes : HigherBoxResult context.focus.part.polynomial)
+    (index : Fin context.focus.part.polynomial.natDegree) :
+    let site := input.higherTrackInput context boxes index
+    Winding.Box.Basic.rationalBoxWinding opposite source site.state.box =
+      -(context.focus.multiplicity : Int) :=
+  input.higherPoleBoxWinding_source context boxes index
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- Explicit protected centered square around an exact degree-one site. -/
+def exactSiteBox
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (root : Roots.Certificate.ExactRoot context.focus.part.polynomial)
+    (oppositeAtRoot : opposite.eval root.point ≠ 0) :
+    Purelib.Geometry.Rational.Box :=
+  input.exactSiteBox context root oppositeAtRoot
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- An exact degree-one zero site has signed local quotient winding equal to its
+retained multiplicity on its protected centered square, stated directly for `source`. -/
+theorem exactZeroBoxWinding_source
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (root : Roots.Certificate.ExactRoot context.focus.part.polynomial)
+    (degree : context.focus.part.polynomial.natDegree = 1)
+    (oppositeAtRoot : opposite.eval root.point ≠ 0) :
+    Winding.Box.Basic.rationalBoxWinding source opposite
+        (exactSiteBox input context root oppositeAtRoot) =
+      context.focus.multiplicity :=
+  input.exactZeroBoxWinding_source context root degree oppositeAtRoot
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
+open Purelib.RationalFunctions in
+/-- An exact degree-one pole site has signed local quotient winding equal to its
+negative retained multiplicity on its protected centered square, stated directly for `source`. -/
+theorem exactPoleBoxWinding_source
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.Side.PositiveSideInput source opposite)
+    (context : Context.Basic.PositiveContext input.entries)
+    (root : Roots.Certificate.ExactRoot context.focus.part.polynomial)
+    (degree : context.focus.part.polynomial.natDegree = 1)
+    (oppositeAtRoot : opposite.eval root.point ≠ 0) :
+    Winding.Box.Basic.rationalBoxWinding opposite source
+        (exactSiteBox input context root oppositeAtRoot) =
+      -(context.focus.multiplicity : Int) :=
+  input.exactPoleBoxWinding_source context root degree oppositeAtRoot
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.RationalFunctions in
+/-- A protected squarefree zero track has local quotient winding `+1`. -/
+theorem squarefreeTrackBoxWinding
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.SquarefreeSide.SquarefreeSideInput source opposite)
+    (boxes : HigherBoxResult source)
+    (index : Fin source.natDegree) :
+    Winding.Box.Basic.rationalBoxWinding source opposite
+      (input.trackState boxes index).box = 1 :=
+  input.trackBoxWinding boxes index
+
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.RationalFunctions in
+/-- A protected squarefree pole track has local quotient winding `-1`. -/
+theorem squarefreeTrackPoleBoxWinding
+    {source opposite : GaussianPolynomial}
+    (input : Coprime.SquarefreeSide.SquarefreeSideInput source opposite)
+    (boxes : HigherBoxResult source)
+    (index : Fin source.natDegree) :
+    Winding.Box.Basic.rationalBoxWinding opposite source
+      (input.trackState boxes index).box = -1 :=
+  input.trackPoleBoxWinding boxes index
 
 /-! ## Finite RFAP-I calculation-size certificate -/
 

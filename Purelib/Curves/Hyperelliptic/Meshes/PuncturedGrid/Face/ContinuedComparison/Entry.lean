@@ -13,7 +13,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RegularFaceInverseModels
 import Purelib.Riemann.Normalization.TransportedFaceInverseModels
 import Purelib.Riemann.Paths.PreparedPathTrace

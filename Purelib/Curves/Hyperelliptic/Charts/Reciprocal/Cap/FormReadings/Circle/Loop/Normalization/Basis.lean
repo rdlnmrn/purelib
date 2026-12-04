@@ -2,6 +2,9 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization.Program
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Basis
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Integral
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Program
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization.Transport
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -42,6 +45,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Integration
 open Purelib.Riemann.Normalization
+open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : InfinityCoefficients.Jet curve}
@@ -59,36 +63,26 @@ only multiplication by its proved zero scalar is cancelled.
 def coefficient_zero (origin : Owners.Point cap 0)
     (table : { value : CoefficientPolynomial // value = parameterPolynomial principal }) :
     Equivalence.NamedEquivalent (coefficientChannel (origin := origin) table).name (Coherence.exact 0).name := by
-  cases shape : curve.degreeShape with
-  | odd degree =>
-      have ramified : HyperellipticReciprocal.originOrder curve = 1 := by
-        rewrite [HyperellipticReciprocal.originOrder, shape]
-        rfl
-      exact coefficientChannel_odd table ramified
-  | even degree =>
-      have unramified : HyperellipticReciprocal.originOrder curve = 0 := by
-        rewrite [HyperellipticReciprocal.originOrder, shape]
-        rfl
-      have original := Differentials.Basis.infinityCoefficient_combination curve jet coordinates
-      rewrite [Differentials.Basis.infinityCoefficient, shape] at original
-      have zero : InfinityCoefficients.evenFunctional curve jet
-          (Dense.Evaluation.toVector (2 * genus + 1)
-            (Dense.Evaluation.fromDense
-              (Differentials.Basis.differential curve jet coordinates scale).numerator.normalize)) = 0 := by
-        rewrite [(Differentials.Basis.differential_data curve jet coordinates scale).1]
-        exact original
-      let reciprocal := div (Coherence.exact 1) origin.certificate.value origin.certificate.apart
-      have scalar := (congrArg (fun value : Canonical =>
-        -(Differentials.Basis.differential curve jet coordinates scale).scale * value) zero).trans (mul_zero _)
-      have names := congrArg (fun value : Canonical => (reciprocal.mul (Coherence.exact value)).name) scalar
-      have compared := coefficientChannel_even (origin := origin)
-        (degreeBound := Differentials.Basis.differential_numerator_degree_le curve jet coordinates scale)
-        table unramified
-      have atZero : Equivalence.NamedEquivalent (coefficientChannel (origin := origin) table).name
-          (reciprocal.mul (Coherence.exact 0)).name :=
-        Eq.mp (congrArg (fun target => Equivalence.NamedEquivalent
-          (coefficientChannel (origin := origin) table).name target) names) compared
-      exact atZero.trans (Arithmetic.Mul.coherentMul_zero_right reciprocal)
+  let reciprocal := div (Coherence.exact 1) origin.certificate.value origin.certificate.apart
+  have pivotZero := basis_parameterPivot_zero table
+  have names := congrArg (fun value : Canonical => (reciprocal.mul (Coherence.exact value)).name) pivotZero
+  exact Equivalence.NamedEquivalent.transport names.symm rfl
+    (Arithmetic.Mul.coherentMul_zero_right reciprocal)
+
+/-- On each original loop mesh, the actual basis sample has only its retained polar and regular contributions.
+
+The same supplied four-quarter primitive banks are consumed at their
+original shared depth. The logarithmic sample disappears by the identical
+substituted-table pivot used in the normalized signed coefficient channel.
+-/
+theorem principal_sample_split {base : Canonical} {nonzero : base ≠ 0}
+    {circuit : Integral.Circuit base nonzero} (cached : ParameterPrimitives principal circuit) (depth : Nat) :
+    (circuit.1.dyadicModel (ParameterPrimitives.Program.coefficient cached) depth).integralSample =
+      ((cached.polarEdges.val.concatenate cached.polar_count).model depth).integralSample +
+        ((cached.regularEdges.val.concatenate cached.regular_count).model depth).integralSample := by
+  have sample := ParameterPrimitives.Program.sample_split cached depth
+  rewrite [basis_parameterPivot_zero cached.table, zero_mul, add_zero] at sample
+  exact sample
 
 variable {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}

@@ -6,8 +6,6 @@ import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib
 
 open Purelib.Geometry.Projective
@@ -17,7 +15,7 @@ open Purelib.Geometry.Projective.Line
 open Purelib.LinearAlgebra.Coordinates2.Matrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact semantics of redundant progressive CCL blocks

@@ -13,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalPeriodArea
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
@@ -34,7 +33,6 @@ import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.WordObservations
 
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.ReferenceAreaRequest
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -42,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -50,7 +47,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces

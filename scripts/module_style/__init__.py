@@ -1,1 +1,0 @@
-"""Reviewed Lean source tooling."""

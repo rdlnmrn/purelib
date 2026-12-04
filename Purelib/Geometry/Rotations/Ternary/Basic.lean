@@ -5,7 +5,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quadratic.Ternary.Basic
 public import Purelib.Geometry.Quadratic.Ternary.Isometry
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

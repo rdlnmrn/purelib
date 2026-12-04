@@ -50,7 +50,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Branches.NewtonRequestedCutBudget
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid

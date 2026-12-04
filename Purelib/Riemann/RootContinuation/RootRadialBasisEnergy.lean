@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 public import Purelib.Riemann.RootContinuation.RootRadialRefinement
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest
 
 @[expose] public section
 

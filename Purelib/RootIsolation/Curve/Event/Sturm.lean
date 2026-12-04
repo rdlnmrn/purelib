@@ -8,7 +8,6 @@ import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RationalFunctions.Curve.Substitution.GCD
 public import Purelib.RootIsolation.Curve.Event.Analysis
 public import Purelib.RootIsolation.Sturm.Count.Basic
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.Basic

@@ -6,6 +6,7 @@ import Purelib.Data.Int.Order
 import Purelib.System.FilePath
 
 import Purelib.System.IO
+import Init.Control.Except
 
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Basic
@@ -33,7 +34,6 @@ import Purelib.RootIsolation.Exact.LargeSquare.Region
 -- Child-state certificates reduce the unexposed dbgTrace body owned by Init.Util.
 import all Init.Util
 
-import TestPurelib.RootIsolation.Checkpoint.GridStages
 import Purelib.Data.Gaussian.Basic
 import Init.Data.List.Basic
 import Init.Prelude
@@ -43,10 +43,7 @@ import Init.System.IOError
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.CCL.Progressive.IntegrationQueries
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -92,12 +89,20 @@ open Purelib.RootIsolation.Track.Newton
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List
 open Purelib.Data.Json (toJson)
 
 public section
 
 namespace CanonicalIsolationCheckpointHarness
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) newtonInstBEqString : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the actual exit codes by exact fixed-width equality. -/
+local instance (priority := high) newtonInstBEqUInt32 : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
 
 open IntegrationCheckpoint
 
@@ -142,7 +147,7 @@ Cold replay must reuse every original subdivision stage without generating a com
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"counts-{mode}.json")))) counts
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"state-{mode}.json")))) actual
   let (result, _) ← PolynomialInverseCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 end NewtonRefinement
 
@@ -271,7 +276,8 @@ open Purelib in
 
 The result retains full source equality; replay verifies saved subdivision reuse and records unequal outputs on
 rejection. -/
-@[expose] def childFor {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient :
+@[expose] def childFor (inputControl : WindingCheckpoint.Control IO)
+    {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient :
   Rational.Box} (input :
   RootIsolation.FTA.Squarefree.Input p)
     (state : State.IsolationState p ambient)
@@ -283,7 +289,7 @@ rejection. -/
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("canonical.json")))) (snapshot (canonical
         input state nonnegative positive))
       return
-    let control ← RootRefinementCheckpoint.Control.create (mode == "replay")
+    let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay")
       (if mode == "crash" then some 1 else none)
     if mode == "seeds" then
       let selected := Selection.selectPositive state.regions nonnegative positive
@@ -316,11 +322,12 @@ rejection. -/
         throw (IO.userError "cold total extraction did not reuse its saved subdivision")
     Purelib.System.IO.println s!"Canonical total extraction restored: {(toJson counts).compress}"
   let (result, _) ← RootRefinementCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Run the selected total-extraction diagnostic for the retained quadratic fallback fixture. -/
-@[expose] def child (directory : System.FilePath) (mode : String) : IO Unit :=
-  childFor source state nonnegative positive directory mode
+@[expose] def child (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit :=
+  childFor inputControl source state nonnegative positive directory mode
 
 end InitialFallback
 

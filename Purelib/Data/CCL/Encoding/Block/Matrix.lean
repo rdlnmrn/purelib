@@ -10,7 +10,6 @@ public import Purelib.Data.Gaussian.Power
 public import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
@@ -119,20 +118,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Completed-block contraction for redundant CCL choices
-
-The canonical contraction theorem stores annulus and disjoint-sector proofs.
-For arithmetic output those hypotheses are unnecessarily strong.  A block is
-sound and has the same contraction factor whenever its displayed value has
-norm at least one and its chosen representative has residual quadrance below
-one half.
-
-This parallel structure deliberately leaves the canonical theorem and parser
-unchanged.  `ofCanonical` embeds every old compatible block into this wider
-arithmetic layer.
--/
-
 namespace Purelib.Data.CCL.Encoding.Block.Redundant
 section Block
 
@@ -170,14 +155,6 @@ end Purelib.Data.CCL.Encoding.Block.Redundant
 end
 
 section
-/-!
-# Finite completed-block cylinders
-
-A cylinder is represented by a finite list of completed raw CCL blocks and a
-finite realization trace.  No collection of all compatible points is formed.
-The main theorem compares any two supplied realization traces and obtains the
-explicit `2⁻ⁿ` squared-chordal bound.
--/
 
 @[expose] public section
 
@@ -227,17 +204,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite raw-prefix parser over constructive Gaussian fractions
-
-The completed-block encoder is not enough for a persistent root name: a
-request may stop inside a unary header or after only one or two sector bits.
-This module records exactly that unfinished syntax, the finite decoder
-product, and the finite list of already completed block constraints.  It is
-the state needed by the box/CCL next-bit controller; no stream, completion,
-or collection of compatible points is formed.
--/
 
 namespace Purelib.Data.CCL.Encoding.Block.Matrix
 

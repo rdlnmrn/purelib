@@ -10,22 +10,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Integration.RectangularPrimitiveModels
 import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitSigns
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Tactic.Ring
 
 /-! # Actual parent primitive comparisons on a contained regular-face segment
 
@@ -43,7 +40,7 @@ open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
 open Purelib
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

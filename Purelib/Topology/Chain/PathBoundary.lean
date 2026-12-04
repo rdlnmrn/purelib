@@ -1,7 +1,7 @@
 module
 public import Purelib.Data.Nat.Order
+public import Purelib.Data.List.Path
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
 
@@ -150,6 +150,32 @@ theorem pathEndpoints_ofFn {Vertex EdgeLabel : Type}
         rw [lastEqual]
       exact alignedTail.castFinish finishEqual
 
+/-- The same consecutive point bank and actual endpoint readbacks determine an exact finite edge path.
+
+Both endpoints of every retained occurrence are the supplied adjacent
+point readings. The empty word keeps its one same endpoint; a nonempty
+word uses the original ordered sequence and adjacency constructor. No
+orientation, distinctness, replacement point bank or path is assumed.
+-/
+theorem pathEndpoints_consecutive {Vertex : Type} (count : Nat)
+    (point : Fin (count + 1) → Vertex) (first last : Fin count → Vertex)
+    (initial : ∀ entry, first entry = point entry.castSucc)
+    (terminal : ∀ entry, last entry = point entry.succ) :
+    PathEndpoints first last (List.ofFn (fun entry => entry)) (point 0) (point (Fin.last count)) := by
+  cases count with
+  | zero =>
+      rewrite [List.ofFn_zero]
+      exact .nil (point 0)
+  | succ count =>
+      have adjacent (entry : Fin count) : last entry.castSucc = first entry.succ :=
+        (terminal entry.castSucc).trans ((congrArg point
+          (show entry.castSucc.succ = entry.succ.castSucc from Fin.ext rfl)).trans (initial entry.succ).symm)
+      have actual := pathEndpoints_ofFn first last (fun entry => entry) adjacent
+      have begin : first 0 = point 0 := (initial 0).trans (congrArg point (Fin.ext rfl))
+      have finish : last (Fin.last count) = point (Fin.last (count + 1)) :=
+        (terminal (Fin.last count)).trans (congrArg point (Fin.ext rfl))
+      exact (actual.castStart begin).castFinish finish
+
 /-- The cyclic successor of a nonterminal index is its ordinary successor. -/
 theorem cyclicSucc_castSucc {count : Nat} (positive : 0 < count + 1)
     (index : Fin count) :
@@ -289,5 +315,147 @@ theorem attachment_boundary_zero {Vertex : Type} [DecidableEq Vertex]
   rw [wordBoundaryAt_eq_endpoints (attachment_path attachment)]
   ring1
 end Purelib.Topology.Chain.PathBoundary
+
+end
+
+public section
+
+namespace Purelib.Topology.Chain.PathBoundary.PathEndpoints
+
+open Purelib.Data.List
+
+/-- Relabel the same ordered edge occurrences through actual readbacks of both original endpoint maps.
+
+The two vertex owners and original path are preserved. Only each retained
+edge label is mapped, in the same order and with the same multiplicities;
+the supplied local endpoint readbacks derive the resulting path incidence.
+-/
+theorem map {Vertex Label Target : Type} {edgeStart edgeFinish : Label → Vertex}
+    {targetStart targetFinish : Target → Vertex} {items : List Label} {first last : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish items first last) (label : Label → Target)
+    (initial : ∀ item, targetStart (label item) = edgeStart item)
+    (terminal : ∀ item, targetFinish (label item) = edgeFinish item) :
+    PathEndpoints targetStart targetFinish (items.map label) first last := by
+  induction path with
+  | nil point => exact .nil point
+  | @cons item remaining finish tail previous =>
+      exact (PathEndpoints.cons (previous.castStart (terminal item).symm)).castStart (initial item)
+
+/-- Index the original path by its exact ordered list positions.
+
+The original vertex endpoints are retained. Each occurrence is now its
+bounded position in the original list, so repeated equal edge labels stay
+distinct and the same endpoint certificate applies at every occurrence.
+-/
+theorem indexed {Vertex Label : Type} {edgeStart edgeFinish : Label → Vertex}
+    {word : List Label} {first last : Vertex} (path : PathEndpoints edgeStart edgeFinish word first last) :
+    PathEndpoints (fun index : Fin word.length => edgeStart (word.get index))
+      (fun index : Fin word.length => edgeFinish (word.get index))
+      (List.ofFn fun index => index) first last := by
+  induction word generalizing first with
+  | nil =>
+    rw [List.ofFn_zero]
+    exact (PathEndpoints.nil first).castFinish path.nil_eq
+  | cons head tail retained =>
+    rw [OfFn.Basic.ofFn_succ]
+    let start := fun index : Fin (head :: tail).length => edgeStart ((head :: tail).get index)
+    let finish := fun index : Fin (head :: tail).length => edgeFinish ((head :: tail).get index)
+    have rest := retained path.cons_tail
+    have shifted := rest.map (targetStart := start) (targetFinish := finish) Fin.succ (fun _ => rfl) (fun _ => rfl)
+    rw [OfFn.Basic.map_ofFn] at shifted
+    exact (PathEndpoints.cons shifted).castStart path.cons_start.symm
+
+end Purelib.Topology.Chain.PathBoundary.PathEndpoints
+
+end
+namespace Purelib.Topology.Chain.PathBoundary.PathEndpoints
+
+open Purelib.Data.List (Path)
+
+/-- Retain supplied endpoint-list tails while reading each original edge label exactly once.
+
+The second list is the same original finish word, certified by its map
+identity. Data recursion follows both retained spines; scalar head/tail
+equalities transport only endpoint proofs. No endpoint getter or mapped
+tail is recomputed by the recursive construction.
+-/
+private def toPathOfFinishes {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeLabel → Vertex) :
+    (edges : List EdgeLabel) → (vertices : List Vertex) → vertices = edges.map edgeFinish →
+      {start finish : Vertex} → PathEndpoints edgeStart edgeFinish edges start finish →
+        Path (fun source target => { edge : EdgeLabel // edgeStart edge = source ∧ edgeFinish edge = target })
+          (fun _ => True) start vertices
+  | [], [], _, start, _, _ => .nil start True.intro
+  | [], _ :: _, same, _, _, _ => nomatch same
+  | _ :: _, [], same, _, _, _ => nomatch same
+  | edge :: remaining, vertex :: vertices, same, _, finish, original =>
+      have headOriginal : vertex = edgeFinish edge :=
+        congrArg (fun actual : List Vertex => actual.headD (edgeFinish edge)) same
+      have tailOriginal : vertices = remaining.map edgeFinish := congrArg List.tail same
+      have tail : PathEndpoints edgeStart edgeFinish remaining vertex finish :=
+        Eq.mpr (congrArg (fun point : Vertex =>
+          PathEndpoints edgeStart edgeFinish remaining point finish) headOriginal) (cons_tail original)
+      .cons (remaining := vertices) ⟨edge, (cons_start original).symm, headOriginal.symm⟩
+        (toPathOfFinishes edgeStart edgeFinish remaining vertices tailOriginal tail)
+termination_by structural edges _ _ _ _ _ => edges
+
+end Purelib.Topology.Chain.PathBoundary.PathEndpoints
+
+public section
+
+namespace Purelib.Topology.Chain.PathBoundary.PathEndpoints
+
+open Purelib.Data.List (Path)
+
+/-- Retain the same ordered edge labels as a dependent path on their genuine endpoint occurrences.
+
+Recursion follows the supplied finite edge list. Each original label is
+stored once in the existing subtype with both actual endpoint equations;
+the endpoint certificate supplies only erased proofs. Empty and open paths
+retain their original endpoints, without selecting a label from a proposition.
+-/
+def toPath {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeLabel → Vertex) :
+    (edges : List EdgeLabel) → {start finish : Vertex} → PathEndpoints edgeStart edgeFinish edges start finish →
+      Path (fun source target => { edge : EdgeLabel // edgeStart edge = source ∧ edgeFinish edge = target })
+        (fun _ => True) start (edges.map edgeFinish) :=
+  fun edges {start} {finish} original =>
+    toPathOfFinishes edgeStart edgeFinish edges (edges.map edgeFinish) rfl (start := start) (finish := finish) original
+
+/-- The empty dependent view retains exactly the original source and its trivial inclusion proof. -/
+theorem toPath_nil {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeLabel → Vertex)
+    {start finish : Vertex} (original : PathEndpoints edgeStart edgeFinish [] start finish) :
+    toPath edgeStart edgeFinish [] original = .nil start True.intro := by rfl
+
+/-- A successor retains the same original label, endpoint equalities and actual recursive tail. -/
+theorem toPath_cons {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeLabel → Vertex)
+    (edge : EdgeLabel) (remaining : List EdgeLabel) {start finish : Vertex}
+    (original : PathEndpoints edgeStart edgeFinish (edge :: remaining) start finish) :
+    toPath edgeStart edgeFinish (edge :: remaining) original =
+      .cons ⟨edge, (cons_start original).symm, rfl⟩
+        (toPath edgeStart edgeFinish remaining (cons_tail original)) := by rfl
+
+/-- The dependent path view ends at the original certified finish, including the empty case. -/
+theorem toPath_terminal {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeLabel → Vertex)
+    (edges : List EdgeLabel) {start finish : Vertex}
+    (original : PathEndpoints edgeStart edgeFinish edges start finish) :
+    (toPath edgeStart edgeFinish edges original).terminal = finish := by
+  induction edges generalizing start with
+  | nil => exact nil_eq original
+  | cons edge remaining retained =>
+      change (toPath edgeStart edgeFinish remaining (cons_tail original)).terminal = finish
+      exact retained (cons_tail original)
+
+/-- Reading the dependent path's original labels returns the same complete ordered edge word. -/
+theorem toPath_readSteps {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeLabel → Vertex)
+    (edges : List EdgeLabel) {start finish : Vertex}
+    (original : PathEndpoints edgeStart edgeFinish edges start finish) :
+    (toPath edgeStart edgeFinish edges original).readSteps (fun actual => actual.val) = edges := by
+  induction edges generalizing start with
+  | nil => rfl
+  | cons edge remaining retained =>
+      change edge :: (toPath edgeStart edgeFinish remaining (cons_tail original)).readSteps
+        (fun actual => actual.val) = edge :: remaining
+      exact congrArg (List.cons edge) (retained (cons_tail original))
+
+end Purelib.Topology.Chain.PathBoundary.PathEndpoints
 
 end

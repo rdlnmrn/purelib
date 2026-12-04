@@ -14,12 +14,9 @@ import Purelib.Measure.Event.RationalDistance
 import Purelib.Approximation.CCL.Prefix.Sensitivity
 import Purelib.CCL.Measure.Basic
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Measure.Distribution.Lp.L1
-import Purelib.Measure.Distribution.Lp.Comparison
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -31,7 +28,7 @@ open Purelib.Approximation.CCL
 open Purelib.Data.CCL.Encoding.Cylinder.Basic (Realizes)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Stability between finite CCL prefix realizations

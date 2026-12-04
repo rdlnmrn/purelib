@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Representation.Basic
 
 public import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

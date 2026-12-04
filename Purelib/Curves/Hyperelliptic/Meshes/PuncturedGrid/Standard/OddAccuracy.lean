@@ -12,7 +12,6 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PhysicalLoops
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Integration.PreparedRefinementPrograms
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -57,7 +56,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HolePhysicalCorrection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalLoopSplit
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedStandardPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.CommonFamily
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.FamilyReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.HoleReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback
@@ -70,7 +68,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SynchronizedPeriodSampl
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoExteriorBudget
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

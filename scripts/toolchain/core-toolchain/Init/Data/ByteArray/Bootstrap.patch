@@ -1,0 +1,43 @@
+--- a/Init/Data/ByteArray/Bootstrap.lean
++++ b/Init/Data/ByteArray/Bootstrap.lean
+@@ -41,23 +41,29 @@
+ @[simp]
+ theorem List.toList_data_toByteArray {l : List UInt8} :
+     l.toByteArray.data.toList = l := by
+-  rw [List.toByteArray]
+-  suffices ∀ a b, (List.toByteArray.loop a b).data.toList = b.data.toList ++ a by
+-    simpa using! this l ByteArray.empty
+-  intro a b
+-  fun_induction List.toByteArray.loop a b with simp_all [toList_push]
+-where
+-  toList_push {xs : Array UInt8} {x : UInt8} : (xs.push x).toList = xs.toList ++ [x] := by
+-    have ⟨xs⟩ := xs
+-    simp [Array.push, List.concat_eq_append]
++  have read (remaining : List UInt8) (retained : ByteArray) :
++      (List.toByteArray.loop remaining retained).data.toList = retained.data.toList ++ remaining := by
++    induction remaining generalizing retained with
++    | nil => exact (List.append_nil _).symm
++    | cons byte tail retainedRead =>
++      have pushed : (retained.push byte).data.toList = retained.data.toList ++ [byte] := by
++        have ⟨⟨bytes⟩⟩ := retained
++        exact List.concat_eq_append
++      change (List.toByteArray.loop tail (retained.push byte)).data.toList = _
++      rewrite [retainedRead, pushed, List.append_assoc]
++      rfl
++  exact read l ByteArray.empty
+ 
+ theorem List.toByteArray_append' {l l' : List UInt8} :
+     (l ++ l').toByteArray = l.toByteArray.append l'.toByteArray :=
+-  ByteArray.ext (ext (by simp))
++  ByteArray.ext (ext (by
++    rewrite [List.toList_data_toByteArray, ByteArray.toList_data_append',
++      List.toList_data_toByteArray, List.toList_data_toByteArray]
++    rfl))
+ where
+   ext : {x y : Array UInt8} → x.toList = y.toList → x = y
+   | ⟨_⟩, ⟨_⟩, rfl => rfl
+ 
+ theorem List.utf8Encode_eq_toByteArray {l : List Char} :
+     l.utf8Encode = (l.flatMap String.utf8EncodeChar).toByteArray :=
+-  ByteArray.ext (List.toByteArray_append'.ext (by simp [List.utf8Encode]))
++  ByteArray.ext (List.toByteArray_append'.ext List.toList_data_toByteArray.symm)

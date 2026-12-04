@@ -22,12 +22,10 @@ import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CornerGeometry
 import Purelib.Riemann.Integration.RectangularMatchedCornerReadback
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
@@ -127,7 +125,8 @@ theorem FaceAssembly.horizontal_trace_endpoint (face : FaceAssembly perimeters p
     position) column row) true
   have rightFirst := Trace.right_corner trace (above := true) values rfl false
   have rightLast := Trace.right_corner trace (above := true) values rfl true
-  simp only [-eq_self, -iff_self, if_neg (show (false : Bool) ≠ true by decide), if_pos (rfl : (true : Bool) = true)]
+  simp only [-eq_self, -iff_self, ite_eq_right (show (false : Bool) ≠ true by decide),
+    ite_eq_left (rfl : (true : Bool) = true)]
     at leftFirst leftLast rightFirst rightLast
   refine (congrArg₂ (fun a b : Data.Gaussian.Basic.Canonical => a - b)
     (congrArg₂ Stokes.edgeArea rightLast leftLast) (congrArg₂ Stokes.edgeArea rightFirst leftFirst)).trans ?_
@@ -158,7 +157,8 @@ theorem FaceAssembly.vertical_trace_endpoint (face : FaceAssembly perimeters pos
     (partitions.get position) column row) false
   have rightLast := Trace.right_corner trace (rightward := false) values (PieceIndices.horizontal_neighbor
     (partitions.get position) column row) true
-  simp only [-eq_self, -iff_self, if_neg (show (false : Bool) ≠ true by decide), if_pos (rfl : (true : Bool) = true)]
+  simp only [-eq_self, -iff_self, ite_eq_right (show (false : Bool) ≠ true by decide),
+    ite_eq_left (rfl : (true : Bool) = true)]
     at leftFirst leftLast rightFirst rightLast
   refine (congrArg₂ (fun a b : Data.Gaussian.Basic.Canonical => a - b)
     (congrArg₂ Stokes.edgeArea rightLast leftLast) (congrArg₂ Stokes.edgeArea rightFirst leftFirst)).trans ?_

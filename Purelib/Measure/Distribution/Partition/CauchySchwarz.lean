@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Conditioning.CauchySchwarz
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -13,7 +12,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Distribution.Partition.Expectation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite conditional Cauchy--Schwarz inequalities

@@ -2,14 +2,8 @@ module
 
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Geometry.Rational.Box.Bounds
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic

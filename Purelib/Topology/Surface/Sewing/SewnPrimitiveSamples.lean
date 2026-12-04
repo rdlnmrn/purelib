@@ -10,12 +10,10 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Word.Pairing
-import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Topology.Surface.Cut.WordArea
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Algebra.Ring.Defs
@@ -66,7 +64,6 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (FaceBank)
 open Purelib.Topology.Surface.Sewing.SewingTree (SewnPatch)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing.CutPatch.Assembly (Sample)
-open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
 open Purelib.Topology.Surface.Cut.WordArea
 

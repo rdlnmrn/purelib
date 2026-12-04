@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Dynamics.Invariant
 import Purelib.Measure.Distribution.Equivalence

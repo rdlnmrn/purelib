@@ -22,13 +22,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -42,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -57,7 +54,6 @@ import Purelib.Riemann.Integration.RectangularSharedPrimitives
 import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularExteriorBoundary
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain

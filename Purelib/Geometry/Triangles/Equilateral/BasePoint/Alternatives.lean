@@ -12,8 +12,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Geometry.Plane.Line.Basic
 
 open Purelib.Algebra
@@ -29,7 +28,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Trigonometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11 exercises

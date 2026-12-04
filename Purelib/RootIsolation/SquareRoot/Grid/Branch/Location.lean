@@ -17,14 +17,11 @@ public import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.Polynomial.Geometry.Grid.FromStates
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
 public import Purelib.Polynomial.Geometry.Grid.Incidence
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

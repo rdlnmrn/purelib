@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourSpanning
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -122,8 +121,8 @@ private theorem sum_delta (weights : Fin genus → Int) (target : Fin genus) :
       apply FiniteSum.Fin.sumFin_congr
       intro index
       by_cases same : index = target
-      · rw [if_pos same, if_pos same, mul_one]
-      · rw [if_neg same, if_neg same, mul_zero]
+      · rw [ite_eq_left same, ite_eq_left same, mul_one]
+      · rw [ite_eq_right same, ite_eq_right same, mul_zero]
     _ = _ := FiniteSum.Fin.sumFin_ite_eq target weights
 
 /-- The actual upper B correction retains A/B duality when the original A/A block vanishes and the A/B block is
@@ -162,13 +161,13 @@ theorem b_b (first : Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourUppe
   rw [lastTerms, firstTerms] at paired
   rw [paired, first.weights_eq, last.weights_eq]
   rcases lt_trichotomy target.val otherTarget.val with before | equal | after
-  · rw [if_pos before, if_neg (Nat.not_lt.mpr (Nat.le_of_lt before))]
+  · rw [ite_eq_left before, ite_eq_right (Nat.not_lt.mpr (Nat.le_of_lt before))]
     ring1
   · have same : target = otherTarget := Fin.ext equal
     subst otherTarget
-    rw [bank.bb_diagonal, if_neg (Nat.lt_irrefl _)]
+    rw [bank.bb_diagonal, ite_eq_right (Nat.lt_irrefl _)]
     ring1
-  · rw [if_neg (Nat.not_lt.mpr (Nat.le_of_lt after)), if_pos after, bank.bb_skew target otherTarget]
+  · rw [ite_eq_right (Nat.not_lt.mpr (Nat.le_of_lt after)), ite_eq_left after, bank.bb_skew target otherTarget]
     ring1
 
 end UpperBShear

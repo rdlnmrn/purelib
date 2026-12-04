@@ -4,11 +4,9 @@ import Purelib.Data.Gaussian.Division
 import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Scale
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
@@ -18,7 +16,7 @@ open Purelib
 open Purelib.Data.Gaussian
 
 section
-@[expose] public section
+public section
 
 /-!
 # Low-to-high finite polynomials for transcendental identities

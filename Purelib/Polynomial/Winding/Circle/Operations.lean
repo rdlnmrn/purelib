@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Winding.Circle.LinearFactor
 public import Purelib.Polynomial.Dense.Gaussian.Power
 public import Purelib.Polynomial.Dense.Gaussian.Split
 import Purelib.Polynomial.Winding.Circle.Comparison
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Power
 import Purelib.Algebra.NatCast
 import Purelib.Tactic.Ring

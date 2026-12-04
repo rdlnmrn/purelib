@@ -27,7 +27,6 @@ import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
 import Purelib.Computation.Query.Basic
 import Purelib.Integration.CertifiedProgram
 import Purelib.Approximation.Gaussian.Process.Recipe.Basic
-import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Transducer.Replay.Check
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.CCL.Transducer.Replay.Emission.Step

@@ -7,13 +7,12 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Integration.Energy.AffineTriangle
 
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CoordinateVariation
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 
 open Purelib.Data.Rat.Fraction
 
-@[expose] public section
+public section
 
 /-!
 # Signed root-coordinate geometry with a paid square residual

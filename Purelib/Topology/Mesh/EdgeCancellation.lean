@@ -4,7 +4,6 @@ public import Purelib.Data.List.Membership
 
 public import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -72,6 +71,25 @@ public theorem append_swap (left right suffix : List (Stokes.OrientedEdge vertex
       have moved := EdgeReordering.move_head first right (rest ++ suffix)
       exact .trans (.cons first inductionHypothesis) (by
         simpa only [Append.append_assoc, List.cons_append] using moved)
+
+/-- Move a bounded original occurrence to the front, retaining the other occurrences in order.
+
+The residual word is deletion at the supplied position. No equality test on
+edges is used, so repeated edge values keep their distinct source positions. -/
+public theorem move_index (edges : List (Stokes.OrientedEdge vertexCount)) (index : Fin edges.length) :
+    Stokes.EdgeReordering edges ((edges[index.val]'index.isLt) :: edges.eraseIdx index.val) := by
+  induction edges with
+  | nil => exact False.elim (Nat.not_lt_zero index.val index.isLt)
+  | cons edge rest previous =>
+      rcases index with ⟨position, bound⟩
+      cases position with
+      | zero => exact EdgeReordering.refl _
+      | succ position =>
+          have innerBound : position < rest.length := by
+            apply Nat.lt_of_succ_lt_succ
+            simpa only [List.length_cons] using bound
+          have moved := previous ⟨position, innerBound⟩
+          exact .trans (.cons edge moved) (.swap edge (rest[position]'innerBound) (rest.eraseIdx position))
 
 end EdgeCancellation.EdgeReordering
 

@@ -12,7 +12,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Name.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

@@ -3,7 +3,7 @@ module
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Separation
-import Purelib.Data.Gaussian.Field
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -179,7 +179,11 @@ theorem near_of_short_step {reference current next referenceParameter nextParame
       _ = (((7 / 2 : Rational) ^ 2) * (1024 : Rational)⁻¹) * normSq reference ^ 2 := by
         simp only [Fraction.Field.div_eq_mul_inv_direct]
         ring1
-      _ = _ := congrArg (fun coefficient : Rational => coefficient * normSq reference ^ 2) (by decide +kernel)
+      _ = _ := congrArg (fun coefficient : Rational => coefficient * normSq reference ^ 2) (by
+        change (7 / 2 : Rational) ^ 2 * (((1024 : Nat) : Rational))⁻¹ =
+          49 / ((4096 : Nat) : Rational)
+        rewrite [Fraction.Cast.natCast_eq_fromInt 1024, Fraction.Cast.natCast_eq_fromInt 4096]
+        decide +kernel)
   have nearReference : normSq (reference - next) ≤ normSq reference := by
     have symmetry : reference - next = -(next - reference) := by ring1
     rewrite [symmetry, normSq_neg]
@@ -227,7 +231,11 @@ theorem near_of_short_step {reference current next referenceParameter nextParame
       simp only [Fraction.Field.div_eq_mul_inv_direct]
       ring1
     _ = (55 / 1024 : Rational) * normSq reference ^ 2 :=
-      congrArg (fun coefficient : Rational => coefficient * normSq reference ^ 2) (by decide +kernel)
+      congrArg (fun coefficient : Rational => coefficient * normSq reference ^ 2) (by
+        change 4 * ((((1024 : Nat) : Rational))⁻¹ + 49 / ((4096 : Nat) : Rational)) +
+          2 * (((1024 : Nat) : Rational))⁻¹ = 55 / ((1024 : Nat) : Rational)
+        rewrite [Fraction.Cast.natCast_eq_fromInt 1024, Fraction.Cast.natCast_eq_fromInt 4096]
+        decide +kernel)
     _ ≤ (1 / 16 : Rational) * normSq reference ^ 2 :=
       Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide +kernel)
         (Arithmetic.pow_nonneg_direct positive.le 2)

@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.Data.Nat.Positive
 public import Purelib.Geometry.Rational.Polygon.Chain
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Power.Unit.Box
 import Purelib.RootIsolation.Power.Unit.Move.Budget
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic
@@ -19,13 +18,11 @@ import Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Geometry
 import Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
-import Purelib.RootIsolation.Owner.Bridge.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Overlap
@@ -137,14 +134,29 @@ theorem unitSmallMovePath_finalIndex_degree
           |>.finalIndex index) =
       Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
         degreeAtLeastTwo small index := by
-  unfold unitSmallMovePath
-  simp only [ChamberPath.finalIndex_cons,
-    ChamberPath.finalIndex_nil,
-    Overlap.unitMoveOverlap, Rebase.Overlap.unitRebaseOverlap,
-      Frame.Overlap.isolationRobustOverlap,
-    Data.Fin.Bijection.cast_forward]
+  let nonzero := Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit
+  let moveCount := Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeAtLeastTwo
+  let rebaseCount := Frame.Overlap.isolationRobustCountEq nonzero targetUnit degree degreeAtLeastTwo
+  let robustDegree := Frame.robustChamberFrame_degree nonzero targetUnit degree degreeAtLeastTwo
+  let isolatedDegree := Frame.Basic.chamberFrame_degree nonzero degree degreeAtLeastTwo
+  let moved := Rebase.Geometry.unitMoveTransportedIndex sourceUnit targetUnit degree degreeAtLeastTwo index
+  let matching := Rebase.Matching.unitRebaseMatching sourceUnit targetUnit degree degreeAtLeastTwo small
+  let rebased := matching.forward moved
+  let path := unitSmallMovePath sourceUnit targetUnit degree degreeAtLeastTwo small
+  have original : path.finalIndex index = Fin.cast rebaseCount rebased := by
+    unfold path unitSmallMovePath
+    rewrite [ChamberPath.finalIndex_cons, ChamberPath.finalIndex_cons,
+      ChamberPath.finalIndex_cons, ChamberPath.finalIndex_nil]
+    change (Data.Fin.Bijection.cast rebaseCount).forward
+      (matching.forward ((Data.Fin.Bijection.cast moveCount).forward index)) = _
+    rewrite [Data.Fin.Bijection.cast_forward moveCount index]
+    exact Data.Fin.Bijection.cast_forward rebaseCount rebased
   apply Fin.ext
-  rfl
+  calc
+    _ = (path.finalIndex index).val := Fin.val_cast robustDegree (path.finalIndex index)
+    _ = (Fin.cast rebaseCount rebased).val := congrArg Fin.val original
+    _ = rebased.val := Fin.val_cast rebaseCount rebased
+    _ = _ := (Fin.val_cast isolatedDegree rebased).symm
 end Purelib.RootIsolation.Progressive.Power.Unit.Move.Path
 
 end

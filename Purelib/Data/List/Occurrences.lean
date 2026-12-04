@@ -53,7 +53,7 @@ theorem countBefore_filter (tag : Tag) (predicate : Tag → Bool) (word : List T
           · cases equal
             rw [accepted]
             exact previous.trans (by rw [accepted]; rfl)
-          · rw [if_neg equal]
+          · rw [ite_eq_right equal]
             exact previous
       | true =>
           change (if head = tag then countBefore tag (tail.filter predicate) (tail.filter predicate).length + 1
@@ -63,8 +63,8 @@ theorem countBefore_filter (tag : Tag) (predicate : Tag → Bool) (word : List T
             else 0
           by_cases equal : head = tag
           · cases equal
-            rw [if_pos rfl, accepted, if_pos rfl, previous, accepted, if_pos rfl, if_pos rfl]
-          · rw [if_neg equal, if_neg equal]
+            rw [ite_eq_left rfl, accepted, ite_eq_left rfl, previous, accepted, ite_eq_left rfl, ite_eq_left rfl]
+          · rw [ite_eq_right equal, ite_eq_right equal]
             exact previous
 
 /-- A prefix ending in the original first list has the same occurrence count after concatenation. -/
@@ -98,9 +98,9 @@ theorem countBefore_append (tag : Tag) (first second : List Tag) :
         (if head = tag then countBefore tag tail tail.length + 1 else countBefore tag tail tail.length) + _
       rw [previous]
       by_cases same : head = tag
-      · rw [if_pos same, if_pos same]
+      · rw [ite_eq_left same, ite_eq_left same]
         omega0
-      · rw [if_neg same, if_neg same]
+      · rw [ite_eq_right same, ite_eq_right same]
 
 /-- Replication contains its original count of matching tags and no occurrences of other tags. -/
 theorem countBefore_replicate (tag value : Tag) (count : Nat) :
@@ -110,8 +110,8 @@ theorem countBefore_replicate (tag value : Tag) (count : Nat) :
   | zero =>
       change 0 = if value = tag then 0 else 0
       by_cases same : value = tag
-      · rw [if_pos same]
-      · rw [if_neg same]
+      · rw [ite_eq_left same]
+      · rw [ite_eq_right same]
   | succ count previous =>
       rw [List.replicate_succ]
       change (if value = tag then
@@ -119,8 +119,8 @@ theorem countBefore_replicate (tag value : Tag) (count : Nat) :
         else countBefore tag (List.replicate count value) (List.replicate count value).length) = _
       rw [previous]
       by_cases same : value = tag
-      · rw [if_pos same, if_pos same, if_pos same]
-      · rw [if_neg same, if_neg same, if_neg same]
+      · rw [ite_eq_left same, ite_eq_left same, ite_eq_left same]
+      · rw [ite_eq_right same, ite_eq_right same, ite_eq_right same]
 
 /-- An injective map preserves every original occurrence prefix count. -/
 theorem countBefore_map {Other : Type*} [DecidableEq Other] (function : Tag → Other)
@@ -135,8 +135,8 @@ theorem countBefore_map {Other : Type*} [DecidableEq Other] (function : Tag → 
       | succ position =>
           change (if function head = function tag then _ else _) = (if head = tag then _ else _)
           by_cases same : head = tag
-          · rw [if_pos same, if_pos (congrArg function same), previous]
-          · rw [if_neg same, if_neg (fun equal => same (injective head tag equal)), previous]
+          · rw [ite_eq_left same, ite_eq_left (congrArg function same), previous]
+          · rw [ite_eq_right same, ite_eq_right (fun equal => same (injective head tag equal)), previous]
 
 omit [DecidableEq Tag] in
 /-- A map whose original image avoids a tag has no occurrence of that tag in any prefix. -/
@@ -150,7 +150,7 @@ theorem countBefore_map_avoiding {Other : Type*} [DecidableEq Other] (function :
       | zero => rfl
       | succ position =>
           change (if function head = target then _ else _) = 0
-          rw [if_neg (avoids head)]
+          rw [ite_eq_right (avoids head)]
           exact previous position
 
 /-- A displayed occurrence has strictly fewer equal predecessors than the complete original word. -/
@@ -162,15 +162,15 @@ theorem countBefore_lt_total (word : List Tag) (index : Fin word.length) :
   | cons head tail previous =>
       refine Purelib.Data.Fin.cases_induction ?_ (fun index => ?_) index
       · change 0 < if head = head then countBefore head tail tail.length + 1 else _
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact Nat.zero_lt_succ _
       · have earlier := previous index
         change (if head = tail[index.val]'index.isLt then _ + 1 else _) <
           (if head = tail[index.val]'index.isLt then _ + 1 else _)
         by_cases same : head = tail[index.val]'index.isLt
-        · rw [if_pos same, if_pos same]
+        · rw [ite_eq_left same, ite_eq_left same]
           exact Nat.succ_lt_succ earlier
-        · rw [if_neg same, if_neg same]
+        · rw [ite_eq_right same, ite_eq_right same]
           exact earlier
 
 /-- Every original prefix occurrence count is bounded by its supplied natural position. -/
@@ -184,9 +184,9 @@ theorem countBefore_le (tag : Tag) (word : List Tag) (position : Nat) : countBef
           change (if head = tag then countBefore tag tail position + 1 else
             countBefore tag tail position) ≤ position + 1
           by_cases same : head = tag
-          · rewrite [if_pos same]
+          · rewrite [ite_eq_left same]
             exact Nat.succ_le_succ (previous position)
-          · rewrite [if_neg same]
+          · rewrite [ite_eq_right same]
             exact (previous position).trans (Nat.le_succ position)
 
 /-- Counting a retained tag strictly increases after any original occurrence of that tag. -/
@@ -205,7 +205,7 @@ theorem countBefore_lt_of_occurrence (word : List Tag) (tag : Tag) (first second
           | succ second =>
               change head = tag at occurs
               change 0 < if head = tag then countBefore tag tail second + 1 else _
-              rewrite [if_pos occurs]
+              rewrite [ite_eq_left occurs]
               exact Nat.zero_lt_succ _
       | succ first =>
           cases second with
@@ -218,9 +218,9 @@ theorem countBefore_lt_of_occurrence (word : List Tag) (tag : Tag) (first second
               change (if head = tag then countBefore tag tail first + 1 else _) <
                 (if head = tag then countBefore tag tail second + 1 else _)
               by_cases same : head = tag
-              · rewrite [if_pos same, if_pos same]
+              · rewrite [ite_eq_left same, ite_eq_left same]
                 exact Nat.succ_lt_succ old
-              · rewrite [if_neg same, if_neg same]
+              · rewrite [ite_eq_right same, ite_eq_right same]
                 exact old
 
 set_option genInjectivity false in
@@ -325,10 +325,10 @@ new structural vectors shift those bounded positions exactly once.
           | none =>
               rw [previous] at absent
               by_cases same : head = tail[index.val]'index.isLt
-              · rw [if_pos same] at absent
+              · rw [ite_eq_left same] at absent
                 change some (0 : Fin (tail.length + 1)) = none at absent
                 cases absent
-              · rw [if_neg same]
+              · rw [ite_eq_right same]
                 exact retained.none_zero index previous
       some_spec := by
         intro index
@@ -355,15 +355,15 @@ new structural vectors shift those bounded positions exactly once.
                 by_cases same : head = tail[index.val]'index.isLt
                 · have previousSame : head = tail[oldPrevious.val]'oldPrevious.isLt :=
                     same.trans facts.2.1.symm
-                  rw [if_pos same, if_pos previousSame, facts.2.2]
+                  rw [ite_eq_left same, ite_eq_left previousSame, facts.2.2]
                 · have previousDifferent : head ≠ tail[oldPrevious.val]'oldPrevious.isLt :=
                     fun equal => same (equal.trans facts.2.1)
-                  rw [if_neg same, if_neg previousDifferent]
+                  rw [ite_eq_right same, ite_eq_right previousDifferent]
                   exact facts.2.2
           | none =>
               rw [old] at present
               by_cases same : head = tail[index.val]'index.isLt
-              · rw [if_pos same] at present
+              · rw [ite_eq_left same] at present
                 have equal : (0 : Fin (tail.length + 1)) = previous := Option.some.inj present
                 cases equal
                 constructor
@@ -371,8 +371,8 @@ new structural vectors shift those bounded positions exactly once.
                 constructor
                 · exact same
                 · change (vectorOfFn _ : Vec Nat tail.length) index = 0 + 1
-                  rw [vectorOfFn_apply, if_pos same, retained.none_zero index old]
-              · rw [if_neg same] at present
+                  rw [vectorOfFn_apply, ite_eq_left same, retained.none_zero index old]
+              · rw [ite_eq_right same] at present
                 change (none : Option (Fin (tail.length + 1))) = some previous at present
                 cases present }
 

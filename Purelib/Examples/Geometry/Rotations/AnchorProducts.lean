@@ -5,7 +5,6 @@ import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Geometry.Rotations.Cayley.Product
 import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector

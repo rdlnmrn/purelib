@@ -14,14 +14,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PairedEdgeRequests
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-import Purelib.Riemann.Readings.PreparedPrimitiveRequestWeakening
 import Purelib.Riemann.Integration.RectangularPrimitiveGluing
 import Purelib.Riemann.Paths.RectangularPairedSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
@@ -36,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -158,7 +154,7 @@ private theorem value_bound {models : FaceModels frames face} {sheet : Fin 2} {d
       (value data point -
       data.anchors.alignedValue data.offsets column row point) ≤ 4 * request.globalBound := by
   have contained := (domain.patch.cell_refines column row).contains inside
-  rw [value, dif_pos contained]
+  rw [value, dite_eq_left contained]
   have scalar := request.overlap_bound data.anchors data.offsets domain.patch.cell_refines
     (PeriodDomain.locate domain point contained).column column
     (PeriodDomain.locate domain point contained).row row

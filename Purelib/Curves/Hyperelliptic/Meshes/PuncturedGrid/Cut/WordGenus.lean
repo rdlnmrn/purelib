@@ -20,13 +20,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContraction
 import Purelib.Topology.Surface.Cut.BoundaryWord

@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Purelib.Algebra.NatCast
 

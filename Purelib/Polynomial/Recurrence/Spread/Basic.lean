@@ -3,7 +3,6 @@ public import Purelib.Algebra.Field.ExplicitField
 -- The exposed recurrence retains the constructive natural numeral certificates.
 public import Purelib.Data.Nat.Order
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Algebra.Field

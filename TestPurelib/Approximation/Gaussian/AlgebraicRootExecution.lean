@@ -1,5 +1,7 @@
 module
 
+public import scripts.checkpoint.RootRefinement
+
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
 public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
 import Purelib.RootIsolation.Multiplicity.Side.CCL.Admission
@@ -10,8 +12,6 @@ import Purelib.Polynomial.Power.Gaussian.Squarefree
 import scripts.checkpoint.InitialExtraction
 import scripts.checkpoint.Multiplicity
 import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.Polynomial.Dense.Gaussian.Power
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
 import Purelib.System.IO
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -282,7 +282,8 @@ The cubic invokes the general squarefree coefficient constructor. The
 original degree-many family, order and boxes are retained, rather than a
 locally supplied single-root isolation replacing the original source.
 -/
-public def checkCubicIsolation (directory : System.FilePath) (savedOnly : Bool := false) : IO Unit := do
+public def checkCubicIsolation (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (savedOnly : Bool := false) : IO Unit := do
   let polynomial := Power.Gaussian.rootPolynomial 2 ⟨3, by decide⟩
   let input : FTA.Squarefree.Input polynomial :=
     { squarefree := Power.Gaussian.Squarefree.squarefree (by decide) ⟨3, by decide⟩
@@ -291,8 +292,8 @@ public def checkCubicIsolation (directory : System.FilePath) (savedOnly : Bool :
         decide }
   progress "cubic isolation: restore original complete coefficient-selected family"
   let result ← InitialExtractionCheckpoint.separatedLargeSquare input
-    { savedOnly := savedOnly } { savedOnly := savedOnly }
-    { savedOnly := savedOnly } directory
+    { savedOnly := savedOnly } { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
+    { savedOnly := savedOnly, inputControl := inputControl } directory
   let boxes := FTA.Squarefree.Build.BoxFTA.fromIsolation input result.val
   let _boxesEq : boxes = FTA.Squarefree.Build.BoxFTA.prove input :=
     FTA.Squarefree.Build.BoxFTA.fromIsolation_eq_prove input result.val result.property
@@ -316,7 +317,7 @@ factor, complete ordered root families and their CCL attachments. Its equality
 identifies the original full polynomial-source constructor, not a local single
 root supplied in place of the original coefficient-first result.
 -/
-public def checkCubicSource (directory : System.FilePath)
+public def checkCubicSource (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
     (savedOnly interrupt : Bool := false) : IO Unit := do
   let polynomial := Power.Gaussian.rootPolynomial 2 ⟨3, by decide⟩
   progress "cubic source: restore original complete coefficient-first CCL result"
@@ -326,7 +327,8 @@ public def checkCubicSource (directory : System.FilePath)
         throw (IO.userError "checkpoint interruption after original source column save")
       else pure () }
   let saved ← MultiplicityCheckpoint.polynomial polynomial columns
-    { savedOnly := savedOnly } { savedOnly := savedOnly } directory
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
+    { savedOnly := savedOnly, inputControl := inputControl } directory
   match saved.val with
   | .zeroNumerator _ _ => throw (IO.userError "original cubic source replay returned a zero numerator")
   | .nonzero result =>

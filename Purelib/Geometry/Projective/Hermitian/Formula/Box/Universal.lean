@@ -62,7 +62,7 @@ private theorem singleOverride_self_ne_none
     Formula.Box.findOverride [override]
       override.atom ≠ none := by
   unfold Formula.Box.findOverride
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   exact Option.some_ne_none _
 
 /-- Cache one universal boundary and continue the finite structural inspection. The `different` field is the progress

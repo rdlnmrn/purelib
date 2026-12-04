@@ -2,7 +2,6 @@ module
 import Purelib.Data.CCL.Transducer.Machine.Basic
 public import Purelib.Data.CCL.Transducer.Machine.Step
 import Purelib.Data.List.Append
-import Purelib.Data.Nat.Addition
 
 /-!
 # Finite advances of the retained CCL bit machine
@@ -83,5 +82,16 @@ public theorem advance_add (machine : Machine) (first second : Nat) :
   | succ first inductionHypothesis =>
       rw [Nat.succ_add, Machine.Advance.advance, Machine.Advance.advance]
       exact inductionHypothesis (Machine.Step.nextBit machine).2
+
+/-- Larger finite bit requests extend the emitted word of smaller requests on the same machine. -/
+public theorem advance_prefix_mono :
+    ∀ (machine : Machine) {first second : Nat},
+      first ≤ second →
+      (Machine.Advance.advance machine first).emitted.IsPrefix
+        (Machine.Advance.advance machine second).emitted
+  | machine, 0, second, _ => Machine.Advance.advance_extends machine second
+  | _, _ + 1, 0, ordered => (Nat.not_succ_le_zero _ ordered).elim
+  | machine, _ + 1, _ + 1, ordered =>
+      advance_prefix_mono (Machine.Step.nextBit machine).2 (Nat.le_of_succ_le_succ ordered)
 
 end Purelib.Data.CCL.Transducer.Machine.Advance

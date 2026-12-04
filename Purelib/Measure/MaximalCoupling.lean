@@ -20,18 +20,14 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.PositiveNegativePart
 import Purelib.Data.Bool.Relation
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Operations
 public import Purelib.Measure.Coupling.Law.Basic
-import Purelib.Measure.Coupling.Law.Product
 import Purelib.Measure.Event.Family
 import Purelib.Measure.Weighted.Consolidation
 
 public import Purelib.Measure.Content.Overlap
-import Purelib.Data.List.Event
-import Purelib.Measure.Content.Lp.L2
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 
@@ -792,7 +788,7 @@ theorem maximalLawCoupling_mismatchProbability
       left.totalVariationDistance right := by
   by_cases zero : left.totalVariationDistance right = 0
   · unfold maximalLawCoupling
-    rewrite [dif_pos zero]
+    rewrite [dite_eq_left zero]
     change (LawCoupling.refl left).mismatchProbability
       LawCoupling.equalityRelation = left.totalVariationDistance right
     exact (LawCoupling.refl_mismatchProbability_eq_zero left).trans zero.symm
@@ -800,7 +796,7 @@ theorem maximalLawCoupling_mismatchProbability
       lt_of_le_of_ne (left.totalVariationDistance_nonnegative right)
         (Ne.symm zero)
     unfold maximalLawCoupling
-    rewrite [dif_neg zero]
+    rewrite [dite_eq_right zero]
     exact left.positiveMaximalLawCoupling_mismatchProbability right positive
 
 end

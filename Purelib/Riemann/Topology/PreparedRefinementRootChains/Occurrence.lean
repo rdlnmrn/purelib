@@ -88,7 +88,6 @@ termination_by structural parents => parents
 theorem terminalEquivalent_singleton {parent : CenteredEdge curve differential} {first last : Named}
     (roots : RootChain [parent] first last) :
     terminalEquivalent [parent] roots 0 rfl = roots.finishEquivalent := by
-  unfold terminalEquivalent
   rfl
 
 end Purelib.Riemann.Topology.PreparedRefinementRootChains.RootChain

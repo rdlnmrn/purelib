@@ -13,7 +13,6 @@ import Purelib.LinearAlgebra.Matrix.Rational.Budget
 import Purelib.Polynomial.Geometry.EvaluationLower
 
 import Purelib.Curves.Hyperelliptic.Periods.Normalization.SynchronizedNormalization
-import Purelib.Riemann.Readings.TailSynchronizedEnergy
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

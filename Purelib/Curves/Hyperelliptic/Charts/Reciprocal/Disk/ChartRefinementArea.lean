@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.NatCast
 import Init.Data.Nat.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -35,12 +34,10 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEnergy
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedArcArea
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcCoarsening
@@ -68,7 +65,6 @@ open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -105,7 +101,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartAreaRequest (AreaRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartAreaRequest.AreaRequest (Evaluation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexTree (ChartMesh)
@@ -178,9 +174,9 @@ private theorem arc_error (evaluated : Evaluation charts original stage)
       BoundaryRibbon.area segment.last.chartValue segment.first.chartValue) ≤
         request.energyScale * quarterRadius 1 request.spatial.depth ^ 2 := by
   have lastValue := segment.last.chart_eq
-  rw [branch, if_neg (by decide : (1 : Nat) ≠ 0)] at lastValue
+  rw [branch, ite_eq_right (by decide : (1 : Nat) ≠ 0)] at lastValue
   have firstValue := segment.first.chart_eq
-  rw [branch, if_neg (by decide : (1 : Nat) ≠ 0)] at firstValue
+  rw [branch, ite_eq_right (by decide : (1 : Nat) ≠ 0)] at firstValue
   rw [lastValue, firstValue]
   have estimate := request.energyBounds.arc_refinement capSample branch
     (square_inside request branch

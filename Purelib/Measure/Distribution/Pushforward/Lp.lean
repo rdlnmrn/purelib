@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Content
 import Purelib.Measure.Distribution.Kernel.Basic
@@ -9,7 +7,6 @@ import Purelib.Measure.Distribution.Lp.L2
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Data.Rat.Fraction
 import Purelib.Measure.Content.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Content.Pushforward.Lp
 
 section
@@ -23,7 +20,7 @@ change-of-variables laws.  No quotient function space or measurable-map
 side condition is needed on a displayed finite table.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 namespace Distribution

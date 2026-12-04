@@ -2,6 +2,7 @@ module
 
 public import Purelib.Polynomial.Laurent.Polynomialization
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Horner
+public import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 public import Purelib.Data.Gaussian.Cast
 public import Purelib.Data.List.DependentProduct
 public import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -47,11 +48,33 @@ constructive_injectivity Term
 /-- A rational parameter lies between the two retained unit-cell endpoints. -/
 @[expose] public def Parameter (value : Rational) : Prop := 0 ≤ value ∧ value ≤ 1
 
+/-- A rational parameter lies within an arbitrary closed rational interval `[left, right]`. -/
+@[expose] public def IntervalParameter (left right value : Rational) : Prop := left ≤ value ∧ value ≤ right
+
 namespace Term
 
 /-- Specialize the coefficient once into the original Laurent term owner. -/
 @[expose] public def specialize (term : Term) (parameter : Rational) : LaurentTerm :=
   ⟨term.coefficient.eval (Gaussian.Cast.Path.ofCoordinate parameter), term.exponent⟩
+
+/-- Affinely reparameterize a coefficient term from `[left, right]` onto the unit cell `[0, 1]`. -/
+@[expose] public def reparameterize (term : Term) (left right : Rational) : Term :=
+  ⟨Dense.Gaussian.Substitution.Affine.composeLine term.coefficient
+    (Gaussian.Cast.Path.ofCoordinate left) (Gaussian.Cast.Path.ofCoordinate (right - left)), term.exponent⟩
+
+/-- Specializing an affinely reparameterized term at `u` agrees with the original term at
+`left + u * (right - left)`. -/
+public theorem reparameterize_specialize (term : Term) (left right u : Rational) :
+    (term.reparameterize left right).specialize u = term.specialize (left + u * (right - left)) := by
+  unfold reparameterize specialize
+  apply congrArg (fun coeff => (⟨coeff, term.exponent⟩ : LaurentTerm))
+  rw [Dense.Gaussian.Substitution.Affine.eval_composeLineGaussian]
+  apply congrArg term.coefficient.eval
+  apply Gaussian.Basic.ext
+  · change left + (u * (right - left) - 0 * 0) = left + u * (right - left)
+    ring1
+  · change 0 + (u * 0 + 0 * (right - left)) = 0
+    ring1
 
 /-- The original radius-one paired Horner fold for this same coefficient polynomial. -/
 @[expose] public def horner (term : Term) : Polynomial.Bounds.Horner :=
@@ -130,6 +153,37 @@ namespace Path
 /-- Construct the original Laurent expression at the displayed rational parameter. -/
 @[expose] public def symbol (path : Path) (parameter : Rational) : LaurentPolynomial :=
   ⟨path.terms.map (fun term => term.specialize parameter)⟩
+
+/-- Affinely reparameterize a Laurent coefficient path from `[left, right]` onto `[0, 1]`. -/
+@[expose] public def reparameterize (path : Path) (left right : Rational) : Path :=
+  ⟨path.terms.map (fun term => term.reparameterize left right)⟩
+
+/-- Evaluating a reparameterized path at `u` gives the exact original symbol at `left + u * (right - left)`. -/
+public theorem reparameterize_symbol (path : Path) (left right u : Rational) :
+    (path.reparameterize left right).symbol u = path.symbol (left + u * (right - left)) := by
+  unfold reparameterize symbol
+  apply congrArg LaurentPolynomial.mk
+  rw [Purelib.Data.List.Map.map_map]
+  induction path.terms with
+  | nil => rfl
+  | cons head tail ih =>
+      change (head.reparameterize left right).specialize u :: _ =
+        head.specialize (left + u * (right - left)) :: _
+      rw [Term.reparameterize_specialize, ih]
+
+/-- At `u = 0`, the reparameterized path recovers the original left-endpoint symbol. -/
+public theorem reparameterize_symbol_zero (path : Path) (left right : Rational) :
+    (path.reparameterize left right).symbol 0 = path.symbol left := by
+  rw [reparameterize_symbol]
+  apply congrArg path.symbol
+  ring1
+
+/-- At `u = 1`, the reparameterized path recovers the original right-endpoint symbol. -/
+public theorem reparameterize_symbol_one (path : Path) (left right : Rational) :
+    (path.reparameterize left right).symbol 1 = path.symbol right := by
+  rw [reparameterize_symbol]
+  apply congrArg path.symbol
+  ring1
 
 /-- Retain the same original exponent syntax with zero coefficients to compute its common raw shift. -/
 @[expose] public def shape (path : Path) : LaurentPolynomial :=

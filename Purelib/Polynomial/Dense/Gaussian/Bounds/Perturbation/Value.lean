@@ -7,7 +7,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Dense.Evaluation
@@ -15,7 +14,6 @@ import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Fraction.Order
 

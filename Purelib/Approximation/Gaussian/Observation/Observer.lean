@@ -31,7 +31,7 @@ set_option genInjectivity false in
 inductive Instruction where
   /-- Push one computed finite numerical register. -/ | assign (expression : Expr)
   /-- Refine the retained enclosure spine at the computed rational target. -/ | refine (target : Expr)
-  /-- Issue the exact question of an earlier saved occurrence again. -/ | recall (index : Expr)
+  /-- Issue the exact question of an earlier saved occurrence again. -/ | «recall» (index : Expr)
   /-- Select one finite instruction block by a numerical decision. -/ | branch
       (condition : Expr) (whenTrue whenFalse : List Instruction)
   /-- Execute the same finite body a computed finite number of times. -/ | iterate

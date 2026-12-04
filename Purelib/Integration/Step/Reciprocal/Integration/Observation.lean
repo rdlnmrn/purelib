@@ -36,15 +36,23 @@ abbrev Reply (request : AccuracyRequest) :=
   Sum (SourcePoint (truncated (tailCount request.tolerance))) (SourcePoint value)
 
 set_option genInjectivity false in
-/-- An invalid operation or point reply during the original reciprocal construction. -/
-inductive Failure (request : AccuracyRequest) where
-  /-- The reply belongs to the other original source operation. -/ | operation (requested : Query request)
+/-- An invalid reciprocal reply at an original request and its selected source partition.
+
+The partition is retained as a parameter so constructor metadata need not
+reduce the request's complete preparation. Every failure retains its actual
+request or invalid-tag witness. -/
+inductive ReplyFailure (request : AccuracyRequest) (partition : Partition.Unit.Normalized) where
+  /-- The reply belongs to the other original source operation. -/ | operation
+      (requested : Sum (SourceFrontier.Observation.Entry partition) Fraction.Rational)
   /-- A truncated-source reply has the wrong original mesh tag. -/ | auxiliary
-      (invalid : SourceFrontier.Observation.InvalidTag (preparation request).partition)
+      (invalid : SourceFrontier.Observation.InvalidTag partition)
   /-- A target-source reply has the wrong marked-tail tag. -/ | tail
       (invalid : Initial.Observation.InvalidTag)
 
-constructive_injectivity Failure
+constructive_injectivity ReplyFailure
+
+/-- A reciprocal failure at the exact partition selected by its original request. -/
+abbrev Failure (request : AccuracyRequest) := ReplyFailure request (preparation request).partition
 
 /-- The original two source owners answer their own displayed requests. -/
 @[expose] def originalReply (request : AccuracyRequest) : Query request → Reply request :=
@@ -54,72 +62,57 @@ constructive_injectivity Failure
   | .inl entry => .inl (SourceFrontier.Observation.originalReply source (preparation request).partition entry)
   | .inr point => .inr (Initial.Observation.originalReply value point)
 
-/-- Display one original truncated-source point request. -/
-@[expose] def auxiliaryHandler (request : AccuracyRequest)
+/-- Forward one truncated-source request, retaining transport and wrong-operation failures. -/
+@[expose] def auxiliaryHandlerWith {OuterQuery OuterReply Error : Type} (request : AccuracyRequest)
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error)
     (entry : SourceFrontier.Observation.Entry (preparation request).partition) :
-    Program (Query request) (Reply request)
-      (Except (Failure request) (SourcePoint (truncated (tailCount request.tolerance)))) :=
-  .request (.inl entry) fun reply => match reply with
-    | .inl point => .pure (.ok point)
-    | .inr _ => .pure (.error (.operation (.inl entry)))
+    Protocol OuterQuery OuterReply (Except Error (SourcePoint (truncated (tailCount request.tolerance)))) :=
+  (forward (.inl entry)).map fun result => match result with
+    | .error invalid => .error invalid
+    | .ok (.inl point) => .ok point
+    | .ok (.inr _) => .error (failure (.operation (.inl entry)))
 
-/-- Compose the original exceptional truncation with its displayed source requests. -/
-@[expose] def auxiliaryProgram (cached : List (SourcePoint value)) (request : AccuracyRequest) :
-    Program (Query request) (Reply request) (Except (Failure request)
-      (Basic.Execution (SourceFrontier.Observation.Entry (preparation request).partition)
-        (SourcePoint (truncated (tailCount request.tolerance)))
-        (Except (SourceFrontier.Observation.InvalidTag (preparation request).partition)
-          (Exceptional.Observation.CertifiedResult (auxiliaryModulus request)
-            (auxiliaryCachedReadings request cached) (quarterRequest request))))) :=
-  (Exceptional.Observation.computation (auxiliaryModulus request)
-    (auxiliaryCachedReadings request cached) (quarterRequest request)).substituteChecked (auxiliaryHandler request)
+/-- Compose the exceptional truncation through the actual checked source operation. -/
+@[expose] def auxiliaryProgramWith {OuterQuery OuterReply Error : Type}
+    (cached : List (SourcePoint value)) (request : AccuracyRequest)
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error) :=
+  Exceptional.Observation.computationRecordedWith (auxiliaryModulus request)
+    (auxiliaryCachedReadings request cached) (quarterRequest request)
+    (auxiliaryHandlerWith request forward failure)
 
-/-- Original execution retains the complete original truncated-source execution. -/
-theorem auxiliaryProgram_original (cached : List (SourcePoint value)) (request : AccuracyRequest) :
-    ((auxiliaryProgram cached request).protocol.run (originalReply request)).value =
+/-- Matching checked requests retain the complete original auxiliary execution. -/
+theorem auxiliaryProgramWith_original {OuterQuery OuterReply Error : Type}
+    (cached : List (SourcePoint value)) (request : AccuracyRequest)
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error) (outer : OuterQuery → OuterReply)
+    (same : ∀ question, ((forward question).run outer).value = .ok (originalReply request question)) :
+    ((auxiliaryProgramWith cached request forward failure).run outer).value =
       .ok ((Exceptional.Observation.computation (auxiliaryModulus request)
-        (auxiliaryCachedReadings request cached) (quarterRequest request)).protocol.run
+        (auxiliaryCachedReadings request cached) (quarterRequest request)).run
           (SourceFrontier.Observation.originalReply (truncated (tailCount request.tolerance))
             (preparation request).partition)) := by
-  unfold auxiliaryProgram
-  apply Program.substituteChecked_value
+  unfold auxiliaryProgramWith
+  apply Exceptional.Observation.computationRecordedWith_agreement
   intro entry
+  unfold auxiliaryHandlerWith
+  rw [Protocol.map_run_value, same]
   rfl
 
-/-- Display one original target-source point request on the marked initial tail. -/
-@[expose] def tailHandler (request : AccuracyRequest) (point : Fraction.Rational) :
-    Program (Query request) (Reply request) (Except (Failure request) (SourcePoint value)) :=
-  .request (.inr point) fun reply => match reply with
-    | .inl _ => .pure (.error (.operation (.inr point)))
-    | .inr point => .pure (.ok point)
+/-- Forward one marked-tail request, retaining transport and wrong-operation failures. -/
+@[expose] def tailHandlerWith {OuterQuery OuterReply Error : Type} (request : AccuracyRequest)
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error) (point : Fraction.Rational) :
+    Protocol OuterQuery OuterReply (Except Error (SourcePoint value)) :=
+  (forward (.inr point)).map fun result => match result with
+    | .error invalid => .error invalid
+    | .ok (.inl _) => .error (failure (.operation (.inr point)))
+    | .ok (.inr point) => .ok point
 
 /-- The original target source lies in its retained unit range. -/
 theorem bounded (point : Fraction.Rational) (_lower : 0 ≤ point) (_upper : point ≤ 1) :
     unitRange.Contains (value point) := unitRange_contains point
-
-/-- Compose target-source replacement with its actual marked-tail requests. -/
-@[expose] def tailProgram (cached : List (SourcePoint value)) (request : AccuracyRequest)
-    (auxiliary : SourceFrontier.Exceptional.Result (auxiliaryModulus request)) :
-    Program (Query request) (Reply request) (Except (Failure request)
-      (Basic.Execution Fraction.Rational (SourcePoint value)
-        (Except Initial.Observation.InvalidTag
-          (Initial.Observation.CertifiedFrontier cached auxiliary.frontier
-            (1 / (tailCount request.tolerance : Fraction.Rational)) unitRange (agreement request) bounded)))) :=
-  (Initial.Observation.computation cached auxiliary.frontier
-    (1 / (tailCount request.tolerance : Fraction.Rational)) unitRange (agreement request) bounded).substituteChecked
-      (tailHandler request)
-
-/-- Original execution retains the complete original target-source replacement execution. -/
-theorem tailProgram_original (cached : List (SourcePoint value)) (request : AccuracyRequest)
-    (auxiliary : SourceFrontier.Exceptional.Result (auxiliaryModulus request)) :
-    ((tailProgram cached request auxiliary).protocol.run (originalReply request)).value =
-      .ok ((Initial.Observation.computation cached auxiliary.frontier
-        (1 / (tailCount request.tolerance : Fraction.Rational)) unitRange (agreement request) bounded).protocol.run
-          (Initial.Observation.originalReply value)) := by
-  unfold tailProgram
-  apply Program.substituteChecked_value
-  intro point
-  rfl
 
 /-- Assemble the original reciprocal result from returned truncated and target-source frontiers. -/
 @[expose] def assemble (cached : List (SourcePoint value)) (request : AccuracyRequest)
@@ -169,27 +162,28 @@ abbrev AuxiliaryExecution (cached : List (SourcePoint value)) (request : Accurac
 /-- Finish an auxiliary execution using its retained original tail endpoint.
 
 The endpoint equality identifies the supplied value with the request's
-selected tail. The returned auxiliary frontier and target readings assemble
-the original cache-aware reciprocal result. -/
-@[expose] def finish (cached : List (SourcePoint value)) (request : AccuracyRequest)
+selected tail. Checked forwarding acquires the actual target readings and
+retains operation, auxiliary-tag and tail-tag failures separately. -/
+@[expose] def finishWith {OuterQuery OuterReply Error : Type}
+    (cached : List (SourcePoint value)) (request : AccuracyRequest)
     (endpoint : Fraction.Rational) (endpointEq : endpoint = 1 / (tailCount request.tolerance : Fraction.Rational))
-    (result : Except (Failure request) (AuxiliaryExecution cached request)) :
-    Program (Query request) (Reply request) (Except (Failure request) (CertifiedResult cached request)) :=
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error) (result : Except Error (AuxiliaryExecution cached request)) :
+    Protocol OuterQuery OuterReply (Except Error (CertifiedResult cached request)) :=
   match result with
   | .error invalid => .pure (.error invalid)
   | .ok execution =>
       match execution.value with
-      | .error invalid => .pure (.error (.auxiliary invalid))
+      | .error invalid => .pure (.error (failure (.auxiliary invalid)))
       | .ok auxiliary =>
           let sameTail : ∀ point, endpoint < point → value point = truncated (tailCount request.tolerance) point :=
             fun point above => agreement request point (endpointEq ▸ above)
-          let tail := Initial.Observation.computation cached auxiliary.val.frontier endpoint unitRange sameTail bounded
-          (tail.substituteChecked (tailHandler request)).map fun result =>
+          Protocol.map (fun result =>
               match result with
               | .error invalid => .error invalid
               | .ok execution =>
                   match execution.value with
-                  | .error invalid => .error (.tail invalid)
+                  | .error invalid => .error (failure (.tail invalid))
                   | .ok frontier =>
                       have sameFrontier : Initial.Observation.CertifiedFrontier cached auxiliary.val.frontier
                           endpoint unitRange sameTail bounded =
@@ -200,58 +194,81 @@ the original cache-aware reciprocal result. -/
                         rfl
                       let original := cast sameFrontier frontier
                       .ok ⟨assemble cached request auxiliary original,
-                        assemble_eq cached request auxiliary original⟩
+                        assemble_eq cached request auxiliary original⟩)
+            (Initial.Observation.computationRecordedWith cached auxiliary.val.frontier endpoint unitRange sameTail
+              bounded (tailHandlerWith request forward failure))
 
-/-- Observe the original finite truncation and marked-tail source replacement in their actual order. -/
-@[expose] def computation (cached : List (SourcePoint value)) (request : AccuracyRequest) :
-    Program (Query request) (Reply request) (Except (Failure request) (CertifiedResult cached request)) :=
-  let count := tailCount request.tolerance
-  let endpoint := 1 / (count : Fraction.Rational)
-  let modulus := truncatedModulus count (tailCount_ge_two request.tolerance)
-  let readings := auxiliaryCachedReadingsAt count endpoint rfl cached
-  let auxiliary := (Exceptional.Observation.computation modulus readings (quarterRequest request)).substituteChecked
-    (auxiliaryHandler request)
-  auxiliary.bind (finish cached request endpoint rfl)
+/-- Observe both original reciprocal source stages through the supplied checked operation.
 
-/-- Original-source execution returns the complete cache-aware reciprocal result. -/
-theorem computation_original (cached : List (SourcePoint value)) (request : AccuracyRequest) :
-    ((computation cached request).protocol.run (originalReply request)).value =
+Both direct execution and outer source compositions use this same auxiliary
+then marked-tail construction. The first transport or mathematical reply error
+stops the procedure before any later source request. -/
+@[expose] def computationWith {OuterQuery OuterReply Error : Type}
+    (cached : List (SourcePoint value)) (request : AccuracyRequest)
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error) :
+    Protocol OuterQuery OuterReply (Except Error (CertifiedResult cached request)) :=
+  let endpoint := 1 / (tailCount request.tolerance : Fraction.Rational)
+  Protocol.bind (auxiliaryProgramWith cached request forward failure)
+    (finishWith cached request endpoint rfl forward failure)
+
+/-- Matching checked source replies return the complete original certified reciprocal result. -/
+theorem computationWith_original {OuterQuery OuterReply Error : Type}
+    (cached : List (SourcePoint value)) (request : AccuracyRequest)
+    (forward : Query request → Protocol OuterQuery OuterReply (Except Error (Reply request)))
+    (failure : Failure request → Error) (outer : OuterQuery → OuterReply)
+    (same : ∀ question, ((forward question).run outer).value = .ok (originalReply request question)) :
+    ((computationWith cached request forward failure).run outer).value =
       .ok ⟨buildCached cached request, rfl⟩ := by
-  unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value]
-  let finishValue := fun result : Except (Failure request) (AuxiliaryExecution cached request) =>
-    ((finish cached request (1 / (tailCount request.tolerance : Fraction.Rational)) rfl result).protocol.run
-      (originalReply request)).value
-  have auxiliaryOriginal := auxiliaryProgram_original cached request
-  apply (congrArg finishValue auxiliaryOriginal).trans
-  dsimp only [finishValue]
-  unfold finish
+  unfold computationWith
+  dsimp only
+  erw [Protocol.bind_run_value, auxiliaryProgramWith_original cached request forward failure outer same]
+  unfold finishWith
   dsimp only [preparation]
   rw [Exceptional.Observation.computation_original]
   have tailOriginal (auxiliary : SourceFrontier.Exceptional.Result (auxiliaryModulus request)) :=
-    tailProgram_original cached request auxiliary
-  unfold tailProgram at tailOriginal
-  rw [Program.map_execution, Protocol.map_run_value, tailOriginal]
+    Initial.Observation.computationRecordedWith_run cached auxiliary.frontier
+      (1 / (tailCount request.tolerance : Fraction.Rational)) unitRange (agreement request) bounded
+      (tailHandlerWith request forward failure) outer (Initial.Observation.originalReply value)
+      (fun point => by
+        unfold tailHandlerWith
+        rw [Protocol.map_run_value, same]
+        rfl)
+  rw [Protocol.map_run_value, tailOriginal]
   dsimp only
   rw [Initial.Observation.computation_original]
   apply congrArg Except.ok
   apply Subtype.ext
   exact assemble_eq cached request _ _
 
+/-- Observe the original finite truncation and marked-tail source replacement in their actual order. -/
+@[expose] def computation (cached : List (SourcePoint value)) (request : AccuracyRequest) :
+    Protocol (Query request) (Reply request) (Except (Failure request) (CertifiedResult cached request)) :=
+  computationWith cached request (fun question => (Protocol.query question).map Except.ok) id
+
+/-- Original-source execution returns the complete cache-aware reciprocal result. -/
+theorem computation_original (cached : List (SourcePoint value)) (request : AccuracyRequest) :
+    ((computation cached request).run (originalReply request)).value =
+      .ok ⟨buildCached cached request, rfl⟩ := by
+  unfold computation
+  apply computationWith_original
+  intro question
+  rfl
+
 /-- Exact replay recovers the complete reciprocal result without repeating either displayed source request. -/
 theorem computation_replay (cached : List (SourcePoint value)) (request : AccuracyRequest) :
-    (computation cached request).protocol.replayExact
-      ((computation cached request).protocol.run (originalReply request)).trace =
+    (computation cached request).replayExact
+      ((computation cached request).run (originalReply request)).trace =
         .ok (.ok ⟨buildCached cached request, rfl⟩) := by
-  rw [(computation cached request).protocol.replayExact_run, computation_original]
+  rw [(computation cached request).replayExact_run, computation_original]
 
 /-- Replies outside the executed reciprocal-source trace preserve the complete result and ordered trace. -/
 theorem payload_erasure (cached : List (SourcePoint value)) (request : AccuracyRequest)
     {Payload : Type} (payload : Payload) (outside : Payload → Query request → Reply request) :
-    (computation cached request).protocol.run (Boundary.Trace.overlay
-      ((computation cached request).protocol.run (originalReply request)).trace (outside payload)) =
-      (computation cached request).protocol.run (originalReply request) :=
-  (computation cached request).protocol.annotation_erasure (originalReply request) payload outside
+    (computation cached request).run (Boundary.Trace.overlay
+      ((computation cached request).run (originalReply request)).trace (outside payload)) =
+      (computation cached request).run (originalReply request) :=
+  (computation cached request).annotation_erasure (originalReply request) payload outside
 
 end Purelib.Integration.Step.Reciprocal.Observation
 

@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Sequence.Name
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Sequence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction

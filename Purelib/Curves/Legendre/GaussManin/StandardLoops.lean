@@ -7,7 +7,6 @@ public import Purelib.Curves.Legendre.Monodromy
 import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
 open Purelib

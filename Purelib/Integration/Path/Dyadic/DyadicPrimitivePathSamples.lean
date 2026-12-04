@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
@@ -44,11 +43,30 @@ constructive_injectivity DyadicSample
 
 namespace DyadicSample
 
-open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
-open Purelib.Geometry.Rectangle.Partition in
-open Purelib.Integration.Path in
-open Purelib.Integration.Path.Dyadic in
+section
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Integration.Path
+open Purelib.Integration.Path.Dyadic
+
+/-- The cached endpoint values give the actual single depth-zero increment. -/
+theorem initial_increment (value : Fraction.Rational → Basic.Canonical)
+    {first last : Fraction.Rational} {firstValue lastValue : Basic.Canonical}
+    (firstEq : firstValue = value first) (lastEq : lastValue = value last) :
+    [lastValue - firstValue] = DyadicPrimitivePaths.dyadicIncrements value 0 first last :=
+  congrArg₂ (fun first last => [last - first]) firstEq lastEq
+
+/-- The two retained child increment lists compose in the original left-to-right order. -/
+theorem append_increments (value : Fraction.Rational → Basic.Canonical)
+    (depth : Nat) (first last : Fraction.Rational) {left right : List Basic.Canonical}
+    (leftEq : left = DyadicPrimitivePaths.dyadicIncrements value depth first
+      (PreparedBoxPartitions.midpoint first last))
+    (rightEq : right = DyadicPrimitivePaths.dyadicIncrements value depth (PreparedBoxPartitions.midpoint first last)
+      last) :
+    left ++ right = DyadicPrimitivePaths.dyadicIncrements value (depth + 1) first last :=
+  congrArg₂ List.append leftEq rightEq
+
 /-- Build a dyadic sample from retained exact endpoint values, sharing each computed midpoint value between the two
 recursive children.
 
@@ -58,7 +76,8 @@ def buildFrom (value : Fraction.Rational → Basic.Canonical) : (depth : Nat) �
     (firstValue lastValue : Basic.Canonical) → firstValue = value first → lastValue = value last →
     DyadicPrimitivePathSamples.DyadicSample value depth first last
   | 0, first, last, firstValue, lastValue, firstEq, lastEq =>
-      ⟨[lastValue - firstValue], by rw [firstEq, lastEq]; rfl, IncrementArea.Summary.build [lastValue - firstValue]⟩
+      ⟨[lastValue - firstValue], initial_increment value (first := first) (last := last) firstEq lastEq,
+        IncrementArea.Summary.build [lastValue - firstValue]⟩
   | depth + 1, first, last, firstValue, lastValue, firstEq, lastEq =>
       let middle := PreparedBoxPartitions.midpoint first last
       let middleValue := value middle
@@ -66,8 +85,11 @@ def buildFrom (value : Fraction.Rational → Basic.Canonical) : (depth : Nat) �
         middle firstValue middleValue firstEq rfl
       let right := Purelib.Integration.Path.Dyadic.DyadicPrimitivePathSamples.DyadicSample.buildFrom value depth middle
         last middleValue lastValue rfl lastEq
-      ⟨left.increments ++ right.increments, by rw [left.increments_eq, right.increments_eq]; rfl,
+      ⟨left.increments ++ right.increments,
+        append_increments value depth first last left.increments_eq right.increments_eq,
         left.summary.append right.summary⟩
+
+end
 
 section
 open Purelib.Data.Gaussian

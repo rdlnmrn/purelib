@@ -8,11 +8,6 @@ import Purelib.Data.CCL.Transducer.Machine.Committed
 public import Purelib.Data.CCL.Transducer.Mode.Semantics
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
-import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.CCL.Transducer.Mode.Basic
-import Purelib.Data.Gaussian.Power
-import Purelib.Data.Gaussian.Constants
 
 section
 @[expose] public section
@@ -87,19 +82,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Persistent finite requests for progressive CCL cursors
-
-The raw arithmetic cursor already extends one finite `List Bool` prefix.  This
-module adds the missing accuracy operation: refine the finite enclosure carried
-by its current quantitative mode without changing either exposed or buffered
-bits.  The refined ball is transported through the exact current projective
-chart, giving an arbitrarily small rational squared-chordal cylinder bound.
-
-Everything here is a finite request on an explicit machine.  No stream, limit,
-intersection, or completed value is formed.
--/
-
 namespace Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
 open Purelib.Data.CCL.Transducer in
 /-- The exact cursor certificate retaining the original process, dependent state and machine. -/
@@ -111,20 +93,9 @@ end Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Persistent output after retryable division preflight
-
-Readiness returns an ordinary coherent name unchanged.  Consequently the
-existing persistent cursor supplies exact raw-parser semantics, prefix
-extension, and finite request lengths without any weakened partial variant.
--/
 
 namespace Purelib.CCL.Progressive.PartialDivision
 end Purelib.CCL.Progressive.PartialDivision
-
-end
 
 end

@@ -1,50 +1,56 @@
 module
 
-section
 /-!
-# Finite measure-preserving dynamics
+# Finite iteration of a self-map
 
-This module packages the part of elementary dynamical measure theory that is
-already meaningful for an explicitly displayed finite rational law.  A map
-preserves a distribution when its finite pushforward has exactly the same
-Boolean-event probabilities and rational expectations.  Orbit windows,
-visit counts, and their second-moment hitting estimate are all indexed by
-supplied natural numbers; no infinite orbit, limiting average, recurrence
-principle, or completed measurable space is introduced.
+Applies an arbitrary self-map a finite number of times by structural recursion,
+retaining the exact intermediate value at every step.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Data.Function
+
+universe u
 
 /-- Apply a self-map a specified natural number of times.
 
 Zero iterations return the input. Each successor step applies the map once and
 recurses on the remaining count. -/
-def iterateMap {alpha : Type} (transformation : alpha → alpha) :
+@[expose] def iterateMap {alpha : Type u} (transformation : alpha → alpha) :
     Nat → alpha → alpha
   | 0, item => item
   | count + 1, item => iterateMap transformation count (transformation item)
 
-section
-open Purelib.Data
 /-- Zero iterations of a self-map return the input. -/
-@[simp] theorem iterateMap_zero {alpha : Type}
+@[simp] theorem iterateMap_zero {alpha : Type u}
     (transformation : alpha → alpha) (item : alpha) :
     iterateMap transformation 0 item = item := rfl
 
 /-- A successor iteration applies the map once before the remaining iterations. -/
-@[simp] theorem iterateMap_succ {alpha : Type}
+@[simp] theorem iterateMap_succ {alpha : Type u}
     (transformation : alpha → alpha) (count : Nat) (item : alpha) :
     iterateMap transformation (count + 1) item =
       iterateMap transformation count (transformation item) := rfl
-end
 
-namespace Distribution
-namespace InvariantUnder
-end InvariantUnder
+/-- Splitting an iteration count retains the exact saved intermediate value as the suffix input.
 
-end Distribution
+The equality follows by structural recursion on the first count. It concerns
+finite execution of the same self-map and preserves the literal intermediate
+object; no extensional function equality or replacement iteration is used.
+-/
+theorem iterateMap_add {alpha : Type} (transformation : alpha → alpha)
+    (first last : Nat) (item : alpha) :
+    iterateMap transformation (first + last) item =
+      iterateMap transformation last (iterateMap transformation first item) := by
+  induction first generalizing item with
+  | zero =>
+      rewrite [Nat.zero_add]
+      rfl
+  | succ first induction =>
+      rewrite [Nat.succ_add]
+      dsimp only [iterateMap]
+      exact induction (transformation item)
 
 end Purelib.Data.Function
 

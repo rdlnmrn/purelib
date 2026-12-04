@@ -25,7 +25,7 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact projective semantics of progressive arithmetic cursors

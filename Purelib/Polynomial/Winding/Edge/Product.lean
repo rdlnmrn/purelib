@@ -15,7 +15,6 @@ import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Degenerate.Partitio
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Endpoint
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Partition
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

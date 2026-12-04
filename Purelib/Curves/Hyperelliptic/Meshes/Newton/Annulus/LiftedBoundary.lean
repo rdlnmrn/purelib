@@ -34,7 +34,6 @@ import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -226,12 +225,13 @@ certificates. -/
     triangles := selected.triangles
     triangles_eq := rfl
     triangles_mem := fun triangle member => by
-      rw [GridLiftedFaceSelection.reindex_triangles] at member
+      rw (config := {transparency := .default}) [GridLiftedFaceSelection.reindex_triangles] at member
       rw [lifted.mesh.triangles_eq]
       exact GridLiftedFaceSelection.select_triangle_mem keep lifted.mesh.lifts triangle member
     complement := selection.rejected.triangles
     partition := fun value => by
-      rw [GridLiftedFaceSelection.reindex_triangles, lifted.mesh.triangles_eq]
+      rw (config := {transparency := .default})
+        [GridLiftedFaceSelection.reindex_triangles, lifted.mesh.triangles_eq]
       exact GridLiftedFaceSelection.select_sum keep value lifted.mesh.lifts
     hole := hole
     hole_mem := member
@@ -357,7 +357,8 @@ theorem triangleEdges_area (region : Lifted annulus lifted)
       values.walk annulus.boundary + values.walk region.hole.inwardBoundary := by
     rw [holeValue, ← balance]
     ring1
-  rw [region.triangles_eq, region.selected.triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
+  rw (config := {transparency := .default})
+    [region.triangles_eq, region.selected.triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
   calc
     _ = CellBoundary.sumValues (fun face => values.walk face.boundary) annulus.faces :=
       CellBoundary.sumValues_congr _ _ _ (fun face _ => (walks face.boundary).symm)

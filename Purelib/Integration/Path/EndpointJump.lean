@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Data.Gaussian.Basic

@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Rat.Interval.Bisection
-import Purelib.Polynomial.Dense.Gaussian.Basic
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 public import Purelib.Data.List.DependentProduct
@@ -14,6 +13,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Cached dyadic layers of an original regular parallel differential -/
 
 public section
@@ -54,17 +54,17 @@ structure Layer {initialAccuracy : AccuracyRequest}
   /-- The actual common residual request at this layer. -/
   accuracy : AccuracyRequest
   /-- The request is the initial request divided by the original finite power of four. -/
-  accuracy_eq : accuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth
+  accuracy_eq : accuracy.tolerance = quarterRadius initialAccuracy.tolerance depth
   /-- The actual retained ordered pieces at this residual request. -/
   pieces : List (Piece data actual accuracy)
   /-- The exact original dyadic piece count. -/
   count : pieces.length = 2 ^ depth
   /-- Every retained span has the original squared-width quarter radius. -/
   widths : ∀ piece ∈ pieces,
-    piece.span.width ^ 2 = Geometric.Basic.quarterRadius (initial.span.width ^ 2) depth
+    piece.span.width ^ 2 = quarterRadius (initial.span.width ^ 2) depth
   /-- Every retained cell has the original allowance quarter radius. -/
   allowances : ∀ piece ∈ pieces,
-    piece.cell.allowance = Geometric.Basic.quarterRadius initial.cell.allowance depth
+    piece.cell.allowance = quarterRadius initial.cell.allowance depth
   /-- The cached numerical model of these same original pieces. -/
   model : Basic.PathModel
   /-- The cache reads exactly the retained original cells in their same order. -/
@@ -247,11 +247,11 @@ the numerical model reads these same reweighted pieces.
         (initial.reweight nextData).cell.allowance_eq]
       change Bounds.signedChartSlope nextData * original.span.width ^ 2 +
           2 * Bounds.residualSlope nextData * layer.accuracy.tolerance =
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (Bounds.signedChartSlope nextData * initial.span.width ^ 2 +
             2 * Bounds.residualSlope nextData * accuracy.tolerance) depth
       rewrite [layer.widths original originalMember, layer.accuracy_eq]
-      simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+      simp only [quarterRadius_eq_mul_pow]
       ring1
     model := ⟨Piece.models pieces⟩
     model_cells := rfl }
@@ -302,12 +302,12 @@ chosen to establish decay.
 -/
 theorem rootReading_radius_le (layer : Layer initial depth)
     (piece : Piece data actual layer.accuracy) :
-    piece.cell.rootReading.radius ≤ Geometric.Basic.quarterRadius
+    piece.cell.rootReading.radius ≤ quarterRadius
       (((25 / 4) * Data.Gaussian.Norm.Basic.normSq (halfGap site parameter)) * accuracy.tolerance) depth := by
   have bound := piece.cell.rootReading_radius_uniform
   rewrite [layer.accuracy_eq] at bound
   exact bound.trans_eq (by
-    simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+    simp only [quarterRadius_eq_mul_pow]
     ring1)
 
 /-- The original dyadic count guarantees a nonempty retained piece list at every finite depth. -/
@@ -348,19 +348,19 @@ theorem lastNode_succ (layer : Layer initial depth) : (layer.lastNode).val + 1 =
 @[expose] def ofPiece (initial : Piece data actual accuracy) : Layer initial 0 :=
   { accuracy
     accuracy_eq := by
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
+      rewrite [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
       rfl
     pieces := [initial]
     count := rfl
     widths := by
       intro piece member
       cases Membership.mem_singleton.mp member
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
+      rewrite [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
       rfl
     allowances := by
       intro piece member
       cases Membership.mem_singleton.mp member
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
+      rewrite [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
       rfl
     model := ⟨[initial.model]⟩
     model_cells := rfl }
@@ -382,8 +382,8 @@ are computed once here, and all certificates consume those same caches.
   { accuracy := layer.accuracy.quarter
     accuracy_eq := by
       rewrite [AccuracyRequest.quarter_tolerance, layer.accuracy_eq,
-        Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
+        quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
       have quarter : (1 / 4 : Fraction.Rational) = (4 : Fraction.Rational)⁻¹ := by decide +kernel
       rewrite [quarter]
       ring1
@@ -394,24 +394,24 @@ are computed once here, and all certificates consume those same caches.
     widths := by
       intro piece member
       have widths := steps.children_bounds
-        (Geometric.Basic.quarterRadius (initial.span.width ^ 2) depth)
-        (Geometric.Basic.quarterRadius initial.cell.allowance depth)
+        (quarterRadius (initial.span.width ^ 2) depth)
+        (quarterRadius initial.cell.allowance depth)
         (fun parent parentMember => ⟨layer.widths parent parentMember, layer.allowances parent parentMember⟩)
         piece member
-      rewrite [widths.1, Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
+      rewrite [widths.1, quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
       have quarter : (1 / 4 : Fraction.Rational) = (4 : Fraction.Rational)⁻¹ := by decide +kernel
       rewrite [quarter]
       ring1
     allowances := by
       intro piece member
       have allowances := steps.children_bounds
-        (Geometric.Basic.quarterRadius (initial.span.width ^ 2) depth)
-        (Geometric.Basic.quarterRadius initial.cell.allowance depth)
+        (quarterRadius (initial.span.width ^ 2) depth)
+        (quarterRadius initial.cell.allowance depth)
         (fun parent parentMember => ⟨layer.widths parent parentMember, layer.allowances parent parentMember⟩)
         piece member
-      rewrite [allowances.2, Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
+      rewrite [allowances.2, quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow, pow_succ, Fraction.Field.div_eq_mul_inv_direct]
       have quarter : (1 / 4 : Fraction.Rational) = (4 : Fraction.Rational)⁻¹ := by decide +kernel
       rewrite [quarter]
       ring1
@@ -504,7 +504,7 @@ theorem model_count (layer : Layer initial depth) : layer.model.cells.length = 2
 /-- The cached model's aggregate allowance is bounded by the original squared span width and decaying allowance. -/
 theorem aggregateAllowance_le (layer : Layer initial depth) :
     layer.model.aggregateAllowance ≤ initial.span.width ^ 2 *
-      Geometric.Basic.quarterRadius initial.cell.allowance depth := by
+      quarterRadius initial.cell.allowance depth := by
   apply Basic.PathModel.uniform_aggregateAllowance_le layer.model depth _ _
     (Fraction.Order.Arithmetic.sq_nonneg_direct _) layer.model_count
   intro model member
@@ -514,6 +514,34 @@ theorem aggregateAllowance_le (layer : Layer initial depth) :
   · rewrite [piece.displacement_sq, layer.widths piece pieceMember]
     exact Fraction.Order.Basic.le_refl _
   · exact (layer.allowances piece pieceMember).le
+
+/-- Reindex the same cached layer along exact equality of its whole initial piece.
+
+The common accuracy, ordered piece list and numerical model are forwarded
+literally. Only the width and allowance certificates change their initial
+index; no piece, cell or model is reconstructed.
+-/
+@[expose] def castInitial (layer : Layer initial depth)
+    {next : Piece data actual accuracy} (equal : initial = next) : Layer next depth where
+  accuracy := layer.accuracy
+  accuracy_eq := layer.accuracy_eq
+  pieces := layer.pieces
+  count := layer.count
+  widths := by
+    cases equal
+    exact layer.widths
+  allowances := by
+    cases equal
+    exact layer.allowances
+  model := layer.model
+  model_cells := layer.model_cells
+
+/-- The cache-forwarding initial-piece transport is the original whole-layer equality cast. -/
+theorem castInitial_eq (layer : Layer initial depth)
+    {next : Piece data actual accuracy} (equal : initial = next) :
+    layer.castInitial equal = Eq.mp (congrArg (fun original => Layer original depth) equal) layer := by
+  cases equal
+  rfl
 
 end Layer
 

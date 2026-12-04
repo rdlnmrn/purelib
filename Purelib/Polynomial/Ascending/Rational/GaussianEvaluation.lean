@@ -8,7 +8,6 @@ import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 public import Purelib.Polynomial.Ascending.Rational.Evaluation
 import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring

@@ -43,15 +43,6 @@ end
 section
 @[expose] public section
 
-/-!
-# A finite expression front end for certificate acquisition
-
-Syntactic sharing supplies cancellation and squaring evidence even for opaque
-atoms. This is not equality testing for arbitrary processes, nor a reifier
-for arbitrary Lean functions. The compiler preserves the numerical channel
-exactly; only its optional, proved provenance is inferred.
--/
-
 namespace Purelib.Approximation.Gaussian.Acquisition.Annotated
 
 /-- Squaring the annotated selected square root retains the original rational parameter as its certified value. -/

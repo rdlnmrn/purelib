@@ -9,7 +9,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CornerTriangleAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.GlobalPerimeterIdentity
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalSideChords
@@ -34,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -195,7 +193,8 @@ private theorem physical_sum {face : PuncturedGridFaces.RegularFace bank} {side 
 /-- Selected-side evaluation preserves negation. -/
 private theorem value_neg (keep : Bool) (area : Data.Gaussian.Basic.Canonical) : SelectedSides.value keep (-area) =
   -SelectedSides.value keep area := by
-  cases keep <;> simp only [SelectedSides.value, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true), -eq_self,
+  cases keep <;> simp only [SelectedSides.value, ite_eq_right (by decide : ¬ false = true),
+    ite_eq_left (Eq.refl true), -eq_self,
     -iff_self] <;> ring1
 
 /-- Physical-side selection preserves negation. -/
@@ -249,7 +248,7 @@ private theorem if_sum (p : Prop) [Decidable p] {count : Nat} (values : Fin coun
   · exact FiniteSum.Fin.sumFin_zero.symm
 
 /-- A decidable zero-extended contribution preserves negation. -/
-private theorem if_neg (p : Prop) [Decidable p] (area : Data.Gaussian.Basic.Canonical) :
+private theorem ite_eq_right (p : Prop) [Decidable p] (area : Data.Gaussian.Basic.Canonical) :
     (if p then -area else 0) = -(if p then area else 0) := by
   split
   · rfl
@@ -274,7 +273,7 @@ theorem boundaryEvaluation_chords (neighbors : PuncturedFaces.NeighborBank faces
       value_neg,
       physical_neg,
       Data.Gaussian.Basic.sub_zero,
-      if_neg,
+      ite_eq_right,
     SelectedSides.value_sum,
       physical_sum,
       if_sum, -eq_self,

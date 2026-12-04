@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBoundary
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
@@ -38,7 +37,6 @@ import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularSides
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideComparison
@@ -97,7 +95,10 @@ theorem dyadicIncrements_congr {left right : Rational → Basic.Canonical}
   | zero =>
       simp only [dyadicIncrements, equal, -eq_self, -iff_self]
       rfl
-  | succ depth ih => rw [dyadicIncrements, dyadicIncrements, ih, ih]
+  | succ depth ih =>
+      rw [dyadicIncrements, dyadicIncrements]
+      dsimp only []
+      rw [ih, ih]
 
 /-- Affine reparameterization preserves the exact dyadic increment list after transporting both interval endpoints. -/
 theorem dyadicIncrements_affine (values : Rational → Basic.Canonical) (origin slope :
@@ -108,8 +109,9 @@ theorem dyadicIncrements_affine (values : Rational → Basic.Canonical) (origin 
   induction depth generalizing first last with
   | zero => rfl
   | succ depth ih =>
-    rw [dyadicIncrements, dyadicIncrements, ih, ih,
-      midpoint_affine]
+    rw [dyadicIncrements, dyadicIncrements]
+    dsimp only []
+    rw [ih, ih, midpoint_affine]
 
 end Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 

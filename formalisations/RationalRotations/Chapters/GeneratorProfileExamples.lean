@@ -1,7 +1,7 @@
 module
 import Purelib.Geometry.Rotations.Projective.Action
 import Purelib.NumberTheory.SquareClass.Rational.Signature
-import Purelib.Data.Vector.Boolean.Basic
+import Purelib.Data.Vector.Boolean
 public import Purelib.Examples.Geometry.Rotations.QuaternionObstruction
 
 import Purelib.Algebra.Quaternion.Projective.Basic

@@ -2,11 +2,9 @@ module
 import Purelib.Algebra.Group.Basic
 import Purelib.Geometry.Triangles.Quadrance.Basic
 import Purelib.LinearAlgebra.Coordinates3.Vector.Permutation
-import Purelib.Geometry.Triangles.Congruence.Basic
+import Purelib.Geometry.Triangles.Congruence
 import Purelib.Algebra.Field.Ratio
 import Purelib.Geometry.Triangles.NonNull.Basic
-import Purelib.Algebra.Field.Cancellation
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Finite.Five
@@ -21,8 +19,7 @@ public import Purelib.Geometry.Triangles.Altitude.Foot
 public import Purelib.Geometry.Triangles.FiniteField.Five.Null.Singly.Basic
 public import Purelib.Geometry.Triangles.FiniteField.Three.Classification
 import Purelib.Geometry.Triangles.Right.Altitude
-import Purelib.Geometry.Triangles.Right.Isosceles.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
+import Purelib.Geometry.Triangles.Right.Isosceles
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field

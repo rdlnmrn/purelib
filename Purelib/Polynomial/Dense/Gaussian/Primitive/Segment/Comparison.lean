@@ -9,13 +9,10 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Geometry.Rational.Affine
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -34,7 +31,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Whole-segment comparison of finite polynomial primitives

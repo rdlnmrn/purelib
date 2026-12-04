@@ -6,8 +6,8 @@ public import Purelib.Data.Vector.Dependent
 public import Purelib.Integration.Partition.Interval.Chain.Indexed
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
+import Purelib.Data.List.Append
 import Purelib.Data.List.GetD
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Prefix.Take
 import Purelib.Data.Fin.Product.Code
 import Purelib.Data.List.OfFn.Basic
@@ -82,6 +82,33 @@ theorem dyadicEdges_sum_widths (depth : Nat) (left right : Endpoint) :
 theorem refinementBlocks_eq (coarse additional : Nat) (left right : Endpoint) :
     dyadicEdges (coarse + additional) left right = (refinementBlocks coarse additional left right).flatten :=
   (dyadicEdges_add coarse additional left right).trans (Flatten.flatMap_eq _ _)
+
+/-- The ordered fine target word is the flattening of the SAME coarse edges' original dyadic target words.
+
+Each coarse occurrence keeps its own complete endpoints and its original
+ordered target block. Repeated endpoints are retained as occurrences;
+this identity neither locates a root by coordinates nor creates a root
+Owner, path, request or observation.
+-/
+theorem refinementTargets_eq (coarse additional : Nat) (left right : Endpoint) :
+    dyadicTargets (coarse + additional) left right =
+      ((dyadicEdges coarse left right).map
+        (fun edge => dyadicTargets additional edge.left edge.right)).flatten := by
+  induction coarse generalizing left right with
+  | zero =>
+      rewrite [Nat.zero_add]
+      change dyadicTargets additional left right = dyadicTargets additional left right ++ []
+      exact (Append.append_nil _).symm
+  | succ coarse previous =>
+      let middle : Endpoint :=
+        ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+      rewrite [Nat.succ_add]
+      change dyadicTargets (coarse + additional) left middle ++
+          dyadicTargets (coarse + additional) middle right =
+        ((dyadicEdges coarse left middle ++ dyadicEdges coarse middle right).map
+          (fun edge => dyadicTargets additional edge.left edge.right)).flatten
+      rewrite [Map.map_append, Flatten.flatten_append]
+      exact congrArg₂ List.append (previous left middle) (previous middle right)
 
 /-- Both orders of coarse/additional depth have the SAME complete original refined word. -/
 theorem refinementBlocks_comm (first last : Nat) (left right : Endpoint) :
@@ -214,6 +241,91 @@ theorem unique
           cases outer
           exact congrArg (Sigma.mk firstOuter) (Subtype.ext (Fin.ext inner))
 
+/-- Place an original coarse/local occurrence at its exact fine index and retain the complete occurrence.
+
+This is the original finite block placement, including its value and
+prefix-offset certificates. The returned index and occurrence share the
+same single `Flatten.position` result; no locator or geometric reading
+is executed again.
+-/
+@[expose] def place (coarse additional : Nat) (left right : Endpoint)
+    (outer : Fin (dyadicEdges coarse left right).length)
+    (inner : Fin (dyadicEdges additional
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).left
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).right).length) :
+    (index : Fin (dyadicEdges (coarse + additional) left right).length) ×
+      Flatten.Occurrence (refinementBlocks coarse additional left right)
+        (Fin.cast (congrArg List.length (refinementBlocks_eq coarse additional left right)) index) :=
+  let edges := dyadicEdges coarse left right
+  let tableOuter : Fin (refinementBlocks coarse additional left right).length := Fin.cast
+    (Map.length_map (fun edge : ParameterEdge => dyadicEdges additional edge.left edge.right) edges).symm outer
+  have blockEq : (refinementBlocks coarse additional left right)[tableOuter.val]'tableOuter.isLt =
+      dyadicEdges additional (edges[outer.val]'outer.isLt).left (edges[outer.val]'outer.isLt).right :=
+    Map.getElem_map _ _ outer.val outer.isLt tableOuter.isLt
+  let tableInner := Fin.cast (congrArg List.length blockEq).symm inner
+  let selected := Flatten.position (refinementBlocks coarse additional left right) tableOuter tableInner
+  let index := Fin.cast (congrArg List.length (refinementBlocks_eq coarse additional left right)).symm
+    selected.val
+  let expected : Flatten.Occurrence (refinementBlocks coarse additional left right)
+      (Fin.cast (congrArg List.length (refinementBlocks_eq coarse additional left right)) index) :=
+    ⟨tableOuter, ⟨tableInner, selected.property⟩⟩
+  ⟨index, expected⟩
+
+/-- The placed occurrence keeps the same original bounded coarse index. -/
+theorem place_coarse (coarse additional : Nat) (left right : Endpoint)
+    (outer : Fin (dyadicEdges coarse left right).length)
+    (inner : Fin (dyadicEdges additional
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).left
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).right).length) :
+    coarseIndex (place coarse additional left right outer inner).2 = outer := by
+  apply Fin.ext
+  rfl
+
+/-- The placed occurrence retains its original local natural coordinate, including repeated edge values. -/
+theorem place_local_val (coarse additional : Nat) (left right : Endpoint)
+    (outer : Fin (dyadicEdges coarse left right).length)
+    (inner : Fin (dyadicEdges additional
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).left
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).right).length) :
+    (localIndex (place coarse additional left right outer inner).2).val = inner.val := (rfl)
+
+/-- Original occurrence uniqueness gives the whole canonical locator factory for the same placed index.
+
+The locator appears only in this equality proof. The placement operation
+retains its original finite-index computation and performs no lookup.
+-/
+theorem place_factory (coarse additional : Nat) (left right : Endpoint)
+    (outer : Fin (dyadicEdges coarse left right).length)
+    (inner : Fin (dyadicEdges additional
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).left
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).right).length) :
+    (place coarse additional left right outer inner).2 =
+      refinementOccurrence coarse additional left right (place coarse additional left right outer inner).1 :=
+  unique (coarse := coarse) (additional := additional) (left := left) (right := right)
+    (index := (place coarse additional left right outer inner).1)
+    (place coarse additional left right outer inner).2
+    (refinementOccurrence coarse additional left right (place coarse additional left right outer inner).1)
+
+/-- The same placed index retains its exact original row-major prefix code. -/
+theorem place_val (coarse additional : Nat) (left right : Endpoint)
+    (outer : Fin (dyadicEdges coarse left right).length)
+    (inner : Fin (dyadicEdges additional
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).left
+      ((dyadicEdges coarse left right)[outer.val]'outer.isLt).right).length) :
+    (place coarse additional left right outer inner).1.val = outer.val * 2 ^ additional + inner.val := by
+  let made := place coarse additional left right outer inner
+  have code := (offset (coarse := coarse) (additional := additional) (left := left) (right := right)
+    (index := made.1) made.2).trans
+      (congrArg (fun size => size + (localIndex made.2).val)
+        (prefix_length (coarse := coarse) (additional := additional) (left := left) (right := right)
+          (index := made.1) made.2))
+  have coordinates := congrArg₂
+    (fun (source : Fin (dyadicEdges coarse left right).length) (localPosition : Nat) =>
+      source.val * 2 ^ additional + localPosition)
+    (place_coarse coarse additional left right outer inner)
+    (place_local_val coarse additional left right outer inner)
+  exact code.trans coordinates
+
 end refinementOccurrence
 
 /-- Transport an original refined occurrence through the SAME complete dyadic word at the commuted depth sum. -/
@@ -259,6 +371,27 @@ theorem refinementPairs_get (first last : Nat) (left right : Endpoint)
     (index : Fin (dyadicEdges (first + last) left right).length) :
     (refinementPairs first last left right).get index = refinementPair first last left right index :=
   Data.Vector.DependentVector.ofFn_get _ index
+
+/-- The actual target and edge refinement blocks have equal prefix lengths at every retained occurrence.
+
+The proof follows the given edge word and finite prefix count. Each block
+uses its original dyadic length law, without selecting an endpoint by its
+coordinate or changing any bounded occurrence or root object.
+-/
+theorem refinement_prefix_length (depth : Nat) : (edges : List ParameterEdge) → (prefixCount : Nat) →
+    (((edges.map (fun edge => dyadicTargets depth edge.left edge.right)).take prefixCount).flatten).length =
+      (((edges.map (fun edge => dyadicEdges depth edge.left edge.right)).take prefixCount).flatten).length
+  | [], prefixCount => by cases prefixCount <;> rfl
+  | _ :: _, 0 => rfl
+  | edge :: rest, prefixCount + 1 => by
+      change (dyadicTargets depth edge.left edge.right ++
+          ((rest.map (fun next => dyadicTargets depth next.left next.right)).take prefixCount).flatten).length =
+        (dyadicEdges depth edge.left edge.right ++
+          ((rest.map (fun next => dyadicEdges depth next.left next.right)).take prefixCount).flatten).length
+      rewrite [Append.length_append, Append.length_append]
+      exact congrArg₂ Nat.add
+        ((dyadicTargets_length depth edge.left edge.right).trans (dyadicEdges_length depth edge.left edge.right).symm)
+        (refinement_prefix_length depth rest prefixCount)
 
 end Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 

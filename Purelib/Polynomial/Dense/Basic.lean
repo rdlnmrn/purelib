@@ -1,16 +1,10 @@
 module
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
-meta import Lean.Meta.Basic
 import Purelib.Data.List.DropWhile.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.Field.ExplicitField
-import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Algebra.Field
 
@@ -451,14 +445,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
-
 namespace Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial in
 /-- The dense high-to-low polynomial representation over the supplied coefficient type. -/
@@ -469,22 +455,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite box conditions along a rational curve
-
-A rational curve is stored homogeneously as `N(t) / D(t)`.  On every
-displayed parameter where `D(t)` is nonzero, membership of the affine point
-in a rational box is equivalent to four nonnegative univariate polynomial
-evaluations.  The common positive factor is the explicitly displayed
-quadrance `normSq (D(t))`, so no denominator sign choice or square root is
-needed.
-
-The nonzero members of the four-polynomial family are also collected into a
-single finite product guard.  A later common Sturm subdivision can therefore
-cut once while preserving all box-edge signs; identically-zero edge
-conditions remain explicit instead of making the guard vanish.
--/
 
 namespace Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial in
@@ -498,25 +468,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Common finite event partitions for curve roots and box edges
-
-The root-event polynomial of a boundary chart and the four cleared box-edge
-polynomials must be classified on the same parameter cells.  This module
-forms one product of their complete reduced-chain guards, uses it for every
-central-third cut, and chooses a coefficient-computed depth below all of the
-individual event-resolution widths.
-
-Consequently every emitted leaf has, simultaneously:
-
-* a finite Cauchy--Sturm event record for the chart root polynomial; and
-* a finite event record for every nontrivial box-edge condition.
-
-Identically-zero box conditions are retained separately by
-`CurveBoxConditions.condition_zero_or_active`; they never make
-the common cut guard vanish.
--/
-
 namespace Purelib.CCL.Boundary.Curve.BoxEventPartition
 end Purelib.CCL.Boundary.Curve.BoxEventPartition
 
@@ -525,18 +476,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite global clearance for a rationally parameterized curve
-
-The real and imaginary denominator-cleared substitutions are ordinary finite
-dense coordinate polynomials.  Their executable extended gcd therefore
-decides an important easy case: a nonzero constant gcd certifies that the
-displayed polynomial has no root at any finite parameter of the curve.
-
-Local root counts for a nonconstant gcd are left to the subsequent Sturm
-layer; this module supplies the algebraic reduction and its proof.
--/
-
 namespace Purelib.CCL.Boundary.Curve.Clear
 end Purelib.CCL.Boundary.Curve.Clear
 
@@ -544,17 +483,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite squarefree decomposition of coordinate polynomials
-
-A boundary-curve gcd can have repeated parameter factors even when the
-original Gaussian polynomial is squarefree.  This module removes that
-special-case obligation: finite extended Euclid recursively decomposes any
-nonzero positive-degree constructive-rational polynomial into displayed
-squarefree occurrences.  The product identity and root coverage are proved
-from finite coefficient candidates, never from evaluation over a carrier.
--/
 
 namespace Purelib.Polynomial.Dense.BoundaryFactorization
 open Purelib.Polynomial in
@@ -567,17 +495,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Constructive root events on rationally parameterized curves
-
-The constant-gcd branch of `CurveClear` excludes a polynomial
-root everywhere on a rational curve.  This module handles the complementary
-finite cases.  If both cleared coordinates vanish identically it records that
-degeneracy explicitly.  Otherwise a nonconstant gcd is an ordinary nonzero
-coordinate polynomial, so its derivative/gcd Sturm chain has the executable
-event partition constructed in `ConstructiveSturmEventPartition`.
--/
-
 namespace Purelib.CCL.Boundary.Curve.Events
 end Purelib.CCL.Boundary.Curve.Events
 
@@ -585,16 +502,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite rational curves and denominator-cleared polynomial evaluation
-
-A rationally parameterized Gaussian curve is represented by two finite dense
-Gaussian polynomials `N(t)` and `D(t)`.  Evaluation means `N(t) / D(t)` only
-at an explicitly supplied nonzero denominator.  A Horner fold computes
-`D(t)^n p(N(t)/D(t))` without division; its real and imaginary coefficient
-polynomials are therefore suitable for finite gcd and Sturm calculations.
--/
 
 namespace Purelib.CCL.Boundary.Curve.Rational
 
@@ -608,21 +515,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Quantitative projective bounds for finite rational curves
-
-The homogeneous numerator and denominator of a rational curve are ordinary
-finite coordinate polynomials.  Componentwise Horner bounds therefore give
-an explicit Lipschitz coefficient for their projective cross product.  Once
-the denominator coordinates carry a positive Bézout clearance on a bounded
-parameter interval, this becomes a squared-chordal image bound proportional
-to the square of the parameter width.
-
-No affine division, square root, completed point, or limiting argument is
-used.  The result is the finite shrinking-cylinder estimate needed to compare
-a persistent curve event with a simultaneously shrinking winding box.
--/
-
 namespace Purelib.CCL.Boundary.Curve.RationalBounds
 end Purelib.CCL.Boundary.Curve.RationalBounds
 
@@ -630,19 +522,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# CCL formulas cleared along rational boundary curves
-
-Every Hermitian atom pulled back to a rational curve is compiled to one
-explicit univariate rational polynomial.  Its value is the original atom
-form multiplied by the positive quadrance of the curve denominator, so all
-six parser sign tests are preserved at every displayed non-pole parameter.
-
-This finite compiler lets the event layer feed all atoms of a candidate
-one-bit formula into the existing equality/apart gcd profiler.  No affine
-point, polynomial root, or limiting value is introduced by the translation.
--/
 
 namespace Purelib.CCL.Boundary.CurveFormula
 end Purelib.CCL.Boundary.CurveFormula

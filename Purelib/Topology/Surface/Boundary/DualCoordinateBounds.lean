@@ -13,7 +13,6 @@ import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
 import Purelib.LinearAlgebra.Vector.Update
 import Purelib.LinearAlgebra.Vector.Weighted
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Periods.WeightedPeriods
 import Purelib.LinearAlgebra.Alternating.UnitPivot
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -21,7 +20,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Nat.Cast.Defs
@@ -140,8 +138,8 @@ private theorem bump_bounded (values : Data.Vector Gaussian count) (index : Fin 
   rw [Update.bump_apply]
   have changed : normSq (if position = index then amount else 0) ≤ charge := by
     by_cases same : position = index
-    · rw [if_pos same]; exact charged
-    · rw [if_neg same, Gaussian.Norm.Basic.normSq_zero]
+    · rw [ite_eq_left same]; exact charged
+    · rw [ite_eq_right same, Gaussian.Norm.Basic.normSq_zero]
       exact (Gaussian.Norm.Basic.normSq_nonneg _).trans charged
   exact (Gaussian.Norm.Bounds.normSq_add_le_two _ _).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add (bounded position) changed) (by decide))

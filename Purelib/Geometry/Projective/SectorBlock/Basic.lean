@@ -4,8 +4,6 @@ public import Purelib.LinearAlgebra.Coordinates2.Matrix
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 public import Purelib.Data.Gaussian.Constants
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib
 
 open Purelib.Data.ComplexContinuedFraction.Encoding

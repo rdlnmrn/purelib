@@ -25,7 +25,6 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Dependent
@@ -116,7 +115,7 @@ theorem CrossingBank.horizontal_pair_sum (retained :
     else 0 := by
   by_cases matching : GridSide.Matches .top faces.regulars[firstPosition.val].cell.box
     faces.regulars[nextPosition.val].cell.box
-  · rw [if_pos matching]
+  · rw [ite_eq_left matching]
     let chosen := fun sheet => CrossingPairSums.horizontalRetained
       (((retained.horizontal.get firstPosition).get sheet).get nextPosition) matching
     have readback : ∀ sheet,
@@ -131,7 +130,7 @@ theorem CrossingBank.horizontal_pair_sum (retained :
     exact Matched.SheetSums.HorizontalCrossing.sum_perimeters (fun sheet =>
       (retained.sources.get firstPosition).get sheet)
       (fun sheet => (chosen sheet).val) perimeters
-  · rw [if_neg matching]
+  · rw [ite_eq_right matching]
     have zero : ∀ sheet, Matched.FacePerimeters.HorizontalOutcome.perimeterDifference
       perimeters
         (((retained.horizontal.get firstPosition).get sheet).get nextPosition) = 0 := by
@@ -175,7 +174,7 @@ theorem CrossingBank.vertical_pair_sum (retained : Matched.CrossingBank
     else 0 := by
   by_cases matching : GridSide.Matches .right faces.regulars[firstPosition.val].cell.box
     faces.regulars[nextPosition.val].cell.box
-  · rw [if_pos matching]
+  · rw [ite_eq_left matching]
     let chosen := fun sheet => CrossingPairSums.verticalRetained
       (((retained.vertical.get firstPosition).get sheet).get nextPosition) matching
     have readback : ∀ sheet,
@@ -190,7 +189,7 @@ theorem CrossingBank.vertical_pair_sum (retained : Matched.CrossingBank
     exact Matched.SheetSums.VerticalCrossing.sum_perimeters (fun sheet =>
       (retained.sources.get firstPosition).get sheet)
       (fun sheet => (chosen sheet).val) perimeters
-  · rw [if_neg matching]
+  · rw [ite_eq_right matching]
     have zero : ∀ sheet, Matched.FacePerimeters.VerticalOutcome.perimeterDifference
       perimeters
         (((retained.vertical.get firstPosition).get sheet).get nextPosition) = 0 := by

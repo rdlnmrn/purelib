@@ -5,7 +5,6 @@ public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Bounds
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder

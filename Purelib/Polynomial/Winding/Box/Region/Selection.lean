@@ -5,14 +5,10 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Winding.Box.Region.Sum
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Data.Int.Order.Basic
-import Mathlib.Order.Basic
 public import Mathlib.Order.Lattice
 
 import Purelib.Data.Int.Order
 import Purelib.Data.Int.Arithmetic
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Geometry.Rational

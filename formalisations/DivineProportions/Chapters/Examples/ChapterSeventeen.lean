@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction.Order.Cast
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Finite.Eleven
-import Purelib.Geometry.Circles.Conic.Basic
+public import Purelib.Geometry.Circles.Conic.Basic
 public import Purelib.Geometry.Circles.SubtendedSpread
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Incidence
@@ -18,9 +18,9 @@ import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 import Purelib.Geometry.Trigonometry.QuadTriple.Quadruple
 import Purelib.Geometry.Trigonometry.Spread.Quadruple
 import Purelib.LinearAlgebra.Coordinates3.Matrix
-import Purelib.Data.Rat.Fraction.Compatibility
 
 import Purelib.Geometry.Quadrilaterals.Cyclic.Circumquadrance.Polynomial
+public import Purelib.Geometry.Trigonometry.Spread.Cyclic.Ptolemy
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
@@ -29,6 +29,8 @@ import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Quadrilaterals.Cyclic.Circumquadrance.Polynomial
 open Purelib.Geometry.Quadrilaterals.Basic
+
+open Purelib
 
 open Purelib.Algebra.Field
 
@@ -482,6 +484,127 @@ theorem quadrea_values :
   exact ⟨by ring1, by ring1⟩
 
 end ExampleSeventeenThree
+
+namespace PtolemyNonSolvableExamples
+
+local instance : Nontrivial Fraction.Rational := ⟨1, 0, by decide⟩
+
+/-- Cyclic square vertices `(1, 1), (-1, 1), (-1, -1), (1, -1)` on the circle `x² + y² = 2` over `ℚ`. -/
+def squareA₁ : Point Fraction.Rational := ⟨1, 1⟩
+/-- Second vertex of the cyclic square. -/
+def squareA₂ : Point Fraction.Rational := ⟨-1, 1⟩
+/-- Third vertex of the cyclic square. -/
+def squareA₃ : Point Fraction.Rational := ⟨-1, -1⟩
+/-- Fourth vertex of the cyclic square. -/
+def squareA₄ : Point Fraction.Rational := ⟨1, -1⟩
+
+/-- The circle centered at the origin with quadrance `2` containing the cyclic square. -/
+def squareCircle : Curves.Plane.Conic Fraction.Rational :=
+  Curves.Plane.Conic.circleConic ⟨0, 0⟩ 2
+
+/-- Coordinate-level Ptolemy holds for the cyclic square `(±1, ±1)` even though its first diagonal denominator in
+Theorem 110 vanishes. -/
+theorem square_ptolemy_and_nonsolvable :
+    Trigonometry.QuadTriple
+        (Point.Quadrance.quadrance squareA₁ squareA₂ *
+          Point.Quadrance.quadrance squareA₃ squareA₄)
+        (Point.Quadrance.quadrance squareA₁ squareA₄ *
+          Point.Quadrance.quadrance squareA₂ squareA₃)
+        (Point.Quadrance.quadrance squareA₁ squareA₃ *
+          Point.Quadrance.quadrance squareA₂ squareA₄) ∧
+      Quadrilateral.ptolemyFirstDiagonalDenominator
+        (Quadrilateral.normalizedSubtendedSpread (2 : Fraction.Rational) squareA₁ squareA₂)
+        (Quadrilateral.normalizedSubtendedSpread (2 : Fraction.Rational) squareA₂ squareA₃)
+        (Quadrilateral.normalizedSubtendedSpread (2 : Fraction.Rational) squareA₃ squareA₄)
+        (Quadrilateral.normalizedSubtendedSpread (2 : Fraction.Rational) squareA₁ squareA₄) = 0 := by
+  have presentation := Curves.Plane.Conic.circleConic_isCirclePresentation
+    (⟨0, 0⟩ : Point Fraction.Rational) (2 : Fraction.Rational)
+  have h₁ : squareCircle.Contains squareA₁ := by
+    unfold squareCircle squareA₁ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  have h₂ : squareCircle.Contains squareA₂ := by
+    unfold squareCircle squareA₂ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  have h₃ : squareCircle.Contains squareA₃ := by
+    unfold squareCircle squareA₃ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  have h₄ : squareCircle.Contains squareA₄ := by
+    unfold squareCircle squareA₄ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  refine ⟨Quadrilateral.ptolemy_quadrance_of_circle squareCircle ⟨0, 0⟩ 2 presentation
+    squareA₁ squareA₂ squareA₃ squareA₄ h₁ h₂ h₃ h₄, ?_⟩
+  unfold Quadrilateral.ptolemyFirstDiagonalDenominator Quadrilateral.normalizedSubtendedSpread
+    Point.Quadrance.quadrance squareA₁ squareA₂ squareA₃ squareA₄
+  simp only [ExplicitField.div_eq_mul_inv]
+  ring1
+
+/-- Cyclic rectangle vertices `(3, 4), (-3, 4), (-3, -4), (3, -4)` on the circle `x² + y² = 25` over `ℚ`. -/
+def rectA₁ : Point Fraction.Rational := ⟨3, 4⟩
+/-- Second vertex of the cyclic rectangle. -/
+def rectA₂ : Point Fraction.Rational := ⟨-3, 4⟩
+/-- Third vertex of the cyclic rectangle. -/
+def rectA₃ : Point Fraction.Rational := ⟨-3, -4⟩
+/-- Fourth vertex of the cyclic rectangle. -/
+def rectA₄ : Point Fraction.Rational := ⟨3, -4⟩
+
+/-- The circle centered at the origin with quadrance `25` containing the cyclic rectangle. -/
+def rectCircle : Curves.Plane.Conic Fraction.Rational :=
+  Curves.Plane.Conic.circleConic ⟨0, 0⟩ 25
+
+/-- Coordinate-level Ptolemy and normalized-spread Ptolemy hold for the cyclic rectangle `(±3, ±4)` without
+solvability. -/
+theorem rectangle_ptolemy_and_nonsolvable :
+    Trigonometry.QuadTriple
+        (Point.Quadrance.quadrance rectA₁ rectA₂ *
+          Point.Quadrance.quadrance rectA₃ rectA₄)
+        (Point.Quadrance.quadrance rectA₁ rectA₄ *
+          Point.Quadrance.quadrance rectA₂ rectA₃)
+        (Point.Quadrance.quadrance rectA₁ rectA₃ *
+          Point.Quadrance.quadrance rectA₂ rectA₄) ∧
+      Trigonometry.QuadTriple
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₁ rectA₂ *
+          Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₃ rectA₄)
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₁ rectA₄ *
+          Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₂ rectA₃)
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₁ rectA₃ *
+          Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₂ rectA₄) ∧
+      Quadrilateral.ptolemyFirstDiagonalDenominator
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₁ rectA₂)
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₂ rectA₃)
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₃ rectA₄)
+        (Quadrilateral.normalizedSubtendedSpread (25 : Fraction.Rational) rectA₁ rectA₄) = 0 := by
+  have presentation := Curves.Plane.Conic.circleConic_isCirclePresentation
+    (⟨0, 0⟩ : Point Fraction.Rational) (25 : Fraction.Rational)
+  have h₁ : rectCircle.Contains rectA₁ := by
+    unfold rectCircle rectA₁ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  have h₂ : rectCircle.Contains rectA₂ := by
+    unfold rectCircle rectA₂ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  have h₃ : rectCircle.Contains rectA₃ := by
+    unfold rectCircle rectA₃ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  have h₄ : rectCircle.Contains rectA₄ := by
+    unfold rectCircle rectA₄ Curves.Plane.Conic.Contains Curves.Plane.Conic.circleConic
+      Curves.Plane.Conic.evaluate
+    ring1
+  refine ⟨Quadrilateral.ptolemy_quadrance_of_circle rectCircle ⟨0, 0⟩ 25 presentation
+      rectA₁ rectA₂ rectA₃ rectA₄ h₁ h₂ h₃ h₄,
+    Quadrilateral.ptolemy_normalizedSubtendedSpreads_of_circle rectCircle ⟨0, 0⟩ 25 presentation
+      rectA₁ rectA₂ rectA₃ rectA₄ h₁ h₂ h₃ h₄, ?_⟩
+  unfold Quadrilateral.ptolemyFirstDiagonalDenominator Quadrilateral.normalizedSubtendedSpread
+    Point.Quadrance.quadrance rectA₁ rectA₂ rectA₃ rectA₄
+  simp only [ExplicitField.div_eq_mul_inv]
+  ring1
+
+end PtolemyNonSolvableExamples
 
 end ChapterSeventeenExamples
 

@@ -17,7 +17,6 @@ import Purelib.Polynomial.Dense.TrimTrailing
 import Purelib.Polynomial.Power.Gaussian.Candidates
 public import Purelib.Polynomial.Power.Gaussian.Candidates.Size
 
-import Mathlib.Algebra.GroupWithZero.Nat
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Tactic.Ring

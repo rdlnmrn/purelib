@@ -3,9 +3,8 @@ module
 import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Algebra.Field.Inverse
 import Purelib.Geometry.Plane.Line.Affine
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Proportion.Three.Basic
+public import Purelib.Algebra.Proportions.Three.Basic
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Curves.Plane.Conic.QuadraticPart
 public import Purelib.Curves.Plane.Conic.Scale
@@ -18,11 +17,9 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.ExistsUnique
+import Mathlib.Basic.ExistsUnique
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field
 
@@ -644,15 +641,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §15.4 and Exercise 19.3: quadrolas
-
-A quadrola is given by one finite Archimedes polynomial in the two focal
-quadrances and its associated quadrance.  The apparent quartic terms cancel
-to an explicit conic.  Its gradient tangent satisfies the equal-spread
-reflection property by a denominator-cleared polynomial identity.
--/
 
 namespace Purelib.Curves.Plane.Conic.Scale.CoefficientScale
 

@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
-import Mathlib.Order.Lattice
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.MinMax
 import Purelib.Data.Rat.Fraction
@@ -14,7 +13,6 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Division
 import Purelib.Data.Int.Arithmetic
 
-section
 @[expose] public section
 
 /-!
@@ -255,38 +253,21 @@ theorem Size.componentMagnitude_inv_le (source : Rational) :
     · change Nat.max (inv source).num.natAbs (inv source).den ≤
         Nat.max source.num.natAbs source.den
       unfold inv
-      rw [dif_neg numeratorZero, dif_pos numeratorPositive]
+      rw [dite_eq_right numeratorZero, dite_eq_left numeratorPositive]
       change Nat.max (source.den : Int).natAbs source.num.natAbs ≤ _
       rw [Int.natAbs_natCast, Nat.Order.max_comm]
     · change Nat.max (inv source).num.natAbs (inv source).den ≤
         Nat.max source.num.natAbs source.den
       unfold inv
-      rw [dif_neg numeratorZero, dif_neg numeratorPositive]
+      rw [dite_eq_right numeratorZero, dite_eq_right numeratorPositive]
       change Nat.max (-(source.den : Int)).natAbs source.num.natAbs ≤ _
       rw [Int.natAbs_neg, Int.natAbs_natCast, Nat.Order.max_comm]
 end Purelib.Data.Rat.Fraction.Resource.Components
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Components
 

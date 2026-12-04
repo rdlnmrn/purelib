@@ -21,7 +21,6 @@ public import Purelib.RootIsolation.Newton.Restart.Displacement
 public import Purelib.RootIsolation.Newton.Restart.Seed.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

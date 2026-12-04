@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Approximation.Gaussian.Residual.Reciprocal
 public import Purelib.Approximation.Gaussian.Equivalence.Zero
 public import Purelib.Approximation.Gaussian.Division.Prepared.Product
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compilation
-import Purelib.Approximation.Gaussian.Acquisition.Expression.Evaluation
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence

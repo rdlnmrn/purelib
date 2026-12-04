@@ -1,8 +1,6 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Circuit.Chain
 import Purelib.RootIsolation.Power.Unit.Circuit.Vertex
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic

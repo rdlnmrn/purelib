@@ -16,7 +16,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Embedding finite rational coefficient tables in Gaussian polynomials

@@ -1,6 +1,6 @@
 module
 public import Purelib.Data.List.Filter
-import Purelib.Data.List.Membership
+public import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.List.Map
@@ -36,7 +36,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -128,6 +127,11 @@ variable {lifted : LiftedPuncturedGrid base} {size : Nat}
   {reading : CutVertexReading lifted.cutBoundaryWord other
     lifted.cutPolygon.patch.cut.anchor}
 
+/-- Decide membership of a retained surface vertex through canonical index equality. -/
+local instance (priority := 1002) {size : Nat} (vertex : Fin size) (vertices : List (Fin size)) :
+    Decidable (vertex ∈ vertices) :=
+  @Membership.decideEq (Fin size) (instDecidableEqFin size) vertex vertices
+
 /-- Descend the cut reading by finite preimage lookup and the certified cut-vertex gluing relation. -/
 @[expose] def build (lifted : LiftedPuncturedGrid base)
     {other : WordVertexRealization (CutBoundaryWord.pairedLetters lifted.cutBoundaryWord) size}
@@ -146,7 +150,7 @@ variable {lifted : LiftedPuncturedGrid base} {size : Nat}
       change (if present : labels vertex ∈ vertices.map labels then
         reading.values (VertexDescent.preimage labels (labels vertex)
           vertices present).val else _) = _
-      rw [dif_pos projected]
+      rw [dite_eq_left projected]
       let selected := VertexDescent.preimage labels (labels vertex)
         vertices projected
       apply reading.joined_eq

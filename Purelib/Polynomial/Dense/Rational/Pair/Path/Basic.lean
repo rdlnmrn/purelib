@@ -53,3 +53,14 @@ def PolynomialEdge.restrict (edge : PolynomialEdge)
 end Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
 end
+
+public section
+
+namespace Purelib.Polynomial.Dense.Rational.Pair.Path.Basic.PolynomialEdge
+
+/-- Reversing the original oriented polynomial edge twice recovers all original fields. -/
+theorem reverse_reverse (edge : PolynomialEdge) : edge.reverse.reverse = edge := by
+  cases edge
+  rfl
+
+end Purelib.Polynomial.Dense.Rational.Pair.Path.Basic.PolynomialEdge

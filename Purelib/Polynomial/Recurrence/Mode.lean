@@ -42,17 +42,17 @@ theorem window_at (root : K) (order count : Nat) (index : Fin count) :
 
 /-- The order-zero mode is the original finite power of its root. -/
 theorem entry_zero_order (root : K) (index : Nat) : entry root 0 index = root ^ index := by
-  rw [entry, if_pos (Nat.zero_le index), Pascal.choose_zero_right, Nat.sub_zero,
+  rw [entry, ite_eq_left (Nat.zero_le index), Pascal.choose_zero_right, Nat.sub_zero,
     Nat.cast_one, one_mul]
 
 /-- Every generalized mode vanishes before its own startup coordinate. -/
 theorem entry_before (root : K) (order index : Nat) (before : index < order) :
     entry root order index = 0 := by
-  rw [entry, if_neg (Nat.not_le_of_gt before)]
+  rw [entry, ite_eq_right (Nat.not_le_of_gt before)]
 
 /-- A generalized mode has value one at its startup coordinate. -/
 theorem entry_start (root : K) (order : Nat) : entry root order order = 1 := by
-  rw [entry, if_pos (Nat.le_refl order), Pascal.choose_self, Nat.sub_self,
+  rw [entry, ite_eq_left (Nat.le_refl order), Pascal.choose_self, Nat.sub_self,
     Nat.cast_one, pow_zero, one_mul]
 
 /-- At a zero root a generalized mode is its one-coordinate transient.
@@ -63,13 +63,13 @@ theorem entry_zero_root (order index : Nat) :
     entry (0 : K) order index = if index = order then 1 else 0 := by
   by_cases equal : index = order
   · subst index
-    rw [entry_start, if_pos rfl]
-  · rw [if_neg equal]
+    rw [entry_start, ite_eq_left rfl]
+  · rw [ite_eq_right equal]
     by_cases before : index < order
     · exact entry_before _ _ _ before
     · have le : order ≤ index := Nat.le_of_not_gt before
       have positive : 0 < index - order := by omega0
-      rw [entry, if_pos le, zero_pow (Nat.ne_of_gt positive), mul_zero]
+      rw [entry, ite_eq_left le, zero_pow (Nat.ne_of_gt positive), mul_zero]
 
 /-- The successor reading of an order-zero mode multiplies by its root. -/
 theorem entry_succ_zero (root : K) (index : Nat) :
@@ -98,7 +98,7 @@ theorem entry_succ (root : K) (order index : Nat) :
       have nextHigher : order + 1 ≤ index + 1 := Nat.succ_le_succ lower
       have exponent : index + 1 - (order + 1) = index - order := by omega0
       have power : index - order = index - (order + 1) + 1 := by omega0
-      rw [entry, if_pos nextHigher, entry, if_pos higher, entry, if_pos lower,
+      rw [entry, ite_eq_left nextHigher, entry, ite_eq_left higher, entry, ite_eq_left lower,
         exponent, Pascal.choose_succ_succ, NatCast.add]
       rw [power, pow_succ]
       ring0

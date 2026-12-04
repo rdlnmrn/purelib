@@ -7,8 +7,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Polynomial.Quadratic.Split
-import Purelib.Tactic.Ring
 
 /-!
 # The bounded annulus of the original Legendre conic

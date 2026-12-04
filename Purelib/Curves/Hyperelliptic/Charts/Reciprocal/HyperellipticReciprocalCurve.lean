@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
-import Mathlib.Algebra.Group.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

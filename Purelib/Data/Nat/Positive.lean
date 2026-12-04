@@ -1,6 +1,5 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section

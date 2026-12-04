@@ -5,26 +5,24 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 public import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sensitivity
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Order
 public import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib.Approximation.Rational.Geometric.Order (quarterRadius_succ_le)
@@ -89,13 +87,13 @@ def reducedLogSample {source : Nat →
                 (later + 1) -
               Sample.sample (source later)
                 (earlier + 1)) ≤
-          Geometric.Basic.quarterRadius 5 earlier := by
+          quarterRadius 5 earlier := by
       calc
         _ ≤ 5 * (1 / 4 : Fraction.Rational) ^ (earlier + 1) := truncationRaw
-        _ = Geometric.Basic.quarterRadius 5 (earlier + 1) :=
-          (Geometric.Basic.quarterRadius_eq_mul_pow
+        _ = quarterRadius 5 (earlier + 1) :=
+          (quarterRadius_eq_mul_pow
             5 (earlier + 1)).symm
-        _ ≤ Geometric.Basic.quarterRadius 5 earlier :=
+        _ ≤ quarterRadius 5 earlier :=
           quarterRadius_succ_le 5 (by decide) earlier
     have inputEffectRaw :=
       Sensitivity.sample_input_close
@@ -107,7 +105,7 @@ def reducedLogSample {source : Nat →
               Sample.sample (source earlier)
                 (earlier + 1)) ≤
           Sensitivity.sampleInputScale *
-            Geometric.Basic.quarterRadius
+            quarterRadius
               channel.errorScale earlier :=
       inputEffectRaw.trans
         (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
@@ -131,18 +129,18 @@ def reducedLogSample {source : Nat →
                 Sample.sample (source earlier)
                   (earlier + 1))) := Bounds.normSq_sub_le_via _ _ _
       _ ≤ 2 *
-          (Geometric.Basic.quarterRadius 5 earlier +
+          (quarterRadius 5 earlier +
             Sensitivity.sampleInputScale *
-              Geometric.Basic.quarterRadius
+              quarterRadius
                 channel.errorScale earlier) :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add truncation inputEffect) (by decide)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
           (2 * (5 + Sensitivity.sampleInputScale *
             channel.errorScale)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := 1
   centerBound_nonneg := by decide

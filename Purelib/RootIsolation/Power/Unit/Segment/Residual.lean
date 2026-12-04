@@ -6,13 +6,12 @@ import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
-import all Purelib.Data.Rat.Fraction.Order
+import Purelib.Data.Rat.Fraction.Order
 
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Affine.Segment
 
 import Purelib.Geometry.Rational.Affine
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Power.Unit.Box
 public import Purelib.RootIsolation.Power.Unit.Move.Budget
 import Purelib.RootIsolation.Power.Unit.Segment.Bounds

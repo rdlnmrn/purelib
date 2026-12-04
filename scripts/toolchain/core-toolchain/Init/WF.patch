@@ -1,6 +1,6 @@
 --- a/Init/WF.lean
 +++ b/Init/WF.lean
-@@ -527,3 +527,184 @@
+@@ -668,3 +668,184 @@
  -/
  @[wf_preprocess] theorem ite_eq_dite [Decidable P] :
      ite P a b = (dite P (fun h => binderNameHint h () a) (fun h => binderNameHint h () b)) := rfl

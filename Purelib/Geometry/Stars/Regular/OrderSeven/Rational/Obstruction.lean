@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.Group.Basic
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Divisibility
-import Purelib.Data.Nat.Multiplication
 public import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Ring.IntCast
@@ -17,7 +16,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring

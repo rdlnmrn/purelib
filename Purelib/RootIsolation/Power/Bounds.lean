@@ -19,7 +19,6 @@ import Purelib.Polynomial.Dense.Gaussian.Majorant
 
 public import Purelib.Polynomial.Power.Gaussian
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Basic

@@ -7,8 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 public import Purelib.Polynomial.Dense.Gaussian.Path.Pair
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Polynomial.Dense.Gaussian.Path
@@ -24,7 +22,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive winding on finite polynomial edges

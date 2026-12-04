@@ -1,7 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Name
 

@@ -30,8 +30,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.RetracingWords
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FineOccurrenceConjugatePolygon
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FinePolygonAggregate
-import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
@@ -42,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

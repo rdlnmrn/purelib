@@ -5,7 +5,6 @@ import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Embedding
 public import Purelib.Polynomial.Dense.Gaussian.Split
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 meta import Purelib.Elab.ConstructiveInjectivity

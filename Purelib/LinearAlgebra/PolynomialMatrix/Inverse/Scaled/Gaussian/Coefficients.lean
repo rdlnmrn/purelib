@@ -8,13 +8,11 @@ public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Coefficients
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Basic
 
 open Purelib.LinearAlgebra
 

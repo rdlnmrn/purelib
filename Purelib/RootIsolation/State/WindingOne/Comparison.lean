@@ -8,9 +8,7 @@ public import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Count
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic

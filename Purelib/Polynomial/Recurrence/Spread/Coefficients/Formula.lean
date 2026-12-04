@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Recurrence.Spread.Coefficients.Array
 
 import Purelib.Algebra.NatCast
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

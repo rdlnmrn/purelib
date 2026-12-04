@@ -1,7 +1,7 @@
 module
 
 -- Diagnostic: compare the complete original coefficient comparison procedures, whose bodies remain opaque.
-import all Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization.Program
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficients
@@ -10,6 +10,7 @@ import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Bounds
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Tactic.Ring
 
 /-! # Whole coefficient-channel preservation and normalized cap-loop interfaces -/
 

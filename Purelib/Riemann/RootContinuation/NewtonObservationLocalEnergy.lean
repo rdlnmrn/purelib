@@ -30,7 +30,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Readings.ProtectedObservationRegion
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Polynomial.Geometry.Grid.ClearGrid

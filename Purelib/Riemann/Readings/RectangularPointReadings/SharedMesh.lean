@@ -11,13 +11,11 @@ import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.RectangularPrimitiveModels
 import Purelib.Riemann.Integration.RectangularPrimitiveGluing
 import Purelib.Topology.Mesh.CoordinateTriangulation
-import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Vector.Basic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.Grid.Offsets

@@ -13,7 +13,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 
@@ -25,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
@@ -54,7 +52,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideRequests
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControlledRequests
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

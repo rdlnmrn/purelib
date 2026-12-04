@@ -4,19 +4,18 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Relative.Bounds
 import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Relative.Sample
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Gaussian.Logarithm.OnePlus
@@ -53,9 +52,9 @@ def log1pRelApproximation (u :
   Data.Gaussian.Basic.Canonical)
     (disk : Data.Gaussian.Norm.Basic.normSq u ≤ 1 / 4) : ApproximationData where
   sample := Sample.log1pRelSample u
-  radiusSq := Geometric.Basic.quarterRadius 1
+  radiusSq := quarterRadius 1
   radiusSq_nonneg :=
-    Geometric.Basic.quarterRadius_nonneg (by decide)
+    quarterRadius_nonneg (by decide)
   later_close := Relative.Bounds.log1pRelSample_later_close disk
   refineIndex current target _ :=
     Search.firstQuarterBelow 1 current target

@@ -4,7 +4,7 @@ public import Purelib.Measure.Distribution.Independence.Basic
 public import Purelib.Measure.Distribution.Kernel.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Independence of finite rational events

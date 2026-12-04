@@ -33,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
@@ -44,7 +43,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.QuadrilateralDual
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
 
@@ -157,13 +155,13 @@ theorem weighted_occurrence_source (occurrence : ExteriorProgram.SurfaceOccurren
     have source : occurrence.sideOccurrence.source =
         LiftedMesh.faceSource lifted.mesh occurrence.sideOccurrence.position occurrence.sideOccurrence.sheet
           occurrence.sideOccurrence.side.kind := by
-      simp only [SideOccurrence.source, backward, if_neg (by decide : ¬ false = true), -eq_self, -iff_self]
+      simp only [SideOccurrence.source, backward, ite_eq_right (by decide : ¬ false = true), -eq_self, -iff_self]
       rfl
     rw [source,
       weighted_faceSource]
     cases side : occurrence.sideOccurrence.side <;>
       simp only [SurfaceOccurrence.sourceForward, side, backward, SharedPerimeter.cachedIncrement, GridSide.kind,
-        Bool.not_false, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true), -eq_self, -iff_self]
+        Bool.not_false, ite_eq_right (by decide : ¬ false = true), ite_eq_left (Eq.refl true), -eq_self, -iff_self]
     all_goals first | rfl | exact
       (reverse_difference
       _ _).symm
@@ -172,7 +170,7 @@ theorem weighted_occurrence_source (occurrence : ExteriorProgram.SurfaceOccurren
         occurrence.sideOccurrence.source.increment (readings row).values =
           -(LiftedMesh.faceSource lifted.mesh occurrence.sideOccurrence.position occurrence.sideOccurrence.sheet
             occurrence.sideOccurrence.side.kind).increment (readings row).values := by
-      simp only [SideOccurrence.source, backward, if_pos (Eq.refl true),
+      simp only [SideOccurrence.source, backward, ite_eq_left (Eq.refl true),
         LiftedMesh.faceSource, SourceEdge.increment, -eq_self, -iff_self]
       ring1
     have total : (FiniteSum.Fin.sumFin fun row => coefficients row * occurrence.sideOccurrence.source.increment
@@ -191,7 +189,7 @@ theorem weighted_occurrence_source (occurrence : ExteriorProgram.SurfaceOccurren
       reverse_difference]
     cases side : occurrence.sideOccurrence.side <;>
       simp only [SurfaceOccurrence.sourceForward, side, backward, SharedPerimeter.cachedIncrement, GridSide.kind,
-        Bool.not_true, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true), -eq_self, -iff_self]
+        Bool.not_true, ite_eq_right (by decide : ¬ false = true), ite_eq_left (Eq.refl true), -eq_self, -iff_self]
     all_goals first | rfl | exact
       (reverse_difference
       _ _).symm

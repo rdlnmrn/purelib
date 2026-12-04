@@ -4,6 +4,7 @@ public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original tracked-root admission of paid process observations
 
 An observation of the exact cached certificate also retains the original

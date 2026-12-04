@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
@@ -30,12 +29,10 @@ import Purelib.Riemann.RootContinuation.RootRadialRefinement
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartRadialJunctions
 public import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPreparation
@@ -56,7 +53,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartFans
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.EnergyBounds
@@ -86,7 +83,7 @@ open Purelib.Riemann.RootContinuation
 open Purelib.Integration.Path.Dyadic.RadialTriangles (Parameters)
 open Purelib.Riemann.RootContinuation.RootRadialRefinement (BoundedRefinement)
 open Purelib.Riemann.RootContinuation.RootRadialPairedBoundary (PairedPolynomialSample)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 variable {genus count otherCount depth floor index : Nat} {curve : HyperellipticCurve
   genus}
   {differential other : Differential genus}

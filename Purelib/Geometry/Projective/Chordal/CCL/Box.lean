@@ -13,11 +13,9 @@ public import Purelib.Geometry.Projective.Chordal.Box
 import Purelib.Geometry.Projective.Chordal.Equivalence
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -50,7 +48,7 @@ open Purelib.Geometry.Projective.Line.Gaussian
 open Purelib.Geometry.Rational.Box.Square
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive conversion between CCL cylinders and rational boxes

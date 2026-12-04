@@ -299,8 +299,10 @@ theorem corner_sheets
     entries.1.sheet = entries.2.1.sheet ∧ entries.1.sheet = entries.2.2.1.sheet ∧
       entries.1.sheet = entries.2.2.2.sheet := by
   dsimp only [cornerEntries]
-  simp only [Entry.followRow_sheet, -eq_self, -iff_self]
-  exact ⟨rfl, rfl, rfl⟩
+  refine ⟨(Entry.followRow_sheet _ _ _).symm, ?_, ?_⟩
+  · exact ((Entry.followRow_sheet _ _ _).trans (Entry.followRow_sheet _ _ _)).symm
+  · exact ((Entry.followRow_sheet _ _ _).trans
+      ((Entry.followRow_sheet _ _ _).trans (Entry.followRow_sheet _ _ _))).symm
 
 end Entries
 
@@ -336,10 +338,9 @@ theorem PointEntry.cell_corner_sheets :
     let entries := retained.cornerEntries cell member classified.selected.index models classified.frameEntry
     entries.1.sheet = classified.entry.sheet ∧ entries.2.1.sheet = classified.entry.sheet ∧
       entries.2.2.1.sheet = classified.entry.sheet ∧ entries.2.2.2.sheet = classified.entry.sheet := by
+  have same := retained.corner_sheets cell member classified.selected.index models classified.frameEntry
   rw [← classified.frameEntry_sheet]
-  dsimp only [cornerEntries]
-  simp only [Entry.followRow_sheet, -eq_self, -iff_self]
-  exact ⟨rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, same.1.symm, same.2.1.symm, same.2.2.symm⟩
 
 end Point
 

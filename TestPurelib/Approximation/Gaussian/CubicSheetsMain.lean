@@ -9,7 +9,7 @@ open Purelib
 open TestPurelib.Approximation.Gaussian
 
 /-- Execute an original upper cubic owner and its actual distinct conjugated branch in native code. -/
-public def main (arguments : List String) : IO Unit :=
+public unsafe def main (arguments : List String) : IO Unit :=
   match arguments with
   | ["--root-comparison-cases"] => do
       System.IO.println "independent"
@@ -41,20 +41,26 @@ public def main (arguments : List String) : IO Unit :=
   | ["--formal-zero"] => CubicSheets.checkFormalZero
   | ["--general-zero"] => CubicSheets.checkGeneralZero
   | ["--dyadic-general-zero-request", directory] =>
-      CubicSheets.checkDyadicGeneralZeroRequest (System.FilePath.mk directory) false false
+      CubicSheets.checkDyadicGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory) false false
   | ["--dyadic-general-zero-request-saved-only", directory] =>
-      CubicSheets.checkDyadicGeneralZeroRequest (System.FilePath.mk directory) true false
+      CubicSheets.checkDyadicGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory) true false
   | ["--interrupt-dyadic-general-zero-request", directory] =>
-      CubicSheets.checkDyadicGeneralZeroRequest (System.FilePath.mk directory) false true
+      CubicSheets.checkDyadicGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory) false true
   | ["--general-zero-request"] => CubicSheets.checkGeneralZeroRequest
   | ["--cached-general-zero-request", directory] =>
-      CubicSheets.checkCachedGeneralZeroRequest (System.FilePath.mk directory) false false
+      CubicSheets.checkCachedGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory) false false
   | ["--cached-general-zero-request-saved-only", directory] =>
-      CubicSheets.checkCachedGeneralZeroRequest (System.FilePath.mk directory) true false
+      CubicSheets.checkCachedGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory) true false
   | ["--interrupt-cached-general-zero-request", directory] =>
-      CubicSheets.checkCachedGeneralZeroRequest (System.FilePath.mk directory) false true
+      CubicSheets.checkCachedGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
+        (System.FilePath.mk directory) false true
   | ["--cached-general-zero-request-indices", directory] =>
-      CubicSheets.checkCachedGeneralZeroRequest
+      CubicSheets.checkCachedGeneralZeroRequest (WindingCheckpoint.Control.standardIO false (pure ()) none)
         (System.FilePath.mk directory) true false false
   | ["--line-cache"] => CubicSheets.checkLineCache
   | ["--origin-cache"] => CubicSheets.checkOriginCache

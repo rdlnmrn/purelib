@@ -17,11 +17,9 @@ import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalBoundaryChains
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.VertexLiftChoices
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy

@@ -72,6 +72,7 @@ theorem errorTerms_sum (primitive : Basic.Canonical → Basic.Canonical) (cells 
   induction cells with
   | nil => change (0 : Basic.Canonical) = 0 - 0; ring1
   | cons cell cells ih =>
+      rewrite [Basic.PathModel.integralSample_cons]
       change (primitive cell.finish - primitive cell.start - cell.integralSample) +
         Data.Gaussian.Norm.Sum.Basic.gaussianSum (Primitive.errorTerms primitive cells) =
           (primitive cell.finish - primitive cell.start + Primitive.incrementSum primitive cells) -

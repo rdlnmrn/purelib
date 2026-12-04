@@ -4,12 +4,20 @@ public import Purelib.System.IO
 public import Purelib.System.FilePath
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Data.Rat.Fraction.Cast
-import scripts.checkpoint.RootRefinement
+public import scripts.checkpoint.RootRefinement
 import Purelib.Data.String.Basic
 
 public section
 
 namespace TestPurelib.RootIsolation.Checkpoint.Winding
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the actual exit codes by exact fixed-width equality. -/
+local instance (priority := high) : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
 
 open Purelib
 open Purelib.Polynomial
@@ -17,7 +25,6 @@ open Purelib.Data.Rat
 open Purelib.Data (Json)
 open IntegrationCheckpoint
 open Purelib.System.FilePath (join)
-open scoped Purelib.Data.String
 
 /-- The original small dividend used by the mixed winding-checkpoint regression. -/
 @[expose] def dividend : Dense.Rational.Basic.CoordinatePolynomial :=
@@ -32,11 +39,12 @@ def markers (output : IO.Process.Output) (marker : String) : Nat :=
   (Data.String.splitOn (output.stdout ++ output.stderr) marker).length - 1
 
 /-- Execute one original legacy-prefix, compact-tail or saved-only winding phase. -/
-def child (directory : System.FilePath) (mode : String)
+def child (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath) (mode : String)
     (inputDigest : Option (String → IO String) := none) : IO Unit := do
   IO.FS.createDirAll directory
   if mode == "legacy" then
-    let _ ← WindingCheckpoint.loadStep (m := IO) {} directory 0 dividend divisor (by decide +kernel)
+    let _ ← WindingCheckpoint.loadStep (m := IO)
+      (inputControl.withPolicy false (pure ()) none) directory 0 dividend divisor (by decide +kernel)
     System.IO.println "winding-checkpoint: original legacy first division saved"
     return
   let afterSave : IO Unit :=
@@ -47,7 +55,8 @@ def child (directory : System.FilePath) (mode : String)
       throw (IO.userError s!"interruption unexpectedly returned {status.exitCode}")
     else pure ()
   let control : WindingCheckpoint.Control IO :=
-    { savedOnly := mode == "saved", afterSave := afterSave, inputDigest := inputDigest }
+    { (inputControl.withPolicy (m := IO) false (pure ()) none) with
+      savedOnly := mode == "saved", afterSave := afterSave, inputDigest := inputDigest }
   let restored ← WindingCheckpoint.chain control directory divisor.degreeCount 0 dividend divisor le_rfl
   unless restored.val = Dense.Rational.SignedRemainder.Basic.Sturm.signedRemainderChain dividend divisor do
     throw (IO.userError "restored chain changed the complete original signed-remainder chain")

@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup
 import Purelib.Data.List.OfFn.Basic
@@ -21,7 +20,6 @@ import Purelib.Riemann.Meshes.GridLiftedFaces
 public import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
@@ -29,18 +27,14 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
-import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Init.Data.List.OfFn
 import Init.GetElem
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Tactic.QuotientFreeOmega
 
 public section

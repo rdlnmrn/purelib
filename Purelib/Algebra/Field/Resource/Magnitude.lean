@@ -5,10 +5,8 @@ public import Purelib.Algebra.Field.ExplicitField
 -- Public field certificates retain the direct negation parent.
 public import Purelib.Algebra.Group.Negation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 public import Mathlib.Data.Nat.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Order.RelClasses
 meta import Purelib.Elab.ConstructiveInjectivity
 

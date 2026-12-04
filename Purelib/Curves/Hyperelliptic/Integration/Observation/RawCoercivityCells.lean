@@ -11,12 +11,9 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Content
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Riemann.Topology.PreparedObservationSurface
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -46,7 +43,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Observation.RawCoercivityCell
 open _root_.Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared.PreparedEnergy (SurfaceCell)
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared (surfaceEnergy)
-open Purelib.Riemann.Topology.PreparedObservationSurface (ObservationBoxEnergy)
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Compatibility

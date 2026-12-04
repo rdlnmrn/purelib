@@ -2,15 +2,12 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Derivative
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
 

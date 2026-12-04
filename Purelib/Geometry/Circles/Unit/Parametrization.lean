@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
 import Purelib.Geometry.Circles.Projective.Basic
@@ -8,18 +7,15 @@ public import Purelib.Geometry.Circles.Unit.Basic
 import Purelib.Geometry.Circles.Unit.Projective
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Determinant
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.ExistsUnique
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.ExistsUnique
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -183,16 +179,6 @@ end Purelib.Curves.Plane.Conic
 
 end
 
-section
-/-!
-# Divine Proportions, §16.3: the unit circle
-
-The source's map `[x,y] ↦ [2y-1,2x]` is stored as an executable point
-transformation.  Its unit-circle equation is exactly four times the
-projective-circle equation, so Theorem 108 follows from Theorem 107 with one
-visible characteristic-two exclusion in the reverse direction.
--/
-
 @[expose] public section
 
 namespace Purelib.Curves.Plane.Conic
@@ -280,18 +266,6 @@ end Purelib.Curves.Plane.Conic
 
 end
 
-end
-
-section
-/-!
-# Divine Proportions, Theorem 113: cyclic signed area
-
-The source's unit-circle points are explicit finite coordinate pairs.  The
-proof clears the product of their four certified denominators and computes
-the shoelace sum.  No orientation quotient, square root, or completed circle
-is introduced.
--/
-
 @[expose] public section
 
 namespace Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
@@ -378,7 +352,5 @@ theorem orientedUnitCircle_positionDeterminant_cleared
 end
 
 end Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
-
-end
 
 end

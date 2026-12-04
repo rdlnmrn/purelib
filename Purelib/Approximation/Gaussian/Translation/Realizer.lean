@@ -5,11 +5,9 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Representation.Basic
 public import Purelib.Approximation.Gaussian.Translation.Request
 public import Purelib.Approximation.Gaussian.Translation.Schedule
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic (Canonical)

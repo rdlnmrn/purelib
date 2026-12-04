@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergyRequests
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -32,12 +31,10 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergy
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedCharts
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartConnections
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideComparison

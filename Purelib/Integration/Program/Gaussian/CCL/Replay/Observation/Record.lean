@@ -162,6 +162,11 @@ accuracy and ownership certificates without another executable stage query. -/
       rw [exchange_eq]
       exact (program.prepare request).center_bounded }
 
+/-- The recovered prepared request retains the identical selected reply cache from its original record. -/
+theorem Recorded.preparedRequest_cache {program : CachedProgram} {request : Request} {count : Nat}
+    (recorded : Recorded program request count) :
+    recorded.preparedRequest.cache = recorded.selectedExchange.reply := (rfl)
+
 /-- Reading the recovered prepared cache gives the exact retained selected observation. -/
 theorem Recorded.preparedRequest_reading {program : CachedProgram} {request : Request} {count : Nat}
     (recorded : Recorded program request count) :

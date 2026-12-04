@@ -3,7 +3,6 @@ module
 import Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Family
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images.Origins
 import Purelib.Polynomial.Clearance.Circle
-import Purelib.Data.Gaussian.Field
 import Purelib.System.IO
 
 /-!

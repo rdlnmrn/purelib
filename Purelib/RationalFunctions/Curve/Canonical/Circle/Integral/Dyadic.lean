@@ -10,9 +10,8 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Primitive.Dyadic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
 import Purelib.Data.List.Map
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -52,7 +51,7 @@ open Purelib.Riemann.Branches.ClearSheetContinuation
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Path.Primitive
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
@@ -82,7 +81,8 @@ private theorem mapped_sample_congr (base : Canonical)
   induction edges with
   | nil => rfl
   | cons edge tail previous =>
-      dsimp only [PathModel.integralSample] at previous
+      simp only [PathModel.integralSample_eq_foldr] at previous
+      simp only [List.map_cons, PathModel.integralSample_eq_foldr, List.foldr_cons]
       change (coefficientCell base curve first edge.left.parameter
         (edge.right.parameter - edge.left.parameter)).integralSample + _ =
         (coefficientCell base curve last edge.left.parameter
@@ -113,7 +113,8 @@ private theorem mapped_sample_linear (base : Canonical)
   induction edges with
   | nil => change (0 : Canonical) = firstScale * 0 + lastScale * 0; ring1
   | cons edge tail previous =>
-      dsimp only [PathModel.integralSample] at previous
+      simp only [PathModel.integralSample_eq_foldr] at previous
+      simp only [List.map_cons, PathModel.integralSample_eq_foldr, List.foldr_cons]
       change (coefficientCell base curve (fun point => firstScale * first point + lastScale * last point)
         edge.left.parameter (edge.right.parameter - edge.left.parameter)).integralSample + _ =
         firstScale * ((coefficientCell base curve first edge.left.parameter
@@ -174,6 +175,7 @@ theorem model_weightedAllowance (base : Canonical) (curve : { value : RationalCu
     induction edges with
     | nil => rfl
     | cons edge tail previous =>
+        simp only [List.map_cons, PathModel.totalWeightedAllowance_cons]
         change _ * (0 : Fraction.Rational) +
           (PathModel.mk (tail.map fun edge => coefficientCell base curve coefficient edge.left.parameter
             (edge.right.parameter - edge.left.parameter))).totalWeightedAllowance = 0
@@ -403,7 +405,7 @@ private theorem edgeOfBound_model (base : Canonical) (curve : { value : Rational
     ((edgeOfBound base curve coefficient primitive factor nonnegative localBound).program.model index) =
       model base curve coefficient index unitFirst unitLast := by
   unfold edgeOfBound
-  rewrite [PrimitiveEdge.ofSampleComparison_program]
+  rewrite (config := {transparency := .default}) [PrimitiveEdge.ofSampleComparison_program]
   rfl
 
 /-- Nonnegative original Taylor and coefficient ceilings give the displayed circle-cell error factor. -/

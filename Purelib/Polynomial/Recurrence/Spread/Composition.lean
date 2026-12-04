@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Polynomial.Recurrence.Spread.Addition
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
@@ -12,7 +11,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: spread polynomials

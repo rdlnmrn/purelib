@@ -6,7 +6,6 @@ import Purelib.Geometry.Plane.Point.Determinant
 public import Purelib.Geometry.Polygons.SignedArea.Basic
 
 import Purelib.Algebra.Field.ExplicitField
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -20,7 +19,7 @@ open Purelib.Geometry.Plane.Point
 
 open Purelib.Geometry.Polygons
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 9: finite polygon exercises

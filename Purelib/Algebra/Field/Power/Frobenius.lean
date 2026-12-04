@@ -1,8 +1,6 @@
 module
 public import Purelib.Algebra.Field.ExplicitField
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Algebra.Field
 
 section

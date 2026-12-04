@@ -27,32 +27,32 @@ variable (leftState : (producer leftModulus).integrationProcess.State)
 variable (rightState : (producer rightModulus).integrationProcess.State)
 variable (leftRequest rightRequest pointRequest budget : AccuracyRequest)
 
+set_option genInjectivity false in
 /-- A joint request retains the actual returned certified histories and their common question. -/
-abbrev JointQuery :=
-  Σ left : Continuation.CertifiedState leftModulus leftState leftRequest,
-    Σ right : Continuation.CertifiedState rightModulus rightState rightRequest,
-      Joint.Query left.val.1 right.val.1 pointRequest
+structure JointQuery where
+  /-- The actual returned certified left history state. -/
+  left : Continuation.CertifiedState leftModulus leftState leftRequest
+  /-- The actual returned certified right history state. -/
+  right : Continuation.CertifiedState rightModulus rightState rightRequest
+  /-- The original joint question at those returned history states. -/
+  question : Joint.Query left.val.1 right.val.1 pointRequest
 
 /-- Certified owners are unique, so only the original joint question needs a comparison. -/
 instance : DecidableEq
     (JointQuery leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest) := by
   intro first second
   cases first with
-  | mk firstLeft firstTail =>
-    cases firstTail with
-    | mk firstRight firstQuestion =>
-      cases second with
-      | mk secondLeft secondTail =>
-        cases secondTail with
-        | mk secondRight secondQuestion =>
-          have leftEq : firstLeft = secondLeft := Subtype.ext (firstLeft.property.trans secondLeft.property.symm)
-          have rightEq : firstRight = secondRight := Subtype.ext (firstRight.property.trans secondRight.property.symm)
-          cases leftEq
-          cases rightEq
-          by_cases same : firstQuestion = secondQuestion
-          · cases same
-            exact isTrue rfl
-          · exact isFalse (fun equal => same (by cases equal; rfl))
+  | mk firstLeft firstRight firstQuestion =>
+    cases second with
+    | mk secondLeft secondRight secondQuestion =>
+      have leftEq : firstLeft = secondLeft := Subtype.ext (firstLeft.property.trans secondLeft.property.symm)
+      have rightEq : firstRight = secondRight := Subtype.ext (firstRight.property.trans secondRight.property.symm)
+      cases leftEq
+      cases rightEq
+      by_cases same : firstQuestion = secondQuestion
+      · cases same
+        exact isTrue rfl
+      · exact isFalse (fun equal => same (by cases equal; rfl))
 
 /-- History requests precede the comparison request carrying both actual returned histories. -/
 abbrev Query :=
@@ -99,11 +99,15 @@ variable (equivalent : ∀ point, 0 ≤ point → point ≤ 1 → OperationalEqu
 variable (leftCoherent : ∀ point, 0 ≤ point → point ≤ 1 → (leftSource point).Coherent)
 variable (rightCoherent : ∀ point, 0 ≤ point → point ≤ 1 → (rightSource point).Coherent)
 
+set_option genInjectivity false in
 /-- A joint reply retains the certified histories that own its point or joint observation. -/
-abbrev JointReply :=
-  Σ left : Continuation.CertifiedState leftModulus leftState leftRequest,
-    Σ right : Continuation.CertifiedState rightModulus rightState rightRequest,
-      Joint.Reply left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent
+structure JointReply where
+  /-- The actual returned certified left history state. -/
+  left : Continuation.CertifiedState leftModulus leftState leftRequest
+  /-- The actual returned certified right history state. -/
+  right : Continuation.CertifiedState rightModulus rightState rightRequest
+  /-- The original joint reply owned by those returned history states. -/
+  reply : Joint.Reply left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent
 
 /-- Replies identify the history or joint operation and retain the original dependent owners. -/
 abbrev Reply :=
@@ -114,11 +118,15 @@ abbrev Reply :=
       (JointReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent))
 
+set_option genInjectivity false in
 /-- A complete comparison retains both actual returned histories as its original owners. -/
-abbrev Result :=
-  Σ left : Continuation.CertifiedState leftModulus leftState leftRequest,
-    Σ right : Continuation.CertifiedState rightModulus rightState rightRequest,
-      Joint.Result left.val.1 right.val.1 pointRequest budget
+structure Result where
+  /-- The actual returned certified left history state. -/
+  left : Continuation.CertifiedState leftModulus leftState leftRequest
+  /-- The actual returned certified right history state. -/
+  right : Continuation.CertifiedState rightModulus rightState rightRequest
+  /-- The complete joint comparison result for those returned history states. -/
+  result : Joint.Result left.val.1 right.val.1 pointRequest budget
 
 set_option genInjectivity false in
 /-- A wrong operation or a typed failure from either history or the actual joint comparison. -/
@@ -148,112 +156,111 @@ constructive_injectivity Failure
         equivalent leftCoherent rightCoherent question⟩)
 
 /-- Lift a left history question, rejecting replies for either other operation. -/
-@[expose] def leftHandler
+@[expose] def leftHandler [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)]
     (question : Continuation.Query (Preparation.prepare leftModulus leftRequest)) :
-    Program (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
+    Protocol (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
       (Reply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)
       (Except (Failure leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
         (Continuation.Reply (Preparation.prepare leftModulus leftRequest)
           (Producer.effectiveBank leftState.1 ((producer leftModulus).retainedReadings leftState.2)) leftRequest)) :=
-  .request (.inl question) fun answer => match answer with
-    | .inl reply => .pure (.ok reply)
-    | .inr _ => .pure (.error (.operation (.inl question)))
+  (Protocol.query (.inl question)).map fun answer => match answer with
+    | .inl reply => .ok reply
+    | .inr _ => .error (.operation (.inl question))
 
 /-- Lift a right history question, rejecting replies for either other operation. -/
-@[expose] def rightHandler
+@[expose] def rightHandler [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)]
     (question : Continuation.Query (Preparation.prepare rightModulus rightRequest)) :
-    Program (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
+    Protocol (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
       (Reply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)
       (Except (Failure leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
         (Continuation.Reply (Preparation.prepare rightModulus rightRequest)
           (Producer.effectiveBank rightState.1 ((producer rightModulus).retainedReadings rightState.2))
           rightRequest)) :=
-  .request (.inr (.inl question)) fun answer => match answer with
-    | .inr (.inl reply) => .pure (.ok reply)
-    | _ => .pure (.error (.operation (.inr (.inl question))))
+  (Protocol.query (.inr (.inl question))).map fun answer => match answer with
+    | .inr (.inl reply) => .ok reply
+    | _ => .error (.operation (.inr (.inl question)))
 
 /-- Lift a joint question using the same histories returned by the two preceding requests. -/
-@[expose] def jointHandler
+@[expose] def jointHandler [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)]
     (left : Continuation.CertifiedState leftModulus leftState leftRequest)
     (right : Continuation.CertifiedState rightModulus rightState rightRequest)
     (question : Joint.Query left.val.1 right.val.1 pointRequest) :
-    Program (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
+    Protocol (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
       (Reply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)
       (Except (Failure leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
         (Joint.Reply left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent)) :=
-  .request (.inr (.inr ⟨left, right, question⟩)) fun answer => match answer with
+  (Protocol.query (.inr (.inr ⟨left, right, question⟩))).map fun answer => match answer with
     | .inr (.inr ⟨reportedLeft, reportedRight, reply⟩) => by
         have leftEq : reportedLeft = left := Subtype.ext (reportedLeft.property.trans left.property.symm)
         have rightEq : reportedRight = right := Subtype.ext (reportedRight.property.trans right.property.symm)
         cases leftEq
         cases rightEq
-        exact .pure (.ok reply)
-    | _ => .pure (.error (.operation (.inr (.inr ⟨left, right, question⟩))))
+        exact .ok reply
+    | _ => .error (.operation (.inr (.inr ⟨left, right, question⟩)))
 
 /-- Execute both original histories, then compare their exact returned frontiers. -/
 @[expose] def computation [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)] :
-    Program (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
+    Protocol (Query leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
       (Reply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)
       (Except (Failure leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest)
         (Result leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget)) :=
-  ((Continuation.certifiedHistoryComputation leftModulus leftState leftRequest).substituteChecked
+  Protocol.bind (Continuation.certifiedHistoryComputationWith leftModulus leftState leftRequest
     (leftHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-      equivalent leftCoherent rightCoherent)).bind fun first =>
+      equivalent leftCoherent rightCoherent)) fun first =>
     match first with
     | .error invalid => .pure (.error invalid)
     | .ok execution => match execution.value with
       | .error invalid => .pure (.error (.left invalid))
       | .ok left =>
-          ((Continuation.certifiedHistoryComputation rightModulus rightState rightRequest).substituteChecked
+          Protocol.bind (Continuation.certifiedHistoryComputationWith rightModulus rightState rightRequest
             (rightHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-              equivalent leftCoherent rightCoherent)).bind fun second =>
+              equivalent leftCoherent rightCoherent)) fun second =>
             match second with
             | .error invalid => .pure (.error invalid)
             | .ok execution => match execution.value with
               | .error invalid => .pure (.error (.right invalid))
               | .ok right =>
-                  (Program.substituteChecked
-                    (jointHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest
-                      budget equivalent leftCoherent rightCoherent left right)
-                    (Joint.computation left.val.1 right.val.1 pointRequest budget equivalent
-                      leftCoherent rightCoherent)).map
-                        fun third =>
+                  Protocol.map (fun (third : Except _ (Basic.Execution _ _ (Except _ _))) =>
                     match third with
                     | .error invalid => .error invalid
                     | .ok execution => match execution.value with
                       | .error invalid => .error (.joint left right invalid)
-                      | .ok result => .ok ⟨left, right, result⟩
+                      | .ok result => .ok ⟨left, right, result⟩)
+                    (Joint.computationWith left.val.1 right.val.1 pointRequest budget equivalent
+                      leftCoherent rightCoherent
+                      (jointHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest
+                        budget equivalent leftCoherent rightCoherent left right))
 
 /-- Original left replies recover the complete first history execution. -/
 theorem leftProgram_original [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)] :
-    (((Continuation.certifiedHistoryComputation leftModulus leftState leftRequest).substituteChecked
+    ((Continuation.certifiedHistoryComputationWith leftModulus leftState leftRequest
       (leftHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-        equivalent leftCoherent rightCoherent)).protocol.run
+        equivalent leftCoherent rightCoherent)).run
       (originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)).value =
-      .ok ((Continuation.certifiedHistoryComputation leftModulus leftState leftRequest).protocol.run
+      .ok ((Continuation.certifiedHistoryComputation leftModulus leftState leftRequest).run
         (Continuation.originalReplyAll (Preparation.prepare leftModulus leftRequest)
           (Producer.effectiveBank leftState.1 ((producer leftModulus).retainedReadings leftState.2)) leftRequest)) := by
-  apply Program.substituteChecked_value
+  apply Continuation.certifiedHistoryComputationWith_run
   intro question
   rfl
 
 /-- Original right replies recover the complete second history execution. -/
 theorem rightProgram_original [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)] :
-    (((Continuation.certifiedHistoryComputation rightModulus rightState rightRequest).substituteChecked
+    ((Continuation.certifiedHistoryComputationWith rightModulus rightState rightRequest
       (rightHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-        equivalent leftCoherent rightCoherent)).protocol.run
+        equivalent leftCoherent rightCoherent)).run
       (originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)).value =
-      .ok ((Continuation.certifiedHistoryComputation rightModulus rightState rightRequest).protocol.run
+      .ok ((Continuation.certifiedHistoryComputation rightModulus rightState rightRequest).run
         (Continuation.originalReplyAll (Preparation.prepare rightModulus rightRequest)
           (Producer.effectiveBank rightState.1 ((producer rightModulus).retainedReadings rightState.2))
           rightRequest)) := by
-  apply Program.substituteChecked_value
+  apply Continuation.certifiedHistoryComputationWith_run
   intro question
   rfl
 
@@ -261,16 +268,14 @@ theorem rightProgram_original [DecidableEq (NumericalPoint leftSource)] [Decidab
 theorem jointProgram_original [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)]
     (left : Continuation.CertifiedState leftModulus leftState leftRequest)
     (right : Continuation.CertifiedState rightModulus rightState rightRequest) :
-    ((Program.substituteChecked
+    ((Joint.computationWith left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent
       (jointHandler leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-        equivalent leftCoherent rightCoherent left right)
-      (Joint.computation left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent)).protocol.run
+        equivalent leftCoherent rightCoherent left right)).run
       (originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)).value =
-      .ok ((Program.protocol
-        (Joint.computation left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent)).run
-          (Joint.originalReply left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent)) := by
-  apply Program.substituteChecked_value
+      .ok ((Joint.computation left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent).run
+        (Joint.originalReply left.val.1 right.val.1 pointRequest budget equivalent leftCoherent rightCoherent)) := by
+  apply Joint.computationWith_run
   intro question
   rfl
 
@@ -285,7 +290,7 @@ abbrev originalRight : Continuation.CertifiedState rightModulus rightState right
 /-- Original execution returns both complete requested histories and their original joint comparison. -/
 theorem computation_original [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)] :
     ((computation leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-      equivalent leftCoherent rightCoherent).protocol.run
+      equivalent leftCoherent rightCoherent).run
       (originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent)).value =
       .ok ⟨originalLeft leftModulus leftState leftRequest, originalRight rightModulus rightState rightRequest,
@@ -295,13 +300,16 @@ theorem computation_original [DecidableEq (NumericalPoint leftSource)] [Decidabl
           requestJointReadings (commonReadings left right pointRequest) budget equivalent
             leftCoherent rightCoherent⟩⟩ := by
   unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value, leftProgram_original]
+  rw [Protocol.bind_run_value, leftProgram_original]
   dsimp only
   rw [Continuation.certifiedHistoryComputation_original]
-  rw [Program.bind_execution, Protocol.bind_run_value, rightProgram_original]
+  rw [Protocol.bind_run_value, rightProgram_original]
   dsimp only
   rw [Continuation.certifiedHistoryComputation_original]
-  rw [Program.map_execution, Protocol.map_run_value, jointProgram_original]
+  rw [Protocol.map_run_value,
+    jointProgram_original leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
+      equivalent leftCoherent rightCoherent (originalLeft leftModulus leftState leftRequest)
+        (originalRight rightModulus rightState rightRequest)]
   dsimp only
   rw [Joint.computation_original]
 
@@ -311,7 +319,7 @@ theorem computation_replay [DecidableEq (NumericalPoint leftSource)] [DecidableE
       budget equivalent leftCoherent rightCoherent
     let oracle := originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest
       budget equivalent leftCoherent rightCoherent
-    program.protocol.replayExact (program.protocol.run oracle).trace =
+    program.replayExact (program.run oracle).trace =
       .ok (.ok ⟨originalLeft leftModulus leftState leftRequest, originalRight rightModulus rightState rightRequest,
         let left := (originalLeft leftModulus leftState leftRequest).val.1
         let right := (originalRight rightModulus rightState rightRequest).val.1
@@ -322,8 +330,8 @@ theorem computation_replay [DecidableEq (NumericalPoint leftSource)] [DecidableE
     budget equivalent leftCoherent rightCoherent
   let oracle := originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest
     budget equivalent leftCoherent rightCoherent
-  change program.protocol.replayExact (program.protocol.run oracle).trace = _
-  rw [program.protocol.replayExact_run, computation_original]
+  change program.replayExact (program.run oracle).trace = _
+  rw [program.replayExact_run, computation_original]
 
 /-- Replies outside the combined trace preserve both returned histories and their complete comparison. -/
 theorem payload_erasure [DecidableEq (NumericalPoint leftSource)] [DecidableEq (NumericalPoint rightSource)]
@@ -335,10 +343,10 @@ theorem payload_erasure [DecidableEq (NumericalPoint leftSource)] [DecidableEq (
       budget equivalent leftCoherent rightCoherent
     let oracle := originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest
       budget equivalent leftCoherent rightCoherent
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle :=
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle :=
   (computation leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
-    equivalent leftCoherent rightCoherent).protocol.annotation_erasure
+    equivalent leftCoherent rightCoherent).annotation_erasure
       (originalReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent) payload outside
 
@@ -346,12 +354,12 @@ theorem payload_erasure [DecidableEq (NumericalPoint leftSource)] [DecidableEq (
 theorem Result.answers_difference_le
     (result : Result leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget)
     (leftAnswer rightAnswer : Fraction.Rational)
-    (leftInside : (integralBound result.1.val.1.cells).Contains leftAnswer)
-    (rightInside : (integralBound result.2.1.val.1.cells).Contains rightAnswer) :
+    (leftInside : (integralBound result.left.val.1.cells).Contains leftAnswer)
+    (rightInside : (integralBound result.right.val.1.cells).Contains rightAnswer) :
     Fraction.abs (leftAnswer - rightAnswer) ≤
-      (integralBound result.1.val.1.cells).width + (integralBound result.2.1.val.1.cells).width +
+      (integralBound result.left.val.1.cells).width + (integralBound result.right.val.1.cells).width +
         (pointRequest.tolerance + pointRequest.tolerance + budget.tolerance) :=
-  result.2.2.2.answers_difference_le leftAnswer rightAnswer leftInside rightInside
+  result.result.2.answers_difference_le leftAnswer rightAnswer leftInside rightInside
 
 end Purelib.Integration.NumericalFrontier.Common.Observation.Independent.History
 

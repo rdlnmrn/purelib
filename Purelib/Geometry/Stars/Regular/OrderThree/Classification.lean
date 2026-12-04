@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Geometry.Plane.Line.Spread.Realization
 import Purelib.Geometry.Stars.Regular.OrderThree.Construction
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Squares
 import Purelib.Geometry.Plane.Line.Basic
@@ -13,8 +12,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -32,7 +30,7 @@ open Purelib.Geometry.Stars.Regular
 open Purelib.Geometry.Stars.Regular.OrderThree
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Theorem 95: regular stars of order three

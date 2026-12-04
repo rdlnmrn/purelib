@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Variation
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Roots.Sampling.Jet
@@ -307,7 +305,8 @@ theorem sourceObservation_pair (samples : Samples layer regular increment admitt
     (samples.requests.get node).val.pair.source.observation := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_sourceObservation, (samples.requests.get node).val.core_eq]
+  rewrite (config := {transparency := .default})
+    [SampledJet.castPoint_sourceObservation, (samples.requests.get node).val.core_eq]
   exact Roots.Sampling.Jet.ofPair_sourceObservation _ _
 
 /-- The distinct target observation survives its same original cached core's exact spatial-index transport. -/
@@ -316,7 +315,8 @@ theorem targetObservation_pair (samples : Samples layer regular increment admitt
     (samples.requests.get node).val.pair.target.observation := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_targetObservation, (samples.requests.get node).val.core_eq]
+  rewrite (config := {transparency := .default})
+    [SampledJet.castPoint_targetObservation, (samples.requests.get node).val.core_eq]
   exact Roots.Sampling.Jet.ofPair_targetObservation _ _
 
 /-- The physical-node source retains its exact original square-comparison sampling index. -/
@@ -325,7 +325,8 @@ theorem sourceIndex_pair (samples : Samples layer regular increment admitted non
     (samples.requests.get node).val.pair.source.comparison.leftIndex := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_sourceIndex, (samples.requests.get node).val.core_eq]
+  rewrite (config := {transparency := .default})
+    [SampledJet.castPoint_sourceIndex, (samples.requests.get node).val.core_eq]
   exact Roots.Sampling.Jet.ofPair_sourceIndex _ _
 
 /-- The independent target square-comparison sampling index remains owned by the identical cached pair. -/
@@ -334,7 +335,8 @@ theorem targetIndex_pair (samples : Samples layer regular increment admitted non
     (samples.requests.get node).val.pair.target.comparison.leftIndex := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_targetIndex, (samples.requests.get node).val.core_eq]
+  rewrite (config := {transparency := .default})
+    [SampledJet.castPoint_targetIndex, (samples.requests.get node).val.core_eq]
   exact Roots.Sampling.Jet.ofPair_targetIndex _ _
 
 /-- A node's transported jet retains the source floor of its identical original paid geometric pair. -/
@@ -344,7 +346,7 @@ theorem sourceFloor_pair (samples : Samples layer regular increment admitted non
       (samples.requests.get node).val.pair.clearance.sourceFloor := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_sourceFloor]
+  rewrite (config := {transparency := .default}) [SampledJet.castPoint_sourceFloor]
   exact (congrArg (fun jet : Roots.Sampling.Jet.Core (samples.roots.get node).val =>
     jet.clearance.sourceFloor) (samples.requests.get node).val.core_eq).trans
       (Roots.Sampling.Jet.ofPair_sourceFloor (samples.requests.get node).val.pair rfl)
@@ -356,7 +358,7 @@ theorem targetFloor_pair (samples : Samples layer regular increment admitted non
       (samples.requests.get node).val.pair.clearance.targetFloor := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_targetFloor]
+  rewrite (config := {transparency := .default}) [SampledJet.castPoint_targetFloor]
   exact (congrArg (fun jet : Roots.Sampling.Jet.Core (samples.roots.get node).val =>
     jet.clearance.targetFloor) (samples.requests.get node).val.core_eq).trans
       (Roots.Sampling.Jet.ofPair_targetFloor (samples.requests.get node).val.pair rfl)
@@ -367,7 +369,7 @@ theorem sumFloor_pair (samples : Samples layer regular increment admitted nonzer
     (samples.jets.get node).val.clearance.sumFloor = (samples.requests.get node).val.pair.clearance.sumFloor := by
   rewrite [samples.jet_eq]
   unfold core
-  rewrite [SampledJet.castPoint_sumFloor]
+  rewrite (config := {transparency := .default}) [SampledJet.castPoint_sumFloor]
   exact (congrArg (fun jet : Roots.Sampling.Jet.Core (samples.roots.get node).val =>
     jet.clearance.sumFloor) (samples.requests.get node).val.core_eq).trans
       (Roots.Sampling.Jet.ofPair_sumFloor (samples.requests.get node).val.pair rfl)

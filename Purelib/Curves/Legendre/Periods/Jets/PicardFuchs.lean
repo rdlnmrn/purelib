@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Schedule.Common
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Jets.Basic
@@ -21,7 +21,6 @@ public import Purelib.Integration.Program.Comparison.Scheduled
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -29,6 +28,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Approximation
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
@@ -43,7 +43,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 
-open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Schedule
 
@@ -159,7 +158,7 @@ def picardFuchsResidual_equivalent_geometric {parameter : Data.Gaussian.Basic.Ca
 theorem picardFuchsResidual_error_le {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame parameter}
     (jet : Jets.Basic.SynchronizedPeriodJet frame) (index : Nat) :
     Data.Gaussian.Norm.Basic.normSq ((picardFuchsResidualGeometric jet).sample index) ≤
-      Geometric.Basic.quarterRadius 1 index := by
+      quarterRadius 1 index := by
   dsimp only [picardFuchsResidualGeometric, picardFuchsSecondGeometric, picardFuchsFirstGeometric]
   simp only [GeometricApproximation.sub_sample, GeometricApproximation.add_sample,
     GeometricApproximation.mul_sample, GeometricApproximation.exact_sample, RefinementProgram.geometric_sample]
@@ -198,7 +197,7 @@ def picardFuchsResidualProgram {parameter : Data.Gaussian.Basic.Canonical} {fram
     exact picardFuchsResidualModels_integralSample jet index) (by
     intro index
     rw [picardFuchsResidualModels_aggregateAllowance]
-    exact Geometric.Basic.quarterRadius_nonneg (picardFuchsResidualGeometric jet).errorScale_nonneg index)
+    exact quarterRadius_nonneg (picardFuchsResidualGeometric jet).errorScale_nonneg index)
 
 /-- Read the retained actual whole-cycle scalar program sample. -/
 theorem picardFuchsResidualProgram_integralSample {parameter : Data.Gaussian.Basic.Canonical}
@@ -263,6 +262,10 @@ def picardFuchsBudget {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths
     (Budget.JetErrorBudget.synchronizationScale_nonnegative comparison.leftCarrier.errorScale_nonneg
       comparison.rightCarrier.errorScale_nonneg)
 
+section
+
+attribute [local irreducible] picardFuchsResidual
+
 set_option genInjectivity false in
 /-- Finite analytic evidence which realizes the fixed symbolic `picardFuchsReduction` on the synchronized period jet. -/
 structure PicardFuchsCertificate {parameter :
@@ -286,9 +289,11 @@ structure PicardFuchsCertificate {parameter :
             (schedule.targetIndex request)).integralSample -
           ((RefinementProgram.ofCoherentNamed primitive.integralSum).model
             (schedule.comparisonIndex request)).integralSample) <=
-      Geometric.Basic.quarterRadius budget.total request
+      quarterRadius budget.total request
 
 constructive_injectivity PicardFuchsCertificate
+
+end
 
 namespace PicardFuchsCertificate
 
@@ -327,7 +332,7 @@ def ofJet {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame param
       comparison := comparison
       schedule_eq := rfl
       residual_samples_close := fun request => (comparison.samples_close request).trans
-        (Geometric.Basic.quarterRadius_scale_mono
+        (quarterRadius_scale_mono
           (Budget.JetErrorBudget.one_le_total budget (by exact le_refl 1)) request) }
 
 /-- The finite comparison identifies the actual residual with the exact primitive dictated by the polynomial reduction.

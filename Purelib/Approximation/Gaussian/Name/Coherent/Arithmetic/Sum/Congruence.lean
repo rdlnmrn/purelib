@@ -7,7 +7,6 @@ public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum.Congruence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum
-import Purelib.Approximation.Gaussian.Sequence.Name
 
 /-!
 # Addition of coherent names respects finite equivalence

@@ -8,7 +8,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -23,7 +22,7 @@ open Purelib.Geometry.Plane.Point
 
 open Purelib.Geometry.Quadrilaterals
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §§3.7–3.8: affine combinations

@@ -1,8 +1,6 @@
 module
 import Purelib.Data.Int.Order
 import Purelib.Data.Nat.Subtraction
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Int.Interval
 import Purelib.Data.List.Flatten

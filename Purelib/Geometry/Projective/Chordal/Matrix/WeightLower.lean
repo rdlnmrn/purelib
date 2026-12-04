@@ -14,7 +14,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Gaussian.Norm
 

@@ -81,7 +81,9 @@ abbrev source (retry : Request input) :=
 
 /-- Resume the original pending point and its untouched common suffix. -/
 def computation (retry : Request input) :=
-  (source input retry).substituteChecked (Numerical.commonHandler input retry.production)
+  Points.Resume.computationRecorded (depth input retry.production) (left input retry.production)
+    retry.numerical.state.1 (effectiveLeft input retry.production) (effectiveRight input retry.numerical)
+    input.pointRequest (Numerical.commonForward input retry.production) retry.savedLeft retry.savedRight retry.stopped
 
 /-- Decode the replies actually supplied to this original retry's mixed source operations. -/
 @[expose] def sourceOracle (retry : Request input) (oracle : Numerical.Question input → Numerical.Reply input) :
@@ -90,21 +92,21 @@ def computation (retry : Request input) :=
 
 /-- The outer retry trace is exactly the forwarded original source trace, with each actual reply retained. -/
 theorem computation_trace (retry : Request input) (oracle : Numerical.Question input → Numerical.Reply input) :
-    ((computation input retry).protocol.run oracle).trace =
-      ((source input retry).protocol.run (sourceOracle input retry oracle)).trace.map (fun exchange =>
+    ((computation input retry).run oracle).trace =
+      ((source input retry).run (sourceOracle input retry oracle)).trace.map (fun exchange =>
         ⟨Numerical.commonQuestion input retry.production exchange.query,
           oracle (Numerical.commonQuestion input retry.production exchange.query)⟩) := by
-  unfold computation
-  change (((source input retry).substituteChecked
-    (Program.forward (Numerical.commonQuestion input retry.production)
-      (fun _ answer => Numerical.commonAnswer input retry.production answer))).protocol.run oracle).trace = _
-  exact Program.substituteChecked_forward_trace (Numerical.commonQuestion input retry.production)
-    (fun _ answer => Numerical.commonAnswer input retry.production answer) (source input retry) oracle
+  unfold computation source sourceOracle
+  apply Points.Resume.computationRecorded_trace
+  · intro question
+    exact Numerical.commonForward_value input retry.production oracle question
+  · intro question
+    exact Numerical.commonForward_trace input retry.production oracle question
 
 /-- The displayed outer and original source traces charge exactly the same number of requests. -/
 theorem computation_requestCount (retry : Request input) (oracle : Numerical.Question input → Numerical.Reply input) :
-    ((computation input retry).protocol.run oracle).trace.length =
-      ((source input retry).protocol.run (sourceOracle input retry oracle)).trace.length := by
+    ((computation input retry).run oracle).trace.length =
+      ((source input retry).run (sourceOracle input retry oracle)).trace.length := by
   rw [computation_trace]
   exact Purelib.Data.List.Map.length_map _ _
 
@@ -167,29 +169,30 @@ theorem pointBudget_le (retry : Request input)
 
 /-- Original combined replies return the complete original resumed common execution. -/
 theorem computation_original (retry : Request input) :
-    ((computation input retry).protocol.run (Numerical.originalReply input)).value =
+    ((computation input retry).run (Numerical.originalReply input)).value =
       .ok ((Points.Resume.computation (depth input retry.production) (left input retry.production)
         retry.numerical.state.1 (effectiveLeft input retry.production) (effectiveRight input retry.numerical)
-        input.pointRequest retry.savedLeft retry.savedRight retry.stopped).protocol.run
+        input.pointRequest retry.savedLeft retry.savedRight retry.stopped).run
           (fun question => some (Points.original (depth input retry.production) question))) := by
   unfold computation
-  apply Program.substituteChecked_value
+  apply Points.Resume.computationRecorded_run
   intro question
-  exact Numerical.commonHandler_original input retry.production question
+  rw [Numerical.commonForward_value]
+  rfl
 
 /-- Exact replay preserves the complete original retry execution and its retained progress. -/
 theorem replay (retry : Request input) (oracle : Numerical.Question input → Numerical.Reply input) :
-    (computation input retry).protocol.replayExact ((computation input retry).protocol.run oracle).trace =
-      .ok ((computation input retry).protocol.run oracle).value :=
-  (computation input retry).protocol.replayExact_run oracle
+    (computation input retry).replayExact ((computation input retry).run oracle).trace =
+      .ok ((computation input retry).run oracle).value :=
+  (computation input retry).replayExact_run oracle
 
 /-- Changing replies outside the actual retry trace preserves the complete returned work. -/
 theorem payload_erasure (retry : Request input) (oracle : Numerical.Question input → Numerical.Reply input)
     {Payload : Type} (payload : Payload) (outside : Payload → Numerical.Question input → Numerical.Reply input) :
-    (computation input retry).protocol.run (Boundary.Trace.overlay
-      ((computation input retry).protocol.run oracle).trace (outside payload)) =
-        (computation input retry).protocol.run oracle :=
-  (computation input retry).protocol.annotation_erasure oracle payload outside
+    (computation input retry).run (Boundary.Trace.overlay
+      ((computation input retry).run oracle).trace (outside payload)) =
+        (computation input retry).run oracle :=
+  (computation input retry).annotation_erasure oracle payload outside
 
 end Purelib.Integration.Exponential.Program.Source.Observation.Runner.Numerical.Retry
 

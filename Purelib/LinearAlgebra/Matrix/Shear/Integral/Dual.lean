@@ -9,7 +9,6 @@ public import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
 import Purelib.LinearAlgebra.Vector.IntCast
 import Purelib.LinearAlgebra.Vector.Update
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 section
@@ -133,14 +132,14 @@ theorem transpose_dual (shear : Shear first last) (values : Data.Vector K
   rw [left, right, dual, Update.bump_apply, Update.bump_apply,
     Update.bump_apply, Update.bump_apply]
   by_cases atFirst : index = first
-  · rw [if_pos atFirst, if_pos atFirst]
+  · rw [ite_eq_left atFirst, ite_eq_left atFirst]
     by_cases atLast : index = last
-    · rw [if_pos atLast, if_pos atLast]; ring1
-    · rw [if_neg atLast, if_neg atLast]; ring1
-  · rw [if_neg atFirst, if_neg atFirst]
+    · rw [ite_eq_left atLast, ite_eq_left atLast]; ring1
+    · rw [ite_eq_right atLast, ite_eq_right atLast]; ring1
+  · rw [ite_eq_right atFirst, ite_eq_right atFirst]
     by_cases atLast : index = last
-    · rw [if_pos atLast, if_pos atLast]; ring1
-    · rw [if_neg atLast, if_neg atLast]; ring1
+    · rw [ite_eq_left atLast, ite_eq_left atLast]; ring1
+    · rw [ite_eq_right atLast, ite_eq_right atLast]; ring1
 
 /-- The dual action undoes the transpose action on every structural vector. -/
 theorem dual_transpose (shear : Shear first last) (values : Data.Vector K
@@ -158,14 +157,14 @@ theorem dual_transpose (shear : Shear first last) (values : Data.Vector K
   rw [left, right, transpose, Update.bump_apply, Update.bump_apply,
     Update.bump_apply, Update.bump_apply]
   by_cases atFirst : index = first
-  · rw [if_pos atFirst, if_pos atFirst]
+  · rw [ite_eq_left atFirst, ite_eq_left atFirst]
     by_cases atLast : index = last
-    · rw [if_pos atLast, if_pos atLast]; ring1
-    · rw [if_neg atLast, if_neg atLast]; ring1
-  · rw [if_neg atFirst, if_neg atFirst]
+    · rw [ite_eq_left atLast, ite_eq_left atLast]; ring1
+    · rw [ite_eq_right atLast, ite_eq_right atLast]; ring1
+  · rw [ite_eq_right atFirst, ite_eq_right atFirst]
     by_cases atLast : index = last
-    · rw [if_pos atLast, if_pos atLast]; ring1
-    · rw [if_neg atLast, if_neg atLast]; ring1
+    · rw [ite_eq_left atLast, ite_eq_left atLast]; ring1
+    · rw [ite_eq_right atLast, ite_eq_right atLast]; ring1
 
 /-- Applying the dual shear to both vectors preserves the pairing with the transformed matrix. -/
 theorem pairing_dual (shear : Shear first last) (matrix :
@@ -182,15 +181,6 @@ end
 
 section
 public section
-
-/-!
-# Integer weights of the actual transformed cycle rows
-
-The inverse of the dual coordinate map is the transpose of the ordinary
-basis change. Applying it to coordinate unit vectors therefore constructs
-integer rows for linear combinations of cycles. Pairing those rows with the
-original values evaluates the corresponding row of the final handle form.
--/
 
 namespace Purelib.LinearAlgebra.Matrix.Integral.Shear
 
@@ -214,15 +204,6 @@ end
 
 section
 public section
-
-/-!
-# Constructive integral row spanning from a retained unit normal form
-
-Only the finitely many unused-coordinate kernel tests are required.
-Transform the requested row, solve each disjoint unit handle, and apply
-the retained transpose changes backwards. All coefficients are integers;
-there is no field division, search, quotient, or choice of a preimage.
--/
 
 namespace Purelib.LinearAlgebra.Matrix.Integral.Shear
 

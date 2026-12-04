@@ -4,6 +4,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Natural
 import Purelib.Polynomial.Ascending.Rational.Basic
 public import Purelib.Polynomial.Ascending.Rational.Derivative
+public import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
@@ -180,6 +181,55 @@ theorem derivative_antiderivative (constant :
           CoefficientPolynomial) =
         ⟨coefficients⟩
       rw [derivativeFrom_integrateCoefficients 1 (by decide) coefficients]
+open Purelib.Polynomial.Ascending.Rational
+
+/-- Positive degree divisions recover the same original list from its retained derivative weights. -/
+theorem integrateCoefficients_derivativeFrom :
+    ∀ (degree : Nat) (_positive : 0 < degree) coefficients,
+      integrateCoefficients degree (Derivative.derivativeFrom degree coefficients) = coefficients
+  | _, _, [] => rfl
+  | degree, positive, coefficient :: remaining => by
+      dsimp only [Derivative.derivativeFrom, integrateCoefficients]
+      have head : ((degree : Fraction.Rational) * coefficient) / (degree : Fraction.Rational) = coefficient := by
+        change ((degree : Fraction.Rational) * coefficient) * (degree : Fraction.Rational)⁻¹ = coefficient
+        rewrite [Fraction.Field.mul_comm (degree : Fraction.Rational) coefficient, Fraction.Field.mul_assoc,
+          Fraction.Field.mul_inv_cancel _ (Natural.degreeCast_ne_zero degree positive), Fraction.Field.mul_one_direct]
+        rfl
+      exact congrArg₂ List.cons head (integrateCoefficients_derivativeFrom (degree + 1) (Nat.succ_pos degree)
+        remaining)
+
+/-- Each integrated coefficient reads its original entry divided by the same displayed shifted degree. -/
+theorem coefficient_integrateCoefficients : ∀ (degree : Nat) coefficients index,
+    Basic.coefficientCoefficients (integrateCoefficients degree coefficients) index =
+      Basic.coefficientCoefficients coefficients index / ((degree + index : Nat) : Fraction.Rational)
+  | degree, [], index => by
+      dsimp only [integrateCoefficients]
+      rewrite [Basic.coefficientCoefficients_nil]
+      change (0 : Fraction.Rational) = 0 * (((degree + index : Nat) : Fraction.Rational)⁻¹)
+      exact (Fraction.Field.zero_mul_direct _).symm
+  | _, _ :: _, 0 => rfl
+  | degree, _ :: remaining, index + 1 => by
+      change Basic.coefficientCoefficients (integrateCoefficients (degree + 1) remaining) index =
+        Basic.coefficientCoefficients remaining index / ((degree + (index + 1) : Nat) : Fraction.Rational)
+      have same : degree + 1 + index = degree + (index + 1) := by omega0
+      exact (coefficient_integrateCoefficients (degree + 1) remaining index).trans
+        (congrArg (fun weight : Nat => Basic.coefficientCoefficients remaining index / (weight : Fraction.Rational))
+          same)
+
+/-- Equal original zero-padded coefficient readings give equal integrated readings with the same supplied constant. -/
+theorem coefficientwise_antiderivative (constant : Fraction.Rational) {left right : CoefficientPolynomial}
+    (same : Coefficientwise.CoefficientwiseEqual left right) :
+    Coefficientwise.CoefficientwiseEqual (antiderivative constant left) (antiderivative constant right) := by
+  intro degree
+  cases degree with
+  | zero => rfl
+  | succ degree =>
+      change Basic.coefficientCoefficients (integrateCoefficients 1 left.coefficients) degree =
+        Basic.coefficientCoefficients (integrateCoefficients 1 right.coefficients) degree
+      rewrite [coefficient_integrateCoefficients 1 left.coefficients degree,
+        coefficient_integrateCoefficients 1 right.coefficients degree]
+      exact congrArg (fun value : Fraction.Rational => value / ((1 + degree : Nat) : Fraction.Rational)) (same degree)
+
 end Purelib.Polynomial.Ascending.Rational.Antiderivative
 
 end

@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Approximation.Name
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

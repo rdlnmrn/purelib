@@ -25,7 +25,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Integration.RectangularStitchedPerimeter
 import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid

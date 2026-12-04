@@ -10,9 +10,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 public import Purelib.Polynomial.Dense.Gaussian.Coefficients.LeadingSplit
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.Tail
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -30,7 +28,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free global winding on a finite constructive square

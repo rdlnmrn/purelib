@@ -47,7 +47,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -210,7 +209,7 @@ Its last parameter equals the retained source block's last parameter. -/
 theorem horizontalJunctions_last : (fragment).parameters (Fin.last (fragment).vertices) =
     (blocks.get (Fin.cast left.boundaryColumns_eq column.castSucc)).lastParameter := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- Read the cached horizontal owner-junction fragment.
@@ -218,7 +217,7 @@ theorem horizontalJunctions_last : (fragment).parameters (Fin.last (fragment).ve
 Its retained orientation is forward along the stationary source parameter. -/
 theorem horizontalJunctions_forward : (fragment).forward = true := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- Read the cached horizontal owner-junction fragment.
@@ -226,7 +225,7 @@ theorem horizontalJunctions_forward : (fragment).forward = true := by
 It retains exactly one step between the two original owner readings. -/
 theorem horizontalJunctions_vertices : (fragment).vertices = 1 := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- Read the cached horizontal owner-junction fragment.
@@ -234,7 +233,7 @@ theorem horizontalJunctions_vertices : (fragment).vertices = 1 := by
 Its original source-parameter width is zero. -/
 theorem horizontalJunctions_sourceWidth : (fragment).sourceWidth ≤ 0 := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.horizontalJunction_sourceWidth trace column _ sourceFirst sourceLast budget owners later original
 
 end
@@ -298,7 +297,7 @@ Its last parameter equals the retained source block's last parameter. -/
 theorem verticalJunctions_last : (fragment).parameters (Fin.last (fragment).vertices) =
     (blocks.get (Fin.cast left.boundaryRows_eq row.castSucc)).lastParameter := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- Read the cached vertical owner-junction fragment.
@@ -306,7 +305,7 @@ theorem verticalJunctions_last : (fragment).parameters (Fin.last (fragment).vert
 Its retained orientation is forward along the stationary source parameter. -/
 theorem verticalJunctions_forward : (fragment).forward = true := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- Read the cached vertical owner-junction fragment.
@@ -314,7 +313,7 @@ theorem verticalJunctions_forward : (fragment).forward = true := by
 It retains exactly one step between the two original owner readings. -/
 theorem verticalJunctions_vertices : (fragment).vertices = 1 := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- Read the cached vertical owner-junction fragment.
@@ -322,7 +321,7 @@ theorem verticalJunctions_vertices : (fragment).vertices = 1 := by
 Its original source-parameter width is zero. -/
 theorem verticalJunctions_sourceWidth : (fragment).sourceWidth ≤ 0 := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.verticalJunction_sourceWidth trace row _ sourceFirst sourceLast budget owners later original
 
 end

@@ -6,7 +6,6 @@ public import Purelib.Data.List.Search
 import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 
 /-! # Actual first cell-corner occurrences on a retained clear grid
@@ -165,22 +164,32 @@ private theorem corner_exists (grid : ClearGrid polynomial ambient) (proper : am
 
 end Existence
 
+set_option genInjectivity false in
 /-- One pure cell-list materialization, whole first occurrence, corner choice and original prefix.
 
 The cell list is newly computed once, rather than treated as a stored grid
 field. All later readers consume this retained list and selected metadata.
 The returned walk is the same cell boundary's original ordered prefix.
 -/
-abbrev CornerLocation (grid : ClearGrid polynomial ambient) (point : Canonical) :=
-  Σ cells : {value : List (Cell polynomial ambient) // value = grid.cells},
-  Σ selected : {value : Search.Occurrence (fun cell : Cell polynomial ambient => cell.IsCorner point) cells.val //
-    Search.firstOccurrence (fun cell => cell.IsCorner point)
-      (fun cell => cell.decideCorner point) cells.val = some value},
-  Σ corner : {value : {index : Fin 4 // point = selected.val.entry.cornerPoint index} //
-    value = selected.val.entry.chooseCorner point selected.val.accepted},
-  {walk : (finish : Canonical) × Walks.Walk grid selected.val.entry.box.anchor finish //
-    walk = selected.val.entry.cornerPrefix
-      (Eq.mp (congrArg (fun values => selected.val.entry ∈ values) cells.property) selected.val.member) corner.val.val}
+structure CornerLocation (grid : ClearGrid polynomial ambient) (point : Canonical) where
+  /-- The one newly materialized original Cartesian list. -/
+  cells : List (Cell polynomial ambient)
+  /-- The retained pure cell list is the whole original Cartesian factory. -/
+  cells_eq : cells = grid.cells
+  /-- The complete original first-match occurrence on that retained list. -/
+  selected : Search.Occurrence (fun cell : Cell polynomial ambient => cell.IsCorner point) cells
+  /-- The complete selected occurrence is the actual first-match result on that SAME list. -/
+  selected_eq : Search.firstOccurrence (fun cell : Cell polynomial ambient => cell.IsCorner point)
+    (fun cell => cell.decideCorner point) cells = some selected
+  /-- The whole cached finite choice with its actual point-incidence certificate. -/
+  choice : {index : Fin 4 // point = selected.entry.cornerPoint index}
+  /-- The complete corner choice is its original finite scalar-decision result. -/
+  corner_eq : choice = selected.entry.chooseCorner point selected.accepted
+  /-- The complete original ordered prefix result without rerunning its factory. -/
+  walk : (finish : Canonical) × Walks.Walk grid selected.entry.box.anchor finish
+  /-- The stored prefix is the original whole ordered corner-prefix factory. -/
+  walk_eq : walk = selected.entry.cornerPrefix
+    (Eq.mp (congrArg (fun values => selected.entry ∈ values) cells_eq) selected.member) choice.val
 
 /-- Materialize one actual cell-list value and retain its first accepted corner occurrence.
 
@@ -199,51 +208,24 @@ def locateCorner (grid : ClearGrid polynomial ambient) (proper : ambient.Proper)
     (fun cell => cell.decideCorner point) cells (corner_exists grid proper bounds point member)
   let corner := selected.val.entry.chooseCorner point selected.val.accepted
   let walk := selected.val.entry.cornerPrefix selected.val.member corner.val
-  ⟨⟨cells, rfl⟩, selected, ⟨corner, rfl⟩, ⟨walk, rfl⟩⟩
+  ⟨cells, rfl, selected.val, selected.property, corner, rfl, walk, rfl⟩
 
 namespace CornerLocation
 
 variable {grid : ClearGrid polynomial ambient} {point : Canonical} (located : CornerLocation grid point)
 
-/-- Read the one newly materialized original Cartesian list. -/
-abbrev cells : List (Cell polynomial ambient) := located.1.val
-
-/-- Read the complete original first-match occurrence on that retained list. -/
-abbrev selected : Search.Occurrence (fun cell : Cell polynomial ambient => cell.IsCorner point) located.cells :=
-  located.2.1.val
-
 /-- Read the SAME selected cell with all four original line payloads. -/
 abbrev cell : Cell polynomial ambient := located.selected.entry
 
-/-- Read the whole cached finite choice with its actual point-incidence certificate. -/
-abbrev choice : {index : Fin 4 // point = located.cell.cornerPoint index} := located.2.2.1.val
-
 /-- Read the cached finite corner choice. -/
-abbrev corner : Fin 4 := located.2.2.1.val.val
-
-/-- Read the complete original ordered prefix result without rerunning its factory. -/
-abbrev walk : (finish : Canonical) × Walks.Walk grid located.cell.box.anchor finish := located.2.2.2.val
-
-/-- The retained pure cell list is the whole original Cartesian factory. -/
-theorem cells_eq : located.cells = grid.cells := located.1.property
-
-/-- The complete selected occurrence is the actual first-match result on that SAME list. -/
-theorem selected_eq : Search.firstOccurrence (fun cell : Cell polynomial ambient => cell.IsCorner point)
-    (fun cell => cell.decideCorner point) located.cells = some located.selected := located.2.1.property
+abbrev corner : Fin 4 := located.choice.val
 
 /-- The selected whole cell is a genuine member of the original grid-cell family. -/
 theorem member : located.cell ∈ grid.cells :=
   Eq.mp (congrArg (fun values => located.cell ∈ values) located.cells_eq) located.selected.member
 
 /-- The selected corner equality is geometric incidence only. -/
-theorem point_eq : point = located.cell.cornerPoint located.corner := located.2.2.1.val.property
-
-/-- The complete corner choice is its original finite scalar-decision result. -/
-theorem corner_eq : located.choice = located.cell.chooseCorner point located.selected.accepted :=
-  located.2.2.1.property
-
-/-- The stored prefix is the original whole ordered corner-prefix factory. -/
-theorem walk_eq : located.walk = located.cell.cornerPrefix located.member located.corner := located.2.2.2.property
+theorem point_eq : point = located.cell.cornerPoint located.corner := located.choice.property
 
 /-- The SAME prefix finishes at this actual queried geometric point. -/
 theorem walk_point : located.walk.1 = point :=

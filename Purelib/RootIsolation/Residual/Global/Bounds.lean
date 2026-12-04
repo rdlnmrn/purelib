@@ -18,7 +18,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.LeadingSplit
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.Tail
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -230,10 +229,9 @@ public theorem outside_residual_lower_annulus
 /-- Beyond twice the squared large-square radius, the polynomial's squared residual norm exceeds its computed dominance
 margin.
 
-The finite leading-term estimate assumes natural degree at least two. -/
+The finite leading-term estimate uses positive natural degree. -/
 public theorem outside_residual_lower_far
-    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreeAtLeastTwo : 2 ≤
-      p.natDegree)
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
     {sample : Gaussian.Basic.Canonical}
     (normLower : 2 * Bounds.RootRadius.denseLargeSquareRadius p ^ 2 ≤ Gaussian.Norm.Basic.normSq
       sample) :
@@ -247,8 +245,6 @@ public theorem outside_residual_lower_far
   let half : Fraction.Rational := (2 : Fraction.Rational)⁻¹
   let leading := (Coefficients.LeadingSplit.leadingMonomial p).eval sample
   let lower := (Coefficients.Tail.lowerTermsPolynomial p).eval sample
-  have degreePositive : 0 < p.natDegree :=
-    (show (0 : Nat) < 2 by decide).trans_le degreeAtLeastTwo
   have radiusSqPositive : 0 < radiusSq := by
     dsimp only [radiusSq]
     exact Arithmetic.pow_pos_direct
@@ -355,14 +351,11 @@ public theorem outside_residual_lower_far
 
 The sample's squared norm selects the annular or far-field estimate; the
 retained minimum lies below the matching lower bound in either case. -/
-public theorem outsideResidualThreshold_le
-    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreeAtLeastTwo : 2 ≤
-      p.natDegree)
+public theorem outsideResidualThreshold_le_of_degree_pos
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
     (sample : Gaussian.Basic.Canonical) (outside : ¬(Bounds.RootRadius.Box.largeSquareBox p).Contains
       sample) :
     outsideResidualThreshold p ≤ Gaussian.Norm.Basic.normSq (p.eval sample) := by
-  have degreePositive : 0 < p.natDegree :=
-    (show (0 : Nat) < 2 by decide).trans_le degreeAtLeastTwo
   have normLower :=
     (radiusSq_lt_normSq_of_not_largeSquare_contains p sample outside).le
   by_cases annular : Gaussian.Norm.Basic.normSq sample ≤
@@ -373,6 +366,70 @@ public theorem outsideResidualThreshold_le
       sample :=
       (lt_of_not_ge annular).le
     exact (Basic.min_le_left _ _).trans
-      (outside_residual_lower_far degreeAtLeastTwo far)
+      (outside_residual_lower_far degreePositive far)
+
+/-- A sample outside a degree-at-least-two polynomial's large square pays the original outside threshold. -/
+public theorem outsideResidualThreshold_le
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreeAtLeastTwo : 2 ≤ p.natDegree)
+    (sample : Gaussian.Basic.Canonical) (outside : ¬(Bounds.RootRadius.Box.largeSquareBox p).Contains sample) :
+    outsideResidualThreshold p ≤ Gaussian.Norm.Basic.normSq (p.eval sample) :=
+  outsideResidualThreshold_le_of_degree_pos ((show 0 < (2 : Nat) by decide +kernel).trans_le degreeAtLeastTwo)
+    sample outside
+
+/-- Compute a shared outside residual floor from common leading quadrance bounds, radius and degree.
+
+The lower leading quadrance pays the original dominance margin. The upper
+leading quadrance and common radius bound its original annular denominator.
+-/
+@[expose] public def uniformOutsideResidualFloor (leadingFloor leadingCeiling radius : Fraction.Rational)
+    (degree : Nat) : Fraction.Rational :=
+  min leadingFloor (leadingFloor ^ 2 / (4 * (leadingCeiling * (2 * radius ^ 2) ^ degree)))
+
+/-- Positive leading quadrance bounds and radius make their common outside residual floor positive. -/
+public theorem uniformOutsideResidualFloor_pos {leadingFloor leadingCeiling radius : Fraction.Rational}
+    (floorPositive : 0 < leadingFloor) (ceilingPositive : 0 < leadingCeiling) (radiusPositive : 0 < radius)
+    (degree : Nat) : 0 < uniformOutsideResidualFloor leadingFloor leadingCeiling radius degree := by
+  have twoSqPositive := Arithmetic.mul_pos_direct (show (0 : Fraction.Rational) < 2 by decide +kernel)
+    (Arithmetic.pow_pos_direct radiusPositive 2)
+  exact Basic.lt_min floorPositive (Field.div_pos_direct (Arithmetic.pow_pos_direct floorPositive 2)
+    (Arithmetic.mul_pos_direct (by decide +kernel)
+      (Arithmetic.mul_pos_direct ceilingPositive (Arithmetic.pow_pos_direct twoSqPositive degree))))
+
+/-- The shared outside residual floor lies below the original coefficient-computed threshold.
+
+The positive leading floor bounds the exact dominance gap. The same
+original leading coefficient and root radius are below the shared bounds,
+so the exact annular denominator is bounded above.
+-/
+public theorem uniformOutsideResidualFloor_le
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
+    {leadingFloor leadingCeiling radius : Fraction.Rational} (floorPositive : 0 < leadingFloor)
+    (leadingLower : leadingFloor ≤ Gaussian.Norm.Basic.normSq p.leadingCoeff)
+    (leadingUpper : Gaussian.Norm.Basic.normSq p.leadingCoeff ≤ leadingCeiling)
+    (radiusLe : Bounds.RootRadius.denseLargeSquareRadius p ≤ radius) :
+    uniformOutsideResidualFloor leadingFloor leadingCeiling radius p.natDegree ≤ outsideResidualThreshold p := by
+  have leadingPositive := floorPositive.trans_le leadingLower
+  have gapLower := leadingLower.trans (Bounds.LeadingDominance.leadingNorm_le_largeSquareDominanceMargin
+    leadingPositive)
+  have sampleRadiusPositive := Bounds.RootRadius.denseLargeSquareRadius_pos p
+  have twiceBound := Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Arithmetic.pow_le_pow_direct sampleRadiusPositive.le radiusLe 2)
+    (show (0 : Fraction.Rational) ≤ 2 by decide +kernel)
+  have twicePositive := Arithmetic.mul_pos_direct (show (0 : Fraction.Rational) < 2 by decide +kernel)
+    (Arithmetic.pow_pos_direct sampleRadiusPositive 2)
+  have annularPower := Arithmetic.pow_le_pow_direct twicePositive.le twiceBound p.natDegree
+  have annularBound : annularLeadingUpper p ≤ leadingCeiling * (2 * radius ^ 2) ^ p.natDegree :=
+    Arithmetic.mul_le_mul_direct leadingUpper annularPower
+      (Arithmetic.pow_nonneg_direct twicePositive.le _) (leadingPositive.le.trans leadingUpper)
+  have denominatorBound := Arithmetic.mul_le_mul_of_nonneg_left_direct annularBound
+    (show (0 : Fraction.Rational) ≤ 4 by decide +kernel)
+  have denominatorPositive := Arithmetic.mul_pos_direct (show (0 : Fraction.Rational) < 4 by decide +kernel)
+    (annularLeadingUpper_pos degreePositive)
+  have quotient := Field.div_le_div_of_cross (denominatorPositive.trans_le denominatorBound) denominatorPositive
+    (Arithmetic.mul_le_mul_direct (Arithmetic.pow_le_pow_direct floorPositive.le gapLower 2) denominatorBound
+      denominatorPositive.le (Arithmetic.pow_nonneg_direct (floorPositive.le.trans gapLower) 2))
+  apply Basic.le_min
+  · exact (Basic.min_le_left _ _).trans gapLower
+  · exact (Basic.min_le_right _ _).trans quotient
 
 end Purelib.RootIsolation.Residual.Global.Bounds

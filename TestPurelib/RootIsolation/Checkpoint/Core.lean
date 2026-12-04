@@ -5,6 +5,7 @@ import Purelib.Data.List.Control
 import Purelib.System.FilePath
 
 import Purelib.System.IO
+import Init.Control.Except
 
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Basic
@@ -26,7 +27,6 @@ import Purelib.RootIsolation.FTA.Squarefree.Input
 import Init.Util
 import all Init.Util
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchIsolationReplay
 import scripts.checkpoint.InitialExtraction
 public import scripts.checkpoint.SquareRootFamily
 import Init.Data.List.OfFn
@@ -37,8 +37,6 @@ import Init.System.IOError
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Region.Basic
@@ -70,7 +68,7 @@ open Purelib.RootIsolation.FTA.Squarefree
 open Purelib.RootIsolation.Power
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List
 open Purelib.Data.Json (toJson)
 
 public section
@@ -84,6 +82,14 @@ Run with an explicit SIGKILL deadline and systemd memory bound.
 -/
 
 namespace CanonicalIsolationCheckpointHarness
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the actual exit codes by exact fixed-width equality. -/
+local instance (priority := high) : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
 
 open Purelib.Riemann.Periods.PeriodCurves (GaussianPolynomial)
 
@@ -151,14 +157,15 @@ def checkCounts (directory : System.FilePath) : IO Unit := do
 
 Compare retained output data and preserve equality to the complete original constructor while checking proposal reuse.
 -/
-@[expose] def child (directory : System.FilePath) (mode : String) : IO Unit := do
+@[expose] def child (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit := do
   let action : RootRefinementCheckpoint.Execution Unit := do
     IO.FS.createDirAll directory
     if mode == "calibrate" then
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("canonical.json")))) (outputData (canonical
         input))
       return
-    let control ← RootRefinementCheckpoint.Control.create (mode == "replay")
+    let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay")
       (if mode == "crash" then some 1 else none)
     let result ← InitialExtractionCheckpoint.isolateLargeSquare input.elimination
       (.separated ⟨control.savedOnly, pure (), false⟩ _ input.nonzero input.degreePositive)
@@ -183,7 +190,7 @@ Compare retained output data and preserve equality to the complete original cons
         output = canonical input } := ⟨result.val, exactOriginal⟩
     Purelib.System.IO.println s!"Exact canonical isolation restored: {linked.val.tracks.length} ordered tracks."
   let (result, _) ← RootRefinementCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Evaluate the original independent square-root family with its generation marker. -/
 @[expose, noinline] def canonicalFamily (parameter : Data.Gaussian.Basic.Canonical) (nonzero : parameter ≠ 0) :=
@@ -197,14 +204,15 @@ Compare retained output data and preserve equality to the complete original cons
 
 /-- Exercise the same family loader as the period consumer, including both original sheet owners and all retained state
 bounds. -/
-@[expose] def familyChild (directory : System.FilePath) (mode : String) : IO Unit := do
+@[expose] def familyChild (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit := do
   let action : RootRefinementCheckpoint.Execution Unit := do
     IO.FS.createDirAll directory
     if mode == "calibrate" then
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("family-canonical.json"))))
         (familyData (canonicalFamily 2 (by decide)))
       return
-    let control ← RootRefinementCheckpoint.Control.create (mode == "replay" || mode == "wrong-parameter")
+    let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay" || mode == "wrong-parameter")
       (if mode == "crash" then some 1 else none)
     if mode == "wrong-parameter" then
       SquareRootFamilyCheckpoint.withFamily (parameter := 3) (by decide) control directory fun _ =>
@@ -232,7 +240,7 @@ bounds. -/
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"counts-{mode}.json")))) counts
       Purelib.System.IO.println s!"Exact original endpoint family restored: {(toJson counts).compress}"
   let (result, _) ← RootRefinementCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Check endpoint-family interruption recovery, exact ordered owners and wrong-parameter rejection.
 
@@ -300,14 +308,15 @@ Cold reloads must reuse completed proposals and retain evidence of the rejected 
 
 /-- The restored frame retains exact classifier identity as well as its two ordered initial states; the original
 constructor is erased from replay. -/
-@[expose] def frameChild (directory : System.FilePath) (mode : String) : IO Unit := do
+@[expose] def frameChild (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit := do
   let action : RootRefinementCheckpoint.Execution Unit := do
     IO.FS.createDirAll directory
     if mode == "calibrate" then
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("frame-canonical.json")))) (frameData
         (canonicalFrame 2 (by decide)))
       return
-    let control ← RootRefinementCheckpoint.Control.create (mode == "replay" || mode == "wrong-parameter")
+    let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay" || mode == "wrong-parameter")
       (if mode == "crash" then some 1 else none)
     if mode == "wrong-parameter" then
       SquareRootFamilyCheckpoint.withFrame (parameter := 3) (by decide) control directory fun _ =>
@@ -328,7 +337,7 @@ constructor is erased from replay. -/
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"counts-{mode}.json")))) counts
       Purelib.System.IO.println s!"Exact original endpoint frame restored: {(toJson counts).compress}"
   let (result, _) ← RootRefinementCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Check frame interruption recovery and generator-free reload of the exact original classifier.
 

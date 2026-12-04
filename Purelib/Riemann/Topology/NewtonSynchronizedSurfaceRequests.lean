@@ -61,7 +61,7 @@ certifies the new numerical threshold. -/
     max request.index maximum, ?_⟩
   · intro position piece
     dsimp only [entries]
-    rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+    rw (config := {transparency := .default}) [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
     rfl
   · intro position piece
     exact ((entries.get position).get_le_maximum (fun _ entry => entry.modelRequest.index) piece).trans

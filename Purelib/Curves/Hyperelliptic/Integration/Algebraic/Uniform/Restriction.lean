@@ -170,7 +170,7 @@ namespace ArithmeticComparison
 variable {original}
     {point : Canonical} {sheet : CoherentNamed} {apart : Named.Apart sheet.name}
     {state : sheet.name.process.State} {rootObservation : RootObservation}
-    {accuracy : Approximation.AccuracyRequest}
+    {accuracy : Data.Rat.AccuracyRequest}
     {numeric : Reading differential point sheet apart state rootObservation accuracy}
     {identity : PowerIdentity sheet 2 (curve.polynomial.eval point)}
 

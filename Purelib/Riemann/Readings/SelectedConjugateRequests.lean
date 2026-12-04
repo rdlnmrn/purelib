@@ -20,7 +20,6 @@ public import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Topology.Surface.Sewing.SewnConjugateRequests
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 

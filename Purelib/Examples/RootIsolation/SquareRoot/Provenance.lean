@@ -1,12 +1,8 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 public import Purelib.Approximation.Gaussian.Name.CCL.Output
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Gaussian.Division.Partial.Run
 import Purelib.Approximation.Gaussian.Equivalence.Zero
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 
 public import Purelib.Examples.Approximation.Gaussian.Provenance.Rational.Cancellation
 import Purelib.Riemann.RootContinuation.SquareRootProvenance
@@ -15,18 +11,10 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
-import Purelib.Approximation.Gaussian.Division.Prepared.Decision
-import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
-import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
 
 open Purelib
 

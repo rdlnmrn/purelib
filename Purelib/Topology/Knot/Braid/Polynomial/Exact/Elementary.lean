@@ -7,7 +7,6 @@ import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Fin.Bijection.Transposition
 import Purelib.Polynomial.Dense.Gaussian.Split.Lattice
 public import Purelib.Topology.Knot.Braid.Polynomial.Exact.Vertices
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -113,7 +112,7 @@ theorem positive_left_owner_below {strands : Nat}
   unfold crossingOwnerPosition
   rw [positive]
   unfold Vertices.crossingRoot
-  rw [if_pos rfl, if_neg generator.left_ne_right.symm, if_pos rfl]
+  rw [ite_eq_left rfl, ite_eq_right generator.left_ne_right.symm, ite_eq_left rfl]
   change (-1 : Int) < 1
   decide
 
@@ -141,7 +140,7 @@ theorem negative_left_owner_above {strands : Nat}
     Transposition.swapIndices_left generator.left generator.right
   rw [rightSwap, leftSwap]
   unfold Vertices.crossingRoot
-  rw [if_pos rfl, if_neg generator.left_ne_right.symm, if_pos rfl]
+  rw [ite_eq_left rfl, ite_eq_right generator.left_ne_right.symm, ite_eq_left rfl]
   change (-1 : Int) < 1
   decide
 

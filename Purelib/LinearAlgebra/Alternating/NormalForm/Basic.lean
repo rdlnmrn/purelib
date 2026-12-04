@@ -3,7 +3,6 @@ module
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.Reduction.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
-import Mathlib.Tactic.Linter.Lint
 import Purelib.Data.Vector.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 

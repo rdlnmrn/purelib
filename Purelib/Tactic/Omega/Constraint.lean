@@ -1,8 +1,5 @@
 module
 
-import Lean.Elab.Tactic.Omega
-meta import Lean.Elab.Tactic.Omega.Frontend
-meta import Lean.Elab.Tactic.Omega.OmegaM
 public import Purelib.Tactic.Omega.Coefficients
 import Purelib.Tactic.Ring
 import Purelib.Data.Int.Arithmetic
@@ -193,7 +190,7 @@ private theorem scale_sat (factor : Int) (constraint : Lean.Omega.Constraint)
     (scale factor constraint).sat (factor * value) = true := by
   by_cases zero : factor = 0
   · have compatible := incompatibleBounds_false_of_sat constraint value satisfies
-    rw [scale, if_pos zero, compatible, zero, Arithmetic.zero_mul]
+    rw [scale, ite_eq_left zero, compatible, zero, Arithmetic.zero_mul]
     apply sat_of_bounds
     · intro lower retained
       have readback : (0 : Int) = lower := Option.some.inj retained
@@ -203,12 +200,12 @@ private theorem scale_sat (factor : Int) (constraint : Lean.Omega.Constraint)
       have readback : (0 : Int) = upper := Option.some.inj retained
       rewrite [← readback]
       exact Order.le_refl 0
-  · rw [scale, if_neg zero]
+  · rw [scale, ite_eq_right zero]
     by_cases nonnegative : 0 ≤ factor
-    · rw [if_pos nonnegative]
+    · rw [ite_eq_left nonnegative]
       exact map_sat_of_monotone constraint value (factor * ·)
         (fun _ _ bound => Order.mul_le_mul_of_nonneg_left bound nonnegative) satisfies
-    · rw [if_neg nonnegative]
+    · rw [ite_eq_right nonnegative]
       have nonpositive : factor ≤ 0 := by
         cases Order.le_total factor 0 with
         | inl bound => exact bound
@@ -296,11 +293,11 @@ public theorem combine_sat' (left right : Lean.Omega.Constraint) (source values 
             rw [secondEquation] at retained
             change some (if first ≤ second then second else first) = some lower at retained
             by_cases selected : first ≤ second
-            · rw [if_pos selected] at retained
+            · rw [ite_eq_left selected] at retained
               have readback := Option.some.inj retained
               rewrite [← readback]
               exact rightBounds.1 second secondEquation
-            · rw [if_neg selected] at retained
+            · rw [ite_eq_right selected] at retained
               have readback := Option.some.inj retained
               rewrite [← readback]
               exact leftBounds.1 first firstEquation
@@ -329,11 +326,11 @@ public theorem combine_sat' (left right : Lean.Omega.Constraint) (source values 
             rw [secondEquation] at retained
             change some (if first ≤ second then first else second) = some upper at retained
             by_cases selected : first ≤ second
-            · rw [if_pos selected] at retained
+            · rw [ite_eq_left selected] at retained
               have readback := Option.some.inj retained
               rewrite [← readback]
               exact leftBounds.2 first firstEquation
-            · rw [if_neg selected] at retained
+            · rw [ite_eq_right selected] at retained
               have readback := Option.some.inj retained
               rewrite [← readback]
               exact rightBounds.2 second secondEquation
@@ -694,7 +691,7 @@ theorem tidy_sat_of_zero (constraint : Constraint) (source values : Coeffs)
       else some (constraint.div source.gcd, source.sdiv source.gcd)) =
         some (Constraint.trivial, source)
     rw [gcdZero]
-    rw [if_pos rfl, if_pos satisfiesZero]
+    rw [ite_eq_left rfl, ite_eq_left satisfiesZero]
   have tidyResult : tidy (constraint, source) = (Constraint.trivial, source) := by
     unfold tidy tidy?
     dsimp only

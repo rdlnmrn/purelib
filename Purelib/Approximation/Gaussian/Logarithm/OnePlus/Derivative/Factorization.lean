@@ -3,7 +3,6 @@ import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Sample
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring

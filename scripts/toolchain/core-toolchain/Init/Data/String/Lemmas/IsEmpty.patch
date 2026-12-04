@@ -1,6 +1,6 @@
 --- a/Init/Data/String/Lemmas/IsEmpty.lean
 +++ b/Init/Data/String/Lemmas/IsEmpty.lean
-@@ -58,12 +58,43 @@
+@@ -57,12 +57,43 @@
  @[simp]
  theorem isEmpty_sliceFrom {s : Slice} {p : s.Pos} :
      (s.sliceFrom p).isEmpty ↔ p = s.endPos := by

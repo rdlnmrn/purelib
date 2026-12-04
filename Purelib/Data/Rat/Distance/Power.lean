@@ -3,9 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -14,7 +12,7 @@ import Purelib.Tactic.Ring
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
 # Concentration of squared-sensitive probes inside one finite CCL cylinder
@@ -35,18 +33,7 @@ end Purelib.CCL.Measure
 end
 
 section
-@[expose] public section
-
-/-!
-# Threshold stability for squared-sensitive finite CCL probes
-
-Discontinuous threshold events cannot be controlled from a shrinking metric
-bound alone when a value may lie on the threshold.  An explicit positive
-rational witness margin repairs this constructively.  Squared-probe
-sensitivity then requires a finite request at `margin^2`; after that request
-every compatible realization has exactly the witness's Boolean
-classification, so all resulting finite probabilities are equal.
--/
+public section
 
 namespace Purelib.CCL.Measure
 
@@ -55,17 +42,7 @@ end Purelib.CCL.Measure
 end
 
 section
-section
-@[expose] public section
-
-/-!
-# Natural-powered finite Lp geometry
-
-Natural powers of rational separations satisfy a uniform constructive
-quasi-triangle estimate.  The factor `2 ^ exponent` is intentionally coarse:
-it is obtained from a finite maximum comparison and works also at exponent
-zero, without roots, real exponentiation, or convexity machinery.
--/
+public section
 
 namespace Purelib.Data.Rat.Distance
 
@@ -184,18 +161,8 @@ end Purelib.Data.Rat.Distance
 
 end
 
-end
-
 section
-@[expose] public section
-
-/-!
-# Natural-powered finite Lp quantities
-
-Natural powers of rational separation remain rational.  They provide exact
-finite powered-Lp quantities and tail estimates without selecting roots or
-constructing completed normed spaces.
--/
+public section
 
 namespace Purelib.Data.Rat.Distance
 
@@ -241,20 +208,7 @@ end Purelib.Data.Rat.Distance
 end
 
 section
-@[expose] public section
-
-/-!
-# Finite uniform-integrability tail budgets
-
-The absolute tail of one rational observable is an executable threshold event
-and an exact rational integral.  A second-moment bound controls this tail by
-`poweredL2 / threshold`.  A displayed finite family with one common
-second-moment ceiling therefore has one uniform rational tail budget.
-
-This retains the quantitative finite content used in uniform-integrability
-arguments without quantifying over an infinite family or taking a limit as
-the threshold tends to infinity.
--/
+public section
 
 namespace Purelib.Data.Rat.Distance
 
@@ -274,15 +228,7 @@ end Purelib.Data.Rat.Distance
 end
 
 section
-@[expose] public section
-
-/-!
-# Uniform stability of finite rational variance
-
-Uniformly close rational observables taking values in `[0, 1]` have close
-exact finite variances.  The proof compares their second moments and squared
-means directly, using only finite expectations and rational separation.
--/
+public section
 
 namespace Purelib.Data.Rat.Distance
 
@@ -328,16 +274,7 @@ end Purelib.Data.Rat.Distance
 end
 
 section
-@[expose] public section
-
-/-!
-# An L2 finite Vitali bridge
-
-An in-measure certificate controls the probability of one threshold-error
-event.  Cauchy--Schwarz controls the error integral on that event by its
-powered-L2 size.  To remain rational and executable, the conclusion squares
-the nonnegative L1 excess instead of introducing a square root.
--/
+public section
 
 namespace Purelib.Data.Rat.Distance.VitaliL2
 

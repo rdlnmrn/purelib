@@ -3,21 +3,20 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 section
 @[expose] public section
@@ -51,7 +50,7 @@ structure DiskSamples where
   /-- Every later sample is within the earlier index's scale-four quarter-radius allowance. -/ close : ∀ {oldIndex
     newIndex : Nat}, oldIndex ≤ newIndex →
     Data.Gaussian.Norm.Basic.normSq (value newIndex - value oldIndex) ≤
-      Geometric.Basic.quarterRadius 4 oldIndex
+      quarterRadius 4 oldIndex
 
 constructive_injectivity DiskSamples
 

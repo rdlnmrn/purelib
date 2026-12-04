@@ -13,16 +13,12 @@ import Purelib.RootIsolation.Curve.Boundary.Profile.Boundary
 public import Purelib.RootIsolation.Curve.Boundary.Profile.Family
 public import Purelib.RootIsolation.Curve.Event.Profile.Complete.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Projective.Hermitian.Chart.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
-import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Boundary.Event.Basic
-import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 

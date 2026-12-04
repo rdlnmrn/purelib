@@ -4,12 +4,13 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Paths.PreparedPathWinding
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Block
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Block
 
 /- The complete former Block.build body is retained only for this private
    all-input kernel comparison. import all permits the original unexposed
    build body; no production constructor or arithmetic loop is duplicated. -/
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
 namespace Steps.Acquisition
@@ -31,7 +32,7 @@ variable {regular : parameter ≠ criticalValue site}
 variable {current target : Endpoint} {reading : ReadingAt actual current}
 variable (queried : { retained : ReadingAt actual target // QueryCache actual target retained })
 variable {payment : (target.parameter - current.parameter) ^ 2 ≤
-  Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+  quarterRadius 1 7}
 variable (geometry : Geometry reading queried.val regular payment)
 variable (sourceOwner : OwnerAt site parameter unitQuarter positive current)
 variable (sourceAgreement : InitialAgreement current reading sourceOwner)
@@ -139,7 +140,8 @@ private def formerDetourEquivalent
       chainRaw (Paths.polynomial parameter)
         (coordinate site parameter 2 unitQuarter positive current.parameter) joined.vertices := by
     dsimp only [joined]
-    rewrite [RootPathTransport.OwnerPath.append_winding, RootPathTransport.OwnerPath.append_winding,
+    rewrite (config := {transparency := .default})
+      [RootPathTransport.OwnerPath.append_winding, RootPathTransport.OwnerPath.append_winding,
       PreparedPathWinding.PreparedClearPathModels.TracedPath.winding_original first.traced,
       PreparedPathWinding.PreparedClearPathModels.TracedPath.winding_original middle.traced,
       PreparedPathWinding.PreparedClearPathModels.TracedPath.winding_original last.traced,
@@ -174,7 +176,10 @@ private theorem reference_results_agree
       entry returned first middle last (NamedEquivalent.refl _) =
       block.detourEquivalent source targetLines (.inr movedReference) sourceInside targetInside walk
         entry returned first middle last (NamedEquivalent.refl _) := by
-  unfold detourEquivalent ClearBoxRootTransport.TracedPath.equivalentOfOwnerPathSelections
+  unfold detourEquivalent
+  dsimp only
+  unfold detourEquivalent.atOriginal detourEquivalent.atMoved
+    ClearBoxRootTransport.TracedPath.equivalentOfOwnerPathSelections
   rfl
 
 /-- The old source-reference branch retains the complete former endpoint comparison. -/

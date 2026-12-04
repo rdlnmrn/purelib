@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -17,7 +16,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Data.Gaussian.Norm.Sum.Prefix
 import Purelib.Data.Gaussian.Basic
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic

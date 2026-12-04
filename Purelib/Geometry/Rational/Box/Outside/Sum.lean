@@ -1,10 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Outside
-import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Geometry.Rational.Box.Sum
-import Purelib.Data.Gaussian.Cast
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

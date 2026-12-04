@@ -4,7 +4,6 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Tactic.Linter.Lint
 import Mathlib.Tactic.TypeStar
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic

@@ -3,6 +3,7 @@ module
 import Purelib.Examples.Curves.Legendre.RegularCycle.Periods
 import Purelib.Data.Gaussian.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Actual six-channel programs on both regular Legendre sheets
 
@@ -32,11 +33,11 @@ attribute [local irreducible] patch
 private def cache (sheet : Fin 2) : Cache (patch sheet) := Cache.ofPatch (patch sheet)
 
 /-- The exact positive stage targets used to refine the original source model. -/
-private def targets (index : Nat) : Rational := Geometric.Basic.quarterRadius 1 index
+private def targets (index : Nat) : Rational := quarterRadius 1 index
 
 /-- The original source request selected at every retained stage. -/
 private def sources (sheet : Fin 2) : Sources (cache sheet) (fun index => index) targets :=
-  fun index => (cache sheet).request index (targets index) (Geometric.Basic.quarterRadius_pos (by decide) index)
+  fun index => (cache sheet).request index (targets index) (quarterRadius_pos (by decide) index)
 
 /-- The six actual programs consume the same retained original side caches at each stage. -/
 private def programs (sheet : Fin 2) : Programs (sources sheet) :=
@@ -62,7 +63,7 @@ example (sheet coordinate : Fin 2) (earlier later : Nat) (order : earlier ≤ la
     Canonical.normSq
       ((((programs sheet).second coordinate).model later).integralSample -
         (((programs sheet).second coordinate).model earlier).integralSample) ≤
-      Geometric.Basic.quarterRadius ((programs sheet).second coordinate).errorScale earlier :=
+      quarterRadius ((programs sheet).second coordinate).errorScale earlier :=
   ((programs sheet).second coordinate).later_close order
 
 /-- The original six-request-before-model schedule on either independently retained root sheet. -/
@@ -100,19 +101,19 @@ example (sheet : Fin 2) (index : Nat) :
 example (sheet : Fin 2) (index : Nat) :
     Data.Gaussian.Norm.Basic.normSq
       (Integration.Polynomial.Gaussian.Path.Basic.PathModel.mk
-        ((schedule sheet).stages index).sources.zero).integralSample ≤ Geometric.Basic.quarterRadius 1 index :=
+        ((schedule sheet).stages index).sources.zero).integralSample ≤ quarterRadius 1 index :=
   ((schedule sheet).stages index).zero_error_le
 
 example (sheet : Fin 2) (index : Nat) :
     Data.Gaussian.Norm.Basic.normSq
       (Integration.Polynomial.Gaussian.Path.Basic.PathModel.mk
-        ((schedule sheet).stages index).sources.one).integralSample ≤ Geometric.Basic.quarterRadius 1 index :=
+        ((schedule sheet).stages index).sources.one).integralSample ≤ quarterRadius 1 index :=
   ((schedule sheet).stages index).one_error_le
 
 example (sheet : Fin 2) (index : Nat) :
     Data.Gaussian.Norm.Basic.normSq
       (Integration.Polynomial.Gaussian.Path.Basic.PathModel.mk
-        ((schedule sheet).stages index).sources.scalar).integralSample ≤ Geometric.Basic.quarterRadius 1 index :=
+        ((schedule sheet).stages index).sources.scalar).integralSample ≤ quarterRadius 1 index :=
   ((schedule sheet).stages index).scalar_error_le
 
 example (sheet : Fin 2) (index : Nat) :

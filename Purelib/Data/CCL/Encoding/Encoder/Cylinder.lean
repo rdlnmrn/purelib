@@ -23,7 +23,6 @@ import Purelib.Data.GaussianInt.Power
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.CCL.Encoding.Block.Integral
 import Purelib.Data.GaussianInt.Constants
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Data.GaussianInt.Norm.Basic

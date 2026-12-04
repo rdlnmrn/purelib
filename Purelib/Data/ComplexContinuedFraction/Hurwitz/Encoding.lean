@@ -11,7 +11,6 @@ import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Pair.Basic
 public import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 public import Mathlib.Tactic.NormNum.Result
 
 meta import Purelib.Elab.ConstructiveInjectivity

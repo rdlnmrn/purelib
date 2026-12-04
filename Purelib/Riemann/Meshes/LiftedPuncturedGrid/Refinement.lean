@@ -44,16 +44,17 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {branches : Data
     (original : LiftedPuncturedGrid base)
     {patches : List (ContinuedNeighborhood curve.polynomial count)}
     (prepared : ClearancePreparation base.bank.toBranchCellBank patches)
+    {additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve))}
 
 /-- Transport the original coordinate inclusion to a GIVEN once-built related framed grid. -/
 theorem related_included
-    (related : prepared.FramedRefinement base.bank.frame)
+    (related : prepared.FramedRefinement base.bank.frame additional)
     (fineBase : FramedPuncturedGrid curve branches higher)
     (factory : fineBase = FramedPuncturedGrid.ofBank related.fine) :
     Extension.CoordinateInclusion base.bank.grid fineBase.bank.grid :=
   Eq.mpr (congrArg (fun grid => Extension.CoordinateInclusion base.bank.grid grid)
-    ((congrArg (fun value : FramedPuncturedGrid curve branches higher => value.bank.grid) factory).trans
-      related.grid_eq)) prepared.included
+    (congrArg (fun value : FramedPuncturedGrid curve branches higher => value.bank.grid) factory))
+    related.included
 
 /-- Related bank/base and original extended root caches with their complete actual factories.
 
@@ -61,9 +62,10 @@ The appended frame list is literally empty. Old frames and connection rows
 stay first, and every new vertex/edge is constructed only by the existing
 missing-entry extension operations. The final mesh uses those exact caches.
 -/
-@[expose] def ClearanceRefinement : Type _ :=
-  (related : {value : prepared.FramedRefinement base.bank.frame //
-    value = prepared.refineFramed base.bank.frame}) ×
+@[expose] def ClearanceRefinement
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) : Type _ :=
+  (related : {value : prepared.FramedRefinement base.bank.frame additional //
+    value = prepared.refineFramed base.bank.frame additional}) ×
   (fineBase : {value : FramedPuncturedGrid curve branches higher //
     value = FramedPuncturedGrid.ofBank related.val.fine}) ×
   (vertices : {value : VertexBank fineBase.val.bank.grid //
@@ -88,8 +90,10 @@ one edge extension and one lifted mesh. No original bank, isolation result,
 Point or source query is reconstructed. Missing new frames and edges remain
 real finite operations of the original extension algorithms.
 -/
-def refineClearance : ClearanceRefinement original prepared :=
-  let related := prepared.refineFramed base.bank.frame
+def refineClearance
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) :
+    ClearanceRefinement original prepared additional :=
+  let related := prepared.refineFramed base.bank.frame additional
   let fineBase := FramedPuncturedGrid.ofBank related.fine
   let vertices := VertexBank.build fineBase.bank.grid
   let frames := (original.frames.appendEntries []).extend fineBase.bank.grid
@@ -101,7 +105,7 @@ def refineClearance : ClearanceRefinement original prepared :=
 
 namespace ClearanceRefinement
 
-variable {original prepared} (retained : ClearanceRefinement original prepared)
+variable {original prepared} (retained : ClearanceRefinement original prepared additional)
 
 /-- Read the SAME actual related framed-grid cache. -/
 @[expose] def fineBase : FramedPuncturedGrid curve branches higher := retained.2.1.val
@@ -127,6 +131,12 @@ theorem fine_frames : retained.fine.frames = retained.frames :=
 /-- The original bank-grid coordinates include in this SAME actual related grid. -/
 theorem included : Extension.CoordinateInclusion base.bank.grid retained.fineBase.bank.grid :=
   related_included prepared retained.1.val retained.fineBase retained.2.1.property
+
+/-- The supplied additional state axes belong to this same original frame-and-edge extension. -/
+theorem added_included : Extension.CoordinateInclusion (FromStates.ofStates additional) retained.fineBase.bank.grid :=
+  Eq.mpr (congrArg (fun value : FramedPuncturedGrid curve branches higher =>
+    Extension.CoordinateInclusion (FromStates.ofStates additional) value.bank.grid) retained.2.1.property)
+    retained.1.val.added_included
 
 /-- Every old grid vertex reads its whole SAME original square-root frame after extension. -/
 theorem frameAt (point : Canonical)

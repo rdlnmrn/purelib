@@ -10,14 +10,12 @@ import Purelib.Data.Rat.Interval.Bisection
 public import Purelib.NumberTheory.SquareClass.Rational.Nonsquare
 import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.RationalGap.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Approximation.Rational.Budget.Geometric
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Interval.Exclusion
 import Purelib.Tactic.Ring
@@ -336,7 +334,7 @@ theorem excludes_of_width_lt_separationTolerance
   by_cases belowSquare : candidate ^ 2 < 3
   · have residualSmall :
         state.bracket.bound.width < (3 - candidate ^ 2) / 4 := by
-      rewrite [separationTolerance, if_pos belowSquare] at small
+      rewrite [separationTolerance, ite_eq_left belowSquare] at small
       exact small
     have residualLtDifference :
         3 - candidate ^ 2 <
@@ -379,7 +377,7 @@ theorem excludes_of_width_lt_separationTolerance
             threeLe reverse).symm⟩
     have residualSmall :
         state.bracket.bound.width < (candidate ^ 2 - 3) / 4 := by
-      rewrite [separationTolerance, if_neg belowSquare] at small
+      rewrite [separationTolerance, ite_eq_right belowSquare] at small
       exact small
     have residualLtDifference :
         candidate ^ 2 - 3 <

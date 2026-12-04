@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerBudget
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerRequests
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -32,7 +31,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingTriangle
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
@@ -67,8 +65,8 @@ private theorem selected_bound (keep : Bool) {value : Gaussian.Basic.Canonical} 
       (SelectedPerimeterIdentity.SelectedSides.value keep value) ≤ bound := by
   cases keep with
   | false =>
-    simpa only [SelectedPerimeterIdentity.SelectedSides.value, if_neg (by decide : ¬
-      false = true), if_pos (Eq.refl true), Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self] using nonnegative
+    simpa only [SelectedPerimeterIdentity.SelectedSides.value, ite_eq_right (by decide : ¬
+      false = true), ite_eq_left (Eq.refl true), Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self] using nonnegative
   | true => exact bounded
 
 /-- Boolean selection commutes with negation of the original side value. -/

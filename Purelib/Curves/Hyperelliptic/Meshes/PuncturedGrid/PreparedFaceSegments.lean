@@ -20,7 +20,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignme
 public import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Paths.PreparedPathTrace
@@ -113,6 +112,42 @@ namespace AssignedSegments
 
 variable {mesh : LiftedMesh vertices edges faces} {ambient :
   Purelib.Geometry.Rational.Box}
+
+section Fold
+
+universe u
+
+variable {motive : ∀ {start finish : Gaussian}
+    {path : Polynomial.Geometry.ClearPath curve.polynomial ambient start finish}
+    {owner : Owner (curve.polynomial.eval start)} {prepared : PreparedPath path owner}
+    {pieces : PreparedPath.CoveredSegments prepared}, AssignedSegments mesh pieces → Type u}
+
+/-- Fold the original face assignments with their exact prepared indices and a delayed original tail.
+
+The algebra receives the retained placement and unchanged assigned suffix.
+Delaying its result lets a function-valued consumer read the original head
+comparison and source caches before requesting the suffix computation.
+-/
+def fold
+    (empty : ∀ (point : Gaussian) (owner : Owner (curve.polynomial.eval point)),
+      motive (.nil point owner))
+    (step : ∀ {start middle finish : Gaussian}
+      {head : ClearPath.ClearSegment curve.polynomial ambient start middle}
+      {tail : Polynomial.Geometry.ClearPath curve.polynomial ambient middle finish}
+      {owner : Owner (curve.polynomial.eval start)} {first : CoveredSegment head owner}
+      {rest : PreparedPath tail first.traced.finishOwner} {remaining : PreparedPath.CoveredSegments rest}
+      (placement : SegmentFace mesh head) (assigned : AssignedSegments mesh remaining),
+      (Unit → motive assigned) → motive (.cons placement assigned)) :
+    ∀ {start finish : Gaussian}
+      {path : Polynomial.Geometry.ClearPath curve.polynomial ambient start finish}
+      {owner : Owner (curve.polynomial.eval start)} {prepared : PreparedPath path owner}
+      {pieces : PreparedPath.CoveredSegments prepared} (assigned : AssignedSegments mesh pieces), motive assigned
+  | _, _, _, _, _, _, .nil point owner => empty point owner
+  | _, _, _, _, _, _, .cons placement remaining =>
+      step placement remaining (fun _ => fold empty step remaining)
+termination_by structural _ _ _ _ _ _ assigned => assigned
+
+end Fold
 
 /-- Attach the original path's face placements to its retained preparation decomposition without rebuilding segments or
 roots. -/

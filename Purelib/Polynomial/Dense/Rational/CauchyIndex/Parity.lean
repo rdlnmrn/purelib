@@ -7,8 +7,6 @@ import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Pair.NoCommonZero
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
 
-import Mathlib.Data.List.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Even
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -22,7 +20,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Signed Euclidean chains over constructive fractions
@@ -50,19 +48,19 @@ theorem cauchyIndex2_sub_secondZeroFlags_even
     have qb : q.eval b ≠ 0 := (coprime b).resolve_left (fun nonzero => nonzero pb)
     have variationA : Variation.Sturm.endpointVariation2
         (Basic.Sturm.signedRemainderChain q p) a = 0 := by
-      unfold Variation.Sturm.endpointVariation2
+      rw [Variation.Sturm.endpointVariation2_readback]
       rewrite [Basic.Sturm.signedRemainderChain,
-        Basic.Sturm.signedRemainderChainWF_eq, if_pos pZero]
+        Basic.Sturm.signedRemainderChainWF_eq, ite_eq_left pZero]
       rfl
     have variationB : Variation.Sturm.endpointVariation2
         (Basic.Sturm.signedRemainderChain q p) b = 0 := by
-      unfold Variation.Sturm.endpointVariation2
+      rw [Variation.Sturm.endpointVariation2_readback]
       rewrite [Basic.Sturm.signedRemainderChain,
-        Basic.Sturm.signedRemainderChainWF_eq, if_pos pZero]
+        Basic.Sturm.signedRemainderChainWF_eq, ite_eq_left pZero]
       rfl
     refine ⟨0, ?_⟩
     unfold Basic.Sturm.cauchyIndex2
-    rewrite [variationA, variationB, if_neg qa, if_neg qb]
+    rewrite [variationA, variationB, ite_eq_right qa, ite_eq_right qb]
     rfl
   · have pNonzero : p.isZero = false := by
       cases decision : p.isZero with

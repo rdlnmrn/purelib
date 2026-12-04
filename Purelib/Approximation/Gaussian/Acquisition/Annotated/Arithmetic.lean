@@ -14,7 +14,6 @@ import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast.Real
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Acquisition
 

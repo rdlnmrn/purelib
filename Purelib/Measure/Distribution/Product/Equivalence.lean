@@ -6,7 +6,7 @@ import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Distribution.Equivalence
 
 section
-@[expose] public section
+public section
 
 /-!
 # Products of finite couplings

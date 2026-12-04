@@ -16,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedRegularAggregate
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PolarizedCorrections
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.NewtonRequestedCutComparison
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
@@ -62,7 +61,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

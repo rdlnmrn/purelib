@@ -6,10 +6,8 @@ public import Purelib.Approximation.Gaussian.Sequence.Selection
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Assignment
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 
 /-!

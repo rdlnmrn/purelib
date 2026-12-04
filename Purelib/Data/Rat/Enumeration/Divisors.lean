@@ -9,8 +9,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.SignedFraction.Normalization
 import Purelib.Polynomial.Dense.Rational.Denominator
 public import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Divisibility
 import Purelib.Data.Nat.Subtraction

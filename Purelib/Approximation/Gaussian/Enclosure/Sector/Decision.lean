@@ -6,17 +6,14 @@ import Purelib.Approximation.Gaussian.Enclosure.Sector.Budget
 public import Purelib.Approximation.Gaussian.Enclosure.Sector.Large
 public import Purelib.Approximation.Gaussian.Enclosure.Sector.Safe
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 

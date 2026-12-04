@@ -47,7 +47,7 @@ theorem remainder_of_divisor_zero (dividend divisor : CoefficientPolynomial) (ze
     rw [Basic.DensePolynomial.isZero_normalize, zero]
     exact Eq.refl _
   unfold Basic.DensePolynomial.divMod
-  rw [Basic.DensePolynomial.divLoop_succ, if_pos stopping]
+  rw [Basic.DensePolynomial.divLoop_succ, ite_eq_left stopping]
 
 /-- A normalized small candidate satisfying the division identity is the remainder.
 
@@ -94,9 +94,9 @@ theorem remainder_unique (dividend divisor quotient remainder : CoefficientPolyn
         change (if remainder.degreeCount ≤ actual.remainder.degreeCount then
           actual.remainder.degreeCount else remainder.degreeCount) < divisor.degreeCount
         by_cases ordered : remainder.degreeCount ≤ actual.remainder.degreeCount
-        · rw [if_pos ordered]
+        · rw [ite_eq_left ordered]
           exact actualSmall
-        · rw [if_neg ordered]
+        · rw [ite_eq_right ordered]
           exact small
       clear subBound
       omega

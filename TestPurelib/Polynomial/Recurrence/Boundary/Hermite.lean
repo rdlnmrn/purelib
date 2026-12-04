@@ -2,7 +2,6 @@ module
 
 import Purelib.Polynomial.Recurrence.Boundary.Hermite.Selected
 import Purelib.LinearAlgebra.Matrix.NormalForm.Coordinates
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Quadratic.Pair.Basic
 
 /-!

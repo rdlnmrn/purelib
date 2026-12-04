@@ -8,8 +8,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -50,7 +48,8 @@ theorem chordalSq_affine (z w : Data.Gaussian.Basic.Canonical) :
       Data.Gaussian.Basic.mul_one]
   simp only [Basic.chordalSq, Proj.affine, numerator, Basic.normSq_one]
   congr 1
-  all_goals ring1
+  exact congrArg₂ (· * ·) (Fraction.Field.add_comm (Basic.normSq z) 1)
+    (Fraction.Field.add_comm (Basic.normSq w) 1)
 
 /-- Affine squared-chordal quadrance is bounded by the ordinary displayed Gaussian squared distance. -/
 theorem chordalSq_affine_le_normSq (z w :
@@ -92,7 +91,10 @@ theorem chordalSq_omega (z : Data.Gaussian.Basic.Canonical) :
     Data.Gaussian.Basic.mul_one, Data.Gaussian.Basic.zero_sub, Basic.normSq_neg,
       Basic.normSq_one, Basic.normSq_zero]
   congr 1
-  all_goals ring1
+  have one : (1 : Fraction.Rational) + 0 = 1 :=
+    (Fraction.Field.add_comm 1 0).trans (Fraction.Field.zero_add 1)
+  rewrite [one, Fraction.Field.mul_one_direct]
+  exact Fraction.Field.add_comm _ _
 end Purelib.Geometry.Projective.Chordal.Affine
 
 end

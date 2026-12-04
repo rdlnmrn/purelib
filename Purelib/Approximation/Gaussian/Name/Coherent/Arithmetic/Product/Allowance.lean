@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 import Purelib.Approximation.Rational.Budget.Product
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

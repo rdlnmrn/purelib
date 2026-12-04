@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Nat.Subtraction
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -36,7 +35,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -49,6 +47,7 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -133,7 +132,7 @@ structure SourceRunRefinement (count : Nat) (density target : Coordinate) (minim
     Coordinate)^depth
   /-- The retained physical width cap is strictly positive. -/ width_positive : 0 < width
   /-- The complete quarter-radius error at the selected depth is strictly below the target. -/ accurate :
-    Rational.Geometric.Basic.quarterRadius
+    quarterRadius
     (SourceRunRefinement.sourceRunScale count density) depth < target
 
 constructive_injectivity SourceRunRefinement
@@ -253,11 +252,11 @@ theorem accurate_runs (request : SourceRunRefinement
     (Arithmetic.sq_nonneg_direct (runs.length : Coordinate))).trans
     (Arithmetic.mul_le_mul_of_nonneg_right_direct lengthSquare localNonnegative)
   have scaleEq : (count : Coordinate)^2 * (16 * density^2 * request.width^2) =
-      Rational.Geometric.Basic.quarterRadius
+      quarterRadius
         (SourceRunRefinement.sourceRunScale count density) request.depth :=
         by
     rw [request.width_eq, SourceRunRefinement.half_square,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow]
     unfold SourceRunRefinement.sourceRunScale
     ring1
   exact (totalBound.trans_eq scaleEq).trans_lt request.accurate

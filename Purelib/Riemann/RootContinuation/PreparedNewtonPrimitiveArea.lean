@@ -7,7 +7,7 @@ import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandBank
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -75,7 +75,7 @@ open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples.Sample
   (preparedDensity preparedDensity_nonnegative preparedDensity_movement_le prepared_integral_bound)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Integration.Path.IncrementArea (Summary pathArea)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :

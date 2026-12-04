@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.CrossMultiply
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.NatCast
-import Purelib.Data.Rat.NatCast
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -16,7 +15,7 @@ import Purelib.Tactic.QuotientFreeOmega
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
 # Generated sample certificates for the quartic A-backward connector
@@ -50,16 +49,7 @@ end Purelib.Data.Rat.Dyadic.Bounds.Small
 end
 
 section
-@[expose] public section
-
-/-!
-# Generated sample certificates for the quartic B-backward connector
-
-This module connects the 128 generated rational root and quotient samples to
-the canonical centred edges already cached by the explicit B-backward bank.
-The prepared-cell accessors keep these proofs from reconstructing the
-dependent owner thread.
--/
+public section
 
 namespace Purelib.Data.Rat.Dyadic.Bounds.Small
 
@@ -80,9 +70,7 @@ end Purelib.Data.Rat.Dyadic.Bounds.Small
 end
 
 section
-@[expose] public section
-
-/-! # Generated sample certificates for the quartic B-forward connector -/
+public section
 
 namespace Purelib.Data.Rat.Dyadic.Bounds.Small
 
@@ -103,15 +91,7 @@ end Purelib.Data.Rat.Dyadic.Bounds.Small
 end
 
 section
-@[expose] public section
-
-/-!
-# Generated sample certificates for the horizontal quartic connector
-
-This module connects the untrusted generated rational root data to the exact
-prepared edges cached by the A-forward construction.  The common helpers keep
-the proof cost linear in the 64 nonstationary horizontal edges.
--/
+public section
 
 namespace Purelib.Data.Rat.Dyadic.Bounds.Small
 
@@ -223,21 +203,7 @@ end Purelib.Data.Rat.Dyadic.Bounds.Small
 end
 
 section
-@[expose] public section
-
-/-!
-# Exact local certificates for the prepared cyclic quartic
-
-The first outer cell of the canonical connector from `-1` to `1` runs along
-the horizontal line `im z = -1/2`, from `-5/4` to `-1`.  This file records
-the nine endpoints of its depth-three dyadic subdivision and caches the exact
-values of `z^4 - 1` there as reduced constructive rationals.
-
-Storing the reduced representatives, including their explicit Bezout
-certificates, is important for the later prepared-sheet checks: direct box
-clearance can inspect these small values instead of repeatedly normalizing the
-large rational expression obtained by polynomial evaluation.
--/
+public section
 
 namespace Purelib.Data.Rat.Dyadic.Bounds.Small
 

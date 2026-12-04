@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Distribution.Kernel.Iteration
 public import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Partition.Positive
@@ -85,12 +84,12 @@ theorem poweredL2_terminal_eq_initial_add_expectedQuadraticVariation
         martingale.expectedQuadraticVariation := by
   induction martingale with
   | base partition value =>
-      simp only [-eq_self, -iff_self, initialValue, expectedQuadraticVariation, add_zero]; try rfl
+      simp only [-eq_self, -iff_self, initialValue, expectedQuadraticVariation, add_zero]; rfl
   | @extend coarse earlier coarseValue past fine refinement fineValue step
       inductionHypothesis =>
       rw [coarse.poweredL2_step_eq fineValue coarseValue step,
         inductionHypothesis]
-      simp only [-eq_self, -iff_self, initialValue, expectedQuadraticVariation, lastValue]; try rfl
+      simp only [-eq_self, -iff_self, initialValue, expectedQuadraticVariation, lastValue]
       ring1
 
 /-- The terminal variance equals the initial variance plus the retained expected quadratic variation. -/

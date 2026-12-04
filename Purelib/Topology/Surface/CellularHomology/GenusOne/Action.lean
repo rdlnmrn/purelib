@@ -6,7 +6,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Two
 import Purelib.LinearAlgebra.Matrix.Multiplication
 public import Purelib.Topology.Surface.CellularHomology.GenusOne.Basic
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 open Purelib

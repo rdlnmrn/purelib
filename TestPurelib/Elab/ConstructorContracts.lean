@@ -11,8 +11,8 @@ public structure Pair (α : Type u) (β : Type v) where
 
 constructive_injectivity Pair
 
-#check Pair.mk.inj
-#check Pair.mk.injEq
+example := @Pair.mk.inj
+example := @Pair.mk.injEq
 
 set_option genInjectivity false in
 /-- A value retaining its own type. -/
@@ -22,8 +22,8 @@ public inductive Typed : Type (u + 1) where
 
 constructive_injectivity Typed
 
-#check Typed.mk.inj
-#check Typed.mk.injEq
+example := @Typed.mk.inj
+example := @Typed.mk.injEq
 
 set_option genInjectivity false in
 /-- A positive natural coordinate. -/
@@ -33,8 +33,8 @@ public structure Positive where
 
 constructive_injectivity Positive
 
-#check Positive.mk.inj
-#check Positive.mk.injEq
+example := @Positive.mk.inj
+example := @Positive.mk.injEq
 
 set_option genInjectivity false in
 /-- A list retaining its length. -/
@@ -46,8 +46,8 @@ public inductive Indexed (α : Type u) : Nat → Type u where
 
 constructive_injectivity Indexed
 
-#check Indexed.cons.inj
-#check Indexed.cons.injEq
+example := @Indexed.cons.inj
+example := @Indexed.cons.injEq
 
 set_option genInjectivity false in
 /-- A private carrier whose certificates keep its mathematical names. -/
@@ -56,8 +56,8 @@ structure Hidden where
 
 constructive_injectivity Hidden
 
-#check Hidden.mk.inj
-#check Hidden.mk.injEq
+example := @Hidden.mk.inj
+example := @Hidden.mk.injEq
 
 set_option genInjectivity false in
 /-- A constructor whose only field is evidence. -/
@@ -66,7 +66,9 @@ public structure ProofOnly : Type where
 
 constructive_injectivity ProofOnly
 
+#guard_msgs (drop info) in
 #check_failure ProofOnly.mk.inj
+#guard_msgs (drop info) in
 #check_failure ProofOnly.mk.injEq
 
 set_option genInjectivity false in
@@ -77,8 +79,8 @@ public inductive DictionaryTagged (α : Type u) where
 
 constructive_injectivity DictionaryTagged
 
-#check DictionaryTagged.mk.inj
-#check DictionaryTagged.mk.injEq
+example := @DictionaryTagged.mk.inj
+example := @DictionaryTagged.mk.injEq
 
 /-- Original instance and strict implicit data fields retain their complete ordered relations. -/
 private theorem dictionaryCertificate {α : Type u}
@@ -97,9 +99,9 @@ public structure Pair (α : Type u) where
 
 constructive_injectivity Pair
 
-#check Pair.mk.inj
-#check Pair.mk.injEq
-#check TestPurelib.Elab.ConstructorContracts.Pair.mk.injEq
+example := @Pair.mk.inj
+example := @Pair.mk.injEq
+example := @TestPurelib.Elab.ConstructorContracts.Pair.mk.injEq
 
 end Neighbor
 end TestPurelib.Elab.ConstructorContracts

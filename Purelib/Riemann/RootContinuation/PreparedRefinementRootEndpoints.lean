@@ -20,10 +20,8 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
 
 public import Purelib.Riemann.RootContinuation.FixedRootBoxPath
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -31,7 +29,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian

@@ -11,7 +11,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.GaussianInt.Evaluation
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -177,15 +176,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.LCM.ClearingCalculationSize
 

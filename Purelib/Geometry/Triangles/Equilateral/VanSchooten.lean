@@ -12,8 +12,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 public import Purelib.Geometry.Circles.Conic.Basic
 import Purelib.Tactic.Ring
 
@@ -40,7 +39,7 @@ finite determinant equation, and two-dimensional determinant identities turn
 its square into Archimedes' quad-triple polynomial.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Triangles.Equilateral.VanSchooten
 

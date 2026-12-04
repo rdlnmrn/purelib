@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Algebra.Field.ExplicitField
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -16,7 +15,7 @@ Examples 13.1–13.3 and proves the composition calculations requested in
 Exercises 13.2, 13.4, and 13.5.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.LinearAlgebra.Coordinates2.Orthogonal
 
@@ -50,17 +49,7 @@ end
 end
 
 section
-section
-@[expose] public section
-
-/-!
-# Divine Proportions, Theorem 93: orthogonalities
-
-An orthogonality is determined by the images of the two coordinate points.
-The first is a unit pair `[q,r]`; finite coordinate algebra shows the second
-is exactly one of `[r,-q]` and `[-r,q]`.  Theorem 92 then identifies the whole
-map with the corresponding central reflection or central rotation.
--/
+public section
 
 namespace Purelib.LinearAlgebra.Coordinates2.Orthogonal
 
@@ -134,7 +123,5 @@ namespace PlaneIsometry
 end PlaneIsometry
 
 end Purelib.LinearAlgebra.Coordinates2.Orthogonal
-
-end
 
 end

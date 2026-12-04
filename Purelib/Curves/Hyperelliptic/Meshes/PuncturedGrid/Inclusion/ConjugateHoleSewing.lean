@@ -20,11 +20,9 @@ import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.PairedOccurrenceArea
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.WordObservations
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PairedHoleSewing
 import Purelib.Topology.Surface.Sewing.SewnConjugatePathRequests
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ConjugateChartAreaRequests
 public import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -34,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.HoleSewing
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccurrences
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

@@ -6,7 +6,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
 import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Riemann.Branches.RectangularSheetGauge
@@ -44,15 +43,12 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
 import Purelib.Polynomial.Clearance.Box.Region
@@ -78,7 +74,6 @@ open Purelib.Data.Gaussian.Norm
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic
 
@@ -153,7 +148,7 @@ open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -304,7 +299,7 @@ theorem local_increment_le (bounds : FragmentBounds
   rewrite [PrimitiveOverlapBounds.weight_zero] at bounded
   rw [← firstEq, ← lastEq] at bounded
   exact bounded.trans_eq (by
-    change _ = 12 * (Geometric.Basic.quarterRadius _ (index + 2) + Geometric.Basic.quarterRadius _ request.index) * _ *
+    change _ = 12 * (quarterRadius _ (index + 2) + quarterRadius _ request.index) * _ *
       _
     rw [Model.refine_bound, SeededNeighborhood.refine,
       Model.refine_bound]

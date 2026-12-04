@@ -1,6 +1,9 @@
 module
 
 import Purelib.System.IO
+import TestPurelib.Curves.Legendre.Degeneration.PhysicalPaymentMain
+import TestPurelib.Curves.Legendre.Paths.AffineLeg
+import Purelib.Examples.Curves.Legendre.Degeneration.MeridianRelift
 import Purelib.Curves.Legendre.Degeneration.UnitRoot
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Cells
@@ -21,6 +24,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 namespace TestPurelib.Curves.Legendre.UnitRootMain
 
 open Purelib
+open TestPurelib.Curves.Legendre
 
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential
 
@@ -226,17 +230,47 @@ private def checkCircuit (site : Fin 2) : IO Unit := do
 end TestPurelib.Curves.Legendre.UnitRootMain
 
 open TestPurelib.Curves.Legendre
+open Purelib.Examples.Curves.Legendre.Degeneration
 
 /-- Check both original cofactor patches and quarter integrals, with an optional full-circuit runtime diagnostic.
 
 The `--circuit` argument additionally executes the four retained geometric
-legs, source cells, integral cache and operational seams at both sites.
+legs, source cells, integral cache and operational seams at both sites. The
+`--physical-payment` mode executes the retained crop-gap comparison, while
+`--physical-payment-row` observes its checked third frame row, and
+`--physical-payment-edge-fit` checks the first edge's coarser movement condition.
+`--physical-payment-first-edge` attempts its original trace and classification.
+`--physical-payment-first-safe-child` advances one child at its full safety depth.
+`--physical-payment-first-two-safe-children` retains two consecutive children.
+`--physical-payment-coarse-after-two` checks a movement-depth request from their terminal owner.
+`--affine-leg` checks exact clearance and singular collisions on original parameter legs.
+`--meridian-relift` compares the named re-lift and the independent exact path query at quarter time.
 -/
 public def main (arguments : List String) : IO Unit := do
-  UnitRootMain.check 0
-  UnitRootMain.check 1
-  UnitRootMain.checkWaist 0
-  UnitRootMain.checkWaist 1
-  if arguments.contains "--circuit" then
-    UnitRootMain.checkCircuit 0
-    UnitRootMain.checkCircuit 1
+  let _ : BEq _root_.String := ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+  if arguments.contains "--affine-leg" then
+    Paths.AffineLeg.run
+  else if arguments.contains "--meridian-relift" then
+    MeridianRelift.run
+  else if arguments.contains "--physical-payment-coarse-after-two" then
+    Degeneration.PhysicalPaymentMain.runFirstCoarseAfterTwo
+  else if arguments.contains "--physical-payment-first-two-safe-children" then
+    Degeneration.PhysicalPaymentMain.runFirstTwoSafeChildren
+  else if arguments.contains "--physical-payment-first-safe-child" then
+    Degeneration.PhysicalPaymentMain.runFirstSafeChild
+  else if arguments.contains "--physical-payment-first-edge" then
+    Degeneration.PhysicalPaymentMain.runFirstEdgeRow
+  else if arguments.contains "--physical-payment-edge-fit" then
+    Degeneration.PhysicalPaymentMain.runFirstEdgeFit
+  else if arguments.contains "--physical-payment-row" then
+    Degeneration.PhysicalPaymentMain.runThirdRow
+  else if arguments.contains "--physical-payment" then
+    Degeneration.PhysicalPaymentMain.run
+  else
+    UnitRootMain.check 0
+    UnitRootMain.check 1
+    UnitRootMain.checkWaist 0
+    UnitRootMain.checkWaist 1
+    if arguments.contains "--circuit" then
+      UnitRootMain.checkCircuit 0
+      UnitRootMain.checkCircuit 1

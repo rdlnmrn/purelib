@@ -17,7 +17,6 @@ public import Purelib.RootIsolation.Newton.Restart.Separated.Basic
 public import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

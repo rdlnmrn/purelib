@@ -1,12 +1,10 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Content.Lp.L2
 public import Purelib.Measure.Distribution.Content
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -124,16 +122,7 @@ end Purelib.Measure
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Root-free finite L2 geometry
-
-The exact rational primitive is the powered quantity `∫ f²`, not a chosen
-square root.  The parallelogram identity remains exact, while a direct
-two-factor quasi-triangle inequality gives an unconditional rational bound.
--/
 
 namespace Purelib.Measure
 namespace Content
@@ -173,23 +162,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite martingale differences
-
-Every step of a displayed finite martingale has a rational difference whose
-conditional expectation on the preceding partition is zero.  Consequently
-the difference is orthogonal to every explicitly cellwise observable.  A
-finite induction then gives exact second-moment and variance growth formulas.
-
-There is no unbounded time index, limiting process, or stopping theorem here:
-the expected quadratic variation below is a finite rational sum carried by
-the inductive martingale itself.
--/
 
 namespace Purelib.Measure
 

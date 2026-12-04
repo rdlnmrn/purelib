@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Cross
@@ -11,7 +10,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -25,7 +24,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Line.Spread
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 6: spread, cross, and twist
@@ -85,16 +84,7 @@ end Purelib.Geometry.Plane.Line.Trigonometry.Conversion
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, §7.7: quadruple spread and cross formulas
-
-The scalar elimination is kept separate from the geometric specialization.
-Two displayed spread triples give two explicit quadratic equations with a
-common root; the finite quadratic-compatibility calculation then yields the
-four-variable polynomial.
--/
+public section
 
 namespace Purelib.Geometry.Plane.Line.Trigonometry.Conversion
 
@@ -118,16 +108,7 @@ end Purelib.Geometry.Plane.Line.Trigonometry.Conversion
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Exercises 6.1--6.2
-
-Exercise 6.1 is proved by cancelling only the displayed non-null and
-nonperpendicular denominators.  Exercise 6.2 is a closed constructive-rational
-counterexample: two distinct nonperpendicular directions have complementary
-spreads with a third line.
--/
+public section
 
 namespace Purelib.Geometry.Plane.Line.Trigonometry.Conversion
 

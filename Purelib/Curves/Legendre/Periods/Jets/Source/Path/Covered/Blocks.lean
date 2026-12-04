@@ -13,7 +13,7 @@ import Purelib.Approximation.Gaussian.Geometric.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Path.Primitive.Cells.Targets
@@ -28,7 +28,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -67,7 +66,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_eq_mul_pow quarterRadius_nonneg)
 open Purelib.Riemann.Periods
 
@@ -186,6 +185,7 @@ theorem ofStages_get {point : LiftedPoint 2}
 
 end Programs
 
+attribute [local irreducible] _root_.Purelib.Curves.Legendre.Paths.polynomial in
 /-- Independently allocated original six-programme products on the exact retained covered-block caches.
 
 Each moving block keeps its own source allocation, preparation callback and
@@ -196,17 +196,20 @@ stationary owner handoff forwards the original tail without adding one.
     ∀ {first last : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval first)}
       {target : Owner ((Fibre.frameCurve frame).polynomial.eval last)}
       {blocks : Blocks (Fibre.frameCurve frame).polynomial first source last target},
-      Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks → Type 1
-  | _, _, _, _, .nil _ _, _ => PUnit
-  | _, _, _, _, .cons _ _, caches =>
-      Programs caches.1.covered caches.1.centeredChain × BlockPrograms caches.2
-  | _, _, _, _, .handoff _ tail, caches => BlockPrograms (blocks := tail) caches
-termination_by structural _ _ _ _ blocks _ => blocks
+      Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks → Type 1 :=
+  fun {_first _last _source _target blocks} =>
+    match blocks with
+    | .nil _ _ => fun _ => PUnit
+    | .cons _ tail => fun caches =>
+        Programs caches.1.covered caches.1.centeredChain × BlockPrograms (blocks := tail) caches.2
+    | .handoff _ tail => fun caches => BlockPrograms (blocks := tail) caches
+termination_by structural _ _ _ _ blocks => blocks
 
 namespace BlockPrograms
 
 variable {sheet : Fin 2}
 
+attribute [local irreducible] _root_.Purelib.Curves.Legendre.Paths.polynomial in
 /-- Materialize the original six-programme rows in their retained covered-block order.
 
 Only bounded reads of supplied programme values occur. The structural tail
@@ -226,6 +229,7 @@ any source or programme factory.
   | _, _, _, _, .handoff _ tail, caches, actual => values (blocks := tail) (caches := caches) actual
 termination_by structural _ _ _ _ blocks _ _ => blocks
 
+attribute [local irreducible] _root_.Purelib.Curves.Legendre.Paths.polynomial in
 /-- The retained programme rows contain exactly one entry per original moving block. -/
 theorem values_length :
     ∀ {first last : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval first)}
@@ -293,6 +297,7 @@ theorem geometric_handoff {point last : Canonical}
     (actual : BlockPrograms caches) (channel : Fin 6) :
     actual.geometric channel = geometric (blocks := tail) (caches := caches) actual channel := (rfl)
 
+attribute [local irreducible] _root_.Purelib.Curves.Legendre.Paths.polynomial in
 /-- Independently allocated block programmes approach the same original global source sample.
 
 Every head comparison uses the original saved source slice and that
@@ -319,7 +324,7 @@ theorem samples_close {allocationStart allocationFinish : LiftedPoint 2}
         ((PathModel.mk
           ((sources (.nil : CoveredParents 1 []) whole caches.centeredChain).cells channel)).integralSample - 0) ≤
           quarterRadius 0 index
-      rewrite [sources_cells]
+      rewrite (config := {transparency := .default}) [sources_cells]
       cases whole
       rewrite [cells_nil]
       change Norm.Basic.normSq ((0 : Canonical) - 0) ≤ quarterRadius 0 index
@@ -364,8 +369,8 @@ theorem samples_close {allocationStart allocationFinish : LiftedPoint 2}
             ring1)
   | _, _, _, _, .handoff join tail, caches, actual, whole, channel => by
       have retained := samples_close (blocks := tail) caches actual whole channel
-      rewrite [sources_cells] at retained
-      rewrite [geometric_handoff join tail actual channel, sources_cells]
+      rewrite (config := {transparency := .default}) [sources_cells] at retained
+      rewrite (config := {transparency := .default}) [geometric_handoff join tail actual channel, sources_cells]
       exact retained
 termination_by structural _ _ _ _ blocks _ _ _ _ => blocks
 

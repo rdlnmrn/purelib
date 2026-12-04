@@ -24,7 +24,6 @@ public import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Topology.Surface.Cut.Patch

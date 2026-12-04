@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
@@ -10,7 +9,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -33,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPathSamples
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.AlignedInverseRootSeed
@@ -53,7 +51,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
@@ -62,21 +59,17 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Integration.Polynomial.Gaussian
@@ -190,7 +183,7 @@ retained owner channel. -/
   refine ⟨neighborhood, rfl, ?_⟩
   change NamedEquivalent (OwnerTraceReadings.ownerName attached.owner)
     (OwnerTraceReadings.ownerName (ContinuedNeighborhood.ofAligned site aligned).base.seed.owner)
-  rw [ofAligned_seed]
+  rw (config := {transparency := .default}) [ofAligned_seed]
   exact alignedEquivalent attached.owner aligned
 
 /-- The original reciprocal starting point belongs to its retained primitive patch. -/
@@ -256,7 +249,7 @@ operational value. -/
   boundary attached count) (index : Nat) : Rational :=
   2 * Norm.Basic.normSq ((differentialNumerator
     (HyperellipticReciprocal.reversedDifferential differential)).eval
-      (parent.edge.point 0)⁻¹) * Geometric.Basic.quarterRadius patch.patch.inverseErrorScale index +
+      (parent.edge.point 0)⁻¹) * quarterRadius patch.patch.inverseErrorScale index +
     2 * coefficientAllowance parent parent.edge.modelErrorAllowance
 
 /-- The signed inverse-polynomial coefficient at the original center satisfies the retained source allowance and
@@ -309,7 +302,7 @@ theorem coefficient_center_le (patch : Patch parent
   have signedModeled : Norm.Basic.normSq (-polynomialValue - -value) ≤
       Norm.Basic.normSq ((differentialNumerator
         (HyperellipticReciprocal.reversedDifferential differential)).eval
-        (parent.edge.point 0)⁻¹) * Geometric.Basic.quarterRadius patch.patch.inverseErrorScale index := by
+        (parent.edge.point 0)⁻¹) * quarterRadius patch.patch.inverseErrorScale index := by
     rw [show -polynomialValue - -value = -(polynomialValue - value) by ring1, Norm.Basic.normSq_neg]
     exact modeled
   have ideal : (PreparedExteriorReciprocal.parentSample parent boundary).coefficient = multiplier * parent.center.value
@@ -385,7 +378,7 @@ theorem coefficientError_nonnegative (patch : Patch
   exact add_nonneg
     (Arithmetic.mul_nonneg_direct
       (Arithmetic.mul_nonneg_direct (by decide) (Norm.Basic.normSq_nonneg _))
-      (Geometric.Basic.quarterRadius_nonneg patch.patch.inverseErrorScale_positive.le index))
+      (quarterRadius_nonneg patch.patch.inverseErrorScale_positive.le index))
     (Arithmetic.mul_nonneg_direct (by decide)
       (Arithmetic.mul_nonneg_direct (by decide)
         (add_nonneg parent.edge.modelErrorAllowance_positive.le
@@ -577,7 +570,7 @@ structure Prepared (patch : Patch parent boundary
   attached count) (inverseTarget : Rational) where
   /-- The retained inverse-root refinement index selected for the original positive target. -/ index : Nat
   /-- The retained inverse-model geometric error is strictly below the original request target. -/ inverse_accurate :
-    Geometric.Basic.quarterRadius patch.patch.inverseErrorScale index < inverseTarget
+    quarterRadius patch.patch.inverseErrorScale index < inverseTarget
   /-- The cached primitive polynomial at the retained inverse-root refinement index. -/ model :
     PrimitiveModel patch.patch index (differentialNumerator
     (HyperellipticReciprocal.reversedDifferential differential))

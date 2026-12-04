@@ -15,7 +15,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Examples.Measure.Distribution.Coin.Law
-public import Purelib.Examples.Measure.Distribution.Die.Basic
+public import Purelib.Examples.Measure.Distribution.Die
 import Purelib.Examples.Measure.Distribution.Mixture.Coin.WorkedExamples
 
 import Purelib.Tactic.QuotientFreeOmega

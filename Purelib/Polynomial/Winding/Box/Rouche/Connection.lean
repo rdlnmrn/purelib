@@ -4,7 +4,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Dominance.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

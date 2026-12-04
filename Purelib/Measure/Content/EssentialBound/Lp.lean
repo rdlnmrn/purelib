@@ -6,9 +6,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.EssentialBound.Basic
 import Purelib.Measure.Content.Integral
@@ -16,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite essential bounds

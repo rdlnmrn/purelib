@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Ascending.Gaussian.Arithmetic
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Coefficient
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 /-!

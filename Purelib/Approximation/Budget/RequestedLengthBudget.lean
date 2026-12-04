@@ -3,15 +3,12 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Periods.CenteredBilinearPath
 public import Purelib.Integration.Path.NoisyPathArea
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -38,7 +35,6 @@ open Purelib.Riemann.Periods.CenteredBilinearPath (Coordinate)
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 open Purelib.Integration.Path.NoisyPathArea.LengthErrorBudget (build)
 
-open Purelib.Data.Rat.Fraction.Compatibility
 
 set_option genInjectivity false in
 /-- A finite length-error budget whose tolerance is at most the displayed request target.

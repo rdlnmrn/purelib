@@ -70,6 +70,13 @@ public theorem sub_sq_le_sampleRadiusSq
   exact Geometry.Rational.Box.sq_le_endpoint_max
     (Arithmetic.sub_le_sub_right_direct inside.1 sample) (Arithmetic.sub_le_sub_right_direct inside.2 sample)
 
+/-- A contained sample's actual endpoint square radius is at most the same interval's squared width. -/
+public theorem sampleRadiusSq_le_widthSq {interval : Bounds} {sample : Fraction.Rational}
+    (inside : interval.Contains sample) : sampleRadiusSq interval sample ≤ interval.width ^ 2 := by
+  apply Fraction.Order.Basic.max_le
+  · exact parameter_sub_sq_le_width_sq interval ⟨Fraction.Order.Basic.le_refl _, interval.valid⟩ inside
+  · exact parameter_sub_sq_le_width_sq interval ⟨interval.valid, Fraction.Order.Basic.le_refl _⟩ inside
+
 /-- A proper interval with width below both one and the radius bound has squared lower-endpoint radius below that bound.
 
 The proper interval has positive retained width. Its bound below one

@@ -7,10 +7,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.OfFn.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 public section
 

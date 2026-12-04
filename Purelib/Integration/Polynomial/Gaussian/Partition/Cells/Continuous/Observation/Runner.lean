@@ -1,10 +1,12 @@
 module
 
 public import Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observation
-public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt
+public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache
+import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache.Agreement
 public import Purelib.CCL.Progressive.IntegrationPrograms
 public import Purelib.Computation.Query.Program.Certified.Cache
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-!
 # Original polynomial runner and ordered path observations
 
@@ -52,6 +54,10 @@ structure StageReceipt (retained : Retained source policy) where
   model_eq := fun receipt =>
     (congrArg CachedModel.ofPartition receipt.compiled_eq).trans (retained.stage_eq receipt.index).symm
 
+/-- The original indexed receipts retain the same cached-program stage owner. -/
+@[expose] def modelSource (retained : Retained source policy) :
+    Receipt.Source retained.program (StageReceipt retained) := ⟨receiptSource retained, rfl⟩
+
 set_option genInjectivity false in
 /-- The original polynomial program request and saved ordered path states. -/
 structure Input (source : Source.PolynomialPath) (policy : PartitionPolicy source) where
@@ -74,25 +80,29 @@ abbrev Reply := Sum (StageReceipt input.retained) (Observation.Reply source)
 
 /-- The original integration program with actual retained compiled-stage receipts. -/
 abbrev ReceiptExecution := Replay.Observation.Receipt.Execution input.retained.program
-  (receiptSource input.retained) input.request input.count
+  (modelSource input.retained) input.request input.count
 
 /-- The original successful integration record and complete model transcript. -/
 abbrev Recorded := Record.Recorded input.retained.program input.request input.count
 
 /-- The complete returned model occurrence trace and its actual retained bank. -/
 abbrev Completed := Program.Certified.Cache.Completed (receiptSource input.retained) input.bank
-  (Expansion.program (control input.retained.program) input.request input.count)
+  (Basic.computation (control input.retained.program) input.request input.count)
+
+/-- The actual bank and both ordered logs of original model acquisition. -/
+abbrev ModelReadState := Receipt.Cache.ReadState (modelSource input.retained) input.bank
+  (Question input) (Reply input)
 
 /-- Recover the original runner record from the actual completed receipt execution. -/
 @[expose] def completedRecord (completed : Completed input) (observation : Replay.Observation)
     (success : completed.execution.val.value = .ok observation) : Recorded input :=
-  Replay.Observation.Receipt.record input.retained.program (receiptSource input.retained) rfl
+  Replay.Observation.Receipt.record input.retained.program (modelSource input.retained)
     input.request input.count completed.execution observation success
 
 /-- Recover the actual selected compiled partition from the completed receipt execution. -/
 @[expose] def completedSelection (completed : Completed input) (observation : Replay.Observation)
     (success : completed.execution.val.value = .ok observation) : StageReceipt input.retained :=
-  Replay.Observation.Receipt.selected input.retained.program (receiptSource input.retained) rfl
+  Replay.Observation.Receipt.selected input.retained.program (modelSource input.retained)
     input.request input.count completed.execution observation success
 
 /-- The completed selection belongs to the original requested integration stage. -/
@@ -100,7 +110,7 @@ theorem completedSelection_index (completed : Completed input) (observation : Re
     (success : completed.execution.val.value = .ok observation) :
     (completedSelection input completed observation success).index =
       selectedIndex (control input.retained.program) input.request :=
-  Replay.Observation.Receipt.selected_index input.retained.program (receiptSource input.retained) rfl
+  Replay.Observation.Receipt.selected_index input.retained.program (modelSource input.retained)
     input.request input.count completed.execution observation success
 
 /-- The completed selection's model is the original record's actual selected model. -/
@@ -108,7 +118,7 @@ theorem completedSelection_model (completed : Completed input) (observation : Re
     (success : completed.execution.val.value = .ok observation) :
     CachedModel.ofPartition (completedSelection input completed observation success).compiled =
       (completedRecord input completed observation success).selectedExchange.reply :=
-  Replay.Observation.Receipt.selected_model input.retained.program (receiptSource input.retained) rfl
+  Replay.Observation.Receipt.selected_model input.retained.program (modelSource input.retained)
     input.request input.count completed.execution observation success
 
 set_option genInjectivity false in
@@ -116,6 +126,8 @@ set_option genInjectivity false in
 inductive Failure where
   /-- The original model request received a wrong operation or index, retaining its bank. -/ | modelFailure
       (failure : Program.Certified.Cache.Failure (receiptSource input.retained))
+      (state : ModelReadState input)
+      (bank_eq : Receipt.Cache.Invalid.bank (source := modelSource input.retained) failure = state.bank)
   /-- The original runner failed after returning the complete receipt execution and bank. -/ | runner
       (completed : Completed input) (failure : Purelib.Data.CCL.Transducer.Replay.Failure)
       (value_eq : completed.execution.val.value = .error failure)
@@ -158,68 +170,111 @@ theorem Result.continuation_bank (result : Result input) (request : CertifiedPro
   | .inl index => .inl (stageReply input.retained index)
   | .inr question => .inr (pathReply source input.realRequest input.imaginaryRequest question)
 
-/-- Forward an original model query as an optional compiled-stage receipt. -/
-private def modelHandler (index : Nat) :
-    Program (Question input) (Reply input) (Except Empty (Option (StageReceipt input.retained))) :=
-  .request (.inl index) fun reply => match reply with
-    | .inl receipt => .pure (.ok (some receipt))
-    | .inr _ => .pure (.ok none)
+/-- Forward one actual model miss and retain its original question and returned receipt. -/
+private def modelRecordedForward {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input)))
+    (index : Nat) : CheckedRecording OuterQuestion OuterReply (Question input) (Reply input) Transport
+      (Option (StageReceipt input.retained)) :=
+  CheckedRecording.map (fun reply => match reply with
+    | .inl receipt => some receipt
+    | .inr _ => none) (CheckedRecording.query forward (.inl index))
 
-/-- Run original model requests, reusing the same-owner compiled receipt bank. -/
-def modelProgram : Program (Question input) (Reply input) (Except Empty
-    (Basic.Execution Nat (Option (StageReceipt input.retained))
-      (Except (Program.Certified.Cache.Failure (receiptSource input.retained))
-        (Program.Certified.Cache.Completed (receiptSource input.retained) input.bank
-          (Expansion.program (control input.retained.program) input.request input.count))))) :=
-  (Program.Certified.Cache.computation (receiptSource input.retained) input.bank
-    (Expansion.program (control input.retained.program) input.request input.count)).substituteChecked
-      (modelHandler input)
+/-- Certify the actual finite model result and receipt bank without reacquiring either.
+
+The complete model occurrence log includes hits and misses. The forwarded
+log records only actual misses, while failures retain their returned read
+state and the rejected receipt or operation. -/
+def modelProgramUsing {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input))) :
+    Protocol OuterQuestion OuterReply
+      (Except (Receipt.Cache.ReadFailure (modelSource input.retained) input.bank
+        (Question input) (Reply input) Transport) (Completed input)) :=
+  Protocol.map (fun result => by
+    obtain ⟨outcome, valid⟩ := result
+    cases outcome with
+    | error failure => exact .error failure
+    | ok pair =>
+      obtain ⟨value, final⟩ := pair
+      have correspondence := valid
+      change value = _ ∧ _ at correspondence
+      have traceEq := correspondence.2
+      change final.occurrences.map _ = [] ++ _ at traceEq
+      rw [List.nil_append] at traceEq
+      have projection : Program.Certified.project (receiptSource input.retained)
+          (⟨value, final.occurrences⟩ : Basic.Execution Nat (StageReceipt input.retained) _) =
+          (Basic.computation (control input.retained.program) input.request input.count).run
+            input.retained.program.stage :=
+        Basic.Execution.ext correspondence.1 traceEq
+      exact .ok ⟨⟨⟨value, final.occurrences⟩, projection,
+        fun entry member => (final.occurrence_valid entry member).1⟩,
+        final.bank, final.retained_bank, fun entry member => (final.occurrence_valid entry member).2⟩)
+    (Receipt.Cache.computationUsingCertified (modelSource input.retained) (modelRecordedForward input forward)
+      input.request input.count (Receipt.Cache.ReadState.start (modelSource input.retained) input.bank))
+
+/-- Acquire original model requests with their actual cached receipt bank and complete transcript. -/
+def modelProgram := modelProgramUsing input (Transport := Empty)
+  (fun question => (Protocol.query question).map Except.ok)
 
 /-- Forward an original path question, retaining the already returned runner record on failure. -/
-private def pathHandler (completed : Completed input) (observation : Replay.Observation)
+private def pathHandler {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input)))
+    (completed : Completed input) (observation : Replay.Observation)
     (success : completed.execution.val.value = .ok observation)
     (question : Query source input.realRequest input.imaginaryRequest) :
-    Program (Question input) (Reply input) (Except (Failure input) (Observation.Reply source)) :=
-  .request (.inr question) fun reply => match reply with
-    | .inl _ => .pure (.error (.pathOperation completed observation success question))
-    | .inr point => .pure (.ok point)
+    Protocol OuterQuestion OuterReply
+      (Except (Sum Transport (Failure input)) (Observation.Reply source)) :=
+  (forward (.inr question)).map fun returned => match returned with
+    | .error invalid => .error (.inl invalid)
+    | .ok (.inl _) => .error (.inr (.pathOperation completed observation success question))
+    | .ok (.inr point) => .ok point
 
-/-- Run both original ordered path requests through their actual returned source replies. -/
-def pathProgram (completed : Completed input) (observation : Replay.Observation)
+/-- Forward the ordered path through its actual replies after the retained model execution. -/
+def pathProgram {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input)))
+    (completed : Completed input) (observation : Replay.Observation)
     (success : completed.execution.val.value = .ok observation) :=
-  (Observation.computation source input.real input.imaginary input.realRequest input.imaginaryRequest).substituteChecked
-    (pathHandler input completed observation success)
+  Observation.computationRecordedWith source input.real input.imaginary input.realRequest input.imaginaryRequest
+    (pathHandler input forward completed observation success)
+
+/-- Run the retained model construction and finite path through supplied checked replies.
+
+The original model cache remains the source of its complete authenticated
+receipt execution. The path uses the supplied original occurrence replies;
+transport errors, model failures and path failures stop before later work. -/
+@[expose] def computationUsing {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input))) :
+    Protocol OuterQuestion OuterReply (Except Transport (Except (Failure input) (Result input))) :=
+  Protocol.bind (modelProgramUsing input forward) fun returned =>
+    match returned with
+    | .error (.transport invalid _) => .pure (.error invalid)
+    | .error (.invalid invalid state same) => .pure (.ok (.error (.modelFailure invalid state same)))
+    | .ok completed =>
+      match success : completed.execution.val.value with
+      | .error failure => .pure (.ok (.error (.runner completed failure success)))
+      | .ok observation =>
+        Protocol.map (fun pathResult => match pathResult with
+          | .error (.inl invalid) => .error invalid
+          | .error (.inr failure) => .ok (.error failure)
+          | .ok pathExecution => match pathExecution.value with
+            | .error failure => .ok (.error (.path completed observation success failure))
+            | .ok (real, imaginary) =>
+              .ok (.ok ⟨completedRecord input completed observation success,
+                completedSelection input completed observation success,
+                completedSelection_index input completed observation success,
+                completedSelection_model input completed observation success,
+                completed.bank, completed.retained, real, imaginary⟩))
+          (pathProgram input forward completed observation success)
 
 /-- Run original model acquisition and the selected compiled partition's ordered path observation.
 
-The selected partition comes from the actual first model receipt. Its model
-drives the original integration continuation, and both returned path states
-are kept with that same compiled source owner. Typed failures stop the
-combined program before any later requests. -/
-@[expose] def computation : Program (Question input) (Reply input) (Except (Failure input) (Result input)) :=
-  (modelProgram input).bind fun modelResult =>
-    match modelResult with
+The returned record retains the actual authenticated model transcript, selected
+compilation, receipt bank and both returned coordinate states. -/
+@[expose] def computation : Protocol (Question input) (Reply input) (Except (Failure input) (Result input)) :=
+  Protocol.map (fun returned => match returned with
     | .error impossible => nomatch impossible
-    | .ok modelExecution =>
-        match modelExecution.value with
-        | .error invalid => .pure (.error (.modelFailure invalid))
-        | .ok completed =>
-            match success : completed.execution.val.value with
-            | .error failure => .pure (.error (.runner completed failure success))
-            | .ok observation =>
-                let original := completedRecord input completed observation success
-                let selected := completedSelection input completed observation success
-                let selected_index := completedSelection_index input completed observation success
-                let selected_model := completedSelection_model input completed observation success
-                (pathProgram input completed observation success).map fun pathResult =>
-                  match pathResult with
-                  | .error failure => .error failure
-                  | .ok pathExecution =>
-                      match pathExecution.value with
-                      | .error failure => .error (.path completed observation success failure)
-                      | .ok (real, imaginary) =>
-                          .ok ⟨original, selected, selected_index, selected_model, completed.bank,
-                            completed.retained, real, imaginary⟩
+    | .ok result => result)
+    (computationUsing input (Transport := Empty) (fun question =>
+      (Protocol.query question).map Except.ok))
 
 /-- The original selected integration reading is the actual returned partition's cached sample. -/
 theorem Result.selected_sample (result : Result input) :
@@ -237,7 +292,6 @@ theorem Result.sample_midpoint_normSq_le (result : Result input) :
       (((imaginaryBoundProcess source).bound result.imaginary).width * (1 / 2)) ^ 2 := by
   rw [result.selected_sample, result.selected.compiled.sample_eq]
   exact Cells.Continuous.sample_midpoint_normSq_le result.selected.compiled.cells result.real result.imaginary
-
 
 
 /-! Compare two returned polynomial runners with the same original source. -/
@@ -265,27 +319,88 @@ theorem Result.midpoints_normSq_le {leftPolicy rightPolicy : PartitionPolicy sou
   Cells.Continuous.midpoints_normSq_le left.selected.compiled.cells right.selected.compiled.cells
     left.real right.real left.imaginary right.imaginary
 
-/-- Original model replies reproduce the complete authenticated receipt execution. -/
-private theorem modelProgram_original :
-    ((modelProgram input).protocol.run (originalReply input)).value =
-      .ok ((Program.Certified.Cache.computation (receiptSource input.retained) input.bank
-        (Expansion.program (control input.retained.program) input.request input.count)).protocol.run
-          (fun index => some (stageReply input.retained index))) := by
+/-- Matching original forwarding retains the same actual model receipts and bank. -/
+private theorem modelProgramUsing_original {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input)))
+    (outer : OuterQuestion → OuterReply)
+    (agrees : ∀ question, ((forward question).run outer).value = .ok (originalReply input question)) :
+    ∃ completed : Completed input,
+      ((modelProgramUsing input forward).run outer).value = .ok completed ∧
+      ((modelProgram input).run (originalReply input)).value = .ok completed := by
+  let first := modelRecordedForward input forward
+  let second := modelRecordedForward input (Transport := Empty)
+    (fun question => (Protocol.query question).map Except.ok)
+  let initial : ModelReadState input := Receipt.Cache.ReadState.start (modelSource input.retained) input.bank
+  have paired : ∀ index (state : ModelReadState input), ∃ model next,
+      ((Receipt.Cache.readRecordedUsing (modelSource input.retained) first index state).run outer).value =
+        .ok (model, next) ∧
+      ((Receipt.Cache.readRecordedUsing (modelSource input.retained) second index state).run
+        (originalReply input)).value = .ok (model, next) := by
+    intro index state
+    apply Receipt.Cache.readRecordedUsing_run_pair (modelSource input.retained) first second
+      outer (originalReply input) index state
+    intro _
+    refine ⟨stageReply input.retained index, [⟨.inl index, .inl (stageReply input.retained index)⟩], rfl, ?_, ?_⟩
+    · dsimp only [first, modelRecordedForward]
+      rw [CheckedRecording.map_run_value, CheckedRecording.query_run_value, agrees]
+      rfl
+    · rfl
+  obtain ⟨value, final, actualRun, canonicalRun⟩ := Receipt.Cache.computationUsing_run_pair
+    (control input.retained.program)
+    (Receipt.Cache.readRecordedUsing (modelSource input.retained) first)
+    (Receipt.Cache.readRecordedUsing (modelSource input.retained) second)
+    outer (originalReply input) paired input.request input.count initial
+  have valid := Receipt.Cache.computationUsing_run_corresponds (modelSource input.retained) first
+    input.request input.count initial outer value final actualRun
+  have actualCertified :
+      ((Receipt.Cache.computationUsingCertified (modelSource input.retained) first
+        input.request input.count initial).run outer).value = ⟨.ok (value, final), valid⟩ := by
+    apply Subtype.ext
+    exact (Receipt.Cache.computationUsingCertified_run_value (modelSource input.retained) first
+      input.request input.count initial outer).trans actualRun
+  have canonicalCertified :
+      ((Receipt.Cache.computationUsingCertified (modelSource input.retained) second
+        input.request input.count initial).run (originalReply input)).value = ⟨.ok (value, final), valid⟩ := by
+    apply Subtype.ext
+    exact (Receipt.Cache.computationUsingCertified_run_value (modelSource input.retained) second
+      input.request input.count initial (originalReply input)).trans canonicalRun
   unfold modelProgram
-  apply Program.substituteChecked_value
-  intro index
-  rfl
+  unfold modelProgramUsing
+  rw [Protocol.map_run_value, Protocol.map_run_value, actualCertified, canonicalCertified]
+  exact ⟨_, rfl, rfl⟩
 
-/-- Original source replies reproduce the complete ordered path execution. -/
-private theorem pathProgram_original (completed : Completed input) (observation : Replay.Observation)
-    (success : completed.execution.val.value = .ok observation) :
-    ((pathProgram input completed observation success).protocol.run (originalReply input)).value =
-      .ok ((Observation.computation source input.real input.imaginary input.realRequest
-        input.imaginaryRequest).protocol.run (pathReply source input.realRequest input.imaginaryRequest)) := by
-  unfold pathProgram
-  apply Program.substituteChecked_value
-  intro question
-  rfl
+/-- Forwarding the original replies preserves the complete returned runner result. -/
+theorem computationUsing_original {OuterQuestion OuterReply Transport : Type}
+    (forward : Question input → Protocol OuterQuestion OuterReply (Except Transport (Reply input)))
+    (outer : OuterQuestion → OuterReply)
+    (agrees : ∀ question, ((forward question).run outer).value = .ok (originalReply input question)) :
+    ((computationUsing input forward).run outer).value =
+      .ok ((computation input).run (originalReply input)).value := by
+  obtain ⟨completed, actual, canonical⟩ := modelProgramUsing_original input forward outer agrees
+  unfold computation
+  rw [Protocol.map_run_value]
+  unfold computationUsing
+  have canonicalRun :
+      ((modelProgramUsing input (Transport := Empty)
+        (fun question => (Protocol.query question).map Except.ok)).run (originalReply input)).value =
+          .ok completed := canonical
+  rw [Protocol.bind_run_value, Protocol.bind_run_value, actual, canonicalRun]
+  dsimp only
+  split
+  · rfl
+  · unfold pathProgram
+    rw [Protocol.map_run_value, Protocol.map_run_value]
+    rw [Observation.computationRecordedWith_run source input.real input.imaginary
+      input.realRequest input.imaginaryRequest (pathHandler input forward completed _ ‹_›) outer
+      (pathReply source input.realRequest input.imaginaryRequest)
+      (by intro question; unfold pathHandler; rw [Protocol.map_run_value, agrees]; rfl)]
+    rw [Observation.computationRecordedWith_run source input.real input.imaginary
+      input.realRequest input.imaginaryRequest _ (originalReply input)
+      (pathReply source input.realRequest input.imaginaryRequest) (by intro; rfl)]
+    generalize (Observation.computation source input.real input.imaginary input.realRequest
+      input.imaginaryRequest).run (pathReply source input.realRequest input.imaginaryRequest) = execution
+    cases execution with
+    | mk result trace => cases result <;> rfl
 
 /-- Records of the same original program, request and output count are identical. -/
 private theorem recorded_unique (first second : Recorded input) : first = second := by
@@ -303,49 +418,59 @@ private theorem recorded_unique (first second : Recorded input) : first = second
 /-- Original replies return the original runner record and both original ordered path continuations. -/
 theorem computation_original :
     ∃ result : Result input,
-      ((computation input).protocol.run (originalReply input)).value = .ok result ∧
+      ((computation input).run (originalReply input)).value = .ok result ∧
       result.recorded = Record.record input.retained.program input.request input.count ∧
       result.real = (boundProcess source).request input.real input.realRequest.tolerance input.realRequest.positive ∧
       result.imaginary = (imaginaryBoundProcess source).request input.imaginary
         input.imaginaryRequest.tolerance input.imaginaryRequest.positive := by
+  let identityForward : Question input → Protocol (Question input) (Reply input) (Except Empty (Reply input)) :=
+    fun question =>
+    (Protocol.query question).map (Except.ok (ε := Empty))
+  obtain ⟨completed, returned, _⟩ := modelProgramUsing_original input identityForward
+    (originalReply input) (by intro; rfl)
   let original := Record.record input.retained.program input.request input.count
-  let originalProgram := Expansion.program (control input.retained.program) input.request input.count
-  have runnerValue : (originalProgram.protocol.run input.retained.program.stage).value =
-      .ok original.observation := by
-    rw [Expansion.program_execution]
-    exact original.value_eq
-  obtain ⟨completed, returned⟩ := Program.Certified.Cache.computation_original
-    (receiptSource input.retained) (stageReply input.retained) (fun _ => rfl) originalProgram input.bank
   have projectedValue : completed.execution.val.value = .ok original.observation :=
-    (congrArg Basic.Execution.value completed.execution.property.1).trans runnerValue
-  unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value, modelProgram_original]
-  dsimp only
-  rw [returned]
-  dsimp only
-  split
-  next failure failed =>
-    have impossible : Except.error failure = Except.ok original.observation := failed.symm.trans projectedValue
-    cases impossible
-  next observation success =>
-    rw [Program.map_execution, Protocol.map_run_value, pathProgram_original]
+    (congrArg Basic.Execution.value completed.execution.property.1).trans original.value_eq
+  have produced : ∃ result : Result input,
+      ((computationUsing input identityForward).run (originalReply input)).value = .ok (.ok result) ∧
+      result.recorded = original ∧
+      result.real = (boundProcess source).request input.real input.realRequest.tolerance input.realRequest.positive ∧
+      result.imaginary = (imaginaryBoundProcess source).request input.imaginary
+        input.imaginaryRequest.tolerance input.imaginaryRequest.positive := by
+    unfold computationUsing
+    rw [Protocol.bind_run_value, returned]
     dsimp only
-    rw [Observation.computation_original]
-    refine ⟨_, rfl, ?_, rfl, rfl⟩
-    exact recorded_unique input _ original
+    split
+    next failure failed =>
+      have impossible : Except.error failure = Except.ok original.observation := failed.symm.trans projectedValue
+      cases impossible
+    next observation success =>
+      rw [Protocol.map_run_value]
+      unfold pathProgram
+      rw [Observation.computationRecordedWith_run source input.real input.imaginary
+        input.realRequest input.imaginaryRequest _ (originalReply input)
+        (pathReply source input.realRequest input.imaginaryRequest) (by intro; rfl)]
+      dsimp only
+      rw [Observation.computation_original]
+      refine ⟨_, rfl, ?_, rfl, rfl⟩
+      exact recorded_unique input _ original
+  obtain ⟨result, resultValue, fields⟩ := produced
+  refine ⟨result, ?_, fields⟩
+  unfold computation
+  rw [Protocol.map_run_value, resultValue]
 
 /-- Exact replay preserves the complete successful result or first typed failure. -/
 theorem computation_replay (oracle : Question input → Reply input) :
-    (computation input).protocol.replayExact ((computation input).protocol.run oracle).trace =
-      .ok ((computation input).protocol.run oracle).value :=
-  (computation input).protocol.replayExact_run oracle
+    (computation input).replayExact ((computation input).run oracle).trace =
+      .ok ((computation input).run oracle).value :=
+  (computation input).replayExact_run oracle
 
 /-- Changing replies outside the actual model-and-path trace preserves the complete execution. -/
 theorem payload_erasure {Payload : Type} (oracle : Question input → Reply input) (payload : Payload)
     (outside : Payload → Question input → Reply input) :
-    (computation input).protocol.run (Boundary.Trace.overlay
-      ((computation input).protocol.run oracle).trace (outside payload)) = (computation input).protocol.run oracle :=
-  (computation input).protocol.annotation_erasure oracle payload outside
+    (computation input).run (Boundary.Trace.overlay
+      ((computation input).run oracle).trace (outside payload)) = (computation input).run oracle :=
+  (computation input).annotation_erasure oracle payload outside
 
 end Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observation.Runner
 

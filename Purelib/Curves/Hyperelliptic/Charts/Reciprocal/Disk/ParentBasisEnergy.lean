@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -23,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -32,8 +30,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.RootContinuation.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisRequests
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

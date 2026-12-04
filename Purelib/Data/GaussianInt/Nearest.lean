@@ -4,13 +4,11 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Rounding.Nearest
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 

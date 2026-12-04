@@ -1,8 +1,9 @@
 module
+import Init.Data.Nat.Lemmas
+import Purelib.Data.List.Membership
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Finite.Five
 public import Purelib.Algebra.Field.Finite.Odd.Presentation
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 open Purelib.Algebra.Field
@@ -48,13 +49,27 @@ def finiteOddFieldPresentation :
   FiniteOddFieldPresentation Five.Element where
   eqDecidable := inferInstance
   carrier := [0, 1, 2, 3, 4]
-  carrierNodup := by decide
-  carrierComplete := by decide +revert
+  carrierNodup := by decide +kernel
+  carrierComplete := by
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin 5 _
+      (fun value => Purelib.Data.List.Membership.decideEq value _)) ?_
+    decide +kernel
   squareValues := [0, 1, 4]
-  squareValuesNodup := by decide
-  squareValuesComplete := by decide +revert
+  squareValuesNodup := by decide +kernel
+  squareValuesComplete := by
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin 5 _
+      (fun value => Purelib.Data.List.Membership.decideEq (value ^ 2) _)) ?_
+    decide +kernel
   squareRoot := fun value => if value = 4 then 2 else value
-  squareRoot_spec := by decide +revert
+  squareRoot_spec := by
+    have roots : ∀ value : Fin 5, value ∉ ([0, 1, 4] : List (Fin 5)) ∨
+        (fun value => if value = 4 then 2 else value) value ^ 2 = value := by
+      refine @of_decide_eq_true _ (@Nat.decidableForallFin 5 _ (fun value =>
+        @instDecidableOr _ _ (@instDecidableNot _ (Purelib.Data.List.Membership.decideEq value _))
+          (instDecidableEqFin 5 _ _))) ?_
+      decide +kernel
+    intro value member
+    exact (roots value).elim (fun absent => False.elim (absent member)) id
   squareCount := by decide
   twoNonzero := by decide
 end FieldFive

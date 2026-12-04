@@ -6,7 +6,7 @@ import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import all Purelib.Geometry.Rational.Box.CenteredSquare
+import Purelib.Geometry.Rational.Box.CenteredSquare
 
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
@@ -42,23 +42,9 @@ open Purelib.Polynomial
 
 open Purelib.RootIsolation
 
-section
-@[expose] public section
+public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+/-! Refinement and separation of the source boxes for unit power roots. -/
 
 namespace Purelib.RootIsolation.Power.Unit.Source.Refinement
 
@@ -102,31 +88,6 @@ theorem unitRobustSourceState_refinesBox
     (Power.Unit.Newton.unitRobustNewton_displacement_le_quarterRadius_sq parameterNonzero
       parameterUnit degree degreeAtLeastTwo index)
     twiceQLe
-end Purelib.RootIsolation.Power.Unit.Source.Refinement
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Source.Refinement
-
-open Purelib.Data.Gaussian
 
 /-- The robust source state refines its own original isolated track's initial box. -/
 theorem unitRobustSourceState_refinesInitial
@@ -141,31 +102,6 @@ theorem unitRobustSourceState_refinesInitial
     (Power.Isolation.Track.isolatedTrack parameterNonzero degree degreeAtLeastTwo index).initial
     (Power.Unit.Radius.unitRobustSourceRadius parameterUnit degree degreeAtLeastTwo)
     (Power.Unit.Radius.unitRobustSourceRadius_pos parameterUnit degree degreeAtLeastTwo)
-end Purelib.RootIsolation.Power.Unit.Source.Refinement
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Source.Refinement
-
-open Purelib.Data.Gaussian
 
 /-- The two source states retain the original isolation family's positive
 coordinate separation. -/
@@ -196,6 +132,5 @@ theorem unitRobustSourceState_pairwiseSeparated
       degreeAtLeastTwo left)
     (unitRobustSourceState_refinesInitial parameterNonzero parameterUnit degree
       degreeAtLeastTwo right)
-end Purelib.RootIsolation.Power.Unit.Source.Refinement
 
-end
+end Purelib.RootIsolation.Power.Unit.Source.Refinement

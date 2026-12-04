@@ -1,0 +1,18 @@
+--- a/Lean/Elab/Print.lean
++++ b/Lean/Elab/Print.lean
+@@ -8,6 +8,7 @@
+ public import Lean.Meta.Eqns
+ public import Lean.Elab.Command
+ import Lean.PrettyPrinter.Delaborator.Builtins
++import Lean.ExtraModUses
+ public section
+ namespace Lean.Elab.Command
+ 
+@@ -206,6 +207,7 @@
+         args[numParams...*].foldlM (init := {}) fun set arg => do
+           let decl ← arg.fvarId!.getDecl
+           if let some (.const tacticDecl _) := decl.type.getAutoParamTactic? then
++            recordExtraModUseFromDecl tacticDecl (isMeta := true)
+             let tacticSyntax ← ofExcept <| evalSyntaxConstant (← getEnv) (← getOptions) tacticDecl
+             pure <| set.insert decl.userName tacticSyntax
+           else

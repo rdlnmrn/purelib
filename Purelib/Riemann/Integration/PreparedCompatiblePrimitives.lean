@@ -3,7 +3,7 @@ import Purelib.Data.List.Membership
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 public import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -21,7 +21,6 @@ import Purelib.Riemann.Integration.PreparedPrimitiveErrorBudget
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -61,7 +60,7 @@ open Purelib.Riemann.Branches.PreparedPrimitiveSheets (CompatiblePatch)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge RootChildBlock)
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement rootScale errorWeight)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
 open Purelib.Data.Rat in
@@ -97,7 +96,7 @@ private theorem children_bounded {parent : CenteredEdge curve differential} (pat
       normSq (model.primitive.value.eval (child.edge.point 1) - model.primitive.value.eval (child.edge.point 0) -
         child.model.integralSample) ≤
         2 * model.primitive.remainderBound * distance ^ 2 +
-          (4 * numeratorBound * Geometric.Basic.quarterRadius patch.neighborhood.inverseErrorScale index + 40 * error) *
+          (4 * numeratorBound * quarterRadius patch.neighborhood.inverseErrorScale index + 40 * error) *
             distance := by
   induction roots with
   | nil => intro child member; cases member
@@ -136,13 +135,13 @@ theorem block_integral_error_lt {parent : CenteredEdge curve differential} (patc
     intro child member
     exact request.child_modelError_le member
   have bounded := children_bounded patch request.model request.block.roots request.numeratorBound request.budget.error
-    (Geometric.Basic.quarterRadius (movement parent) request.block.depth)
+    (quarterRadius (movement parent) request.block.depth)
   have pathBound := Primitive.Dyadic.dyadic_integral_error_le request.model.primitive.value.eval
     (Basic.PathModel.mk (request.block.children.map PreparedSubdivisionModelCore.CenteredEdge.model))
     (PreparedPrimitivePaths.incrementSum_eq _ request.block.chain) request.block.depth
     (by rw [List.Map.length_map, request.block.childCount]) (movement parent) (2 *
       request.model.primitive.remainderBound)
-    (4 * request.numeratorBound * Geometric.Basic.quarterRadius patch.neighborhood.inverseErrorScale request.index + 40
+    (4 * request.numeratorBound * quarterRadius patch.neighborhood.inverseErrorScale request.index + 40
       * request.budget.error)
     (by
       intro cell member

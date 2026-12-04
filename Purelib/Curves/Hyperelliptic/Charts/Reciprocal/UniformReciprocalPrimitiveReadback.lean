@@ -14,7 +14,6 @@ import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Normalization.InverseRootPolynomial

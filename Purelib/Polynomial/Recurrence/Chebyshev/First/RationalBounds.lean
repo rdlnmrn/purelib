@@ -3,10 +3,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
-import Purelib.Polynomial.Recurrence.Chebyshev.SecondPrevious.Basic
+import Purelib.Polynomial.Recurrence.Chebyshev.SecondPrevious
 import Purelib.Polynomial.Recurrence.Chebyshev.Transitions
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -21,7 +20,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: constructive rational spread bounds

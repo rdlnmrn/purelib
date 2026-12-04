@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Nat.Addition
-import Purelib.Data.Nat.Multiplication
 import Mathlib.Data.List.Defs
 
 namespace Purelib.Data.List.Filter
@@ -187,16 +185,16 @@ public theorem filter_and_eq_filter_filter {Alpha : Type*}
           rw [Bool.false_and]
           exact inductionHypothesis
       | true =>
-          rw [Bool.true_and, if_pos rfl, Filter.filter_cons]
+          rw [Bool.true_and, ite_eq_left rfl, Filter.filter_cons]
           cases secondAccepted : second head with
           | false =>
               have falseNeTrue : ¬ false = true := by
                 intro impossible
                 exact Bool.noConfusion impossible
-              rw [if_neg falseNeTrue, if_neg falseNeTrue]
+              rw [ite_eq_right falseNeTrue, ite_eq_right falseNeTrue]
               exact inductionHypothesis
           | true =>
-              rw [if_pos rfl, if_pos rfl, inductionHypothesis]
+              rw [ite_eq_left rfl, ite_eq_left rfl, inductionHypothesis]
 
 /-- Filtering out an absent target preserves the entire list.
 
@@ -209,7 +207,7 @@ public theorem filter_ne_target_eq_self {Alpha : Type*}
        values.filter fun value => value ≠ target) = values
   | [], _ => rfl
   | head :: tail, allDifferent => by
-      letI : DecidableEq Alpha := eqDecidable
+      let : DecidableEq Alpha := eqDecidable
       rw [Filter.filter_cons_of_pos
         (predicate := fun value : Alpha => decide (value ≠ target))
         (decide_eq_true (allDifferent head List.mem_cons_self))]
@@ -228,7 +226,7 @@ public theorem filter_ne_target_length_add_one {Alpha : Type*}
        (values.filter fun value => value ≠ target).length + 1) = values.length
   | [], _, impossible => nomatch impossible
   | head :: tail, nodup, targetMember => by
-      letI : DecidableEq Alpha := eqDecidable
+      let : DecidableEq Alpha := eqDecidable
       cases eqDecidable head target with
       | isTrue headTarget =>
           have tailDifferent : ∀ value ∈ tail, value ≠ target := by
@@ -269,8 +267,6 @@ end Purelib.Data.List.Filter
 section
 namespace Purelib.Data.List.Filter
 open Purelib.Data.List
-open Purelib.Data.Nat
-open scoped Purelib.Data.Nat
 
 /-- A Boolean filter and its complement partition the length of a finite list. -/
 public theorem

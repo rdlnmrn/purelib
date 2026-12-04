@@ -9,7 +9,6 @@ import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
 import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Polynomial.Dense.Evaluation
 

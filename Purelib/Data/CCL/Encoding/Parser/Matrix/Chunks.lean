@@ -8,7 +8,7 @@ import Purelib.Data.CCL.Encoding.Parser.Syntax
 import Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact projective semantics of progressive arithmetic cursors

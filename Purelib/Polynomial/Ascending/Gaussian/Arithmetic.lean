@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega

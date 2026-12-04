@@ -1,5 +1,4 @@
 module
-import Purelib.Polynomial.Dense.Gaussian.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -30,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -41,7 +39,6 @@ import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularPointReadings
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -220,9 +217,8 @@ private theorem position_eq (mesh : GridLiftedMesh.LiftedMesh vertices edges fac
       (mesh.triangleIndex face which high) = face := by
   apply Fin.ext
   have := which.isLt
-  cases high <;> simp only
-    [position,
-    LiftedMesh.triangleIndex, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true), -eq_self, -iff_self] <;> omega
+  cases high <;> simp only [position, LiftedMesh.triangleIndex, ite_eq_right (by decide : ¬ false = true),
+    ite_eq_left (Eq.refl true), -eq_self, -iff_self] <;> omega
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings.TriangleReadings
 
@@ -237,8 +233,8 @@ private theorem sheet_eq (mesh : GridLiftedMesh.LiftedMesh vertices edges faces)
     sheet (mesh.triangleIndex face which high) = which := by
   apply Fin.ext
   have := which.isLt
-  cases high <;> simp only [sheet, LiftedMesh.triangleIndex, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true),
-    -eq_self, -iff_self] <;> omega
+  cases high <;> simp only [sheet, LiftedMesh.triangleIndex, ite_eq_right (by decide : ¬ false = true),
+    ite_eq_left (Eq.refl true), -eq_self, -iff_self] <;> omega
 
 /-- Decoding an actual constructed triangle index recovers its original upper/lower flag. -/
 private theorem upper_eq (mesh : GridLiftedMesh.LiftedMesh vertices edges faces) (face : Fin faces.regulars.length)
@@ -246,10 +242,10 @@ private theorem upper_eq (mesh : GridLiftedMesh.LiftedMesh vertices edges faces)
     upper (mesh.triangleIndex face which high) = high := by
   cases high
   · apply decide_eq_false
-    simp only [LiftedMesh.triangleIndex, if_neg (by decide : ¬ false = true), -eq_self, -iff_self]
+    simp only [LiftedMesh.triangleIndex, ite_eq_right (by decide : ¬ false = true), -eq_self, -iff_self]
     omega
   · apply decide_eq_true
-    simp only [LiftedMesh.triangleIndex, if_pos (Eq.refl true), -eq_self, -iff_self]
+    simp only [LiftedMesh.triangleIndex, ite_eq_left (Eq.refl true), -eq_self, -iff_self]
     omega
 
 /-- Materialize the triangle reading vector once from the exact retained face-sheet corner caches. -/

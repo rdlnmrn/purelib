@@ -6,9 +6,7 @@ public import Purelib.RootIsolation.Squarefree.Observation.Build
 import Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 import Purelib.RootIsolation.Squarefree.Observation.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Polynomial

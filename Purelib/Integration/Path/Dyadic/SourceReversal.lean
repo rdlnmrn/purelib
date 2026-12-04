@@ -1,10 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.Dyadic.SourceListResampling
 public import Purelib.Integration.Path.PairedAreaReversal
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -17,7 +15,6 @@ import Purelib.Tactic.Ring
 Repeated parameters survive reversal, including stationary owner junctions. -/
 namespace Purelib.Integration.Path.Dyadic.SourceReversal
 
-open Purelib.Data.Rat.Fraction.Compatibility
 
 section
 open Purelib.Integration.Path.Dyadic

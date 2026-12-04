@@ -4,18 +4,7 @@ import Purelib.Data.Rat.Distance.Basic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.EssentialMaximum.Basic
 import Purelib.Measure.Distribution.Kernel.EssentialMaximum
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Distribution.Pushforward.EssentialMaximum
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Tactic.Ring
@@ -30,7 +19,7 @@ the executable atom-list construction, treating zero weights directly; no
 supremum, maximizing choice, or product sigma algebra is used.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

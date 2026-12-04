@@ -4,7 +4,6 @@ public import Purelib.Geometry.Projective.Matrix.Finite
 public import Purelib.Geometry.Rotations.Ternary.Lorentz.Projective
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Finite.Odd.Presentation
-import Purelib.Algebra.Quadratic.Ternary.Basic
 import Purelib.Algebra.Clifford.Lorentz.Matrix
 import Purelib.Algebra.Clifford.Ternary.Basic
 import Purelib.Data.List.Map
@@ -18,11 +17,11 @@ open Purelib.Geometry.Projective.Matrix
 /-!
 # Finite Lorentz rotation enumeration
 
-The original canonical quaternion charts determine projective invertible
-matrices through one retained splitting certificate. The Lorentz matrix
-action transports that exact finite list to all time-first Lorentz rotations.
-The two canonical projective-line factors enumerate the null proportions
-directly through the same original Lorentz matrix decoder.
+Direct projective invertible 2×2 matrix charts enumerate `PGL₂(K)` over any
+presented odd finite field without requiring a splitting certificate. The
+Lorentz matrix action transports that exact finite list to all time-first
+Lorentz rotations. The two canonical projective-line factors enumerate the null
+proportions directly through the same original Lorentz matrix decoder.
 -/
 
 public section
@@ -30,7 +29,7 @@ public section
 namespace Purelib.Geometry.Rotations.Ternary.Lorentz
 
 open Purelib.Algebra.Field (ExplicitField)
-open Purelib.Algebra.Field.Finite.Odd.Presentation (FiniteOddFieldPresentation TwoSquareRepresentation)
+open Purelib.Algebra.Field.Finite.Odd.Presentation (FiniteOddFieldPresentation)
 open Purelib.Algebra.Quadratic.Ternary.Basic renaming TernaryForm -> Form
 open Purelib.Algebra.Clifford.Lorentz
 open Purelib.Algebra.Clifford.Ternary.Basic.TernaryForm
@@ -40,43 +39,43 @@ open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector -> Vector3
 
 variable {K : Type*} [ExplicitField K] (oneNonzero : (1 : K) ≠ 0)
-    (presentation : FiniteOddFieldPresentation K) (split : TwoSquareRepresentation (-1 : K))
+    (presentation : FiniteOddFieldPresentation K)
 
-/-- Transport the retained projective matrix list to time-first Lorentz rotations.
+/-- Transport the direct projective invertible-matrix list to time-first Lorentz rotations.
 
-The same splitting certificate is used for every source matrix. The
-original finite list order is retained, and each output is the original
-Lorentz Clifford action of its decoded non-null matrix.
+No splitting certificate is required: the Lorentz dihedron algebra is already
+canonically `M₂(K)`. The original finite list order is retained, and each output
+is the original Lorentz Clifford action of its decoded non-null matrix.
 -/
 @[expose] def finiteRotations : List (Form.lorentz oneNonzero).SpecialOrthogonal :=
-  (Finite.representatives presentation split).map (matrixRotation oneNonzero presentation.twoNonzero)
+  (Finite.directRepresentatives presentation).map (matrixRotation oneNonzero presentation.twoNonzero)
 
 /-- The transported finite Lorentz rotation list contains no duplicate rotations. -/
-theorem finiteRotations_nodup : (finiteRotations oneNonzero presentation split).Nodup := by
+theorem finiteRotations_nodup : (finiteRotations oneNonzero presentation).Nodup := by
   apply Pairwise.pairwise_map.mpr
-  apply List.Pairwise.imp_of_mem _ (Finite.representatives_nodup presentation split)
+  apply List.Pairwise.imp_of_mem _ (Finite.directRepresentatives_nodup presentation)
   intro left right leftMember rightMember distinct equal
-  exact distinct (Finite.eq_of_equivalent presentation split leftMember rightMember
+  exact distinct (Finite.direct_eq_of_equivalent presentation leftMember rightMember
     ((matrixRotation_eq_iff_equivalent oneNonzero presentation.twoNonzero left right).mp equal))
 
 /-- Every displayed Lorentz rotation occurs in the transported finite list.
 
 Its original executable Clifford preimage is converted to an invertible
-matrix and normalized in the retained finite charts. The exact matrix
-scale witness preserves the original represented rotation.
+matrix and normalized directly in the projective matrix charts. The exact
+matrix scale witness preserves the original represented rotation.
 -/
 theorem finiteRotations_complete (value : (Form.lorentz oneNonzero).SpecialOrthogonal) :
-    value ∈ finiteRotations oneNonzero presentation split := by
-  letI : DecidableEq K := presentation.eqDecidable
+    value ∈ finiteRotations oneNonzero presentation := by
+  let : DecidableEq K := presentation.eqDecidable
   let representative := rotationMatrixRepresentative oneNonzero presentation.twoNonzero value
-  let normalized := Finite.normalize presentation split representative
+  let normalized := Finite.directNormalize presentation representative
   apply Map.mem_map.mpr
-  refine ⟨normalized, Finite.normalize_mem presentation split representative, ?_⟩
+  refine ⟨normalized, Finite.directNormalize_mem presentation representative, ?_⟩
   calc
     matrixRotation oneNonzero presentation.twoNonzero normalized =
         matrixRotation oneNonzero presentation.twoNonzero representative :=
       (matrixRotation_eq_iff_equivalent oneNonzero presentation.twoNonzero normalized representative).mpr
-        (Finite.equivalent_normalize presentation split representative).symm
+        (Finite.equivalent_directNormalize presentation representative).symm
     _ = value := matrixRotation_rotationMatrixRepresentative oneNonzero presentation.twoNonzero value
 
 /-- The complete duplicate-free Lorentz rotation list has order `q(q²-1)`.
@@ -86,9 +85,9 @@ Completeness and duplicate-freeness therefore make this the actual rotation
 count for the displayed odd finite field and original Lorentz form.
 -/
 theorem finiteRotations_length :
-    (finiteRotations oneNonzero presentation split).length = presentation.carrier.length *
+    (finiteRotations oneNonzero presentation).length = presentation.carrier.length *
       (presentation.carrier.length * presentation.carrier.length - 1) :=
-  (Map.length_map _ _).trans (Finite.representatives_length presentation split)
+  (Map.length_map _ _).trans (Finite.directRepresentatives_length presentation)
 
 /-- Decode the canonical singular matrices into original null Lorentz dihedrons.
 
@@ -126,7 +125,7 @@ reads back the norm on that same original Clifford parent.
 theorem finiteNullProportions_nonzero_null {value : (Form.lorentz oneNonzero).EvenClifford}
     (member : value ∈ finiteNullProportions oneNonzero presentation) :
     value ≠ ⟨0, Vector3.zero⟩ ∧ EvenClifford.norm value = 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   rcases Map.mem_map.mp member with ⟨matrix, matrixMember, equal⟩
   have properties := Finite.singularRepresentatives_nonzero_singular
     presentation matrixMember

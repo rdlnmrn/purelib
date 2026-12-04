@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Path.Components
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
@@ -18,7 +17,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free finite product assembly for constructive winding

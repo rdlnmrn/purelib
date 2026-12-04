@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Coherence
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Approximation.Gaussian.Sequence.Name
 meta import Purelib.Elab.ConstructiveInjectivity
 

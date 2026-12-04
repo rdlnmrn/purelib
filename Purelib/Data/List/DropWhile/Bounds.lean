@@ -4,7 +4,7 @@ import Purelib.Data.List.DropWhile.Basic
 open Purelib
 
 section
-@[expose] public section
+public section
 
 /-!
 # Removing leading zeroes from finite lists

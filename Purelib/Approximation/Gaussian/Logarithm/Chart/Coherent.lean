@@ -13,8 +13,6 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 public import Purelib.Approximation.Gaussian.Process.Coherence.Division
 import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Domain
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Data.Gaussian.Basic
 

@@ -23,7 +23,6 @@ public section
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical
@@ -66,8 +65,8 @@ def assemble : (targets : List Endpoint) → (current : Endpoint) → (reading :
     Spine.Sources.Assembled (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
       (targets := sourceTargets) (coordinate site parameter 2 unitQuarter positive current.parameter)
       (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter)
-  | [], _, _, _, _, _, _, _, _ => ⟨⟨[], .nil _⟩, .nil, PUnit.unit⟩
-  | target :: targets, _, _, _, original, sourceOwner, _, paid, sources =>
+  | [] => fun _ _ _ _ _ _ _ _ => ⟨⟨[], .nil _⟩, .nil, PUnit.unit⟩
+  | target :: targets => fun _ _ _ original sourceOwner _ paid sources =>
       let first := Spine.Sources.assemble
         (fun {_start _finish} segment => widthRequest paid.head.anchor segment)
         original.headGeometry.route.path original.headGeometry.route.within sourceOwner paid.head.paid.spine sources.1

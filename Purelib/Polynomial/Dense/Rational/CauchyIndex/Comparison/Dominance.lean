@@ -25,7 +25,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free finite winding transfer under boundary dominance

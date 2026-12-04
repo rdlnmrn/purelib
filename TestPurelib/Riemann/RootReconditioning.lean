@@ -1,4 +1,6 @@
 module
+
+public import scripts.checkpoint.RootRefinement
 import TestPurelib.Approximation.Gaussian.MultiplicityAdmission
 import scripts.checkpoint.CoherentRoot
 import scripts.checkpoint.CoherentRootSamples
@@ -537,7 +539,8 @@ The original parameter-one occurrence, next circuit vertex, three overlaps,
 raw-owner assignment and robust target cache retain their existing numerical
 stores. The named comparison keeps starts one and two and unit tolerance;
 saved-only mode reports missing work through the original readers. -/
-public def checkPreparedCubicEndpoint (directory : System.FilePath) (savedOnly : Bool := false)
+public def checkPreparedCubicEndpoint (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (savedOnly : Bool := false)
     (inputDigest : Option (String → IO String) := none) : IO Unit := do
   let degree : Nat.Positive.RootDegree := ⟨3, by decide⟩
   have degreeTwo : 2 ≤ degree.value := by decide
@@ -553,10 +556,12 @@ public def checkPreparedCubicEndpoint (directory : System.FilePath) (savedOnly :
   let sourceDegreeIndex := Fin.cast
     (Unit.Frame.robustChamberFrame_degree nonzeroSource source.unit degree degreeTwo) sourceIndex
   let columns : ClearanceCheckpoint.Control IO := { savedOnly := savedOnly }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly, inputDigest := inputDigest }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly, inputDigest := inputDigest }
   report "cubic-continuation: reusing the original completed source owner"
   let sourceState ← CoherentRootCheckpoint.Power.source nonzeroSource source.unit degree degreeTwo sourceDegreeIndex
-    { savedOnly := true } { savedOnly := true, inputDigest := inputDigest } directory
+    { savedOnly := true }
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := true, inputDigest := inputDigest } directory
   let originalOwner := Unit.Owner.Preparation.fromSource
     nonzeroSource source.unit degree degreeTwo sourceDegreeIndex sourceState
   let sourcePrepared := Unit.Frame.Preparation.fromOwner nonzeroSource source.unit degree degreeTwo
@@ -567,7 +572,8 @@ public def checkPreparedCubicEndpoint (directory : System.FilePath) (savedOnly :
   let movedOwner := Unit.Move.Frame.Preparation.fromSource source.unit target.unit degree degreeTwo
     small sourceIndex sourcePrepared
   report "cubic-continuation: preparing the original target partition"
-  InitialExtractionCheckpoint.withPowerFrame nonzeroTarget degree degreeTwo columns winding { savedOnly := savedOnly }
+  InitialExtractionCheckpoint.withPowerFrame nonzeroTarget degree degreeTwo columns winding
+      { savedOnly := savedOnly, inputControl := inputControl }
       (join directory "target-family") fun targetFrame => do
     report "cubic-continuation: restoring original transported raw-owner assignment"
     let assignment ← CoherentRootCheckpoint.Power.assignment source.unit target.unit degree degreeTwo small

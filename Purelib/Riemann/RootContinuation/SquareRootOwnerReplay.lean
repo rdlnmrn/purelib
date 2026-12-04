@@ -6,7 +6,6 @@ import Purelib.RootIsolation.FTA.Squarefree.Build
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.Exact.Ownership.Prepare
 
 public import Purelib.Riemann.RootContinuation.SquareRootOwnerFamily
 

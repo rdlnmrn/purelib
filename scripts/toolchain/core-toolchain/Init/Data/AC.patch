@@ -26,22 +26,22 @@
 +    change (if x = y then mergeIdem.loop x ys else x :: mergeIdem.loop y ys) ≠ []
 +    by_cases equal : x = y
 +    · subst y
-+      rewrite [if_pos rfl]
++      rewrite [ite_eq_left rfl]
 +      exact ih (by intro equality; cases equality)
-+    · rewrite [if_neg equal]
++    · rewrite [ite_eq_right equal]
 +      intro equality
 +      cases equality
  
  theorem Context.mergeIdem_head : mergeIdem (x :: x :: xs) = mergeIdem (x :: xs) := by
 -  simp [mergeIdem, mergeIdem.loop]
 +  change (if x = x then mergeIdem.loop x xs else x :: mergeIdem.loop x xs) = _
-+  rewrite [if_pos rfl]
++  rewrite [ite_eq_left rfl]
 +  rfl
  
  theorem Context.mergeIdem_head2 (h : x ≠ y) : mergeIdem (x :: y :: ys) = x :: mergeIdem (y :: ys) := by
 -  simp [mergeIdem, mergeIdem.loop, h]
 +  change (if x = y then mergeIdem.loop x ys else x :: mergeIdem.loop y ys) = _
-+  rewrite [if_neg h]
++  rewrite [ite_eq_right h]
 +  rfl
  
  theorem Context.evalList_mergeIdem (ctx : Context α) (h : ContextInformation.isIdem ctx) (e : List Nat) : evalList α ctx (mergeIdem e) = evalList α ctx e := by
@@ -138,9 +138,9 @@
 +  | cons a as ih =>
 +    change evalList α ctx (if x < a then x :: a :: as else a :: insert x as) = _
 +    by_cases less : x < a
-+    · rewrite [if_pos less]
++    · rewrite [ite_eq_left less]
 +      rfl
-+    · rewrite [if_neg less, evalList_cons_of_nonempty ctx a _ insert_nonEmpty, ih]
++    · rewrite [ite_eq_right less, evalList_cons_of_nonempty ctx a _ insert_nonEmpty, ih]
 +      cases as with
 +      | nil => exact h.1 _ _
 +      | cons b bs =>

@@ -23,6 +23,8 @@ open Purelib.Computation.Query
 
 namespace Preparation
 
+universe v
+
 variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.Request}
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
   {data : PathInput.Data prepared segment}
@@ -67,7 +69,7 @@ inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
 
 set_option genInjectivity false in
 /-- A reply has the wrong construction stage or violates an actual original preparation or cell request. -/
-inductive Invalidity where
+inductive Invalidity : Type 1 where
   /-- Preparation received a cell reply instead of its original owner or mesh. -/ | expectedPreparation
   /-- Cell compilation received an owner or mesh reply. -/ | expectedCell
   /-- Retain the original preparation boundary's exact invalidity. -/ | preparation
@@ -99,36 +101,40 @@ private theorem mesh_eq {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinat
           rfl
 
 /-- Forward the actual preparation request and reject a reply from the cell-construction stage. -/
-private def preparationHandler (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) (question : PathContinuation.Observation.Question safe sheet) :
-    Program (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (PathContinuation.Observation.Reply safe sheet diameter positive minimum)) :=
-  (Program.query (.prepare question)).map fun reply =>
-    match reply with
+private def preparationHandler {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum))
+    (question : PathContinuation.Observation.Question safe sheet) :
+    ExceptT Invalidity m (PathContinuation.Observation.Reply safe sheet diameter positive minimum) :=
+  ExceptT.mk ((fun reply => match reply with
     | .prepare actual => .ok actual
-    | .cell _ _ => .error .expectedPreparation
+    | .cell _ _ => .error .expectedPreparation) <$> read (.prepare question))
 
-/-- Forward a cell request on the exact returned mesh and transport only the original mesh ownership index. -/
-private def cellHandler (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) (mesh : Mesh safe sheet diameter positive minimum)
-    (question : Compilation.Question (edges mesh.val.run)) :
-    Program (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (Compilation.Reply (edges mesh.val.run))) :=
-  (Program.query (.cell mesh question)).map fun reply =>
-    match reply with
+/-- Forward a cell request on the exact returned mesh, transporting only its retained ownership index. -/
+private def cellHandler {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum))
+    (mesh : Mesh safe sheet diameter positive minimum) (question : Compilation.Question (edges mesh.val.run)) :
+    ExceptT Invalidity m (Compilation.Reply (edges mesh.val.run)) :=
+  ExceptT.mk ((fun reply => match reply with
     | .prepare _ => .error .expectedCell
-    | .cell retained actual => .ok (mesh_eq retained mesh ▸ actual)
+    | .cell retained actual => .ok (mesh_eq retained mesh ▸ actual)) <$> read (.cell mesh question))
 
-/-- Retain the original isolated owner and selected mesh through the same displayed preparation requests. -/
-private def meshProgram (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) :
-    Program (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (Mesh safe sheet diameter positive minimum)) :=
-  ((PathContinuation.Observation.retainedProgram safe sheet diameter positive minimum).substituteChecked
-    (preparationHandler safe sheet diameter positive minimum)).map fun result =>
-      match result with
-      | .error invalid => .error invalid
-      | .ok executed => executed.value.mapError Invalidity.preparation
+/-- Preserve a preparation failure or the same selected mesh while translating its original invalidity. -/
+private def receiveMesh {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinate}
+    {positive : 0 < diameter} {minimum : Nat} :
+    Except Invalidity (Except PathContinuation.Observation.Invalidity
+      (Mesh safe sheet diameter positive minimum)) → Except Invalidity (Mesh safe sheet diameter positive minimum)
+  | .error invalid => .error invalid
+  | .ok actual => actual.mapError Invalidity.preparation
+
+/-- Retain the same isolated owner and selected mesh through finite checked forwarding. -/
+private def meshUsing {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum)) :
+    m (Except Invalidity (Mesh safe sheet diameter positive minimum)) :=
+  receiveMesh <$> (PathContinuation.Observation.retainedUsing safe sheet diameter positive minimum
+        (preparationHandler safe sheet diameter positive minimum read)).run
 
 /-- Assemble the original compiled run from its exact retained mesh and already compiled cells. -/
 private def assemble {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinate}
@@ -138,56 +144,35 @@ private def assemble {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinate}
   ⟨CompiledRun.ofMeshCells mesh.val mesh.property cells.val cellsEq,
     CompiledRun.ofMeshCells_eq_compile mesh.val mesh.property cells.val cellsEq⟩
 
-/-- Compile the actual returned mesh's cells with each original root and polynomial request displayed. -/
-private def cellsProgram (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) (mesh : Mesh safe sheet diameter positive minimum) :
-    Program (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (Realization safe sheet diameter positive minimum)) :=
-  ((Compilation.program (edges mesh.val.run)).substituteChecked
-    (cellHandler safe sheet diameter positive minimum mesh)).map fun result =>
-      match result with
-      | .error invalid => .error invalid
-      | .ok executed =>
-          match executed.value with
-          | .error invalid => .error (.cell invalid)
-          | .ok cells => .ok (assemble mesh cells)
+/-- Validate the compiled-cell outcome and retain its exact original prepared-run cache. -/
+private def receiveCells {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinate}
+    {positive : 0 < diameter} {minimum : Nat} (mesh : Mesh safe sheet diameter positive minimum) :
+    Except Invalidity (Except Compilation.Invalidity (Compilation.Realization (edges mesh.val.run))) →
+      Except Invalidity (Realization safe sheet diameter positive minimum)
+  | .error invalid => .error invalid
+  | .ok (.error invalid) => .error (.cell invalid)
+  | .ok (.ok cells) => .ok (assemble mesh cells)
 
-/-- Construct the original whole prepared run, consuming its mesh and cell caches through their named constructors. -/
-def program (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
-    Program (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (Realization safe sheet diameter positive minimum)) :=
-  (meshProgram safe sheet diameter positive minimum).bind fun result =>
-    match result with
-    | .error invalid => .pure (.error invalid)
-    | .ok mesh => cellsProgram safe sheet diameter positive minimum mesh
+/-- Compile the returned mesh's cells and assemble the original run from their actual caches. -/
+private def cellsUsing {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum))
+    (mesh : Mesh safe sheet diameter positive minimum) :
+    m (Except Invalidity (Realization safe sheet diameter positive minimum)) :=
+  receiveCells mesh <$> (Compilation.compileUsing (edges mesh.val.run)
+    (cellHandler safe sheet diameter positive minimum read mesh)).run
 
-/-- Record the original whole preparation and compilation with one chronological source-request trace. -/
-def compile (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
-    Protocol (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (Realization safe sheet diameter positive minimum)) :=
-  (program safe sheet diameter positive minimum).protocol
+/-- Construct the original whole run through finite procedures, consuming its returned mesh and cell caches. -/
+def compileUsing {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum)) :
+    m (Except Invalidity (Realization safe sheet diameter positive minimum)) := do
+  let result ← meshUsing safe sheet diameter positive minimum read
+  match result with
+  | .error invalid => pure (.error invalid)
+  | .ok mesh => cellsUsing safe sheet diameter positive minimum read mesh
 
-/-- The same original source retains exactly its original selected mesh and construction certificate. -/
-private theorem meshProgram_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) :
-    ((meshProgram safe sheet diameter positive minimum).protocol.run
-      (answer safe sheet diameter positive minimum)).value =
-      .ok ⟨PathContinuation.selectMesh safe sheet diameter positive minimum, rfl⟩ := by
-  rewrite [meshProgram, Program.map_execution, Protocol.map_run_value,
-    Program.substituteChecked_value _ _ _
-      (PathContinuation.Observation.answer safe sheet diameter positive minimum) (fun _ => rfl)]
-  dsimp only
-  rewrite [PathContinuation.Observation.retainedProgram_value]
-  rfl
-
-/-- Original actual replies to a cached-mesh cell request retain that same reply without recomputing the mesh. -/
-private theorem cellHandler_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) (mesh : Mesh safe sheet diameter positive minimum)
-    (question : Compilation.Question (edges mesh.val.run)) :
-    ((cellHandler safe sheet diameter positive minimum mesh question).protocol.run
-      (answer safe sheet diameter positive minimum)).value = .ok (Compilation.answer question) := rfl
-
-/-- A successful whole-run realization is exactly the same original compiled run and complete ownership certificate. -/
+/-- A successful whole-run realization retains exactly its original compiled run and ownership certificate. -/
 private theorem realization_eq {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinate}
     {positive : 0 < diameter} {minimum : Nat} (actual : Realization safe sheet diameter positive minimum) :
     actual = ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩ := by
@@ -196,36 +181,58 @@ private theorem realization_eq {safe : data.Safe} {sheet : Fin 2} {diameter : Co
       cases same
       rfl
 
-/-- Compiling the exact returned mesh's cell replies assembles the same original whole compiled run. -/
-private theorem cellsProgram_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) (mesh : Mesh safe sheet diameter positive minimum) :
-    ((cellsProgram safe sheet diameter positive minimum mesh).protocol.run
-      (answer safe sheet diameter positive minimum)).value =
-      .ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩ := by
-  rewrite [cellsProgram, Program.map_execution, Protocol.map_run_value,
-    Program.substituteChecked_value _ _ _ Compilation.answer
-      (cellHandler_value safe sheet diameter positive minimum mesh)]
-  dsimp only
-  rewrite [Compilation.program_value]
-  exact congrArg Except.ok (realization_eq _)
+/-- Correct supplied mesh replies retain the original selected mesh without repeating selection. -/
+private theorem meshUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum))
+    (correct : ∀ question, laws.Holds (read question) (answer safe sheet diameter positive minimum question)) :
+    laws.Holds (meshUsing safe sheet diameter positive minimum read)
+      (.ok ⟨PathContinuation.selectMesh safe sheet diameter positive minimum, rfl⟩) := by
+  have before := PathContinuation.Observation.retainedUsing_returns (laws.exceptT Invalidity)
+    safe sheet diameter positive minimum (preparationHandler safe sheet diameter positive minimum read)
+    (fun question => laws.map _ (correct (.prepare question)))
+  exact laws.map receiveMesh before
 
-/-- The whole displayed construction preserves the original compiled run for every safe path and sheet request. -/
-private theorem program_value_spec (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) :
-    ((program safe sheet diameter positive minimum).protocol.run
-      (answer safe sheet diameter positive minimum)).value =
-      .ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩ := by
-  rewrite [program, Program.bind_execution, Protocol.bind_run_value, meshProgram_value]
-  dsimp only
-  exact cellsProgram_value safe sheet diameter positive minimum _
+/-- Correct supplied cell replies assemble the exact original run from the same returned mesh. -/
+private theorem cellsUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum))
+    (correct : ∀ question, laws.Holds (read question) (answer safe sheet diameter positive minimum question))
+    (mesh : Mesh safe sheet diameter positive minimum) :
+    laws.Holds (cellsUsing safe sheet diameter positive minimum read mesh)
+      (.ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩) := by
+  unfold cellsUsing
+  have before := Compilation.compileUsing_returns (laws.exceptT Invalidity) (edges mesh.val.run)
+    (cellHandler safe sheet diameter positive minimum read mesh)
+    (fun question => laws.map _ (correct (.cell mesh question)))
+  have after := laws.map (receiveCells mesh) before
+  change laws.Holds _ (Except.ok (ε := Invalidity) (assemble mesh ⟨compileEdges (edges mesh.val.run), rfl⟩)) at after
+  rewrite [realization_eq (assemble mesh ⟨compileEdges (edges mesh.val.run), rfl⟩)] at after
+  exact after
 
-/-- The retained whole-run construction returns its exact original compiled run with its defining identity. -/
-theorem program_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
+/-- Canonical callback replies preserve the complete original whole-run cache through each forwarding layer. -/
+theorem compileUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet diameter positive minimum → m (Reply safe sheet diameter positive minimum))
+    (correct : ∀ question, laws.Holds (read question) (answer safe sheet diameter positive minimum question)) :
+    laws.Holds (compileUsing safe sheet diameter positive minimum read)
+      (.ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩) := by
+  unfold compileUsing
+  apply laws.bind (meshUsing_returns laws safe sheet diameter positive minimum read correct)
+  exact cellsUsing_returns laws safe sheet diameter positive minimum read correct _
+
+/-- Record the original preparation and compilation in one chronological source trace. -/
+def compile (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
+    Protocol (Question safe sheet diameter positive minimum) (Reply safe sheet diameter positive minimum)
+      (Except Invalidity (Realization safe sheet diameter positive minimum)) :=
+  compileUsing safe sheet diameter positive minimum Protocol.query
+
+/-- Original replies retain the exact original compiled run and its complete construction identity. -/
+theorem compile_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) :
-    ((program safe sheet diameter positive minimum).protocol.run
-      (answer safe sheet diameter positive minimum)).value =
+    ((compile safe sheet diameter positive minimum).run (answer safe sheet diameter positive minimum)).value =
       .ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩ :=
-  program_value_spec safe sheet diameter positive minimum
+  compileUsing_returns (Protocol.Returns.ofRun _) safe sheet diameter positive minimum Protocol.query (fun _ => rfl)
 
 /-- Whole-run compilation retains the exact original result and every reached preparation and cell callback. -/
 theorem compile_execution (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
@@ -234,7 +241,7 @@ theorem compile_execution (safe : data.Safe) (sheet : Fin 2) (diameter : Coordin
     let oracle := answer safe sheet diameter positive minimum
     computation.run oracle =
       ⟨.ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩, (computation.run oracle).trace⟩ :=
-  Basic.Execution.ext (program_value safe sheet diameter positive minimum) rfl
+  Basic.Execution.ext (compile_value safe sheet diameter positive minimum) rfl
 
 /-- Replay consumes the same cached mesh and cell replies without calling their original source operations. -/
 theorem compile_replay (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
@@ -244,7 +251,7 @@ theorem compile_replay (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate
     computation.replayExact (computation.run oracle).trace =
       .ok (.ok ⟨OwnedCells.compile sheet diameter positive minimum, rfl⟩) :=
   ((compile safe sheet diameter positive minimum).replayExact_run _).trans
-    (congrArg Except.ok (program_value safe sheet diameter positive minimum))
+    (congrArg Except.ok (compile_value safe sheet diameter positive minimum))
 
 /-- Outside-request changes preserve the entire original prepared run and its ordered mesh and cell trace. -/
 theorem payload_erasure {Payload : Type} (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)

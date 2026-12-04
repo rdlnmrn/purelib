@@ -1,13 +1,12 @@
 module
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces.Construction
 import Purelib.Algebra.NatCast
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -22,9 +21,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergySamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CoordinatePolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
@@ -33,50 +30,19 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Integration.Path.HomogeneousTraceConnection
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergyPreparation
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartArcs
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergyPreparation
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
-import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartAcquisition
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartBudget
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartPath
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartRequest
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PathValues
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisArcs
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReadings
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexPaths
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexRequests
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRootGeometry
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -103,11 +69,65 @@ open Purelib.Riemann
 
 public section
 
-/-! Homogeneous trace certificates for every actual common chart polygon,
-using the retained fan samples and the preselected arc allowance. -/
+/-! Lower bounds for corrected common chart areas, with the fan and arc allowances
+paid at each interval and at the parent. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces
 
 open Purelib.Riemann.RootContinuation
+
+/-- The coefficient squared-norm sum is nonnegative for every finite coefficient vector. -/
+private theorem coefficientNormSq_nonneg {genus : Nat}
+    (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :
+    0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
+  Algebra.FiniteSum.Fin.sumFin_zero.symm.trans_le
+    (Algebra.FiniteSum.Rational.Order.Positivity.sumFin_mono
+      (fun _ : Fin genus => (0 : Normalization.InverseRootPolynomial.Coordinate)) _
+      (fun row => Gaussian.Basic.Canonical.normSq_nonneg (coefficients row)))
+
+/-- The empty-list lower bound holds trivially for any loss and scale. -/
+private theorem lower_nil (loss scale : Normalization.InverseRootPolynomial.Coordinate)
+    (areas : List Normalization.InverseRootPolynomial.Gaussian) (hAreas : areas = []) :
+    -(((0 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * loss * scale) ≤
+      (Gaussian.Norm.Sum.Basic.gaussianSum areas).im / 4 := by
+  subst hAreas
+  change -((0 * loss) * scale) ≤ 0 / 4
+  rw [Fraction.Field.zero_mul_direct, Fraction.Field.zero_mul_direct]
+  decide
+
+/-- Add the corrected head bound to the bound on the remaining original intervals. -/
+private theorem lower_step (count : Nat) (loss scale : Normalization.InverseRootPolynomial.Coordinate)
+    (first : Normalization.InverseRootPolynomial.Gaussian)
+    (rest areas : List Normalization.InverseRootPolynomial.Gaussian) (hAreas : areas = first :: rest)
+    (headLower : -(loss * scale) ≤ first.im / 4)
+    (tailLower : -(((count : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) ≤
+      (Gaussian.Norm.Sum.Basic.gaussianSum rest).im / 4) :
+    -((((count + 1 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) ≤
+      (Gaussian.Norm.Sum.Basic.gaussianSum areas).im / 4 := by
+  subst hAreas
+  change -((((count + 1 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) ≤
+    (first + Gaussian.Norm.Sum.Basic.gaussianSum rest).im / 4
+  rw [Algebra.NatCast.add, Nat.cast_one, Gaussian.Basic.add_im]
+  have losses : -((((count : Normalization.InverseRootPolynomial.Coordinate) + 1) * loss) * scale) =
+      -(loss * scale) + -(((count : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) := by
+    ring1
+  have areasEq : first.im / 4 + (Gaussian.Norm.Sum.Basic.gaussianSum rest).im / 4 =
+      (first.im + (Gaussian.Norm.Sum.Basic.gaussianSum rest).im) / 4 := by
+    simp only [-eq_self, -iff_self, Fraction.Field.div_eq_mul_inv_direct]
+    ring1
+  exact losses.trans_le ((Arithmetic.add_le_add_direct headLower tailLower).trans_eq areasEq)
+
+/-- Combine interval-weighted fan and arc payment bounds into the parent allowance bound. -/
+private theorem parent_paid_step (count : Nat)
+    (fanAllowance arcAllowance energyTarget parentAllowance : Normalization.InverseRootPolynomial.Coordinate)
+    (fanPaid : (count : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance ≤ energyTarget)
+    (arcPaid : (count : Normalization.InverseRootPolynomial.Coordinate) * arcAllowance ≤ parentAllowance) :
+    (count : Normalization.InverseRootPolynomial.Coordinate) * (fanAllowance + arcAllowance) ≤
+      energyTarget + parentAllowance := by
+  have distrib : (count : Normalization.InverseRootPolynomial.Coordinate) * (fanAllowance + arcAllowance) =
+      (count : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance +
+      (count : Normalization.InverseRootPolynomial.Coordinate) * arcAllowance := by
+    ring1
+  exact distrib.trans_le (Arithmetic.add_le_add_direct fanPaid arcPaid)
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -138,72 +158,25 @@ variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
 
-/-- The dependent homogeneous trace certificates for the original common-chart polygons.
-
-Each certificate keeps its actual polynomial endpoints, cached fan potentials and separately paid fan and arc errors. -/
-@[expose] def Traces (arcAllowance : Normalization.InverseRootPolynomial.Coordinate) :
-    {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    (plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests) → (readings :
-      Plans.Readings anchorBank
-      bank stage requests plans) →
-    (paths : Plans.Paths originals
-      coefficients requests plans readings) →
-    (energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings) →
-    CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies → Type
-  | _, .nil, _, _, _, _, _ => PUnit
-  | _, .cons _ tail, plans, readings, paths, energies, samples =>
-      Path.HomogeneousTraceConnection.HomogeneousTrace coefficients (paths.1.paired.pairs.map Prod.snd)
-        (polynomials.value coefficients readings.1.evaluated.first.root.coordinate)
-        (polynomials.value coefficients readings.1.evaluated.last.root.coordinate)
-        samples.1.firstPotential samples.1.lastPotential (energies.1.val.error + arcAllowance) ×
-      CommonChartTraces.Traces arcAllowance tail plans.2
-        readings.2 paths.2 energies.2 samples.2
-
 namespace Traces
-
-/-- Build every original chart trace from its cached fan sample and paid coordinate arc bounds. -/
-@[expose] def build (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (branch : HyperellipticReciprocal.originOrder curve = 1)
-    (padded : target ≤ regular.padded.squareTolerance) (mesh : target ≤ Rational.Geometric.Basic.quarterRadius 1 depth)
-    (arcAllowance : Normalization.InverseRootPolynomial.Coordinate) (nonnegative : 0 ≤ arcAllowance) :
-    {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    (plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests) → (readings :
-      Plans.Readings anchorBank
-      bank stage requests plans) →
-    (paths : Plans.Paths originals
-      coefficients requests plans readings) →
-    (energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings) →
-    (samples : CommonEnergySamples.EnergySamples coefficients requests plans
-      readings energies) →
-    (coordinates : CommonCoordinateRequest.BasisCommonCoordinateBounds
-      regular intervals) →
-    CommonArcRequest.BasisCommonCoordinateBounds.ArcPaid basis depth
-      arcAllowance coordinates → Traces arcAllowance
-      requests plans readings paths energies samples
-  | _, .nil, _, _, _, _, _, .nil, _ => ⟨⟩
-  | _, .cons _ tail, plans, readings, paths, energies, samples, .cons head remaining, paid =>
-
-        ⟨IntervalChartArcs.BasisIntervalChartRequest.Plan.Evaluation.PathData.trace
-        readings.1.evaluated paths.1 energies.1.val samples.1 basis head
-          (CoordinatePolynomial.build readings.1.sample)
-          branch padded mesh arcAllowance nonnegative paid.1,
-        Traces.build basis branch padded
-          mesh arcAllowance nonnegative tail plans.2 readings.2 paths.2 energies.2 samples.2 remaining paid.2⟩
 
 variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
 
-/-- Read the cached corrected chart areas in original interval order. -/
-@[expose] def correctedAreas : {intervals : List
-  (CommonCover.BasisCommonInterval cover covers)} →
+/-- The bounds on individual Gaussian areas sum over the same original interval count. -/
+private theorem lowerOfBounds {Entry : Type u}
+    (allowance weight : Normalization.InverseRootPolynomial.Coordinate) :
+    {intervals : List Entry} → {areas : List Normalization.InverseRootPolynomial.Gaussian} →
+    List.Forall₂ (fun _ area => -(allowance * weight) ≤ area.im / 4) intervals areas →
+    -(((intervals.length : Normalization.InverseRootPolynomial.Coordinate) * allowance) * weight) ≤
+      (Gaussian.Norm.Sum.Basic.gaussianSum areas).im / 4
+  | [], [], .nil => lower_nil allowance weight [] rfl
+  | _ :: intervals, first :: rest, .cons head tail =>
+      lower_step intervals.length allowance weight first rest (first :: rest) rfl head
+        (lowerOfBounds allowance weight tail)
+
+/-- Each original interval and its retained corrected area satisfy the same coefficient-weighted bound. -/
+private theorem correctedAreas_lowerBounds : {intervals : List (CommonCover.BasisCommonInterval cover
+  covers)} →
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals} →
     {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
@@ -216,11 +189,23 @@ variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
       energyDepth requests plans readings} →
     {samples : CommonEnergySamples.EnergySamples coefficients requests plans
       readings energies} →
-    Traces arcAllowance requests plans readings paths
-      energies samples → List Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil, _, _, _, _, _, _ => []
-  | _, .cons _ _, _, _, _, _, _, traces => traces.1.corrected ::
-    Traces.correctedAreas traces.2
+    (traces : Traces arcAllowance requests plans readings
+      paths energies samples) →
+    List.Forall₂ (fun _ (area : Normalization.InverseRootPolynomial.Gaussian) =>
+      -((energyTarget + arcAllowance) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) ≤
+        area.im / 4) intervals traces.correctedAreas := by
+  intro intervals requests
+  induction requests with
+  | nil =>
+      intro plans readings paths energies samples traces
+      exact .nil
+  | cons first rest tailBound =>
+      intro plans readings paths energies samples traces
+      have head := (Arithmetic.neg_le_neg_direct
+        (Arithmetic.mul_le_mul_of_nonneg_right_direct
+          (Arithmetic.add_le_add_direct energies.1.val.error_lt.le (le_refl arcAllowance))
+          (coefficientNormSq_nonneg coefficients))).trans traces.1.lower
+      exact .cons head (tailBound traces.2)
 
 /-- The corrected chart area sum has the coefficient-weighted lower bound paid by the actual interval count and common
 fan and arc allowances. -/
@@ -242,63 +227,15 @@ theorem lower : {intervals : List (CommonCover.BasisCommonInterval cover
       paths energies samples) →
     -(((intervals.length : Normalization.InverseRootPolynomial.Coordinate) * (energyTarget + arcAllowance)) *
       Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) ≤
-      (Gaussian.Norm.Sum.Basic.gaussianSum traces.correctedAreas).im / 4
-  | _, .nil, _, _, _, _, _, _ => by
-      change -((0 * (energyTarget + arcAllowance)) * Readings.PreparedObservationCoercivity.coefficientNormSq
-        coefficients) ≤ 0 / 4
-      rw [Fraction.Field.zero_mul_direct, Fraction.Field.zero_mul_direct]
-      decide
-  | _, .cons _ _, _, _, _, energies, _, traces => by
-      have coefficientNonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
-        Algebra.FiniteSum.Fin.sumFin_zero.symm.trans_le
-        (Algebra.FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-          Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
-          (coefficients row)))
-      have head := (Arithmetic.neg_le_neg_direct
-        (Arithmetic.mul_le_mul_of_nonneg_right_direct
-        (Arithmetic.add_le_add_direct energies.1.val.error_lt.le (le_refl arcAllowance))
-          coefficientNonnegative)).trans traces.1.lower
-      have combined := Arithmetic.add_le_add_direct head
-        (Traces.lower traces.2)
-      change -((((_ + 1 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * (energyTarget + arcAllowance)) *
-        Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) ≤
-        (traces.1.corrected + Gaussian.Norm.Sum.Basic.gaussianSum traces.2.correctedAreas).im / 4
-      rw [Algebra.NatCast.add, Nat.cast_one, Gaussian.Basic.add_im]
-      exact (show -(((_ + 1) * (energyTarget + arcAllowance)) * Readings.PreparedObservationCoercivity.coefficientNormSq
-        coefficients) =
-        -((energyTarget + arcAllowance) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) +
-        -((_ * (energyTarget + arcAllowance)) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
-          by ring1).trans_le
-        (combined.trans_eq (by simp only [-eq_self, -iff_self, Fraction.Field.div_eq_mul_inv_direct]; ring1))
+      (Gaussian.Norm.Sum.Basic.gaussianSum traces.correctedAreas).im / 4 := by
+  intro intervals requests plans readings paths energies samples traces
+  exact lowerOfBounds _ _ (correctedAreas_lowerBounds traces)
 
 variable {coverFloor spatialFloor : Nat}
   {common : CommonCover.BasisCommonCover cover covers coverFloor}
   {coordinate : CommonCoordinateRequest.BasisCommonCoordinateRequest regular
     common.intervals spatialFloor}
   {parentAllowance : Normalization.InverseRootPolynomial.Coordinate}
-
-/-- Construct the original chart traces from the retained arc request, acquired fan energies and cached samples. -/
-@[expose] def ofRequest (arcRequest : CommonArcRequest.BasisCommonArcRequest
-  common basis coordinate parentAllowance)
-    (branch : HyperellipticReciprocal.originOrder curve = 1)
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular
-      arcRequest.depth arcRequest.tolerance sourceTarget floor sourceFloor common.intervals)
-    (plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests) (readings :
-      Plans.Readings anchorBank
-      bank stage requests plans)
-    (paths : Plans.Paths originals
-      coefficients requests plans readings)
-    (energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings)
-    (samples : CommonEnergySamples.EnergySamples coefficients requests plans
-      readings energies) :
-    Traces arcRequest.allowance requests plans readings
-      paths energies samples :=
-  build basis branch
-    (arcRequest.coordinate_tolerance.trans coordinate.padded) arcRequest.mesh
-    arcRequest.allowance arcRequest.positive.le requests plans readings paths energies samples coordinate.bounds
-      arcRequest.arc_paid
 
 /-- Parent fan and arc allowances account for every interval; no connector
 or endpoint cancellation is included in this sum. -/
@@ -321,23 +258,12 @@ theorem parent_lower (arcRequest : CommonArcRequest.BasisCommonArcRequest
     (traces : Traces arcRequest.allowance requests plans
       readings paths energies samples) :
     -((energyTarget + parentAllowance) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) ≤
-      (Gaussian.Norm.Sum.Basic.gaussianSum traces.correctedAreas).im / 4 := open Purelib.Algebra in by
-  have coefficientNonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
-    FiniteSum.Fin.sumFin_zero.symm.trans_le
-    (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
-      (coefficients row)))
-  have paid : (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) * (preparation.allowance +
-    arcRequest.allowance) ≤
-      energyTarget + parentAllowance :=
-    (show (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) * (preparation.allowance +
-      arcRequest.allowance) =
-      (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) * preparation.allowance +
-      (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) * arcRequest.allowance by
-        ring1).trans_le
-      (Arithmetic.add_le_add_direct preparation.paid arcRequest.sum_paid)
-  exact (Arithmetic.neg_le_neg_direct (Arithmetic.mul_le_mul_of_nonneg_right_direct paid
-    coefficientNonnegative)).trans traces.lower
+      (Gaussian.Norm.Sum.Basic.gaussianSum traces.correctedAreas).im / 4 :=
+  (Arithmetic.neg_le_neg_direct
+    (Arithmetic.mul_le_mul_of_nonneg_right_direct
+      (parent_paid_step common.intervals.length preparation.allowance arcRequest.allowance
+        energyTarget parentAllowance preparation.paid arcRequest.sum_paid)
+      (coefficientNormSq_nonneg coefficients))).trans traces.lower
 
 end Traces
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces

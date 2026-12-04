@@ -1,5 +1,4 @@
 module
-import Purelib.System.IO
 
 import Purelib.Approximation.Gaussian.Observation.Prefix.Source
 import Purelib.Approximation.Gaussian.Observation.Prefix.Observer.Source
@@ -9,7 +8,6 @@ public import Purelib.Approximation.Gaussian.Observation.Prefix.Transcript
 import Purelib.Geometry.CCL.Prefix.Path
 import Purelib.Data.CCL.Encoding.Prefix.Enclosure
 import Purelib.Geometry.Rational.Box.Subdivision
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Polynomial.Dense.Rational.Nonzero.Search.List
 
 /-!

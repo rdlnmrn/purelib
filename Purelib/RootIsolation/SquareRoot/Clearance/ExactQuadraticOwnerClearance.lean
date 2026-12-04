@@ -5,7 +5,7 @@ import Purelib.Data.Rat.Bounds.Square
 import Purelib.Polynomial.Power.Gaussian.Squarefree
 public import Purelib.RootIsolation.Power.Clearance.Box.Transport
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
@@ -46,7 +46,6 @@ import Purelib.RootIsolation.Subdivision.Raw.Request
 import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Newton.Refinement
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.RootContinuation.SquareRootContinuation
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
@@ -68,6 +67,7 @@ import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Polynomial.Clearance.Box
 
 open Purelib.RootIsolation.Power.Clearance.Box
@@ -227,7 +227,7 @@ private theorem mulLine_two_coeffs
   have shifted : shift 1 directionScaled =
       ⟨[direction * a, direction * b, 0]⟩ := by
     unfold shift
-    rw [if_neg]
+    rw [ite_eq_right]
     · rw [directionScaledNormalized]
       rfl
     · intro empty
@@ -350,7 +350,7 @@ private theorem composeLine_quadratic_zero
       rw [normalized]
       rfl
     unfold shift
-    rw [if_neg]
+    rw [ite_eq_right]
     · rw [normalized]
       rfl
     · intro empty
@@ -1356,7 +1356,7 @@ theorem le_directBoundaryClearance_bound
     lower ≤ (directBoundaryClearance parameter box leftNonzero rightNonzero
       bottomNonzero topNonzero).bound := by
   rw [directBoundaryClearance_bound]
-  exact le_min leftLe (le_min rightLe (le_min bottomLe topLe))
+  exact Basic.le_min leftLe (Basic.le_min rightLe (Basic.le_min bottomLe topLe))
 
 /-- Cached lower and upper bounds for the exact four-resultant clearance of a
 quadratic owner box.  Concrete examples can compute this finite record once
@@ -1560,10 +1560,10 @@ translations give the cached proper box and strict interior witness. -/
   have safeRadiusPositive : 0 < safeRadius :=
     ProtectedRadius.protectedBoundaryRadius_pos
       (rootPolynomial parameter) current.clearance current.proper
-  let rho := Approximation.Rational.Geometric.Basic.quarterRadius 1
+  let rho := quarterRadius 1
     (Approximation.Rational.Geometric.Search.firstQuarterBelow 1 0 safeRadius)
   have rhoPositive : 0 < rho :=
-    Approximation.Rational.Geometric.Basic.quarterRadius_pos (by decide) _
+    quarterRadius_pos (by decide) _
   have rhoLeSafeRadius : rho ≤ safeRadius := by
     exact (Approximation.Rational.Geometric.Search.firstQuarterBelow_accurate 1 (by decide) 0
       safeRadius safeRadiusPositive).le
@@ -2738,7 +2738,7 @@ theorem movingRecenterBox?_eq_some_of_lowerLeft
         some target) :
     movingRecenterBox? parameter parameterNonzero box proper = some target := by
   unfold movingRecenterBox?
-  rw [dif_pos xNonzero, dif_pos yNonzero, dif_pos lowerLeftWinding]
+  rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_left lowerLeftWinding]
   exact candidate
 
 /-- Replay a cached upper-left branch of the box-only moving search. -/
@@ -2762,8 +2762,8 @@ theorem movingRecenterBox?_eq_some_of_upperLeft
         some target) :
     movingRecenterBox? parameter parameterNonzero box proper = some target := by
   unfold movingRecenterBox?
-  rw [dif_pos xNonzero, dif_pos yNonzero, dif_neg lowerLeftWinding,
-    dif_pos upperLeftWinding]
+  rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftWinding,
+    dite_eq_left upperLeftWinding]
   exact candidate
 
 /-- The full moving-candidate construction and its data-only projection retain exactly the same selected box. -/
@@ -2868,25 +2868,26 @@ private theorem resultantReservedTransport_initial_box_refines
   by_cases leftNonzero :
       QuadraticAxisElimination.verticalDeterminant
         target owner.track.initial.box.xLower ≠ 0
-  · rw [dif_pos leftNonzero]
+  · rw [dite_eq_left leftNonzero]
     by_cases rightNonzero :
         QuadraticAxisElimination.verticalDeterminant
           target owner.track.initial.box.xUpper ≠ 0
-    · rw [dif_pos rightNonzero]
+    · rw [dite_eq_left rightNonzero]
       by_cases bottomNonzero :
           QuadraticAxisElimination.horizontalDeterminant
             target owner.track.initial.box.yLower ≠ 0
-      · rw [dif_pos bottomNonzero]
+      · rw [dite_eq_left bottomNonzero]
         by_cases topNonzero :
             QuadraticAxisElimination.horizontalDeterminant
               target owner.track.initial.box.yUpper ≠ 0
-        · rw [dif_pos topNonzero]
+        · rw [dite_eq_left topNonzero]
           by_cases reserveSmall : reserve <
               (directBoundaryClearance target owner.track.initial.box
                 leftNonzero rightNonzero bottomNonzero topNonzero).bound
-          · rw [dif_pos reserveSmall, directOwnerOfBox_initial_box]
+          · rw [dite_eq_left reserveSmall]
+            rewrite (config := {transparency := .default}) [directOwnerOfBox_initial_box]
             exact Box.refines_refl _
-          · rw [dif_neg reserveSmall]
+          · rw [dite_eq_right reserveSmall]
             generalize recenteredEq : midpointRecenter? target targetNonzero
               owner.track.initial.box
               (SquareRootContinuation.transportedOwner
@@ -2899,13 +2900,13 @@ private theorem resultantReservedTransport_initial_box_refines
             | some centered =>
                 simp only
                 exact centered.refines
-        · rw [dif_neg topNonzero]
+        · rw [dite_eq_right topNonzero]
           exact owner.advance_initial_box_refines targetNonzero small
-      · rw [dif_neg bottomNonzero]
+      · rw [dite_eq_right bottomNonzero]
         exact owner.advance_initial_box_refines targetNonzero small
-    · rw [dif_neg rightNonzero]
+    · rw [dite_eq_right rightNonzero]
       exact owner.advance_initial_box_refines targetNonzero small
-  · rw [dif_neg leftNonzero]
+  · rw [dite_eq_right leftNonzero]
     exact owner.advance_initial_box_refines targetNonzero small
 
 set_option genInjectivity false in
@@ -2945,23 +2946,23 @@ constructive_injectivity DirectPresentationRelation
   by_cases leftNonzero :
       QuadraticAxisElimination.verticalDeterminant
         target owner.track.initial.box.xLower ≠ 0
-  · rw [dif_pos leftNonzero]
+  · rw [dite_eq_left leftNonzero]
     by_cases rightNonzero :
         QuadraticAxisElimination.verticalDeterminant
           target owner.track.initial.box.xUpper ≠ 0
-    · rw [dif_pos rightNonzero]
+    · rw [dite_eq_left rightNonzero]
       by_cases bottomNonzero :
           QuadraticAxisElimination.horizontalDeterminant
             target owner.track.initial.box.yLower ≠ 0
-      · rw [dif_pos bottomNonzero]
+      · rw [dite_eq_left bottomNonzero]
         by_cases topNonzero :
             QuadraticAxisElimination.horizontalDeterminant
               target owner.track.initial.box.yUpper ≠ 0
-        · rw [dif_pos topNonzero]
+        · rw [dite_eq_left topNonzero]
           by_cases reserveSmall : reserve <
               (directBoundaryClearance target owner.track.initial.box
                 leftNonzero rightNonzero bottomNonzero topNonzero).bound
-          · rw [dif_pos reserveSmall]
+          · rw [dite_eq_left reserveSmall]
             exact PSum.inr
               { parent := directOwnerOfBox target targetNonzero
                   owner.track.initial.box
@@ -2978,7 +2979,7 @@ constructive_injectivity DirectPresentationRelation
                 resultRefinesParent := by
                   change owner.track.initial.box.Refines owner.track.initial.box
                   exact Box.refines_refl _ }
-          · rw [dif_neg reserveSmall]
+          · rw [dite_eq_right reserveSmall]
             generalize recenteredEq : midpointRecenter? target targetNonzero
               owner.track.initial.box
               (SquareRootContinuation.transportedOwner
@@ -3008,13 +3009,13 @@ constructive_injectivity DirectPresentationRelation
                       exact SquareRootContinuation.continuedTrack_initial_strict_source
                         targetNonzero owner.track.initial small
                     resultRefinesParent := centered.refines }
-        · rw [dif_neg topNonzero]
+        · rw [dite_eq_right topNonzero]
           exact PSum.inl rfl
-      · rw [dif_neg bottomNonzero]
+      · rw [dite_eq_right bottomNonzero]
         exact PSum.inl rfl
-    · rw [dif_neg rightNonzero]
+    · rw [dite_eq_right rightNonzero]
       exact PSum.inl rfl
-  · rw [dif_neg leftNonzero]
+  · rw [dite_eq_right leftNonzero]
     exact PSum.inl rfl
 
 /-- Transport the source owner's left ambient-line clearance to a target
@@ -3159,11 +3160,13 @@ ambient-line certificates restricted to the displayed owner box. -/
           (min (ambientBottomAfterMove owner bottomSmall).bound
             (ambientTopAfterMove owner topSmall).bound)) := by
   unfold ambientAfterMoveClearance
-  rw [Boundary.Lines.boundaryOfLines_bound,
+  rewrite (config := {transparency := .default})
+    [Boundary.Lines.boundaryOfLines_bound,
     VerticalLineClearance.restrict_bound,
     VerticalLineClearance.restrict_bound,
     HorizontalLineClearance.restrict_bound,
     HorizontalLineClearance.restrict_bound]
+  rfl
 
 /-- The transported initial state, with its boundary clearance assembled from
 the same four ambient-line transports retained in the state. -/
@@ -3182,17 +3185,24 @@ the same four ambient-line transports retained in the state. -/
     WindingOneState (rootPolynomial target) owner.ambient := by
   let carried := SquareRootContinuation.transportedOwner
     owner.track.initial small
+  let left := ambientLeftAfterMove owner leftSmall
+  let right := ambientRightAfterMove owner rightSmall
+  let bottom := ambientBottomAfterMove owner bottomSmall
+  let top := ambientTopAfterMove owner topSmall
   exact
     { box := owner.track.initial.box
       refinesAmbient := owner.track.initial.refinesAmbient
       proper := carried.proper
-      clearance := ambientAfterMoveClearance owner leftSmall rightSmall
-        bottomSmall topSmall
+      clearance := Boundary.Lines.boundaryOfLines
+        (left.restrict owner.track.initial.refinesAmbient)
+        (right.restrict owner.track.initial.refinesAmbient)
+        (bottom.restrict owner.track.initial.refinesAmbient)
+        (top.restrict owner.track.initial.refinesAmbient)
       rawWindingFour := carried.rawWindingFour
-      ambientLeftClearance := ambientLeftAfterMove owner leftSmall
-      ambientRightClearance := ambientRightAfterMove owner rightSmall
-      ambientBottomClearance := ambientBottomAfterMove owner bottomSmall
-      ambientTopClearance := ambientTopAfterMove owner topSmall }
+      ambientLeftClearance := left
+      ambientRightClearance := right
+      ambientBottomClearance := bottom
+      ambientTopClearance := top }
 
 /-- Carry the complete source state by the already available constant-term
 Rouché estimates.  Unlike the resultant fallback, this only subtracts the
@@ -3502,10 +3512,10 @@ theorem reservedTransportAmbientCache {source target : Gaussian}
       ambientRoucheTransport owner targetNonzero small leftSmall rightSmall
         bottomSmall topSmall := by
     unfold reservedTransport
-    rw [dif_neg different]
+    rw [dite_eq_right different]
     dsimp only
-    rw [dif_pos leftSmall, dif_pos rightSmall, dif_pos bottomSmall,
-      dif_pos topSmall, dif_pos reserveSmall]
+    rw [dite_eq_left leftSmall, dite_eq_left rightSmall, dite_eq_left bottomSmall,
+      dite_eq_left topSmall, dite_eq_left reserveSmall]
   refine
     { initialBox := by
         rw [selected]
@@ -3760,19 +3770,14 @@ private theorem quadraticAmbientTransportFloorAt_le_side
         numeratorLe
         (Field.inv_pos_direct denominatorPositive).le
 
-/-- A generated residual and exact cached side majorant can retain an
-independently chosen transport floor.  The final rational `tradeoff` is the
-only relation between those two cached quantities, so certificate generators
-need not round either one to a small fixed menu of powers of two. -/
-theorem retainedQuadraticAmbientTransportFloor_le_side
-    (retainedFloor residualFloor margin majorant sideUpper : Coordinate)
+/-- A residual margin and side majorant bound an independently requested floor. -/
+private theorem requestedFloor_le_side
+    (requestedFloor residualFloor margin majorant sideUpper : Coordinate)
     (residualFloorPositive : 0 < residualFloor)
     (residualFloorLe : residualFloor ≤ margin)
     (majorantOne : 1 ≤ majorant) (majorantLe : majorant ≤ sideUpper)
-    (tradeoff : quadraticAmbientTransportFloorAt retainedFloor ≤
-      residualFloor ^ 2 / (4 * sideUpper)) :
-    quadraticAmbientTransportFloorAt retainedFloor ≤
-      margin ^ 2 / (4 * majorant) := by
+    (tradeoff : requestedFloor ≤ residualFloor ^ 2 / (4 * sideUpper)) :
+    requestedFloor ≤ margin ^ 2 / (4 * majorant) := by
   have numeratorLe : residualFloor ^ 2 ≤ margin ^ 2 :=
     Arithmetic.pow_le_pow_direct residualFloorPositive.le
       residualFloorLe 2
@@ -3784,8 +3789,7 @@ theorem retainedQuadraticAmbientTransportFloor_le_side
     Arithmetic.mul_le_mul_of_nonneg_left_direct majorantLe
       (by decide)
   calc
-    quadraticAmbientTransportFloorAt retainedFloor ≤
-        residualFloor ^ 2 / (4 * sideUpper) := tradeoff
+    requestedFloor ≤ residualFloor ^ 2 / (4 * sideUpper) := tradeoff
     _ ≤ residualFloor ^ 2 / (4 * majorant) :=
       Field.div_le_div_of_nonneg_left_direct
         (Arithmetic.sq_nonneg_direct residualFloor)
@@ -3796,6 +3800,20 @@ theorem retainedQuadraticAmbientTransportFloor_le_side
       exact Arithmetic.mul_le_mul_of_nonneg_right_direct
         numeratorLe
         (Field.inv_pos_direct denominatorPositive).le
+
+/-- A generated residual and exact cached side majorant can retain an
+independently chosen transport floor.  The final rational `tradeoff` is the
+only relation between those two cached quantities, so certificate generators
+need not round either one to a small fixed menu of powers of two. -/
+theorem retainedQuadraticAmbientTransportFloor_le_side
+    (retainedFloor residualFloor margin majorant sideUpper : Coordinate)
+    (residualFloorPositive : 0 < residualFloor)
+    (residualFloorLe : residualFloor ≤ margin)
+    (majorantOne : 1 ≤ majorant) (majorantLe : majorant ≤ sideUpper)
+    (tradeoff : quadraticAmbientTransportFloorAt retainedFloor ≤
+      residualFloor ^ 2 / (4 * sideUpper)) :
+    quadraticAmbientTransportFloorAt retainedFloor ≤ margin ^ 2 / (4 * majorant) :=
+  requestedFloor_le_side _ _ _ _ _ residualFloorPositive residualFloorLe majorantOne majorantLe tradeoff
 
 /-- The sharp `16384` side budget trades fourfold denominator slack for a
 twofold smaller residual margin while preserving the existing eighth-unit
@@ -4362,7 +4380,7 @@ theorem parametricQuadraticAmbientTransportCache {source target : Gaussian}
       dominance := ambientCache.ambientClearanceDominance
       budget := ?_ }
   · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
+    exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -4388,6 +4406,69 @@ theorem parametricQuadraticAmbientTransportCache {source target : Gaussian}
       exact budget.bottomSqLe
     · rw [ambientCache.initialBox]
       exact budget.topSqLe
+
+/-- A requested floor survives the actual zero-reserve quadratic ambient transport.
+
+The positive residual margin and the four original side-majorant bounds pay
+the displayed rational tradeoff. The result retains the original box and
+ambient, the transported owner's clearance and its ambient dominance. It does
+not require a parameter-norm or recursive box budget. -/
+theorem requestedFloorQuadraticAmbientTransport
+    {source target : Gaussian}
+    (owner : Owner source) (targetNonzero : target ≠ 0)
+    (small : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.clearance.bound)
+    (different : source ≠ target)
+    (dominance : AmbientClearanceDominance owner)
+    (requestedFloor residualFloor sideUpper : Coordinate)
+    (residualFloorPositive : 0 < residualFloor)
+    (marginLower : residualFloor ≤
+      owner.track.initial.clearance.bound -
+        Gaussian.Norm.Basic.normSq (source - target))
+    (sideBounds : QuadraticAmbientSideMajorantBounds owner sideUpper)
+    (tradeoff : requestedFloor ≤ residualFloor ^ 2 / (4 * sideUpper)) :
+    (reservedTransport owner targetNonzero small 0).track.initial.box = owner.track.initial.box ∧
+    (reservedTransport owner targetNonzero small 0).ambient = owner.ambient ∧
+    requestedFloor ≤ (reservedTransport owner targetNonzero small 0).track.initial.clearance.bound ∧
+    AmbientClearanceDominance (reservedTransport owner targetNonzero small 0) := by
+  let displacement := Gaussian.Norm.Basic.normSq (source - target)
+  have ambientSmall := dominance.ambientSmallness small
+  have leftSmall := ambientSmall.1
+  have rightSmall := ambientSmall.2.1
+  have bottomSmall := ambientSmall.2.2.1
+  have topSmall := ambientSmall.2.2.2
+  have reserveSmall : (0 : Coordinate) <
+      (SquareRootContinuation.transportedOwner owner.track.initial small).clearance.bound :=
+    (SquareRootContinuation.transportedOwner owner.track.initial small).clearance.positive
+  let ambientCache := reservedTransportAmbientCache owner targetNonzero small 0
+    different leftSmall rightSmall bottomSmall topSmall reserveSmall
+  have leftMargin : residualFloor ≤ owner.track.initial.ambientLeftClearance.bound - displacement :=
+    marginLower.trans (Arithmetic.sub_le_sub_right_direct dominance.left displacement)
+  have rightMargin : residualFloor ≤ owner.track.initial.ambientRightClearance.bound - displacement :=
+    marginLower.trans (Arithmetic.sub_le_sub_right_direct dominance.right displacement)
+  have bottomMargin : residualFloor ≤ owner.track.initial.ambientBottomClearance.bound - displacement :=
+    marginLower.trans (Arithmetic.sub_le_sub_right_direct dominance.bottom displacement)
+  have topMargin : residualFloor ≤ owner.track.initial.ambientTopClearance.bound - displacement :=
+    marginLower.trans (Arithmetic.sub_le_sub_right_direct dominance.top displacement)
+  have leftFloor : requestedFloor ≤ (ambientLeftAfterMove owner leftSmall).bound := by
+    rw [ambientLeftAfterMove, Transport.verticalClearanceAfterMove_bound]
+    exact requestedFloor_le_side requestedFloor residualFloor _ _ sideUpper residualFloorPositive
+      leftMargin (Basic.le_max_left _ _) sideBounds.left tradeoff
+  have rightFloor : requestedFloor ≤ (ambientRightAfterMove owner rightSmall).bound := by
+    rw [ambientRightAfterMove, Transport.verticalClearanceAfterMove_bound]
+    exact requestedFloor_le_side requestedFloor residualFloor _ _ sideUpper residualFloorPositive
+      rightMargin (Basic.le_max_left _ _) sideBounds.right tradeoff
+  have bottomFloor : requestedFloor ≤ (ambientBottomAfterMove owner bottomSmall).bound := by
+    rw [ambientBottomAfterMove, Transport.horizontalClearanceAfterMove_bound]
+    exact requestedFloor_le_side requestedFloor residualFloor _ _ sideUpper residualFloorPositive
+      bottomMargin (Basic.le_max_left _ _) sideBounds.bottom tradeoff
+  have topFloor : requestedFloor ≤ (ambientTopAfterMove owner topSmall).bound := by
+    rw [ambientTopAfterMove, Transport.horizontalClearanceAfterMove_bound]
+    exact requestedFloor_le_side requestedFloor residualFloor _ _ sideUpper residualFloorPositive
+      topMargin (Basic.le_max_left _ _) sideBounds.top tradeoff
+  refine ⟨ambientCache.initialBox, ambientCache.ambientBox, ?_, ambientCache.ambientClearanceDominance⟩
+  rw [ambientCache.clearanceBound]
+  exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
 
 /-- Exact-majorant specialization of ambient transport.  A generated
 certificate supplies its residual floor, side-majorant cap, and the one
@@ -4415,8 +4496,6 @@ theorem retainedFloorQuadraticAmbientTransportCache
       Gaussian.Norm.Basic.normSq target ≤ 256) :
     ParametricQuadraticAmbientTransportCache owner targetNonzero small
       retainedFloor := by
-  let displacement :=
-    Gaussian.Norm.Basic.normSq (source - target)
   have ambientSmall := dominance.ambientSmallness small
   have leftSmall := ambientSmall.1
   have rightSmall := ambientSmall.2.1
@@ -4429,64 +4508,17 @@ theorem retainedFloorQuadraticAmbientTransportCache
       owner.track.initial small).clearance.positive
   let ambientCache := reservedTransportAmbientCache owner targetNonzero small 0
     different leftSmall rightSmall bottomSmall topSmall reserveSmall
-  have leftMargin : residualFloor ≤
-      owner.track.initial.ambientLeftClearance.bound - displacement :=
-    marginLower.trans
-      (Arithmetic.sub_le_sub_right_direct dominance.left
-        displacement)
-  have rightMargin : residualFloor ≤
-      owner.track.initial.ambientRightClearance.bound - displacement :=
-    marginLower.trans
-      (Arithmetic.sub_le_sub_right_direct dominance.right
-        displacement)
-  have bottomMargin : residualFloor ≤
-      owner.track.initial.ambientBottomClearance.bound - displacement :=
-    marginLower.trans
-      (Arithmetic.sub_le_sub_right_direct dominance.bottom
-        displacement)
-  have topMargin : residualFloor ≤
-      owner.track.initial.ambientTopClearance.bound - displacement :=
-    marginLower.trans
-      (Arithmetic.sub_le_sub_right_direct dominance.top
-        displacement)
-  have leftFloor : quadraticAmbientTransportFloorAt retainedFloor ≤
-      (ambientLeftAfterMove owner leftSmall).bound := by
-    rw [ambientLeftAfterMove,
-      Transport.verticalClearanceAfterMove_bound]
-    exact retainedQuadraticAmbientTransportFloor_le_side retainedFloor
-      residualFloor _ _ sideUpper residualFloorPositive leftMargin
-        (Basic.le_max_left _ _) sideBounds.left tradeoff
-  have rightFloor : quadraticAmbientTransportFloorAt retainedFloor ≤
-      (ambientRightAfterMove owner rightSmall).bound := by
-    rw [ambientRightAfterMove,
-      Transport.verticalClearanceAfterMove_bound]
-    exact retainedQuadraticAmbientTransportFloor_le_side retainedFloor
-      residualFloor _ _ sideUpper residualFloorPositive rightMargin
-        (Basic.le_max_left _ _) sideBounds.right tradeoff
-  have bottomFloor : quadraticAmbientTransportFloorAt retainedFloor ≤
-      (ambientBottomAfterMove owner bottomSmall).bound := by
-    rw [ambientBottomAfterMove,
-      Transport.horizontalClearanceAfterMove_bound]
-    exact retainedQuadraticAmbientTransportFloor_le_side retainedFloor
-      residualFloor _ _ sideUpper residualFloorPositive bottomMargin
-        (Basic.le_max_left _ _) sideBounds.bottom tradeoff
-  have topFloor : quadraticAmbientTransportFloorAt retainedFloor ≤
-      (ambientTopAfterMove owner topSmall).bound := by
-    rw [ambientTopAfterMove,
-      Transport.horizontalClearanceAfterMove_bound]
-    exact retainedQuadraticAmbientTransportFloor_le_side retainedFloor
-      residualFloor _ _ sideUpper residualFloorPositive topMargin
-        (Basic.le_max_left _ _) sideBounds.top tradeoff
+  have requested := requestedFloorQuadraticAmbientTransport owner targetNonzero small
+    different dominance (quadraticAmbientTransportFloorAt retainedFloor) residualFloor sideUpper
+    residualFloorPositive marginLower sideBounds tradeoff
   refine
-    { initialBox := ambientCache.initialBox
-      ambientBox := ambientCache.ambientBox
-      clearanceFloor := ?_
+    { initialBox := requested.1
+      ambientBox := requested.2.1
+      clearanceFloor := requested.2.2.1
       ambientLeftQuarterSq := ?_
       clearanceQuarterSq := ?_
-      dominance := ambientCache.ambientClearanceDominance
+      dominance := requested.2.2.2
       budget := ?_ }
-  · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -4645,7 +4677,7 @@ theorem eighthFloorQuadraticAmbientTransportCache_of_sixteenthMargin
       dominance := ambientCache.ambientClearanceDominance
       budget := ?_ }
   · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
+    exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -4760,7 +4792,7 @@ theorem eighthFloorQuadraticAmbientTransportCache_of_oneTwentyEighthMargin
       dominance := ambientCache.ambientClearanceDominance
       budget := ?_ }
   · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
+    exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -4875,7 +4907,7 @@ theorem eighthFloorQuadraticAmbientTransportCache_of_threeTwoFiftySixthMargin
       dominance := ambientCache.ambientClearanceDominance
       budget := ?_ }
   · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
+    exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -4990,7 +5022,7 @@ theorem eighthFloorQuadraticAmbientTransportCache_of_sixtyFourthMargin
       dominance := ambientCache.ambientClearanceDominance
       budget := ?_ }
   · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
+    exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -5178,7 +5210,7 @@ theorem quadraticAmbientTransportCache {source target : Gaussian}
       dominance := ambientCache.ambientClearanceDominance
       budget := ?_ }
   · rw [ambientCache.clearanceBound]
-    exact le_min leftFloor (le_min rightFloor (le_min bottomFloor topFloor))
+    exact Basic.le_min leftFloor (Basic.le_min rightFloor (Basic.le_min bottomFloor topFloor))
   · rw [ambientCache.ambientLeftBound]
     exact ambientLeftAfterMove_bound_le_quarter_sq owner leftSmall
   · exact ambientCache.clearanceLeAmbientLeft.trans
@@ -5215,46 +5247,46 @@ theorem reservedTransport_initial_box_refines {source target : Gaussian}
       owner.track.initial.box := by
   unfold reservedTransport
   by_cases same : source = target
-  · rw [dif_pos same]
+  · rw [dite_eq_left same]
     subst target
     exact Box.refines_refl _
-  · rw [dif_neg same]
+  · rw [dite_eq_right same]
     dsimp only
     by_cases leftSmall :
         Gaussian.Norm.Basic.normSq (source - target) <
           owner.track.initial.ambientLeftClearance.bound
-    · rw [dif_pos leftSmall]
+    · rw [dite_eq_left leftSmall]
       by_cases rightSmall :
           Gaussian.Norm.Basic.normSq (source - target) <
             owner.track.initial.ambientRightClearance.bound
-      · rw [dif_pos rightSmall]
+      · rw [dite_eq_left rightSmall]
         by_cases bottomSmall :
             Gaussian.Norm.Basic.normSq (source - target) <
               owner.track.initial.ambientBottomClearance.bound
-        · rw [dif_pos bottomSmall]
+        · rw [dite_eq_left bottomSmall]
           by_cases topSmall :
               Gaussian.Norm.Basic.normSq (source - target) <
                 owner.track.initial.ambientTopClearance.bound
-          · rw [dif_pos topSmall]
+          · rw [dite_eq_left topSmall]
             by_cases reserveSmall : reserve <
                 (SquareRootContinuation.transportedOwner
                   owner.track.initial small).clearance.bound
-            · rw [dif_pos reserveSmall]
+            · rw [dite_eq_left reserveSmall]
               rw [ambientRoucheTransport_initial_box]
               exact Box.refines_refl _
-            · rw [dif_neg reserveSmall]
+            · rw [dite_eq_right reserveSmall]
               exact resultantReservedTransport_initial_box_refines owner
                 targetNonzero small reserve
-          · rw [dif_neg topSmall]
+          · rw [dite_eq_right topSmall]
             exact resultantReservedTransport_initial_box_refines owner
               targetNonzero small reserve
-        · rw [dif_neg bottomSmall]
+        · rw [dite_eq_right bottomSmall]
           exact resultantReservedTransport_initial_box_refines owner
             targetNonzero small reserve
-      · rw [dif_neg rightSmall]
+      · rw [dite_eq_right rightSmall]
         exact resultantReservedTransport_initial_box_refines owner targetNonzero
           small reserve
-    · rw [dif_neg leftSmall]
+    · rw [dite_eq_right leftSmall]
       exact resultantReservedTransport_initial_box_refines owner targetNonzero
         small reserve
 
@@ -5271,7 +5303,7 @@ target occurrence as generic Newton continuation. -/
         (reservedTransport owner targetNonzero small reserve)) := by
   unfold reservedTransport
   by_cases same : source = target
-  · rw [dif_pos same]
+  · rw [dite_eq_left same]
     subst target
     exact PSum.inr
       { parent := owner
@@ -5279,28 +5311,28 @@ target occurrence as generic Newton continuation. -/
           SquareRootContinuation.continuedTrack_initial_strict_source
             targetNonzero owner.track.initial small
         resultRefinesParent := Box.refines_refl _ }
-  · rw [dif_neg same]
+  · rw [dite_eq_right same]
     dsimp only
     by_cases leftSmall :
         Gaussian.Norm.Basic.normSq (source - target) <
           owner.track.initial.ambientLeftClearance.bound
-    · rw [dif_pos leftSmall]
+    · rw [dite_eq_left leftSmall]
       by_cases rightSmall :
           Gaussian.Norm.Basic.normSq (source - target) <
             owner.track.initial.ambientRightClearance.bound
-      · rw [dif_pos rightSmall]
+      · rw [dite_eq_left rightSmall]
         by_cases bottomSmall :
             Gaussian.Norm.Basic.normSq (source - target) <
               owner.track.initial.ambientBottomClearance.bound
-        · rw [dif_pos bottomSmall]
+        · rw [dite_eq_left bottomSmall]
           by_cases topSmall :
               Gaussian.Norm.Basic.normSq (source - target) <
                 owner.track.initial.ambientTopClearance.bound
-          · rw [dif_pos topSmall]
+          · rw [dite_eq_left topSmall]
             by_cases reserveSmall : reserve <
                 (SquareRootContinuation.transportedOwner
                   owner.track.initial small).clearance.bound
-            · rw [dif_pos reserveSmall]
+            · rw [dite_eq_left reserveSmall]
               exact PSum.inr
                 { parent := ambientRoucheTransport owner targetNonzero small
                     leftSmall rightSmall bottomSmall topSmall
@@ -5309,19 +5341,19 @@ target occurrence as generic Newton continuation. -/
                     exact SquareRootContinuation.continuedTrack_initial_strict_source
                       targetNonzero owner.track.initial small
                   resultRefinesParent := Box.refines_refl _ }
-            · rw [dif_neg reserveSmall]
+            · rw [dite_eq_right reserveSmall]
               exact resultantReservedTransport_generic_relation owner
                 targetNonzero small reserve
-          · rw [dif_neg topSmall]
+          · rw [dite_eq_right topSmall]
             exact resultantReservedTransport_generic_relation owner
               targetNonzero small reserve
-        · rw [dif_neg bottomSmall]
+        · rw [dite_eq_right bottomSmall]
           exact resultantReservedTransport_generic_relation owner targetNonzero
             small reserve
-      · rw [dif_neg rightSmall]
+      · rw [dite_eq_right rightSmall]
         exact resultantReservedTransport_generic_relation owner targetNonzero
           small reserve
-    · rw [dif_neg leftSmall]
+    · rw [dite_eq_right leftSmall]
       exact resultantReservedTransport_generic_relation owner targetNonzero
         small reserve
 
@@ -5430,24 +5462,24 @@ private theorem strengthenQuadraticOwnerImpl_initial_box {parameter : Gaussian}
   by_cases leftNonzero :
       QuadraticAxisElimination.verticalDeterminant
         parameter owner.track.initial.box.xLower ≠ 0
-  · rw [dif_pos leftNonzero]
+  · rw [dite_eq_left leftNonzero]
     by_cases rightNonzero :
         QuadraticAxisElimination.verticalDeterminant
           parameter owner.track.initial.box.xUpper ≠ 0
-    · rw [dif_pos rightNonzero]
+    · rw [dite_eq_left rightNonzero]
       by_cases bottomNonzero :
           QuadraticAxisElimination.horizontalDeterminant
             parameter owner.track.initial.box.yLower ≠ 0
-      · rw [dif_pos bottomNonzero]
+      · rw [dite_eq_left bottomNonzero]
         by_cases topNonzero :
             QuadraticAxisElimination.horizontalDeterminant
               parameter owner.track.initial.box.yUpper ≠ 0
-        · rw [dif_pos topNonzero]
+        · rw [dite_eq_left topNonzero]
           rfl
-        · rw [dif_neg topNonzero]
-      · rw [dif_neg bottomNonzero]
-    · rw [dif_neg rightNonzero]
-  · rw [dif_neg leftNonzero]
+        · rw [dite_eq_right topNonzero]
+      · rw [dite_eq_right bottomNonzero]
+    · rw [dite_eq_right rightNonzero]
+  · rw [dite_eq_right leftNonzero]
 
 /-- The strengthening implementation retains an ambient box refining the original ambient. -/
 private theorem strengthenQuadraticOwnerImpl_ambient_refines
@@ -5458,27 +5490,27 @@ private theorem strengthenQuadraticOwnerImpl_ambient_refines
   by_cases leftNonzero :
       QuadraticAxisElimination.verticalDeterminant
         parameter owner.track.initial.box.xLower ≠ 0
-  · rw [dif_pos leftNonzero]
+  · rw [dite_eq_left leftNonzero]
     by_cases rightNonzero :
         QuadraticAxisElimination.verticalDeterminant
           parameter owner.track.initial.box.xUpper ≠ 0
-    · rw [dif_pos rightNonzero]
+    · rw [dite_eq_left rightNonzero]
       by_cases bottomNonzero :
           QuadraticAxisElimination.horizontalDeterminant
             parameter owner.track.initial.box.yLower ≠ 0
-      · rw [dif_pos bottomNonzero]
+      · rw [dite_eq_left bottomNonzero]
         by_cases topNonzero :
             QuadraticAxisElimination.horizontalDeterminant
               parameter owner.track.initial.box.yUpper ≠ 0
-        · rw [dif_pos topNonzero]
+        · rw [dite_eq_left topNonzero]
           exact owner.track.initial.refinesAmbient
-        · rw [dif_neg topNonzero]
+        · rw [dite_eq_right topNonzero]
           exact Box.refines_refl _
-      · rw [dif_neg bottomNonzero]
+      · rw [dite_eq_right bottomNonzero]
         exact Box.refines_refl _
-    · rw [dif_neg rightNonzero]
+    · rw [dite_eq_right rightNonzero]
       exact Box.refines_refl _
-  · rw [dif_neg leftNonzero]
+  · rw [dite_eq_right leftNonzero]
     exact Box.refines_refl _
 
 /-- The strengthening implementation never decreases the original boundary-clearance bound.
@@ -5494,24 +5526,24 @@ private theorem strengthenQuadraticOwnerImpl_clearance_le
   by_cases leftNonzero :
       QuadraticAxisElimination.verticalDeterminant
         parameter owner.track.initial.box.xLower ≠ 0
-  · rw [dif_pos leftNonzero]
+  · rw [dite_eq_left leftNonzero]
     by_cases rightNonzero :
         QuadraticAxisElimination.verticalDeterminant
           parameter owner.track.initial.box.xUpper ≠ 0
-    · rw [dif_pos rightNonzero]
+    · rw [dite_eq_left rightNonzero]
       by_cases bottomNonzero :
           QuadraticAxisElimination.horizontalDeterminant
             parameter owner.track.initial.box.yLower ≠ 0
-      · rw [dif_pos bottomNonzero]
+      · rw [dite_eq_left bottomNonzero]
         by_cases topNonzero :
             QuadraticAxisElimination.horizontalDeterminant
               parameter owner.track.initial.box.yUpper ≠ 0
-        · rw [dif_pos topNonzero]
+        · rw [dite_eq_left topNonzero]
           exact Basic.le_max_left _ _
-        · rw [dif_neg topNonzero]
-      · rw [dif_neg bottomNonzero]
-    · rw [dif_neg rightNonzero]
-  · rw [dif_neg leftNonzero]
+        · rw [dite_eq_right topNonzero]
+      · rw [dite_eq_right bottomNonzero]
+    · rw [dite_eq_right rightNonzero]
+  · rw [dite_eq_right leftNonzero]
 
 /-- When all four exact side resultants are nonzero, the opaque strengthened
 owner retains at least the corresponding direct resultant clearance.
@@ -5537,8 +5569,8 @@ private theorem strengthenQuadraticOwnerImpl_direct_clearance_le
       (strengthenQuadraticOwnerImpl owner).track.initial.clearance.bound := by
   unfold strengthenQuadraticOwnerImpl
   dsimp only
-  rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero,
-    dif_pos topNonzero]
+  rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
+    dite_eq_left topNonzero]
   exact Basic.le_max_right _ _
 
 /-- The exact cached clearance calculation on the successful direct branch. -/
@@ -5562,8 +5594,8 @@ private theorem strengthenQuadraticOwnerImpl_clearance_eq_max
           rightNonzero bottomNonzero topNonzero).bound := by
   unfold strengthenQuadraticOwnerImpl
   dsimp only
-  rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero,
-    dif_pos topNonzero]
+  rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
+    dite_eq_left topNonzero]
   rfl
 
 /-- Successful four-resultant strengthening stores its improved boundary bound on every ambient side. -/
@@ -5592,8 +5624,8 @@ private theorem strengthenQuadraticOwnerImpl_ambient_clearance_eq
             strengthened.track.initial.clearance.bound := by
   unfold strengthenQuadraticOwnerImpl
   dsimp only
-  rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero,
-    dif_pos topNonzero]
+  rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
+    dite_eq_left topNonzero]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- The strengthening implementation preserves an existing boundary-to-ambient clearance dominance certificate. -/
@@ -5607,27 +5639,27 @@ private theorem strengthenQuadraticOwnerImpl_ambientClearanceDominance
   by_cases leftNonzero :
       QuadraticAxisElimination.verticalDeterminant
         parameter owner.track.initial.box.xLower ≠ 0
-  · rw [dif_pos leftNonzero]
+  · rw [dite_eq_left leftNonzero]
     by_cases rightNonzero :
         QuadraticAxisElimination.verticalDeterminant
           parameter owner.track.initial.box.xUpper ≠ 0
-    · rw [dif_pos rightNonzero]
+    · rw [dite_eq_left rightNonzero]
       by_cases bottomNonzero :
           QuadraticAxisElimination.horizontalDeterminant
             parameter owner.track.initial.box.yLower ≠ 0
-      · rw [dif_pos bottomNonzero]
+      · rw [dite_eq_left bottomNonzero]
         by_cases topNonzero :
             QuadraticAxisElimination.horizontalDeterminant
               parameter owner.track.initial.box.yUpper ≠ 0
-        · rw [dif_pos topNonzero]
+        · rw [dite_eq_left topNonzero]
           exact ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
-        · rw [dif_neg topNonzero]
+        · rw [dite_eq_right topNonzero]
           exact dominance
-      · rw [dif_neg bottomNonzero]
+      · rw [dite_eq_right bottomNonzero]
         exact dominance
-    · rw [dif_neg rightNonzero]
+    · rw [dite_eq_right rightNonzero]
       exact dominance
-  · rw [dif_neg leftNonzero]
+  · rw [dite_eq_right leftNonzero]
     exact dominance
 
 /-- Strengthening either retains the original owner or installs the displayed
@@ -5652,24 +5684,24 @@ private theorem strengthenQuadraticOwnerImpl_source_or_deferred {parameter : Gau
             (strengthenQuadraticOwnerImpl owner).track.initial, ?_⟩
           unfold strengthenQuadraticOwnerImpl
           dsimp only
-          rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero, dif_pos topNonzero]
+          rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero, dite_eq_left topNonzero]
           rfl
         · apply Or.inl
           unfold strengthenQuadraticOwnerImpl
           dsimp only
-          rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero, dif_neg topNonzero]
+          rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero, dite_eq_right topNonzero]
       · apply Or.inl
         unfold strengthenQuadraticOwnerImpl
         dsimp only
-        rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_neg bottomNonzero]
+        rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_right bottomNonzero]
     · apply Or.inl
       unfold strengthenQuadraticOwnerImpl
       dsimp only
-      rw [dif_pos leftNonzero, dif_neg rightNonzero]
+      rw [dite_eq_left leftNonzero, dite_eq_right rightNonzero]
   · apply Or.inl
     unfold strengthenQuadraticOwnerImpl
     dsimp only
-    rw [dif_neg leftNonzero]
+    rw [dite_eq_right leftNonzero]
 
 set_option genInjectivity false in
 /-- The strengthened value and the facts needed by downstream

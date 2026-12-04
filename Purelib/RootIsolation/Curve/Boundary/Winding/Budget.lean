@@ -20,7 +20,6 @@ import Purelib.RootIsolation.Curve.Boundary.Profile.Boundary
 import Purelib.RootIsolation.Curve.Boundary.Profile.Family
 import Purelib.RootIsolation.State.WindingOne.Family.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.State.WindingOne.Family.Clearance
 public import Purelib.RootIsolation.State.WindingOne.Family.Interior
 import Mathlib.Algebra.Ring.Defs

@@ -2,8 +2,7 @@ module
 
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Integration.Program.Gaussian.Cached.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
@@ -15,7 +14,6 @@ import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.Accuracy
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 public import Purelib.Integration.Algebraic.SquareFactor.MeshBounds
@@ -33,9 +31,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement.PathModel
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement.PathModel
 
 public section
 
@@ -94,7 +92,7 @@ structure Layer (safe : data.Safe) (index : Nat) where
     = cells.map (fun cell => cell.model.cell)
   /-- The retained common local cell allowance. -/ allowance : Coordinate
   /-- The common local allowance meets the quarter-radius target at the original index. -/ allowance_le : allowance ≤
-    Geometric.Basic.quarterRadius 1 index
+    quarterRadius 1 index
   /-- Every exact retained cell meets the common local allowance. -/ cells_allowance_le : ∀ cell ∈ cells,
     cell.model.cell.localAllowance ≤ allowance
 
@@ -122,7 +120,7 @@ open Purelib.Data.List in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- Every retained layer cell has the exact squared dyadic width at the original layer depth. -/
 theorem width_sq (cell : Cell safe) (member : cell ∈ layer.cells) :
-    cell.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 layer.depth := by
+    cell.edge.span.width ^ 2 = quarterRadius 1 layer.depth := by
   have edgeMember : parameterEdge cell ∈ layer.cells.map parameterEdge :=
     Map.mem_map.mpr ⟨cell, member, rfl⟩
   rw [layer.geometry] at edgeMember
@@ -138,15 +136,15 @@ open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- Every retained layer cell has the direction-norm quarter-radius displacement at its original depth. -/
 theorem displacement_sq (cell : Cell safe) (member : cell ∈ layer.cells) :
-    Norm.Basic.normSq cell.model.cell.displacement = Geometric.Basic.quarterRadius
+    Norm.Basic.normSq cell.model.cell.displacement = quarterRadius
       (Norm.Basic.normSq
       segment.direction) layer.depth := by
   change Norm.Basic.normSq (segment.point cell.edge.span.interval.upper - segment.point
     cell.edge.span.interval.lower) = _
   rw [MeshBounds.pointMovement]
   change Norm.Basic.normSq segment.direction * cell.edge.span.width ^ 2 = _
-  rw [layer.width_sq cell member, Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, Fraction.Field.one_mul]
+  rw [layer.width_sq cell member, quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, Fraction.Field.one_mul]
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.List in
@@ -166,15 +164,15 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 /-- The retained model allowance meets the direction-norm quarter radius at the original accuracy index. -/
 theorem modelAllowance_le : layer.model.aggregateAllowance ≤
-    Geometric.Basic.quarterRadius (Norm.Basic.normSq segment.direction) index := by
+    quarterRadius (Norm.Basic.normSq segment.direction) index := by
   calc
     layer.model.aggregateAllowance ≤ Norm.Basic.normSq segment.direction * layer.allowance :=
       layer.aggregateAllowance_le
-    _ ≤ Norm.Basic.normSq segment.direction * Geometric.Basic.quarterRadius 1 index :=
+    _ ≤ Norm.Basic.normSq segment.direction * quarterRadius 1 index :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct layer.allowance_le (Norm.Basic.normSq_nonneg
         segment.direction)
     _ = _ := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
+      rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
         Fraction.Field.one_mul]
 
 end Layer
@@ -198,11 +196,11 @@ resolution and its cached mesh; no isolation or cell compilation is repeated.
     geometry := MeshBounds.CompiledRun.parameterEdges run
     model := run.pathModel
     model_cells := rfl
-    allowance := CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1 depth +
+    allowance := CoefficientBounds.parameterSlope data * quarterRadius 1 depth +
       CoefficientBounds.rootSlope data * resolution.rootDiameter
     allowance_le := by
       have bound := resolution.model_bound_lt safe (by decide) depth run.minimumDepth_le
-      simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      simpa only [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct, Fraction.Field.one_mul] using bound.le
     cells_allowance_le := by
       intro cell member
@@ -235,8 +233,7 @@ theorem Layer.ofInitialRun_eq_initial {data : Data prepared segment} (safe : dat
       resolution.rootDiameterPositive resolution.minimumDepth) :
     Layer.ofInitialRun safe sheet resolution run = initial safe sheet := by
   cases resolutionEq
-  cases runEq
-  rfl
+  exact congrArg (Layer.ofInitialRun safe sheet _) runEq
 
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Algebraic.SquareFactor in
@@ -244,7 +241,7 @@ set_option genInjectivity false in
 /-- The exact retained refinement of one original layer to the next quarter-radius accuracy target. -/
 structure Next {safe : data.Safe} {index : Nat} (layer : Layer safe index) where
   /-- The exact target-indexed refinement of the original layer's retained cells and depth. -/ result :
-    Refined layer.depth layer.cells (Geometric.Basic.quarterRadius 1 (index + 1))
+    Refined layer.depth layer.cells (quarterRadius 1 (index + 1))
 
 constructive_injectivity Next
 
@@ -254,24 +251,23 @@ variable {safe : data.Safe} {index : Nat} {parent : Layer
   safe index}
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Integration.Algebraic.SquareFactor
 /-- Retain the supplied next-target refinement of the exact original parent without rebuilding its cached result. -/
 @[expose] def ofRefined (parent : Layer safe index)
-    (result : Refined parent.depth parent.cells (Geometric.Basic.quarterRadius 1 (index + 1))) :
+    (result : Refined parent.depth parent.cells (quarterRadius 1 (index + 1))) :
     Next parent := ⟨result⟩
 
 /-- Refine the original layer using its retained widths and the next positive quarter-radius target. -/
 @[expose] def make (parent : Layer safe index) : Next parent :=
   ofRefined parent (UniformRefinement.refine parent.depth parent.cells parent.width_sq
-    (Geometric.Basic.quarterRadius 1 (index + 1))
-    (Geometric.Basic.quarterRadius_pos (by decide) _))
+    (quarterRadius 1 (index + 1))
+    (quarterRadius_pos (by decide) _))
 
 /-- Retaining the original next-target refinement preserves the exact original next-layer construction. -/
 theorem ofRefined_eq_make (parent : Layer safe index)
-    (result : Refined parent.depth parent.cells (Geometric.Basic.quarterRadius 1 (index + 1)))
+    (result : Refined parent.depth parent.cells (quarterRadius 1 (index + 1)))
     (same : result = UniformRefinement.refine parent.depth parent.cells parent.width_sq
-      (Geometric.Basic.quarterRadius 1 (index + 1)) (Geometric.Basic.quarterRadius_pos (by decide) _)) :
+      (quarterRadius 1 (index + 1)) (quarterRadius_pos (by decide) _)) :
     ofRefined parent result = make parent := by
   cases same
   rfl
@@ -285,7 +281,7 @@ theorem ofRefined_eq_make (parent : Layer safe index)
   model := next.result.model
   model_cells := next.result.model_cells
   allowance := next.result.allowance
-  allowance_le := (next.result.allowance_lt (Geometric.Basic.quarterRadius_pos (by decide) _)).le
+  allowance_le := (next.result.allowance_lt (quarterRadius_pos (by decide) _)).le
   cells_allowance_le := next.result.cells_allowance_le
 
 end
@@ -359,20 +355,20 @@ open Purelib.Integration.Polynomial.Gaussian.Path in
 direction-norm scale. -/
 theorem comparisonAllowance_le_quarter (next : Next parent) :
   (CompatibleConstantPathRefinement.comparisonAllowance next.refinement) ≤
-    Geometric.Basic.quarterRadius (4 * Norm.Basic.normSq segment.direction) index := by
-  have childAllowance : next.layer.allowance ≤ Geometric.Basic.quarterRadius 1 index :=
+    quarterRadius (4 * Norm.Basic.normSq segment.direction) index := by
+  have childAllowance : next.layer.allowance ≤ quarterRadius 1 index :=
     next.layer.allowance_le.trans (quarterRadius_antitone (by decide) (Nat.le_succ index))
   calc
     (CompatibleConstantPathRefinement.comparisonAllowance next.refinement) ≤
         Norm.Basic.normSq segment.direction * (2 * (parent.allowance + next.layer.allowance)) :=
           next.comparisonAllowance_le
     _ ≤ Norm.Basic.normSq segment.direction *
-        (2 * (Geometric.Basic.quarterRadius 1 index + Geometric.Basic.quarterRadius 1 index)) :=
+        (2 * (quarterRadius 1 index + quarterRadius 1 index)) :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
         (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add parent.allowance_le childAllowance) (by decide)) (Norm.Basic.normSq_nonneg segment.direction)
     _ = _ := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1
 
 end Next

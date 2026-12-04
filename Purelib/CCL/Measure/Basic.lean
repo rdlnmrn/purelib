@@ -1,6 +1,5 @@
 module
 public import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Compatibility
 
 @[expose] public section
 

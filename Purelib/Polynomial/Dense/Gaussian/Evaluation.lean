@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Tactic.Ring

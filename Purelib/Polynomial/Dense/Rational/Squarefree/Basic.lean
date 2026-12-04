@@ -4,7 +4,6 @@ import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -48,17 +47,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite squarefree decomposition of coordinate polynomials
-
-A boundary-curve gcd can have repeated parameter factors even when the
-original Gaussian polynomial is squarefree.  This module removes that
-special-case obligation: finite extended Euclid recursively decomposes any
-nonzero positive-degree constructive-rational polynomial into displayed
-squarefree occurrences.  The product identity and root coverage are proved
-from finite coefficient candidates, never from evaluation over a carrier.
--/
 
 namespace Purelib.Polynomial.Dense.Rational.Squarefree
 /-- A retained unit Bezout certificate between a rational polynomial and its automatic derivative. -/

@@ -1,5 +1,5 @@
 module
-import Purelib.Data.List.Membership
+public import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Map
 import Purelib.Data.List.Pairwise
@@ -91,6 +91,11 @@ namespace Indexed
 variable {contraction : BoundaryContraction boundary active}
 
 open Purelib.Topology.Surface.Boundary
+/-- Decide active-vertex membership at the original structural index. -/
+local instance (priority := 1002) {size : Nat} (vertex : Fin size) (vertices : List (Fin size)) :
+    Decidable (vertex ∈ vertices) :=
+  @Purelib.Data.List.Membership.decideEq (Fin size) (instDecidableEqFin size) vertex vertices
+
 /-- Materialize dense representative indices for the retained boundary contraction.
 
 Active vertices use their normalized representative; other slots use the normalized retained fallback. -/
@@ -105,7 +110,7 @@ Active vertices use their normalized representative; other slots use the normali
     representative_eq := fun vertex member => by
       rw [Data.Vector.Basic.vectorOfFn_apply]
       dsimp only [select]
-      rw [dif_pos member]
+      rw [dite_eq_left member]
       exact (locate (contraction.normalize vertex) contraction.representatives
         (contraction.supported member)).property }
 

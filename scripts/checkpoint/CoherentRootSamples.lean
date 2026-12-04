@@ -1,7 +1,5 @@
 module
 
-import Purelib.System.IO.Reference
-
 public import scripts.checkpoint.CoherentRoot
 public import Purelib.Riemann.RootContinuation.CoherentRoot.SamplePrefix
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Family
@@ -162,7 +160,7 @@ private def withUnionPreparation {α : Type} (algebra : Squarefree.Union firstPo
         rcases compared with ⟨compared, same⟩
         cases same
         unfold Preparation.ofUnion
-        rewrite [dif_neg sourceDegree]
+        rewrite [dite_eq_right sourceDegree]
         rfl
       use ⟨result, original⟩
 
@@ -201,7 +199,7 @@ private def withLocalPreparation {α : Type} (algebra : Squarefree.Union firstPo
         unfold Preparation.checkLocal
         rewrite [enabled]
         dsimp only
-        rewrite [dif_pos separated]
+        rewrite [dite_eq_left separated]
         rfl
       use ⟨result, original⟩
     else
@@ -215,7 +213,7 @@ private def withLocalPreparation {α : Type} (algebra : Squarefree.Union firstPo
             unfold Preparation.checkLocal
             rewrite [enabled]
             dsimp only
-            rewrite [dif_neg separated, scanned]
+            rewrite [dite_eq_right separated, scanned]
             rfl)
       | some inspected =>
           let cofactor := inspected.val
@@ -235,7 +233,7 @@ private def withLocalPreparation {α : Type} (algebra : Squarefree.Union firstPo
                 unfold Preparation.checkLocal
                 rewrite [enabled]
                 dsimp only
-                rewrite [dif_neg separated, scanned]
+                rewrite [dite_eq_right separated, scanned]
                 dsimp only
                 rewrite [nesting]
                 rfl)
@@ -262,7 +260,7 @@ private def withLocalPreparation {α : Type} (algebra : Squarefree.Union firstPo
                 unfold Preparation.checkLocal
                 rewrite [enabled]
                 dsimp only
-                rewrite [dif_neg separated, scanned]
+                rewrite [dite_eq_right separated, scanned]
                 dsimp only
                 rewrite [nesting]
                 rfl
@@ -323,7 +321,7 @@ private def withEnclosingPreparation {α : Type} (algebra : Squarefree.Union fir
           unfold Preparation.checkEnclosing
           rewrite [scanned]
           dsimp only
-          rewrite [dif_pos one]
+          rewrite [dite_eq_left one]
           rfl
         use ⟨result, original⟩
       else
@@ -333,7 +331,7 @@ private def withEnclosingPreparation {α : Type} (algebra : Squarefree.Union fir
           unfold Preparation.checkEnclosing
           rewrite [scanned]
           dsimp only
-          rewrite [dif_neg notOne]
+          rewrite [dite_eq_right notOne]
           rfl)
 
 /-- Restore both original first-accurate unit payments after the shared initial guards succeed.
@@ -440,7 +438,7 @@ end Comparison
 @[expose] def stateEntry (root : CertifiedName track) (index : Nat) (current : State root index) :
     StateCache.Entry track where
   index := index
-  value := Thunk.mk fun _ => current.val
+  value := Thunk.pure current.val
   value_eq := current.property.trans (root.stateAt_eq index)
 
 /-- Restore a finite original prefix in order, retaining and consuming each actual checked predecessor once.
@@ -559,13 +557,16 @@ The reader receives one shared entry list for its lifetime, seeded by the
 supplied completed entries. Completed writes survive later loader errors,
 and every subsequent call consumes that same bank. The original root and
 the reader's numerical policy remain unchanged.
+
+This runtime host adapter only administers the mutable bank. The supplied
+reader and the normal-phase state constructors retain the mathematical checks.
 -/
-def stateReader (root : CertifiedName track)
+unsafe def stateReader (root : CertifiedName track)
     (read : IO (List (StateCache.Entry track)) → (List (StateCache.Entry track) → IO Unit) →
       (index : Nat) → IO (State root index))
     (initial : List (StateCache.Entry track) := []) : IO ((index : Nat) → IO (State root index)) := do
-  let entries ← System.IO.mkRef initial
-  let readEntries : IO (List (StateCache.Entry track)) := do pure (← System.IO.Ref.get entries)
+  let entries ← IO.mkRef initial
+  let readEntries : IO (List (StateCache.Entry track)) := do pure (← ST.Ref.get entries)
   let writeEntries : List (StateCache.Entry track) → IO Unit := fun values => do entries.set values
   return read readEntries writeEntries
 
@@ -599,28 +600,14 @@ def namedSampleWithView {m : Type → Type} [Monad m] {channel : Name.Coherent.C
     m {reading : Sequence.SamplePrefix.Entry (Name.Sampling.approximation actual.name) //
       reading.index = index}) same.symm) (namedSampleWithStates view.root states index)
 
-/-- Retain one original prepared-axis root-state reader and consume its actual completed predecessors.
-
-The supplied pointwise law identifies the original track's own prepared
-refiner. One retained entry list survives successive reads and loader errors;
-only missing successors invoke the same prepared column and winding readers.
-Initial-state and cache hits do not evaluate a refinement producer. -/
-def preparedStateReader (root : CertifiedName track) (input : Input polynomial)
-    (axes : AxisPreparation polynomial)
-    (canonical : ∀ current epsilon positive, track.refine current epsilon positive =
-      Track.Newton.Refinement.refineState input.degreeAtLeastTwo input.squarefree
-        (axes.certificate input.nonzero input.degreePositive) current epsilon positive)
-    (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
-    (directory : System.FilePath) : IO ((index : Nat) → IO (State root index)) :=
-  stateReader root (readPreparedState root input axes canonical columns winding directory)
-
 /-- Read saved-only original states from the supplied exact retained entry list.
 
 Clearance and winding loaders both use literal saved-only controls. Updated
 entries accompany their original structured IO error; the execution allocates
 no reference and computes no replacement initial cache.
 -/
-@[expose] def savedStateReader (root : CertifiedName track) (input : Input polynomial)
+@[expose] def savedStateReader (inputControl : WindingCheckpoint.Control IO)
+    (root : CertifiedName track) (input : Input polynomial)
     (elimination : Thunk (Input.Elimination input))
     (canonical : ∀ current epsilon positive, track.refine current epsilon positive =
       Track.Newton.Refinement.refineState input.degreeAtLeastTwo input.squarefree input.elimination
@@ -628,7 +615,7 @@ no reference and computes no replacement initial cache.
     (directory : System.FilePath) (index : Nat) :
     StateExecution (List (StateCache.Entry track)) (State root index) :=
   let columns : ClearanceCheckpoint.Control IO := ⟨true, pure (), false⟩
-  let winding : WindingCheckpoint.Control IO := ⟨true, pure (), none⟩
+  let winding : WindingCheckpoint.Control IO := (inputControl.withPolicy true (pure ()) none)
   readStateWith root
     (fun stage current => StateExecution.liftIO
       (nextState root input elimination canonical columns winding directory stage current))
@@ -641,7 +628,7 @@ The original bounded owner selects its actual root, numerical directory and
 complete entry list. The updated cell is retained on both success and failure;
 all other owners remain unchanged, and no initial bank is rebuilt on lookup.
 -/
-@[expose] def savedFamilyReaders (input : Input polynomial)
+@[expose] def savedFamilyReaders (inputControl : WindingCheckpoint.Control IO) (input : Input polynomial)
     (elimination : Thunk (Input.Elimination input))
     {tracks : List (WindingOneTrack polynomial ambient)} (roots : Family tracks)
     (canonical : (owner : Fin tracks.length) → ∀ current epsilon positive,
@@ -652,7 +639,8 @@ all other owners remain unchanged, and no initial bank is rebuilt on lookup.
     StateExecution (FamilyEntries tracks) (State (roots.get owner) index) :=
   fun bank => do
     let (result, entries) ← StateExecution.run
-      (savedStateReader (roots.get owner) input elimination (canonical owner) (directory owner) index) (bank.get owner)
+      (savedStateReader inputControl (roots.get owner) input elimination (canonical owner)
+        (directory owner) index) (bank.get owner)
     return (result, bank.set owner entries)
 
 /-- Read actual same-policy dyadic states through the retained error-preserving entry bank. -/
@@ -671,14 +659,16 @@ all other owners remain unchanged, and no initial bank is rebuilt on lookup.
     (fun entries => modifyThe (List (StateCache.Entry track)) (fun _ => entries)) index
 
 /-- Restore exact dyadic root samples with literal saved-only header, column and winding policies. -/
-@[expose] def savedDyadicStateReader (root : CertifiedName track) (input : Input polynomial)
+@[expose] def savedDyadicStateReader (inputControl : WindingCheckpoint.Control IO)
+    (root : CertifiedName track) (input : Input polynomial)
     (elimination : Input.Elimination input)
     (policy : ∀ current epsilon positive, track.refine current epsilon positive =
       (Track.Accelerated.dyadicRefinement elimination.certificate
         (Subdivision.WindingOne.ofInitial input elimination.certificate current) current epsilon positive).state)
     (directory : System.FilePath) (index : Nat) :
     StateExecution (List (StateCache.Entry track)) (State root index) :=
-  dyadicStateReader root input elimination policy ⟨true, pure (), false⟩ ⟨true, pure (), none⟩ true directory index
+  dyadicStateReader root input elimination policy ⟨true, pure (), false⟩
+    (inputControl.withPolicy true (pure ()) none) true directory index
 
 /-- Materialize the actual finite same-index dyadic sample entries consumed by existing sample-prefix transports. -/
 @[expose] def dyadicSamplePrefix (root : CertifiedName track) (input : Input polynomial)

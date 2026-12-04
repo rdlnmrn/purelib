@@ -6,7 +6,7 @@ import Purelib.Riemann.Integration.RectangularOwnedTriangulation
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -25,6 +25,7 @@ public import Purelib.Riemann.Paths.RectangularSegmentSplitting
 public import Purelib.Geometry.Rectangle.Partition.RectangularMeshRefinement
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Riemann
@@ -444,11 +445,11 @@ open Purelib.Data in
 open Purelib.Geometry in
 /-- Every refined box diagonal is bounded by the observation diagonal scaled by the dyadic quarter-radius. -/
 theorem box_diagonal_le (mesh : ObservationMesh cuts box) {small : Box} (member : small ∈ mesh.boxes) :
-    small.diagonalSq ≤ Rational.Geometric.Basic.quarterRadius box.diagonalSq mesh.depth := by
+    small.diagonalSq ≤ quarterRadius box.diagonalSq mesh.depth := by
   rw [mesh.boxes_eq] at member
   obtain ⟨parent, present, member⟩ := List.Flatten.mem_flatMap.mp member
   rw [PreparedBoxPartitions.cells_diagonalSq mesh.depth parent member,
-    Rational.Geometric.Basic.quarterRadius_eq_mul_pow, Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   exact Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
     (Rational.Box.diagonalSq_le_of_refines (mesh.partition.refines present))
     (Rat.Fraction.Order.Arithmetic.pow_nonneg_direct (by decide) mesh.depth)
@@ -498,10 +499,10 @@ theorem face_movement_le (mesh : ObservationMesh cuts box)
     let triangle := mesh.surface.mesh.triangulation.faces index
     Gaussian.Norm.Basic.normSq (mesh.surface.mesh.coordinate triangle.second - mesh.surface.mesh.coordinate
       triangle.first) ≤
-        Rational.Geometric.Basic.quarterRadius box.diagonalSq mesh.depth ∧
+        quarterRadius box.diagonalSq mesh.depth ∧
       Gaussian.Norm.Basic.normSq (mesh.surface.mesh.coordinate triangle.third - mesh.surface.mesh.coordinate
         triangle.first) ≤
-        Rational.Geometric.Basic.quarterRadius box.diagonalSq mesh.depth := by
+        quarterRadius box.diagonalSq mesh.depth := by
   have coordinates := mesh.surface.mesh.face_coordinates index
   dsimp only
   rw [coordinates.1, coordinates.2.1, coordinates.2.2]

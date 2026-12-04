@@ -1,7 +1,6 @@
 module
 
 import Purelib.Approximation.Gaussian.Observation.Cursor.Observer.Source
-import Purelib.Data.Rat.Fraction.Cast
 import TestPurelib.Approximation.Gaussian.Observation.Enclosure
 import Purelib.Approximation.Gaussian.Observation.Cursor.Check
 

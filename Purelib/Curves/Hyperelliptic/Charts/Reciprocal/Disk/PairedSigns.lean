@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -30,11 +30,9 @@ import Purelib.Riemann.Normalization.InverseModelRootAgreement
 import Purelib.Riemann.Normalization.InverseModelEquivalentSigns
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -49,7 +47,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Purelib.Riemann.Normalization.InverseModelRootSamples
@@ -58,13 +55,13 @@ import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PrimitiveSamples
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
 
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -195,7 +192,7 @@ theorem Join.paired_same_sign (joined : Join first last)
     exact after.retained.inverse.residualBound _ (otherCell.contains otherParameter last.root.between)
   have sharedResidual : Data.Gaussian.Norm.Basic.normSq (1 - (HyperellipticReciprocal.polynomial curve).eval
     (otherParent.edge.point otherParameter)⁻¹ *
-      shared ^ 2) ≤ Geometric.Basic.quarterRadius (1 / 256) index := by
+      shared ^ 2) ≤ quarterRadius (1 / 256) index := by
     have same : (HyperellipticReciprocal.polynomial curve).eval (otherParent.edge.point otherParameter)⁻¹ =
         cap.polynomial.eval (otherParent.edge.point otherParameter)⁻¹ := by
       rw [HyperellipticReciprocal.polynomial_eval, right.regular_chart, pow_zero, _root_.mul_one, cap.polynomial_eq]
@@ -203,16 +200,16 @@ theorem Join.paired_same_sign (joined : Join first last)
     exact capSample.disk_residual_bound last.coordinates.regular.inside
   have firstSmall : before.retained.inverse.bound ≤ 1 / 256 := by
     have bounded := ((model.model.refine_bound (index - 2)).trans_le
-      (Geometric.Basic.quarterRadius_le_scale model.model.bound_nonnegative (index - 2))).trans model.small
+      (quarterRadius_le_scale model.model.bound_nonnegative (index - 2))).trans model.small
     rw [model.refine_eq, shifted, ← beforeEq] at bounded
     exact bounded
   have lastSmall : after.retained.inverse.bound ≤ 1 / 256 := by
     have bounded := ((otherModel.model.refine_bound (index - 2)).trans_le
-      (Geometric.Basic.quarterRadius_le_scale otherModel.model.bound_nonnegative (index - 2))).trans otherModel.small
+      (quarterRadius_le_scale otherModel.model.bound_nonnegative (index - 2))).trans otherModel.small
     rw [otherModel.refine_eq, shifted, ← afterEq] at bounded
     exact bounded
-  have sharedSmall : Geometric.Basic.quarterRadius (1 / 256) index ≤ (1 / 256 : Coordinate) :=
-    Geometric.Basic.quarterRadius_le_scale (by decide +kernel) index
+  have sharedSmall : quarterRadius (1 / 256) index ≤ (1 / 256 : Coordinate) :=
+    quarterRadius_le_scale (by decide +kernel) index
   let connecting : SignAlignment firstValue lastValue := ⟨false, lastValue, rfl, nearest⟩
   rw [Data.Gaussian.Norm.Basic.normSq_eq_canonical] at sharedResidual
   have composed := SignAlignment.cocycle connecting (SignAlignment.build lastValue shared) (SignAlignment.build

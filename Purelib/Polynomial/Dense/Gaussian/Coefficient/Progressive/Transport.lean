@@ -21,7 +21,6 @@ public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Rouche
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -88,20 +87,6 @@ end
 section
 public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian
 section StableChannelReadings
@@ -124,20 +109,6 @@ end
 section
 public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian
 section StableChannelReadings
@@ -158,20 +129,6 @@ end
 
 section
 public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian
@@ -204,20 +161,6 @@ end
 
 section
 public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian
@@ -267,20 +210,6 @@ end
 section
 public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian
 section StableChannelReadings
@@ -307,20 +236,6 @@ end
 section
 public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian
 section StableChannelReadings
@@ -346,20 +261,6 @@ end
 
 section
 public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.StableChannelReadings
 open Purelib.Data.Gaussian

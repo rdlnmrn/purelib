@@ -6,10 +6,6 @@ public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Boun
 public import Purelib.Calculus.Jet.Quadratic.Perturbation
 public import Purelib.Data.Fin
 import Purelib.Curves.Legendre.Paths
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Actual arithmetic observations of the two retained Legendre coefficient banks

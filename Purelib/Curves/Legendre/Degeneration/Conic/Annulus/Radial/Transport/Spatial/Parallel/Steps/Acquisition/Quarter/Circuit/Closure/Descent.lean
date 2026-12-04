@@ -5,6 +5,7 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Complete old physical segment views of the same paid closed circuit
 
 The original partition supplies four complete old quarter spines. Only the
@@ -22,7 +23,6 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Riemann.Meshes
 open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)

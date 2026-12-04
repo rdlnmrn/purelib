@@ -29,10 +29,8 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.Riemann.RootContinuation.ScaledRootBounds
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Sequence
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

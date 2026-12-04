@@ -4,8 +4,6 @@ public import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Int.Order
 import Purelib.Data.Rat.Fraction
 
-import Mathlib.Algebra.Order.Ring.Defs
-
 import Mathlib.Order.Defs.LinearOrder
 import Purelib.Tactic.Ring
 
@@ -228,20 +226,6 @@ end
 
 public section
 
-/-!
-# Compatibility surface for canonical fractions
-
-This module provides the compatibility operations now owned by
-`Purelib.Data.Rat.Fraction.Compatibility` over the quotient-free rational carrier.  All operations use the canonical
-structural rational carrier.
-
-The signed-denominator `SignedFraction` record remains available as input syntax.
-Its positivity proof makes conversion to the canonical natural-denominator
-display total and executable.  Semantic rationals themselves are reduced
-structural records; `representative` therefore exposes data already present
-in the value rather than selecting a member of a quotient.
--/
-
 namespace Purelib.Data.Rat.Fraction.Order.Basic.Compatibility
 
 /-- Mutual weak comparisons identify the exact canonical rational records. -/
@@ -266,8 +250,8 @@ the reverse comparison when the left input is not below the right. -/
 public theorem min_le_left (left right : Rational) : min left right ≤ left := by
   change (if left ≤ right then left else right) ≤ left
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
-  · rw [if_neg forward]
+  · rw [ite_eq_left forward]
+  · rw [ite_eq_right forward]
     cases le_total left right with
     | inl bound => exact (forward bound).elim
     | inr reverse => exact reverse
@@ -279,9 +263,9 @@ right; otherwise the minimum is the right input itself. -/
 public theorem min_le_right (left right : Rational) : min left right ≤ right := by
   change (if left ≤ right then left else right) ≤ right
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact forward
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
 
 /-- A weakly smaller left rational is the retained minimum.
 
@@ -291,7 +275,7 @@ its weak comparison is the exact condition for that branch.
 public theorem min_eq_left {left right : Rational} (forward : left ≤ right) :
     min left right = left := by
   change (if left ≤ right then left else right) = left
-  rw [if_pos forward]
+  rw [ite_eq_left forward]
 
 /-- A weakly smaller right rational is the retained minimum.
 
@@ -302,9 +286,9 @@ public theorem min_eq_right {left right : Rational} (reverse : right ≤ left) :
     min left right = right := by
   change (if left ≤ right then left else right) = right
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact le_antisymm left right forward reverse
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
 
 /-- A common weak rational lower bound is below the retained minimum.
 
@@ -315,9 +299,9 @@ public theorem le_min {lower left right : Rational}
     lower ≤ min left right := by
   change lower ≤ if left ≤ right then left else right
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact leftBound
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
     exact rightBound
 
 /-- Increasing both rational inputs increases their retained minimum weakly.
@@ -340,9 +324,9 @@ public theorem lt_min {lower left right : Rational}
     lower < min left right := by
   change lower < if left ≤ right then left else right
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact leftBound
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
     exact rightBound
 
 /-- The left canonical rational argument does not exceed the retained maximum.
@@ -352,9 +336,9 @@ otherwise the maximum is the left input itself. -/
 public theorem le_max_left (left right : Rational) : left ≤ max left right := by
   change left ≤ if left ≤ right then right else left
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact forward
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
 
 /-- The right canonical rational argument does not exceed the retained maximum.
 
@@ -363,8 +347,8 @@ comparison when the left input is not below the right. -/
 public theorem le_max_right (left right : Rational) : right ≤ max left right := by
   change right ≤ if left ≤ right then right else left
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
-  · rw [if_neg forward]
+  · rw [ite_eq_left forward]
+  · rw [ite_eq_right forward]
     cases le_total left right with
     | inl bound => exact (forward bound).elim
     | inr reverse => exact reverse
@@ -378,9 +362,9 @@ public theorem max_le {left right upper : Rational}
     max left right ≤ upper := by
   change (if left ≤ right then right else left) ≤ upper
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact rightBound
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
     exact leftBound
 
 /-- A common strict upper bound bounds the retained rational maximum.
@@ -392,9 +376,9 @@ public theorem max_lt {left right upper : Rational}
     max left right < upper := by
   change (if left ≤ right then right else left) < upper
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact rightBound
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
     exact leftBound
 
 /-- A weakly smaller right input leaves the canonical rational maximum at the left.
@@ -405,9 +389,9 @@ public theorem max_eq_left {left right : Rational} (reverse : right ≤ left) :
     max left right = left := by
   change (if left ≤ right then right else left) = left
   by_cases forward : left ≤ right
-  · rw [if_pos forward]
+  · rw [ite_eq_left forward]
     exact (le_antisymm left right forward reverse).symm
-  · rw [if_neg forward]
+  · rw [ite_eq_right forward]
 
 /-- A weakly smaller left input leaves the canonical rational maximum at the right.
 
@@ -416,7 +400,7 @@ decidable-comparison branch of the maximum operation. -/
 public theorem max_eq_right {left right : Rational} (forward : left ≤ right) :
     max left right = right := by
   change (if left ≤ right then right else left) = right
-  rw [if_pos forward]
+  rw [ite_eq_left forward]
 
 /-- The retained maximum of a canonical rational with itself is that rational.
 

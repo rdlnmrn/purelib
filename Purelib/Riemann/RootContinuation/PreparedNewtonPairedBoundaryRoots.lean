@@ -32,7 +32,6 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandBoundary
-import Purelib.Data.Gaussian.Field
 import Purelib.Integration.Path.PairedIncrementArea
 
 open Purelib.Data

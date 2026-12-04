@@ -7,7 +7,6 @@ public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic

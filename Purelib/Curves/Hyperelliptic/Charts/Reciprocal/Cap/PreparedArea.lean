@@ -1,10 +1,9 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -51,8 +50,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ComparisonBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FactorBounds
@@ -61,7 +58,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -102,7 +98,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedArea.Recipr
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison
@@ -129,7 +125,7 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Parent ParentData)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedPrimitives (Request Sample)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement movement_nonnegative)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Path.IncrementArea (pathArea Summary)
@@ -889,7 +885,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedArea.Data
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison

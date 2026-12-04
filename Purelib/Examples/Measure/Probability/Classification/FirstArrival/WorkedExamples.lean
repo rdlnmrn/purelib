@@ -6,15 +6,12 @@ import Purelib.Approximation.Bound.Process
 import Purelib.Approximation.OneSided.Basic
 public import Purelib.Approximation.OneSided.Located
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Classified.Basic
 import Purelib.Measure.Classified.Split
 import Purelib.Measure.Classified.Soundness
-import Purelib.Data.List.Event
 import Purelib.Measure.Classified.Distribution
 public import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Data.List.Prefix.Cursor
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Weighted.Basic

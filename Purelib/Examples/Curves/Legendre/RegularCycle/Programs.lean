@@ -12,6 +12,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Actual polynomial programs on the regular four-sided cycle
 
@@ -163,13 +164,13 @@ theorem Cells.aggregateAllowance_eq {request : Request cache floor target} (cell
 /-- The exact four-side cell caches sharing each source request's six tables and positive geometric allowance. -/
 @[expose] def StageCells {floors : Nat → Nat} {targets : Nat → Rational}
     (sources : Sources cache floors targets) :=
-  (index : Nat) → Cells (sources index) (Geometric.Basic.quarterRadius 1 index)
+  (index : Nat) → Cells (sources index) (quarterRadius 1 index)
 
 /-- Build all four side caches from each retained original source request once. -/
 @[expose] def stageCells {floors : Nat → Nat} {targets : Nat → Rational}
     (sources : Sources cache floors targets) : StageCells sources :=
-  fun index => Cells.build (sources index) (Geometric.Basic.quarterRadius 1 index)
-    (Geometric.Basic.quarterRadius_nonneg (by decide) index)
+  fun index => Cells.build (sources index) (quarterRadius 1 index)
+    (quarterRadius_nonneg (by decide) index)
 
 /-- Derive a refinement program from the same actual side caches and a retained coefficient projection.
 
@@ -178,7 +179,7 @@ zero center bound internally. The positive shrinking local allowance uses
 the actual geometric scale; the original Newton source is unchanged. -/
 def program {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sources cache floors targets}
     (cells : StageCells sources) (source : Nat → Coefficients)
-    (projection : (index : Nat) → Cells.Projection (sources index) (Geometric.Basic.quarterRadius 1 index)
+    (projection : (index : Nat) → Cells.Projection (sources index) (quarterRadius 1 index)
       (source index)) :
     RefinementProgram where
   model := fun index => (cells index).path (projection index)
@@ -186,15 +187,15 @@ def program {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sourc
   errorScale_nonneg := errorScale_nonnegative sheet
   modelAllowance_le := by
     intro index
-    rewrite [(cells index).aggregateAllowance_eq (projection index), Geometric.Basic.quarterRadius_eq_mul_pow,
-      Geometric.Basic.quarterRadius_eq_mul_pow]
+    rewrite [(cells index).aggregateAllowance_eq (projection index), quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     exact (show errorScale sheet * (1 * (4 : Rational)⁻¹ ^ index) =
       errorScale sheet * (4 : Rational)⁻¹ ^ index by ring1).le
   later_close := by
     intro earlier later _
     rewrite [(cells later).integralSample_zero (projection later),
       (cells earlier).integralSample_zero (projection earlier), Data.Gaussian.Basic.sub_self, Canonical.normSq_zero]
-    exact Geometric.Basic.quarterRadius_nonneg (errorScale_nonnegative sheet) earlier
+    exact quarterRadius_nonneg (errorScale_nonnegative sheet) earlier
   centerBound := 0
   centerBound_nonneg := Order.Basic.le_refl _
   sample_bounded := by
@@ -205,7 +206,7 @@ def program {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sourc
 /-- The derived refinement program consumes precisely the retained four-side stage cache. -/
 theorem program_model {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sources cache floors targets}
     (cells : StageCells sources) (source : Nat → Coefficients)
-    (projection : (index : Nat) → Cells.Projection (sources index) (Geometric.Basic.quarterRadius 1 index)
+    (projection : (index : Nat) → Cells.Projection (sources index) (quarterRadius 1 index)
       (source index)) (index : Nat) :
     (program cells source projection).model index = (cells index).path (projection index) := by
   unfold program
@@ -294,54 +295,58 @@ theorem build_cells (cells : StageCells sources) : (build cells).cells = cells :
 theorem value_follows (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     LiftedPath.FollowedBy ((programs.value coordinate).model index).cells (loop sheet).path := by
   by_cases zero : coordinate = 0
-  · rewrite [value, if_pos zero, programs.valueZero_eq, program_model]
+  · rewrite (config := {transparency := .default}) [value, ite_eq_left zero, programs.valueZero_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.valueZero)
-  · rewrite [value, if_neg zero, programs.valueOne_eq, program_model]
+  · rewrite (config := {transparency := .default}) [value, ite_eq_right zero, programs.valueOne_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.valueOne)
 
 /-- Every retained first-derivative model follows that same original nonempty lifted cycle. -/
 theorem first_follows (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     LiftedPath.FollowedBy ((programs.first coordinate).model index).cells (loop sheet).path := by
   by_cases zero : coordinate = 0
-  · rewrite [first, if_pos zero, programs.firstZero_eq, program_model]
+  · rewrite (config := {transparency := .default}) [first, ite_eq_left zero, programs.firstZero_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.firstZero)
-  · rewrite [first, if_neg zero, programs.firstOne_eq, program_model]
+  · rewrite (config := {transparency := .default}) [first, ite_eq_right zero, programs.firstOne_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.firstOne)
 
 /-- Every retained second-derivative model follows the same original nonempty lifted cycle. -/
 theorem second_follows (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     LiftedPath.FollowedBy ((programs.second coordinate).model index).cells (loop sheet).path := by
   by_cases zero : coordinate = 0
-  · rewrite [second, if_pos zero, programs.secondZero_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [second, ite_eq_left zero, programs.secondZero_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.secondZero)
-  · rewrite [second, if_neg zero, programs.secondOne_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [second, ite_eq_right zero, programs.secondOne_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.secondOne)
 
 /-- Every original value-channel sample is zero by the source polynomial antiderivative telescope. -/
 theorem value_integralSample_zero (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     ((programs.value coordinate).model index).integralSample = 0 := by
   by_cases zero : coordinate = 0
-  · rewrite [value, if_pos zero, programs.valueZero_eq, program_model]
+  · rewrite (config := {transparency := .default}) [value, ite_eq_left zero, programs.valueZero_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.valueZero)
-  · rewrite [value, if_neg zero, programs.valueOne_eq, program_model]
+  · rewrite (config := {transparency := .default}) [value, ite_eq_right zero, programs.valueOne_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.valueOne)
 
 /-- Every original first-derivative sample is zero by the same source-owned telescope. -/
 theorem first_integralSample_zero (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     ((programs.first coordinate).model index).integralSample = 0 := by
   by_cases zero : coordinate = 0
-  · rewrite [first, if_pos zero, programs.firstZero_eq, program_model]
+  · rewrite (config := {transparency := .default}) [first, ite_eq_left zero, programs.firstZero_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.firstZero)
-  · rewrite [first, if_neg zero, programs.firstOne_eq, program_model]
+  · rewrite (config := {transparency := .default}) [first, ite_eq_right zero, programs.firstOne_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.firstOne)
 
 /-- Every original second-derivative sample is zero by the original finite antiderivative telescope. -/
 theorem second_integralSample_zero (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     ((programs.second coordinate).model index).integralSample = 0 := by
   by_cases zero : coordinate = 0
-  · rewrite [second, if_pos zero, programs.secondZero_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [second, ite_eq_left zero, programs.secondZero_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.secondZero)
-  · rewrite [second, if_neg zero, programs.secondOne_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [second, ite_eq_right zero, programs.secondOne_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.secondOne)
 
 end Programs

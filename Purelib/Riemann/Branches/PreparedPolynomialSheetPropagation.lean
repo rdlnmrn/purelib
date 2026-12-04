@@ -2,14 +2,12 @@ module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveComparison
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction
@@ -20,7 +18,6 @@ import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -37,7 +34,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Mathlib.Order.Basic
 public import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 @[expose] public section
 
@@ -75,7 +72,7 @@ def overlapRefine {polynomial : Polynomial} {box : Box} (model : Model polynomia
   ⟨model.refine (index + 2), by
     rw [Model.refine_bound]
     apply (quarterRadius_antitone model.bound_nonnegative (Nat.le_add_left 2 index)).trans
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow]
     exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_small
       (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans
       (by decide +kernel : (1 / 16 : Coordinate) * (1 / 4) ^ 2 ≤ 1 / 256)⟩
@@ -109,7 +106,7 @@ private theorem nearest_of_unflipped {polynomial : Polynomial} {leftBox rightBox
       (left.value.eval point + right.value.eval point) := by
   have nearest := sample.alignment.nearest
   rw [sample.alignment.value_eq, unflipped] at nearest
-  rw [if_neg (show ¬(false = true) from fun impossible => by cases impossible)] at nearest
+  rw [ite_eq_right (show ¬(false = true) from fun impossible => by cases impossible)] at nearest
   simpa only [Norm.Basic.normSq_eq_canonical, sample.leftValue_eq, sample.rightValue_eq] using nearest
 
 end Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial

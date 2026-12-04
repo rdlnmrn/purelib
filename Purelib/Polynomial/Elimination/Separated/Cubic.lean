@@ -9,13 +9,14 @@ import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Inverse.Prepared
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Vector.Basic
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public section
 
 namespace Purelib.Polynomial.Elimination.Separated.Cubic
+
+set_option backward.match.sparseCases false
 
 open Purelib.Data
 open Purelib.Data.List (getD)
@@ -161,7 +162,7 @@ theorem propose?_eq_original (p : CoefficientPolynomial) (parameter : Rational) 
   split
   next leading quadratic linear constant shapeEq =>
     rewrite [Bool.false_and,
-      if_neg (show ¬ ((false : Bool) = true) from fun h => Bool.noConfusion h)]
+      ite_eq_right (show ¬ ((false : Bool) = true) from fun h => Bool.noConfusion h)]
     split
     · rfl
     ·

@@ -2,53 +2,26 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Sources
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.Ring
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Periods.Jets.Source
-import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Data.Rat.Bounds.Quarter
-import Purelib.Integration.Program.Gaussian.Approximation
-import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Partition
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.Nat.List.Maximum
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
-import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
-
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-
-import Purelib.Riemann.Readings.UniformPreparedRequests
-
-import Purelib.Polynomial.Dense.Arithmetic
-
-import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
-
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 
 /-! # Shared original coefficient requests along retained parallel moves
 

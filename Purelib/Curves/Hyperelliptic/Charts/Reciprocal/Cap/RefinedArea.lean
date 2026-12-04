@@ -1,8 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
 import Purelib.Approximation.Gaussian.Sequence
@@ -21,12 +17,10 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineArea
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
@@ -50,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -138,13 +131,13 @@ namespace Evaluation
 /-- The original first endpoint reading stage is bounded by the retained chart-bank maximum. -/
 theorem first_stage_le (evaluated : Evaluation request retained) : evaluated.first.evaluated.chart.stage ≤
   evaluated.charts.stage := by
-  rw [evaluated.first_eq, RetainedPoint.cast_stage]
+  rw (config := {transparency := .default}) [evaluated.first_eq, RetainedPoint.cast_stage]
   exact evaluated.charts.firstPoint_stage_le ⟨base.block.chain⟩ request.children_nonempty
 
 /-- The original last endpoint reading stage is bounded by the retained chart-bank maximum. -/
 theorem last_stage_le (evaluated : Evaluation request retained) : evaluated.last.evaluated.chart.stage ≤
   evaluated.charts.stage := by
-  rw [evaluated.last_eq, RetainedPoint.cast_stage]
+  rw (config := {transparency := .default}) [evaluated.last_eq, RetainedPoint.cast_stage]
   exact evaluated.charts.lastPoint_stage_le ⟨base.block.chain⟩ request.children_nonempty
 
 /-- The retained integration model, polynomial rows and polynomial summary are reused. Only the requested chart readings
@@ -154,7 +147,7 @@ and their area are updated. -/
   let charts := evaluated.charts.refine stage ready
   have shared := evaluated.charts.refine_shared request.shared base.block.chain stage ready
   have sourceEq : evaluated.pairs.map Prod.snd = charts.rows.map Prod.snd := by
-    rw [evaluated.pairs_eq, Samples.rows_source, Samples.rows_source]
+    rw (config := {transparency := .default}) [evaluated.pairs_eq, Samples.rows_source, Samples.rows_source]
   let pairs := charts.refreshRows evaluated.pairs
   have pairsEq : pairs = charts.rows := charts.refreshRows_eq evaluated.pairs sourceEq
   have sameSource : evaluated.pairs.map Prod.snd = pairs.map Prod.snd :=
@@ -170,7 +163,7 @@ theorem refine_first (evaluated : Evaluation request retained) (later : request.
       by
   rw [(evaluated.refine later stage ready).first_eq]
   change ((evaluated.charts.refine stage ready).firstPoint ⟨base.block.chain⟩ request.children_nonempty).cast _ = _
-  rw [Samples.firstPoint_refine, RetainedPoint.refine_cast]
+  rw (config := {transparency := .default}) [Samples.firstPoint_refine, RetainedPoint.refine_cast]
   exact apply_proof_congr evaluated.first_eq.symm (fun
     point ready => point.refine stage ready) _ _
 
@@ -180,7 +173,7 @@ theorem refine_last (evaluated : Evaluation request retained) (later : request.i
     (evaluated.refine later stage ready).last = evaluated.last.refine stage (evaluated.last_stage_le.trans ready) := by
   rw [(evaluated.refine later stage ready).last_eq]
   change ((evaluated.charts.refine stage ready).lastPoint ⟨base.block.chain⟩ request.children_nonempty).cast _ = _
-  rw [Samples.lastPoint_refine, RetainedPoint.refine_cast]
+  rw (config := {transparency := .default}) [Samples.lastPoint_refine, RetainedPoint.refine_cast]
   exact apply_proof_congr evaluated.last_eq.symm (fun
     point ready => point.refine stage ready) _ _
 

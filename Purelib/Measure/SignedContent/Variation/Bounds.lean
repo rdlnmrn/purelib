@@ -2,8 +2,6 @@ module
 import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
 import Purelib.Measure.Weighted.Basic
 public import Purelib.Measure.SignedContent.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -12,7 +10,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact finite Kolmogorov distance

@@ -5,7 +5,7 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -21,8 +21,9 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 /-!
 # Geometry of cached complete boundary subdivisions
@@ -41,7 +42,6 @@ open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Riemann.Branches
 open Purelib.Polynomial
 open Purelib.Data.List
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Riemann.Integration
 open Purelib.Riemann.Meshes
@@ -59,7 +59,6 @@ private abbrev Gaussian := Purelib.Data.Gaussian.Basic.Canonical
 /-- The original rational Gaussian box carrier. -/
 private abbrev Box := Purelib.Geometry.Rational.Box
 open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide ParentOnBoundary)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 variable {genus count : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
@@ -134,7 +133,7 @@ theorem parent_movement (covered : Observation.UniformPreparedMesh.CoveredSegmen
   sheet count)
     {parent : CenteredEdge curve differential} (member : parent ∈ covered.parents) :
     PreparedDirectDyadicRefinements.geometricMovement parent.edge.segment parent.edge.left.parameter
-      parent.edge.request.endpoint.parameter = Geometric.Basic.quarterRadius (normSq (finish - start))
+      parent.edge.request.endpoint.parameter = quarterRadius (normSq (finish - start))
         covered.mesh.depth := by
   have endpoints := parent_endpoints covered member
   have sourceMovement :
@@ -150,9 +149,9 @@ theorem parent_movement (covered : Observation.UniformPreparedMesh.CoveredSegmen
   rw [sourceMovement, movementFormula,
     UniformPrimitiveMesh.dyadicEdges_width covered.mesh.depth firstEndpoint lastEndpoint _ (parent_parameterEdge covered
       member)]
-  change Geometric.Basic.quarterRadius ((1 - 0 : Fraction.Rational) ^ 2) covered.mesh.depth * normSq (finish - start) =
+  change quarterRadius ((1 - 0 : Fraction.Rational) ^ 2) covered.mesh.depth * normSq (finish - start) =
     _
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   ring1
 
 /-- An original covered parent lies on the retained ambient boundary when its source segment shares one box side.

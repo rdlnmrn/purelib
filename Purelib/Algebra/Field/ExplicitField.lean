@@ -1,9 +1,7 @@
 module
 
-import Lean.Elab.Tactic.Omega
 public import Mathlib.Algebra.Ring.Defs
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.Group.Basic
 import Purelib.Tactic.Ring
 public import Purelib.Algebra.Group.Negation
@@ -62,7 +60,7 @@ attribute [local instance high] SubNegMonoid.toNeg in
 
 The explicit inverse-negation law makes this identity valid without a nonzero-denominator hypothesis. -/
 theorem div_neg (a b : K) : a / -b = -(a / b) := by
-  letI : SubNegZeroMonoid K := Group.Negation.subNegZeroMonoid
+  let : SubNegZeroMonoid K := Group.Negation.subNegZeroMonoid
   rw [ExplicitField.div_eq_mul_inv, ExplicitField.inv_neg,
     ExplicitField.div_eq_mul_inv]
   ring1

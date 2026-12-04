@@ -6,8 +6,6 @@ import Purelib.Algebra.Ring.IntCast
 public import Purelib.Algebra.Group.Negation
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

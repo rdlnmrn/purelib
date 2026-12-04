@@ -98,6 +98,18 @@ private theorem subdivision_sources (source : Basic.Differential genus) {start f
           PreparedConstantModels.PreparedEdge.point_one _⟩
       · exact subdivision_sources source segment within sheet remaining centers.2 parent member
 
+open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner) in
+open Purelib.Riemann.Paths.PreparedClearPathModels (CompleteSegment) in
+/-- Read every canonical centered parent at its original complete-segment parameters. -/
+theorem completeSegment_sources (source : Differential genus) (sheet : Fin 2)
+    {start finish : Gaussian} {segment : ClearSegment curve.polynomial ambient start finish}
+    {within : segment.WithinAmbient} {owner : Owner (curve.polynomial.eval start)}
+    (prepared : CompleteSegment segment within owner) :
+    ∀ parent ∈ (CenteredPathChain.dataOfCompleteSegment curve source sheet prepared).parents,
+      SegmentSource segment parent := by
+  rw [CenteredPathChain.dataOfCompleteSegment_parents]
+  exact subdivision_sources source segment within sheet prepared.subdivision _
+
 /-- Recover the exact source grouping from a path's retained preparation.
 
 The stored subdivisions provide each segment block and its original endpoint chain. -/
@@ -111,8 +123,20 @@ theorem ofPreparedPath (source : Basic.Differential genus) (sheet : Fin 2) :
   | _, _, _, _, .cons head _ _ within first rest => by
       apply PathSources.cons (CenteredPathChain.dataOfCompleteSegment curve source sheet first).chain.toDirectPathChain
         _ (ofPreparedPath source sheet rest)
-      rw [CenteredPathChain.dataOfCompleteSegment_parents]
-      exact subdivision_sources source head within sheet first.subdivision _
+      exact completeSegment_sources source sheet first
+
+/-- The original one-segment grouping locates every retained parent on that same segment. -/
+theorem single_sources {sheet : Fin 2} {start finish : Gaussian.Basic.Canonical}
+    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
+    {parents : List (CenteredEdge curve source)}
+    (grouped : PathSources sheet (.cons segment (.nil finish)) parents) :
+    ∀ parent ∈ parents, SegmentSource segment parent := by
+  cases grouped with
+  | cons chain locations tail =>
+    cases tail
+    intro parent member
+    rw [List.append_nil] at member
+    exact locations parent member
 
 /-- Both endpoints of each source-certified parent lie in any box containing the original path vertices.
 

@@ -1,12 +1,9 @@
 module
-import Purelib.Algebra.NatCast
-import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Ascending.Rational.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring

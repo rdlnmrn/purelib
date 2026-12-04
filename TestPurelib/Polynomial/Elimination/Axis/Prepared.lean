@@ -6,7 +6,6 @@ import Purelib.Polynomial.Elimination.Axis.Separated.Replay
 import Purelib.Polynomial.Elimination.Separated.Replay
 import Purelib.Polynomial.Dense.Gaussian.Substitution.QuarterTurn
 import Purelib.Data.Vector.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.System.IO
 import scripts.checkpoint.Integration
 

@@ -7,7 +7,7 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -53,7 +52,7 @@ import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 open Purelib.Algebra
 

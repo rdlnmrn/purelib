@@ -2,9 +2,9 @@ module
 public import Purelib.Data.Fin
 public import Purelib.Data.List.OfFn.Basic
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Approximation.Relation.Fibre
-public import Purelib.Approximation.Relation.Loop
-import Purelib.Approximation.Relation.Refinement
+import Purelib.Data.Relation.Fibre
+public import Purelib.Data.Relation.Loop
+import Purelib.Data.Relation.Refinement
 import Purelib.Data.Fin.Bijection.Basic
 
 @[expose] public section
@@ -21,7 +21,7 @@ specialization.
 
 namespace Purelib.Examples.Approximation.Relation.WorkedExamples
 
-open Purelib.Approximation.Relation
+open Purelib.Data.Relation
 open Purelib
 
 /-- A data-carrying proof that two natural-number candidates differ. -/
@@ -31,7 +31,7 @@ def NatSeparated (left right : Nat) : Type := PLift (left ≠ right)
 def NatWitness (_value : Nat) : Type := PUnit
 
 /-- The certified one-candidate fibre at zero with no unresolved clusters. -/
-def singletonFibre : Approximation.Relation.Fibre Nat NatSeparated
+def singletonFibre : Data.Relation.Fibre Nat NatSeparated
   NatWitness where
   count := 1
   candidate _ := 0
@@ -49,9 +49,9 @@ def singletonFibre : Approximation.Relation.Fibre Nat NatSeparated
     exact (different (Fin.ext (leftZero.trans rightZero.symm))).elim
 
 /-- The two-candidate fibre at zero and one with explicit separation evidence. -/
-def separatedPair : Approximation.Relation.Fibre Nat NatSeparated
+def separatedPair : Data.Relation.Fibre Nat NatSeparated
   NatWitness :=
-  Approximation.Relation.Fibre.ofPairwiseSeparated 2 (fun label => label.val)
+  Data.Relation.Fibre.ofPairwiseSeparated 2 (fun label => label.val)
     (fun _ => PUnit.unit)
     (by
       intro left right different
@@ -64,7 +64,7 @@ def AlwaysContinues (_old _new : Nat) : Prop := True
 
 Retains the finite child enumeration, an original owner for every child and the trivial continuation evidence. -/
 def splitRefinement :
-    Approximation.Relation.Refinement singletonFibre
+    Data.Relation.Refinement singletonFibre
       separatedPair
       AlwaysContinues where
   continues _ := List.ofFn id
@@ -88,7 +88,7 @@ theorem every_split_child_has_owner (label : Fin separatedPair.count) :
 /-- Two retained labels at zero with one cluster containing both labels.
 
 Pair resolution records original cluster membership rather than asserting separation of equal candidate values. -/
-def clusteredPair : Approximation.Relation.Fibre Nat NatSeparated
+def clusteredPair : Data.Relation.Fibre Nat NatSeparated
   NatWitness where
   count := 2
   candidate _ := 0
@@ -104,7 +104,7 @@ def clusteredPair : Approximation.Relation.Fibre Nat NatSeparated
 
 /-- Resolve the two-label cluster while retaining each original label. -/
 def clusterSplit :
-    Approximation.Relation.Refinement clusteredPair
+    Data.Relation.Refinement clusteredPair
       separatedPair
       AlwaysContinues where
   continues label := [label]
@@ -134,20 +134,21 @@ theorem swap_involutive (label : Fin 2) : swap
 
 /-- The original separated pair refined through its swapped label assignment. -/
 def swapRefinement :
-    Approximation.Relation.Refinement separatedPair
+    Data.Relation.Refinement separatedPair
       separatedPair
       AlwaysContinues where
   continues label := [swap label]
   covers label :=
     ⟨swap label, by
-      rewrite [swap_involutive]
-      exact .head _⟩
+      have original : label ∈ [label] := .head _
+      exact (congrArg (fun entry : Fin 2 => label ∈ [entry])
+        (swap_involutive label)).mpr original⟩
   persists := by
     intro _oldLabel _newLabel _member
     trivial
 
 /-- The collision-free loop retaining the swap and its exact two inverse identities. -/
-def swapLoop : Approximation.Relation.Loop.CollisionFreeLoop
+def swapLoop : Data.Relation.Loop.CollisionFreeLoop
   swapRefinement where
   forward := swap
   backward := swap

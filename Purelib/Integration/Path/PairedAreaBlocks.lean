@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
@@ -21,6 +20,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -104,11 +104,11 @@ open Purelib.Approximation.Rational in
 open Purelib.Integration.Path in
 /-- The squared dyadic count cancels quarter-radius decay while preserving the original density and movement factors. -/
 private theorem dyadic_weight_cancel (density movement : Coordinate) (depth : Nat) :
-    (((2 ^ depth : Nat) : Coordinate) ^ 2 * (density * Geometric.Basic.quarterRadius movement
+    (((2 ^ depth : Nat) : Coordinate) ^ 2 * (density * quarterRadius movement
       depth)) = density * movement := by
   calc
     _ = density * (((2 ^ depth : Nat) : Coordinate) *
-        (((2 ^ depth : Nat) : Coordinate) * Geometric.Basic.quarterRadius movement depth)) := by
+        (((2 ^ depth : Nat) : Coordinate) * quarterRadius movement depth)) := by
           ring1
     _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
 
@@ -160,21 +160,21 @@ open Purelib.Integration.Path in
 squared. -/
 private theorem dyadic_internal_area_bound {density movement : Coordinate}
     (densityNonnegative : 0 ≤ density) (movementNonnegative : 0 ≤ movement) (depth : Nat) :
-    (((2 ^ depth : Nat) : Coordinate) ^ 2 * (4 * (density * Geometric.Basic.quarterRadius movement
+    (((2 ^ depth : Nat) : Coordinate) ^ 2 * (4 * (density * quarterRadius movement
       depth) ^ 2)) ≤
       4 * (density * movement) ^ 2 := by
-  have boundLe : density * Geometric.Basic.quarterRadius movement depth ≤ density * movement :=
+  have boundLe : density * quarterRadius movement depth ≤ density * movement :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Geometric.Basic.quarterRadius_le_scale movementNonnegative depth) densityNonnegative
-  have product : (density * movement) * (density * Geometric.Basic.quarterRadius movement depth) ≤ (density * movement)
+      (quarterRadius_le_scale movementNonnegative depth) densityNonnegative
+  have product : (density * movement) * (density * quarterRadius movement depth) ≤ (density * movement)
     * (density * movement) :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct boundLe
       (Arithmetic.mul_nonneg_direct densityNonnegative movementNonnegative)
   calc
-    _ = 4 * ((((2 ^ depth : Nat) : Coordinate) ^ 2 * (density * Geometric.Basic.quarterRadius
+    _ = 4 * ((((2 ^ depth : Nat) : Coordinate) ^ 2 * (density * quarterRadius
       movement depth)) *
-        (density * Geometric.Basic.quarterRadius movement depth)) := by ring1
-    _ = 4 * ((density * movement) * (density * Geometric.Basic.quarterRadius movement depth)) := by
+        (density * quarterRadius movement depth)) := by ring1
+    _ = 4 * ((density * movement) * (density * quarterRadius movement depth)) := by
       rw [dyadic_weight_cancel]
     _ ≤ 4 * ((density * movement) * (density * movement)) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct product (by decide)
@@ -195,22 +195,22 @@ theorem dyadic_blocks_area_bound (blocks : List (List Stokes.PrimitivePoint)) (d
     {density movement : Coordinate} (densityNonnegative : 0 ≤ density) (movementNonnegative : 0 ≤
       movement)
     (areas : ∀ block ∈ blocks, Norm.Basic.normSq (area block) ≤ 4 * (density *
-      Geometric.Basic.quarterRadius movement depth) ^ 2)
+      quarterRadius movement depth) ^ 2)
     (totals : ∀ block ∈ blocks, PrimitiveAreaBounds.PrimitivePoint.Bounded (total block) (density *
-      Geometric.Basic.quarterRadius movement depth)) :
+      quarterRadius movement depth)) :
     Norm.Basic.normSq (area blocks.flatten) ≤ 16 * (density * movement) ^ 2 := by
-  have nonnegative : 0 ≤ density * Geometric.Basic.quarterRadius movement depth :=
+  have nonnegative : 0 ≤ density * quarterRadius movement depth :=
     Arithmetic.mul_nonneg_direct densityNonnegative
-    (Geometric.Basic.quarterRadius_nonneg movementNonnegative depth)
+    (quarterRadius_nonneg movementNonnegative depth)
   have estimate := blocks_area_bound blocks nonnegative areas totals
   rw [count, dyadic_weight_cancel density movement depth] at estimate
   have internal := dyadic_internal_area_bound densityNonnegative movementNonnegative depth
-  have sum : (((2 ^ depth : Nat) : Coordinate) ^ 2 * (4 * (density * Geometric.Basic.quarterRadius
+  have sum : (((2 ^ depth : Nat) : Coordinate) ^ 2 * (4 * (density * quarterRadius
     movement depth) ^ 2)) +
       4 * (density * movement) ^ 2 ≤ 4 * (density * movement) ^ 2 + 4 * (density * movement) ^ 2 :=
     add_le_add internal (le_refl (4 * (density * movement) ^ 2))
   have scaled : 2 * ((((2 ^ depth : Nat) : Coordinate) ^ 2 * (4 * (density *
-    Geometric.Basic.quarterRadius movement depth) ^ 2)) +
+    quarterRadius movement depth) ^ 2)) +
       4 * (density * movement) ^ 2) ≤ 2 * (4 * (density * movement) ^ 2 + 4 * (density * movement) ^ 2) :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct sum (by decide)
   have result : 2 * (4 * (density * movement) ^ 2 + 4 * (density * movement) ^ 2) = 16 * (density * movement) ^ 2 := by

@@ -4,24 +4,15 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 public import Purelib.Data.Rat.Bounds.Abs
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Group.Unbundled.Abs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Order.Defs.LinearOrder
-import Mathlib.Order.Lattice
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Process.Imaginary
 

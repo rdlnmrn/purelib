@@ -5,8 +5,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 

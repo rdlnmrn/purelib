@@ -2,10 +2,8 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.BitWidth
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Computation.Arithmetic.Cost.Basic
 public import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Algebra.Group.Nat.Defs
 
 section
 @[expose] public section

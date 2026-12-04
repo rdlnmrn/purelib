@@ -11,9 +11,7 @@ import Purelib.Data.Rat.Fraction
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quaternion.Projective.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rotations.Basic
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.NumberTheory.SquareClass.Rational.Basic

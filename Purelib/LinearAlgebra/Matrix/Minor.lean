@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Fin
 public import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Vector.Basic

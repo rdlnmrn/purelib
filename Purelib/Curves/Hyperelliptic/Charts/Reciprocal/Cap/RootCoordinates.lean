@@ -1,11 +1,7 @@
 module
 import Purelib.Algebra.Semiring.Normalization
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
-import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Bridge
@@ -22,7 +18,6 @@ public import Purelib.Approximation.Gaussian.Name.Apart.Exact
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficients
 import Purelib.Polynomial.Multivariate.Gaussian.Normalization
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 import Purelib.Tactic.Ring
@@ -50,7 +45,6 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -417,6 +411,7 @@ end Overlap
 section InverseJet
 
 open Purelib.Polynomial.Ascending.Gaussian
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 variable {cap : ReciprocalInnerInverse.Data curve collar}
@@ -431,22 +426,24 @@ private def double_square (value : CoherentNamed) :
   let source := (original.add original).mul (original.add original)
   let target := four.mul (original.mul original)
   have same : source.form.terms = target.form.terms := by
-    dsimp only [source, target, original, four]
-    simp only [Normalized.mul_form,
-      Normalized.add_form,
-      Normalized.atom_form,
-      Normalized.constant_form, -eq_self, -iff_self]
+    let a : Sparse Gaussian 1 := Sparse.atom 0
+    let four : Sparse Gaussian 1 := Sparse.constant 4
+    change ((a.add a).mul (a.add a)).terms = (four.mul (a.mul a)).terms
     decide +kernel
   exact source.compare target same
 
+open InfinityCoefficients
+
+variable {order : Nat}
+
 /-- The additional rationalizing factor at the actual same-model origin, using the retained finite jet value. -/
-def originJetFactor (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve) : CoherentNamed :=
+def originJetFactor (origin : Owners.Point cap 0) (jet : JetAtOrder curve order) : CoherentNamed :=
   let value := origin.certificate.value
   let coefficient := Evaluation.eval jet.val 0
   value.add (value.mul (Coherence.exact coefficient))
 
 /-- The actual origin factor agrees with twice the same original root by the retained jet's constant-one law. -/
-def originJetFactor_double (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve) :
+def originJetFactor_double (origin : Owners.Point cap 0) (jet : JetAtOrder curve order) :
     NamedEquivalent (originJetFactor origin jet).name
       (origin.certificate.value.add origin.certificate.value).name := by
   let value := origin.certificate.value
@@ -464,7 +461,7 @@ Its additional factor therefore squares to four times that original root
 parameter. The original square-provenance preparation retains this same
 factor; no independent root or successful regularity assumption is used.
 -/
-def originJetFactor_prepared (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve) :
+def originJetFactor_prepared (origin : Owners.Point cap 0) (jet : JetAtOrder curve order) :
     Division.Prepared (originJetFactor origin jet) := by
   let value := origin.certificate.value
   let same := originJetFactor_double origin jet
@@ -497,8 +494,8 @@ cache. It bounds the actual factor's departure from its same-sheet origin.
 def jetFactorCoefficient
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
-    (origin : Owners.Point cap 0) {jet : InfinityCoefficients.Jet curve}
-    (jetBounds : jet.Bounds collar.box) : Fraction.Rational :=
+    (origin : Owners.Point cap 0) {jet : JetAtOrder curve order}
+    (jetBounds : JetAtOrder.Bounds jet collar.box) : Fraction.Rational :=
   let magnitude := 2 * (1 + jetBounds.val.value)
   let reference := (Name.Sampling.approximation origin.certificate.value.name).centerBound
   1024 * bounds.bound * (1 + 2 * magnitude) + 32 * (1 + 2 * reference) * jetBounds.val.slope
@@ -507,8 +504,8 @@ def jetFactorCoefficient
 theorem jetFactorCoefficient_nonnegative
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
-    (origin : Owners.Point cap 0) {jet : InfinityCoefficients.Jet curve}
-    (jetBounds : jet.Bounds collar.box) : 0 ≤ jetFactorCoefficient bounds origin jetBounds := by
+    (origin : Owners.Point cap 0) {jet : JetAtOrder curve order}
+    (jetBounds : JetAtOrder.Bounds jet collar.box) : 0 ≤ jetFactorCoefficient bounds origin jetBounds := by
   let magnitude := 2 * (1 + jetBounds.val.value)
   let reference := (Name.Sampling.approximation origin.certificate.value.name).centerBound
   have magnitudeNonnegative : (0 : Fraction.Rational) ≤ magnitude :=
@@ -539,7 +536,8 @@ def compareJetFactor
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     (origin : Owners.Point cap 0) {point : Gaussian} (regular : Owners.Point cap point)
-    (jet : InfinityCoefficients.Jet curve) (jetBounds : jet.Bounds collar.box)
+    (jet : JetAtOrder curve order)
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
     (leftStart rightStart : Nat) (accuracy : Fraction.Rational) (positive : 0 < accuracy)
     (reading : { value : Gaussian // value = Evaluation.eval jet.val point } :=
       ⟨Evaluation.eval jet.val point, rfl⟩)
@@ -634,8 +632,10 @@ of the actual prepared origin's lower bound, leaving explicit bridge error.
 def jetFactorRadius
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
-    (origin : Owners.Point cap 0) {jet : InfinityCoefficients.Jet curve}
-    (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (originJetFactor origin jet)) : Fraction.Rational :=
+    (origin : Owners.Point cap 0) {jet : JetAtOrder curve order}
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
+    (anchor : Division.Prepared (originJetFactor origin jet)) :
+    Fraction.Rational :=
   min (ReciprocalExteriorCollar.innerRadius curve)
     (SmallWidth.shrinkingWidth (4 * jetFactorCoefficient bounds origin jetBounds)
       (anchor.apart.certificate.lowerSq / 8))
@@ -644,8 +644,9 @@ def jetFactorRadius
 theorem jetFactorRadius_positive
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
-    (origin : Owners.Point cap 0) {jet : InfinityCoefficients.Jet curve}
-    (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (originJetFactor origin jet)) :
+    (origin : Owners.Point cap 0) {jet : JetAtOrder curve order}
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
+    (anchor : Division.Prepared (originJetFactor origin jet)) :
     0 < jetFactorRadius bounds origin jetBounds anchor :=
   Fraction.Order.Basic.lt_min (ReciprocalExteriorCollar.innerRadius_positive curve)
     (SmallWidth.shrinkingWidth_pos
@@ -657,8 +658,9 @@ theorem jetFactorRadius_positive
 theorem jetFactorRadius_contains
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
-    (origin : Owners.Point cap 0) {jet : InfinityCoefficients.Jet curve}
-    (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (originJetFactor origin jet))
+    (origin : Owners.Point cap 0) {jet : JetAtOrder curve order}
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
+    (anchor : Division.Prepared (originJetFactor origin jet))
     {point : Gaussian}
     (inside : (Geometry.Rational.Box.symmetric (jetFactorRadius bounds origin jetBounds anchor)
       (jetFactorRadius_positive bounds origin jetBounds anchor).le).Contains point) :
@@ -682,7 +684,8 @@ def prepareJetFactor
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     (origin : Owners.Point cap 0) {point : Gaussian} (regular : Owners.Point cap point)
-    (jet : InfinityCoefficients.Jet curve) (jetBounds : jet.Bounds collar.box)
+    (jet : JetAtOrder curve order)
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
     (anchor : Division.Prepared (originJetFactor origin jet))
     (inside : (Geometry.Rational.Box.symmetric (jetFactorRadius bounds origin jetBounds anchor)
       (jetFactorRadius_positive bounds origin jetBounds anchor).le).Contains point)
@@ -758,7 +761,8 @@ private theorem prepareJetFactor_lowerSq
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     (origin : Owners.Point cap 0) {point : Gaussian} (regular : Owners.Point cap point)
-    (jet : InfinityCoefficients.Jet curve) (jetBounds : jet.Bounds collar.box)
+    (jet : JetAtOrder curve order)
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
     (anchor : Division.Prepared (originJetFactor origin jet))
     (inside : (Geometry.Rational.Box.symmetric (jetFactorRadius bounds origin jetBounds anchor)
       (jetFactorRadius_positive bounds origin jetBounds anchor).le).Contains point)
@@ -879,7 +883,7 @@ Each handler consumes its supplied whole numerical preparation directly;
 its original certificate is the factor's actual root operand. The full
 Point-indexed view retains the original nominal parent separately.
 -/
-abbrev JetFactors (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve) :=
+abbrev JetFactors (origin : Owners.Point cap 0) (jet : JetAtOrder curve order) :=
   Sigma fun radius : { value : Fraction.Rational // 0 < value } =>
     (point : Gaussian) → (inCollar : collar.box.Contains point) →
       (cached : RootChannel.Preparation cap.model cap.model_small point inCollar) →
@@ -896,7 +900,7 @@ The original regular Point, supplied certificate and numerical cache keep
 their nominal parent equalities. Only the dependent factor index is
 transported; the same saved numerical handler is consumed.
 -/
-def full (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve) (setup : JetFactors origin jet) :
+def full (origin : Owners.Point cap 0) (jet : JetAtOrder curve order) (setup : JetFactors origin jet) :
     Sigma fun radius : { value : Fraction.Rational // 0 < value } =>
       (point : Gaussian) → (regular : Owners.Point cap point) →
         (certificate : { value : Certificate (cap.polynomial.eval point) // value = regular.certificate }) →
@@ -931,12 +935,12 @@ proof index of the original factor operation, so direct execution does not
 construct its winding attachment. The complete original Point/certificate
 interface is the exact full view of this same retained handler.
 -/
-@[inline] def prepareJetFactors (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
+@[inline] def prepareJetFactors (origin : Owners.Point cap 0) (jet : JetAtOrder curve order)
     (root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model :=
       InverseModelDerivativeBounds.DerivativeBounds.build cap.clearance cap.model)
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial :=
       InverseModelPrimitiveBounds.PrimitiveDerivativeBounds.build root cap.polynomial)
-    (jetBounds : jet.Bounds collar.box := jet.bounds collar.box)
+    (jetBounds : JetAtOrder.Bounds jet collar.box := JetAtOrder.bounds jet collar.box)
     (anchor : Division.Prepared (originJetFactor origin jet) := originJetFactor_prepared origin jet) :
     JetFactors origin jet := by
   let radius := jetFactorRadius bounds origin jetBounds anchor
@@ -951,10 +955,11 @@ interface is the exact full view of this same retained handler.
 namespace JetFactors
 
 /-- The same supplied whole factor setup with its exact original producer and all actual numerical cache parents. -/
-@[expose] def View (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
+@[expose] def View (origin : Owners.Point cap 0) (jet : JetAtOrder curve order)
     (root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model)
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
-    (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (originJetFactor origin jet)) :=
+    (jetBounds : JetAtOrder.Bounds jet collar.box)
+    (anchor : Division.Prepared (originJetFactor origin jet)) :=
   { value : JetFactors origin jet // value = prepareJetFactors origin jet root bounds jetBounds anchor }
 
 end JetFactors
@@ -968,8 +973,8 @@ independent starts and requested accuracy; it asserts no equivalence to zero.
 The default output is the supplied error itself. The same exact function
 view also retains the actual coordinate-scaled error in a decay estimate.
 -/
-abbrev JetErrorBound (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
-    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
+abbrev JetErrorBound (origin : Owners.Point cap 0) (jet : JetAtOrder curve order)
+    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) order jet.val)
     (radius : Fraction.Rational) (nonnegative : 0 ≤ radius) (upper : Fraction.Rational)
     (output : Gaussian → CoherentNamed → CoherentNamed := fun _ error => error) :=
   (point : Gaussian) → (regular : Owners.Point cap point) →
@@ -985,6 +990,11 @@ abbrev JetErrorBound (origin : Owners.Point cap 0) (jet : InfinityCoefficients.J
       Equivalence.Comparison (Sampling.approximation (output point retained.error).name)
         (Sampling.approximation (Coherence.exact 0).name) leftStart rightStart (upper + accuracy)
 
+section
+
+-- Keep rational addition folded while checking the retained factor readback.
+attribute [local irreducible] Fraction.add
+
 /-- Compute a positive neighborhood and uniform finite tail bound for the actual guarded inverse-jet error.
 
 Original root derivative bounds, jet bounds, residual-polynomial bounds and
@@ -994,14 +1004,14 @@ bounds. Quotient congruence compares the supplied actual error with these
 presentations. The retained residual bound then pays one bounded Comparison,
 without assuming local regularity or turning boundedness into vanishing.
 -/
-def prepareJetErrorBound (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
-    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val) :
+def prepareJetErrorBound (origin : Owners.Point cap 0) (jet : JetAtOrder curve order)
+    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) order jet.val) :
     (radius : { value : Fraction.Rational // 0 < value }) ×
       (upper : { value : Fraction.Rational // 0 < value }) ×
         JetErrorBound origin jet remainder radius.val radius.property.le upper.val := by
   let root := InverseModelDerivativeBounds.DerivativeBounds.build cap.clearance cap.model
   let bounds := InverseModelPrimitiveBounds.PrimitiveDerivativeBounds.build root cap.polynomial
-  let jetBounds := jet.bounds collar.box
+  let jetBounds := JetAtOrder.bounds jet collar.box
   let anchor := originJetFactor_prepared origin jet
   let factors := JetFactors.full origin jet (prepareJetFactors origin jet root bounds jetBounds anchor)
   let radius := min factors.1.val (rootGuardWidth bounds origin)
@@ -1016,19 +1026,20 @@ def prepareJetErrorBound (origin : Owners.Point cap 0) (jet : InfinityCoefficien
   let rootLower := (origin.certificate.apart.certificate.lowerSq / 4) / 8
   let originLower := origin.certificate.apart.certificate.lowerSq
   have factorPositive : 0 < factorLower := Fraction.Order.Field.div_pos_direct
-    (Fraction.Order.Field.div_pos_direct anchor.apart.certificate.positive (by decide)) (by decide)
+    (Fraction.Order.Field.div_pos_direct anchor.apart.certificate.positive (by decide +kernel)) (by decide +kernel)
   have rootPositive : 0 < rootLower := Fraction.Order.Field.div_pos_direct
-    (Fraction.Order.Field.div_pos_direct origin.certificate.apart.certificate.positive (by decide)) (by decide)
+    (Fraction.Order.Field.div_pos_direct origin.certificate.apart.certificate.positive (by decide +kernel))
+    (by decide +kernel)
   have originPositive : 0 < originLower := origin.certificate.apart.certificate.positive
   let processUpper := ((residualUpper / factorLower) / rootLower) / originLower
   have processNonnegative : 0 ≤ processUpper := Fraction.Order.Field.div_nonneg_direct
     (Fraction.Order.Field.div_nonneg_direct
       (Fraction.Order.Field.div_nonneg_direct residualNonnegative factorPositive.le) rootPositive.le) originPositive.le
   let sampleUpper := 2 * (1 + processUpper)
-  have samplePositive : 0 < sampleUpper := Order.Arithmetic.mul_pos_direct (by decide)
-    (Order.Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide) processNonnegative)
+  have samplePositive : 0 < sampleUpper := Order.Arithmetic.mul_pos_direct (by decide +kernel)
+    (Order.Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide +kernel) processNonnegative)
   let upper := 2 * sampleUpper
-  have upperPositive : 0 < upper := Order.Arithmetic.mul_pos_direct (by decide) samplePositive
+  have upperPositive : 0 < upper := Order.Arithmetic.mul_pos_direct (by decide +kernel) samplePositive
   refine ⟨⟨radius, radiusPositive⟩, ⟨upper, upperPositive⟩, ?_⟩
   intro point regular certificate coefficientCache residualCache factor retained inside
     leftStart rightStart accuracy positive
@@ -1101,8 +1112,8 @@ def prepareJetErrorBound (origin : Owners.Point cap 0) (jet : InfinityCoefficien
     apply ((Sampling.approximation boundedError.name).sample_bounded index).trans
     change 2 * (1 + boundedError.name.process.centerBound) ≤ 2 * (1 + processUpper)
     exact Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) processBound) (by decide)
-  have halfPositive : 0 < accuracy / 2 := Fraction.Order.Field.div_pos_direct positive (by decide)
+      (Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) processBound) (by decide +kernel)
+  have halfPositive : 0 < accuracy / 2 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   let comparison := Equivalence.Equivalent.compare_zero_of_bound equivalent sampleUpper sampleBound leftStart rightStart
     (accuracy / 2) halfPositive
   have target : 2 * (accuracy / 2 + sampleUpper) = upper + accuracy := by
@@ -1114,6 +1125,8 @@ def prepareJetErrorBound (origin : Owners.Point cap 0) (jet : InfinityCoefficien
       _ = _ := by rewrite [inverse]; ring1
   exact comparison.weaken _ target.le
 
+end
+
 /-- Pay a requested uniform coordinate-scaled inverse-jet error bound on an internally computed square.
 
 The original finite error-bound producer is retained once. Its positive
@@ -1123,12 +1136,12 @@ original multiplication comparisons pay the independently started samples.
 The result is one requested neighborhood estimate, never an equivalence of
 the nonzero-point remainder to zero.
 -/
-def prepareJetDecay (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
-    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
+def prepareJetDecay (origin : Owners.Point cap 0) (jet : JetAtOrder curve order)
+    (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) order jet.val)
     (target : Fraction.Rational) (positive : 0 < target) :
     (radius : { value : Fraction.Rational // 0 < value }) ×
       JetErrorBound origin jet remainder radius.val radius.property.le (target / 2)
-        (fun point error => (Coherence.exact (point ^ (genus + 1))).mul error) := by
+        (fun point error => (Coherence.exact (point ^ (order + 1))).mul error) := by
   let prepared := prepareJetErrorBound origin jet remainder
   let upper := prepared.2.1.val
   have upperPositive : 0 < upper := prepared.2.1.property
@@ -1153,7 +1166,7 @@ def prepareJetDecay (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Je
     (Geometry.Rational.Box.symmetric_refines radiusPositive.le prepared.1.property.le radiusBase).contains inside
   let errorComparison := prepared.2.2 point regular certificate coefficientCache residualCache factor retained
     insideBase 0 rightStart 1 (by decide)
-  let compared := Congruence.compare_exact_mul_zero (point ^ (genus + 1)) retained.error errorComparison
+  let compared := Congruence.compare_exact_mul_zero (point ^ (order + 1)) retained.error errorComparison
     leftStart accuracy accurate
   have normBound := Geometry.Rational.Box.normSq_le_symmetric radiusPositive.le inside
   have radiusSquare := Order.Arithmetic.pow_le_pow_direct radiusPositive.le radiusHalf 2
@@ -1161,10 +1174,10 @@ def prepareJetDecay (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Je
     have scaled := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct radiusSquare
       (show (0 : Fraction.Rational) ≤ 2 by decide)
     exact normBound.trans (scaled.trans (by decide : (2 : Fraction.Rational) * (1 / 2) ^ 2 ≤ 1))
-  have powerNorm : Norm.Basic.normSq (point ^ (genus + 1)) ≤ Norm.Basic.normSq point := by
+  have powerNorm : Norm.Basic.normSq (point ^ (order + 1)) ≤ Norm.Basic.normSq point := by
     rewrite [Norm.Power.normSq_pow]
     exact Fraction.Power.Order.pow_le_self_of_nonnegative_le_one (Norm.Basic.normSq_nonneg point) normUnit
-      (Nat.zero_lt_succ genus)
+      (Nat.zero_lt_succ order)
   have weightedNorm := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (powerNorm.trans normBound)
     (Order.Arithmetic.mul_nonneg_direct (show (0 : Fraction.Rational) ≤ 4 by decide) inputPositive.le)
@@ -1173,9 +1186,9 @@ def prepareJetDecay (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Je
   have scaledRadius := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     radiusSquared coefficientNonnegative
   have collected : 4 * (upper + 1) * (2 * radius ^ 2) = 8 * (upper + 1) * radius ^ 2 := by ring1
-  have paid : 4 * (Norm.Basic.normSq (point ^ (genus + 1)) * (upper + 1)) ≤ target / 2 := by
-    have rearranged : 4 * (Norm.Basic.normSq (point ^ (genus + 1)) * (upper + 1)) =
-        4 * (upper + 1) * Norm.Basic.normSq (point ^ (genus + 1)) := by ring1
+  have paid : 4 * (Norm.Basic.normSq (point ^ (order + 1)) * (upper + 1)) ≤ target / 2 := by
+    have rearranged : 4 * (Norm.Basic.normSq (point ^ (order + 1)) * (upper + 1)) =
+        4 * (upper + 1) * Norm.Basic.normSq (point ^ (order + 1)) := by ring1
     rewrite [rearranged]
     exact weightedNorm.trans (collected.le.trans (scaledRadius.trans radiusPaid.le))
   exact compared.weaken _ (Order.Arithmetic.add_le_add_right_direct paid accuracy)

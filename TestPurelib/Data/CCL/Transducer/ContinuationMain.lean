@@ -9,13 +9,13 @@ import TestPurelib.Approximation.Gaussian.Observation.Prefix.Family
 import TestPurelib.Data.CCL.Encoding.Prefix.Completion
 import TestPurelib.Data.CCL.Encoding.Prefix.Termination
 import Purelib.System.IO
-import Purelib.Data.String.Basic
+import Init.Data.String.Defs
 
 /-! # Compiled productive cursor continuation regression entry point -/
 
 open Purelib.System
 open Purelib.System.IO (println)
-open Purelib.Data.String (append)
+open _root_.String (append)
 open TestPurelib.Approximation.Gaussian.Observation
 open TestPurelib.Data.CCL.Transducer
 
@@ -27,7 +27,7 @@ private def phase (name : String) (action : IO Unit) : IO Unit := do
   action
 
 /-- Execute one named continuation regression group. -/
-private def runCase (name : String) : IO Unit := do
+private unsafe def runCase (name : String) : IO Unit := do
   match name with
   | "continuation" => phase name Continuation.run
   | "retained-refinements" => phase name Continuation.retainedRefinements
@@ -44,13 +44,13 @@ private def runCase (name : String) : IO Unit := do
   | _ => throw (IO.userError (append "unknown cursor continuation case: " name))
 
 /-- Execute every original regression group in its established order. -/
-private def runAll : IO Unit := do
+private unsafe def runAll : IO Unit := do
   for name in ["continuation", "retained-refinements", "source-refinement-requests", "handled-emissions",
       "handled-histories", "transition", "history", "cursor", "prefix", "family", "completion", "termination"] do
     runCase name
 
 /-- Run all continuation regressions, or select one group for diagnosis. -/
-public def main (arguments : List String) : IO Unit := do
+public unsafe def main (arguments : List String) : IO Unit := do
   match arguments with
   | ["--case", name] => runCase name
   | [] => runAll

@@ -27,6 +27,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Nat.Schedule.PositiveStride
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace TestPurelib.Integration.Exponential.Comparison
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -80,7 +81,7 @@ example : NamedEquivalent
 /-- All later original samples have the internally derived coefficient budget. -/
 theorem laterSamples (common first second : Nat) (firstOrder : common ≤ first) (secondOrder : common ≤ second) :
     Norm.Basic.normSq ((left.integral.stage first).sample - (right.integral.stage second).sample) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius
+      quarterRadius
         (Realization.comparisonScale leftIntegrand.coefficient) common :=
   left.samples_bound right coefficients common first second firstOrder secondOrder
 

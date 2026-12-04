@@ -4,7 +4,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -17,7 +17,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 public import Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
@@ -31,17 +30,13 @@ import Purelib.Riemann.Readings.UniformPreparedRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -66,7 +61,7 @@ open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Budget
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 open Purelib.Data.Rat
@@ -105,7 +100,7 @@ open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledLoc
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :

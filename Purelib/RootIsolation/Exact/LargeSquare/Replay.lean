@@ -1,19 +1,14 @@
 module
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Polynomial.Winding.Box.Region.Sum
 import Purelib.RootIsolation.Exact.Build
 public import Purelib.RootIsolation.Exact.LargeSquare
-import Purelib.RootIsolation.Exact.State
 
 public import Purelib.RootIsolation.Exact.LargeSquare.Region
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.RootIsolation.Exact.Basic
@@ -25,7 +20,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact isolation steps from checked extraction checkpoints

@@ -48,20 +48,20 @@ theorem upper_at (polynomial : DensePolynomial K) (shift : Nat) (row column : Fi
   unfold toeplitzEntry
   rw [Nat.add_zero]
   by_cases included : row.val ≤ column.val
-  · rw [if_pos included, if_pos included]
+  · rw [ite_eq_left included, ite_eq_left included]
     ring0
-  · rw [if_neg included, if_neg included, mul_zero]
+  · rw [ite_eq_right included, ite_eq_right included, mul_zero]
 
 /-- The original upper startup factor is upper triangular at its same retained coordinates. -/
 theorem upper_triangular (polynomial : DensePolynomial K) (shift : Nat) :
     Triangular.IsUpper (upper polynomial shift) := by
   intro row column before
-  rw [upper_at, if_neg (by omega0)]
+  rw [upper_at, ite_eq_right (by omega0)]
 
 /-- Every original startup diagonal is minus the original constant coefficient. -/
 theorem upper_diagonal (polynomial : DensePolynomial K) (shift : Nat) (index : Fin shift) :
     upper polynomial shift index index = -getD polynomial.coeffs.reverse 0 0 := by
-  rw [upper_at, if_pos (Nat.le_refl _), Nat.sub_self]
+  rw [upper_at, ite_eq_left (Nat.le_refl _), Nat.sub_self]
 
 /-- Transport actual initial-reading coordinates to the same original finite boundary matrix.
 

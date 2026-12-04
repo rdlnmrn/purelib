@@ -13,6 +13,7 @@ namespace TestPurelib.Integration.Algebraic.SquareFactor.OwnedCellObservation
 
 open Purelib
 open Purelib.Integration.Algebraic.SquareFactor
+open Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 open Purelib.Riemann.Branches
 
 /-- Check every retained edge's source calls, exact replay, and early wrong-position rejection. -/
@@ -43,6 +44,24 @@ private def checkCompilation {polynomial : GaussianPolynomial}
           unless wrong.trace.length == 1 do
             throw (IO.userError "wrong cell position did not stop before later callbacks")
       | _ => throw (IO.userError "ordered cell compilation accepted a reply from a different retained position")
+      let laterPosition := (OwnedCells.Compilation.compile (first :: second :: remaining)).run fun question =>
+        match question with
+        | .first source => .first (Edge.Observation.answer first source)
+        | .later _ => .first (Edge.Observation.answer first .root)
+      match laterPosition.value with
+      | .error .expectedLater =>
+          unless laterPosition.trace.length == 4 do
+            throw (IO.userError "wrong tail-position reply changed the retained first-cell work or stopping point")
+      | _ => throw (IO.userError "tail-position forwarding changed its actual transport failure")
+      let laterOperation := (OwnedCells.Compilation.compile (first :: second :: remaining)).run fun question =>
+        if question = .later (.first .root) then
+          .later (.first (Edge.Observation.answer second .numerator))
+        else OwnedCells.Compilation.answer question
+      match laterOperation.value with
+      | .error (.later (.cell (.operation .root .numerator _))) =>
+          unless laterOperation.trace.length == 4 do
+            throw (IO.userError "tail cell invalidity changed its original list position or executed later callbacks")
+      | _ => throw (IO.userError "tail cell invalidity lost its original operation and nested position")
   | _ => throw (IO.userError "ordered cell fixture must retain at least two original edges")
 
 /-- Check the actual retained original root and both polynomial replies used to assemble one prepared edge model. -/
@@ -51,8 +70,8 @@ private def check {polynomial : GaussianPolynomial}
     {prepared : Prepared polynomial request}
     {segment : PathInput.Segment} {data : PathInput.Data prepared segment} {safe : data.Safe}
     (edge : OwnedCells.Edge safe) : IO Unit := do
-  let computation := OwnedCells.Edge.Observation.model edge
-  let recorded := computation.run (OwnedCells.Edge.Observation.answer edge)
+  let computation := Edge.Observation.model edge
+  let recorded := computation.run (Edge.Observation.answer edge)
   match recorded.value, recorded.trace with
   | .ok model, [rootEntry, numeratorEntry, denominatorEntry] =>
       let model := model.val
@@ -69,12 +88,22 @@ private def check {polynomial : GaussianPolynomial}
           | _ => throw (IO.userError "original cell replay rejected its source-generated replies")
       | _, _, _ => throw (IO.userError "original cell callback trace lost its actual operation tags")
   | _, _ => throw (IO.userError "original cell construction failed or omitted a source callback")
-  let wrong := computation.run (fun _ => OwnedCells.Edge.Observation.answer edge .numerator)
+  let wrong := computation.run (fun _ => Edge.Observation.answer edge .numerator)
   match wrong.value with
   | .error (.operation .root .numerator _) =>
       unless wrong.trace.length == 1 do
         throw (IO.userError "wrong root-operation reply failed to stop before subsequent source callbacks")
   | _ => throw (IO.userError "original cell handler failed to identify its wrong-operation reply")
+  let wrongNumerator := computation.run fun question => match question with
+    | .root => Edge.Observation.answer edge .root
+    | .numerator => Edge.Observation.answer edge .root
+    | .denominator => Edge.Observation.answer edge .denominator
+  match wrongNumerator.value with
+  | .error (.operation .numerator .root _) =>
+      unless wrongNumerator.trace.length == 2 do
+        throw (IO.userError "wrong numerator operation did not stop before the denominator callback")
+  | _ => throw (IO.userError "cell checking lost its actual numerator operation failure")
+
 
 /-- Inspect the first actual prepared step while retaining its exact dependent endpoint and root owner. -/
 private def checkRun {polynomial : GaussianPolynomial}

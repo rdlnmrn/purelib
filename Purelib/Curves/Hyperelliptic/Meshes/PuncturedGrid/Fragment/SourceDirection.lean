@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteContacts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteWords
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WordJunctions
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh

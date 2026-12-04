@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 

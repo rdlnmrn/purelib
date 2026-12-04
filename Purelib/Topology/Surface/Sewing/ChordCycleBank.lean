@@ -16,7 +16,6 @@ import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Topology.Surface.Cut.ChordJumps
 public import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Fixed chord geometry and separately requested primitive samples
@@ -234,7 +233,8 @@ theorem row_eq (sample : ChordCoordinateSample pairing primitive values) :
         change PrimitivePoint.mk _ _ = PrimitivePoint.mk 0 0
         congr 1 <;> apply (FiniteSum.Fin.sumFin_congr ?_).trans FiniteSum.Fin.sumFin_zero <;> intro column <;> dsimp
           only <;>
-          rw [pairing.paired_eq, side, Bool.true_or, if_pos (Eq.refl true), IntCast.cast_zero, Gaussian.Basic.zero_mul]
+          rw [pairing.paired_eq, side, Bool.true_or, ite_eq_left (Eq.refl true), IntCast.cast_zero,
+            Gaussian.Basic.zero_mul]
       change PrimitivePoint.zero = ((Pairing.linear (fun column => pairing.paired index column) values).add
         PrimitivePoint.zero).add PrimitivePoint.zero
       rw [zero]

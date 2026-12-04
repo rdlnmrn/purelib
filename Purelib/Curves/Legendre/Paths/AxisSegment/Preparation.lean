@@ -13,7 +13,6 @@ import Purelib.Curves.Legendre.Paths.Projection
 import Purelib.Curves.Legendre.Paths
 import Purelib.Data.Gaussian.Coordinates.Rotation
 import Purelib.Data.List.Append
-import Purelib.Topology.Knot.Braid.Event
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!
@@ -329,13 +328,13 @@ theorem prepareCrossingPath_word_generators {start finish : Gaussian} {segment :
   rewrite [zero.prepareCrossingPath_word one avoidsZero avoidsOne startZero finishZero startOne finishOne]
   unfold prepareCrossingComplements
   by_cases positive : 0 < segment.projectionVelocity slope
-  · rewrite [dif_pos positive, if_pos positive]
+  · rewrite [dite_eq_left positive, ite_eq_left positive]
     change (zero.prepareCrossingOverlap avoidsZero avoidsOne (Or.inl rfl) startZero finishZero).toSegment.crossings ++
       (one.prepareCrossingOverlap avoidsZero avoidsOne (Or.inr rfl) startOne finishOne).toSegment.crossings = _
     rewrite [zero.prepareCrossingOverlap_word avoidsZero avoidsOne (Or.inl rfl) startZero finishZero,
       one.prepareCrossingOverlap_word avoidsZero avoidsOne (Or.inr rfl) startOne finishOne]
     rfl
-  · rewrite [dif_neg positive, if_neg positive]
+  · rewrite [dite_eq_right positive, ite_eq_right positive]
     change (one.prepareCrossingOverlap avoidsZero avoidsOne (Or.inr rfl) startOne finishOne).toSegment.crossings ++
       (zero.prepareCrossingOverlap avoidsZero avoidsOne (Or.inl rfl) startZero finishZero).toSegment.crossings = _
     rewrite [one.prepareCrossingOverlap_word avoidsZero avoidsOne (Or.inr rfl) startOne finishOne,
@@ -540,9 +539,9 @@ theorem preparePathAt_word_eq_of_slopeCost {start finish : Gaussian} (segment : 
                       else [lastOne.generator, lastZero.generator])
                   rewrite [zero, one]
                   by_cases positive : 0 < segment.projectionVelocity first
-                  · rewrite [if_pos positive, if_pos (velocity.mp positive)]
+                  · rewrite [ite_eq_left positive, ite_eq_left (velocity.mp positive)]
                     rfl
-                  · rewrite [if_neg positive, if_neg (fun other => positive (velocity.mpr other))]
+                  · rewrite [ite_eq_right positive, ite_eq_right (fun other => positive (velocity.mpr other))]
                     rfl
           | inr firstOne =>
               cases segment.checkProjectionCollision last 1 with
@@ -690,9 +689,9 @@ theorem preparePathAt_word_length_le {start finish : Gaussian} (segment : AxisSe
           rewrite [zero.prepareCrossingPath_word_generators one avoidsZero avoidsOne
             startZero finishZero startOne finishOne]
           by_cases positive : 0 < segment.projectionVelocity slope
-          · rewrite [if_pos positive]
+          · rewrite [ite_eq_left positive]
             exact Nat.le_refl _
-          · rewrite [if_neg positive]
+          · rewrite [ite_eq_right positive]
             exact Nat.le_refl _
       | inr one =>
           rewrite [zero.prepareSingleCrossingPath_word_generator avoidsZero avoidsOne (Or.inl rfl)

@@ -27,12 +27,10 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalEndpointReadback
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.CenteredBoundary
 import Purelib.Riemann.RootContinuation.NewtonSelectedSideGeometry
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalComponents
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid

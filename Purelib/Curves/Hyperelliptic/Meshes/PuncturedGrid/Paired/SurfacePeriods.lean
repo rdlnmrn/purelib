@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -61,7 +60,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -341,6 +339,20 @@ namespace SurfaceRequest
 variable {prepared : PeriodPrograms.Prepared paired} {domains :
   Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
   {differential : Fin genus} {target : Fraction.Rational} {minimumStage : Nat}
+
+/-- Retain the original chart and scalar requests as a budget for a later numerical bank. -/
+@[expose] def cachedBudget (request : SurfaceRequest prepared domains differential target minimumStage) :
+    SurfaceBudget prepared domains differential target :=
+  ⟨request.pieceTarget, request.pieceTarget_eq, request.charts, request.chartIndex, request.chartIndex_eq,
+    request.family.scalars, max request.chartIndex request.family.scalars.minimum, rfl⟩
+
+/-- The original numerical bank pays the very same cached chart and scalar budget. -/
+theorem cachedBudget_le_index (request : SurfaceRequest prepared domains differential target minimumStage) :
+    request.cachedBudget.minimum ≤ request.family.numericalIndex := by
+  change max request.chartIndex request.family.scalars.minimum ≤ request.family.numericalIndex
+  rw [request.family.numericalIndex_eq]
+  exact Nat.Order.max_le
+    (request.chartIndex_le_floor.trans (Nat.Order.le_max_left _ _)) (Nat.Order.le_max_right _ _)
 
 /-- Prepare the original scalar budget and one shared numerical primitive bank, then retain both A/B surface
 comparisons. -/

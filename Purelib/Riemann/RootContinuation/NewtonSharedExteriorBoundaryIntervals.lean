@@ -268,9 +268,10 @@ theorem bottom_cell (shared : SharedExteriorCuts partitions preparations)
   · exact along
   · exact bottom_interval shared position column sheet depth depth
   · dsimp only [MeshCompatibility.surfaceMeshes, RegularMeshes.build]
-    rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+    rewrite [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     dsimp only [LocalMeshes.build]
-    rw [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     rfl
 
 /-- Read the exact cached sides and corners of a top boundary piece from the whole face.
@@ -305,9 +306,10 @@ theorem top_cell (shared : SharedExteriorCuts partitions preparations)
   · exact along
   · exact top_interval shared position column sheet depth depth
   · dsimp only [MeshCompatibility.surfaceMeshes, RegularMeshes.build]
-    rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+    rewrite [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     dsimp only [LocalMeshes.build]
-    rw [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     rfl
 
 /-- Read the exact cached sides and corners of a left boundary piece from the whole face.
@@ -340,9 +342,10 @@ theorem left_cell (shared : SharedExteriorCuts partitions preparations)
   · exact left_interval shared position row sheet depth depth
   · exact along
   · dsimp only [MeshCompatibility.surfaceMeshes, RegularMeshes.build]
-    rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+    rewrite [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     dsimp only [LocalMeshes.build]
-    rw [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     rfl
 
 /-- Read the exact cached sides and corners of a right boundary piece from the whole face.
@@ -377,9 +380,10 @@ theorem right_cell (shared : SharedExteriorCuts partitions preparations)
   · exact right_interval shared position row sheet depth depth
   · exact along
   · dsimp only [MeshCompatibility.surfaceMeshes, RegularMeshes.build]
-    rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+    rewrite [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     dsimp only [LocalMeshes.build]
-    rw [Vector.DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
     rfl
 
 end

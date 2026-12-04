@@ -27,20 +27,16 @@ import Purelib.Riemann.RootContinuation.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentChartRequests
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcCoarsening
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartAreaRequest
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisEnergy
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentCells
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexTree

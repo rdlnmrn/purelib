@@ -1,6 +1,6 @@
 module
 public import Purelib.Geometry.Circles.Diameter.Basic
-public import Purelib.Geometry.Triangles.Circumcircle.Basic
+public import Purelib.Geometry.Triangles.Circumcircle
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Geometry.Circles.Conic.Basic
@@ -14,9 +14,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Line.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -31,7 +29,7 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Plane.Point.Affine
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §16.1: diameters

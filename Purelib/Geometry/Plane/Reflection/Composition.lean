@@ -10,14 +10,12 @@ import Purelib.Geometry.Plane.Reflection.Homogeneous
 public import Purelib.Geometry.Plane.Reflection.Line
 import Purelib.Geometry.Plane.Reflection.Point
 import Purelib.Geometry.Projective.Plane.AffineChart
-import Purelib.Tactic.QuotientFreeOmega
 
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -36,7 +34,7 @@ open Purelib.Geometry.Projective.Plane
 
 section
 section
-@[expose] public section
+public section
 namespace Purelib.Geometry.Plane.Reflection.Composition
 variable {K : Type*} [ExplicitField K]
 
@@ -104,7 +102,7 @@ end
 
 section
 section
-@[expose] public section
+public section
 namespace Purelib.Geometry.Plane.Reflection.Composition
 variable {K : Type*} [ExplicitField K]
 
@@ -151,7 +149,7 @@ end
 end
 
 section
-@[expose] public section
+public section
 namespace Purelib.Geometry.Plane.Reflection.Composition
 variable {K : Type*} [ExplicitField K]
 

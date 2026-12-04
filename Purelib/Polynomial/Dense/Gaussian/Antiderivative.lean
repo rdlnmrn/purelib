@@ -6,7 +6,6 @@ import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
 public import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

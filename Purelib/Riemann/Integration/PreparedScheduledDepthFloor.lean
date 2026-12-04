@@ -1,7 +1,7 @@
 module
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
@@ -47,7 +47,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements dyadicIncrements_length
   dyadicIncrements_sum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_pos quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
@@ -115,7 +115,7 @@ stage once. -/
 @[expose] def depthFloorStage (initial : RootClosedState curve source root) (targets : List
   (Differentials.Basic.Differential genus))
     (parent : CenteredEdge curve source) (minimum : Nat) : Nat :=
-  Geometric.Search.firstQuarterBelow (initial.state.scheduleBase targets) 0 (Geometric.Basic.quarterRadius
+  Geometric.Search.firstQuarterBelow (initial.state.scheduleBase targets) 0 (quarterRadius
     parent.edge.pointMovement minimum) + 1
 
 open Purelib.Approximation.Rational in
@@ -134,10 +134,10 @@ theorem depthFloorStage_enough (initial : RootClosedState curve source root) (ta
     (later : depthFloorStage initial targets parent minimum ≤ stage + 1) :
     minimum ≤ PreparedScheduledPrimitivePaths.RootClosedState.spatialDepth initial targets (stage + 1) := by
   have threshold := Geometric.Search.firstQuarterBelow_accurate (initial.state.scheduleBase targets)
-    (initial.state.scheduleBase_positive targets).le 0 (Geometric.Basic.quarterRadius parent.edge.pointMovement minimum)
-    (Geometric.Basic.quarterRadius_pos moving minimum)
+    (initial.state.scheduleBase_positive targets).le 0 (quarterRadius parent.edge.pointMovement minimum)
+    (quarterRadius_pos moving minimum)
   have indexLe : Geometric.Search.firstQuarterBelow (initial.state.scheduleBase targets) 0
-      (Geometric.Basic.quarterRadius parent.edge.pointMovement minimum) ≤ stage + 1 :=
+      (quarterRadius parent.edge.pointMovement minimum) ≤ stage + 1 :=
     (Nat.le_succ _).trans later
   have small := (quarterRadius_antitone (initial.state.scheduleBase_positive targets).le
     indexLe).trans_lt threshold

@@ -67,17 +67,24 @@ constructive_injectivity Failure
     congrArg Purelib.Data.Rat.Interval.exact
       (observed.reading_eq.trans (congrArg (Horner.Real.finiteSource depth) same))⟩⟩
 
-/-- Observe one actual finite-source selection, reusing a sufficient parent without a request. -/
-@[expose] def exactSelection (depth : Nat) (point : Fraction.Rational) (request : AccuracyRequest)
+/-- Select an exact point through a finite checked request procedure.
+
+The selected cached point needs no request. A requested point retains the
+handler failure or checks the returned source owner and rational tag. -/
+@[expose] def exactSelectionProtocolWith {OuterQuestion OuterReply : Type}
+    (depth : Nat) (handler : Query → Protocol OuterQuestion OuterReply (Except Failure (Reply depth)))
+    (point : Fraction.Rational) (request : AccuracyRequest)
     (choice : NumericalPoint.Selection (finiteProcess depth) point request) :
-    Program Query (Reply depth) (Except Failure choice.Reply) :=
-  match choice with
-  | .reuse _ _ _ => .pure (.ok ())
-  | .request previous => .request (.inl point) fun returned => match returned with
-    | .inr _ => .pure (.error (.owner (.inl point)))
-    | .inl observed =>
-        if same : observed.point = point then .pure (.ok (exactReply depth point request previous observed same))
-        else .pure (.error (.tag point observed.point same))
+    Protocol OuterQuestion OuterReply (Except Failure choice.Reply) := by
+  cases choice with
+  | reuse retained same accurate => exact .pure (.ok ())
+  | request previous =>
+      exact (handler (.inl point)).map fun result => match result with
+        | .error invalid => .error invalid
+        | .ok (.inr _) => .error (.owner (.inl point))
+        | .ok (.inl observed) =>
+            if same : observed.point = point then .ok (exactReply depth point request previous observed same)
+            else .error (.tag point observed.point same)
 
 /-- The canonical cached reply for an original exact-source selection. -/
 @[expose] def exactOriginalReply (depth : Nat) (point : Fraction.Rational) (request : AccuracyRequest) :
@@ -86,36 +93,26 @@ constructive_injectivity Failure
   | .request previous =>
       ⟨⟨previous, rfl⟩, ⟨Purelib.Data.Rat.Interval.exact (Horner.Real.finiteSource depth point), rfl⟩⟩
 
-/-- Original exact-source execution returns the actual selected point state and reading. -/
-theorem exactSelection_original (depth : Nat) (point : Fraction.Rational) (request : AccuracyRequest)
-    (choice : NumericalPoint.Selection (finiteProcess depth) point request) :
-    ((exactSelection depth point request choice).protocol.run (original depth)).value =
+/-- Original finite-source replies complete the selected finite protocol branch. -/
+theorem exactSelectionProtocolWith_original {OuterQuestion OuterReply : Type}
+    (depth : Nat) (handler : Query → Protocol OuterQuestion OuterReply (Except Failure (Reply depth)))
+    (point : Fraction.Rational) (request : AccuracyRequest)
+    (choice : NumericalPoint.Selection (finiteProcess depth) point request) (oracle : OuterQuestion → OuterReply)
+    (answers : ∀ question, ((handler question).run oracle).value = .ok (original depth question)) :
+    ((exactSelectionProtocolWith depth handler point request choice).run oracle).value =
       .ok (exactOriginalReply depth point request choice) := by
   cases choice with
   | reuse retained same accurate => rfl
   | request previous =>
-      unfold exactSelection
-      change (((if same : point = point then
-        (Program.pure (.ok (exactReply depth point request previous
-          (SourcePoint.observe (Horner.Real.finiteSource depth) ⟨point, point⟩ point le_rfl le_rfl) same)) :
-          Program Query (Reply depth) (Except Failure
-            (NumericalPoint.Selection.request previous :
-              NumericalPoint.Selection (finiteProcess depth) point request).Reply))
-        else .pure (.error (.tag point point same))).protocol).run (original depth)).value = _
-      rw [dif_pos rfl]
+      unfold exactSelectionProtocolWith
+      rw [Protocol.map_run_value, answers]
+      dsimp only [original]
+      change (if same : point = point then
+        Except.ok (exactReply depth point request previous
+          (SourcePoint.observe (Horner.Real.finiteSource depth) ⟨point, point⟩ point le_rfl le_rfl) same)
+        else Except.error (Failure.tag point point same)) = _
+      rw [dite_eq_left rfl]
       rfl
-
-/-- Forward a tagged Gaussian request and reject a finite-source reply. -/
-@[expose] def gaussianHandler (depth : Nat) (question : Real.Observation.Query) :
-    Program Query (Reply depth) (Except Failure Real.Observation.Reply) :=
-  .request (.inr question) fun returned => match returned with
-    | .inl _ => .pure (.error (.owner (.inr question)))
-    | .inr reply => .pure (.ok reply)
-
-/-- The original mixed source returns the original tagged Gaussian reply. -/
-theorem gaussianHandler_original (depth : Nat) (question : Real.Observation.Query) :
-    ((gaussianHandler depth question).protocol.run (original depth)).value =
-      .ok (Real.Observation.original question) := rfl
 
 variable (depth : Nat) (left : NumericalFrontier (finiteProcess depth))
   (right : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
@@ -187,70 +184,6 @@ theorem rightReply_eq (index : Independent.Index left right)
   apply Subtype.ext
   exact (congrArg Subtype.val (choice.resolveWith_eq_resolve child le_rfl valid.2.1.le reply)).trans
     (NumericalPoint.selectSaved_resolve_eq_retag parent child child.start le_rfl valid.2.1.le request)
-
-/-- Lower one original common-point request to its actual finite or Gaussian source operations. -/
-@[expose] def handler (question : Independent.Query left right) :
-    Program Query (Reply depth) (Except Failure (Independent.Reply left right request)) :=
-  match question with
-  | .inl index => (exactSelection depth (tag depth left right index).val request
-      (leftChoice depth left right request index)).map fun result =>
-        result.map (leftReply depth left right request index)
-  | .inr index => ((Real.Observation.selection (tag depth left right index) request
-      (rightChoice depth left right request index)).substituteChecked (gaussianHandler depth)).map fun result =>
-        match result with
-        | .error invalid => .error invalid
-        | .ok execution => execution.value.mapError Failure.gaussian |>.map (rightReply depth left right request index)
-
-/-- Original mixed replies return the complete original common-point reply at every occurrence. -/
-theorem handler_original (question : Independent.Query left right) :
-    ((handler depth left right request question).protocol.run (original depth)).value =
-      .ok (Independent.originalReply left right request question) := by
-  cases question with
-  | inl index =>
-      unfold handler
-      rw [Program.map_execution, Protocol.map_run_value, exactSelection_original]
-      apply congrArg Except.ok
-      exact leftReply_eq depth left right request index _
-  | inr index =>
-      unfold handler
-      rw [Program.map_execution, Protocol.map_run_value]
-      have returned := Program.substituteChecked_value (gaussianHandler depth)
-        (Real.Observation.selection (tag depth left right index) request (rightChoice depth left right request index))
-        (original depth) Real.Observation.original (gaussianHandler_original depth)
-      rw [returned]
-      dsimp only
-      rw [Real.Observation.selection_original]
-      apply congrArg Except.ok
-      exact rightReply_eq depth left right request index _
-
-/-- Observe the actual common refinement through its finite-source and Gaussian point operations. -/
-@[expose] def computation :=
-  (Independent.computation left right request).substituteChecked (handler depth left right request)
-
-/-- Original mixed replies return the complete original indexed common-reading execution. -/
-theorem computation_original :
-    ((computation depth left right request).protocol.run (original depth)).value =
-      .ok ((Independent.computation left right request).protocol.run
-        (Independent.originalReply left right request)) := by
-  unfold computation
-  apply Program.substituteChecked_value
-  intro question
-  exact handler_original depth left right request question
-
-/-- Replay returns the same complete common-reading execution without source requests. -/
-theorem computation_replay :
-    (computation depth left right request).protocol.replayExact
-      ((computation depth left right request).protocol.run (original depth)).trace =
-        .ok (.ok ((Independent.computation left right request).protocol.run
-          (Independent.originalReply left right request))) := by
-  rw [(computation depth left right request).protocol.replayExact_run, computation_original]
-
-/-- Changes outside the actual finite and Gaussian requests preserve the complete result and trace. -/
-theorem payload_erasure {Payload : Type} (payload : Payload) (outside : Payload → Query → Reply depth) :
-    let program := computation depth left right request
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run (original depth)).trace (outside payload)) =
-      program.protocol.run (original depth) :=
-  (computation depth left right request).protocol.annotation_erasure (original depth) payload outside
 
 end Purelib.Integration.Exponential.Program.Source.Observation.Numerical.Points
 

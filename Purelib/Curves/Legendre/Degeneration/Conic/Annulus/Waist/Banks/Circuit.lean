@@ -145,18 +145,12 @@ def ofQuarter {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuart
   let source := Lift.ofUnit (point site parameter (direction quarter 0) regular bound) sourceUnit
   let independent := UnitRoot.owner site (point site parameter (direction quarter 0) regular bound).base
     (point_inside _ _ _ regular bound)
-  let atPath := SquareRoot.Owner.Transport.castOwnerParameter (actual.data.point_eq 0).symm independent
-  have refines : atPath.track.initial.box.Refines actual.data.source.track.initial.box := by
-    rewrite [SquareRoot.Owner.Transport.castOwnerParameter_initial_box, UnitRoot.owner_initial_box,
-      actual.data.source_eq, UnitRoot.Transport.source_box]
+  have refines : independent.track.initial.box.Refines actual.data.source.track.initial.box := by
+    rewrite [UnitRoot.owner_initial_box, actual.data.source_eq, UnitRoot.Transport.source_box]
     exact Box.refines_refl _
-  have independentAgreement := actual.data.path.firstRetained 0 (by decide +kernel) atPath refines
-  have sourceName := congrArg (fun owner : Owner (actual.data.path.point 0) =>
-    ownerRootName owner.parameterNonzero owner) actual.prepared.source_eq
-  have atPathAgreement := NamedEquivalent.transport sourceName.symm rfl independentAgreement
-  have unitAgreement := NamedEquivalent.transport
-    (ownerRootName_castOwnerParameter (actual.data.point_eq 0) actual.prepared.source).symm
-    (ownerRootName_castOwnerParameter (actual.data.point_eq 0).symm independent) atPathAgreement
+  have unitAgreement := actual.prepared.sourceRetainedEquivalent (path := actual.data.path)
+    (target := (unitPolynomial site).eval (point site parameter (direction quarter 0) regular bound).base)
+    (actual.data.point_eq 0) independent refines
   let original := lift site parameter (direction quarter 0) regular bound
   have sourceAgreement : NamedEquivalent source.value.name original.value.name :=
     Lift.value_agrees source original (NamedEquivalent.transport source.unitRoot_name.symm

@@ -166,13 +166,10 @@ theorem minus_eq_div (point : Point site parameter) (nonzero : point.plus ≠ 0)
 /-- Reconstructing an original conic point from its first coordinate preserves that full exact point. -/
 theorem ofPlus_original (point : Point site parameter) (nonzero : point.plus ≠ 0) :
     ofPlus site parameter point.plus nonzero = point := by
-  have second := point.minus_eq_div nonzero
-  cases point with
-  | mk plus minus equation =>
-    change minus = smoothing site parameter / plus at second
-    cases second
-    unfold ofPlus
-    rfl
+  exact coordinates_eq
+    (ofPlus_plus site parameter point.plus nonzero)
+    ((ofPlus_minus site parameter point.plus nonzero).trans
+      (point.minus_eq_div nonzero).symm)
 
 /-- Exchange the original conic coordinates, retaining the same labelled fibre and product. -/
 @[expose] def exchange (point : Point site parameter) : Point site parameter :=

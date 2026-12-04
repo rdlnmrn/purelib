@@ -5,13 +5,13 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Internally bounded concatenation of equally resolved integral programs -/
 
 public section
 
 namespace Purelib.Integration.Program.Gaussian.Basic.RefinementProgram
 
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Integration.Polynomial.Gaussian.Path
 
@@ -31,8 +31,8 @@ allowance certificate.
         apply (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (Fraction.Order.Arithmetic.add_le_add_direct (first.modelAllowance_le index)
             (second.modelAllowance_le index)) (by decide +kernel : (0 : Fraction.Rational) ≤ 2)).trans_eq
-        rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1 }
 
 /-- Read the same two original cached models in their exact concatenation order. -/

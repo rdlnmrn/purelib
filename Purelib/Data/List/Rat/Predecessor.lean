@@ -55,10 +55,10 @@ private theorem greatestAtMost_none_no_member_le :
       | none =>
           by_cases headLe : head ≤ cut
           · simp only [-eq_self, -iff_self, tailResult] at empty
-            rw [if_pos headLe] at empty
+            rw [ite_eq_left headLe] at empty
             cases empty
           · simp only [-eq_self, -iff_self, tailResult] at empty
-            rw [if_neg headLe] at empty
+            rw [ite_eq_right headLe] at empty
             rcases List.Membership.mem_cons.mp member with equal | tailMember
             · subst value
               exact headLe
@@ -67,10 +67,10 @@ private theorem greatestAtMost_none_no_member_le :
       | some current =>
           by_cases headLe : head ≤ cut
           · simp only [-eq_self, -iff_self, tailResult] at empty
-            rw [if_pos headLe] at empty
+            rw [ite_eq_left headLe] at empty
             cases empty
           · simp only [-eq_self, -iff_self, tailResult] at empty
-            rw [if_neg headLe] at empty
+            rw [ite_eq_right headLe] at empty
             cases empty
 
 /-- A successful predecessor result is a displayed value below the cut and bounds every
@@ -90,7 +90,7 @@ private theorem greatestAtMost_some_spec :
       | none =>
           by_cases headLe : head ≤ cut
           · simp only [-eq_self, -iff_self, tailResult] at selected
-            rw [if_pos headLe] at selected
+            rw [ite_eq_left headLe] at selected
             have resultEqual : result = head := Option.some.inj selected.symm
             subst result
             refine ⟨List.mem_cons_self, headLe, ?_⟩
@@ -100,14 +100,14 @@ private theorem greatestAtMost_some_spec :
             · exact (greatestAtMost_none_no_member_le remaining cut
                 tailResult value tailMember valueLe).elim
           · simp only [-eq_self, -iff_self, tailResult] at selected
-            rw [if_neg headLe] at selected
+            rw [ite_eq_right headLe] at selected
             cases selected
       | some current =>
           have tailSpec := greatestAtMost_some_spec remaining cut current
             tailResult
           by_cases headLe : head ≤ cut
           · simp only [-eq_self, -iff_self, tailResult] at selected
-            rw [if_pos headLe] at selected
+            rw [ite_eq_left headLe] at selected
             have resultEqual : result = max head current :=
               Option.some.inj selected.symm
             subst result
@@ -124,7 +124,7 @@ private theorem greatestAtMost_some_spec :
               · exact (tailSpec.2.2 value tailMember valueLe).trans
                   (Basic.le_max_right _ _)
           · simp only [-eq_self, -iff_self, tailResult] at selected
-            rw [if_neg headLe] at selected
+            rw [ite_eq_right headLe] at selected
             have resultEqual : result = current := Option.some.inj selected.symm
             subst result
             refine ⟨List.mem_cons_of_mem head tailSpec.1, tailSpec.2.1, ?_⟩

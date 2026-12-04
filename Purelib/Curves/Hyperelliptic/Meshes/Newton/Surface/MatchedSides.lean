@@ -17,7 +17,6 @@ import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
-import Purelib.Riemann.Integration.RectangularMatchedPerimeter
 public import Purelib.Riemann.Readings.RectangularObservationEndpoints
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -25,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions

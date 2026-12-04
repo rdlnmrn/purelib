@@ -6,7 +6,6 @@ import Purelib.Data.GaussianInt.Norm.Bounds
 public import Purelib.Data.Int.BitWidth
 import Purelib.Data.Nat.BitWidth
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 /-!

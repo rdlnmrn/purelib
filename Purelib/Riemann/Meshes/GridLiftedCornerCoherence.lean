@@ -138,8 +138,8 @@ theorem locateAtSide_triangle_eq {faces : PuncturedFaces bank} (mesh : LiftedMes
       (mesh.locateFace position (mesh.locateAtSide position side requested).sheet).occurrence.triangle upper := by
   unfold LiftedMesh.locateAtSide LiftedMesh.selectSide
   by_cases equal : (mesh.locateFace position 0).lifted.sideStartSheet side = requested
-  · rw [dif_pos equal]
-  · rw [dif_neg equal]
+  · rw [dite_eq_left equal]
+  · rw [dite_eq_right equal]
 
 end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
 

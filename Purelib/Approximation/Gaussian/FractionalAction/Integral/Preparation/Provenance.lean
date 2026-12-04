@@ -259,7 +259,8 @@ theorem infer_algebraic_real {channel : CoherentNamed} (sidecar : Algebraic.Side
   split
   · rename_i actual observed
     cases Option.some.inj (observed.symm.trans selected)
-    rewrite [dif_neg (fun nonreal => nonreal real)]
+    have realOnly : ¬(reading.value.im ≠ 0) := fun nonreal => nonreal real
+    rewrite (config := {transparency := .default}) [dite_eq_right realOnly]
     rfl
   · rename_i observed
     cases observed.symm.trans selected
@@ -273,7 +274,7 @@ theorem infer_algebraic_nonreal {channel : CoherentNamed} (sidecar : Algebraic.S
   split
   · rename_i actual observed
     cases Option.some.inj (observed.symm.trans selected)
-    rewrite [dif_pos nonreal]
+    rewrite (config := {transparency := .default}) [dite_eq_left nonreal]
     rfl
   · rename_i observed
     cases observed.symm.trans selected

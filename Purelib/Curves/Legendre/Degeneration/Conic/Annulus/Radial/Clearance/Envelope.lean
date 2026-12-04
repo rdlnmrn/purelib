@@ -1,12 +1,13 @@
 module
 
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Coefficient
+public import Purelib.Curves.Legendre.Degeneration.Radial.FactorAllocation.Coefficient
 public import Purelib.Geometry.Rational.Box.Square.Centered.Nesting
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Refinement
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # One fixed coarse-block envelope for genuinely finer original Anchors
 
 Every finer chart source in the coarse depth-seven interval lies inside its
@@ -45,7 +46,7 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 /-- A genuinely finer original source square refines the SAME fixed doubled coarse square. -/
 theorem box_refines (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (reference fine : Fraction.Rational) (regular : parameter ≠ criticalValue site)
-    (paid : (fine - reference) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (fine - reference) ^ 2 ≤ quarterRadius 1 7) :
     (Clearance.box site parameter (Waist.direction quarter fine) regular).Refines
       (box site parameter quarter reference regular) := by
   have inside := quarter_target_inside site parameter quarter regular reference fine paid
@@ -59,7 +60,7 @@ variable {source : Transport.Reading actual fine fineInside} {anchor : Parameter
 
 /-- The actual finer Anchor's own source square refines the fixed envelope through the original geometric time law. -/
 theorem sourceBox_refines (anchor : Parameter.Anchor source.lift) (reference : Fraction.Rational)
-    (paid : (fine - reference) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (fine - reference) ^ 2 ≤ quarterRadius 1 7) :
     (Transport.Spatial.Factors.sourceBox anchor).Refines (box site parameter quarter reference anchor.regular) :=
   box_refines site parameter quarter reference fine anchor.regular paid
 
@@ -120,7 +121,7 @@ theorem nonnegative : 0 ≤ retained.cache.value ∧ 0 ≤ retained.cache.slope 
 /-- Every actual finer numerator cache is bounded by the SAME original fixed-envelope cache without recomputing it. -/
 theorem fine_bounds_le {data : Waist.Differential.Bounds.Data site parameter differential}
     (bounds : Transport.Spatial.Factors.Coefficient.Bounds data anchor)
-    (paid : (fine - reference) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (fine - reference) ^ 2 ≤ quarterRadius 1 7) :
     bounds.value ≤ data.scaleNorm * retained.cache.value ∧
       bounds.slope ≤ data.scaleNorm * retained.cache.slope := by
   have refined := sourceBox_refines anchor reference paid

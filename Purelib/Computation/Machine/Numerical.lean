@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Observation.Observer.Expression
 public import Purelib.Computation.Query.Path
 public import Purelib.Computation.Query.Computation
 import Purelib.Data.List.GetD
-import Purelib.Data.List.Append
 
 /-!
 # Source-independent numerical query machines

@@ -123,7 +123,6 @@ theorem localWedges_eq_sumFin
   induction triangles with
   | nil => rfl
   | cons triangle rest ih =>
-      simp only [List.map_cons, List.length_cons]
       rw [FiniteSum.Fin.sumFin_succ]
       change PreparedBoxBoundary.coordinateWedge (values triangle.column triangle.row) triangle.triangle + localWedges
         values rest =

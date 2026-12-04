@@ -6,7 +6,6 @@ import Purelib.Measure.BinaryPrefix.Averaging
 public import Purelib.Measure.BinaryPrefix.Distribution.Basic
 import Purelib.Measure.BinaryPrefix.Distribution.Consistency
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Measure.Distribution.Moments.Basic
@@ -18,7 +17,7 @@ import Purelib.Tactic.Ring
 open Purelib.Data.List.BinaryPrefix (CCLMeasureWord)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Explicit finite-depth raw-prefix contents

@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic

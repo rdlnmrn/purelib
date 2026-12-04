@@ -9,7 +9,6 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Cut.JumpPaths
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.PairedWord
 import Purelib.Topology.Surface.Word.Pairing
@@ -105,8 +104,8 @@ theorem total_eq_row_add_physical (chord : Chord.CutBoundaryWord word index) (pa
     SignedGenerator.total_retain, SignedGenerator.total_retain]
   cases word.alphabet.oneSided column <;>
     simp only [Bool.not_false, Bool.not_true, -eq_self, -iff_self]
-    <;> rw [if_pos (Eq.refl true)]
-    <;> rw [if_neg (show false ≠ true by intro impossible; cases impossible)]
+    <;> rw [ite_eq_left (Eq.refl true)]
+    <;> rw [ite_eq_right (show false ≠ true by intro impossible; cases impossible)]
     <;> omega
 
 set_option genInjectivity false in

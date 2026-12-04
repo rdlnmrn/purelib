@@ -12,7 +12,6 @@ import Purelib.RationalFunctions.Curve.Canonical.Circle.Inverse
 import Purelib.RationalFunctions.Curve.Canonical.Line
 public import Purelib.RationalFunctions.Curve.Nondegenerate
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic

@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
@@ -38,7 +37,6 @@ import Purelib.Riemann.Integration.RectangularWholeSideMagnitude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

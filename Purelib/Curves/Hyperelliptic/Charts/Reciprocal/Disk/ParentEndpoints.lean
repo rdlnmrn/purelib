@@ -21,11 +21,9 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentPaths
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentCells
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

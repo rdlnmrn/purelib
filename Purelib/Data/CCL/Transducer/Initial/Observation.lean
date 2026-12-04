@@ -101,14 +101,14 @@ theorem classify_bits (process : Process)
       (Selection.decide observation.ball uniform)).bits
   unfold classify Selection.decide
   by_cases normalized : 1 ≤ Norm.Basic.normSq observation.ball.center
-  · rw [if_pos normalized, dif_pos normalized]
+  · rw [ite_eq_left normalized, dite_eq_left normalized]
     unfold Enclosure.Sector.Decision.decide
     by_cases upper : Norm.Basic.normSq observation.ball.center ≤ 13 / 6
-    · rw [if_pos upper, dif_pos upper]
+    · rw [ite_eq_left upper, dite_eq_left upper]
       rfl
-    · rw [if_neg upper, dif_neg upper]
+    · rw [ite_eq_right upper, dite_eq_right upper]
       rfl
-  · rw [if_neg normalized, dif_neg normalized]
+  · rw [ite_eq_right normalized, dite_eq_right normalized]
     rfl
 
 /-- Read a finite word's first bit, returning false for the empty word. -/
@@ -159,7 +159,7 @@ theorem classify_large {center : Basic.Canonical} (large : (13 /
     classify center = .unary := by
   have normalized : (1 : Fraction.Rational) ≤ Norm.Basic.normSq center :=
     (show (1 : Fraction.Rational) ≤ 13 / 6 from by decide).trans large.le
-  rw [classify, if_pos normalized, if_neg (not_le_of_gt large)]
+  rw [classify, ite_eq_left normalized, ite_eq_right (not_le_of_gt large)]
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Transducer in

@@ -22,7 +22,6 @@ import Purelib.Polynomial.Winding.Polygon.Stationary
 
 public import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.QuotientFreeOmega
 

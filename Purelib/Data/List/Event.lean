@@ -2,8 +2,6 @@ module
 public import Purelib.Measure.Weighted.Event
 public import Purelib.Data.List.BinaryPrefix.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib
 
 open Purelib.Data
@@ -40,17 +38,7 @@ end Purelib.Data.List
 end
 
 section
-section
 public section
-
-/-!
-# Finite counting and empirical measures
-
-A displayed sample list gives an exact rational counting content.  When its
-length is explicitly positive, uniform normalization gives an exact empirical
-distribution.  Probabilities are selected natural counts divided by the
-displayed finite sample size.
--/
 
 namespace Purelib.Data.List
 
@@ -81,24 +69,7 @@ end Purelib.Data.List
 
 end
 
-end
-
 section
-/-!
-# Finite Markov return estimates
-
-This module gives an executable finite substitute for the recurrence step in
-an ergodic argument.  A finite Markov path records exactly a supplied number
-of future states.  If every current state has at least a displayed rational
-chance `rate` to enter an event at the next step, then the probability of
-avoiding the event for `count` steps is at most `(1 - rate) ^ count`.
-
-The block form applies the same argument to an explicitly iterated transition
-after any supplied burn-in time.  It is therefore suitable for a finite
-transversal model: the geometry must provide a uniform block-hit certificate,
-while this file performs the probability and recurrence calculation.  There
-is no infinite path, stationary process, limit, or appeal to ergodicity.
--/
 
 public section
 
@@ -126,20 +97,6 @@ end Purelib.Data.List
 end
 
 section
-/-!
-# Stationary finite dynamics and occupation averages
-
-A finite transition preserves a displayed rational law when one exact step is
-evaluation-equivalent to the original law.  This module proves preservation
-at every supplied finite horizon and computes the exact expectation of a
-finite Markov-path occupation count and frequency.  A final Chebyshev theorem
-isolates the remaining dynamical input as the exact variance of that finite
-occupation frequency.
-
-This is a finite quantitative mean-ergodic interface, not an asymptotic
-ergodic theorem: every path, horizon, event, expectation, and variance is
-displayed finite rational data.
--/
 
 public section
 

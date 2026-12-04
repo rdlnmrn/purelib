@@ -68,6 +68,13 @@ theorem centeredBox_refines_enlarge {box : Box} {center : Canonical}
     Order.Arithmetic.sub_le_sub_direct inside.2.2.1 radiusBound,
     Order.Arithmetic.add_le_add_direct inside.2.2.2 radiusBound⟩
 
+/-- Two consecutive coordinate enlargements add their margins at the same original endpoints. -/
+theorem enlarge_add (box : Box) (first second : Rational)
+    (firstNonnegative : 0 ≤ first) (secondNonnegative : 0 ≤ second) :
+    (box.enlarge first firstNonnegative).enlarge second secondNonnegative =
+      box.enlarge (first + second) (add_nonneg firstNonnegative secondNonnegative) := by
+  apply Box.ext <;> dsimp only [enlarge] <;> ring1
+
 end Purelib.Geometry.Rational.Box
 
 end

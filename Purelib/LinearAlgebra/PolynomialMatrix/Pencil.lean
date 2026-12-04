@@ -78,13 +78,13 @@ theorem leading [Nontrivial K] (matrix : SquareMatrix K n) :
   constructor
   · intro row column
     by_cases same : row = column
-    · have equal := (entry row column).trans (if_pos same)
+    · have equal := (entry row column).trans (ite_eq_left same)
       exact Eq.mpr
         (congrArg (fun polynomial : DensePolynomial K => Leading.DegreeAtMost polynomial 1) equal)
         (Leading.LeadingTerm.subBelow
           (Leading.LeadingTerm.shift 1 (Leading.LeadingTerm.constant one_ne_zero))
           (constant_below _)).atMost
-    · have equal := (entry row column).trans (if_neg same)
+    · have equal := (entry row column).trans (ite_eq_right same)
       exact Eq.mpr
         (congrArg (fun polynomial : DensePolynomial K => Leading.DegreeAtMost polynomial 1) equal)
         (constant_below _).neg.toAtMost
@@ -93,12 +93,12 @@ theorem leading [Nontrivial K] (matrix : SquareMatrix K n) :
       intro same
       cases same
       exact Nat.lt_irrefl row.val belowDiagonal
-    have equal := (entry row column).trans (if_neg different)
+    have equal := (entry row column).trans (ite_eq_right different)
     exact Eq.mpr
       (congrArg (fun polynomial : DensePolynomial K => Leading.DegreeBelow polynomial 1) equal)
       (constant_below _).neg
   · intro index
-    have equal := (entry index index).trans (if_pos rfl)
+    have equal := (entry index index).trans (ite_eq_left rfl)
     exact Eq.mpr
       (congrArg (fun polynomial : DensePolynomial K => Leading.LeadingTerm polynomial 1 1) equal)
       (Leading.LeadingTerm.subBelow
@@ -130,9 +130,9 @@ theorem action (matrix : SquareMatrix K n) (value : K) (vector : Data.Vector K n
       rewrite [Evaluation.evalMatrix_apply, eval_entry]
       by_cases same : column = row
       · cases same
-        rewrite [if_pos rfl, if_pos rfl, sub_mul]
+        rewrite [ite_eq_left rfl, ite_eq_left rfl, sub_mul]
         rfl
-      · rewrite [if_neg same, if_neg (Ne.symm same), sub_mul, zero_mul]
+      · rewrite [ite_eq_right same, ite_eq_right (Ne.symm same), sub_mul, zero_mul]
         rfl
     _ = sumFin (fun column => if column = row then value * vector column else 0) -
         sumFin (fun column => matrix row column * vector column) := sumFin_sub _ _

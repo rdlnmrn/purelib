@@ -2,8 +2,9 @@ module
 
 import TestPurelib.Curves.Legendre.PeriodVariation.Sampling
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Stages
-import Purelib.Approximation.AccuracyRequest.Scaling
+import Purelib.Data.Rat.AccuracyRequest.Scaling
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Two residual payments on one actual later nonsquare-root observation
 
 The original fixture's full target certificate is retained. An additional
@@ -16,7 +17,6 @@ original comparison caches and actual indices retained.
 namespace TestPurelib.Curves.Legendre.PeriodVariation.Joint
 
 open Purelib
-open Purelib.Approximation
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Data.Gaussian

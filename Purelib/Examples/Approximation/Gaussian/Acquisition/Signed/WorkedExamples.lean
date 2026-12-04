@@ -1,13 +1,11 @@
 module
 public import Purelib.Examples.Approximation.Gaussian.Process.Imaginary.DelayedUnit
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Basic
-import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Rounding.Floor
 
 public import Purelib.Curves.Legendre.Acquisition.Gap
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

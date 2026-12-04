@@ -1,7 +1,6 @@
 module
 public import Purelib.Algebra.Field.ExplicitField
 import Init.Data.Int.Basic
-import Mathlib.Algebra.Group.Defs
 
 section
 @[expose] public section

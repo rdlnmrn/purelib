@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -16,6 +16,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -34,7 +37,6 @@ coefficient before multiplication by the complex path displacement.
 namespace Purelib.Integration.Program.Gaussian.Basic
 namespace RefinementProgram
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Integration.Program in
 set_option genInjectivity false in
@@ -49,12 +51,11 @@ structure SumModels (left right :
   /-- Each model allowance obeys quarter-radius decay at twice the sum of the original error scales. -/ aggregate_le :
     forall index,
     (model index).aggregateAllowance <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (2 * (left.errorScale + right.errorScale)) index
 
 constructive_injectivity SumModels
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Program in
@@ -101,16 +102,16 @@ sample and allowance certificates. -/
           Norm.Bounds.normSq_add_le_two ((left.model later).integralSample - (left.model earlier).integralSample)
             ((right.model later).integralSample - (right.model earlier).integralSample)
       _ <= 2 *
-            (Geometric.Basic.quarterRadius left.errorScale earlier +
-              Geometric.Basic.quarterRadius right.errorScale earlier) :=
+            (quarterRadius left.errorScale earlier +
+              quarterRadius right.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add (left.later_close order) (right.later_close order))
           (by decide)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
             (2 * (left.errorScale + right.errorScale)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := 2 * (left.centerBound + right.centerBound)
   centerBound_nonneg :=
@@ -137,7 +138,6 @@ open Purelib.Integration.Program in
         (right.model index).integralSample :=
   models.integral_eq index
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Program in
@@ -161,7 +161,7 @@ two original bounds. -/
   modelAllowance_le := by
     intro index
     rw [productSamplePath_aggregateAllowance]
-    exact Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       (Arithmetic.mul_nonneg_direct
         (by decide : (0 : Fraction.Rational) <= 2)
         (add_nonneg
@@ -185,35 +185,35 @@ two original bounds. -/
         ring1
     have firstBound :
         Basic.Canonical.normSq (leftLater - leftEarlier) * Basic.Canonical.normSq rightLater <=
-          Geometric.Basic.quarterRadius left.errorScale earlier *
+          quarterRadius left.errorScale earlier *
             right.centerBound := by
       calc
         Basic.Canonical.normSq (leftLater - leftEarlier) * Basic.Canonical.normSq rightLater <=
-            Geometric.Basic.quarterRadius left.errorScale earlier *
+            quarterRadius left.errorScale earlier *
               Basic.Canonical.normSq rightLater :=
           Arithmetic.mul_le_mul_of_nonneg_right_direct
             (left.later_close order) (Basic.Canonical.normSq_nonneg rightLater)
-        _ <= Geometric.Basic.quarterRadius left.errorScale earlier *
+        _ <= quarterRadius left.errorScale earlier *
               right.centerBound :=
           Arithmetic.mul_le_mul_of_nonneg_left_direct
             (right.sample_bounded later)
-            (Geometric.Basic.quarterRadius_nonneg
+            (quarterRadius_nonneg
               left.errorScale_nonneg earlier)
     have secondBound :
         Basic.Canonical.normSq leftEarlier * Basic.Canonical.normSq (rightLater - rightEarlier) <=
           left.centerBound *
-            Geometric.Basic.quarterRadius right.errorScale earlier := by
+            quarterRadius right.errorScale earlier := by
       calc
         Basic.Canonical.normSq leftEarlier * Basic.Canonical.normSq (rightLater - rightEarlier) <=
             Basic.Canonical.normSq leftEarlier *
-              Geometric.Basic.quarterRadius right.errorScale earlier :=
+              quarterRadius right.errorScale earlier :=
           Arithmetic.mul_le_mul_of_nonneg_left_direct
             (right.later_close order) (Basic.Canonical.normSq_nonneg leftEarlier)
         _ <= left.centerBound *
-              Geometric.Basic.quarterRadius right.errorScale earlier :=
+              quarterRadius right.errorScale earlier :=
           Arithmetic.mul_le_mul_of_nonneg_right_direct
             (left.sample_bounded earlier)
-            (Geometric.Basic.quarterRadius_nonneg
+            (quarterRadius_nonneg
               right.errorScale_nonneg earlier)
     rw [productSamplePath_integralSample,
       productSamplePath_integralSample,
@@ -232,19 +232,19 @@ two original bounds. -/
               Basic.Canonical.normSq leftEarlier * Basic.Canonical.normSq (rightLater - rightEarlier)) := by
         rw [Basic.Canonical.normSq_mul, Basic.Canonical.normSq_mul]
       _ <= 2 *
-            (Geometric.Basic.quarterRadius left.errorScale earlier *
+            (quarterRadius left.errorScale earlier *
                 right.centerBound +
               left.centerBound *
-                Geometric.Basic.quarterRadius right.errorScale earlier) :=
+                quarterRadius right.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add firstBound secondBound) (by decide)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
             (2 *
               (left.errorScale * right.centerBound +
                 left.centerBound * right.errorScale)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := left.centerBound * right.centerBound
   centerBound_nonneg :=
@@ -270,5 +270,63 @@ open Purelib.Integration.Program in
 end RefinementProgram
 
 end Purelib.Integration.Program.Gaussian.Basic
+
+end
+
+public section
+
+namespace Purelib.Integration.Program.Gaussian.Basic.RefinementProgram.SumModels
+
+open Purelib.Data.Rat
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat.Fraction.Order
+open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
+open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
+
+/-- Construct the actual sum models from both retained original singleton cell sequences.
+
+Each new stage is the unit-cell sum of the two supplied cells. Their exact
+original-model equations derive sample addition and the original sum
+program's geometric allowance; no source admission or output equality is
+an input.
+-/
+def ofCells (left right : RefinementProgram) (leftCells rightCells : Nat → CellModel)
+    (leftOriginal : ∀ stage, (left.model stage).cells = [leftCells stage])
+    (rightOriginal : ∀ stage, (right.model stage).cells = [rightCells stage]) : SumModels left right where
+  model := fun stage => ⟨[CellModel.add (leftCells stage) (rightCells stage)]⟩
+  integral_eq := by
+    intro stage
+    have first : left.model stage = ⟨[leftCells stage]⟩ := congrArg PathModel.mk (leftOriginal stage)
+    have last : right.model stage = ⟨[rightCells stage]⟩ := congrArg PathModel.mk (rightOriginal stage)
+    rewrite [PathModel.singleton_integralSample, CellModel.add_integralSample, first, last,
+      PathModel.singleton_integralSample, PathModel.singleton_integralSample]
+    rfl
+  aggregate_le := by
+    intro stage
+    have first : left.model stage = ⟨[leftCells stage]⟩ := congrArg PathModel.mk (leftOriginal stage)
+    have last : right.model stage = ⟨[rightCells stage]⟩ := congrArg PathModel.mk (rightOriginal stage)
+    have firstBound := left.modelAllowance_le stage
+    have lastBound := right.modelAllowance_le stage
+    rewrite [first, PathModel.singleton_aggregateAllowance] at firstBound
+    rewrite [last, PathModel.singleton_aggregateAllowance] at lastBound
+    have combined := Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (Arithmetic.add_le_add_direct firstBound lastBound) (by decide : (0 : Rational) ≤ 2)
+    rewrite [PathModel.singleton_aggregateAllowance, CellModel.add_weightedAllowance,
+      quarterRadius_eq_mul_pow]
+    rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow] at combined
+    have factor (left right decay : Rational) :
+        2 * (left * decay + right * decay) = 2 * (left + right) * decay := by ring1
+    exact combined.trans_eq (factor _ _ _)
+
+/-- The sum-model constructor retains the exact new cell built from the supplied two original stage cells. -/
+theorem ofCells_model (left right : RefinementProgram) (leftCells rightCells : Nat → CellModel)
+    (leftOriginal : ∀ stage, (left.model stage).cells = [leftCells stage])
+    (rightOriginal : ∀ stage, (right.model stage).cells = [rightCells stage]) (stage : Nat) :
+    (ofCells left right leftCells rightCells leftOriginal rightOriginal).model stage =
+      ⟨[CellModel.add (leftCells stage) (rightCells stage)]⟩ := by
+  unfold ofCells
+  rfl
+
+end Purelib.Integration.Program.Gaussian.Basic.RefinementProgram.SumModels
 
 end

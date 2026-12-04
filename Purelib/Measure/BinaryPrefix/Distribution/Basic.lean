@@ -12,18 +12,7 @@ public import Purelib.Measure.Content.Normalization.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Weighted.Event
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -73,7 +62,7 @@ theorem rawExtensionDistribution_atoms_length (stem :
   rw [rawExtensionDistribution,
     Content.normalize_atoms_length]
   simp only [-eq_self, -iff_self, BinaryPrefix.rawExtensionContent, BinaryPrefix.rawPrefixContent, Map.length_map,
-    List.BinaryPrefix.rawExtensions_length]; try rfl
+    List.BinaryPrefix.rawExtensions_length]; rfl
 
 /-- An extension event has probability equal to its original extension-content mass divided by the stem weight. -/
 theorem rawExtensionDistribution_probability
@@ -137,7 +126,7 @@ open Purelib.Measure in
 theorem fairDepthDistribution_atoms_length (depth : Nat) :
     (fairDepthDistribution depth).atoms.length = 2 ^ depth := by
   simp only [-eq_self, -iff_self, fairDepthDistribution, Map.length_map,
-    List.BinaryPrefix.rawExtensions_length]; try rfl
+    List.BinaryPrefix.rawExtensions_length]; rfl
 
 end Purelib.Measure.BinaryPrefix
 

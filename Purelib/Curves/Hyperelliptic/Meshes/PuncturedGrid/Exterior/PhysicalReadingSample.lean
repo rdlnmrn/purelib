@@ -2,15 +2,12 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Integration.Polynomial.Rectangle.SampleReadback
@@ -20,7 +17,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalSideOwnerRequest
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Batteries.Logic
 import Init.Prelude
@@ -35,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -52,7 +47,6 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -86,7 +80,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrenc
 open Purelib.Riemann.Normalization
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
-open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
 open Purelib.Data.Rat.Fraction.Compatibility

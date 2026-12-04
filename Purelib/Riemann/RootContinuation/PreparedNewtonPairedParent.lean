@@ -16,7 +16,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.RootIsolation.State.Raw
 
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandRefinement
 public import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 
 public section

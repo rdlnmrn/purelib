@@ -9,17 +9,12 @@ public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
-import Purelib.Polynomial.Dense.Multiplication
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
 import Purelib.Tactic.Ring
-import Mathlib.Algebra.NeZero
-import Mathlib.Algebra.GroupWithZero.NeZero
-import Mathlib.Algebra.Order.IsBotOne
 
 open Purelib.Polynomial.Dense.Basic
 

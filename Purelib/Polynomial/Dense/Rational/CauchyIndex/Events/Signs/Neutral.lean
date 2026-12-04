@@ -108,7 +108,7 @@ neutral full chain certifies a zero event with formal numerator sign zero. -/
   unfold FiniteSign.eventIndex2
   repeat first
     | rewrite [FiniteSign.leftEndpointIndex2]
-    | rewrite [if_neg denominatorNonzero]
+    | rewrite [ite_eq_right denominatorNonzero]
   exact Eq.refl _
 
 /-- A fixed nonzero numerator and neutral recursive tail represent the sole possibly nonzero first-chain event; no root

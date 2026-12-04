@@ -10,9 +10,7 @@ import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.RootIsolation.Track.Newton.Refinement
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

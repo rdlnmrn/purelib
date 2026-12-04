@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -47,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -173,14 +171,14 @@ theorem
     have bound := Arithmetic.sub_le_sub_direct (unit (Fin.last fragment.vertices)).2 (unit 0).1
     rw [show (1 : Fraction.Rational) - 0 = 1 by ring1] at bound
     simpa only [OwnedFragments.OwnedFragment.width,
-      PairedFragmentArea.parameterStep, direction, if_pos (Eq.refl true),
+      PairedFragmentArea.parameterStep, direction, ite_eq_left (Eq.refl true),
       -eq_self, -iff_self] using bound
   | false =>
     have bound := Arithmetic.sub_le_sub_direct (unit 0).2 (unit (Fin.last fragment.vertices)).1
     rw [show (1 : Fraction.Rational) - 0 = 1 by ring1] at bound
     simpa only [OwnedFragments.OwnedFragment.width,
-      PairedFragmentArea.parameterStep, direction, if_neg (by
-          decide : ¬ false = true), if_pos (Eq.refl true), -eq_self, -iff_self] using bound
+      PairedFragmentArea.parameterStep, direction, ite_eq_right (by
+          decide : ¬ false = true), ite_eq_left (Eq.refl true), -eq_self, -iff_self] using bound
 
 /-- The retained common-source fragment trace density is nonnegative. -/
 theorem

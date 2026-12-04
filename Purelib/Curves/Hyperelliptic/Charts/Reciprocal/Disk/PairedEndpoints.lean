@@ -17,7 +17,6 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularEndpoints
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SheetAlignment
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal

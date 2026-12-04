@@ -10,12 +10,6 @@ public import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Geometry.Rational.Box.Band.Basic
-import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
-import Purelib.Polynomial.Winding.Box.Basic
-
 open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
 
 open Purelib.Data.Rat

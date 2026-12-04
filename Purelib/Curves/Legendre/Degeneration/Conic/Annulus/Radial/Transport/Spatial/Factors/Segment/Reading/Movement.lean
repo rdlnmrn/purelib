@@ -1,15 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Product
-import Purelib.Data.Gaussian.Norm.SquareResidual
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Values.Sampling
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.Ring
 
 /-! # Paid movement of actual retained physical factor products
 
@@ -50,24 +46,18 @@ variable {time : Fraction.Rational} {inside : FixedRootBoxPath.Inside time}
 
 /-- Original paid factor observations and the one retained full-product Reading on their identical paired states. -/
 @[expose] def Samples (reading : Reading completed time inside)
-    (unitAccuracy normalAccuracy : Approximation.AccuracyRequest) :=
-  Σ unit : ResidualObservation reading.values.unitRoot unitAccuracy,
-    Σ normal : ResidualObservation reading.values.normalRoot normalAccuracy,
-      { product : Equivalence.Observation.Reading reading.values.value //
-          product = unit.productReading normal reading.values.value reading.values.value_eq }
+    (unitAccuracy normalAccuracy : Data.Rat.AccuracyRequest) :=
+  Values.Samples reading.values unitAccuracy normalAccuracy
 
 namespace Samples
 
 variable {reading : Reading completed time inside}
-variable {unitAccuracy normalAccuracy : Approximation.AccuracyRequest}
+variable {unitAccuracy normalAccuracy : Data.Rat.AccuracyRequest}
 
 /-- Request each supplied original factor once and retain its actual paired-product state, witness and radius. -/
 def build (reading : Reading completed time inside)
-    (unitAccuracy normalAccuracy : Approximation.AccuracyRequest) : Samples reading unitAccuracy normalAccuracy :=
-  let unit := CertifiedSquareRoot.Sampling.request reading.values.unitRoot unitAccuracy
-  let normal := CertifiedSquareRoot.Sampling.request reading.values.normalRoot normalAccuracy
-  let product := unit.productReading normal reading.values.value reading.values.value_eq
-  ⟨unit, normal, product, rfl⟩
+    (unitAccuracy normalAccuracy : Data.Rat.AccuracyRequest) : Samples reading unitAccuracy normalAccuracy :=
+  Values.Samples.build reading.values unitAccuracy normalAccuracy
 
 /-- Read the identical original cofactor residual observation and its complete comparison/state cache. -/
 @[expose] def unit (samples : Samples reading unitAccuracy normalAccuracy) := samples.1
@@ -83,15 +73,19 @@ theorem product_eq (samples : Samples reading unitAccuracy normalAccuracy) :
     samples.product = samples.unit.productReading samples.normal reading.values.value reading.values.value_eq :=
   samples.2.2.property
 
+/-- The original cofactor refinement remains in the original signed site square. -/
+private theorem unit_refines_box (reading : Reading completed time inside) :
+    reading.unit.track.initial.box.Refines (UnitRoot.box site) := by
+  have original := reading.unit_refines
+  rw [actual.data.source_eq, UnitRoot.Transport.source_box] at original
+  exact original
+
 /-- Every actual cofactor candidate remains in the unchanged original signed reference-root square. -/
 theorem unit_inside (samples : Samples reading unitAccuracy normalAccuracy)
     {state : optParam reading.values.unitRoot.value.name.process.State samples.unit.state} {candidate : Canonical}
     (possible : reading.values.unitRoot.value.name.process.Possible state candidate) :
-    (UnitRoot.box site).Contains candidate := by
-  have initial := CertifiedSquareRoot.Sampling.candidate_in_initial_box reading.unit reading.values.unitRoot_eq possible
-  have original := reading.unit_refines.contains initial
-  rewrite [actual.data.source_eq, UnitRoot.Transport.source_box] at original
-  exact original
+    (UnitRoot.box site).Contains candidate :=
+  Values.Samples.cofactor_inside samples (unit_refines_box reading) possible
 
 /-- Every actual normalized candidate retains the exact original seed's signed-square containment. -/
 theorem normal_inside (samples : Samples reading unitAccuracy normalAccuracy)
@@ -99,25 +93,14 @@ theorem normal_inside (samples : Samples reading unitAccuracy normalAccuracy)
     (possible : reading.values.normalRoot.value.name.process.Possible state candidate) :
     (Box.Square.Centered.Affine.centeredSquare
       (Parameter.sourcePoint site parameter (Waist.direction quarter first)).ordinate
-      anchor.seed.separation.radius anchor.seed.separation.positive.le).Contains candidate := by
-  have initial := CertifiedSquareRoot.Sampling.candidate_in_initial_box reading.normal
-    reading.values.normalRoot_eq possible
-  have original := reading.normal_refines.contains initial
-  rewrite [anchor.seed.box_eq] at original
-  exact original
+      anchor.seed.separation.radius anchor.seed.separation.positive.le).Contains candidate :=
+  Values.Samples.ordinate_inside samples anchor.seed reading.normal_refines possible
 
 /-- The same actual normalized candidate has a twenty-radius-squared norm ceiling from the retained source square. -/
 theorem normal_normSq_le (samples : Samples reading unitAccuracy normalAccuracy) {candidate : Canonical}
     (possible : reading.values.normalRoot.value.name.process.Possible samples.normal.state candidate) :
-    Norm.Basic.normSq candidate ≤ 20 * anchor.seed.separation.radius ^ 2 := by
-  let center := (Parameter.sourcePoint site parameter (Waist.direction quarter first)).ordinate
-  have displacement := Box.Square.Centered.centeredSquare_normSq_sub_center_le center
-    anchor.seed.separation.positive.le (samples.normal_inside possible)
-  have sum := Norm.Bounds.normSq_add_le_two (candidate - center) center
-  rewrite [show candidate - center + center = candidate by ring1] at sum
-  exact (sum.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct displacement anchor.seed.separation.norm_le)
-    (by decide +kernel))).trans_eq (by ring1)
+    Norm.Basic.normSq candidate ≤ 20 * anchor.seed.separation.radius ^ 2 :=
+  Values.Samples.ordinate_normSq_le samples anchor.seed reading.normal_refines possible
 
 /-- The actual cofactor candidate obeys the original signed square's endpoint-based norm ceiling. -/
 theorem unit_normSq_le (samples : Samples reading unitAccuracy normalAccuracy) {candidate : Canonical}
@@ -128,49 +111,29 @@ theorem unit_normSq_le (samples : Samples reading unitAccuracy normalAccuracy) {
 /-- Every actual candidate in the stored paired-product state has the same positive full-ordinate norm floor. -/
 theorem candidate_normSq_lower (samples : Samples reading unitAccuracy normalAccuracy) {candidate : Canonical}
     (possible : reading.values.value.name.process.Possible samples.product.state candidate) :
-    anchor.seed.separation.radius ^ 2 / 4 ≤ Norm.Basic.normSq candidate := by
-  rewrite [samples.product_eq, ResidualObservation.productReading_state] at possible
-  rcases samples.unit.product_components samples.normal reading.values.value reading.values.value_eq possible with
-    ⟨unit, normal, unitPossible, normalPossible, equality⟩
-  have unitLower := (UnitRoot.zeroSide site).margin_le_normSq_sub (samples.unit_inside unitPossible)
-  rewrite [UnitRoot.zeroSide_margin, Basic.sub_zero] at unitLower
-  have normalLower := anchor.seed.separation.zero.margin_le_normSq_sub (samples.normal_inside normalPossible)
-  rewrite [anchor.seed.separation.zero_margin, Basic.sub_zero] at normalLower
-  rewrite [equality, Norm.Basic.normSq_mul]
-  have lower := Arithmetic.mul_le_mul_direct unitLower normalLower
-    (Arithmetic.sq_nonneg_direct _) (Norm.Basic.normSq_nonneg _)
-  exact (show anchor.seed.separation.radius ^ 2 / 4 =
-    (1 / 4 : Fraction.Rational) * anchor.seed.separation.radius ^ 2 by
-      rewrite [Fraction.Field.div_eq_mul_inv_direct (anchor.seed.separation.radius ^ 2) 4,
-        Fraction.Field.div_eq_mul_inv_direct 1 4, Fraction.Field.one_mul]
-      exact Fraction.Field.mul_comm _ _).trans_le lower
+    anchor.seed.separation.radius ^ 2 / 4 ≤ Norm.Basic.normSq candidate :=
+  Values.Samples.candidate_normSq_lower samples anchor.seed (unit_refines_box reading)
+    reading.normal_refines possible
 
 end Samples
 
 variable {lastTime : Fraction.Rational} {lastInside : FixedRootBoxPath.Inside lastTime}
 variable {firstReading : Reading completed time inside} {lastReading : Reading completed lastTime lastInside}
-variable {firstUnit firstNormal lastUnit lastNormal : Approximation.AccuracyRequest}
+variable {firstUnit firstNormal lastUnit lastNormal : Data.Rat.AccuracyRequest}
 
 /-- The paid cofactor movement includes both original residual tolerances and the actual spatial displacement. -/
 @[expose] def unitMovement : Fraction.Rational :=
-  4 * (firstUnit.tolerance + lastUnit.tolerance) +
-    2 * Norm.Basic.normSq (segment.pointAt time - segment.pointAt lastTime)
+  Values.unitMovement (segment.pointAt time) (segment.pointAt lastTime) firstUnit lastUnit
 
 /-- The normalized movement retains both paid residuals, the actual spatial sensitivity and the original sum floor. -/
 @[expose] def normalMovement : Fraction.Rational :=
-  (4 * (firstNormal.tolerance + lastNormal.tolerance) +
-    2 * ((Fraction.Cast.fromInt 801 / 64) * Norm.Basic.normSq (halfGap site parameter) *
-      Norm.Basic.normSq (segment.pointAt time - segment.pointAt lastTime))) /
-        (4 * anchor.seed.separation.radius ^ 2)
+  Values.normalMovement site parameter (anchor.seed.separation.radius ^ 2)
+    (segment.pointAt time) (segment.pointAt lastTime) firstNormal lastNormal
 
 /-- The full-product movement budget uses the same original two factor movements and signed-square magnitude bounds. -/
 @[expose] def productMovement : Fraction.Rational :=
-  2 * ((UnitRoot.box site).normSqBound *
-    normalMovement (time := time) (lastTime := lastTime) (anchor := anchor) (segment := segment)
-      (firstNormal := firstNormal) (lastNormal := lastNormal) +
-      (20 * anchor.seed.separation.radius ^ 2) *
-        unitMovement (time := time) (lastTime := lastTime) (segment := segment)
-          (firstUnit := firstUnit) (lastUnit := lastUnit))
+  Values.productMovement site parameter (anchor.seed.separation.radius ^ 2)
+    (segment.pointAt time) (segment.pointAt lastTime) firstUnit firstNormal lastUnit lastNormal
 
 namespace Samples
 
@@ -199,16 +162,11 @@ theorem unit_distance_le_from (leftSamples : Samples previousReading firstUnit f
     Norm.Basic.normSq (firstCandidate - lastCandidate) ≤
       unitMovement (time := time) (lastTime := lastTime) (segment := segment)
         (firstUnit := firstUnit) (lastUnit := lastUnit) := by
-  have firstResidual := leftSamples.unit.residual_lt (by rewrite [leftSamples.unit.observation_eq]; exact firstPossible)
-  have lastResidual := rightSamples.unit.residual_lt (by rewrite [rightSamples.unit.observation_eq]; exact lastPossible)
-  exact Norm.SquareResidual.distance_le
-    (UnitRoot.box_sum_lower site (leftSamples.unit_inside firstPossible) (rightSamples.unit_inside lastPossible))
-    firstResidual.le lastResidual.le (by
-      have radicands := (Clearance.cofactor_distance site
-        (previousSegment.pointAt previousTime) (segment.pointAt lastTime)).le
-      have displacement := congrArg
-        (fun point : Canonical => Norm.Basic.normSq (point - segment.pointAt lastTime)) point_eq
-      exact radicands.trans_eq displacement)
+  have moved := Values.Samples.cofactor_distance_le leftSamples rightSamples
+    (unit_refines_box previousReading) (unit_refines_box lastReading) firstPossible lastPossible
+  unfold unitMovement
+  rw [point_eq] at moved
+  exact moved
 
 /-- Distinct physical preparations retain the same normalized signed Seed floor and paid spatial movement. -/
 theorem normal_distance_le_from (leftSamples : Samples previousReading firstUnit firstNormal)
@@ -221,27 +179,14 @@ theorem normal_distance_le_from (leftSamples : Samples previousReading firstUnit
     Norm.Basic.normSq (firstCandidate - lastCandidate) ≤
       normalMovement (time := time) (lastTime := lastTime) (anchor := anchor) (segment := segment)
         (firstNormal := firstNormal) (lastNormal := lastNormal) := by
-  have firstResidual := leftSamples.normal.residual_lt (by
-    rewrite [leftSamples.normal.observation_eq]
-    exact firstPossible)
-  have lastResidual := rightSamples.normal.residual_lt (by
-    rewrite [rightSamples.normal.observation_eq]
-    exact lastPossible)
-  exact Norm.SquareResidual.distance_le_of_sum_lower
-    (Arithmetic.mul_pos_direct (by decide +kernel)
-      (Arithmetic.pow_pos_direct anchor.seed.separation.positive 2))
-    (anchor.seed.separation.sum_normSq_lower
-      (leftSamples.normal_inside firstPossible) (rightSamples.normal_inside lastPossible))
-    firstResidual.le lastResidual.le
-    (by
-      have radicands := Clearance.normalized_distance_le site parameter (Waist.direction quarter first) anchor.regular
-        (previousSegment.pointAt_contains previousWithin previousTime previousInside)
-        (segment.pointAt_contains within lastTime lastInside)
-      have displacement := congrArg
-        (fun point : Canonical =>
-          (Fraction.Cast.fromInt 801 / 64) * Norm.Basic.normSq (halfGap site parameter) *
-            Norm.Basic.normSq (point - segment.pointAt lastTime)) point_eq
-      exact radicands.trans_eq displacement)
+  have moved := Values.Samples.ordinate_distance_le leftSamples rightSamples anchor.seed
+    (Waist.direction quarter first) anchor.regular
+    (previousSegment.pointAt_contains previousWithin previousTime previousInside)
+    (segment.pointAt_contains within lastTime lastInside)
+    previousReading.normal_refines lastReading.normal_refines firstPossible lastPossible
+  unfold normalMovement
+  rw [point_eq] at moved
+  exact moved
 
 /-- Actual products from distinct physical preparations obey the retained target segment movement.
 
@@ -259,36 +204,15 @@ theorem candidates_distance_le_from (leftSamples : Samples previousReading first
     Norm.Basic.normSq (firstCandidate - lastCandidate) ≤
       productMovement (time := time) (lastTime := lastTime) (anchor := anchor) (segment := segment)
         (firstUnit := firstUnit) (firstNormal := firstNormal) (lastUnit := lastUnit) (lastNormal := lastNormal) := by
-  rewrite [leftSamples.product_eq, ResidualObservation.productReading_state] at firstPossible
-  rewrite [rightSamples.product_eq, ResidualObservation.productReading_state] at lastPossible
-  rcases leftSamples.unit.product_components leftSamples.normal previousReading.values.value
-    previousReading.values.value_eq firstPossible with
-      ⟨firstCofactor, firstOrdinate, firstCofactorPossible, firstOrdinatePossible, firstEq⟩
-  rcases rightSamples.unit.product_components rightSamples.normal lastReading.values.value
-    lastReading.values.value_eq lastPossible with
-      ⟨lastCofactor, lastOrdinate, lastCofactorPossible, lastOrdinatePossible, lastEq⟩
-  have unitClose := leftSamples.unit_distance_le_from rightSamples point_eq
-    firstCofactorPossible lastCofactorPossible
-  have normalClose := leftSamples.normal_distance_le_from rightSamples point_eq
-    firstOrdinatePossible lastOrdinatePossible
-  have firstUpper := leftSamples.unit_normSq_le firstCofactorPossible
-  have lastUpper := rightSamples.normal_normSq_le lastOrdinatePossible
-  have difference : firstCandidate - lastCandidate =
-      firstCofactor * (firstOrdinate - lastOrdinate) + (firstCofactor - lastCofactor) * lastOrdinate := by
-    rewrite [firstEq, lastEq]
-    ring1
-  rewrite [difference]
-  have triangle := Norm.Bounds.normSq_add_le_two
-    (firstCofactor * (firstOrdinate - lastOrdinate)) ((firstCofactor - lastCofactor) * lastOrdinate)
-  rewrite [Norm.Basic.normSq_mul, Norm.Basic.normSq_mul] at triangle
-  have normalTerm := Arithmetic.mul_le_mul_direct firstUpper normalClose
-    (Norm.Basic.normSq_nonneg _) ((Norm.Basic.normSq_nonneg _).trans firstUpper)
-  have unitTerm := Arithmetic.mul_le_mul_direct unitClose lastUpper
-    (Norm.Basic.normSq_nonneg _) ((Norm.Basic.normSq_nonneg _).trans unitClose)
-  exact (triangle.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct normalTerm unitTerm) (by decide +kernel))).trans_eq (by
-      unfold productMovement
-      ring1)
+  have moved := Values.Samples.candidates_distance_le leftSamples rightSamples anchor.seed
+    (Waist.direction quarter first) anchor.regular
+    (previousSegment.pointAt_contains previousWithin previousTime previousInside)
+    (segment.pointAt_contains within lastTime lastInside)
+    (unit_refines_box previousReading) (unit_refines_box lastReading)
+    previousReading.normal_refines lastReading.normal_refines firstPossible lastPossible
+  unfold productMovement
+  rw [point_eq] at moved
+  exact moved
 
 end PreviousSegment
 

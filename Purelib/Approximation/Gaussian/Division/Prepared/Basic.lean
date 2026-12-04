@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation
 

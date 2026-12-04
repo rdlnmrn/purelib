@@ -7,9 +7,9 @@ public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Computed finite localization of polynomial approximation samples
 
@@ -59,7 +59,7 @@ structure Preparation (polynomial : CoefficientPolynomial) (original : Geometric
   /-- The retained residual scale is nonnegative. -/
   residualScale_nonnegative : 0 ≤ residualScale
   /-- Every original sample satisfies the original polynomial's retained geometric residual budget. -/
-  residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index
+  residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index
 
 constructive_injectivity Preparation
 
@@ -73,7 +73,7 @@ executing a decomposition or factor-isolation producer. -/
 @[expose] def ofFactors (polynomial : CoefficientPolynomial)
     (decomposition : Squarefree.Decomposition polynomial.normalize)
     (source : GeometricApproximation) (residualScale : Rational) (scaleNonnegative : 0 ≤ residualScale)
-    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index)
+    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index)
     (factors : Multiplicity.Preparation decomposition) : Preparation polynomial source :=
   let roots := CoherentRoot.Multiplicity.Family.ofPreparation factors.factors
   ⟨source, rfl, decomposition, factors, roots, residualScale, scaleNonnegative, residual⟩
@@ -82,7 +82,7 @@ executing a decomposition or factor-isolation producer. -/
 @[expose] def ofDecomposition (polynomial : CoefficientPolynomial)
     (decomposition : Squarefree.Decomposition polynomial.normalize)
     (source : GeometricApproximation) (residualScale : Rational) (scaleNonnegative : 0 ≤ residualScale)
-    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index) :
+    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index) :
     Preparation polynomial source :=
   ofFactors polynomial decomposition source residualScale scaleNonnegative residual
     (Multiplicity.Preparation.ofDecomposition decomposition)
@@ -91,7 +91,7 @@ executing a decomposition or factor-isolation producer. -/
 theorem ofDecomposition_decomposition (polynomial : CoefficientPolynomial)
     (decomposition : Squarefree.Decomposition polynomial.normalize)
     (source : GeometricApproximation) (residualScale : Rational) (scaleNonnegative : 0 ≤ residualScale)
-    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index) :
+    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index) :
     (ofDecomposition polynomial decomposition source residualScale scaleNonnegative residual).decomposition =
       decomposition := rfl
 
@@ -112,7 +112,7 @@ def decompose (polynomial : CoefficientPolynomial) (degreePositive : 0 < polynom
 /-- Prepare the original coefficient decomposition, factor data and root caches once from a positive-degree program. -/
 def ofResidual (polynomial : CoefficientPolynomial) (degreePositive : 0 < polynomial.natDegree)
     (source : GeometricApproximation) (residualScale : Rational) (scaleNonnegative : 0 ≤ residualScale)
-    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index) :
+    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index) :
     Preparation polynomial source :=
   let decomposition := decompose polynomial degreePositive
   ofDecomposition polynomial decomposition source residualScale scaleNonnegative residual
@@ -126,7 +126,7 @@ theorem ofFactors_eq_ofResidual (polynomial : CoefficientPolynomial) (degreePosi
     (decomposition : Squarefree.Decomposition polynomial.normalize)
     (decompositionEq : decomposition = decompose polynomial degreePositive)
     (source : GeometricApproximation) (residualScale : Rational) (scaleNonnegative : 0 ≤ residualScale)
-    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index)
+    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index)
     (factors : Multiplicity.Preparation decomposition)
     (factorsEq : factors = Multiplicity.Preparation.ofDecomposition decomposition) :
     ofFactors polynomial decomposition source residualScale scaleNonnegative residual factors =
@@ -138,7 +138,7 @@ theorem ofFactors_eq_ofResidual (polynomial : CoefficientPolynomial) (degreePosi
 /-- An authenticated original residual preparation keeps each original same-index factor constructor. -/
 theorem factor_eq_ofResidual (polynomial : CoefficientPolynomial) (degreePositive : 0 < polynomial.natDegree)
     (source : GeometricApproximation) (residualScale : Rational) (scaleNonnegative : 0 ≤ residualScale)
-    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ Basic.quarterRadius residualScale index)
+    (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius residualScale index)
     (preparation : Preparation polynomial source)
     (same : preparation = ofResidual polynomial degreePositive source residualScale scaleNonnegative residual)
     (index : Fin preparation.factors.entries.length) :
@@ -171,7 +171,7 @@ structure Observation (preparation : Preparation polynomial original) (current :
   index_le : index ≤ current +
     (Nat.log2 (Data.Rat.Rounding.Floor.ceilNat (preparation.residualScale / target)) + 1)
   /-- The actual returned stage meets the retained original residual-budget stopping condition. -/
-  budgetSmall : Basic.quarterRadius preparation.residualScale index < target
+  budgetSmall : quarterRadius preparation.residualScale index < target
   /-- The original displayed sample is stored once at that same finite index. -/
   sample : Canonical
   /-- The retained point is the reading of the same stored original program at that index. -/
@@ -196,7 +196,7 @@ def observe (preparation : Preparation polynomial original) (current : Nat) {eps
   let targetPositive := preparation.factors.threshold_positive epsilonPositive
   let index := Search.firstQuarterBelow preparation.residualScale current target
   let sample := preparation.source.sample index
-  have budgetSmall : Basic.quarterRadius preparation.residualScale index < target :=
+  have budgetSmall : quarterRadius preparation.residualScale index < target :=
     Search.firstQuarterBelow_accurate preparation.residualScale preparation.residualScale_nonnegative
       current target targetPositive
   have residualSmall : normSq (polynomial.normalize.eval sample) < target := by
@@ -228,7 +228,7 @@ theorem Observation.later_residualSmall {preparation : Preparation polynomial or
     normSq (polynomial.normalize.eval (preparation.source.sample later)) < observation.target := by
   rewrite [Dense.Basic.DensePolynomial.eval_normalize]
   exact (preparation.residual later).trans_lt
-    ((Basic.quarterRadius_antitone preparation.residualScale_nonnegative order).trans_lt observation.budgetSmall)
+    ((quarterRadius_antitone preparation.residualScale_nonnegative order).trans_lt observation.budgetSmall)
 
 /-- Localize a later original sample using the successful observation's same target and original factor caches. -/
 def Observation.localizeLater {preparation : Preparation polynomial original}

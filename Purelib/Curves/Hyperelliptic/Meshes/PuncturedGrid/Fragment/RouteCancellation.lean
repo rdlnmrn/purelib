@@ -21,7 +21,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WordJun
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -38,7 +37,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
@@ -55,7 +53,6 @@ import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularExteriorBoundary
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.RootOwnerFrames

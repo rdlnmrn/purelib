@@ -3,7 +3,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -181,11 +180,11 @@ public theorem axis_consecutive (mesh : ObservationMesh cuts box) (vertical : Bo
   cases vertical with
   | false =>
     have equal := mesh.partition.x.consecutive before.val bound
-    simpa only [← next, axisIntervals, if_pos (rfl : true = true), if_neg Bool.false_ne_true, -eq_self,
+    simpa only [← next, axisIntervals, ite_eq_left (rfl : true = true), ite_eq_right Bool.false_ne_true, -eq_self,
       -iff_self] using equal.symm
   | true =>
     have equal := mesh.partition.y.consecutive before.val bound
-    simpa only [← next, axisIntervals, if_pos (rfl : true = true), if_neg Bool.false_ne_true, -eq_self,
+    simpa only [← next, axisIntervals, ite_eq_left (rfl : true = true), ite_eq_right Bool.false_ne_true, -eq_self,
       -iff_self] using equal.symm
 
 end Purelib.Geometry.Rectangle.SourceIntervals

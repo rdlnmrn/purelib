@@ -110,6 +110,12 @@ theorem dyadic_target_of_eq (depth : Nat) (left right : Endpoint)
     getElem_congr (congrArg (List.cons left) factory) rfl index.succ.isLt
   exact same.trans (dyadic_target depth left right original)
 
+/-- The actual final bounded vertex retains the complete original finalTarget Endpoint. -/
+theorem finalTarget_vertex : (first : Endpoint) → (rest : List Endpoint) →
+    (first :: rest)[(Fin.last rest.length).val]'(Fin.last rest.length).isLt = finalTarget first rest
+  | _, [] => rfl
+  | _, following :: rest => finalTarget_vertex following rest
+
 end Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 
 end

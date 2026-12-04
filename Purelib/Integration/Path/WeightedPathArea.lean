@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Norm.Weighted
 
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

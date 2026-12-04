@@ -13,13 +13,11 @@ import Purelib.Approximation.Rational.Request.Sixth
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Gap
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Init.Core
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Gaussian.Basic

@@ -14,7 +14,6 @@ import Purelib.RootIsolation.Track.Basic
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
@@ -26,7 +25,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free degree-sharp maximality

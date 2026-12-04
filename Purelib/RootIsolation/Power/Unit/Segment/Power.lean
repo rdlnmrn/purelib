@@ -8,7 +8,6 @@ import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Clearance.Pair.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 public import Purelib.RootIsolation.Power.Unit.Box

@@ -3828,7 +3828,8 @@ Taylor coefficient identify the displayed parameter-independent clearance. -/
       rootDiameterPositive).clearance.bound =
         predictedClearance segment rootDiameter := by
   unfold state
-  rw [Basic.SeparatedRestartInput.centeredStateWithMajorant_clearance_bound]
+  dsimp only
+  rewrite (config := {transparency := .default}) [Basic.SeparatedRestartInput.centeredStateWithMajorant_clearance_bound]
   unfold predictedClearance Square.Separated.separatedNewtonDominanceMargin
     Square.Bounds.newtonErrorBudget
   rw [ClearSheetContinuation.squareRootDerivativeSeparation_margin]

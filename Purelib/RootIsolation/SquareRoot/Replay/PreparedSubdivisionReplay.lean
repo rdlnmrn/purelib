@@ -6,7 +6,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 public import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Cache
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

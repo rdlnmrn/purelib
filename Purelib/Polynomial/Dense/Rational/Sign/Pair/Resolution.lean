@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Rational.Sign.Interval.Prepare
 public import Purelib.Polynomial.Clearance.Pair.Operations
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

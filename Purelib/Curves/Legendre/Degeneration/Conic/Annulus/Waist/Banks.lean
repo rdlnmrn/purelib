@@ -246,6 +246,11 @@ private theorem castCertificate_value {first last : Canonical} (equal : first = 
   cases equal
   rfl
 
+section RetainedBankReading
+
+-- Keep the original cofactor index at its named conic-coordinate boundary.
+attribute [local irreducible] Conic.Point.base
+
 set_option genInjectivity false in
 /-- Both geometric bank lifts at one retained direction, constructed with the identical cached cofactor certificate.
 
@@ -271,6 +276,8 @@ structure Reading {site : Fin 2} {parameter : Canonical} (original : UnitVertex)
   opposite : NamedEquivalent returned.value.name forward.value.neg.name
 
 constructive_injectivity Reading
+
+end RetainedBankReading
 
 namespace Reading
 

@@ -42,8 +42,13 @@ theorem add_sample (first : SamplePrefix left) (second : SamplePrefix right) (in
       (Process.add left.toProcess right.toProcess) (show Nat × Nat from (0, 0)) index).1 +
     right.sample (Process.Sampling.stateAt
       (Process.add left.toProcess right.toProcess) (show Nat × Nat from (0, 0)) index).2
-  rewrite [first.add_state second index, first.sample_eq, second.sample_eq]
-  rfl
+  let original : Nat × Nat :=
+    Process.Sampling.stateAt (Process.add left.toProcess right.toProcess) (show Nat × Nat from (0, 0)) index
+  calc
+    _ = first.sample original.1 + second.sample original.2 :=
+      congrArg (fun state : Nat × Nat => first.sample state.1 + second.sample state.2)
+        (first.add_state second index)
+    _ = _ := congrArg₂ (· + ·) (first.sample_eq original.1) (second.sample_eq original.2)
 
 end Purelib.Approximation.Gaussian.Sequence.SamplePrefix
 

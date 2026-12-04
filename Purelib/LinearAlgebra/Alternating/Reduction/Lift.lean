@@ -6,7 +6,6 @@ public import Purelib.LinearAlgebra.Alternating.Reduction.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Alternating.UnitPivot.Lift
 import Purelib.LinearAlgebra.Matrix.Shear.Integral.Lift
-import Mathlib.Tactic.Linter.Lint
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
 

@@ -54,8 +54,8 @@ public theorem indicator_mul (index : Fin n) (amount : K) (values : Fin n
     _ = sumFin (fun position => if position = index then amount * values position else 0) := by
       apply sumFin_congr; intro position
       by_cases same : position = index
-      · rw [if_pos same, if_pos same]
-      · rw [if_neg same, if_neg same, zero_mul]
+      · rw [ite_eq_left same, ite_eq_left same]
+      · rw [ite_eq_right same, ite_eq_right same, zero_mul]
     _ = _ := sumFin_ite_eq index _
 
 open _root_.Purelib.LinearAlgebra.Vector.Weighted (indicator_mul weighted)
@@ -100,13 +100,13 @@ theorem weighted_removePivot (weights : Fin n → K) (values : Vec K n) (pivot :
 theorem removePivot_other (weights : Fin n → K) (values : Vec K n) (pivot position : Fin n)
     (different : position ≠ pivot) :
     removePivot weights values pivot position = values position := by
-  rewrite [removePivot, bump_apply, if_neg different]
+  rewrite [removePivot, bump_apply, ite_eq_right different]
   exact add_zero _
 
 /-- The selected pivot loses exactly the original cached weighted value. -/
 theorem removePivot_same (weights : Fin n → K) (values : Vec K n) (pivot : Fin n) :
     removePivot weights values pivot pivot = values pivot - weighted weights values := by
-  rewrite [removePivot, bump_apply, if_pos rfl]
+  rewrite [removePivot, bump_apply, ite_eq_left rfl]
   ring1
 
 /-- A vector already in the weighted kernel is retained as the complete same vector. -/
@@ -114,11 +114,13 @@ theorem removePivot_of_zero (weights : Fin n → K) (values : Vec K n) (pivot : 
     (zero : weighted weights values = 0) : removePivot weights values pivot = values := by
   apply Purelib.Data.Vector.Basic.vector_ext
   intro position
-  rewrite [removePivot, zero, neg_zero, bump_apply]
+  rewrite [removePivot, zero]
+  dsimp only
+  rewrite [neg_zero, bump_apply]
   by_cases same : position = pivot
-  · rewrite [if_pos same]
+  · rewrite [ite_eq_left same]
     exact add_zero _
-  · rewrite [if_neg same]
+  · rewrite [ite_eq_right same]
     exact add_zero _
 
 /-- Matching weighted values and all nonpivot entries identify the complete original vectors.
@@ -134,9 +136,9 @@ theorem eq_of_weighted_eq_of_other (weights : Fin n → K) (left right : Vec K n
     rewrite [bump_apply]
     by_cases selected : position = pivot
     · subst position
-      rewrite [if_pos rfl]
+      rewrite [ite_eq_left rfl]
       ring1
-    · rewrite [if_neg selected]
+    · rewrite [ite_eq_right selected]
       exact (other position selected).symm.trans (add_zero _).symm
   have weightedUpdate := congrArg (weighted weights) rightUpdate
   rewrite [weighted_bump, unit, mul_one] at weightedUpdate

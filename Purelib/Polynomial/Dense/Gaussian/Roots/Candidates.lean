@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 import Purelib.Polynomial.Dense.Rational.RootCandidates
 import Purelib.Data.List.FilterMap
 import Purelib.Data.List.Flatten
-import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 
 /-!
@@ -38,7 +37,7 @@ private theorem promote_root {p : CoefficientPolynomial} (root : ExactRoot p) :
   cases root with
   | mk point equation =>
       unfold promote
-      rewrite [dif_pos equation]
+      rewrite [dite_eq_left equation]
       rfl
 
 /-- Enumerate every exact Gaussian-rational root from the actual retained coordinate eliminants.

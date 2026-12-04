@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Unit
 public import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Build

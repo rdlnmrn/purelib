@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 public import Purelib.Polynomial.Geometry.PolynomialPathDiagnostics
 import Purelib.Elab.Deriving.Repr
@@ -320,7 +319,7 @@ its margin is not positive. -/
 /-- Retained safety certificates force the exact checker result to be accepted. -/
 theorem check_complete (data : Data prepared segment) (safe : data.Safe) :
     data.check = .accepted safe := by
-  rw [check, dif_pos safe.denominatorPositive, dif_pos
+  rw [check, dite_eq_left safe.denominatorPositive, dite_eq_left
     safe.radicandPositive]
 
 end

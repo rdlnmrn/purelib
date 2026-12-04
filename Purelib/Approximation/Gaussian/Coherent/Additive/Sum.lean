@@ -1,5 +1,6 @@
 module
 public import Purelib.Approximation.Gaussian.Arithmetic.Add
+public import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -76,3 +77,24 @@ def sumList_append (first second : List
 end Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 
 end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Coherent.Additive.Sum
+
+/-- Sum a retained finite list of signed multiples of the same original period value.
+
+The integer coefficient is the ordered finite sum of the supplied signed
+counts. The comparison composes the original operational additions without
+replacing the period value or deriving an integer from its exponential.
+-/
+def sumList_intMultiple (value : CoherentNamed) : (counts : List Int) →
+    NamedEquivalent (sumList (counts.map (fun count => Multiple.intMultiple count value))).name
+      (Multiple.intMultiple (counts.foldr Int.add 0) value).name
+  | [] => NamedEquivalent.refl _
+  | count :: remaining =>
+      (Congruence.coherentAdd_respects _ _ _ _ (NamedEquivalent.refl _)
+        (sumList_intMultiple value remaining)).trans
+          (Multiple.intMultiple_add value count (remaining.foldr Int.add 0)).symm
+
+end Purelib.Approximation.Gaussian.Coherent.Additive.Sum

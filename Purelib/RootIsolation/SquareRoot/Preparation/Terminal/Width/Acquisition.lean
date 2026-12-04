@@ -6,8 +6,8 @@ import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # New acquisitions with internally paid physical widths
 
 Both candidate depths include the computed positive width request's finite
@@ -182,9 +182,9 @@ theorem required_le_depth (retained : WidthAcquisition (within := within) (owner
 /-- The actual retained request list meets the positive physical width request internally. -/
 theorem widthsFit (retained : WidthAcquisition (within := within) (owner := owner) budget request) :
     Subdivision.WidthsFit request.tolerance zeroEndpoint retained.acquired.requests := by
-  have depthBound := Geometric.Basic.quarterRadius_antitone
+  have depthBound := quarterRadius_antitone
     (by decide +kernel : (0 : Fraction.Rational) ≤ 1) retained.required_le_depth
-  have paid : Geometric.Basic.quarterRadius 1 retained.required < request.tolerance := by
+  have paid : quarterRadius 1 retained.required < request.tolerance := by
     rewrite [retained.required_eq]
     exact Geometric.Search.firstQuarterBelow_accurate 1 (by decide +kernel) 0 request.tolerance request.positive
   exact Subdivision.WidthsFit.mono (depthBound.trans paid.le) zeroEndpoint retained.acquired.requests
@@ -203,26 +203,26 @@ theorem requestsFit (retained : WidthAcquisition (within := within) (owner := ow
     (Fraction.Order.Basic.le_refl _)
   rcases retained.depth_eq with preferred | safeEq
   · rewrite [preferred]
-    exact (Geometric.Basic.quarterRadius_antitone nonnegative
+    exact (quarterRadius_antitone nonnegative
       (Data.Nat.Order.le_max_left _ _)).trans budget.preferred_movement
   · rewrite [safeEq]
     have old := budget.trace.leafSmall.le.trans (Fraction.Order.Basic.min_le_right _ _)
     rewrite [budget.trace.leafVariation_eq] at old
-    exact (Geometric.Basic.quarterRadius_antitone nonnegative (Data.Nat.Order.le_max_left _ _)).trans old
+    exact (quarterRadius_antitone nonnegative (Data.Nat.Order.le_max_left _ _)).trans old
 
 /-- The actual chosen depth also preserves the original primitive bounds' common-neighborhood payment. -/
 theorem meshSmall (retained : WidthAcquisition (within := within) (owner := owner) budget request) :
-    Geometric.Basic.quarterRadius (Canonical.normSq (finish - start)) retained.acquired.depth <
+    quarterRadius (Canonical.normSq (finish - start)) retained.acquired.depth <
       budget.bounds.radius ^ 2 := by
   rcases retained.depth_eq with preferred | safeEq
   · rewrite [preferred]
-    exact (Geometric.Basic.quarterRadius_antitone (Canonical.normSq_nonneg _)
+    exact (quarterRadius_antitone (Canonical.normSq_nonneg _)
       (Data.Nat.Order.le_max_left _ _)).trans_lt budget.preferred.small
   · rewrite [safeEq]
     have depth : budget.mesh.depth ≤ safeDepth budget retained.required := by
       rewrite [← budget.depth_eq]
       exact Data.Nat.Order.le_max_left _ _
-    exact (Geometric.Basic.quarterRadius_antitone (Canonical.normSq_nonneg _) depth).trans_lt budget.mesh.small
+    exact (quarterRadius_antitone (Canonical.normSq_nonneg _) depth).trans_lt budget.mesh.small
 
 /-- Construct the original primitive Mesh view at the actual selected depth with the same unchanged Bounds owner. -/
 def mesh (retained : WidthAcquisition (within := within) (owner := owner) budget request) :

@@ -15,6 +15,10 @@ zero transients and a coupled repeated-root startup row.
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Polynomial.Laurent.Basic (LaurentPolynomial)
 open Polynomial.Laurent.Normalization (Normalized)

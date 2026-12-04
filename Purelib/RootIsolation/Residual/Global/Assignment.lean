@@ -28,7 +28,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Newton.Restart.Seed.Track
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -144,9 +143,9 @@ public theorem residualThreshold_pos
     (epsilonPositive : 0 < epsilon) :
     0 < residualThreshold input sample epsilon := by
   by_cases inside : (Box.largeSquareBox p).Contains sample
-  · rw [residualThreshold, if_pos inside]
+  · rw [residualThreshold, ite_eq_left inside]
     exact insideResidualTarget_pos input epsilonPositive
-  · rw [residualThreshold, if_neg inside]
+  · rw [residualThreshold, ite_eq_right inside]
     exact Bounds.outsideResidualThreshold_pos input.degreePositive
 
 set_option genInjectivity false in

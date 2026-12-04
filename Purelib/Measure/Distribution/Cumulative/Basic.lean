@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.AlmostEverywhere
 public import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Event.RationalOrder

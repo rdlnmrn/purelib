@@ -14,17 +14,10 @@ public import Purelib.Polynomial.Winding.Box.Grid.Central.Build
 public import Purelib.RootIsolation.Newton.Extraction.Initial.Build
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Lattice
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Refinement.Basic

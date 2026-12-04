@@ -12,7 +12,6 @@ public import Purelib.RootIsolation.Curve.Boundary.Profile.Separation
 public import Purelib.RootIsolation.Curve.Event.Profile.Residual.Lift
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -21,17 +20,14 @@ import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Chart.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
-import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Boundary.Event.Basic
 import Purelib.RootIsolation.Curve.Chart.Analysis
-import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 import Purelib.RootIsolation.Sturm.Track.Basic

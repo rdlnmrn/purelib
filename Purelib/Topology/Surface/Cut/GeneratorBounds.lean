@@ -15,7 +15,6 @@ import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Vector.Basic
-import Mathlib.Data.Nat.Init
 
 open Purelib.Data.List
 

@@ -1,12 +1,12 @@
 module
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Nat.Subtraction
+import Purelib.Data.Nat.Induction
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Division.Basic
 public import Purelib.Polynomial.Dense.Rational.Basic
 
-import Mathlib.Data.List.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Field
@@ -24,6 +24,7 @@ namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 
 open Purelib
 open Purelib.Data.Rat
+open Purelib.Data.Nat
 open Purelib.Polynomial
 
 public section
@@ -82,7 +83,7 @@ theorem Sturm.signedRemainderChainFuel_succ_of_degreeCount_le :
             let dm := Basic.DensePolynomial.divMod p q
             if dm.remainder.isZero then [p, q]
             else p :: Sturm.signedRemainderChainFuel 0 q (-dm.remainder)) = [p]
-      rewrite [if_pos qTrue]
+      rewrite [ite_eq_left qTrue]
       exact Eq.refl _
   | succ fuel inductionHypothesis =>
       intro p q enough
@@ -97,14 +98,14 @@ theorem Sturm.signedRemainderChainFuel_succ_of_degreeCount_le :
             if dm.remainder.isZero then [p, q]
             else p :: Sturm.signedRemainderChainFuel fuel q (-dm.remainder)
       by_cases qTrue : q.isZero = true
-      · rewrite [if_pos qTrue, if_pos qTrue]
+      · rewrite [ite_eq_left qTrue, ite_eq_left qTrue]
         exact Eq.refl _
       · have qFalse := Data.Bool.Decide.bool_eq_false_of_not_eq_true q.isZero qTrue
-        rewrite [if_neg qTrue, if_neg qTrue]
+        rewrite [ite_eq_right qTrue, ite_eq_right qTrue]
         by_cases remainderTrue : (Basic.DensePolynomial.divMod p q).remainder.isZero = true
-        · rewrite [if_pos remainderTrue, if_pos remainderTrue]
+        · rewrite [ite_eq_left remainderTrue, ite_eq_left remainderTrue]
           exact Eq.refl _
-        · rewrite [if_neg remainderTrue, if_neg remainderTrue]
+        · rewrite [ite_eq_right remainderTrue, ite_eq_right remainderTrue]
           apply congrArg (List.cons p)
           apply inductionHypothesis q (-((Basic.DensePolynomial.divMod p q).remainder))
           have remainderDegree := Basic.DensePolynomial.divMod_remainder_degreeCount_lt p q qFalse
@@ -177,16 +178,16 @@ theorem Sturm.signedRemainderChainWF_eq (p q : Basic.CoordinatePolynomial) :
       else p :: Sturm.signedRemainderChainFuel (-dm.remainder).degreeCount q (-dm.remainder)
   by_cases qTrue : q.isZero = true
   · have degreeZero := Basic.DensePolynomial.degreeCount_eq_zero_of_isZero qTrue
-    rewrite [degreeZero, Sturm.signedRemainderChainFuel_zero, if_pos qTrue]
+    rewrite [degreeZero, Sturm.signedRemainderChainFuel_zero, ite_eq_left qTrue]
     exact Eq.refl _
   · have qFalse := Data.Bool.Decide.bool_eq_false_of_not_eq_true q.isZero qTrue
     have degreePositive := Basic.DensePolynomial.degreeCount_pos_of_isZero_false qFalse
     obtain ⟨qDegree, degreeEq⟩ := Nat.exists_eq_succ_of_ne_zero degreePositive.ne'
-    rewrite [degreeEq, Sturm.signedRemainderChainFuel_succ, if_neg qTrue, if_neg qTrue]
+    rewrite [degreeEq, Sturm.signedRemainderChainFuel_succ, ite_eq_right qTrue, ite_eq_right qTrue]
     by_cases remainderTrue : (Basic.DensePolynomial.divMod p q).remainder.isZero = true
-    · rewrite [if_pos remainderTrue, if_pos remainderTrue]
+    · rewrite [ite_eq_left remainderTrue, ite_eq_left remainderTrue]
       exact Eq.refl _
-    · rewrite [if_neg remainderTrue, if_neg remainderTrue]
+    · rewrite [ite_eq_right remainderTrue, ite_eq_right remainderTrue]
       apply congrArg (List.cons p)
       exact Sturm.signedRemainderChainFuel_stable qDegree q
         (-((Basic.DensePolynomial.divMod p q).remainder)) (by
@@ -263,13 +264,13 @@ theorem signedRemainderChain_eq_cons (p q : Basic.CoordinatePolynomial) :
   change ∃ tail, Sturm.signedRemainderChainWF p q = p :: tail
   have unfolded := Sturm.signedRemainderChainWF_eq p q
   by_cases qTrue : q.isZero = true
-  · rewrite [if_pos qTrue] at unfolded
+  · rewrite [ite_eq_left qTrue] at unfolded
     exact ⟨[], unfolded⟩
-  · rewrite [if_neg qTrue] at unfolded
+  · rewrite [ite_eq_right qTrue] at unfolded
     by_cases remainderTrue : (Basic.DensePolynomial.divMod p q).remainder.isZero = true
-    · rewrite [if_pos remainderTrue] at unfolded
+    · rewrite [ite_eq_left remainderTrue] at unfolded
       exact ⟨[q], unfolded⟩
-    · rewrite [if_neg remainderTrue] at unfolded
+    · rewrite [ite_eq_right remainderTrue] at unfolded
       exact ⟨Sturm.signedRemainderChainWF q (-((Basic.DensePolynomial.divMod p q).remainder)), unfolded⟩
 
 /-- With a represented nonzero second member, the signed chain exposes its
@@ -286,15 +287,15 @@ theorem signedRemainderChain_step_of_second_nonzero
   have qNotTrue : q.isZero ≠ true := by
     intro qTrue
     exact Bool.noConfusion (qNonzero.symm.trans qTrue)
-  rewrite [Sturm.signedRemainderChain, Sturm.signedRemainderChainWF_eq, if_neg qNotTrue]
+  rewrite [Sturm.signedRemainderChain, Sturm.signedRemainderChainWF_eq, ite_eq_right qNotTrue]
   by_cases remainderTrue : (Basic.DensePolynomial.divMod p q).remainder.isZero = true
   · have nextTrue : (-((Basic.DensePolynomial.divMod p q).remainder)).isZero = true := by
       rewrite [Basic.DensePolynomial.isZero_neg]
       exact remainderTrue
-    rewrite [if_pos remainderTrue, Sturm.signedRemainderChain,
-      Sturm.signedRemainderChainWF_eq, if_pos nextTrue]
+    rewrite [ite_eq_left remainderTrue, Sturm.signedRemainderChain,
+      Sturm.signedRemainderChainWF_eq, ite_eq_left nextTrue]
     exact Eq.refl _
-  · rewrite [if_neg remainderTrue]
+  · rewrite [ite_eq_right remainderTrue]
     exact Eq.refl _
 
 /-- A nonzero constant-degree second member ends the finite signed chain
@@ -315,7 +316,7 @@ theorem signedRemainderChain_eq_pair_of_second_degreeCount_one
     Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ remainderCount)
   have remainderTrue := Basic.DensePolynomial.isZero_true_of_degreeCount_eq_zero countZero
   have unfolded := Sturm.signedRemainderChainWF_eq p q
-  rewrite [if_neg qNotTrue, if_pos remainderTrue] at unfolded
+  rewrite [ite_eq_right qNotTrue, ite_eq_left remainderTrue] at unfolded
   exact unfolded
 
 /-- If the first member has smaller degree, its normalization is exactly the
@@ -340,9 +341,9 @@ theorem signedRemainderChain_eq_cons_of_degree_lt
     intro normalizedTrue
     exact Bool.noConfusion (normalizedNonzero.symm.trans normalizedTrue)
   rewrite [Sturm.signedRemainderChain, Sturm.signedRemainderChainWF_eq,
-    if_neg qNotTrue]
+    ite_eq_right qNotTrue]
   dsimp only
-  rewrite [division.2, if_neg normalizedNotTrue]
+  rewrite [division.2, ite_eq_right normalizedNotTrue]
   exact Eq.refl _
 
 /-- Every emitted member is represented nonzero when the first two are.
@@ -354,22 +355,22 @@ theorem signedRemainderChainWF_all_nonzero {p q : Basic.CoordinatePolynomial}
     (hp : p.isZero = false) (hq : q.isZero = false) :
     ∀ polynomial ∈ Sturm.signedRemainderChainWF p q, polynomial.isZero = false := by
   generalize hn : q.degreeCount = n
-  induction n using Nat.strong_induction_on generalizing p q with
-  | h n ih =>
+  induction n using Induction.strong generalizing p q with
+  | step n ih =>
       intro polynomial member
       have qNotTrue : q.isZero ≠ true := by
         intro qTrue
         exact Bool.noConfusion (hq.symm.trans qTrue)
-      rewrite [Sturm.signedRemainderChainWF_eq, if_neg qNotTrue] at member
+      rewrite [Sturm.signedRemainderChainWF_eq, ite_eq_right qNotTrue] at member
       by_cases remainderTrue : (Basic.DensePolynomial.divMod p q).remainder.isZero = true
-      · rewrite [if_pos remainderTrue] at member
+      · rewrite [ite_eq_left remainderTrue] at member
         cases member with
         | head => exact hp
         | tail _ tailMember =>
             cases tailMember with
             | head => exact hq
             | tail _ impossible => nomatch impossible
-      · rewrite [if_neg remainderTrue] at member
+      · rewrite [ite_eq_right remainderTrue] at member
         cases member with
         | head => exact hp
         | tail _ tailMember =>

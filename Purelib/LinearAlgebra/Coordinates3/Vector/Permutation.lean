@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 
 public import Purelib.LinearAlgebra.Coordinates3.Vector
 

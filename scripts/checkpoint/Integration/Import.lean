@@ -30,7 +30,7 @@ open Purelib.Integration.Program.Gaussian
 
 open Purelib.Data (Json)
 open Purelib.Data.String
-open scoped Purelib.Data.List Purelib.Data.Range Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List Purelib.Data.Range Purelib.Data.List
 
 public section
 
@@ -42,6 +42,12 @@ Receipts and their fresh-source flags are deliberately not imported.
 -/
 
 namespace IntegrationCheckpoint
+/-- Use the original byte equality for checkpoint names and serialized fields. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+-- Compare complete retained UTF-8 through the original native String decision.
+local notation "sameText" => (fun left right : String => @decide (left = right) (String.decEq left right))
 
 set_option genInjectivity false in
 /-- A certified checkpoint-format or source-identity mismatch.
@@ -75,9 +81,17 @@ structure ImportOrigin where
   /-- The resolved original source-store directory. -/ sourceDirectory : String
   /-- The retained original source-store manifest. -/ sourceManifest : Manifest
   /-- The retained destination manifest for this explicit import. -/ destinationManifest : Manifest
-deriving Json.ToJson, Json.FromJson, BEq
+deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity ImportOrigin
+
+/-- Compare the original directory and both retained manifests in field order. -/
+def instBEqImportOrigin.beq (left right : ImportOrigin) : Bool :=
+  sameText left.sourceDirectory right.sourceDirectory &&
+    (left.sourceManifest == right.sourceManifest && left.destinationManifest == right.destinationManifest)
+
+/-- Import-origin equality retains the exact source directory and both original manifests. -/
+instance instBEqImportOrigin : BEq ImportOrigin := ⟨instBEqImportOrigin.beq⟩
 
 set_option genInjectivity false in
 /-- The completed numerical import work and its explicit verification scope.
@@ -105,7 +119,7 @@ overwrite, and only an absent file is written. -/
     (path : System.FilePath) (value : α) : IO Unit := do
   if ← path.pathExists then
     let retained : α ← loadJson path
-    unless jsonText retained == jsonText value do
+    unless sameText (jsonText retained) (jsonText value) do
       throw (IO.userError s!"{path}: existing imported data differ; refusing to overwrite")
   else saveJson path value
 
@@ -122,7 +136,7 @@ The decimal index must round-trip to the original filename component. -/
     | [number, "cells"] => some number
     | _ => none
   let index ← toNat? number
-  if number == toString index then some index else none
+  if sameText number (toString index) then some index else none
 
 set_option backward.match.sparseCases false in
 /-- Parse a canonical cell index from an individual JSON cell filename.
@@ -133,7 +147,7 @@ index must round-trip to its original filename component. -/
   let ["cell", suffix] := splitOn name "-" | none
   let [number, "json"] := splitOn suffix "." | none
   let index ← toNat? number
-  if number == toString index then some index else none
+  if sameText number (toString index) then some index else none
 
 /-- Check and import a complete numerical model and its exact cached reply.
 
@@ -153,7 +167,7 @@ Reject replies without complete models and retain any existing destination only 
     else pure (CachedModel.canonical (operations := Cached.Basic.modelOperations) model)
   if ← ((Purelib.System.FilePath.join destination (System.FilePath.mk (s!"model-{index}.cells.jsonl")))).pathExists then
     let retained ← loadModel destination index
-    unless (retained.cells.map (fun cell => jsonText (cellData cell))) ==
+    unless @List.beq String ⟨sameText⟩ (retained.cells.map (fun cell => jsonText (cellData cell)))
         (model.cells.map (fun cell => jsonText (cellData cell))) do
       throw (IO.userError s!"model {index}: existing imported cells differ; refusing to overwrite")
   else saveModel destination index model
@@ -201,7 +215,7 @@ loader here and are not falsely advertised as restored source state. -/
   let existing ← destination.pathExists
   if existing then
     let resolvedDestination ← IO.FS.realPath destination
-    if resolvedDestination == source then
+    if @decide _ (_root_.String.decEq resolvedDestination.toString source.toString) then
       throw (IO.userError "the import destination must differ from the original store")
   if existing && !(← originPath.pathExists) then
     throw (IO.userError "import requires a new destination or the same interrupted import")

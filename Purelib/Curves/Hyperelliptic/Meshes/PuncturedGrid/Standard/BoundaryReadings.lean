@@ -8,7 +8,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -34,8 +33,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WordJun
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RouteChartRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.List.Permutation
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Integration.PreparedRefinementPrograms
@@ -50,21 +47,16 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedStandar
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PathChartRoutes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedFaceChartRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentAxisGroups
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteEndpoints
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.GroupOwners
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WordPoints
-import Purelib.Riemann.Readings.PreparedPrimitiveRequestWeakening
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.SourceAncestry
 import Init.Data.List.Basic
 import Init.Data.List.OfFn
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -88,7 +80,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

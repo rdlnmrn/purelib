@@ -23,7 +23,6 @@ import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
 import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
-import Purelib.Riemann.RootContinuation.PreparedRootConnectedRefinements
 public import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -31,7 +30,6 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian
@@ -151,50 +149,69 @@ def subdivisionRootChain (curve : Basic.HyperellipticCurve genus) (differential 
   genus)
     {ambient : Box} {start finish : Basic.Canonical}
     (segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish)
-    (within : segment.WithinAmbient) (sheet : Fin 2) :
-    ∀ {left : Endpoint} {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-      (subdivision : Subdivision segment within left owner)
-      (centers : CenterStates curve differential sheet subdivision)
-      (_retained : Option (Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace.RootViews subdivision) := none),
+    (within : segment.WithinAmbient) (sheet : Fin 2)
+    {left : Endpoint} {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
+    (subdivision : Subdivision segment within left owner)
+    (centers : CenterStates curve differential sheet subdivision)
+    (_retained : Option (Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace.RootViews subdivision) := none) :
+    RootChain (centeredEdges curve differential sheet subdivision centers)
+      (ownerName owner) (ownerName subdivision.terminalOwner) :=
+  Subdivision.casesOn
+    (motive := fun _ owner subdivision =>
+      (centers : CenterStates curve differential sheet subdivision) →
+      Option (Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace.RootViews subdivision) →
       RootChain (centeredEdges curve differential sheet subdivision centers)
-        (ownerName owner) (ownerName subdivision.terminalOwner)
-  | _, _, .stop _ owner, _, none => .nil (Equivalence.NamedEquivalent.refl (ownerName owner))
-  | _, _, .next current owner request cached ordered small remaining, centers, none =>
-      let edge := edgeOfStep curve differential segment within current owner request cached ordered small sheet
-      let child : CenteredEdge curve differential := ⟨edge, centers.1⟩
-      .cons child edge.ownerRootEquivalent_baseQuery
-        ((subdivisionRootChain curve differential segment within sheet remaining centers.2).changeStart
-          (queryEquivalentAdvance edge))
-
-  | _, _, .stop _ owner, _, some _ => .nil (Equivalence.NamedEquivalent.refl (ownerName owner))
-  | _, _, .next current inherited request cached ordered small remaining, centers, some retained =>
-      let budget := retained.2.2.1
-      let fits := retained.2.2.2.1.down
-      let trace := retained.2.2.2.2.1
-      let views := retained.2.2.2.2.2
-      let view := views.1
-      let edge := edgeOfStep curve differential segment within current inherited request cached ordered small sheet
-      let child : CenteredEdge curve differential := ⟨edge, centers.1⟩
-      let originalSource := trace.path.stationaryHeadEquivalent view.source view.1.property view.source_point
-      let source : NamedEquivalent (ownerName inherited) (ownerName cached.preparedOwner) :=
-        Equivalence.NamedEquivalent.transport rfl view.source_name_eq originalSource
-      let entry : NamedEquivalent (ownerName inherited) (edge.rootName 0 edge.baseInside) :=
-        Equivalence.NamedEquivalent.transport rfl edge.rootName_zero_eq_cached.symm source
-      let originalRetention := view.moving.path.stationaryHeadEquivalent view.tail view.2.2.property
-        (view.tail_point.trans view.moving_point.symm)
-      let movingName : ownerName view.movingOwner = ownerName view.moving.owner :=
-        ownerName_eq_of_heq (congrArg curve.polynomial.eval view.moving_point).symm view.movingOwner_heq
-      let storedName := congrArg (fun owner => ownerName owner) remaining.sourceOwner_eq
-      let retention : NamedEquivalent (ownerName view.movingOwner) (ownerName remaining.sourceOwner) :=
-        Equivalence.NamedEquivalent.transport movingName.symm view.tail_name_eq originalRetention
-      let movingQuery : edge.rootName 1 (by decide) = ownerName view.movingOwner :=
-        edge.rootName_one_eq_transported.trans
-          (congrArg (fun owner => ownerName owner) view.movingOwner_eq).symm
-      let seam := Equivalence.NamedEquivalent.transport movingQuery.symm storedName retention
-      let following : Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace.RootViews remaining :=
-        ⟨retained.1, retained.2.1, budget, ⟨fits.2.2⟩, view.tailTrace, views.2⟩
-      let tail := subdivisionRootChain curve differential segment within sheet remaining centers.2 (some following)
-      .cons child entry (tail.changeStart seam)
+        (ownerName owner) (ownerName subdivision.terminalOwner))
+    subdivision
+    (fun _ owner _centers retained =>
+      Option.casesOn retained
+        (.nil (Equivalence.NamedEquivalent.refl (ownerName owner)))
+        (fun _ => .nil (Equivalence.NamedEquivalent.refl (ownerName owner))))
+    (fun current inherited request cached ordered small remaining centers retained =>
+      Option.casesOn retained
+        (
+          let edge := edgeOfStep curve differential segment within current inherited request cached ordered small sheet
+          let child : CenteredEdge curve differential := ⟨edge, centers.1⟩
+          .cons child edge.ownerRootEquivalent_baseQuery
+            ((subdivisionRootChain curve differential segment within sheet remaining centers.2).changeStart
+              (queryEquivalentAdvance edge))
+        )
+        (fun retained =>
+          Sigma.casesOn retained fun first retained =>
+            Sigma.casesOn retained fun last retained =>
+              Sigma.casesOn retained fun budget retained =>
+                Sigma.casesOn retained fun wrappedFits retained =>
+                  Sigma.casesOn retained fun trace views =>
+                    let fits := wrappedFits.down
+                    let view := views.1
+                    let edge := edgeOfStep curve differential segment within current inherited request cached
+                      ordered small sheet
+                    let child : CenteredEdge curve differential := ⟨edge, centers.1⟩
+                    let originalSource := trace.path.stationaryHeadEquivalent view.source view.1.property
+                      view.source_point
+                    let source : NamedEquivalent (ownerName inherited) (ownerName cached.preparedOwner) :=
+                      Equivalence.NamedEquivalent.transport rfl view.source_name_eq originalSource
+                    let entry : NamedEquivalent (ownerName inherited) (edge.rootName 0 edge.baseInside) :=
+                      Equivalence.NamedEquivalent.transport rfl edge.rootName_zero_eq_cached.symm source
+                    let originalRetention := view.moving.path.stationaryHeadEquivalent view.tail view.2.2.property
+                      (view.tail_point.trans view.moving_point.symm)
+                    let movingName : ownerName view.movingOwner = ownerName view.moving.owner :=
+                      ownerName_eq_of_heq (congrArg curve.polynomial.eval view.moving_point).symm view.movingOwner_heq
+                    let storedName := congrArg (fun owner => ownerName owner) remaining.sourceOwner_eq
+                    let retention : NamedEquivalent (ownerName view.movingOwner) (ownerName remaining.sourceOwner) :=
+                      Equivalence.NamedEquivalent.transport movingName.symm view.tail_name_eq originalRetention
+                    let movingQuery : edge.rootName 1 (by decide) = ownerName view.movingOwner :=
+                      edge.rootName_one_eq_transported.trans
+                        (congrArg (fun owner => ownerName owner) view.movingOwner_eq).symm
+                    let seam := Equivalence.NamedEquivalent.transport movingQuery.symm storedName retention
+                    let following : Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace.RootViews remaining :=
+                      ⟨first, last, budget, ⟨fits.2.2⟩, view.tailTrace, views.2⟩
+                    let tail := subdivisionRootChain curve differential segment within sheet
+                      remaining centers.2 (some following)
+                    .cons child entry (tail.changeStart seam)
+        ))
+    centers _retained
+termination_by structural subdivision
 
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in

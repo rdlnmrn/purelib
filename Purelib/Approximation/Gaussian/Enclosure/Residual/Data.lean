@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Norm.Comparison
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -50,10 +49,10 @@ theorem residualDecision_fields (ball :
         certificate.lowerSq = Data.Gaussian.Norm.Basic.normSq ball.center / 2 - ball.radiusSq := by
   unfold Residual.decide
   by_cases small : Residual.SmallBall ball target
-  · rw [dif_pos small]
+  · rw [dite_eq_left small]
     simpa only [Data.Bounds.smallUpper, Comparison.normSqFromReduced_eq, BallData.ofBall,
       Residual.SmallBall] using small
-  · rw [dif_neg small]
+  · rw [dite_eq_right small]
     refine ⟨?_, rfl⟩
     simpa only [Data.Bounds.smallUpper, Comparison.normSqFromReduced_eq, BallData.ofBall,
       Residual.SmallBall] using small

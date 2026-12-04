@@ -13,14 +13,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ConjugateTriangleAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity -- shake: keep
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.BandConjugateWindowTriangles
 import Purelib.Riemann.RootContinuation.NewtonBandWindowCells
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitSheets
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedTrianglePartition
 public import Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits
 
 public section
@@ -118,11 +116,12 @@ theorem fine_conjugate_triangles_selected (region : AnnularFaces grid index)
         TriangleReadings.conjugateArea left right
           (current.mesh.triangleIndex position sheet true) else 0) := by
     by_cases selected : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index)
-    · rw [if_pos (decide_eq_true selected), if_pos (decide_eq_true selected), if_pos selected, if_pos selected]
+    · rw [ite_eq_left (decide_eq_true selected), ite_eq_left (decide_eq_true selected), ite_eq_left selected,
+      ite_eq_left selected]
     · have noDecision : decide ((grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box
         index)) ≠ true :=
         fun accepted => selected (of_decide_eq_true accepted)
-      rw [if_neg noDecision, if_neg noDecision, if_neg selected, if_neg selected]
+      rw [ite_eq_right noDecision, ite_eq_right noDecision, ite_eq_right selected, ite_eq_right selected]
   refine Eq.trans ?_ (sumFin_congr decisionReadback).symm
   change (if (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index)
     then value position 0 + value position 1 else 0) =
@@ -134,7 +133,7 @@ theorem fine_conjugate_triangles_selected (region : AnnularFaces grid index)
         TriangleReadings.conjugateArea left right
           (current.mesh.triangleIndex position sheet true) else 0))
   by_cases selected : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index)
-  · rw [if_pos selected]
+  · rw [ite_eq_left selected]
     have each (sheet : Fin 2) :
         (if (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index) then
           TriangleReadings.conjugateArea left right
@@ -142,17 +141,17 @@ theorem fine_conjugate_triangles_selected (region : AnnularFaces grid index)
         (if (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index) then
           TriangleReadings.conjugateArea left right
             (current.mesh.triangleIndex position sheet true) else 0) = value position sheet := by
-      rw [if_pos selected, if_pos selected]
+      rw [ite_eq_left selected, ite_eq_left selected]
     rw [sumFin_congr each]
     rw [sumFin_succ, sumFin_succ]
     change value position 0 + value position 1 = value position 0 + (value position 1 + 0)
     rw [add_zero]
-  · rw [if_neg selected]
+  · rw [ite_eq_right selected]
     symm
     refine Eq.trans (b := sumFin (fun _ : Fin 2 => (0 : Gaussian.Basic.Canonical))) ?_
       FiniteSum.Fin.sumFin_zero
     apply sumFin_congr
     intro sheet
-    rw [if_neg selected, if_neg selected, add_zero]
+    rw [ite_eq_right selected, ite_eq_right selected, add_zero]
 
 end Purelib.Riemann.RootContinuation.NewtonBandConjugateWindowSelectedTriangles

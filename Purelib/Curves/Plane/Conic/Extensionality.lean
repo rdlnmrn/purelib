@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Geometry.Plane.Point.Basic
@@ -8,9 +7,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -19,7 +16,7 @@ open Purelib.Curves.Plane
 open Purelib.Geometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 15.8 and 15.9

@@ -31,7 +31,7 @@ import Purelib.Riemann.Integration.RectangularPrimitiveModels
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -239,6 +239,7 @@ section RetainedBlock
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Polynomial.Geometry.Grid
 
 variable {unitQuarter : UnitCircuitQuarter} {radiusPositive : (0 : Rational) < 2}
@@ -247,7 +248,7 @@ variable {regular : parameter ≠ criticalValue site} {current target : Endpoint
 variable {reading : ReadingAt actual current}
 variable {queried : {retained : ReadingAt actual target // QueryCache actual target retained}}
 variable {payment : (target.parameter - current.parameter) ^ 2 ≤
-  Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+  quarterRadius 1 7}
 variable {geometry : Geometry reading queried.val regular payment}
 variable {root : OwnerAt site parameter unitQuarter radiusPositive current}
 variable {agreed : InitialAgreement current reading root}
@@ -459,7 +460,7 @@ open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
 open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
 open Purelib.Riemann.Integration.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment (FragmentAccuracy)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_le_direct)
 open Purelib.Data.Rat.Fraction (Rational)

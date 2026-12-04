@@ -7,7 +7,7 @@
 -@[simp] protected theorem zero_min (a : Nat) : min 0 a = 0 := by
 -  simp [Nat.min_def]
 +@[simp] protected theorem zero_min (a : Nat) : min 0 a = 0 :=
-+  if_pos (Nat.zero_le a)
++  ite_eq_left (Nat.zero_le a)
  
  @[simp] protected theorem min_zero (a : Nat) : min a 0 = 0 := by
 -  simp [Nat.min_def]
@@ -27,8 +27,8 @@
 -  split <;> simp
 +  change (if a + b ≤ a + c then a + b else a + c) = a + (if b ≤ c then b else c)
 +  cases (inferInstance : Decidable (b ≤ c)) with
-+  | isTrue h => rw [if_pos h, if_pos (Nat.add_le_add_left h a)]
-+  | isFalse h => rw [if_neg h, if_neg (fun hc => h (Nat.le_of_add_le_add_left hc))]
++  | isTrue h => rw [ite_eq_left h, ite_eq_left (Nat.add_le_add_left h a)]
++  | isFalse h => rw [ite_eq_right h, ite_eq_right (fun hc => h (Nat.le_of_add_le_add_left hc))]
  
  @[simp] protected theorem mul_min_mul_right (a b c : Nat) : min (a * c) (b * c) = min a b * c := by
    by_cases h : 0 < c
@@ -43,8 +43,8 @@
 +  by_cases hab : a ≤ b
 +  · by_cases hba : b ≤ a
 +    · have same := Nat.le_antisymm hab hba; subst b; rfl
-+    · exact (if_pos hab).trans (if_neg hba).symm
-+  · exact (if_neg hab).trans (if_pos (Nat.le_of_not_ge hab)).symm
++    · exact (ite_eq_left hab).trans (ite_eq_right hba).symm
++  · exact (ite_eq_right hab).trans (ite_eq_left (Nat.le_of_not_ge hab)).symm
  instance : Std.Commutative (α := Nat) min := ⟨Nat.min_comm⟩
  
  protected theorem min_le_right (a b : Nat) : min a b ≤ b := by

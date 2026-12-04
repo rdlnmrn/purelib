@@ -5,7 +5,7 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -33,6 +33,8 @@ import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -53,14 +55,13 @@ open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
 open Purelib.Riemann.Integration.PreparedModelAccuracy (Coordinate)
 open Purelib.Riemann.Integration.PreparedPairedModelAccuracy (PairedRequest)
 open Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitives.Request (PrimitiveComparison)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 open Purelib.Approximation.Rational in
 /-- A scalar weight moves into the scale of the original quarter-radius sequence. -/
 theorem quarter_weight (weight scale : Coordinate) (index : Nat) :
     weight * quarterRadius scale index = quarterRadius (weight * scale) index := by
-  simp only [Geometric.Basic.quarterRadius_eq_mul_pow, -eq_self, -iff_self]
+  simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]
   ring1
 
 open Purelib.Approximation.Rational in
@@ -68,7 +69,7 @@ open Purelib.Data.Rat in
 /-- Quarter-radius values preserve the original ordering of their scales. -/
 theorem quarter_scale {first second : Coordinate} (order : first ≤ second) (index : Nat) :
     quarterRadius first index ≤ quarterRadius second index := by
-  simp only [Geometric.Basic.quarterRadius_eq_mul_pow, -eq_self, -iff_self]
+  simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct order
     (Arithmetic.pow_nonneg_direct (by decide) index)
 

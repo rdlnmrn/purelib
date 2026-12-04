@@ -5,7 +5,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Evaluation
 public import Purelib.Polynomial.Dense.Rational.AscendingInteger.Basic
 import Purelib.Polynomial.Dense.Rational.AscendingInteger.Certificate
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Algebra.Quadratic.TracePair.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
@@ -17,7 +16,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # A finite quadratic trace norm on integer coefficient lists

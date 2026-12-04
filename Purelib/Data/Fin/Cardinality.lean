@@ -3,8 +3,6 @@ import Purelib.Data.Fin.Remove
 import Purelib.Data.Fin
 import Purelib.Data.Nat.Addition
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Data.Nat
 
 /-!

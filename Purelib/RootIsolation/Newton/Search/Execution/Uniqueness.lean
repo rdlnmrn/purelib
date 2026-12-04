@@ -9,7 +9,6 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Tactic.QuotientFreeOmega
 
 /-! Exact rounded checks determine the retained numerical search history.
 The original remaining proposal count also bounds the runtime history length. -/

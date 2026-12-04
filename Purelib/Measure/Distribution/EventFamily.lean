@@ -2,14 +2,13 @@ module
 public import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Kernel.Basic
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Event.Family
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite event families

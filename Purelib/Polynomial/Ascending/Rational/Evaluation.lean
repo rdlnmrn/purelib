@@ -4,8 +4,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Ascending.Rational.Basic
 public import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -110,3 +108,53 @@ theorem scalarEvalCoefficients_shift (radius :
 end Purelib.Polynomial.Ascending.Rational.Evaluation
 
 end
+
+public section
+
+namespace Purelib.Polynomial.Ascending.Rational.Evaluation
+
+/-- The original affine coefficient table evaluates to the same supplied affine parameter. -/
+theorem scalarEval_linear (radius origin slope : Fraction.Rational) :
+    scalarEval radius (Basic.linear origin slope) = origin + slope * radius := by
+  change origin + radius * (slope + radius * 0) = origin + slope * radius
+  ring1
+
+/-- Scalar Horner evaluation reads the same coefficientwise scaling without changing its retained table. -/
+private theorem scalarEvalCoefficients_scale (radius factor : Fraction.Rational) : ∀ coefficients,
+    scalarEvalCoefficients radius (coefficients.map (factor * ·)) =
+      factor * scalarEvalCoefficients radius coefficients
+  | [] => by dsimp only [List.map, scalarEvalCoefficients]; ring1
+  | head :: tail => by
+      rewrite [List.map_cons, scalarEvalCoefficients, scalarEvalCoefficients,
+        scalarEvalCoefficients_scale radius factor tail]
+      ring1
+
+/-- Scalar evaluation preserves the original polynomial coefficient scaling operation. -/
+theorem scalarEval_scale (radius factor : Fraction.Rational) (polynomial : CoefficientPolynomial) :
+    scalarEval radius (Basic.scale factor polynomial) = factor * scalarEval radius polynomial :=
+  scalarEvalCoefficients_scale radius factor polynomial.coefficients
+
+/-- Scalar Horner evaluation reads the original finite convolution product. -/
+private theorem scalarEvalCoefficients_mul (radius : Fraction.Rational) : ∀ left right,
+    scalarEvalCoefficients radius (Basic.mulCoefficients left right) =
+      scalarEvalCoefficients radius left * scalarEvalCoefficients radius right
+  | [], _ => by dsimp only [Basic.mulCoefficients, scalarEvalCoefficients]; ring1
+  | head :: tail, right => by
+      rewrite [Basic.mulCoefficients, scalarEvalCoefficients_add, scalarEvalCoefficients_scale,
+        scalarEvalCoefficients, scalarEvalCoefficients_mul radius tail right, scalarEvalCoefficients]
+      ring1
+
+/-- Scalar evaluation preserves multiplication of the same original ascending coefficient tables. -/
+theorem scalarEval_mul (radius : Fraction.Rational) (left right : CoefficientPolynomial) :
+    scalarEval radius (Basic.mul left right) = scalarEval radius left * scalarEval radius right :=
+  scalarEvalCoefficients_mul radius left.coefficients right.coefficients
+
+/-- Scalar evaluation reads every actual retained polynomial power as the corresponding scalar power. -/
+theorem scalarEval_pow (radius : Fraction.Rational) (polynomial : CoefficientPolynomial) : ∀ count,
+    scalarEval radius (Basic.pow polynomial count) = scalarEval radius polynomial ^ count
+  | 0 => by change 1 + radius * 0 = _; ring1
+  | count + 1 => by
+      rewrite [Basic.pow, scalarEval_mul, scalarEval_pow radius polynomial count, pow_succ]
+      rfl
+
+end Purelib.Polynomial.Ascending.Rational.Evaluation

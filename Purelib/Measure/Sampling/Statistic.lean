@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.NatCast
 public import Purelib.Data.List.Event
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction
@@ -59,17 +58,7 @@ end Purelib.Measure
 end
 
 section
-section
 public section
-
-/-!
-# Finite counting and empirical measures
-
-A displayed sample list gives an exact rational counting content.  When its
-length is explicitly positive, uniform normalization gives an exact empirical
-distribution.  Probabilities are selected natural counts divided by the
-displayed finite sample size.
--/
 
 namespace Purelib.Measure
 
@@ -116,23 +105,7 @@ end Purelib.Measure
 
 end
 
-end
-
 section
-/-!
-# Stationary finite dynamics and occupation averages
-
-A finite transition preserves a displayed rational law when one exact step is
-evaluation-equivalent to the original law.  This module proves preservation
-at every supplied finite horizon and computes the exact expectation of a
-finite Markov-path occupation count and frequency.  A final Chebyshev theorem
-isolates the remaining dynamical input as the exact variance of that finite
-occupation frequency.
-
-This is a finite quantitative mean-ergodic interface, not an asymptotic
-ergodic theorem: every path, horizon, event, expectation, and variance is
-displayed finite rational data.
--/
 
 public section
 
@@ -149,10 +122,10 @@ theorem cast_pathVisitCount_cons {alpha : Type} (event : alpha → Bool)
       Distribution.indicator event item +
         (Data.List.pathVisitCount event remaining : Fraction.Rational) := by
   cases selected : event item
-  · simp only [-eq_self, -iff_self, Data.List.pathVisitCount, selected, if_neg (by decide : ¬ false = true),
+  · simp only [-eq_self, -iff_self, Data.List.pathVisitCount, selected, ite_eq_right (by decide : ¬ false = true),
       Distribution.indicator, zero_add]
     rfl
-  · simp only [-eq_self, -iff_self, Data.List.pathVisitCount, selected, if_pos rfl,
+  · simp only [-eq_self, -iff_self, Data.List.pathVisitCount, selected, ite_eq_left rfl,
       Distribution.indicator, NatCast.add, Nat.cast_one]
     rfl
 

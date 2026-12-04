@@ -1,7 +1,7 @@
 module
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 public import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -15,7 +15,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedPrimitiveEquivalence
 import Purelib.Riemann.Integration.PreparedPrimitiveErrorBudget
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Gaussian.Norm.Basic
@@ -63,7 +62,7 @@ open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge RootChildAt RootChildBlock)
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
 variable {genus count : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
@@ -87,7 +86,7 @@ theorem child_integral_error_le (patch : PreparedPatch parent)
     normSq (model.primitive.value.eval (child.edge.point 1) - model.primitive.value.eval (child.edge.point 0) -
       child.model.integralSample) ≤
       2 * model.primitive.remainderBound * distance ^ 2 +
-        (4 * numeratorBound * Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 *
+        (4 * numeratorBound * quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 *
           error) * distance := by
   let sample := ContinuedNeighborhood.Point.acquire (patch.neighborhood count) (child.edge.point 0) startInside
   have parentEquivalent := patch.point_equivalent_at count relation.fraction relation.inside relation.point_eq
@@ -115,7 +114,7 @@ theorem children_bounded (patch : PreparedPatch parent)
       normSq (model.primitive.value.eval (child.edge.point 1) - model.primitive.value.eval (child.edge.point 0) -
         child.model.integralSample) ≤
         2 * model.primitive.remainderBound * distance ^ 2 +
-          (4 * numeratorBound * Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 *
+          (4 * numeratorBound * quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 *
             error) * distance := by
   induction roots with
   | nil => intro child member; cases member
@@ -145,9 +144,9 @@ theorem request_integral_error_le (patch : PreparedPatch parent)
       (parent.edge.point 0) -
       (Basic.PathModel.mk (request.block.children.map PreparedSubdivisionModelCore.CenteredEdge.model)).integralSample)
         ≤
-        2 * request.model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius (movement parent)
+        2 * request.model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
           request.budget.depth +
-          (4 * request.numeratorBound * Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale
+          (4 * request.numeratorBound * quarterRadius (patch.neighborhood count).inverseErrorScale
             request.index +
             40 * request.budget.error) * movement parent := by
   have starts := PreparedPrimitivePaths.block_starts_inside request.block (patch.neighborhood count).box
@@ -155,12 +154,12 @@ theorem request_integral_error_le (patch : PreparedPatch parent)
   have finishes := PreparedPrimitivePaths.block_finishes_inside request.block (patch.neighborhood count).box
     (patch.start_inside count) finishInside
   have bounded := children_bounded patch request.model request.block.roots request.numeratorBound request.budget.error
-    (Geometric.Basic.quarterRadius (movement parent) request.block.depth)
+    (quarterRadius (movement parent) request.block.depth)
   have pathBound := Primitive.Dyadic.dyadic_integral_error_le request.model.primitive.value.eval
     (Basic.PathModel.mk (request.block.children.map PreparedSubdivisionModelCore.CenteredEdge.model))
     (PreparedPrimitivePaths.incrementSum_eq _ request.block.chain) request.block.depth
     (by rw [Map.length_map, request.block.childCount]) (movement parent) (2 * request.model.primitive.remainderBound)
-    (4 * request.numeratorBound * Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale
+    (4 * request.numeratorBound * quarterRadius (patch.neighborhood count).inverseErrorScale
       request.index + 40 * request.budget.error)
     (by
       intro cell member
@@ -185,9 +184,9 @@ theorem request_integral_error_le_of_mesh (patch : PreparedPatch parent)
       (parent.edge.point 0) -
       (Basic.PathModel.mk (request.block.children.map PreparedSubdivisionModelCore.CenteredEdge.model)).integralSample)
         ≤
-        2 * request.model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius (movement parent)
+        2 * request.model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
           request.budget.depth +
-          (4 * request.numeratorBound * Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale
+          (4 * request.numeratorBound * quarterRadius (patch.neighborhood count).inverseErrorScale
             request.index +
             40 * request.budget.error) * movement parent :=
   UniformPreparedPrimitives.request_integral_error_le patch request (patch.finish_inside_of_mesh count mesh member)

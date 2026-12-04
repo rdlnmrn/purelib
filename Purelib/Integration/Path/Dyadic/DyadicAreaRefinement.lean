@@ -2,14 +2,13 @@ module
 import Purelib.Algebra.NatCast
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
@@ -21,6 +20,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -62,16 +62,15 @@ private theorem half_widths (first last : Fraction.Rational) :
       _ = _ := by ring1
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 /-- Quarter-radius decay at depth zero is the original scale. -/
-private theorem quarter_zero (slope : Fraction.Rational) : Geometric.Basic.quarterRadius slope 0 = slope := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
+private theorem quarter_zero (slope : Fraction.Rational) : quarterRadius slope 0 = slope := by
+  rw [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
 
 /-- Four times the next quarter radius equals the previous radius. -/
 private theorem quarter_step (slope : Fraction.Rational) (depth : Nat) :
-    Geometric.Basic.quarterRadius slope (depth + 1) * 4 = Geometric.Basic.quarterRadius slope depth := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ]
+    quarterRadius slope (depth + 1) * 4 = quarterRadius slope depth := by
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ]
   calc
     _ = (slope * (1 / 4 : Fraction.Rational) ^ depth) * ((1 / 4 : Fraction.Rational) * 4) := by ring1
     _ = _ := by rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]; ring1
@@ -79,29 +78,28 @@ private theorem quarter_step (slope : Fraction.Rational) (depth : Nat) :
 end
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Integration.Path.Dyadic
 /-- Halving width squared is equivalent to one further quarter-radius decay step. -/
 private theorem half_square (slope width : Fraction.Rational) (depth : Nat) :
-    Geometric.Basic.quarterRadius slope depth * (width / 2) ^ 2 = Geometric.Basic.quarterRadius slope (depth + 1) *
+    quarterRadius slope depth * (width / 2) ^ 2 = quarterRadius slope (depth + 1) *
       width ^ 2 := by
   apply Fraction.Field.mul_right_cancel_of_ne (c := 4) (by decide)
   calc
-    _ = Geometric.Basic.quarterRadius slope depth * ((width / 2) * 2) ^ 2 := by ring1
-    _ = Geometric.Basic.quarterRadius slope depth * width ^ 2 := by
+    _ = quarterRadius slope depth * ((width / 2) * 2) ^ 2 := by ring1
+    _ = quarterRadius slope depth * width ^ 2 := by
       rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]
     _ = _ := by rw [← quarter_step slope depth]; ring1
 
 /-- The doubled sum of two half-width fourth-power costs equals one further quarter-radius decay step. -/
 private theorem half_fourth (slope width : Fraction.Rational) (depth : Nat) :
-    2 * (Geometric.Basic.quarterRadius slope depth * (width / 2) ^ 4 + Geometric.Basic.quarterRadius slope depth *
+    2 * (quarterRadius slope depth * (width / 2) ^ 4 + quarterRadius slope depth *
       (width / 2) ^ 4) =
-      Geometric.Basic.quarterRadius slope (depth + 1) * width ^ 4 := by
+      quarterRadius slope (depth + 1) * width ^ 4 := by
   apply Fraction.Field.mul_right_cancel_of_ne (c := 4) (by decide)
   calc
-    _ = Geometric.Basic.quarterRadius slope depth * ((width / 2) * 2) ^ 4 := by ring1
-    _ = Geometric.Basic.quarterRadius slope depth * width ^ 4 := by
+    _ = quarterRadius slope depth * ((width / 2) * 2) ^ 4 := by ring1
+    _ = quarterRadius slope depth * width ^ 4 := by
       rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]
     _ = _ := by rw [← quarter_step slope depth]; ring1
 
@@ -110,12 +108,12 @@ private theorem half_fourth (slope width : Fraction.Rational) (depth : Nat) :
 The original natural power-of-two count is cast into the rational carrier.
 Each successor count pays exactly one additional quarter-radius step. -/
 private theorem count_cancel (slope : Fraction.Rational) (depth : Nat) :
-    (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * Geometric.Basic.quarterRadius slope depth = slope := by
+    (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * quarterRadius slope depth = slope := by
   induction depth with
   | zero => rw [quarter_zero]; change (1 : Fraction.Rational) ^ 2 * slope = slope; ring1
   | succ depth ih =>
       calc
-        _ = (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * (Geometric.Basic.quarterRadius slope (depth + 1) * 4) := by
+        _ = (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * (quarterRadius slope (depth + 1) * 4) := by
           rw [Nat.pow_succ, NatCast.mul, Nat.cast_ofNat]
           ring1
         _ = slope := by rw [quarter_step]; exact ih
@@ -137,7 +135,7 @@ theorem dyadicIncrements_bounded (value : Fraction.Rational → Basic.Canonical)
     (depth : Nat) {first last : Fraction.Rational} (firstInside : lower ≤ first ∧ first ≤ upper)
     (lastInside : lower ≤ last ∧ last ≤ upper) (ordered : first ≤ last) :
     ∀ increment ∈ DyadicPrimitivePaths.dyadicIncrements value depth first last,
-      Norm.Basic.normSq increment ≤ Geometric.Basic.quarterRadius slope depth * (last - first) ^ 2 := by
+      Norm.Basic.normSq increment ≤ quarterRadius slope depth * (last - first) ^ 2 := by
   induction depth generalizing first last with
   | zero =>
       intro increment member
@@ -180,13 +178,13 @@ theorem dyadicArea_chord_bound (value : Fraction.Rational → Basic.Canonical) {
     ring1
   rw [identity]
   have estimate := IncrementArea.pathArea_bound (DyadicPrimitivePaths.dyadicIncrements value depth first last)
-    (Fraction.Order.Arithmetic.mul_nonneg_direct (Geometric.Basic.quarterRadius_nonneg nonnegative depth)
+    (Fraction.Order.Arithmetic.mul_nonneg_direct (quarterRadius_nonneg nonnegative depth)
       (Fraction.Order.Arithmetic.sq_nonneg_direct _))
     (dyadicIncrements_bounded value bounded depth firstInside lastInside ordered)
   rw [DyadicPrimitivePaths.dyadicIncrements_length] at estimate
   apply estimate.trans_eq
   calc
-    _ = 4 * (((((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * Geometric.Basic.quarterRadius slope depth) * (last -
+    _ = 4 * (((((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * quarterRadius slope depth) * (last -
       first) ^ 2) ^ 2 := by
       ring1
     _ = _ := by rw [count_cancel]; ring1
@@ -209,7 +207,7 @@ theorem dyadicArea_refinement_bound (value : Fraction.Rational → Basic.Canonic
     (lastInside : lower ≤ last ∧ last ≤ upper) (ordered : first ≤ last) :
     Norm.Basic.normSq (DyadicBoundaryRibbon.dyadicArea value (coarse + fine) first last -
       DyadicBoundaryRibbon.dyadicArea value coarse first last) ≤
-      Geometric.Basic.quarterRadius (4 * slope ^ 2) coarse * (last - first) ^ 4 := by
+      quarterRadius (4 * slope ^ 2) coarse * (last - first) ^ 4 := by
   induction coarse generalizing first last with
   | zero =>
       simpa only [Nat.zero_add, DyadicBoundaryRibbon.dyadicArea_zero, quarter_zero] using

@@ -16,7 +16,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -82,7 +81,7 @@ theorem SideNeighbor.hole_value_of_matches (neighbor : Meshes.PuncturedGridFaces
     | hole position foundEq =>
         have same := HoleSideSelection.hole_position_eq_of_cell faces hole position
           (equal.trans foundEq.symm)
-        simp only [PhysicalComponentValues.SideNeighbor.componentValue, if_pos same,
+        simp only [PhysicalComponentValues.SideNeighbor.componentValue, ite_eq_left same,
           -eq_self, -iff_self]
         rfl
 
@@ -96,10 +95,10 @@ theorem SideNeighbor.hole_value_eq (neighbor : Meshes.PuncturedGridFaces.Punctur
     PhysicalComponentValues.SideNeighbor.componentValue neighbor (.hole hole) value =
       if side.Matches face.cell.box faces.holes[hole.val].cell.box then value else 0 := by
   by_cases matching : side.Matches face.cell.box faces.holes[hole.val].cell.box
-  · rw [if_pos matching]
+  · rw [ite_eq_left matching]
     exact SideNeighbor.hole_value_of_matches neighbor hole value
       matching
-  · rw [if_neg matching]
+  · rw [ite_eq_right matching]
     cases neighbor with
     | exterior exterior => rfl
     | neighbor cell member neighborMatches location =>
@@ -112,7 +111,7 @@ theorem SideNeighbor.hole_value_eq (neighbor : Meshes.PuncturedGridFaces.Punctur
           apply matching
           rw [← foundEq] at neighborMatches
           exact neighborMatches
-        simp only [PhysicalComponentValues.SideNeighbor.componentValue, if_neg
+        simp only [PhysicalComponentValues.SideNeighbor.componentValue, ite_eq_right
           different, -eq_self, -iff_self]
         rfl
 
@@ -143,11 +142,11 @@ theorem NeighborBank.hole_side_sum (neighbors : Meshes.PuncturedGridFaces.Punctu
       (neighbors.entries.get index) side) hole (values index)]
     by_cases same : index = position
     · subst index
-      rw [if_pos matching, if_pos rfl]
+      rw [ite_eq_left matching, ite_eq_left rfl]
     · have absent : ¬ side.Matches faces.regulars[index.val].cell.box faces.holes[hole.val].cell.box :=
         fun found => same (HoleSideSelection.hole_side_unique hole index position
           found matching)
-      rw [if_neg absent, if_neg same]
+      rw [ite_eq_right absent, ite_eq_right same]
   rw [FiniteSum.Fin.sumFin_congr equal]
   exact FiniteSum.Fin.sumFin_ite_eq position values
 

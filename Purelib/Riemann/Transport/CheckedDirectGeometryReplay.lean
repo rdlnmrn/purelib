@@ -74,7 +74,7 @@ def queryOwner (current : Endpoint) (position : ParentPosition parent current) :
         refine .ok ⟨cast (congrArg Owner same) original, ?_⟩
         unfold CheckedDirectGeometry.queryOwnerAt PreparedConstantModels.PreparedEdge.directQueryOwner
           ExactQuadraticOwnerClearance.reservedTransport
-        rw [dif_pos same]
+        rw [dite_eq_left same]
         exact cast_owner same original
       else
         let restored : PreparedRootStateReplay.Checked _ original.ambient
@@ -217,6 +217,7 @@ def finish (proper : parent.left.parameter < parent.request.endpoint.parameter)
 
 open Purelib.RootIsolation.SquareRoot.Replay in
 set_option genInjectivity false in
+set_option genSizeOf false in
 /-- An unfinished direct-mesh replay retaining the exact unresolved traversal position.
 
 A transport checkpoint or a pending child remains distinct from a certified failure of the original mesh checker.

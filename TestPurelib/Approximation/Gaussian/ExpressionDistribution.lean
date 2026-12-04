@@ -36,7 +36,7 @@ private theorem distributed_form (first second third : CoherentNamed) :
     (distributed.normalize (environment first second third)).polynomial.form.terms = [] := by
   unfold Expr.normalize Compiled.normalize
   dsimp only
-  rewrite [Construction.normalize_form]
+  rewrite (config := {transparency := .default}) [Construction.normalize_form]
   dsimp only [Compiled.bindings]
   change (Sparse.sub
     (Sparse.mul

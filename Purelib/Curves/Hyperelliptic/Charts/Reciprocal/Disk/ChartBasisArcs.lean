@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.NatCast
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -55,7 +54,7 @@ import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -128,11 +127,11 @@ cell or subinterval request was prepared. -/
     regular.padded.Contains (segment.last.root.coordinate * segment.last.root.coordinate) ∧
     regular.padded.Contains (segment.first.root.coordinate * segment.first.root.coordinate) ∧
     Gaussian.Norm.Basic.normSq (segment.last.root.coordinate - segment.first.root.coordinate) ≤
-      2 * (slope + 4) * Basic.quarterRadius 1 depth
+      2 * (slope + 4) * quarterRadius 1 depth
 
 /-- The squared finite dyadic edge count cancels the unit quarter-power radius exactly. -/
 private theorem count_cancel (depth : Nat) :
-    (((2 ^ depth : Nat) : Coordinate) ^ 2) * Basic.quarterRadius
+    (((2 ^ depth : Nat) : Coordinate) ^ 2) * quarterRadius
       1 depth = 1 := by
   have square : (((2 ^ depth : Nat) : Coordinate) ^ 2) = (4 :
     Coordinate) ^ depth := by
@@ -141,7 +140,7 @@ private theorem count_cancel (depth : Nat) :
       _ = ((2 : Coordinate) ^ 2) ^ depth := by
         rw [← pow_mul, ← pow_mul, Nat.mul_comm]
       _ = _ := by rw [show (2 : Coordinate) ^ 2 = 4 by decide]
-  rw [square, Basic.quarterRadius]
+  rw [square, quarterRadius]
   exact (Fraction.Field.mul_comm _ _).trans
     (Fraction.Field.div_mul_cancel_of_ne _ _ (Arithmetic.pow_pos_direct (by decide) depth).ne')
 
@@ -162,7 +161,7 @@ private theorem basis_arc_error (path : VertexPaths.Path regular model sample
       Path.BoundaryRibbon.area (polynomials.value coefficients segment.last.root.coordinate)
         (polynomials.value coefficients segment.first.root.coordinate)) ≤
       basisArcScale basis slope *
-        Basic.quarterRadius 1 depth^2 * (Readings.PreparedObservationCoercivity.coefficientNormSq
+        quarterRadius 1 depth^2 * (Readings.PreparedObservationCoercivity.coefficientNormSq
         coefficients)^2 := by
   have estimate := ReciprocalPaddedBasisArcs.BasisBounds.arc_refinement basis
     polynomials coefficients branch
@@ -193,7 +192,7 @@ theorem basis_refined_arc_error (path : VertexPaths.Path regular model sample
       Gaussian.Norm.Sum.Basic.gaussianSum (path.segments.map (fun segment => Path.BoundaryRibbon.area
         (polynomials.value coefficients segment.last.root.coordinate) (polynomials.value coefficients
           segment.first.root.coordinate)))) ≤
-      Basic.quarterRadius (basisArcScale basis
+      quarterRadius (basisArcScale basis
         slope) depth * (Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)^2 := by
   let errors := path.segments.map (fun segment =>
     RootRadialGeometry.arcArea (polynomials.value coefficients) energyDepth
@@ -204,13 +203,13 @@ theorem basis_refined_arc_error (path : VertexPaths.Path regular model sample
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide +kernel)
       (Arithmetic.sq_nonneg_direct _)) (Arithmetic.sq_nonneg_direct _)
   have errorNonnegative : 0 ≤ basisArcScale basis slope *
-    Basic.quarterRadius 1 depth^2 * (Readings.PreparedObservationCoercivity.coefficientNormSq
+    quarterRadius 1 depth^2 * (Readings.PreparedObservationCoercivity.coefficientNormSq
     coefficients)^2 :=
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct scaleNonnegative
       (Arithmetic.sq_nonneg_direct _)) (Arithmetic.sq_nonneg_direct _)
   have each : ∀ value ∈ errors, Gaussian.Norm.Basic.normSq value ≤
       basisArcScale basis slope *
-        Basic.quarterRadius 1 depth^2 * (Readings.PreparedObservationCoercivity.coefficientNormSq
+        quarterRadius 1 depth^2 * (Readings.PreparedObservationCoercivity.coefficientNormSq
         coefficients)^2 := by
     intro value member
     obtain ⟨segment, segmentMember, rfl⟩ := Data.List.Map.mem_map.mp member
@@ -223,14 +222,14 @@ theorem basis_refined_arc_error (path : VertexPaths.Path regular model sample
   rw [Gaussian.Norm.Sum.Basic.gaussianSum_map_sub] at estimate
   refine estimate.trans_eq ?_
   calc
-    _ = ((((2^depth : Nat) : Coordinate)^2) * Basic.quarterRadius
+    _ = ((((2^depth : Nat) : Coordinate)^2) * quarterRadius
       1 depth) *
         (basisArcScale basis slope *
-          Basic.quarterRadius 1 depth) * (Readings.PreparedObservationCoercivity.coefficientNormSq
+          quarterRadius 1 depth) * (Readings.PreparedObservationCoercivity.coefficientNormSq
           coefficients)^2 := by ring1
     _ = _ := by
       rw [count_cancel];
-      simp only [-eq_self, -iff_self, Basic.quarterRadius, Fraction.Field.div_eq_mul_inv_direct];
+      simp only [-eq_self, -iff_self, quarterRadius, Fraction.Field.div_eq_mul_inv_direct];
       ring1
 
 end Path

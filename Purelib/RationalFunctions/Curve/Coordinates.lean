@@ -7,7 +7,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Components
 public import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.RationalFunctions.Curve.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Gaussian
@@ -182,19 +181,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# CCL formulas cleared along rational boundary curves
-
-Every Hermitian atom pulled back to a rational curve is compiled to one
-explicit univariate rational polynomial.  Its value is the original atom
-form multiplied by the positive quadrance of the curve denominator, so all
-six parser sign tests are preserved at every displayed non-pole parameter.
-
-This finite compiler lets the event layer feed all atoms of a candidate
-one-bit formula into the existing equality/apart gcd profiler.  No affine
-point, polynomial root, or limiting value is introduced by the translation.
--/
 
 namespace Purelib.RationalFunctions.Curve.Coordinates
 

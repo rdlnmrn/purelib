@@ -2,11 +2,8 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
-import Purelib.Measure.Content.EssentialBound.Basic
 import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Lp.Equivalence
 import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Distribution.Lp.AlmostEverywhere
@@ -24,7 +21,7 @@ essential maxima, even when their displayed atom tables use different row
 orders or consolidate repeated payloads.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

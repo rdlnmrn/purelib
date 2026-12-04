@@ -9,7 +9,6 @@ import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Plane.Point.Affine.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -17,7 +16,6 @@ import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -35,7 +33,7 @@ open Purelib.Geometry.Plane.Line.Affine
 open Purelib.Geometry.Plane.Point
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §16.2: equal products

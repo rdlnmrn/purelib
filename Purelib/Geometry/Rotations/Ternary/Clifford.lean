@@ -11,13 +11,11 @@ import Purelib.Geometry.Rotations.Ternary.Basic
 public import Purelib.Geometry.Rotations.Ternary.Reflection
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Quadratic.Ternary.Reflection
 import Purelib.Tactic.Ring
 

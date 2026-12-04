@@ -25,16 +25,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
 import Purelib.Riemann.RootContinuation.SquareRootProvenance
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.DifferentialTransport
 import Init.ByCases
 import Init.Core
 import Init.Data.Nat.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Sequence.Name
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -159,7 +156,7 @@ The degree branch preserves the original quotient root coordinate, using its squ
     have coefficient_eq : coefficient = sample.primitive.value.eval point := by
       dsimp only [coefficient]
       rw [regular, Nat.sub_zero, pow_one, primitiveAt]
-    rw [chartPrimitive, if_pos regular]
+    rw [chartPrimitive, ite_eq_left regular]
     change NamedEquivalent
       (mul overlap.coordinate.prepared.denominator
         (polynomialEval sample.primitive.value (exact point))).name
@@ -186,7 +183,7 @@ The degree branch preserves the original quotient root coordinate, using its squ
       exact names ▸ retained
     have evaluated := Parity.square coefficients
       overlap.coordinate.prepared.denominator point square
-    rw [chartPrimitive, if_neg regular]
+    rw [chartPrimitive, ite_eq_right regular]
     dsimp only [value, coefficient, factor]
     have scalar : point ^ (1 - HyperellipticReciprocal.originOrder curve) *
         sample.factor.eval point = sample.factor.eval point := by

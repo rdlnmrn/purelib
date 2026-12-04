@@ -10,8 +10,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Mathlib.Algebra.Ring.Int.Defs
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic

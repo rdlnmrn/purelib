@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 public import Purelib.Integration.Path.IncrementRestoration
@@ -17,13 +16,12 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-@[expose] public section
+public section
 
 /-! Homogeneous endpoint restoration without normalizing the coefficient vector. -/
 namespace Purelib.Integration.Path.HomogeneousIncrementRestoration
 
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat

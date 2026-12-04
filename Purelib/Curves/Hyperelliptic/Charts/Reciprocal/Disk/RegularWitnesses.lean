@@ -48,7 +48,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

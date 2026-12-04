@@ -78,6 +78,11 @@ private theorem circle_scalar_pos (time : Fraction.Rational) : 0 < time ^ 2 + 1 
   Arithmetic.add_pos_of_nonneg_of_pos_direct
     (Arithmetic.sq_nonneg_direct time) (by decide +kernel)
 
+section
+
+-- Preserve the original computed point while transporting its coordinate laws.
+attribute [local irreducible] unitQuarterPoint
+
 /-- Reversal exchanges the two original retained stereographic coordinate readings. -/
 public theorem unitQuarterPoint_reverseTime_readings {time : Fraction.Rational} (nonnegative : 0 ≤ time) :
     (unitQuarterPoint (reverseTime time)).re = (unitQuarterPoint time).im ∧
@@ -121,21 +126,35 @@ public theorem unitQuarterPoint_reverseTime_readings {time : Fraction.Rational} 
   constructor
   · apply Fraction.Field.mul_right_cancel_of_ne costNonzero
     calc
-      _ = ((unitQuarterPoint reversed).re * (reversed ^ 2 + 1)) * (time ^ 2 + 1) := by ring1
+      _ = ((unitQuarterPoint reversed).re * (reversed ^ 2 + 1)) * (time ^ 2 + 1) :=
+        (Fraction.Field.mul_assoc (unitQuarterPoint reversed).re
+          (reversed ^ 2 + 1) (time ^ 2 + 1)).symm
       _ = (1 - reversed ^ 2) * (time ^ 2 + 1) :=
         congrArg (fun value => value * (time ^ 2 + 1)) (unitQuarterPoint_re_mul_scalar reversed)
       _ = 2 * time * (reversed ^ 2 + 1) := realCross
       _ = ((unitQuarterPoint time).im * (time ^ 2 + 1)) * (reversed ^ 2 + 1) :=
         congrArg (fun value => value * (reversed ^ 2 + 1)) (unitQuarterPoint_im_mul_scalar time).symm
-      _ = _ := by ring1
+      _ = _ :=
+        (Fraction.Field.mul_assoc (unitQuarterPoint time).im
+          (time ^ 2 + 1) (reversed ^ 2 + 1)).trans
+          (congrArg (fun scalar => (unitQuarterPoint time).im * scalar)
+            (Fraction.Field.mul_comm (time ^ 2 + 1) (reversed ^ 2 + 1)))
   · apply Fraction.Field.mul_right_cancel_of_ne costNonzero
     calc
-      _ = ((unitQuarterPoint reversed).im * (reversed ^ 2 + 1)) * (time ^ 2 + 1) := by ring1
+      _ = ((unitQuarterPoint reversed).im * (reversed ^ 2 + 1)) * (time ^ 2 + 1) :=
+        (Fraction.Field.mul_assoc (unitQuarterPoint reversed).im
+          (reversed ^ 2 + 1) (time ^ 2 + 1)).symm
       _ = 2 * reversed * (time ^ 2 + 1) :=
         congrArg (fun value => value * (time ^ 2 + 1)) (unitQuarterPoint_im_mul_scalar reversed)
       _ = (1 - time ^ 2) * (reversed ^ 2 + 1) := imaginaryCross
       _ = ((unitQuarterPoint time).re * (time ^ 2 + 1)) * (reversed ^ 2 + 1) :=
         congrArg (fun value => value * (reversed ^ 2 + 1)) (unitQuarterPoint_re_mul_scalar time).symm
-      _ = _ := by ring1
+      _ = _ :=
+        (Fraction.Field.mul_assoc (unitQuarterPoint time).re
+          (time ^ 2 + 1) (reversed ^ 2 + 1)).trans
+          (congrArg (fun scalar => (unitQuarterPoint time).re * scalar)
+            (Fraction.Field.mul_comm (time ^ 2 + 1) (reversed ^ 2 + 1)))
+
+end
 
 end Purelib.Geometry.Gaussian.UnitCircle.Stereographic

@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -15,14 +15,12 @@ import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Clearance.Box.Region
 
-import Purelib.Riemann.Meshes.AnalyticGridFaces
 public import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Normalization.InverseRootComparison
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -51,7 +49,7 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Riemann.Normalization.InverseRootPolynomial
 open Purelib.Riemann.Normalization.OwnerSeededInverseRoot (Seed Owner)
 open Purelib.Riemann.Normalization.InverseRootComparison (normalized_value_bound)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
 open Purelib.Polynomial.Clearance.Box in

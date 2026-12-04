@@ -1,9 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.Rat.Fraction.Basic

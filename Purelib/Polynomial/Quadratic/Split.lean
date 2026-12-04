@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Algebra.Field.ExplicitField
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Group.Negation
 import Purelib.Tactic.Ring
 

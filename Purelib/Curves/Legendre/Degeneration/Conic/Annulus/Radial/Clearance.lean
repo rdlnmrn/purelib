@@ -6,7 +6,7 @@ public import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.Data.Rat.Fraction.Cast
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Separation
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -18,6 +18,7 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Field
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Branch-factor clearance on the actual parallel conic
 
 The two labelled collision factors have exact ellipse quadrances. A local
@@ -67,11 +68,13 @@ private theorem shortAxis_two : shortAxis 2 = (3 / 4 : Fraction.Rational) := by 
 /-- Division by the original thirty-two retains its exact squared rational coefficient. -/
 private theorem divide_thirtyTwo_sq (value : Fraction.Rational) :
     (value / 32) ^ 2 = (1 / Fraction.Cast.fromInt 1024) * value ^ 2 := by
-  rewrite [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.mul_pow_direct]
-  calc
-    _ = ((32 : Fraction.Rational)⁻¹) ^ 2 * value ^ 2 := by ring1
-    _ = _ := congrArg (fun factor => factor * value ^ 2)
-      (by decide +kernel : ((32 : Fraction.Rational)⁻¹) ^ 2 = 1 / Fraction.Cast.fromInt 1024)
+  have variableSquare (left right : Fraction.Rational) :
+      (left / right) ^ 2 = (right⁻¹) ^ 2 * left ^ 2 := by
+    rewrite [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.mul_pow_direct]
+    exact Fraction.Field.mul_comm _ _
+  exact (variableSquare value 32).trans
+    (congrArg (fun factor : Fraction.Rational => factor * value ^ 2)
+      (by decide +kernel : ((32 : Fraction.Rational)⁻¹) ^ 2 = 1 / Fraction.Cast.fromInt 1024))
 
 /-- A common branch-factor movement payment retains one quarter of the original factor quadrance. -/
 private theorem factor_lower_of_distance (source root value : Canonical) (gap : Fraction.Rational)
@@ -348,13 +351,16 @@ theorem cubic_lower (site : Fin 2) (parameter : Canonical) (original : UnitVerte
     (by decide +kernel : (0 : Fraction.Rational) ≤ 1 / 16)).trans
       (Arithmetic.mul_le_mul_of_nonneg_left_direct unit
         (Arithmetic.mul_nonneg_direct (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)))
+  have regroup (first second third : Fraction.Rational) :
+      (first * second) * (first * second) * third = (second ^ 2 * third) * first ^ 2 := by
+    ring1
   have exactFloor : (Norm.Basic.normSq (halfGap site parameter) / 64) *
       (Norm.Basic.normSq (halfGap site parameter) / 64) * (1 / 16) = floor site parameter := by
     rewrite [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
     unfold floor
     calc
       _ = ((64 : Fraction.Rational)⁻¹ ^ 2 * (16 : Fraction.Rational)⁻¹) *
-          Norm.Basic.normSq (halfGap site parameter) ^ 2 := by ring1
+          Norm.Basic.normSq (halfGap site parameter) ^ 2 := regroup _ _ _
       _ = _ := congrArg (fun factor => factor * Norm.Basic.normSq (halfGap site parameter) ^ 2)
         (by decide +kernel : (64 : Fraction.Rational)⁻¹ ^ 2 * (16 : Fraction.Rational)⁻¹ =
           1 / Fraction.Cast.fromInt 65536)
@@ -428,9 +434,9 @@ theorem clearance_bound (site : Fin 2) (parameter : Canonical) (original : UnitV
     (clearance site parameter original regular bound).bound = floor site parameter := rfl
 
 /-- The original depth-seven geometric allowance is the exact square of a one-hundred-twenty-eighth width. -/
-theorem quarterRadius_seven : Approximation.Rational.Geometric.Basic.quarterRadius 1 7 =
+theorem quarterRadius_seven : quarterRadius 1 7 =
     (1 / Fraction.Cast.fromInt 16384 : Fraction.Rational) := by
-  rewrite [Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+  rewrite [quarterRadius_eq_mul_pow]
   decide +kernel
 
 /-- The actual depth-seven quarter payment uses at most twenty-five thirty-seconds of the retained sharp radius square.
@@ -440,7 +446,7 @@ refer to the same quarter endpoints and retain their fixed depth seven.
 -/
 theorem quarter_target_distance_le (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (first last : Fraction.Rational)
-    (paid : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     Norm.Basic.normSq
         ((point site parameter 2 (Waist.direction quarter last) (by decide +kernel)).base -
           (point site parameter 2 (Waist.direction quarter first) (by decide +kernel)).base) ≤
@@ -478,7 +484,7 @@ uniformly even when the regular parameter approaches the labelled collision.
 -/
 theorem quarter_target_inside (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (regular : parameter ≠ criticalValue site) (first last : Fraction.Rational)
-    (paid : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     (box site parameter (Waist.direction quarter first) regular).Contains
       (point site parameter 2 (Waist.direction quarter last) (by decide +kernel)).base := by
   apply contains_of_distance
@@ -496,7 +502,7 @@ neighbourhood, without a new smallness premise or another clearance search.
 theorem quarter_target_neighborhood_strictInterior
     (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (regular : parameter ≠ criticalValue site) (first last : Fraction.Rational)
-    (paid : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     Box.StrictInterior
       (Centered.Affine.centeredSquare
         (point site parameter 2 (Waist.direction quarter last) (by decide +kernel)).base

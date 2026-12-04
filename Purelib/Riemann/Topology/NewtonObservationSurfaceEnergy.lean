@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.Integration.RectangularOwnedTriangulation
 import Purelib.Polynomial.Dense.Basic

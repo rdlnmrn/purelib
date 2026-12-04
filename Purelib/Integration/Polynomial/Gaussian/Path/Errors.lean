@@ -104,7 +104,7 @@ theorem gaussianNormSqSum_weightedErrorTerms_le :
       rcases valid with ⟨errorBound, remainingValid⟩
       simp only [weightedErrorTerms,
         Norm.Sum.Basic.gaussianNormSqSum,
-        Basic.PathModel.totalWeightedAllowance, List.foldr_cons]
+        Basic.PathModel.totalWeightedAllowance_cons]
       apply Purelib.Data.Rat.Fraction.Order.Arithmetic.add_le_add_direct
       · exact cell.weighted_error_le errorBound
       · exact gaussianNormSqSum_weightedErrorTerms_le cells

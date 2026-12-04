@@ -4,7 +4,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Data.List.Membership
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.PolygonSewing
-import Purelib.Topology.Surface.Sewing.SewingTree
 
 public section
 

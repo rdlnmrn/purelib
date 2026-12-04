@@ -80,7 +80,8 @@ theorem partitions_length {α : Type} {distribution : Distribution α}
   | base partition => rfl
   | extend earlier fine refinement inductionHypothesis =>
       simp only [-eq_self, -iff_self, partitions, Append.length_append, List.length_cons,
-        List.length_nil, depth, inductionHypothesis]; try rfl
+        List.length_nil, depth, inductionHypothesis]
+      rfl
 
 /-- Every retained finite filtration has positive depth. -/
 theorem depth_positive {α : Type} {distribution : Distribution α}

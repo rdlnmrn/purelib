@@ -6,7 +6,7 @@ public import Purelib.Integration.Cell.Source
 public import Purelib.Integration.Cell.Source.Comparison.Split
 public import Purelib.Integration.Partition.Unit.Presentation
 import Purelib.Integration.Partition.Unit.Check
-public import Purelib.Approximation.AccuracyRequest.Presentation
+public import Purelib.Data.Rat.AccuracyRequest.Presentation
 import Purelib.Data.List.Map
 
 namespace Purelib.Approximation.Rational.Pi.Source.Presentation
@@ -225,27 +225,39 @@ namespace Preparation
 open Purelib.Approximation
 open Purelib.Integration.SourceFrontier
 
+set_option genInjectivity false in
 /-- A rational request and the retained variation, mesh and original partition. -/
-public abbrev Code := Fraction.Rational × Fraction.Rational ×
-  Fraction.Rational × Unit.Normalized
+public structure Code where
+  /-- The requested rational tolerance. -/ request : Fraction.Rational
+  /-- The retained quarter-tolerance variation budget. -/ variation : Fraction.Rational
+  /-- The retained modulus mesh width. -/ mesh : Fraction.Rational
+  /-- The retained normalized unit partition. -/ partition : Unit.Normalized
+
+/-- Two preparation codes agree when all four retained fields agree. -/
+public theorem Code.ext {left right : Code} (request : left.request = right.request)
+    (variation : left.variation = right.variation) (mesh : left.mesh = right.mesh)
+    (partition : left.partition = right.partition) : left = right := by
+  cases left; cases right
+  cases request; cases variation; cases mesh; cases partition
+  rfl
 
 /-- The retained fields agree with the original pi modulus and grid construction. -/
 @[expose] public def Valid (code : Code) : Prop :=
-  AccuracyRequest.Presentation.Valid code.1 ∧ code.2.1 = code.1 / 4 ∧ code.2.2.1 = modulus.radius code.2.1 ∧
-    code.2.2.2 = Partition.Uniform.Grid.forWidth code.2.2.1
+  AccuracyRequest.Presentation.Valid code.request ∧ code.variation = code.request / 4 ∧
+    code.mesh = modulus.radius code.variation ∧ code.partition = Partition.Uniform.Grid.forWidth code.mesh
 
 set_option genInjectivity false in
 /-- The result identifies which retained preparation field differs from its defining value. -/
 public inductive Check (code : Code) where
   /-- Every retained field matches the original construction. -/ | valid (proof : Valid code)
   /-- The requested tolerance is not positive. -/
-  | nonpositiveRequest (proof : code.1 ≤ 0)
+  | nonpositiveRequest (proof : code.request ≤ 0)
   /-- The variation differs from the request's quarter budget. -/
-  | wrongVariation (proof : code.2.1 ≠ code.1 / 4)
+  | wrongVariation (proof : code.variation ≠ code.request / 4)
   /-- The mesh differs from the original modulus response. -/
-  | wrongMesh (proof : code.2.2.1 ≠ modulus.radius code.2.1)
+  | wrongMesh (proof : code.mesh ≠ modulus.radius code.variation)
   /-- The retained partition differs from the original selected grid. -/
-  | wrongPartition (proof : code.2.2.2 ≠ Partition.Uniform.Grid.forWidth code.2.2.1)
+  | wrongPartition (proof : code.partition ≠ Partition.Uniform.Grid.forWidth code.mesh)
 
 /-- Compare retained preparation-check outcomes without recomputing the grid. -/
 public def Check.compare {code : Code} (left right : Check code) : Decidable (left = right) := by
@@ -255,14 +267,14 @@ public def Check.compare {code : Code} (left right : Check code) : Decidable (le
 
 /-- Check retained fields in construction order, comparing original partitions by their cuts. -/
 @[expose] public def check (code : Code) : Check code :=
-  match AccuracyRequest.Presentation.check code.1 with
+  match AccuracyRequest.Presentation.check code.request with
   | .nonpositive proof => .nonpositiveRequest proof
   | .valid positive =>
-    if variation : code.2.1 = code.1 / 4 then
-      if mesh : code.2.2.1 = modulus.radius code.2.1 then
+    if variation : code.variation = code.request / 4 then
+      if mesh : code.mesh = modulus.radius code.variation then
         match Unit.Presentation.compare
-            (Unit.Presentation.quote code.2.2.2)
-            (Unit.Presentation.quote (Partition.Uniform.Grid.forWidth code.2.2.1)) with
+            (Unit.Presentation.quote code.partition)
+            (Unit.Presentation.quote (Partition.Uniform.Grid.forWidth code.mesh)) with
         | .isTrue cuts => .valid ⟨positive, variation, mesh, Unit.Normalized.ext_cuts cuts⟩
         | .isFalse different => .wrongPartition (fun equal => different (congrArg Unit.Normalized.cuts equal))
       else .wrongMesh mesh
@@ -282,12 +294,12 @@ public abbrev Display := {code : Code // Valid code}
 
 /-- Construct the original pi preparation without replacing the supplied partition cache. -/
 @[expose] public def read (display : Display) : Continuous.Preparation modulus :=
-  ⟨AccuracyRequest.Presentation.read ⟨display.val.1, display.property.1⟩, display.val.2.1, display.property.2.1,
-    display.val.2.2.1, display.property.2.2.1, display.val.2.2.2, display.property.2.2.2⟩
+  ⟨AccuracyRequest.Presentation.read ⟨display.val.request, display.property.1⟩, display.val.variation,
+    display.property.2.1, display.val.mesh, display.property.2.2.1, display.val.partition, display.property.2.2.2⟩
 
 /-- Quote the retained request, variation, mesh and original partition directly. -/
 @[expose] public def quote (prepared : Continuous.Preparation modulus) : Display :=
-  ⟨(prepared.request.tolerance, prepared.variation, prepared.mesh, prepared.partition),
+  ⟨⟨prepared.request.tolerance, prepared.variation, prepared.mesh, prepared.partition⟩,
     prepared.request.positive, prepared.variation_eq, prepared.mesh_eq, prepared.partition_eq⟩
 
 /-- A preparation's original request determines all its retained computational fields. -/
@@ -307,11 +319,11 @@ public theorem eq_of_request_eq (left right : Continuous.Preparation modulus)
       rfl
 
 /-- Two valid preparations agree exactly when their retained request tolerances agree. -/
-@[expose] public def Same (left right : Display) : Prop := left.val.1 = right.val.1
+@[expose] public def Same (left right : Display) : Prop := left.val.request = right.val.request
 
 /-- Compare valid preparations by their retained request tolerances. -/
 @[expose] public def compare (left right : Display) : Decidable (Same left right) :=
-  inferInstanceAs (Decidable (left.val.1 = right.val.1))
+  inferInstanceAs (Decidable (left.val.request = right.val.request))
 
 /-- Reading a quoted preparation recovers the original owner and its retained cache. -/
 public theorem read_quote (prepared : Continuous.Preparation modulus) : read (quote prepared) = prepared :=
@@ -355,22 +367,28 @@ end Preparation
 
 namespace Cell
 
+set_option genInjectivity false in
 /-- Proposed source-point data, weight and lower and upper range readings. -/
-public abbrev Code := Presentation.Code × Fraction.Rational × Fraction.Rational × Fraction.Rational
+public structure Code where
+  /-- The proposed source-point interval, tag and cached reading. -/ item : Presentation.Code
+  /-- The proposed nonnegative cell weight. -/ weight : Fraction.Rational
+  /-- The proposed lower range endpoint. -/ lower : Fraction.Rational
+  /-- The proposed upper range endpoint. -/ upper : Fraction.Rational
+deriving @[expose] DecidableEq
 
 /-- The payload is valid, the weight is nonnegative and the range endpoints are ordered. -/
 @[expose] public def Valid (code : Code) : Prop :=
-  Presentation.Valid code.1 ∧ 0 ≤ code.2.1 ∧ code.2.2.1 ≤ code.2.2.2
+  Presentation.Valid code.item ∧ 0 ≤ code.weight ∧ code.lower ≤ code.upper
 
 set_option genInjectivity false in
 /-- A finite cell check, preserving the precise source-point or scalar failure. -/
 public inductive Check (code : Code) where
   /-- The payload, weight and ordered range are valid. -/ | valid (proof : Valid code)
-  /-- The source tag is below its interval. -/ | belowStart (proof : code.1.2.1 < code.1.1.start)
-  /-- The source tag is above its interval. -/ | aboveFinish (proof : code.1.1.finish < code.1.2.1)
-  /-- The saved reading differs from the pi source. -/ | wrongReading (proof : code.1.2.2 ≠ value code.1.2.1)
-  /-- The retained weight is negative. -/ | negativeWeight (proof : code.2.1 < 0)
-  /-- The retained lower endpoint exceeds the upper endpoint. -/ | reversedRange (proof : code.2.2.2 < code.2.2.1)
+  /-- The source tag is below its interval. -/ | belowStart (proof : code.item.2.1 < code.item.1.start)
+  /-- The source tag is above its interval. -/ | aboveFinish (proof : code.item.1.finish < code.item.2.1)
+  /-- The saved reading differs from the pi source. -/ | wrongReading (proof : code.item.2.2 ≠ value code.item.2.1)
+  /-- The retained weight is negative. -/ | negativeWeight (proof : code.weight < 0)
+  /-- The retained lower endpoint exceeds the upper endpoint. -/ | reversedRange (proof : code.upper < code.lower)
 
 /-- Decide whether two retained cell-check results have the same constructor.
 
@@ -383,13 +401,13 @@ public def Check.compare {code : Code} (left right : Check code) : Decidable (le
 
 /-- Check the source point first, then the weight and range, retaining a proved failure. -/
 @[expose] public def check (code : Code) : Check code :=
-  match Presentation.check code.1 with
+  match Presentation.check code.item with
   | .belowStart proof => .belowStart proof
   | .aboveFinish proof => .aboveFinish proof
   | .wrongReading proof => .wrongReading proof
   | .valid point =>
-    if weight : 0 ≤ code.2.1 then
-      if range : code.2.2.1 ≤ code.2.2.2 then .valid ⟨point, weight, range⟩
+    if weight : 0 ≤ code.weight then
+      if range : code.lower ≤ code.upper then .valid ⟨point, weight, range⟩
       else .reversedRange (lt_of_not_ge range)
     else .negativeWeight (lt_of_not_ge weight)
 
@@ -411,12 +429,12 @@ public abbrev Display := {code : Code // Valid code}
 
 /-- Construct the original integration cell with the supplied retained fields. -/
 @[expose] public def read (display : Display) : IntegrationCell (SourcePoint value) :=
-  ⟨Presentation.read ⟨display.val.1, display.property.1⟩, display.val.2.1,
-    display.property.2.1, display.val.2.2.1, display.val.2.2.2, display.property.2.2⟩
+  ⟨Presentation.read ⟨display.val.item, display.property.1⟩, display.val.weight,
+    display.property.2.1, display.val.lower, display.val.upper, display.property.2.2⟩
 
 /-- Quote an original cell's source point, weight and range endpoints. -/
 @[expose] public def quote (cell : IntegrationCell (SourcePoint value)) : Display :=
-  ⟨((Presentation.quote cell.item).val, cell.weight, cell.lower, cell.upper),
+  ⟨⟨(Presentation.quote cell.item).val, cell.weight, cell.lower, cell.upper⟩,
     (Presentation.quote cell.item).property, cell.weight_nonnegative, cell.range_valid⟩
 
 /-- Two displays agree exactly when all their retained finite fields agree. -/
@@ -455,8 +473,8 @@ public theorem same_iff_read_eq (left right : Display) : Same left right ↔ rea
 /-- The original cache lookup consumes the validated cell's saved source reading. -/
 public theorem readCached_head (display : Display) (remaining : List (SourcePoint value)) :
     SourcePoint.readCached value ((read display).item :: remaining) (read display).item.point =
-      display.val.1.2.2 :=
-  Presentation.readCached_head ⟨display.val.1, display.property.1⟩ remaining
+      display.val.item.2.2 :=
+  Presentation.readCached_head ⟨display.val.item, display.property.1⟩ remaining
 
 /-!
 The finite check validates the original source point and the cell's weight and
@@ -483,7 +501,7 @@ namespace Frontier
 @[expose] public def Aligned : List Cell.Code → List Partition.Interval → Prop
   | [], [] => True
   | cell :: cells, interval :: intervals =>
-      Cell.Valid cell ∧ cell.1.1 = interval ∧ cell.2.1 = cell.1.1.signedLength ∧
+      Cell.Valid cell ∧ cell.item.1 = interval ∧ cell.weight = cell.item.1.signedLength ∧
         Aligned cells intervals
   | _, _ => False
 
@@ -504,11 +522,11 @@ public inductive Failure : List Cell.Code → List Partition.Interval → Type w
       Failure (cell :: cells) (interval :: intervals)
   /-- The current cell's domain differs from the current original interval. -/
   | wrongDomain (cell : Cell.Code) (cells : List Cell.Code) (interval : Partition.Interval)
-      (intervals : List Partition.Interval) (different : cell.1.1 ≠ interval) :
+      (intervals : List Partition.Interval) (different : cell.item.1 ≠ interval) :
       Failure (cell :: cells) (interval :: intervals)
   /-- The current cell's weight differs from its domain's exact signed length. -/
   | wrongWeight (cell : Cell.Code) (cells : List Cell.Code) (interval : Partition.Interval)
-      (intervals : List Partition.Interval) (different : cell.2.1 ≠ cell.1.1.signedLength) :
+      (intervals : List Partition.Interval) (different : cell.weight ≠ cell.item.1.signedLength) :
       Failure (cell :: cells) (interval :: intervals)
   /-- A failure occurs after the displayed first cell and interval. -/
   | later (cell : Cell.Code) (interval : Partition.Interval) {cells : List Cell.Code}
@@ -587,8 +605,8 @@ public inductive Check (cells : List Cell.Code) (intervals : List Partition.Inte
       | .reversedRange proof => .rejected (.badCell cell cells interval intervals (.reversedRange proof)
           (fun valid => (not_lt_of_ge valid.2.2) proof))
       | .valid valid =>
-        if domain : cell.1.1 = interval then
-          if weight : cell.2.1 = cell.1.1.signedLength then
+        if domain : cell.item.1 = interval then
+          if weight : cell.weight = cell.item.1.signedLength then
             match check cells intervals with
             | .accepted tail => .accepted ⟨valid, domain, weight, tail⟩
             | .rejected failure => .rejected (.later cell interval failure)
@@ -618,7 +636,7 @@ public theorem readCells_domains : ∀ (cells : List Cell.Code) (intervals : Lis
   | [], _ :: _, impossible => False.elim impossible
   | _ :: _, [], impossible => False.elim impossible
   | cell :: cells, interval :: intervals, aligned => by
-      change cell.1.1 :: (readCells cells intervals aligned.2.2.2).map (fun cell => cell.item.interval) =
+      change cell.item.1 :: (readCells cells intervals aligned.2.2.2).map (fun cell => cell.item.interval) =
         interval :: intervals
       exact congrArg₂ List.cons aligned.2.1 (readCells_domains cells intervals aligned.2.2.2)
 
@@ -850,7 +868,7 @@ public theorem RangeFailure.notSourceRange (display : Display)
 /-- A quoted frontier retains its original universal source-range certificate. -/
 public theorem quote_sourceRange (frontier : SourceFrontier value) : SourceRange (quote frontier) := by
   change ∀ cell ∈ readCells (quoteCells frontier.cells) frontier.partition.intervals _, _
-  rw [readCells_quoteCells]
+  erw [readCells_quoteCells]
   exact frontier.source_range
 
 /-- Reading a quoted frontier recovers the original partition, cells and proof fields. -/
@@ -1261,22 +1279,21 @@ public theorem same_iff_read_eq (left right : Display) : Same left right ↔ rea
 
 /-- Compare all proposed input fields, including the original retained partitions. -/
 @[expose] public def compareCode (left right : Code) : Decidable (left = right) := by
-  if request : left.1.1 = right.1.1 then
-    if variation : left.1.2.1 = right.1.2.1 then
-      if mesh : left.1.2.2.1 = right.1.2.2.1 then
-        if preparedCuts : left.1.2.2.2.cuts = right.1.2.2.2.cuts then
+  if request : left.1.request = right.1.request then
+    if variation : left.1.variation = right.1.variation then
+      if mesh : left.1.mesh = right.1.mesh then
+        if preparedCuts : left.1.partition.cuts = right.1.partition.cuts then
           if frontierCuts : left.2.1.cuts = right.2.1.cuts then
             if cells : left.2.2 = right.2.2 then
               exact .isTrue (Prod.ext
-                (Prod.ext request
-                  (Prod.ext variation (Prod.ext mesh (Unit.Normalized.ext_cuts preparedCuts))))
+                (Preparation.Code.ext request variation mesh (Unit.Normalized.ext_cuts preparedCuts))
                 (Prod.ext (Unit.Normalized.ext_cuts frontierCuts) cells))
             else exact .isFalse (fun same => cells (congrArg (fun code : Code => code.2.2) same))
           else exact .isFalse (fun same => frontierCuts (congrArg (fun code : Code => code.2.1.cuts) same))
-        else exact .isFalse (fun same => preparedCuts (congrArg (fun code : Code => code.1.2.2.2.cuts) same))
-      else exact .isFalse (fun same => mesh (congrArg (fun code : Code => code.1.2.2.1) same))
-    else exact .isFalse (fun same => variation (congrArg (fun code : Code => code.1.2.1) same))
-  else exact .isFalse (fun same => request (congrArg (fun code : Code => code.1.1) same))
+        else exact .isFalse (fun same => preparedCuts (congrArg (fun code : Code => code.1.partition.cuts) same))
+      else exact .isFalse (fun same => mesh (congrArg (fun code : Code => code.1.mesh) same))
+    else exact .isFalse (fun same => variation (congrArg (fun code : Code => code.1.variation) same))
+  else exact .isFalse (fun same => request (congrArg (fun code : Code => code.1.request) same))
 
 end Input
 
@@ -1286,23 +1303,31 @@ namespace CommonReading
 
 open Purelib.Integration.SourceFrontier
 
+set_option genInjectivity false in
 /-- Finite identity data for a common reading retain its child, parents and tag. -/
-public abbrev Code := Partition.Interval × Nat × Partition.Interval × Nat × Partition.Interval × Fraction.Rational
+public structure Code where
+  /-- The retained common child interval. -/ child : Partition.Interval
+  /-- The original left parent occurrence index. -/ leftIndex : Nat
+  /-- The original left parent interval. -/ leftParent : Partition.Interval
+  /-- The original right parent occurrence index. -/ rightIndex : Nat
+  /-- The original right parent interval. -/ rightParent : Partition.Interval
+  /-- The retained common tag. -/ tag : Fraction.Rational
+deriving @[expose] DecidableEq
 
 /-- Project a common reading's original child, both indexed parents and its tag. -/
 @[expose] public def code {left right : SourceFrontier value}
     (reading : SourceFrontier.CommonReading left right) : Code :=
-  (reading.entry.child, reading.entry.leftOwner.index, reading.entry.leftOwner.parent,
-    reading.entry.rightOwner.index, reading.entry.rightOwner.parent, reading.tag)
+  ⟨reading.entry.child, reading.entry.leftOwner.index, reading.entry.leftOwner.parent,
+    reading.entry.rightOwner.index, reading.entry.rightOwner.parent, reading.tag⟩
 
 /-- The original indexed child and tag determine the entire common reading. -/
 public theorem eq_of_code_eq {left right : SourceFrontier value}
     (first second : SourceFrontier.CommonReading left right) (equal : code first = code second) : first = second := by
   have entryEqual : first.entry = second.entry := Unit.Common.CommonEntry.eq_of_fields first.entry second.entry
-    (congrArg (fun c : Code => c.1) equal)
-    (congrArg (fun c : Code => c.2.1) equal)
-    (congrArg (fun c : Code => c.2.2.2.1) equal)
-  have tagEqual : first.tag = second.tag := congrArg (fun c : Code => c.2.2.2.2.2) equal
+    (congrArg Code.child equal)
+    (congrArg Code.leftIndex equal)
+    (congrArg Code.rightIndex equal)
+  have tagEqual : first.tag = second.tag := congrArg Code.tag equal
   cases first with
   | mk firstEntry firstValid firstTag firstInside firstLeft firstRight firstLeftReading firstRightReading
       firstLeftEq firstRightEq firstLeftInside firstRightInside =>
@@ -2941,7 +2966,7 @@ public theorem scanRawFrom_quotedStep (state : State) (step : Producer.Continuat
     split
     · next invalid _ => exact False.elim (invalid originalValid)
     · next valid _ =>
-      rw [Continuation.Proposal.Check.read_eq, originalRead valid]
+      erw [Continuation.Proposal.Check.read_eq, originalRead valid]
 
 /-- A successful raw prefix continues at the original indexed state it reached. -/
 public theorem scanRawFrom_append (state : State) (position : Nat) (first second : RawCode)
@@ -2998,7 +3023,7 @@ public theorem scanRawFrom_quoteHistory {frontier : SourceFrontier value}
         ((quoteHistory previous ++ ([⟨_, (Continuation.Proposal.quote step).val⟩] : Code)).map rawStep) = _
       rw [Purelib.Data.List.Map.map_append]
       rw [scanRawFrom_append initial position _ _ ⟨_, previous⟩ (ih position)]
-      dsimp only [List.map_cons, List.map_nil]
+      simp only [List.map_cons, List.map_nil, -eq_self, -iff_self]
       rw [scanRawFrom_quotedStep ⟨_, previous⟩ step]
       rfl
 
@@ -3073,7 +3098,7 @@ public theorem scanFrom_append (state : State) (position : Nat) (first second : 
       rw [List.cons_append, scanFrom]
       split at success
       · next binding =>
-        rw [dif_pos binding]
+        rw [dite_eq_left binding]
         dsimp only at success ⊢
         cases recognized : (Continuation.Proposal.check step).decision with
         | isFalse invalid =>
@@ -3180,8 +3205,8 @@ public theorem quoteRaw_scanRawFrom (code : RawCode) (state result : State) (pos
                       rw [Continuation.Proposal.rebind_rebind, Continuation.Proposal.rebind_self]
                     have quoted := congrArg Subtype.val
                       (Continuation.Proposal.quote_read ⟨Continuation.Proposal.rebind proposal, valid⟩)
-                    dsimp only [List.map_cons, List.map_nil, rawStep] at tail
-                    rw [quoted, savedEq, proposalEq, List.append_assoc] at tail
+                    simp only [List.map_cons, List.map_nil, rawStep, -eq_self, -iff_self] at tail
+                    erw [quoted, savedEq, proposalEq, List.append_assoc] at tail
                     exact tail
 
 /-- Every accepted raw history agrees with the original history checker and its exact quotation. -/
@@ -3253,7 +3278,7 @@ public theorem quoteCuts_scanCutsFrom (code : CutsCode) (state result : State) (
             have projected := congrArg (List.map cutsStep) quoted
             unfold quoteCuts at tail ⊢
             rw [Purelib.Data.List.Map.map_append] at projected
-            dsimp only [List.map_cons, List.map_nil, cutsStep] at projected
+            simp only [List.map_cons, List.map_nil, cutsStep, -eq_self, -iff_self] at projected
             have retained : saved.1.cuts = cuts := Unit.Presentation.read_cuts ⟨cuts, valid⟩
             change _ = _ ++ [(saved.1.cuts, saved.2, proposal)] at projected
             rw [retained] at projected

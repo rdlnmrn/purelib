@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy
 import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.BoundaryBudget
 import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic

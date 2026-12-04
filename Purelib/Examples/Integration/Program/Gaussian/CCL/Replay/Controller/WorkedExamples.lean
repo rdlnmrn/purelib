@@ -2,34 +2,17 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.CCL.Transducer.Replay.Check
-import Purelib.Data.CCL.Transducer.Replay.Emission.Step
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.CCL.Transducer.Replay.Machine.Basic
-import Purelib.Data.CCL.Transducer.Replay.Machine.Consume
-import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Machine
 
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Computation.Query.Basic
 public import Purelib.Examples.Integration.Program.Gaussian.Cached.Constant.WorkedExamples
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.MachineProjection
-import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
-import Purelib.Approximation.Gaussian.Process.Recipe.Basic
-import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
 import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Computation.Query.Computation
 import Purelib.Computation.Query.Replay
-import Purelib.Data.CCL.Transducer.Mode.Basic
-import Purelib.Data.CCL.Transducer.Replay.Emission
-import Purelib.Data.CCL.Transducer.Replay.Mode
-import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic

@@ -6,8 +6,6 @@ import Purelib.Computation.Query.Path
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Request
 public import Purelib.Geometry.Projective.Chordal.Transport
 import Purelib.Computation.Query.History
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Append
 
 /-!
 # Numerical productive cursor transcripts

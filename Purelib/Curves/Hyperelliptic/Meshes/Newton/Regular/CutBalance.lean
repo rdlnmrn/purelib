@@ -34,8 +34,6 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Polygon.WitnessReadbacks
 
 public import Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.HoleSewing
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.CutBalance
 import Init.Core
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -43,14 +41,12 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -62,7 +58,6 @@ import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

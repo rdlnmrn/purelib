@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Calculus.Linear.Euler
-public import Purelib.Approximation.AccuracyRequest.Scaling
+public import Purelib.Data.Rat.AccuracyRequest.Scaling
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Data.Vector.Basic
@@ -14,6 +14,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Computed coarse intervals for finite Euler stability
 
 A fixed matrix quadrance ceiling determines one original positive accuracy
@@ -28,7 +30,6 @@ public section
 namespace Purelib.Calculus.Linear.Euler
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Algebra.FiniteSum.Prefix (coordinateSum)
 open Purelib.Data renaming Vector → Vec
@@ -113,7 +114,7 @@ theorem intervalCount_cast (size : Nat) (ceiling : Rational) (nonnegative : 0 �
 /-- The reciprocal of the actual computed integer count is exactly the original searched quarter-radius. -/
 theorem intervalCount_reciprocal (size : Nat) (ceiling : Rational) (nonnegative : 0 ≤ ceiling) :
     1 / (intervalCount size ceiling nonnegative : Rational) =
-      Basic.quarterRadius 1 (intervalDepth size ceiling nonnegative) :=
+      quarterRadius 1 (intervalDepth size ceiling nonnegative) :=
   congrArg (fun denominator : Rational => 1 / denominator) (intervalCount_cast size ceiling nonnegative)
 
 /-- The actual computed reciprocal interval width is strictly below the same original positive request. -/

@@ -11,9 +11,10 @@ public import Purelib.Integration.CertifiedProgram.Comparison
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Integration.Program.Comparison
 import Purelib.Integration.Program.Gaussian.Name
-import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
+open Purelib.Approximation.Rational.Geometric
 
 /-! # Comparing actual dyadic dw/w samples with the retained logarithmic polynomial programme -/
 
@@ -32,12 +33,10 @@ open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Riemann.Branches.ClearSheetContinuation
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Algebra.Field
 open Purelib.Integration
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Rational.Geometric
 
 variable {base : Canonical}
 
@@ -143,8 +142,8 @@ theorem sample_error_le (nonzero : base ≠ 0)
         (2 * Stereographic.Integral.allowance index) * ((1 : Fraction.Rational) - 0) ^ 2 = _
     rewrite [show ((1 : Fraction.Rational) - 0) ^ 2 = 1 by decide +kernel,
       Fraction.Field.mul_one_direct, Fraction.Field.mul_one_direct,
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     ring1)
 
 /-- The genuine four-quarter logarithmic mesh is bounded against the same supplied original circuit sample.
@@ -198,8 +197,8 @@ theorem model_error_le {nonzero : base ≠ 0} (circuit : Circuit base nonzero) (
     PathModel.integralSample_concat]
   exact whole.trans_eq (by
     dsimp only [error]
-    rewrite [Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    rewrite [quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     ring1)
 
 /-- An original four-quarter logarithmic path model with its actual retained dyadic depth and producer identity. -/
@@ -244,7 +243,7 @@ private theorem stage_distance {nonzero : base ≠ 0} (circuit : Circuit base no
   have nonnegative : 0 ≤ 32 * preparation.1.val.remainderBound :=
     Arithmetic.mul_nonneg_direct (by decide +kernel) preparation.1.val.remainderBound_nonnegative
   have paid := Search.firstQuarterBelow_accurate (32 * preparation.1.val.remainderBound) nonnegative index
-    (quarterRadius 1 index) (Basic.quarterRadius_pos (by decide +kernel) index)
+    (quarterRadius 1 index) (quarterRadius_pos (by decide +kernel) index)
   have bounded := model_error_le circuit index source primitive preparation depth
   change Norm.Basic.normSq ((circuit.1.dyadicModel (fun point => point⁻¹) depth).integralSample -
     (circuit.2.val.model index).integralSample) ≤ _
@@ -253,7 +252,7 @@ private theorem stage_distance {nonzero : base ≠ 0} (circuit : Circuit base no
       have scalar : (1 : Fraction.Rational) + 32 * (1 / 256) = 9 / 8 := by decide +kernel
       rewrite [← scalar]
       unfold Stereographic.Integral.allowance
-      rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1))
 
 /-- Every calibrated original four-quarter model has zero actual allowance. -/
@@ -282,7 +281,7 @@ def program {nonzero : base ≠ 0} (circuit : Circuit base nonzero) :
   have allowances : CertifiedProgram.Allowances produced (reference.perturbationScale (9 / 8)) := by
     intro index
     rewrite [stage_allowance]
-    exact Basic.quarterRadius_nonneg (reference.perturbationScale_nonnegative (9 / 8) positive) index
+    exact quarterRadius_nonneg (reference.perturbationScale_nonnegative (9 / 8) positive) index
   let changed := reference.perturb produced (9 / 8) positive distance allowances
   have close (index : Nat) : Norm.Basic.normSq ((reference.stage index).sample - (changed.stage index).sample) ≤
       quarterRadius (9 / 8) index := by
@@ -299,7 +298,7 @@ def program {nonzero : base ≠ 0} (circuit : Circuit base nonzero) :
 theorem program_depth_ge {nonzero : base ≠ 0} (circuit : Circuit base nonzero) (index : Nat) :
     index ≤ (((program circuit).1.stage index).model.1) := by
   unfold program
-  rewrite [CertifiedProgram.Program.perturb_stage]
+  rewrite (config := {transparency := .default}) [CertifiedProgram.Program.perturb_stage]
   unfold stage
   exact Search.firstQuarterBelow_ge _ _ _
 

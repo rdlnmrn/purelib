@@ -8,7 +8,6 @@ import Purelib.Data.List.Permutation
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.SimpleBoundaryCycles
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
 import Purelib.Data.List.Filter
@@ -69,7 +68,7 @@ theorem collapse_outside (fallback : Alpha) (groups : List (List Alpha)) (vertex
   induction groups with
   | nil => rfl
   | cons group groups ih =>
-      rw [collapse, if_neg (fun member => outside (Membership.mem_append.mpr (.inl member)))]
+      rw [collapse, ite_eq_right (fun member => outside (Membership.mem_append.mpr (.inl member)))]
       exact ih (fun member => outside (Membership.mem_append.mpr (.inr member)))
 
 /-- Disjoint group membership identifies the collapsed vertex with its group's head.
@@ -85,10 +84,10 @@ theorem collapse_member (fallback : Alpha) {groups : List (List Alpha)}
   | cons first groups ih =>
       have parts := Permutation.nodup_append_parts unique
       rcases Membership.mem_cons.mp member with rfl | inTail
-      · exact if_pos inGroup
+      · exact ite_eq_left inGroup
       · have absent : vertex ∉ first := fun inFirst =>
           parts.2.2 vertex inFirst vertex (SimpleBoundaryCycles.mem_flatten.mpr ⟨group, inTail, inGroup⟩) rfl
-        rw [collapse, if_neg absent]
+        rw [collapse, ite_eq_right absent]
         exact ih parts.2.1 inTail
 
 /-- Collapse either fixes the vertex or selects the head of a group containing it. -/
@@ -100,8 +99,8 @@ theorem collapse_spec (fallback : Alpha) (groups : List (List Alpha)) (vertex : 
   | nil => exact .inl rfl
   | cons group groups ih =>
       by_cases member : vertex ∈ group
-      · exact .inr ⟨group, List.mem_cons_self, member, if_pos member⟩
-      · rw [collapse, if_neg member]
+      · exact .inr ⟨group, List.mem_cons_self, member, ite_eq_left member⟩
+      · rw [collapse, ite_eq_right member]
         exact ih.elim Or.inl (fun ⟨found, present, inside, same⟩ =>
           .inr ⟨found, List.mem_cons_of_mem _ present, inside, same⟩)
 
@@ -133,15 +132,15 @@ theorem collapse_eq_iff (fallback : Alpha) {groups : List (List Alpha)}
         by_cases firstMember : first ∈ group
         · by_cases lastMember : last ∈ group
           · exact .inr ⟨group, List.mem_cons_self, firstMember, lastMember⟩
-          · rw [collapse, if_pos firstMember, collapse,
-                if_neg lastMember] at equal
+          · rw [collapse, ite_eq_left firstMember, collapse,
+                ite_eq_right lastMember] at equal
             exact (outside last lastMember (equal ▸ headMember)).elim
         · by_cases lastMember : last ∈ group
-          · rw [collapse, if_neg firstMember, collapse,
-                if_pos lastMember] at equal
+          · rw [collapse, ite_eq_right firstMember, collapse,
+                ite_eq_left lastMember] at equal
             exact (outside first firstMember (equal.symm ▸ headMember)).elim
-          · rw [collapse, if_neg firstMember, collapse,
-                if_neg lastMember] at equal
+          · rw [collapse, ite_eq_right firstMember, collapse,
+                ite_eq_right lastMember] at equal
             exact (tail.mp equal).elim Or.inl (fun ⟨found, member, inside⟩ =>
               .inr ⟨found, List.mem_cons_of_mem _ member, inside⟩)
       · intro same
@@ -208,8 +207,8 @@ theorem collapse_supported (fallback : Alpha) {active : List Alpha} {groups : Li
         | nil => exact (List.not_mem_nil inside).elim
         | cons group groups ih =>
             by_cases inHead : vertex ∈ group
-            · rw [collapse, if_pos inHead]; exact List.mem_cons_self
-            · rw [collapse, if_neg inHead]
+            · rw [collapse, ite_eq_left inHead]; exact List.mem_cons_self
+            · rw [collapse, ite_eq_right inHead]
               exact List.mem_cons_of_mem _ (ih (fun entry present => nonempty entry (List.mem_cons_of_mem _ present))
                 ((Membership.mem_append.mp inside).resolve_left inHead))
       exact (Membership.mem_append.mpr (.inr headEq))

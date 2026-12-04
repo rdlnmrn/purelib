@@ -27,7 +27,6 @@ import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -525,10 +524,8 @@ theorem Mesh.weightedAllowance_eq {genus : Nat} {curve : HyperellipticCurve genu
           PreparedConstantModels.PreparedEdge.centeredModel
           PreparedConstantModels.PreparedEdge.pointMovement
         rw [Norm.Basic.normSq_eq_canonical]
-      simpa only [List.map_cons, List.foldr_cons,
-        Basic.PathModel.totalWeightedAllowance, head] using
-        congrArg (fun total => child.edge.pointMovement *
-          (16 * child.edge.modelErrorAllowance) + total) ih
+      simp only [List.map_cons, List.foldr_cons]
+      rw [Basic.PathModel.totalWeightedAllowance_cons, head, ih]
 
 section
 open Purelib.Riemann.Integration

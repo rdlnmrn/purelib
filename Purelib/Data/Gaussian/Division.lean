@@ -16,7 +16,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite divided differences and limit-free algebraic calculus
@@ -38,16 +38,7 @@ end Purelib.CCL.Calculus.DividedDifference
 end
 
 section
-@[expose] public section
-
-/-!
-# Low-to-high finite polynomials for transcendental identities
-
-This is a deliberately small, executable polynomial kernel.  A polynomial is
-only a displayed finite list of rational coefficients, stored from constant
-term upward.  It exists to prove finite Taylor identities without importing a
-sparse-polynomial or formal-power-series API.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Division
 

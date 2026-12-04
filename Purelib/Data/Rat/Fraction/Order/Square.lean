@@ -5,10 +5,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Order
-import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
-
-import Mathlib.Algebra.Ring.MinimalAxioms
 
 import Purelib.Tactic.Ring
 
@@ -17,7 +14,7 @@ open Purelib.Data.Rat
 open scoped Purelib.Data.Nat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive finite CCF contraction certificate
@@ -89,14 +86,7 @@ end Purelib.Data.Rat.Fraction.Order.Square
 end
 
 section
-@[expose] public section
-
-/-!
-# Constructive coordinate-floor complex continued fractions
-
-The coordinate-floor return map and its digit cone, stated entirely in the
-explicit finite rational and Gaussian representations used by CCL-1.
--/
+public section
 
 namespace Purelib.Data.Rat.Fraction.Order.Square
 
@@ -120,20 +110,7 @@ end Purelib.Data.Rat.Fraction.Order.Square
 end
 
 section
-@[expose] public section
-
-/-!
-# Persistent CCL events after exact box-condition splitting
-
-Every original squarefree curve factor has been split by executable gcd
-against all four cleared box-edge polynomials.  This module runs the aligned
-Sturm-event construction on each final profile factor and exposes the same
-finite residual estimate used by the unsplit event layer.
-
-Each profile already records, for every edge, either exact equality ownership
-or explicit Bezout coprimality.  The next owner layer can therefore stabilize
-the signs of only the genuinely apart edges.
--/
+public section
 
 namespace Purelib.CCL.Persistent.ConditionProfiles
 namespace ProfileEventLeaf
@@ -144,23 +121,7 @@ end Purelib.CCL.Persistent.ConditionProfiles
 end
 
 section
-@[expose] public section
-
-/-!
-# Persistent projective shrinking of nonzero CCL curve events
-
-Every nonconstant curve analysis has already been split into squarefree
-coordinate factors and an aligned finite partition.  This module extracts the
-nonzero-count leaves as explicit finite event records.  Each record carries
-the existing central-third Sturm transducer and, simultaneously, a homogeneous
-projective image bound for its rational boundary chart.
-
-The homogeneous estimate remains valid across an affine pole.  It is therefore
-combined with each chart's positive homogeneous-weight lower bound to obtain
-the genuine finite `chi^2` shrinking fact needed to couple a narrowing
-parameter event to a narrowing winding box without choosing a completed
-parameter or root.
--/
+public section
 
 namespace Purelib.CCL.Persistent.CurveEvents
 namespace EventLeaf
@@ -171,17 +132,7 @@ end Purelib.CCL.Persistent.CurveEvents
 
 end
 
-section
-@[expose] public section
-
-/-!
-# Canonical Gaussian rationals
-
-Gaussian values are structural pairs of quotient-free canonical rationals.
-All operations remain finite component calculations.  In particular, the
-proof that the norm denominator is nonzero inspects the signs of the stored
-rational numerators; it does not embed the pair in a completed complex field.
--/
+public section
 
 namespace Purelib.Data.Rat.Fraction
 
@@ -231,8 +182,6 @@ theorem Order.Square.mul_self_eq_zero (source : Rational) :
     rw [sourceZero, zero_mul]
 
 end Purelib.Data.Rat.Fraction
-
-end
 
 end
 

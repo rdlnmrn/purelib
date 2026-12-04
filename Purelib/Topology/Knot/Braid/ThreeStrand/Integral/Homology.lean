@@ -52,12 +52,12 @@ theorem act_lower_positive (cycle : GenusOne.Basic.Homology) :
   intro coordinate
   rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
   · subst coordinate
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl, if_pos rfl]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_left rfl]
     ring1
   · subst coordinate
     have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_neg oneNeZero,
-      if_neg oneNeZero]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero,
+      ite_eq_right oneNeZero]
     ring1
 
 /-- The negative lower generator sends coordinates (a, b) to (a + b, b). -/
@@ -71,12 +71,12 @@ theorem act_lower_negative (cycle : GenusOne.Basic.Homology) :
   intro coordinate
   rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
   · subst coordinate
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl, if_pos rfl]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_left rfl]
     ring1
   · subst coordinate
     have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_neg oneNeZero,
-      if_neg oneNeZero]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero,
+      ite_eq_right oneNeZero]
     ring1
 
 /-- The positive upper generator sends coordinates (a, b) to (a, a + b). -/
@@ -90,12 +90,12 @@ theorem act_upper_positive (cycle : GenusOne.Basic.Homology) :
   intro coordinate
   rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
   · subst coordinate
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl, if_pos rfl]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_left rfl]
     ring1
   · subst coordinate
     have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_neg oneNeZero,
-      if_neg oneNeZero]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero,
+      ite_eq_right oneNeZero]
     ring1
 
 /-- The negative upper generator sends coordinates (a, b) to (a, -a + b). -/
@@ -109,12 +109,12 @@ theorem act_upper_negative (cycle : GenusOne.Basic.Homology) :
   intro coordinate
   rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
   · subst coordinate
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl, if_pos rfl]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_left rfl]
     ring1
   · subst coordinate
     have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_neg oneNeZero,
-      if_neg oneNeZero]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero,
+      ite_eq_right oneNeZero]
     ring1
 
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral in
@@ -141,10 +141,10 @@ theorem generator_preserves_intersection (generator : Braid.Generator 3)
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.aCoefficient_vectorOfFn]
-          rewrite [if_pos (Eq.refl (0 : Fin 2)),
-            if_pos (Eq.refl (0 : Fin 2)),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide)]
+          rewrite [ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
           rewrite [GenusOne.Basic.aCoefficient_eq_zero, GenusOne.Basic.bCoefficient_eq_one,
             GenusOne.Basic.bCoefficient_eq_one, GenusOne.Basic.aCoefficient_eq_zero]
           ring1
@@ -157,10 +157,10 @@ theorem generator_preserves_intersection (generator : Braid.Generator 3)
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.aCoefficient_vectorOfFn]
-          rewrite [if_pos (Eq.refl (0 : Fin 2)),
-            if_pos (Eq.refl (0 : Fin 2)),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide)]
+          rewrite [ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
           rewrite [GenusOne.Basic.aCoefficient_eq_zero, GenusOne.Basic.bCoefficient_eq_one,
             GenusOne.Basic.bCoefficient_eq_one, GenusOne.Basic.aCoefficient_eq_zero]
           ring1
@@ -178,10 +178,10 @@ theorem generator_preserves_intersection (generator : Braid.Generator 3)
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.aCoefficient_vectorOfFn]
-          rewrite [if_pos (Eq.refl (0 : Fin 2)),
-            if_pos (Eq.refl (0 : Fin 2)),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide)]
+          rewrite [ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
           rewrite [GenusOne.Basic.aCoefficient_eq_zero, GenusOne.Basic.bCoefficient_eq_one,
             GenusOne.Basic.bCoefficient_eq_one, GenusOne.Basic.aCoefficient_eq_zero]
           ring1
@@ -194,10 +194,10 @@ theorem generator_preserves_intersection (generator : Braid.Generator 3)
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.bCoefficient_vectorOfFn,
             GenusOne.Basic.aCoefficient_vectorOfFn]
-          rewrite [if_pos (Eq.refl (0 : Fin 2)),
-            if_pos (Eq.refl (0 : Fin 2)),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide),
-            if_neg (show (1 : Fin 2) ≠ 0 by decide)]
+          rewrite [ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_left (Eq.refl (0 : Fin 2)),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
+            ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
           rewrite [GenusOne.Basic.aCoefficient_eq_zero, GenusOne.Basic.bCoefficient_eq_one,
             GenusOne.Basic.bCoefficient_eq_one, GenusOne.Basic.aCoefficient_eq_zero]
           ring1
@@ -262,18 +262,18 @@ theorem positive_generator_is_transvection (index : Fin 2)
       rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
         GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
         GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
-        Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
       have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-      rw [if_neg oneNeZero, if_pos rfl]
+      rw [ite_eq_right oneNeZero, ite_eq_left rfl]
       ring1
     · subst coordinate
       have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-      rw [Data.Vector.Basic.vectorOfFn_apply, if_neg oneNeZero]
+      rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero]
       unfold Transvection.transvection
       rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
         GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
         GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
-        Data.Vector.Basic.vectorOfFn_apply, if_pos rfl, if_neg oneNeZero]
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_right oneNeZero]
       ring1
   · subst index
     change Action.actMatrix Generators.upperPositiveMatrix gamma =
@@ -283,23 +283,86 @@ theorem positive_generator_is_transvection (index : Fin 2)
     intro coordinate
     rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
     · subst coordinate
-      rw [Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+      rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
       unfold Transvection.transvection
       rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
         GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
         GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
-        Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
       have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-      rw [if_neg oneNeZero]
+      rw [ite_eq_right oneNeZero]
       ring1
     · subst coordinate
       have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
-      rw [Data.Vector.Basic.vectorOfFn_apply, if_neg oneNeZero]
+      rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero]
       unfold Transvection.transvection
       rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
         GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
         GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
-        Data.Vector.Basic.vectorOfFn_apply, if_pos rfl, if_neg oneNeZero]
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_right oneNeZero]
+      ring1
+
+open Purelib.Topology.Knot.Braid.ThreeStrand.Integral in
+/-- A negative adjacent generator acts by the inverse transvection of its vanishing cycle.
+
+The bounded generator index selects the lower or upper genus-one basis cycle, and the equality holds for every integral
+homology vector. -/
+theorem negative_generator_is_inverseTransvection (index : Fin 2)
+    (gamma : GenusOne.Basic.Homology) :
+    Homology.actGenerator ({ index := index, sign := .negative } : Braid.Generator 3) gamma =
+      Transvection.inverseTransvection (Homology.vanishingCycle index) gamma := by
+  rcases Fin.Two.finTwo_cases index with indexZero | indexOne
+  · subst index
+    change Action.actMatrix Generators.lowerNegativeMatrix gamma =
+      Transvection.inverseTransvection (CellularHomology.aCycle (0 : Fin 1)) gamma
+    rw [Homology.act_lower_negative, GenusOne.Basic.aCycle_coordinates]
+    apply Data.Vector.Basic.vector_ext
+    intro coordinate
+    rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
+    · subst coordinate
+      rw [Data.Vector.Basic.vectorOfFn_apply]
+      unfold Transvection.inverseTransvection
+      rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
+        GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
+        GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
+      have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
+      rw [ite_eq_right oneNeZero, ite_eq_left rfl]
+      ring1
+    · subst coordinate
+      have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
+      rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero]
+      unfold Transvection.inverseTransvection
+      rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
+        GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
+        GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_right oneNeZero]
+      ring1
+  · subst index
+    change Action.actMatrix Generators.upperNegativeMatrix gamma =
+      Transvection.inverseTransvection (CellularHomology.bCycle (0 : Fin 1)) gamma
+    rw [Homology.act_upper_negative, GenusOne.Basic.bCycle_coordinates]
+    apply Data.Vector.Basic.vector_ext
+    intro coordinate
+    rcases Fin.Two.finTwo_cases coordinate with coordinateZero | coordinateOne
+    · subst coordinate
+      rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
+      unfold Transvection.inverseTransvection
+      rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
+        GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
+        GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
+      have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
+      rw [ite_eq_right oneNeZero]
+      ring1
+    · subst coordinate
+      have oneNeZero : (1 : Fin 2) ≠ 0 := by decide
+      rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_right oneNeZero]
+      unfold Transvection.inverseTransvection
+      rw [Data.Vector.Basic.vectorOfFn_apply, GenusOne.Basic.intersection_genus_one,
+        GenusOne.Basic.aCoefficient_eq_zero gamma, GenusOne.Basic.bCoefficient_eq_one gamma,
+        GenusOne.Basic.aCoefficient_vectorOfFn, GenusOne.Basic.bCoefficient_vectorOfFn,
+        Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl, ite_eq_right oneNeZero]
       ring1
 
 end

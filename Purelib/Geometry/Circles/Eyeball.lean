@@ -15,7 +15,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -35,7 +34,7 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Plane.Point.Affine
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 21: two-dimensional problems

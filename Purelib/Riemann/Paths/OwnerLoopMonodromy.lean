@@ -18,7 +18,6 @@ public import Purelib.Riemann.Paths.PreparedPathClosure
 import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
@@ -111,8 +110,8 @@ open Purelib.Curves.Hyperelliptic.Branches in
 theorem windingSheet_twice (winding : Int) (sheet : Fin 2) :
     windingSheet winding (windingSheet winding sheet) = sheet := by
   by_cases even : winding % 2 = 0
-  · rw [windingSheet, if_pos even, windingSheet, if_pos even]
-  · rw [windingSheet, if_neg even, windingSheet, if_neg even, BranchCutLifts.otherSheet_other]
+  · rw [windingSheet, ite_eq_left even, windingSheet, ite_eq_left even]
+  · rw [windingSheet, ite_eq_right even, windingSheet, ite_eq_right even, BranchCutLifts.otherSheet_other]
 
 /-- Negating the winding preserves its action on the original two-element sheet index. -/
 theorem windingSheet_neg (winding : Int) (sheet : Fin 2) :
@@ -197,11 +196,14 @@ theorem assignment_windingSheet (reference : WindingOneLoop polynomial base)
     (raw : Winding.Polygon.Basic.chainRaw polynomial base path.vertices = 4 * winding) :
     (SquareRootReconditioning.assignment first.parameterNonzero last).owner.owner =
       windingSheet winding (SquareRootReconditioning.assignment first.parameterNonzero first).owner.owner := by
+  let initialSheet : Fin 2 := (SquareRootReconditioning.assignment first.parameterNonzero first).owner.owner
+  change _ = if winding % 2 = 0 then initialSheet
+    else Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts.otherSheet initialSheet
   by_cases even : winding % 2 = 0
-  · rw [windingSheet, if_pos even]
+  · rw (config := {transparency := .default}) [ite_eq_left even]
     apply assignment_eq_of_even_with_reference reference path (winding / 2)
     omega
-  · rw [windingSheet, if_neg even]
+  · rw (config := {transparency := .default}) [ite_eq_right even]
     apply assignment_swaps_of_odd path (winding / 2)
     omega
 

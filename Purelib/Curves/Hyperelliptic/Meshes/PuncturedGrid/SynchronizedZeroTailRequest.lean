@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Periods.Pairing
@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
@@ -26,19 +25,16 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Budget.VanishingSamples
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -46,7 +42,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
@@ -85,7 +81,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDom
 open Purelib.Curves.Hyperelliptic.Periods.Pairing (synchronizedPeriodPairingResidual)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -121,7 +117,7 @@ namespace SynchronizedZeroTailRequest
 /-- The original stream's geometric movement at the retained sample stage is below the quarter target. -/
 @[expose] def SynchronizedTailMovement (prepared : PeriodPrograms.Prepared paired) (first second : Fin genus)
     (error : Fraction.Rational) (stage : Nat) : Prop :=
-  Geometric.Basic.quarterRadius (Pairing.synchronizedPeriodPairingResidual prepared.periodData first second).errorScale
+  quarterRadius (Pairing.synchronizedPeriodPairingResidual prepared.periodData first second).errorScale
     stage < error / 4
 
 end SynchronizedZeroTailRequest
@@ -159,7 +155,7 @@ namespace SynchronizedZeroTailRequest
     SynchronizedZeroTailRequest prepared
       preparation domains first second error radius minimum := by
   let source := Pairing.synchronizedPeriodPairingResidual prepared.periodData first second
-  have paid : Geometric.Basic.quarterRadius source.errorScale cutoff < error / 4 := by
+  have paid : quarterRadius source.errorScale cutoff < error / 4 := by
     rw [cutoff_eq]
     exact Search.firstQuarterBelow_accurate source.errorScale source.errorScale_nonneg minimum _ positive
   exact ⟨cutoff, cutoff_eq, request,

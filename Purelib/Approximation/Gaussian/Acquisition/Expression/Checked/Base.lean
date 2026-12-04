@@ -15,7 +15,6 @@ import Purelib.Data.List.DependentProduct
 import Purelib.Polynomial.Multivariate.PowerReduction
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
-import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -92,7 +91,7 @@ theorem append_cons (first : Basic.Binding environment) (remaining second : List
     append (first :: remaining) second left right = (left.1, append remaining second left.2 right) := by
   unfold append
   change DependentProduct.transport (first :: (remaining ++ second)) _ _ = _
-  rewrite [DependentProduct.transport_cons]
+  rewrite (config := {transparency := .default}) [DependentProduct.transport_cons]
   rfl
 
 /-- Appended left lookup retains its entire original optional sidecar under the exact original channel equality. -/
@@ -159,6 +158,21 @@ theorem get_transport (bindings : List (Basic.Binding environment))
       (DependentProduct.get bindings slots index) :=
   DependentProduct.get_transport bindings _ slots index
 
+/-- The successor lookup reads the same retained entry in the literal slot tail. -/
+private theorem read_slot_succ (head : Basic.Binding environment) (remaining : List (Basic.Binding environment))
+    {channels : Fin (head :: remaining).length → CoherentNamed}
+    (slots : Slots (head :: remaining) channels) (index : Fin remaining.length) :
+    DependentProduct.get (head :: remaining) slots index.succ =
+      DependentProduct.get remaining slots.2 index :=
+  (rfl)
+
+/-- Conjugating a nonempty slot table retains the conjugation of its exact original tail. -/
+private theorem conj_tail (head : Basic.Binding environment) (remaining : List (Basic.Binding environment))
+    {first second : Fin (head :: remaining).length → CoherentNamed}
+    (same : ∀ index, second index = CoherentNamed.conj (first index)) (slots : Slots (head :: remaining) first) :
+    (conj (head :: remaining) same slots).2 = conj remaining (fun index => same index.succ) slots.2 :=
+  (rfl)
+
 /-- Conjugated slot lookup is exactly the original supplied sidecar's conjugation at the retained target channel. -/
 theorem get_conj : (bindings : List (Basic.Binding environment)) →
     {first second : Fin bindings.length → CoherentNamed} →
@@ -169,23 +183,24 @@ theorem get_conj : (bindings : List (Basic.Binding environment)) →
       | none => none
       | some original => some ((same index).symm ▸ original.conj)
   | [], _, _, _, _, index => Fin.elim0 index
-  | _head :: remaining, _, _, same, slots, index => by
+  | _head :: remaining, _, second, same, slots, index => by
       cases slots with
       | mk entry remainingSlots =>
-          unfold conj DependentProduct.get
           refine Fin.cases ?_ ?_ index
-          · rewrite [_root_.Fin.cases_zero, _root_.Fin.cases_zero]
-            cases entry <;> rfl
+          · cases entry <;> rfl
           · intro tail
-            rewrite [_root_.Fin.cases_succ, _root_.Fin.cases_succ]
-            have agreement := get_conj remaining (fun index => same index.succ) remainingSlots tail
-            cases selected : DependentProduct.get remaining remainingSlots tail with
-            | none =>
-                rewrite [selected] at agreement
-                exact agreement
-            | some original =>
-                rewrite [selected] at agreement
-                exact agreement
+            have before := read_slot_succ _head remaining (entry, remainingSlots) tail
+            have after := read_slot_succ _head remaining
+              (conj (_head :: remaining) same (entry, remainingSlots)) tail
+            have reshaped := congrArg
+              (fun table : Slots remaining (fun position => second position.succ) =>
+                DependentProduct.get remaining table tail)
+              (conj_tail _head remaining same (entry, remainingSlots))
+            rewrite [after, before]
+            dsimp only at reshaped ⊢
+            have original := get_conj remaining (fun position => same position.succ) remainingSlots tail
+            generalize DependentProduct.get remaining remainingSlots tail = selected at original ⊢
+            cases selected <;> exact reshaped.trans original
 
 /-- Replace one original slot with supplied intrinsic data at that exact original channel. -/
 @[expose] def supply (bindings : List (Basic.Binding environment)) (slots : Slots bindings)
@@ -298,12 +313,9 @@ theorem get_slots : (bindings : List (Basic.Binding environment)) →
   | _first :: remaining, admissions, index => by
       cases admissions with
       | mk entry remainingAdmissions =>
-          unfold Slots.get get slots DependentProduct.get
           refine Fin.cases ?_ ?_ index
-          · rewrite [_root_.Fin.cases_zero, _root_.Fin.cases_zero]
-            rfl
+          · rfl
           · intro tail
-            rewrite [_root_.Fin.cases_succ, _root_.Fin.cases_succ]
             exact get_slots remaining remainingAdmissions tail
 
 /-- Store supplied intrinsic data over the exact finite original bounded table, without calling a leaf producer. -/

@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Measure.Distribution.Conditioning.Covariance.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 public import Purelib.Measure.Distribution.Kernel.Basic
@@ -10,7 +9,7 @@ public import Purelib.Measure.Distribution.Moments.Covariance
 import Purelib.Measure.Distribution.Stability
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-!
 # Moments through explicit finite kernels

@@ -13,7 +13,6 @@ import Init.Core
 import Init.Data.Int.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Data.Int.Cast.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction
@@ -72,7 +71,7 @@ public def integralNamedMatrix_identity_scaleIdentity
     PeriodMatrix.scaleIdentity_apply]
   by_cases equal : row = column
   · subst column
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     change NamedEquivalent
       (PeriodMatrix.geometricNamed
         (GeometricApproximation.exact
@@ -84,7 +83,7 @@ public def integralNamedMatrix_identity_scaleIdentity
           Basic.IntegralMatrix) row row =
           (1 : Int) := by
       unfold Multiplication.identity
-      rw [LinearAlgebra.Matrix.matrixOfFn_apply, if_pos rfl]
+      rw [LinearAlgebra.Matrix.matrixOfFn_apply, ite_eq_left rfl]
     rw [diagonal]
     have oneEqual : Cast.integralGaussian 1 = (1 : Basic.Canonical) := by
       apply Basic.ext <;>
@@ -94,13 +93,13 @@ public def integralNamedMatrix_identity_scaleIdentity
     rw [oneEqual]
     exact Comparison.geometricExact_equivalent_exact
       (1 : Basic.Canonical)
-  · rw [if_neg equal]
+  · rw [ite_eq_right equal]
     have offDiagonal :
         (Multiplication.identity :
           Basic.IntegralMatrix) row column =
           (0 : Int) := by
       unfold Multiplication.identity
-      rw [LinearAlgebra.Matrix.matrixOfFn_apply, if_neg equal]
+      rw [LinearAlgebra.Matrix.matrixOfFn_apply, ite_eq_right equal]
     rw [offDiagonal]
     exact NamedEquivalent.refl _
 

@@ -7,9 +7,6 @@ import Purelib.Computation.Query.Path
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Source
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Continuation
 import Purelib.Data.List.GetD
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Map
 
 /-!
 # Cached mixed observer execution
@@ -98,7 +95,7 @@ def answer {initial : Machine.Snapshot} {origin : Cursor.Source.State initial} {
                   (congrArg (fun question => [(⟨question, reply⟩ : Basic.Exchange Question Reply)]) questionEq)) }
           replyEq := (context.recording.request_reply nextRequest).trans
             (congrArg (Cursor.Source.answer origin) questionEq) }
-  | recall index entry =>
+  | «recall» index entry =>
       have projected : (Data.List.getElem? context.recording.occurrences index).map
           Cursor.Source.Occurrence.exchange = some entry := by
         rewrite [← Data.List.getElem?_map, ← context.recording.traceEq, context.pastEq]

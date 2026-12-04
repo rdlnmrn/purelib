@@ -4,7 +4,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -16,7 +16,6 @@ public import Purelib.Integration.Exponential.Program
 import Purelib.Integration.Exponential.Selection
 import Purelib.Integration.Exponential.Geometry.Policy
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Exponential.Equivalence.Reference
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Integration.CertifiedProgram
@@ -30,9 +29,9 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Exponential.Horner
 
 open Purelib.Integration
@@ -78,7 +77,7 @@ separate two-sided error through a quarter-target bound. -/
     let rightIndex := Geometric.Search.firstQuarterBelow 1 rightStart smallTarget
     let sourceIndex := Reference.referenceSourceIndex rightIndex
     let leftIndex := max leftStart sourceIndex
-    have sourceSmall : Geometric.Basic.quarterRadius 10 sourceIndex < smallTarget :=
+    have sourceSmall : quarterRadius 10 sourceIndex < smallTarget :=
       (Reference.reference_source_radius rightIndex).trans
         (Geometric.Search.firstQuarterBelow_accurate 1 (by decide) rightStart smallTarget smallPositive)
     exact
@@ -103,7 +102,7 @@ separate two-sided error through a quarter-target bound. -/
           have rightSourceOrder : sourceIndex ≤ rightSource := Reference.referenceSourceIndex_monotone rightOrder
           have leftBound := Sample.sample_later_close 1 (by decide) leftSourceOrder
           have rightBound : Norm.Basic.normSq (Sample.sample 1 sourceIndex -
-              Sample.sample 1 rightSource) ≤ Geometric.Basic.quarterRadius 10 sourceIndex := by
+              Sample.sample 1 rightSource) ≤ quarterRadius 10 sourceIndex := by
             have reverse : Sample.sample 1 sourceIndex - Sample.sample 1
               rightSource =
                 -(Sample.sample 1 rightSource - Sample.sample 1 sourceIndex) := by
@@ -121,7 +120,7 @@ separate two-sided error through a quarter-target bound. -/
                   Norm.Basic.normSq (Sample.sample 1 sourceIndex -
                     Sample.sample 1 rightSource)) :=
               Norm.Bounds.normSq_sub_le_via _ _ _
-            _ ≤ 2 * (Geometric.Basic.quarterRadius 10 sourceIndex + Geometric.Basic.quarterRadius 10 sourceIndex) :=
+            _ ≤ 2 * (quarterRadius 10 sourceIndex + quarterRadius 10 sourceIndex) :=
               Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
                 (Fraction.Order.Arithmetic.add_le_add_direct leftBound rightBound) (by decide)
             _ < 2 * (smallTarget + smallTarget) :=

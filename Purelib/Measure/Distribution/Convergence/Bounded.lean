@@ -8,7 +8,6 @@ import Purelib.Measure.Weighted.Integral
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Measure.Event.RationalDistance
 import Purelib.Data.Rat.Distance.Basic
 public import Purelib.Measure.Distribution.Convergence.InMeasure

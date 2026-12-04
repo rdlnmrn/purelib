@@ -66,7 +66,7 @@ successful tail certificate and its exact classifier equality. -/
             margin := qMargin }
         have qFound : Sign.Interval.Prepare.certificate? q interval = some qCertificate := by
           unfold Sign.Interval.Prepare.certificate?
-          exact dif_pos qMargin
+          exact dite_eq_left qMargin
         let qResolved : Sign.Interval.Resolved.ResolvedSign q interval :=
           ⟨qCertificate, qFound⟩
         have recursive :=
@@ -80,7 +80,7 @@ successful tail certificate and its exact classifier equality. -/
         rw (config := { occs := .pos [1] }) [recursive.2]
       · have qNone : Sign.Interval.Prepare.certificate? q interval = none := by
           unfold Sign.Interval.Prepare.certificate?
-          exact dif_neg qMargin
+          exact dite_eq_right qMargin
         have stepSome :=
           Step.Resolution.signedStepCellCertificate?_isSome_of_resolution
           headResolved.found qNone rightClearance rightResolution dominance
@@ -116,7 +116,7 @@ successful tail certificate and its exact classifier equality. -/
             rw [Prepare.neutralChainCertificate?, headResolved.found,
               qNone]
             dsimp only
-            rw [dif_pos rfl, stepFound]
+            rw [dite_eq_left rfl, stepFound]
             dsimp only
             rw (config := { occs := .pos [1] }) [recursive.2]
 termination_by _ tail _ _ => tail.length

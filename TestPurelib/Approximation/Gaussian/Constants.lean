@@ -14,6 +14,7 @@ meta import Purelib.Approximation.Gaussian.SquareRoot.Two
 import Purelib.Approximation.Rational.SquareRoot.Two
 meta import Purelib.Approximation.Rational.SquareRoot.Two
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace TestPurelib.Approximation.Gaussian.Constants
 
 open Purelib.Examples.Approximation.Gaussian.Constants
@@ -52,7 +53,7 @@ example {earlier later : Nat} (ordered : earlier ≤ later) :
 example {earlier later : Nat} (ordered : earlier ≤ later) :
     Purelib.Data.Gaussian.Norm.Basic.normSq
       (SquareRoot.Two.sample later - SquareRoot.Two.sample earlier) ≤
-        Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 1 earlier :=
+        quarterRadius 1 earlier :=
   SquareRoot.Two.later_close ordered
 
 /-- info: (true, true, 7) -/
@@ -265,6 +266,6 @@ example (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 
 example {leftLater rightLater : Nat} (left : comparison.leftIndex ≤ leftLater)
     (right : comparison.rightIndex ≤ rightLater) := comparison.close left right
 
-#eval (comparison.leftIndex, comparison.rightIndex)
+#guard (comparison.leftIndex, comparison.rightIndex) = (8, 9)
 
 end TestPurelib.Approximation.Gaussian.Constants

@@ -6,8 +6,8 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.List.Map
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Half-open starts of the same retained paid moving parents
 
 The actual paid mesh and its stored centered-edge identity derive strict
@@ -23,7 +23,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

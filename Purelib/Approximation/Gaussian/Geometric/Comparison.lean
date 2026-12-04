@@ -13,6 +13,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Bounded comparisons of original geometric sample streams -/
 
 public section
@@ -35,15 +36,15 @@ requested floor pays its same original geometric scale.
 theorem selectedSamples_close (source : GeometricApproximation) (indices : Nat → Nat)
     (floor : ∀ index, index ≤ indices index) {earlier later : Nat} (ordered : earlier ≤ later) :
     Norm.Basic.normSq (source.sample (indices later) - source.sample (indices earlier)) ≤
-      Basic.quarterRadius source.errorScale earlier := by
+      quarterRadius source.errorScale earlier := by
   if forward : indices earlier ≤ indices later then
     exact (source.later_close forward).trans
-      (Basic.quarterRadius_antitone source.errorScale_nonneg (floor earlier))
+      (quarterRadius_antitone source.errorScale_nonneg (floor earlier))
   else
     have reverse : indices later ≤ indices earlier := Nat.le_of_lt (Nat.lt_of_not_ge forward)
     rewrite [Norm.Bounds.normSq_sub_symm]
     exact (source.later_close reverse).trans
-      (Basic.quarterRadius_antitone source.errorScale_nonneg (ordered.trans (floor later)))
+      (quarterRadius_antitone source.errorScale_nonneg (ordered.trans (floor later)))
 
 /-- Select actual original geometric samples at independent indices above their same requested floors.
 
@@ -76,10 +77,10 @@ in the displayed tolerance; this operation does not turn a bounded error
 into operational equivalence. Both actual original sample streams are
 retained, and every permitted later pair obeys the returned strict bound.
 -/
-def compareSamples (first last : GeometricApproximation) (offset bridge : Fraction.Rational)
+@[expose] def compareSamples (first last : GeometricApproximation) (offset bridge : Fraction.Rational)
     (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq (first.sample index - last.sample index) ≤
-      offset + Basic.quarterRadius bridge index)
+      offset + quarterRadius bridge index)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
     Equivalence.Comparison first.toApproximation last.toApproximation leftStart rightStart (4 * offset + target) := by
   let scale := 2 * (first.errorScale + 2 * (bridge + last.errorScale))
@@ -101,17 +102,17 @@ def compareSamples (first last : GeometricApproximation) (offset bridge : Fracti
   rewrite [Norm.Bounds.normSq_sub_symm] at right
   have bounded := Norm.Bounds.normSq_sub_le_weighted_sum
     (first.sample leftLater) (first.sample common) (last.sample common) (last.sample rightLater)
-    (Basic.quarterRadius first.errorScale common) (offset + Basic.quarterRadius bridge common)
-    (Basic.quarterRadius last.errorScale common) left middle right
+    (quarterRadius first.errorScale common) (offset + quarterRadius bridge common)
+    (quarterRadius last.errorScale common) left middle right
   have scalar :
-      2 * (Basic.quarterRadius first.errorScale common +
-        2 * (offset + Basic.quarterRadius bridge common + Basic.quarterRadius last.errorScale common)) =
-      4 * offset + Basic.quarterRadius scale common := by
+      2 * (quarterRadius first.errorScale common +
+        2 * (offset + quarterRadius bridge common + quarterRadius last.errorScale common)) =
+      4 * offset + quarterRadius scale common := by
     calc
-      _ = 4 * offset + 2 * (Basic.quarterRadius first.errorScale common +
-          2 * (Basic.quarterRadius bridge common + Basic.quarterRadius last.errorScale common)) := by ring1
+      _ = 4 * offset + 2 * (quarterRadius first.errorScale common +
+          2 * (quarterRadius bridge common + quarterRadius last.errorScale common)) := by ring1
       _ = _ := congrArg (fun value => 4 * offset + value)
-        (Basic.quarterRadius_weighted_sum first.errorScale bridge last.errorScale common)
+        (quarterRadius_weighted_sum first.errorScale bridge last.errorScale common)
   exact (bounded.trans_eq scalar).trans_lt (Arithmetic.add_lt_add_left_direct paid _)
 
 /-- Lift a bounded same-stage comparison through both actual productive Gaussian controllers.
@@ -124,7 +125,7 @@ comparison of the actual CCL names, without asserting their equivalence.
 def compareNames (first last : GeometricApproximation) (offset bridge : Fraction.Rational)
     (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq (first.sample index - last.sample index) ≤
-      offset + Basic.quarterRadius bridge index)
+      offset + quarterRadius bridge index)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
     Equivalence.Comparison (Name.Sampling.approximation first.toApproximation.toNamed)
       (Name.Sampling.approximation last.toApproximation.toNamed) leftStart rightStart (16 * offset + target) := by
@@ -143,13 +144,13 @@ def compareNames (first last : GeometricApproximation) (offset bridge : Fraction
     (scale.trans_lt (Arithmetic.add_lt_add_left_direct paid _)).le
 
 /-- A zero uniform offset gives operational equivalence through the same original finite comparison traversal. -/
-def equivalentOfSamplesClose (first last : GeometricApproximation) (bridge : Fraction.Rational)
+@[expose] def equivalentOfSamplesClose (first last : GeometricApproximation) (bridge : Fraction.Rational)
     (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq (first.sample index - last.sample index) ≤
-      Basic.quarterRadius bridge index) : Equivalence.Equivalent first.toApproximation last.toApproximation where
+      quarterRadius bridge index) : Equivalence.Equivalent first.toApproximation last.toApproximation where
   compare leftStart rightStart target positive :=
     (compareSamples first last 0 bridge nonnegative (fun index =>
-      (distance index).trans_eq (Fraction.Field.zero_add (Basic.quarterRadius bridge index)).symm)
+      (distance index).trans_eq (Fraction.Field.zero_add (quarterRadius bridge index)).symm)
       leftStart rightStart target positive).weaken target (by
         have same : (4 : Fraction.Rational) * 0 + target = target := by ring1
         exact same.le)
@@ -167,7 +168,7 @@ open Purelib.Approximation.Gaussian.Equivalence (Comparison Equivalent)
 
 variable (reference : Sequence.ApproximationData)
     (stages : (index : Nat) → (source : Sequence.ApproximationData) ×
-      Comparison source reference 0 0 (Basic.quarterRadius 1 index))
+      Comparison source reference 0 0 (quarterRadius 1 index))
 
 /-- Sample each supplied original source at its retained paid index to obtain one geometric approximation.
 
@@ -188,13 +189,13 @@ def fromComparisons : GeometricApproximation where
     let last := stages later
     have paid := (last.2.trans first.2.symm).close
       (Nat.le_refl last.2.leftIndex) (Nat.le_refl first.2.leftIndex)
-    have targets := Basic.quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) order
+    have targets := quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) order
     have bound := Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct targets
-        (Fraction.Order.Basic.le_refl (Basic.quarterRadius 1 earlier)))
+        (Fraction.Order.Basic.le_refl (quarterRadius 1 earlier)))
       (by decide : (0 : Fraction.Rational) ≤ 2)
     exact paid.le.trans (bound.trans_eq (by
-      rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1))
   centerBound := 2 * (reference.centerBound + 1)
   centerBound_nonneg :=
@@ -206,7 +207,7 @@ def fromComparisons : GeometricApproximation where
     let retained := stages index
     have paid := retained.2.close (Nat.le_refl retained.2.leftIndex)
       (Nat.le_refl retained.2.rightIndex)
-    have offset := paid.le.trans (Basic.quarterRadius_le_scale (by decide) index)
+    have offset := paid.le.trans (quarterRadius_le_scale (by decide) index)
     have bound := Norm.Bounds.value_normSq_le_of_offset offset
     exact bound.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct (reference.sample_bounded retained.2.rightIndex)
@@ -240,7 +241,7 @@ def fromComparisons_equivalent :
     intro leftLater rightLater leftOrder rightOrder
     let retained := stages leftLater
     have paid := (retained.2.trans right).close (Nat.le_refl retained.2.leftIndex) rightOrder
-    have small := (Basic.quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1)
+    have small := (quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1)
       leftOrder).trans_lt (Search.firstQuarterBelow_accurate 1 (by decide) leftStart precision precisionPositive)
     have bound := Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct small.le (Fraction.Order.Basic.le_refl precision))

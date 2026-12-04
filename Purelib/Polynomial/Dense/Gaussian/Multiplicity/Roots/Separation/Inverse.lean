@@ -54,12 +54,12 @@ theorem inverse_unit (retained : Separation input)
       exact different rfl
     unfold inverse
     dsimp only
-    rewrite [dif_pos rfl]
+    rewrite [dite_eq_left rfl]
     exact (Images.Pairs.get
       (DependentProduct.get retained.prepared.indices retained.jets leftFactor).pairs leftRoot rightRoot).unit distinct
   · unfold inverse
     dsimp only
-    rewrite [dif_neg equal]
+    rewrite [dite_eq_right equal]
     cases pair : DependentProduct.get retained.prepared.indices
         (DependentProduct.get retained.prepared.indices retained.pairs leftFactor) rightFactor with
     | diagonal same => exact (equal same).elim

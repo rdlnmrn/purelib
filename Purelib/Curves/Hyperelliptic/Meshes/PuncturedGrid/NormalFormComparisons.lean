@@ -32,7 +32,6 @@ import Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.ChordErrors
 import Purelib.Topology.Surface.Cut.IntegralPairing
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Cut.WordAreaBounds
 import Purelib.Topology.Surface.Sewing.CenteredSewnSamples
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
@@ -60,7 +59,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

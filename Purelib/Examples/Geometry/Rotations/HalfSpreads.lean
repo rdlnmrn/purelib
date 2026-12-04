@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Examples.Geometry.Rotations.Reflections
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Mathlib.Algebra.Ring.Defs

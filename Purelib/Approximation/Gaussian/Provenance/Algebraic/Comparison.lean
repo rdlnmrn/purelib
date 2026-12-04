@@ -3,10 +3,8 @@ module
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
 public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
-import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
-import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
 import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation

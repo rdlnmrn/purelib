@@ -11,17 +11,13 @@ public import Purelib.LinearAlgebra.PolynomialMatrix.Resource.Gaussian.Magnitude
 public import Purelib.LinearAlgebra.PolynomialMatrix.Resource.Gaussian.Slots
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Resource
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Fin
 import Purelib.Data.Nat.Order
-import Purelib.Data.Nat.Multiplication
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Block
 import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Data.Gaussian.Resource
 open Purelib.Algebra.Field.Resource

@@ -9,7 +9,6 @@ import Purelib.RationalFunctions.Curve.Substitution.GCD
 public import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 
 open Purelib.Geometry.Projective.Hermitian.Chart (BoundedChart)
@@ -56,19 +55,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Persistent CCL events after exact box-condition splitting
-
-Every original squarefree curve factor has been split by executable gcd
-against all four cleared box-edge polynomials.  This module runs the aligned
-Sturm-event construction on each final profile factor and exposes the same
-finite residual estimate used by the unsplit event layer.
-
-Each profile already records, for every edge, either exact equality ownership
-or explicit Bezout coprimality.  The next owner layer can therefore stabilize
-the signs of only the genuinely apart edges.
--/
-
 namespace Purelib.RootIsolation.CCL.Boundary.Charts
 /-- The original squarefree curve-factor analysis, retaining its chart, source polynomial, membership and aligned event
 partition. -/
@@ -102,22 +88,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Persistent projective shrinking of nonzero CCL curve events
-
-Every nonconstant curve analysis has already been split into squarefree
-coordinate factors and an aligned finite partition.  This module extracts the
-nonzero-count leaves as explicit finite event records.  Each record carries
-the existing central-third Sturm transducer and, simultaneously, a homogeneous
-projective image bound for its rational boundary chart.
-
-The homogeneous estimate remains valid across an affine pole.  It is therefore
-combined with each chart's positive homogeneous-weight lower bound to obtain
-the genuine finite `chi^2` shrinking fact needed to couple a narrowing
-parameter event to a narrowing winding box without choosing a completed
-parameter or root.
--/
-
 namespace Purelib.RootIsolation.CCL.Boundary.Charts
 /-- The original squarefree curve-factor analysis, retaining its chart, source polynomial, membership and aligned event
 partition. -/
@@ -131,16 +101,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Complete condition-profile event families for one CCL boundary
-
-This module lifts the exact box-condition profiles through the already
-complete finite boundary-event family.  It also transports the existing
-pointwise locator in the safe direction: a supplied displayed rational
-polynomial root is assigned to a computed profile event.  No nonzero Sturm
-count is converted into a root-existence statement.
--/
-
 namespace Purelib.RootIsolation.CCL.Boundary.Charts
 /-- The original squarefree curve-factor analysis, retaining its chart, source polynomial, membership and aligned event
 partition. -/
@@ -153,21 +113,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Original-polynomial residuals on condition-profile CCL events
-
-A condition profile is a further finite factor of one squarefree curve-gcd
-factor.  Its Sturm request directly bounds only that final profile factor.
-This module multiplies through the displayed finite cofactors, then through
-the two cleared curve coordinates, to recover a coefficient-computed bound
-for the original Gaussian polynomial at every displayed affine point of the
-requested profile cylinder.
-
-All parameters and coefficients are constructive rationals.  The estimates
-hold pointwise throughout a finite request interval and make no root
-existence assertion.
--/
 
 namespace Purelib.RootIsolation.CCL.Boundary.Charts
 /-- The original squarefree curve-factor analysis, retaining its chart, source polynomial, membership and aligned event
@@ -195,20 +140,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Complete finite refinement families for profile events
-
-`SturmNonzeroEvent.request` deliberately follows one nonzero child.  That is
-the right interface for one persistent algebraic event, but it is not a
-complete refinement when the starting cell has several nonzero children.
-This module builds the full finite binary refinement at a requested width,
-filters all and only the nonzero-count children, and retains pointwise
-coverage for every supplied displayed rational profile zero.
-
-The construction uses only finite subdivision trees and integer event counts.
-In particular, nonzero count is never converted into a root-existence claim.
--/
 
 namespace Purelib.RootIsolation.CCL.Boundary.Charts
 /-- The original squarefree curve-factor analysis, retaining its chart, source polynomial, membership and aligned event

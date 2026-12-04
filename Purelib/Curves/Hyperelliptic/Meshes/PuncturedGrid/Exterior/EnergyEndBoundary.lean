@@ -42,8 +42,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.EnergyEndAssembly
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SegmentNonempty
-import Purelib.Riemann.Paths.SegmentGapArea
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedEnergy
@@ -60,7 +58,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RamifiedReciprocalAreaComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularReciprocalAreaComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -366,9 +363,9 @@ theorem endBank_total (energy :
       obtain ⟨energy, sameDepth⟩ := energy
       cases sameDepth
       change data.connected.summary.total = _
-      rw
-        [endBank,
-        EnergyEndBank.weaken_firstValue,
+      delta endBank
+      dsimp only []
+      rw [EnergyEndBank.weaken_firstValue,
         EnergyEndBank.weaken_lastValue,
         EnergyEndReadback.ChartReplacements.EnergyData.endBank_firstValue,
           EnergyEndReadback.ChartReplacements.EnergyData.endBank_lastValue,
@@ -398,9 +395,9 @@ theorem endBank_boundary (energy :
       change -Path.BoundaryRibbon.area
         (ChartEvaluation.original data).firstValue
         data.connected.summary.total + energy.connected.boundary = _
-      rw
-        [endBank,
-        EnergyEndBank.weaken_firstValue,
+      delta endBank
+      dsimp only []
+      rw [EnergyEndBank.weaken_firstValue,
         EnergyEndBank.weaken_lastValue,
         EnergyEndBank.weaken_boundary,
         EnergyEndReadback.ChartReplacements.EnergyData.endBank_firstValue,

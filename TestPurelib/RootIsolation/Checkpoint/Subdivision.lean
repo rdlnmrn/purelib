@@ -2,7 +2,6 @@ module
 
 import TestPurelib.RootIsolation.Power
 import scripts.checkpoint.RawSubdivision
-import TestPurelib.RootIsolation.Subdivision.Lines
 import Purelib.System.IO
 import Purelib.System.FilePath
 
@@ -16,6 +15,10 @@ save, resume the same exact request, and replay its completed tree saved-only.
 
 namespace TestPurelib.RootIsolation.Checkpoint.Subdivision
 
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
 open Purelib
 open Purelib.RootIsolation
 open Purelib.Geometry.Rational
@@ -26,7 +29,8 @@ open Purelib.System.FilePath (join)
 open TestPurelib.RootIsolation.Power
 
 /-- Run the selected short checkpoint phase against its explicit private fixture directory. -/
-private def run (mode : String) (directory : System.FilePath) : IO Unit := do
+private def run (inputControl : WindingCheckpoint.Control IO) (mode : String)
+    (directory : System.FilePath) : IO Unit := do
   unless ["interrupt-column", "interrupt-winding", "resume", "saved-only"].contains mode do
     throw (IO.userError "unknown subdivision checkpoint mode")
   let savedOnly := mode == "saved-only"
@@ -37,7 +41,8 @@ private def run (mode : String) (directory : System.FilePath) : IO Unit := do
       afterSave := if mode == "interrupt-column" then
         throw (IO.userError "subdivision regression interrupted after atomic column save") else pure () }
   let winding : WindingCheckpoint.Control IO :=
-    { savedOnly := savedOnly
+    { (inputControl.withPolicy (m := IO) false (pure ()) none) with
+      savedOnly := savedOnly,
       afterSave := if mode == "interrupt-winding" then
         throw (IO.userError "subdivision regression interrupted after atomic winding save") else pure () }
   Purelib.System.IO.println ("subdivision-checkpoint-start mode=" ++ mode)
@@ -69,7 +74,9 @@ private def run (mode : String) (directory : System.FilePath) : IO Unit := do
 end TestPurelib.RootIsolation.Checkpoint.Subdivision
 
 /-- Exercise exactly the requested short checkpoint mode on one explicit fixture directory. -/
-public def main (arguments : List String) : IO Unit := do
+public unsafe def main (arguments : List String) : IO Unit := do
   match arguments with
-  | [mode, directory] => TestPurelib.RootIsolation.Checkpoint.Subdivision.run mode directory
+  | [mode, directory] =>
+      TestPurelib.RootIsolation.Checkpoint.Subdivision.run
+        (WindingCheckpoint.Control.standardIO false (pure ()) none) mode directory
   | _ => throw (IO.userError "expected MODE DIRECTORY")

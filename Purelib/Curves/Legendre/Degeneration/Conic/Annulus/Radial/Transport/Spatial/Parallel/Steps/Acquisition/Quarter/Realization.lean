@@ -8,13 +8,11 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spati
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Receipt
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Reading
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Winding.Polygon.Basic
@@ -32,7 +30,6 @@ namespace Steps.Acquisition.Quarter
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -102,16 +99,30 @@ def finishOwner
     (supplied : Option (Block.Start sourceOwner)) →
     (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied) →
-    OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      Acquisition.DetourSpine.finishOwner elimination clearances grid reference _ _ _ _ _ _ _
-        retained.receipt lines onGrid
-        (cached.steps elimination clearances grid retained lines onGrid) supplied prepared
-  | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      LayerAcquisition.DetourSpine.finishOwner elimination clearances grid reference _ _ _ _ _
-        retained.paid lines onGrid
-        (cached.numerical elimination clearances grid retained lines onGrid)
-        (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
+    OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint :=
+  fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        Grid.FromStates.ContainsVertex grid point) →
+      (cached : DetourWalkCache elimination clearances grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        Acquisition.DetourSpine.finishOwner elimination clearances grid reference _ _ _ _ _ _ _
+          retained.receipt lines onGrid
+          (cached.steps elimination clearances grid retained lines onGrid) supplied prepared)
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        LayerAcquisition.DetourSpine.finishOwner elimination clearances grid reference _ _ _ _ _
+          retained.paid lines onGrid
+          (cached.numerical elimination clearances grid retained lines onGrid)
+          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared)
 
 /-- Read the actual last middle and retained return of the original paid quarter branch.
 
@@ -136,17 +147,33 @@ its stored depth-seven count; the fine branch keeps its actual last piece.
       retained lines onGrid cached supplied) →
     LastReturn (site := site) (parameter := parameter)
       (unitQuarter := unitQuarter) (positive := of_decide_eq_true rfl) (regular := leg.regular)
-      (finish := retained.finishEndpoint) elimination
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      Acquisition.DetourSpine.lastReturn elimination clearances grid reference _ _ _ _ _ _ _
-        retained.receipt lines onGrid
-        (cached.steps elimination clearances grid retained lines onGrid) supplied prepared
-        (Quarter.targets_nonempty retained)
-  | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      LayerAcquisition.DetourSpine.lastReturn elimination clearances grid reference _ _ _ _ _
-        retained.paid lines onGrid
-        (cached.numerical elimination clearances grid retained lines onGrid)
-        (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
+      (finish := retained.finishEndpoint) elimination :=
+  fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        Grid.FromStates.ContainsVertex grid point) →
+      (cached : DetourWalkCache elimination clearances grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      LastReturn (site := site) (parameter := parameter)
+        (unitQuarter := unitQuarter) (positive := of_decide_eq_true rfl) (regular := leg.regular)
+        (finish := retained.finishEndpoint) elimination) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        Acquisition.DetourSpine.lastReturn elimination clearances grid reference _ _ _ _ _ _ _
+          retained.receipt lines onGrid
+          (cached.steps elimination clearances grid retained lines onGrid) supplied prepared
+          (Quarter.targets_nonempty retained))
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        LayerAcquisition.DetourSpine.lastReturn elimination clearances grid reference _ _ _ _ _
+          retained.paid lines onGrid
+          (cached.numerical elimination clearances grid retained lines onGrid)
+          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared)
 
 /-- The retained final return keeps the entire actual shared signed-quarter finish Owner. -/
 theorem lastReturn_finishOwner
@@ -249,16 +276,31 @@ def equivalent
     (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied) →
     NamedEquivalent (ownerName (finishOwner elimination clearances grid reference input sourceOwner agreement
-      retained lines onGrid cached supplied prepared)) (ownerName retained.finishOwner)
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      Acquisition.DetourSpine.equivalent elimination clearances grid reference _ _ _ _ _ _ _
-        retained.receipt lines onGrid
-        (cached.steps elimination clearances grid retained lines onGrid) supplied prepared
-  | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      LayerAcquisition.DetourSpine.equivalent elimination clearances grid reference _ _ _ _ _
-        retained.paid lines onGrid
-        (cached.numerical elimination clearances grid retained lines onGrid)
-        (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
+      retained lines onGrid cached supplied prepared)) (ownerName retained.finishOwner) :=
+  fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        Grid.FromStates.ContainsVertex grid point) →
+      (cached : DetourWalkCache elimination clearances grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      NamedEquivalent (ownerName (finishOwner elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied prepared)) (ownerName retained.finishOwner)) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        Acquisition.DetourSpine.equivalent elimination clearances grid reference _ _ _ _ _ _ _
+          retained.receipt lines onGrid
+          (cached.steps elimination clearances grid retained lines onGrid) supplied prepared)
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        LayerAcquisition.DetourSpine.equivalent elimination clearances grid reference _ _ _ _ _
+          retained.paid lines onGrid
+          (cached.numerical elimination clearances grid retained lines onGrid)
+          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared)
 
 /-- Read the same retained signed trace, transporting only the original fine-piece start index. -/
 def trace
@@ -281,21 +323,40 @@ def trace
       (Block.Start.owner sourceOwner supplied)
       (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter)
       (finishOwner elimination clearances grid reference input sourceOwner agreement
-        retained lines onGrid cached supplied prepared)
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      (Acquisition.DetourSpine.blocks elimination clearances grid reference _ _ _ _ _ _ _
-        retained.receipt lines onGrid
-        (cached.steps elimination clearances grid retained lines onGrid) supplied prepared).trace
-  | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      OwnerPath.castEndpoints
-        (congrArg (fun time : Fraction.Rational =>
-          coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
-          (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl
-        (Numerical.Realization.detourStart_owner_heq fine.numerical _sourceOwner supplied) HEq.rfl
-        (LayerAcquisition.DetourSpine.blocks elimination clearances grid reference _ _ _ _ _
-          retained.paid lines onGrid
-          (cached.numerical elimination clearances grid retained lines onGrid)
-          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared).trace
+        retained lines onGrid cached supplied prepared) :=
+  fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        Grid.FromStates.ContainsVertex grid point) →
+      (cached : DetourWalkCache elimination clearances grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      OwnerPath (Paths.polynomial parameter)
+        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)
+        (Block.Start.owner sourceOwner supplied)
+        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter)
+        (finishOwner elimination clearances grid reference input sourceOwner agreement
+          retained lines onGrid cached supplied prepared)) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        (Acquisition.DetourSpine.blocks elimination clearances grid reference _ _ _ _ _ _ _
+          retained.receipt lines onGrid
+          (cached.steps elimination clearances grid retained lines onGrid) supplied prepared).trace)
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        OwnerPath.castEndpoints
+          (congrArg (fun time : Fraction.Rational =>
+            coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)
+            (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl
+          (Numerical.Realization.detourStart_owner_heq fine.numerical _sourceOwner supplied) HEq.rfl
+          (LayerAcquisition.DetourSpine.blocks elimination clearances grid reference _ _ _ _ _
+            retained.paid lines onGrid
+            (cached.numerical elimination clearances grid retained lines onGrid)
+            (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared).trace)
 
 variable {nextQuarter : UnitCircuitQuarter} {nextLeg : Transport.Leg site parameter nextQuarter}
 
@@ -360,7 +421,9 @@ theorem nextStart_owner_eq
         (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
         retained.finish_time next.source_time directions
         (finishOwner elimination clearances grid reference input sourceOwner agreement
-          retained lines onGrid cached supplied prepared) := (rfl)
+          retained lines onGrid cached supplied prepared) := by
+  delta nextStart
+  dsimp only
 
 /-- The following signed start retains the entire actual preceding finish Owner under that same geometric cast. -/
 theorem nextStart_owner_heq
@@ -535,22 +598,38 @@ comparison or an externally supplied nonemptiness certificate.
       retained lines onGrid cached supplied) →
     Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
       (Geometry.move elimination leg.regular
-        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)))
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      Acquisition.DetourSpine.middleSource elimination clearances grid reference _ _ _ _ _ _ _
-        retained.receipt lines onGrid
-        (cached.steps elimination clearances grid retained lines onGrid) supplied prepared
-        (Quarter.targets_nonempty retained)
-  | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      let original := LayerAcquisition.DetourSpine.middleSource elimination clearances grid reference _ _ _ _ _
-        retained.paid lines onGrid
-        (cached.numerical elimination clearances grid retained lines onGrid)
-        (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
-      RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
-        (congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
-          (Geometry.move elimination leg.regular
-            (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)))
-          (fine.numerical.parts.start_time fine.numerical.layer_eq)) original
+        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter))) :=
+  fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        Grid.FromStates.ContainsVertex grid point) →
+      (cached : DetourWalkCache elimination clearances grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
+        (Geometry.move elimination leg.regular
+          (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)))) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        Acquisition.DetourSpine.middleSource elimination clearances grid reference _ _ _ _ _ _ _
+          retained.receipt lines onGrid
+          (cached.steps elimination clearances grid retained lines onGrid) supplied prepared
+          (Quarter.targets_nonempty retained))
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        let original := LayerAcquisition.DetourSpine.middleSource elimination clearances grid reference _ _ _ _ _
+          retained.paid lines onGrid
+          (cached.numerical elimination clearances grid retained lines onGrid)
+          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
+        RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+          (congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
+            (Geometry.move elimination leg.regular
+              (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)))
+            (fine.numerical.parts.start_time fine.numerical.layer_eq)) original)
 
 /-- Read the actual first entry path of either retained quarter at its original shared middle-source index.
 
@@ -581,28 +660,49 @@ def entryTrace
       (Geometry.move elimination leg.regular
         (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter))
       (middleSource elimination clearances grid reference input sourceOwner agreement
-        retained lines onGrid cached supplied prepared)
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      Acquisition.DetourSpine.entryTrace elimination clearances grid reference _ _ _ _ _ _ _
-        retained.receipt lines onGrid (cached.steps elimination clearances grid retained lines onGrid)
-        supplied prepared (Quarter.targets_nonempty retained)
-  | .inr fine, sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
-      let original := LayerAcquisition.DetourSpine.middleSource elimination clearances grid reference _ _ _ _ _
-        retained.paid lines onGrid (cached.numerical elimination clearances grid retained lines onGrid)
-        (Numerical.Realization.detourStart fine.numerical sourceOwner supplied) prepared
-      let path := LayerAcquisition.DetourSpine.entryTrace elimination clearances grid reference _ _ _ _ _
-        retained.paid lines onGrid (cached.numerical elimination clearances grid retained lines onGrid)
-        (Numerical.Realization.detourStart fine.numerical sourceOwner supplied) prepared
-      let equalTime := fine.numerical.parts.start_time fine.numerical.layer_eq
-      let startEq := congrArg (fun time : Fraction.Rational =>
-        coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time) equalTime
-      let finishEq := congrArg (Geometry.move elimination leg.regular) startEq
-      let parameterEq := congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
+        retained lines onGrid cached supplied prepared) :=
+  fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        Grid.FromStates.ContainsVertex grid point) →
+      (cached : DetourWalkCache elimination clearances grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      OwnerPath (Paths.polynomial parameter)
+        (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)
+        (Block.Start.owner (site := site) (parameter := parameter) (unitQuarter := unitQuarter)
+          (positive := of_decide_eq_true rfl) (current := input.sourceEndpoint) sourceOwner supplied)
         (Geometry.move elimination leg.regular
-          (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time))) equalTime
-      OwnerPath.castEndpoints startEq finishEq
-        (Numerical.Realization.detourStart_owner_heq fine.numerical sourceOwner supplied)
-        (Owner.Transport.castOwnerParameter_heq parameterEq original).symm path
+          (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter))
+        (middleSource elimination clearances grid reference input sourceOwner agreement
+          retained lines onGrid cached supplied prepared)) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        Acquisition.DetourSpine.entryTrace elimination clearances grid reference _ _ _ _ _ _ _
+          retained.receipt lines onGrid (cached.steps elimination clearances grid retained lines onGrid)
+          supplied prepared (Quarter.targets_nonempty retained))
+      (fun fine sourceOwner _agreement retained lines onGrid cached supplied prepared =>
+        let original := LayerAcquisition.DetourSpine.middleSource elimination clearances grid reference _ _ _ _ _
+          retained.paid lines onGrid (cached.numerical elimination clearances grid retained lines onGrid)
+          (Numerical.Realization.detourStart fine.numerical sourceOwner supplied) prepared
+        let path := LayerAcquisition.DetourSpine.entryTrace elimination clearances grid reference _ _ _ _ _
+          retained.paid lines onGrid (cached.numerical elimination clearances grid retained lines onGrid)
+          (Numerical.Realization.detourStart fine.numerical sourceOwner supplied) prepared
+        let equalTime := fine.numerical.parts.start_time fine.numerical.layer_eq
+        let startEq := congrArg (fun time : Fraction.Rational =>
+          coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time) equalTime
+        let finishEq := congrArg (Geometry.move elimination leg.regular) startEq
+        let parameterEq := congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
+          (Geometry.move elimination leg.regular
+            (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time))) equalTime
+        OwnerPath.castEndpoints startEq finishEq
+          (Numerical.Realization.detourStart_owner_heq fine.numerical sourceOwner supplied)
+          (Owner.Transport.castOwnerParameter_heq parameterEq original).symm path)
 
 /-- Either retained quarter derives its first entry's sharp-source-square winding on the actual shared indices.
 

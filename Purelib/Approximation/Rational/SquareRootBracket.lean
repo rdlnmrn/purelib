@@ -4,7 +4,6 @@ public import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Nat.SquareRoot
-import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -15,11 +14,9 @@ public import Purelib.NumberTheory.SquareClass.Rational.Basic
 import Init.Data.Nat.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 public import Mathlib.Order.Basic
 import Purelib.Algebra.Field.SquareClass.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -93,7 +90,8 @@ constructive_injectivity SqrtBracket
 /-- Compute a finite square-root bracket at the requested denominator scale.
 
 The retained radicand is evaluated once by the owned integer square-root floor.
-Its two integer bounds certify the cached rational endpoints and their width. -/
+The endpoints use direct denominator-one conversions of the cached integers.
+The integer bounds certify both endpoints and their width. -/
 @[expose] def sqrtBracket
     (target : TheoremSixtyTwo.PositiveSquareClassRepresentative)
     (scale : Nat) : SqrtBracket target scale := by
@@ -131,9 +129,16 @@ Its two integer bounds certify the cached rational endpoints and their width. -/
         ring1
       _ < (lowerNumerator + 1) ^ 2 * target.denominator :=
         Nat.mul_lt_mul_of_pos_right upperNatural target.denominator_positive
-  let lower : Fraction.Rational := (lowerNumerator : Fraction.Rational) / (denominator : Fraction.Rational)
-  let upper : Fraction.Rational :=
-    (lowerNumerator + 1 : Nat) / (denominator : Fraction.Rational)
+  let rationalDenominator := Fraction.Cast.fromInt (denominator : Int)
+  let lower := Fraction.Cast.fromInt (lowerNumerator : Int) / rationalDenominator
+  let upper := Fraction.Cast.fromInt ((lowerNumerator + 1 : Nat) : Int) / rationalDenominator
+  have lowerReadback : lower = (lowerNumerator : Fraction.Rational) / (denominator : Fraction.Rational) :=
+    congrArg₂ (fun numerator denominator : Fraction.Rational => numerator / denominator)
+      (Fraction.Cast.natCast_eq_fromInt lowerNumerator).symm (Fraction.Cast.natCast_eq_fromInt denominator).symm
+  have upperReadback : upper = (lowerNumerator + 1 : Nat) / (denominator : Fraction.Rational) :=
+    congrArg₂ (fun numerator denominator : Fraction.Rational => numerator / denominator)
+      (Fraction.Cast.natCast_eq_fromInt (lowerNumerator + 1)).symm
+      (Fraction.Cast.natCast_eq_fromInt denominator).symm
   refine
     { radicand := radicand
       radicand_eq := rfl
@@ -143,32 +148,32 @@ Its two integer bounds certify the cached rational endpoints and their width. -/
       denominator_eq := rfl
       denominator_positive := denominatorPositive
       lower := lower
-      lower_eq := rfl
+      lower_eq := lowerReadback
       upper := upper
-      upper_eq := rfl
+      upper_eq := upperReadback
       lower_nonnegative := ?_
       upper_positive := ?_
       lower_square_le := ?_
       value_lt_upper_square := ?_
       width_eq := ?_ }
-  · unfold lower
+  · rw [lowerReadback]
     exact Field.div_nonneg_direct
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _))
       (Fraction.Cast.Order.natCast_le_direct
         denominatorPositive.le)
-  · unfold upper
+  · rw [upperReadback]
     exact Field.div_pos_direct
       (Fraction.Cast.Order.natCast_pos_direct (by omega0))
       (Fraction.Cast.Order.natCast_pos_direct denominatorPositive)
-  · unfold lower
+  · rw [lowerReadback]
     rw [target.value_eq_div]
     exact Field.nat_square_div_le_div denominatorPositive
       target.denominator_positive lowerCleared
-  · unfold upper
+  · rw [upperReadback]
     rw [target.value_eq_div]
     exact Field.nat_div_lt_square_div denominatorPositive
       target.denominator_positive upperCleared
-  · unfold lower upper
+  · rw [lowerReadback, upperReadback]
     simp only [Algebra.NatCast.add, Nat.cast_one,
       Algebra.Field.ExplicitField.div_eq_mul_inv]
     ring1

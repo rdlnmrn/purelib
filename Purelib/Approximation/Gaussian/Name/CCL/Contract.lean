@@ -67,6 +67,29 @@ theorem refined_bitstream_and_error (output :
     (CCL.Output.refined_productive output target positive count).2,
     CCL.Semantics.Named.advance_exact
       (Refinement.refined output target positive) count⟩
+
+/-- Prefix-monotone finite-request contract for any refined output process: strict rational squared error,
+monotone prefix extension across arbitrary ordered bit counts, exact visible bit length, and exact raw-parser
+semantics at the same refined state. -/
+theorem refined_bitstream_monotone_and_error (output : Gaussian.Name.Basic.Named)
+    (target : Fraction.Rational) (positive : 0 < target) (count : Nat) :
+    ((Refinement.refined output target positive).process.ball
+        (Refinement.refined output target positive).state).radiusSq < target ∧
+      (∀ {first second : Nat}, first ≤ second →
+        (Advance.advance (Refinement.refined output target positive).machine first).emitted.IsPrefix
+          (Advance.advance (Refinement.refined output target positive).machine second).emitted) ∧
+      (Advance.advance
+          (Refinement.refined output target positive).machine count).emitted.length = count ∧
+      Semantics.Basic.ExactCursor
+        (Refinement.refined output target positive).process
+        (Refinement.refined output target positive).state
+        (Advance.advance
+          (Refinement.refined output target positive).machine count) :=
+  ⟨Refinement.refined_error output target positive,
+    fun ordered => CCL.Output.refined_prefix_mono output target positive ordered,
+    (CCL.Output.refined_productive output target positive count).2,
+    CCL.Semantics.Named.advance_exact
+      (Refinement.refined output target positive) count⟩
 end Purelib.Approximation.Gaussian.Name.CCL.Contract
 
 end

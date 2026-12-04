@@ -15,7 +15,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -99,20 +98,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 109: cyclic quadrilaterals
-
-A quadrilateral is kept as four displayed points together with the source's
-finite distinctness and noncollinearity certificates.  The cyclic predicate
-stores an explicit conic, center, quadrance, circle presentation, and four
-incidence proofs.
-
-The printed four-by-four determinant is expanded by `determinantThree`; no
-matrix determinant, permutation enumeration, or quotient of cyclic orderings
-is introduced.  A translated determinant identity then gives both directions
-of Theorem 109 constructively.
--/
 
 namespace Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
 

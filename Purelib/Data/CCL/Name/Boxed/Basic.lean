@@ -77,22 +77,11 @@ end Purelib.Data.CCL.Name.Boxed.Basic
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite enclosure representations and direct translations
-
-This module instantiates the generic protocol for rational balls, rational
-boxes, boxed raw CCL prefixes, finite fast-Cauchy indices, and states of an
-arbitrary progressive enclosure process.
--/
 
 namespace Purelib.CCL.Translation
 namespace Ball
 end Ball
 end Purelib.CCL.Translation
-
-end
 
 end

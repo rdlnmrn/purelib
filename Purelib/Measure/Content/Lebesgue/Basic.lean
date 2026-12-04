@@ -1,10 +1,6 @@
 module
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
-meta import Lean.Meta.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.Singularity
 import Purelib.Measure.Weighted.Event
 import Purelib.Tactic.Ring
@@ -101,9 +97,9 @@ theorem supportEvent_eq_false_iff {α : Type} [DecidableEq α]
       content.measure (atomEvent item) = 0 := by
   unfold supportEvent
   by_cases zero : content.measure (atomEvent item) = 0
-  · rw [if_pos zero]
+  · rw [ite_eq_left zero]
     exact ⟨fun _ => zero, fun _ => rfl⟩
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     constructor
     · intro impossible
       nomatch impossible
@@ -117,13 +113,13 @@ theorem supportEvent_eq_true_iff {α : Type} [DecidableEq α]
       content.measure (atomEvent item) ≠ 0 := by
   unfold supportEvent
   by_cases zero : content.measure (atomEvent item) = 0
-  · rw [if_pos zero]
+  · rw [ite_eq_left zero]
     constructor
     · intro impossible
       nomatch impossible
     · intro nonzero
       exact (nonzero zero).elim
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     exact ⟨fun _ => zero, fun _ => rfl⟩
 
 section
@@ -148,7 +144,7 @@ theorem measure_complement_supportEvent_eq_zero {α : Type}
         atom.weight 0 bounded atom.nonnegative
     · apply Or.inr
       unfold complementEvent supportEvent
-      rw [if_neg singletonZero]
+      rw [ite_eq_right singletonZero]
       rfl
   calc
     content.measure (complementEvent content.supportEvent) =
@@ -218,7 +214,7 @@ theorem lebesgueRegularPart_absolutelyContinuous {α : Type}
           Fraction.Order.Basic.Compatibility.le_antisymm _ _
             (eventZero ▸ singletonLe) (source.measure_nonneg _)
         unfold intersectionEvent supportEvent
-        rw [selected, if_pos singletonZero]
+        rw [selected, ite_eq_left singletonZero]
         rfl
     _ = 0 := target.measure_empty
 

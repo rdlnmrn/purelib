@@ -7,11 +7,9 @@ public import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Data.Gaussian.Constants
 public import Purelib.Geometry.Rational.Affine
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 

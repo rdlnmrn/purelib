@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Alternating.Reduction.Reconstruction
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.Handle.Pairing
 public import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
@@ -24,7 +23,7 @@ open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 open Purelib.LinearAlgebra.Vector
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact evaluation of an integral normal form
@@ -58,16 +57,7 @@ end Purelib.LinearAlgebra.Alternating.NormalForm
 end
 
 section
-@[expose] public section
-
-/-!
-# Integer weights of the actual transformed cycle rows
-
-The inverse of the dual coordinate map is the transpose of the ordinary
-basis change. Applying it to coordinate unit vectors therefore constructs
-integer rows for linear combinations of cycles. Pairing those rows with the
-original values evaluates the corresponding row of the final handle form.
--/
+public section
 
 namespace Purelib.LinearAlgebra.Alternating.NormalForm
 

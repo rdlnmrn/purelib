@@ -49,9 +49,11 @@ structure Pending where
         cases samePoint
         if sameRequest : oldRequest = request then
           cases sameRequest
-          if sameState : oldSaved.paired.imaginaryAtCurrent = saved.paired.imaginaryAtCurrent then
-            exact some (sameState ▸ next)
-          else exact none
+          let process := Real.Observation.process (Real.Paired.tag point unit)
+          let sameState := @Coordinate.instDecidableEqStateOfState process
+            (Real.Observation.processStateDecidableEq (Real.Paired.tag point unit)) (0 : Nat)
+            Basic.Canonical.im oldSaved.paired.imaginaryAtCurrent saved.paired.imaginaryAtCurrent
+          exact @dite _ _ sameState (fun equal => some (equal ▸ next)) (fun _ => none)
         else exact none
       else exact none
 
@@ -99,18 +101,21 @@ inductive PointFailure where
 
 /-- Forward an original tagged Gaussian request in the same combined query surface. -/
 private def gaussianHandler (question : Real.Observation.Query) :
-    Program (Question input) (Reply input) (Except PointError Real.Observation.Reply) :=
-  .request (.inr (.inl question)) fun answer => match answer with
-    | .inr (.inl reply) => .pure (.ok reply)
-    | _ => .pure (.error (.operation question))
+    Protocol (Question input) (Reply input) (Except PointError Real.Observation.Reply) :=
+  (Protocol.query (.inr (.inl question))).map fun answer => match answer with
+    | .inr (.inl reply) => .ok reply
+    | _ => .error (.operation question)
 
 /-- Attach the actual returned numerical point using its original tagged Gaussian operation. -/
 private def attach (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1) :
-    Program (Question input) (Reply input) (Except PointFailure (Real.Paired.PointState point unit)) :=
-  ((Real.Paired.attach point unit).substituteChecked (gaussianHandler input)).map fun result =>
+    Protocol (Question input) (Reply input) (Except PointFailure (Real.Paired.PointState point unit)) :=
+  (Real.Observation.Progress.checkedProtocolWith (Real.Paired.tag point unit) (gaussianHandler input)
+    PointError.gaussian (.ball (0 : Nat))).map fun result =>
     match result with
     | .error invalid => .error invalid.toFailure
-    | .ok execution => execution.value.mapError PointFailure.gaussian
+    | .ok ball => .ok (Real.Paired.fromCached point unit
+        (Coordinate.Observation.assembleCachedFromReal
+          (Horner.Real.originalState point.point unit point.state) ball))
 
 /-- The original imaginary-coordinate reply for a retained paired point. -/
 private abbrev ImaginaryResult (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
@@ -125,11 +130,12 @@ private abbrev ImaginaryFailure (point : NumericalPoint Horner.Real.source) (uni
 
 /-- Continue the actual paired state, reusing a matching returned imaginary refinement when present. -/
 private def advance (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
-    (saved : Real.Paired.PointState point unit) : Program (Question input) (Reply input)
+    (saved : Real.Paired.PointState point unit) : Protocol (Question input) (Reply input)
       (Except (PointFailure × Option (Real.Paired.PointState point unit)) (Real.Paired.PointState point unit)) :=
   if saved.paired.imaginary.interval.width < input.imaginary.tolerance then .pure (.ok saved)
   else
-    let ask := Real.Observation.checkedWith (Real.Paired.tag point unit) (gaussianHandler input) PointError.gaussian
+    let ask := Real.Observation.Progress.checkedProtocolWith (Real.Paired.tag point unit)
+      (gaussianHandler input) PointError.gaussian
     let finish (result : Except (ImaginaryFailure point unit saved input.imaginary)
         (ImaginaryResult point unit saved input.imaginary)) :
         Except (PointFailure × Option (Real.Paired.PointState point unit)) (Real.Paired.PointState point unit) :=
@@ -141,33 +147,27 @@ private def advance (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ po
           (Coordinate.Observation.assembleImaginary saved.paired input.imaginary.tolerance
             input.imaginary.positive next))
     match Pending.matching input.pending point unit saved input.imaginary with
-    | some next => (Coordinate.Observation.resumeWith ask Norm.Coordinates.im_sub_sq_le_basic_normSq
+    | some next => (Coordinate.Observation.resumeWithProtocol ask Norm.Coordinates.im_sub_sq_le_basic_normSq
         saved.paired.imaginaryAtCurrent input.imaginary.tolerance input.imaginary.positive next).map finish
-    | none => (Coordinate.Observation.coordinateWith ask Norm.Coordinates.im_sub_sq_le_basic_normSq
+    | none => (Coordinate.Observation.coordinateWithProtocol ask Norm.Coordinates.im_sub_sq_le_basic_normSq
         saved.paired.imaginaryAtCurrent input.imaginary.tolerance input.imaginary.positive).map finish
 
 /-- Observe one original numerical point using the shared saved-pair branch logic. -/
 private def observe (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
     (bank : List Real.Paired.Frontier.Saved) :=
-  Real.Paired.Frontier.observeWith point unit bank (attach input point unit) (advance input point unit)
+  Real.Paired.Frontier.observeProtocolWith point unit bank (attach input point unit) (advance input point unit)
 
-set_option genInjectivity false in
 /-- Paired work on the actual returned frontier, including an interrupted occurrence. -/
-structure FrontierProgress (frontier : NumericalFrontier Horner.Real.source) where
-  /-- Successfully paired original frontier cells, in occurrence order. -/
-  completed : List (Real.Paired.Frontier.Completed frontier)
-  /-- The remaining actual frontier occurrences. -/
-  pending : List (Real.Paired.Frontier.Occurrence frontier)
-  /-- The bank retaining successful and partially attached paired states. -/
-  bank : List Real.Paired.Frontier.Saved
-  /-- The first failed operation, if one occurred. -/
-  failure : Option PointFailure
+abbrev FrontierProgress (frontier : NumericalFrontier Horner.Real.source) :=
+  Real.Paired.Frontier.BatchProgress (Real.Paired.Frontier.Completed frontier)
+    (Real.Paired.Frontier.Occurrence frontier) Real.Paired.Frontier.Saved PointFailure
 
 /-- Observe the ordered cells of the exact returned numerical frontier. -/
 def frontier (frontier : NumericalFrontier Horner.Real.source) (bank : List Real.Paired.Frontier.Saved) :=
-  Real.Paired.Frontier.visitWith frontier (observe input)
-    (fun completed bank => FrontierProgress.mk completed [] bank none)
-    (fun completed pending bank failure => FrontierProgress.mk completed pending bank (some failure))
+  Real.Paired.Frontier.visitProtocolWith frontier (observe input)
+    (fun completed bank => (⟨completed, [], bank, none⟩ : FrontierProgress frontier))
+    (fun completed pending bank failure =>
+      (⟨completed, pending, bank, some failure⟩ : FrontierProgress frontier))
     (Real.Paired.Frontier.occurrences frontier) [] bank
 
 /-- One exact returned common-reading occurrence. -/
@@ -229,22 +229,15 @@ theorem CommonCompleted.finite_reading (result : Numerical.Result input.mixed)
       entry.occurrence.val.leftPoint.point) = _
   rw [commonPoints_same input result entry.occurrence]
 
-set_option genInjectivity false in
 /-- Paired work on the actual mixed common points and any unfinished occurrence. -/
-structure CommonProgress (result : Numerical.Result input.mixed) where
-  /-- Completed original common occurrences, in original order. -/
-  completed : List (CommonCompleted input result)
-  /-- Original common occurrences still to process. -/
-  pending : List (CommonOccurrence input result)
-  /-- The actual bank of original paired states. -/
-  bank : List Real.Paired.Frontier.Saved
-  /-- The first failed operation, if one occurred. -/
-  failure : Option PointFailure
+abbrev CommonProgress (result : Numerical.Result input.mixed) :=
+  Real.Paired.Frontier.BatchProgress (CommonCompleted input result) (CommonOccurrence input result)
+    Real.Paired.Frontier.Saved PointFailure
 
 /-- Visit the returned common points without rebuilding the mixed comparison. -/
 private def commonVisit (result : Numerical.Result input.mixed) :
     List (CommonOccurrence input result) → List (CommonCompleted input result) → List Real.Paired.Frontier.Saved →
-      Program (Question input) (Reply input) (CommonProgress input result)
+      Protocol (Question input) (Reply input) (CommonProgress input result)
   | [], completed, bank => .pure ⟨completed.reverse, [], bank, none⟩
   | occurrence :: rest, completed, bank =>
       let point := occurrence.val.rightPoint
@@ -261,72 +254,49 @@ private def commonVisit (result : Numerical.Result input.mixed) :
 def common (result : Numerical.Result input.mixed) (bank : List Real.Paired.Frontier.Saved) :=
   commonVisit input result result.common.readings.attach [] bank
 
-/-- An identity forwarding action used to retain each actual original execution and trace. -/
-private def forward (question : Question input) :
-    Program (Question input) (Reply input) (Except Empty (Reply input)) :=
-  .request question fun reply => .pure (.ok reply)
-
-/-- Retain the original value and ordered trace without adding a source request. -/
-private def record {Value : Type} (program : Program (Question input) (Reply input) Value) :=
-  program.substituteChecked (forward input)
-
-/-- The forwarding action preserves the exact original reply at every displayed operation. -/
-private theorem forward_original (oracle : Question input → Reply input) (question : Question input) :
-    ((forward input question).protocol.run oracle).value = .ok (oracle question) := rfl
-
-/-- Recording retains the complete original execution for every reply oracle. -/
-private theorem record_value {Value : Type} (program : Program (Question input) (Reply input) Value)
-    (oracle : Question input → Reply input) :
-    ((record input program).protocol.run oracle).value = .ok (program.protocol.run oracle) := by
-  unfold record
-  apply Program.substituteChecked_value
-  exact forward_original input oracle
-
 /-- Original combined replies answer each paired Gaussian operation from that same original point. -/
 private theorem gaussianHandler_original (question : Real.Observation.Query) :
-    ((gaussianHandler input question).protocol.run (Numerical.originalReply input.mixed)).value =
+    ((gaussianHandler input question).run (Numerical.originalReply input.mixed)).value =
       .ok (Real.Observation.original question) := rfl
 
 /-- Original combined replies attach the actual original numerical point. -/
 private theorem attach_original (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) :
-    ((attach input point unit).protocol.run (Numerical.originalReply input.mixed)).value =
+    ((attach input point unit).run (Numerical.originalReply input.mixed)).value =
       .ok (Real.Paired.originalAttached point unit) := by
   unfold attach
-  rw [Program.map_execution, Protocol.map_run_value]
-  have original := Program.substituteChecked_value (gaussianHandler input) (Real.Paired.attach point unit)
-    (Numerical.originalReply input.mixed) Real.Observation.original (gaussianHandler_original input)
-  rw [original]
-  dsimp only
-  rw [Real.Paired.attach_original]
+  rw [Protocol.map_run_value, Real.Observation.Progress.checkedProtocolWith_original
+    (Real.Paired.tag point unit) (gaussianHandler input) PointError.gaussian _
+    (Numerical.originalReply input.mixed) (gaussianHandler_original input)]
   rfl
 
 /-- Original replies continue or resume the same exact imaginary-coordinate request. -/
 private theorem advance_original (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) (saved : Real.Paired.PointState point unit) :
-    ((advance input point unit saved).protocol.run (Numerical.originalReply input.mixed)).value =
+    ((advance input point unit saved).run (Numerical.originalReply input.mixed)).value =
       .ok (if saved.paired.imaginary.interval.width < input.imaginary.tolerance then saved
         else Real.Paired.requestedState point unit saved input.imaginary) := by
   let tag := Real.Paired.tag point unit
-  let ask := Real.Observation.checkedWith tag (gaussianHandler input) PointError.gaussian
+  let ask := Real.Observation.Progress.checkedProtocolWith tag (gaussianHandler input) PointError.gaussian
   have answers (operation : Coordinate.Observation.Request (Real.Observation.process tag).State) :
-      ((ask operation).protocol.run (Numerical.originalReply input.mixed)).value =
+      ((ask operation).run (Numerical.originalReply input.mixed)).value =
         .ok (Coordinate.Observation.original_request (Real.Observation.process tag) operation ▸
           (Coordinate.Observation.original (Real.Observation.process tag) operation).2) :=
-    Real.Observation.checkedWith_original tag (gaussianHandler input) PointError.gaussian operation
+    Real.Observation.Progress.checkedProtocolWith_original tag (gaussianHandler input) PointError.gaussian operation
       (Numerical.originalReply input.mixed) (gaussianHandler_original input)
   unfold advance
   by_cases adequate : saved.paired.imaginary.interval.width < input.imaginary.tolerance
-  · rw [if_pos adequate, if_pos adequate]
+  · rw [ite_eq_left adequate, ite_eq_left adequate]
     rfl
-  · rw [if_neg adequate, if_neg adequate]
+  · rw [ite_eq_right adequate, ite_eq_right adequate]
     cases found : Pending.matching input.pending point unit saved input.imaginary with
     | none =>
         dsimp only
-        rw [Program.map_execution, Protocol.map_run_value]
-        rw [Coordinate.Observation.coordinateWith_original ask Norm.Coordinates.im_sub_sq_le_basic_normSq
-          saved.paired.imaginaryAtCurrent input.imaginary.tolerance input.imaginary.positive
-          (Numerical.originalReply input.mixed) answers]
+        rw [Protocol.map_run_value]
+        unfold Coordinate.Observation.coordinateWithProtocol
+        rw [Protocol.bind_run_value, answers]
+        dsimp only [Coordinate.Observation.original, Coordinate.Observation.original_request]
+        rw [Protocol.map_run_value, answers]
         apply congrArg Except.ok
         apply congrArg (Real.Paired.withImaginary point unit saved input.imaginary)
         apply Subtype.ext
@@ -334,10 +304,10 @@ private theorem advance_original (point : NumericalPoint Horner.Real.source)
           input.imaginary.positive _).property
     | some next =>
         dsimp only
-        rw [Program.map_execution, Protocol.map_run_value]
-        rw [Coordinate.Observation.resumeWith_original ask Norm.Coordinates.im_sub_sq_le_basic_normSq
+        rw [Protocol.map_run_value]
+        rw [Coordinate.Observation.resumeWithProtocol_original ask Norm.Coordinates.im_sub_sq_le_basic_normSq
           saved.paired.imaginaryAtCurrent input.imaginary.tolerance input.imaginary.positive next
-          (Numerical.originalReply input.mixed) answers]
+          (Numerical.originalReply input.mixed) (answers (.ball next.val))]
         apply congrArg Except.ok
         apply congrArg (Real.Paired.withImaginary point unit saved input.imaginary)
         apply Subtype.ext
@@ -347,64 +317,44 @@ private theorem advance_original (point : NumericalPoint Horner.Real.source)
 /-- Original replies make the same cached paired-point choice and meet the requested width. -/
 private theorem observe_original_accurate (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) (bank : List Real.Paired.Frontier.Saved) :
-    ∃ next, ((observe input point unit bank).protocol.run (Numerical.originalReply input.mixed)).value = .ok next ∧
+    ∃ next, ((observe input point unit bank).run (Numerical.originalReply input.mixed)).value = .ok next ∧
       next.paired.imaginary.interval.width < input.imaginary.tolerance := by
   have complete (saved : Real.Paired.PointState point unit) :
-      ∃ next, ((advance input point unit saved).protocol.run (Numerical.originalReply input.mixed)).value =
+      ∃ next, ((advance input point unit saved).run (Numerical.originalReply input.mixed)).value =
         .ok next ∧ next.paired.imaginary.interval.width < input.imaginary.tolerance := by
     by_cases adequate : saved.paired.imaginary.interval.width < input.imaginary.tolerance
     · refine ⟨saved, ?_, adequate⟩
-      rw [advance_original, if_pos adequate]
+      rw [advance_original, ite_eq_left adequate]
     · refine ⟨Real.Paired.requestedState point unit saved input.imaginary, ?_, ?_⟩
-      · rw [advance_original, if_neg adequate]
+      · rw [advance_original, ite_eq_right adequate]
       · exact saved.paired.requestImaginary_accurate input.imaginary.tolerance input.imaginary.positive
   cases found : Real.Paired.Frontier.findState point unit bank with
   | some saved =>
-      unfold observe Real.Paired.Frontier.observeWith
+      unfold observe Real.Paired.Frontier.observeProtocolWith Real.Paired.Frontier.observeUsing
       rw [found]
       exact complete saved
   | none =>
       cases origin : Real.Paired.Frontier.findOrigin point unit bank with
       | some ball =>
-          unfold observe Real.Paired.Frontier.observeWith
+          unfold observe Real.Paired.Frontier.observeProtocolWith Real.Paired.Frontier.observeUsing
           rw [found, origin]
           exact complete (Real.Paired.Frontier.fromOrigin point unit ball)
       | none =>
           obtain ⟨next, value, accurate⟩ := complete (Real.Paired.originalAttached point unit)
           refine ⟨next, ?_, accurate⟩
-          unfold observe Real.Paired.Frontier.observeWith
-          rw [found, origin, Program.bind_execution, Protocol.bind_run_value, attach_original]
+          unfold observe Real.Paired.Frontier.observeProtocolWith Real.Paired.Frontier.observeUsing
+          rw [found, origin, Protocol.bind_run_value, attach_original]
           exact value
-
-/-- Recording makes exactly the same ordered source requests as the original program. -/
-private theorem record_trace {Value : Type} (program : Program (Question input) (Reply input) Value)
-    (oracle : Question input → Reply input) :
-    ((record input program).protocol.run oracle).trace = (program.protocol.run oracle).trace := by
-  induction program with
-  | pure value => rfl
-  | request question next induction =>
-      have tail := induction (oracle question)
-      change (((next (oracle question)).substituteChecked (forward input)).protocol.run oracle).trace =
-        ((next (oracle question)).protocol.run oracle).trace at tail
-      unfold record
-      rw [Program.substituteChecked, Program.checkedStep, Program.bind_execution, Protocol.bind_run_trace]
-      let tag (result : Except Empty (Basic.Execution (Question input) (Reply input) Value)) :=
-        result.map fun after =>
-          (⟨after.value, ⟨question, oracle question⟩ :: after.trace⟩ :
-            Basic.Execution (Question input) (Reply input) Value)
-      change (⟨question, oracle question⟩ : Basic.Exchange (Question input) (Reply input)) ::
-        (((((next (oracle question)).substituteChecked (forward input)).map tag).protocol.run oracle).trace) =
-          ⟨question, oracle question⟩ :: ((next (oracle question)).protocol.run oracle).trace
-      rw [Program.map_execution, Protocol.map_run_trace, tail]
 
 /-- Original replies finish an ordered visit of the actual frontier occurrences. -/
 private theorem frontier_visit_original_finished (frontier : NumericalFrontier Horner.Real.source)
     (remaining : List (Real.Paired.Frontier.Occurrence frontier))
     (completed : List (Real.Paired.Frontier.Completed frontier)) (bank : List Real.Paired.Frontier.Saved) :
-    let progress := ((Real.Paired.Frontier.visitWith frontier (observe input)
-      (fun completed bank => FrontierProgress.mk completed [] bank none)
-      (fun completed pending bank failure => FrontierProgress.mk completed pending bank (some failure))
-      remaining completed bank).protocol.run (Numerical.originalReply input.mixed)).value
+    let progress := ((Real.Paired.Frontier.visitProtocolWith frontier (observe input)
+      (fun completed bank => (⟨completed, [], bank, none⟩ : FrontierProgress frontier))
+      (fun completed pending bank failure =>
+        (⟨completed, pending, bank, some failure⟩ : FrontierProgress frontier))
+      remaining completed bank).run (Numerical.originalReply input.mixed)).value
     progress.pending = [] ∧ progress.failure = none := by
   induction remaining generalizing completed bank with
   | nil => exact ⟨rfl, rfl⟩
@@ -412,13 +362,13 @@ private theorem frontier_visit_original_finished (frontier : NumericalFrontier H
       let point := occurrence.val.item
       let unit := Real.Paired.Frontier.pointUnit frontier occurrence.val occurrence.property
       obtain ⟨next, returned, _⟩ := observe_original_accurate input point unit bank
-      rw [Real.Paired.Frontier.visitWith, Program.bind_execution, Protocol.bind_run_value, returned]
+      rw [Real.Paired.Frontier.visitProtocolWith, Real.Paired.Frontier.visitUsing, Protocol.bind_run_value, returned]
       exact induction (⟨occurrence, next⟩ :: completed) (⟨point, unit, next⟩ :: bank)
 
 /-- Original replies finish the actual ordered frontier and preserve its returned bank. -/
 private theorem frontier_original_finished (numericalFrontier : NumericalFrontier Horner.Real.source)
     (bank : List Real.Paired.Frontier.Saved) :
-    let progress := ((frontier input numericalFrontier bank).protocol.run (Numerical.originalReply input.mixed)).value
+    let progress := ((frontier input numericalFrontier bank).run (Numerical.originalReply input.mixed)).value
     progress.pending = [] ∧ progress.failure = none :=
   frontier_visit_original_finished input numericalFrontier (Real.Paired.Frontier.occurrences numericalFrontier) [] bank
 
@@ -426,7 +376,7 @@ private theorem frontier_original_finished (numericalFrontier : NumericalFrontie
 private theorem commonVisit_original_finished (result : Numerical.Result input.mixed)
     (remaining : List (CommonOccurrence input result)) (completed : List (CommonCompleted input result))
     (bank : List Real.Paired.Frontier.Saved) :
-    let progress := ((commonVisit input result remaining completed bank).protocol.run
+    let progress := ((commonVisit input result remaining completed bank).run
       (Numerical.originalReply input.mixed)).value
     progress.pending = [] ∧ progress.failure = none := by
   induction remaining generalizing completed bank with
@@ -435,13 +385,13 @@ private theorem commonVisit_original_finished (result : Numerical.Result input.m
       let point := occurrence.val.rightPoint
       let unit := commonPoint_unit input result occurrence
       obtain ⟨next, returned, _⟩ := observe_original_accurate input point unit bank
-      rw [commonVisit, Program.bind_execution, Protocol.bind_run_value, returned]
+      rw [commonVisit, Protocol.bind_run_value, returned]
       exact induction (⟨occurrence, next⟩ :: completed) (⟨point, unit, next⟩ :: bank)
 
 /-- Original replies finish the actual ordered common-point observations. -/
 private theorem common_original_finished (result : Numerical.Result input.mixed)
     (bank : List Real.Paired.Frontier.Saved) :
-    let progress := ((common input result bank).protocol.run (Numerical.originalReply input.mixed)).value
+    let progress := ((common input result bank).run (Numerical.originalReply input.mixed)).value
     progress.pending = [] ∧ progress.failure = none :=
   commonVisit_original_finished input result result.common.readings.attach [] bank
 
@@ -490,84 +440,71 @@ inductive Outcome where
   | .common _ _ _ frontierExecution commonExecution => frontierExecution.trace.length + commonExecution.trace.length
 
 /-- Compose the original mixed runner with its actual returned frontier and common point pairs. -/
-def computation : Program (Question input) (Reply input) (Outcome input) :=
-  (record input (Numerical.computation input.mixed)).bind fun mixed => match mixed with
-    | .error impossible => nomatch impossible
-    | .ok execution => match same : execution.value with
-      | .error failure => .pure (.mixed execution failure same)
-      | .ok result => (record input (frontier input result.numerical.state.1 input.bank)).bind fun recorded =>
-          match recorded with
-          | .error impossible => nomatch impossible
-          | .ok first => match first.value.failure with
-            | some _ => .pure (.frontier execution result same first)
-            | none => (record input (common input result first.value.bank)).map fun recordedCommon =>
-                match recordedCommon with
-                | .error impossible => nomatch impossible
-                | .ok second => .common execution result same first second
+def computation : Protocol (Question input) (Reply input) (Outcome input) :=
+  (Numerical.computation input.mixed).record.bind fun execution =>
+    match same : execution.value with
+    | .error failure => .pure (.mixed execution failure same)
+    | .ok result => (frontier input result.numerical.state.1 input.bank).record.bind fun first =>
+        match first.value.failure with
+        | some _ => .pure (.frontier execution result same first)
+        | none => (common input result first.value.bank).record.map fun second =>
+            .common execution result same first second
 
 /-- The combined trace is exactly the concatenation retained in its actual outcome. -/
 theorem computation_trace (oracle : Question input → Reply input) :
-    let execution := (computation input).protocol.run oracle
+    let execution := (computation input).run oracle
     execution.trace = Outcome.trace input execution.value := by
   unfold computation
   dsimp only
-  conv_lhs => rw [Program.bind_execution, Protocol.bind_run_trace, record_trace, record_value]
-  conv_rhs => rw [Program.bind_execution, Protocol.bind_run_value, record_value]
-  dsimp only
+  conv_lhs => rw [Protocol.bind_run_trace, Protocol.record_run_trace, Protocol.record_run_value]
+  conv_rhs => rw [Protocol.bind_run_value, Protocol.record_run_value]
   split
   next failure same =>
     change _ ++ [] = _
     exact Purelib.Data.List.Append.append_nil _
   next result same =>
-    conv_lhs => rw [Program.bind_execution, Protocol.bind_run_trace, record_trace, record_value]
-    conv_rhs => rw [Program.bind_execution, Protocol.bind_run_value, record_value]
-    dsimp only
+    conv_lhs => rw [Protocol.bind_run_trace, Protocol.record_run_trace, Protocol.record_run_value]
+    conv_rhs => rw [Protocol.bind_run_value, Protocol.record_run_value]
     split
     next failure stopped =>
       change _ ++ (_ ++ []) = _ ++ _
       rw [Purelib.Data.List.Append.append_nil]
     next completed =>
-      conv_lhs => rw [Program.map_execution, Protocol.map_run_trace, record_trace]
-      conv_rhs => rw [Program.map_execution, Protocol.map_run_value, record_value]
+      conv_lhs => rw [Protocol.map_run_trace, Protocol.record_run_trace]
+      conv_rhs => rw [Protocol.map_run_value, Protocol.record_run_value]
       rfl
 
 /-- The outcome counts exactly the operations in the displayed combined execution. -/
 theorem computation_requestCount (oracle : Question input → Reply input) :
-    let execution := (computation input).protocol.run oracle
+    let execution := (computation input).run oracle
     Outcome.requestCount input execution.value = execution.trace.length := by
   exact congrArg List.length (computation_trace input oracle).symm
 
 /-- A successful mixed run and completed frontier select their exact paired common execution. -/
 private theorem computation_success (oracle : Question input → Reply input)
     (result : Numerical.Result input.mixed)
-    (same : ((Numerical.computation input.mixed).protocol.run oracle).value = .ok result)
-    (finished : ((frontier input result.numerical.state.1 input.bank).protocol.run oracle).value.failure = none) :
-    ((computation input).protocol.run oracle).value =
-      .common ((Numerical.computation input.mixed).protocol.run oracle) result same
-        ((frontier input result.numerical.state.1 input.bank).protocol.run oracle)
+    (same : ((Numerical.computation input.mixed).run oracle).value = .ok result)
+    (finished : ((frontier input result.numerical.state.1 input.bank).run oracle).value.failure = none) :
+    ((computation input).run oracle).value =
+      .common ((Numerical.computation input.mixed).run oracle) result same
+        ((frontier input result.numerical.state.1 input.bank).run oracle)
         ((common input result
-          ((frontier input result.numerical.state.1 input.bank).protocol.run oracle).value.bank).protocol.run
+          ((frontier input result.numerical.state.1 input.bank).run oracle).value.bank).run
             oracle) := by
   unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value, record_value]
-  let execution := (Numerical.computation input.mixed).protocol.run oracle
+  rw [Protocol.bind_run_value, Protocol.record_run_value]
+  let execution := (Numerical.computation input.mixed).run oracle
   change (((match found : execution.value with
-    | .error failure => (Program.pure (.mixed execution failure found) :
-        Program (Question input) (Reply input) (Outcome input))
-    | .ok returned => (record input (frontier input returned.numerical.state.1 input.bank)).bind fun
-        (recorded : Except Empty (FrontierExecution input returned)) =>
-        match recorded with
-        | .error impossible => nomatch impossible
-        | .ok first => match first.value.failure with
-          | some _ => .pure (.frontier execution returned found first)
-          | none => (record input (common input returned first.value.bank)).map fun
-              (recordedCommon : Except Empty (CommonExecution input returned)) =>
-              match recordedCommon with
-              | .error impossible => nomatch impossible
-              | .ok second => .common execution returned found first second).protocol.run oracle).value) =
-    .common execution result same ((frontier input result.numerical.state.1 input.bank).protocol.run oracle)
+    | .error failure => (Protocol.pure (.mixed execution failure found) :
+        Protocol (Question input) (Reply input) (Outcome input))
+    | .ok returned => (frontier input returned.numerical.state.1 input.bank).record.bind fun first =>
+        match first.value.failure with
+        | some _ => .pure (.frontier execution returned found first)
+        | none => (common input returned first.value.bank).record.map fun second =>
+            .common execution returned found first second).run oracle).value) =
+    .common execution result same ((frontier input result.numerical.state.1 input.bank).run oracle)
       ((common input result
-        ((frontier input result.numerical.state.1 input.bank).protocol.run oracle).value.bank).protocol.run oracle)
+        ((frontier input result.numerical.state.1 input.bank).run oracle).value.bank).run oracle)
   change execution.value = .ok result at same
   revert same
   cases execution with
@@ -577,29 +514,28 @@ private theorem computation_success (oracle : Question input → Reply input)
       | ok returned =>
           intro same
           cases same
-          rw [Program.bind_execution, Protocol.bind_run_value, record_value]
-          dsimp only
-          rw [finished, Program.map_execution, Protocol.map_run_value, record_value]
+          rw [Protocol.bind_run_value, Protocol.record_run_value]
+          rw [finished, Protocol.map_run_value, Protocol.record_run_value]
 
 /-- Original replies complete the mixed runner and both paired visits on their actual returned owners. -/
 theorem computation_original :
     ∃ (execution : MixedExecution input) (result : Numerical.Result input.mixed)
       (same : execution.value = .ok result) (first : FrontierExecution input result)
       (second : CommonExecution input result),
-      ((computation input).protocol.run (Numerical.originalReply input.mixed)).value =
+      ((computation input).run (Numerical.originalReply input.mixed)).value =
         .common execution result same first second ∧
-      execution = (Numerical.computation input.mixed).protocol.run (Numerical.originalReply input.mixed) ∧
-      first = (frontier input result.numerical.state.1 input.bank).protocol.run
+      execution = (Numerical.computation input.mixed).run (Numerical.originalReply input.mixed) ∧
+      first = (frontier input result.numerical.state.1 input.bank).run
         (Numerical.originalReply input.mixed) ∧
-      second = (common input result first.value.bank).protocol.run (Numerical.originalReply input.mixed) ∧
+      second = (common input result first.value.bank).run (Numerical.originalReply input.mixed) ∧
       first.value.pending = [] ∧ first.value.failure = none ∧
       second.value.pending = [] ∧ second.value.failure = none := by
   obtain ⟨result, returned, _⟩ := Numerical.computation_original input.mixed
-  let execution := (Numerical.computation input.mixed).protocol.run (Numerical.originalReply input.mixed)
+  let execution := (Numerical.computation input.mixed).run (Numerical.originalReply input.mixed)
   have same : execution.value = .ok result := returned
-  let first := (frontier input result.numerical.state.1 input.bank).protocol.run
+  let first := (frontier input result.numerical.state.1 input.bank).run
     (Numerical.originalReply input.mixed)
-  let second := (common input result first.value.bank).protocol.run (Numerical.originalReply input.mixed)
+  let second := (common input result first.value.bank).run (Numerical.originalReply input.mixed)
   have firstDone := frontier_original_finished input result.numerical.state.1 input.bank
   have secondDone := common_original_finished input result first.value.bank
   exact ⟨execution, result, same, first, second,
@@ -627,16 +563,16 @@ theorem computation_original :
 
 /-- Replay preserves the actual mixed execution, paired progress and first failure. -/
 theorem replay (oracle : Question input → Reply input) :
-    (computation input).protocol.replayExact ((computation input).protocol.run oracle).trace =
-      .ok ((computation input).protocol.run oracle).value :=
-  (computation input).protocol.replayExact_run oracle
+    (computation input).replayExact ((computation input).run oracle).trace =
+      .ok ((computation input).run oracle).value :=
+  (computation input).replayExact_run oracle
 
 /-- Replies outside the combined trace cannot affect the returned progress or displayed operations. -/
 theorem payload_erasure {Payload : Type} (oracle : Question input → Reply input) (payload : Payload)
     (outside : Payload → Question input → Reply input) :
-    (computation input).protocol.run (Boundary.Trace.overlay
-      ((computation input).protocol.run oracle).trace (outside payload)) = (computation input).protocol.run oracle :=
-  (computation input).protocol.annotation_erasure oracle payload outside
+    (computation input).run (Boundary.Trace.overlay
+      ((computation input).run oracle).trace (outside payload)) = (computation input).run oracle :=
+  (computation input).annotation_erasure oracle payload outside
 
 end Purelib.Integration.Exponential.Program.Source.Observation.Runner.Numerical.Paired
 

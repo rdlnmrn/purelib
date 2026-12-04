@@ -51,7 +51,6 @@ import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.AcquiredComponentReadback
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPerimeterEnergy
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -65,7 +64,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceCuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

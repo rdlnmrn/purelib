@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Field.Ratio
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Bounds.Division
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -13,7 +12,6 @@ import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Cross
 import Purelib.Geometry.Plane.Line.Incidence
 import Purelib.Geometry.Plane.Point.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field

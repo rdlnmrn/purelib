@@ -9,7 +9,6 @@ import Purelib.Integration.Cell.Basic
 public import Purelib.Integration.Cell.Refinement
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Integration.Box.Cell
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

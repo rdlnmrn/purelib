@@ -5,7 +5,6 @@ import Purelib.Data.List.Membership
 public import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic

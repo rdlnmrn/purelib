@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Approximation.Gaussian.Sequence.Name

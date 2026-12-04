@@ -1,11 +1,9 @@
 module
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -31,7 +29,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -57,7 +54,6 @@ point in the intersection of the original cap and local reciprocal boxes.
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ComparisonBounds
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
@@ -80,7 +76,7 @@ open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentia
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Model half)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (constant)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}

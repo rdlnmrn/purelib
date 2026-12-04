@@ -13,6 +13,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Agreement between original box-process names and retained geometric root channels -/
 
 public section
@@ -76,7 +77,7 @@ def initial_sampling_equivalent {polynomial : GaussianPolynomial} {ambient : Box
           have secondBound := second.box.normSq_sub_le_diagonalSq inside.2 second.box.contains_anchor
           have firstDiagonal : first.box.diagonalSq < quarter :=
             (Track.Approximation.Sampling.diagonal_lt track firstLater).trans_le
-              ((Geometric.Basic.quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) firstOrder).trans
+              ((quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) firstOrder).trans
                 (Geometric.Search.firstQuarterBelow_accurate 1 (by decide) firstStart quarter quarterPositive).le)
           have secondDiagonal := root.stateAt_diagonal_lt_of_refineIndex_le secondStart quarter quarterPositive
             secondOrder

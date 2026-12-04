@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -15,6 +15,7 @@ import Purelib.Integration.Path.Dyadic.RadialTriangles
 public import Purelib.Riemann.RootContinuation.RootRadialGeometry
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-! # Indexed radial refinements of actual bounded root edges -/
@@ -53,10 +54,10 @@ structure BoundedRefinement (first last : Gaussian.Basic.Canonical) (parameters 
   /-- Both face edges from the first vertex have quadrance bounded by quarterRadius 64 at the retained depth. -/
     distances : ∀ face,
     normSq (coordinates (parameters.mesh.mesh.triangulation.faces face).second -
-      coordinates (parameters.mesh.mesh.triangulation.faces face).first) ≤ Rational.Geometric.Basic.quarterRadius 64
+      coordinates (parameters.mesh.mesh.triangulation.faces face).first) ≤ quarterRadius 64
         depth ∧
     normSq (coordinates (parameters.mesh.mesh.triangulation.faces face).third -
-      coordinates (parameters.mesh.mesh.triangulation.faces face).first) ≤ Rational.Geometric.Basic.quarterRadius 64
+      coordinates (parameters.mesh.mesh.triangulation.faces face).first) ≤ quarterRadius 64
         depth
 
 constructive_injectivity BoundedRefinement
@@ -108,11 +109,11 @@ geometric bounds. -/
         (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct (by
             decide +kernel : (16 : Rational) ≤ 32)
           (Gaussian.Norm.Basic.normSq_nonneg _))
-    have diameter : 32 * parameters.mesh.partition.leafDiagonalSq = Rational.Geometric.Basic.quarterRadius 64 depth :=
+    have diameter : 32 * parameters.mesh.partition.leafDiagonalSq = quarterRadius 64 depth :=
       by
       rw [parameters.mesh.partition.leafDiagonalSq_eq, parameters.parent_eq,
         show Path.Dyadic.RadialTriangles.unitBox.diagonalSq = 2 by decide]
-      simp only [Rational.Geometric.Basic.quarterRadius, Rat.Fraction.Field.div_eq_mul_inv_direct]
+      simp only [quarterRadius, Rat.Fraction.Field.div_eq_mul_inv_direct]
       ring1
     have secondBound := Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct source.2.2.2.1
       (Rat.Fraction.Cast.Order.natCast_le_direct (by decide : 0 ≤ 32))

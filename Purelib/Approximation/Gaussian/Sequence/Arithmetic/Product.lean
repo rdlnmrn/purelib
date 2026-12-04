@@ -2,25 +2,24 @@ module
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -83,10 +82,10 @@ def sampledProductApproximation (left right :
   sample index :=
     (Sampling.approximation left).sample index *
       (Sampling.approximation right).sample index
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     (sampledProductErrorScale left right)
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (sampledProductErrorScale_nonneg left right)
   later_close := by
     intro earlier later order
@@ -98,18 +97,18 @@ def sampledProductApproximation (left right :
         Basic.normSq
             ((leftSource.sample later - leftSource.sample earlier) *
               rightSource.sample later) ≤
-          Basic.quarterRadius 4 earlier *
+          quarterRadius 4 earlier *
             rightSource.centerBound := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct leftMovement
         (rightSource.sample_bounded later) (Basic.normSq_nonneg _)
-        (Basic.quarterRadius_nonneg (by decide) _)
+        (quarterRadius_nonneg (by decide) _)
     have secondTerm :
         Basic.normSq
             (leftSource.sample earlier *
               (rightSource.sample later - rightSource.sample earlier)) ≤
           leftSource.centerBound *
-            Basic.quarterRadius 4 earlier := by
+            quarterRadius 4 earlier := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct
         (leftSource.sample_bounded earlier) rightMovement (Basic.normSq_nonneg _)
@@ -128,7 +127,7 @@ def sampledProductApproximation (left right :
     change Basic.normSq
         (leftSource.sample later * rightSource.sample later -
           leftSource.sample earlier * rightSource.sample earlier) ≤
-      Basic.quarterRadius
+      quarterRadius
         (sampledProductErrorScale left right) earlier
     rw [identity]
     calc
@@ -146,16 +145,16 @@ def sampledProductApproximation (left right :
                 (rightSource.sample later - rightSource.sample earlier))) :=
         Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
-          (Basic.quarterRadius 4 earlier *
+          (quarterRadius 4 earlier *
               rightSource.centerBound +
             leftSource.centerBound *
-              Basic.quarterRadius 4 earlier) :=
+              quarterRadius 4 earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add firstTerm secondTerm) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           (sampledProductErrorScale left right) earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         dsimp only [leftSource, rightSource]
         unfold sampledProductErrorScale
         ring1
@@ -230,10 +229,10 @@ def sampledTripleApproximation (left middle right :
     ((Sampling.approximation left).sample index *
       (Sampling.approximation middle).sample index) *
         (Sampling.approximation right).sample index
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     (sampledTripleErrorScale left middle right)
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (sampledTripleErrorScale_nonneg left middle right)
   later_close := by
     intro earlier later order
@@ -245,20 +244,20 @@ def sampledTripleApproximation (left middle right :
         Basic.normSq
             ((leftMiddle.sample later - leftMiddle.sample earlier) *
               rightSource.sample later) ≤
-          Basic.quarterRadius
+          quarterRadius
               (sampledProductErrorScale left middle) earlier *
             rightSource.centerBound := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct leftMiddleMovement
         (rightSource.sample_bounded later) (Basic.normSq_nonneg _)
-        (Basic.quarterRadius_nonneg
+        (quarterRadius_nonneg
           (sampledProductErrorScale_nonneg left middle) _)
     have secondTerm :
         Basic.normSq
             (leftMiddle.sample earlier *
               (rightSource.sample later - rightSource.sample earlier)) ≤
           leftMiddle.centerBound *
-            Basic.quarterRadius 4 earlier := by
+            quarterRadius 4 earlier := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct
         (leftMiddle.sample_bounded earlier) rightMovement (Basic.normSq_nonneg _)
@@ -277,7 +276,7 @@ def sampledTripleApproximation (left middle right :
     change Basic.normSq
         (leftMiddle.sample later * rightSource.sample later -
           leftMiddle.sample earlier * rightSource.sample earlier) ≤
-      Basic.quarterRadius
+      quarterRadius
         (sampledTripleErrorScale left middle right) earlier
     rw [identity]
     calc
@@ -295,19 +294,19 @@ def sampledTripleApproximation (left middle right :
                 (rightSource.sample later - rightSource.sample earlier))) :=
         Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
-          (Basic.quarterRadius
+          (quarterRadius
                 (sampledProductErrorScale left middle) earlier *
               rightSource.centerBound +
             leftMiddle.centerBound *
-              Basic.quarterRadius 4 earlier) :=
+              quarterRadius 4 earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add firstTerm secondTerm) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           (sampledTripleErrorScale left middle right) earlier
             := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         dsimp only [leftMiddle, rightSource,
           sampledProductApproximation]
         unfold sampledTripleErrorScale

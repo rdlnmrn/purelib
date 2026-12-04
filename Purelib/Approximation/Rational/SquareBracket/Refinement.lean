@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Rat.Fraction.Constants
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.SquareBracket.Basic
 public import Purelib.Approximation.Rational.SquareBracket.Interval
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Init.Prelude
@@ -10,7 +9,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -55,10 +53,10 @@ theorem lower_le_bisect_lower {target : Fraction.Rational}
     interval.lower ≤ interval.bisect.lower := by
   by_cases midpointAbove : target < interval.midpoint ^ 2
   · unfold bisect
-    rewrite [dif_pos midpointAbove]
+    rewrite [dite_eq_left midpointAbove]
     exact Fraction.Order.Basic.le_refl _
   · unfold bisect
-    rewrite [dif_neg midpointAbove]
+    rewrite [dite_eq_right midpointAbove]
     exact interval.lower_le_midpoint
 
 /-- Finite repeated bisection cannot decrease the original lower endpoint. -/
@@ -78,7 +76,7 @@ theorem bisect_width {target : Fraction.Rational}
       (1 / 2 : Fraction.Rational) * (interval.upper - interval.lower) := by
   by_cases midpointAbove : target < interval.midpoint ^ 2
   · unfold bisect
-    rewrite [dif_pos midpointAbove]
+    rewrite [dite_eq_left midpointAbove]
     calc
       interval.midpoint -
           interval.lower =
@@ -92,7 +90,7 @@ theorem bisect_width {target : Fraction.Rational}
       _ = (1 / 2 : Fraction.Rational) *
           (interval.upper - interval.lower) := by ring1
   · unfold bisect
-    rewrite [dif_neg midpointAbove]
+    rewrite [dite_eq_right midpointAbove]
     calc
       interval.upper -
           interval.midpoint =

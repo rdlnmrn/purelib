@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.InverseModelOverlap
 public import Purelib.Riemann.Normalization.InverseModelOverlapCocycle
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Affine
@@ -19,6 +19,7 @@ import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -163,34 +164,31 @@ theorem ready_ofFn (models : ∀ column row, OverlapReady polynomial (geometry.b
 
 end
 
-open Purelib.Approximation.Rational in
 /-- Refine an original overlap-ready model while retaining its polynomial, box and smallness bound. -/
 @[expose] def refineReady {box : Box} (ready : OverlapReady polynomial box) (index : Nat) : OverlapReady polynomial box
   :=
   ⟨ready.model.refine index,
     ((ready.model.refine_bound index).trans_le
-      (Geometric.Basic.quarterRadius_le_scale ready.model.bound_nonnegative index)).trans ready.small⟩
+      (quarterRadius_le_scale ready.model.bound_nonnegative index)).trans ready.small⟩
 
 /-- Refine each original indexed cell model at the same geometric depth. -/
 @[expose] def refine (bank : Bank polynomial geometry) (index : Nat) : Bank polynomial geometry :=
   .ofFn fun column row => refineReady (bank.ready column row) index
 
-open Purelib.Approximation.Rational in
 /-- The refined cell's bound is the exact quarter-radius refinement of its original bound. -/
 theorem refine_bound (bank : Bank polynomial geometry) (index : Nat)
     (column : Fin (columns + 1)) (row : Fin (rows + 1)) :
     ((bank.refine index).ready column row).model.bound =
-      Geometric.Basic.quarterRadius (bank.ready column row).model.bound index := by
+      quarterRadius (bank.ready column row).model.bound index := by
   rw [refine, ready_ofFn]
   exact (bank.ready column row).model.refine_bound index
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- Each refined original cell satisfies the common quarter-radius bound from one over 256. -/
 theorem refine_uniform_bound (bank : Bank polynomial geometry) (index : Nat)
     (column : Fin (columns + 1)) (row : Fin (rows + 1)) :
-    ((bank.refine index).ready column row).model.bound ≤ Geometric.Basic.quarterRadius (1 / 256) index := by
-  rw [bank.refine_bound, Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+    ((bank.refine index).ready column row).model.bound ≤ quarterRadius (1 / 256) index := by
+  rw [bank.refine_bound, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct (bank.ready column row).small
     (Fraction.Order.Arithmetic.pow_nonneg_direct (by decide) index)
 

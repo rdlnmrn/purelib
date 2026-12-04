@@ -5,7 +5,7 @@ import Purelib.Data.Nat.Subtraction
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
@@ -45,9 +44,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Approximation.Rational.Geometric
@@ -176,7 +175,7 @@ private theorem parent_refinement (left : Cap.EnergyBounds sample)
       Periods.DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues sample.primitive.value
         otherSample.primitive.value parent)
-        coarse 0 1) ≤ Basic.quarterRadius (4 * (max
+        coarse 0 1) ≤ quarterRadius (4 * (max
           (Cap.RefinementArea.arcSlope left)
           (Cap.RefinementArea.arcSlope right))^2) coarse := open Data.Rat in by
   have recast : PreparedBoundarySegments.ParentOnBoundary (Integration.PreparedEdgeRecasting.recastCenteredEdge target
@@ -226,7 +225,7 @@ theorem pairedUniformPaths_refinement_bound (left : Cap.EnergyBounds
         (bank.pairedUniformPaths sample.primitive.value otherSample.primitive.value (coarse + fine)).flatten -
       Path.PairedIncrementArea.area
         (bank.pairedUniformPaths sample.primitive.value otherSample.primitive.value coarse).flatten) ≤
-      Basic.quarterRadius ((parents.length : InverseRootPolynomial.Coordinate)^2 * (4 *
+      quarterRadius ((parents.length : InverseRootPolynomial.Coordinate)^2 * (4 *
         (max (Cap.RefinementArea.arcSlope left)
         (Cap.RefinementArea.arcSlope right))^2)) coarse := by
   have bounds : ∀ value ∈ parents.map (fun parent =>
@@ -237,7 +236,7 @@ theorem pairedUniformPaths_refinement_bound (left : Cap.EnergyBounds
       Periods.DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues sample.primitive.value
         otherSample.primitive.value parent)
-        coarse 0 1), Gaussian.Norm.Basic.normSq value ≤ Basic.quarterRadius (4 * (max
+        coarse 0 1), Gaussian.Norm.Basic.normSq value ≤ quarterRadius (4 * (max
           (Cap.RefinementArea.arcSlope left)
           (Cap.RefinementArea.arcSlope right))^2) coarse := by
     induction bank with
@@ -252,7 +251,7 @@ theorem pairedUniformPaths_refinement_bound (left : Cap.EnergyBounds
   have estimate := Gaussian.Norm.Sum.Bounds.normSq_sum_le _ _ bounds
   rw [List.Map.length_map] at estimate
   exact estimate.trans_eq (by
-    simp only [Basic.quarterRadius_eq_mul_pow, -eq_self, -iff_self]
+    simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]
     ring1)
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedRefinement
@@ -298,7 +297,7 @@ structure PairedRefinementRequest (bank : Disk.ParentJoins.SideBank regular cove
   /-- The baseline depth respects the requested minimum. -/ minimum_le : minimum ≤ depth
   /-- The cached geometric error at the baseline depth. -/ error : InverseRootPolynomial.Coordinate
   /-- The cached error is the quarter-radius value of the retained scale and depth. -/ error_eq : error =
-    Basic.quarterRadius scale depth
+    quarterRadius scale depth
   /-- The cached baseline error is strictly below the requested tolerance. -/ accurate : error < target
   /-- The cached paired increment path for each original parent. -/ blocks : List (List
     PrimitivePoint)
@@ -340,7 +339,7 @@ tolerance pays every later refinement. -/
   let path := blocks.flatten
   exact ⟨left, right, count, rfl, scale, rfl, depth, rfl,
     Search.firstQuarterBelow_ge scale minimum target,
-    Basic.quarterRadius scale depth, rfl, Search.firstQuarterBelow_accurate scale
+    quarterRadius scale depth, rfl, Search.firstQuarterBelow_accurate scale
       nonnegative minimum target positive,
     blocks, rfl, path, rfl, Path.PairedIncrementArea.Summary.build path⟩
 

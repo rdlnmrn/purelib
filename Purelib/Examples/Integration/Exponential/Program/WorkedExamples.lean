@@ -1,11 +1,12 @@
 module
+import Purelib.Algebra.NatCast
 public import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Schedule.PositiveStride
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Geometric.QuarterRadius
+import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Integration.Exponential.Cached
 public import Purelib.Integration.Exponential.Equivalence.Policy
 import Purelib.Integration.Exponential.Geometry.Policy
@@ -13,7 +14,6 @@ import Purelib.Integration.Exponential.Program
 import Purelib.Integration.Exponential.Selection
 import Purelib.Integration.Partition.QuadraticWeight
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Integration.Exponential.Equivalence.Existing
 import Purelib.Integration.Exponential.Equivalence.Reference
 import Purelib.Integration.Exponential.Uniform
@@ -26,6 +26,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.CCL.Program
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Exponential.Polynomial.Source
@@ -34,6 +35,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Exponential.Geometry
 
 @[expose] public section
@@ -52,6 +54,7 @@ open Purelib.Data.Nat.Schedule (PositiveStride)
 
 open Purelib.Integration
 open Purelib.Approximation
+open Purelib.Approximation.Rational
 open Purelib.Data
 open Purelib
 open Purelib.Data.Rat
@@ -114,7 +117,7 @@ theorem distinct_coarse_samples :
 /-- The actual fixed-program cell allowance is bounded by the requested stage quarter-radius. -/
 theorem actual_model_allowances (stage : Nat) :
     (fixedProgram.stage stage).model.aggregateAllowance ≤
-      Rational.Geometric.Basic.quarterRadius 10 stage := by
+      quarterRadius 10 stage := by
   have allowance := (fixedProgram.stage stage).allowance_eq
   change (fixedProgram.stage stage).allowance =
     (fixedProgram.stage stage).model.aggregateAllowance at allowance
@@ -150,7 +153,7 @@ theorem highly_uneven_selected_depth :
 constructor supplies the additional depth without a caller's error bound. -/
 theorem highly_uneven_one_increment_insufficient
   :
-    Rational.Geometric.Basic.quarterRadius 10 0 <
+    quarterRadius 10 0 <
       (Exponential.Cached.compile 1
         (Policy.partitions highlyUnevenPolicy 0)
           0).allowance := by
@@ -162,7 +165,7 @@ theorem highly_uneven_one_increment_insufficient
 theorem highly_uneven_actual_model_allowances
   (stage : Nat) :
     (highlyUnevenProgram.stage stage).model.aggregateAllowance ≤
-      Rational.Geometric.Basic.quarterRadius 10 stage := by
+      quarterRadius 10 stage := by
   have allowance := (highlyUnevenProgram.stage stage).allowance_eq
   change (highlyUnevenProgram.stage stage).allowance =
     (highlyUnevenProgram.stage
@@ -197,6 +200,77 @@ def compareTenThousandth :=
       · decide
       · exact Fraction.Cast.Order.natCast_pos_direct (n := 10000) (by decide))
 
+/-- The bounded scan returns at or before any accurate stage no earlier than its start. -/
+private theorem scanFirstBelow_le_accurate (scale target : Fraction.Rational) (last : Nat)
+    (accurate : quarterRadius scale last < target) :
+    ∀ (fuel start : Nat), start ≤ last →
+      Geometric.Search.scanFirstBelow scale target start fuel ≤ last
+  | 0, _, start_le => start_le
+  | fuel + 1, start, start_le => by
+    rewrite [Geometric.Search.scanFirstBelow]
+    by_cases pays : quarterRadius scale start < target
+    · rewrite [ite_eq_left pays]
+      exact start_le
+    · rewrite [ite_eq_right pays]
+      have start_lt : start < last := Nat.lt_of_le_of_ne start_le fun same =>
+        pays (same.symm ▸ accurate)
+      exact scanFirstBelow_le_accurate scale target last accurate fuel (start + 1) start_lt
+
+/-- A quarter-radius pays the divided unit request exactly when its power of four exceeds the cross product. -/
+private theorem quarterRadius_lt_divided_unit (denominator index : Nat) (positive : 0 < denominator) :
+    quarterRadius 10 index < (1 / (denominator : Fraction.Rational)) / 4 ↔
+      10 * (denominator * 4) < 4 ^ index := by
+  let den := (denominator : Fraction.Rational)
+  let power := (4 : Fraction.Rational) ^ index
+  have denominatorPositive : 0 < den := Fraction.Cast.Order.natCast_pos_direct positive
+  have powerPositive : 0 < power := Fraction.Order.Arithmetic.pow_pos_direct (by decide) index
+  have productPositive : 0 < den * 4 := Fraction.Order.Arithmetic.mul_pos_direct denominatorPositive (by decide)
+  have scaled : ((1 / den) / 4) * power = power / (den * 4) := by
+    change (((1 : Fraction.Rational) * den⁻¹) * (4 : Fraction.Rational)⁻¹) * power = power * (den * 4)⁻¹
+    rewrite [Fraction.Field.one_mul, ← Fraction.Field.inv_mul_direct, Fraction.Field.mul_comm ((den * 4)⁻¹)]
+    rfl
+  have cross : quarterRadius 10 index < (1 / den) / 4 ↔
+      10 * (den * 4) < power := by
+    change (10 : Fraction.Rational) / power < (1 / den) / 4 ↔ 10 * (den * 4) < power
+    exact (Fraction.Order.Field.div_lt_iff_pos powerPositive).trans
+      (scaled ▸ Fraction.Order.Field.lt_div_iff_pos productPositive)
+  have castProduct : ((10 * (denominator * 4) : Nat) : Fraction.Rational) = 10 * (den * 4) := by
+    rewrite [Purelib.Algebra.NatCast.mul, Purelib.Algebra.NatCast.mul denominator]
+    rfl
+  have castPower : ((4 ^ index : Nat) : Fraction.Rational) = power := Purelib.Algebra.NatCast.pow 4 index
+  rewrite [← castProduct, ← castPower] at cross
+  exact cross.trans Fraction.Cast.Order.natCast_lt_iff_direct
+
+/-- The original search selects the first stage whose power of four pays the divided unit request. -/
+private theorem firstQuarterBelow_eq_succ (denominator start previous : Nat)
+    (positive : 0 < denominator) (start_le : start ≤ previous + 1)
+    (before : 4 ^ previous ≤ 10 * (denominator * 4))
+    (accurate : 10 * (denominator * 4) < 4 ^ (previous + 1)) :
+    Geometric.Search.firstQuarterBelow 10 start ((1 / (denominator : Fraction.Rational)) / 4) = previous + 1 := by
+  let target := (1 / (denominator : Fraction.Rational)) / 4
+  have targetPositive : 0 < target :=
+    Fraction.Order.Field.div_pos_direct
+      (Fraction.Order.Field.div_pos_direct (by decide) (Fraction.Cast.Order.natCast_pos_direct positive))
+      (by decide)
+  have before' : target ≤ quarterRadius 10 previous :=
+    le_of_not_gt fun paid => (Nat.not_lt_of_ge before) ((quarterRadius_lt_divided_unit _ _ positive).mp paid)
+  have accurate' := (quarterRadius_lt_divided_unit _ _ positive).mpr accurate
+  apply Nat.le_antisymm
+  · rewrite [Geometric.Search.firstQuarterBelow_eq_scan]
+    exact scanFirstBelow_le_accurate 10 target (previous + 1) accurate' _ start start_le
+  · apply Nat.succ_le_of_lt
+    apply Nat.lt_of_not_ge
+    intro earlier
+    exact not_lt_of_ge (before'.trans (quarterRadius_antitone (by decide) earlier))
+      (Geometric.Search.firstQuarterBelow_accurate 10 (by decide) start target targetPositive)
+
+/-- Both reported indices come from the retained Horner quarter-radius search. -/
+private theorem agreement_indices (left right : Nat) (target : Fraction.Rational) (positive : 0 < target) :
+    let comparison := agreement.compare left right target positive
+    let index := Geometric.Search.firstQuarterBelow 10 (max left right) (target / 4)
+    (comparison.leftIndex, comparison.rightIndex) = (index, index) :=
+  rfl
+
 /-- The displayed requests execute the finite synchronizer. -/
 theorem synchronization_indices :
     [(compareOne.leftIndex,
@@ -205,7 +279,18 @@ theorem synchronization_indices :
         compareHundredth.rightIndex),
       (compareTenThousandth.leftIndex,
         compareTenThousandth.rightIndex)] =
-        [(3, 3), (6, 6), (10, 10)] := by decide +kernel
+        [(3, 3), (6, 6), (10, 10)] := by
+  let first := Geometric.Search.firstQuarterBelow 10 0 ((1 : Fraction.Rational) / 4)
+  let second := Geometric.Search.firstQuarterBelow 10 2 ((1 / 100 : Fraction.Rational) / 4)
+  let third := Geometric.Search.firstQuarterBelow 10 3 ((1 / 10000 : Fraction.Rational) / 4)
+  rewrite [compareOne, compareHundredth, compareTenThousandth]
+  rewrite [agreement_indices, agreement_indices, agreement_indices]
+  change [(first, first), (second, second), (third, third)] = _
+  have first_eq : first = 3 := firstQuarterBelow_eq_succ 1 0 2 (by decide) (by decide) (by decide) (by decide)
+  have second_eq : second = 6 := firstQuarterBelow_eq_succ 100 2 5 (by decide) (by decide) (by decide) (by decide)
+  have third_eq : third = 10 := firstQuarterBelow_eq_succ 10000 3 9 (by decide) (by decide) (by decide) (by decide)
+  rewrite [first_eq, second_eq, third_eq]
+  rfl
 
 /-- Independently later samples remain within the paid one-hundredth squared-norm bound. -/
 theorem independently_later_integrals {leftLater

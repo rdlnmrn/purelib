@@ -10,7 +10,6 @@ import Purelib.Riemann.Periods.BilinearGridBoundary
 public import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Riemann.Readings.RectangularObservationOwners
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly

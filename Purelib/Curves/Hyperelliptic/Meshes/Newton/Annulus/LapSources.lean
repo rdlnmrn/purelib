@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
@@ -121,9 +120,9 @@ theorem firstLap_length_le (prepared : PrimitiveComparison.Lifted.OuterPreparati
     change (if annulus.boundary.edgeCount ≤ prepared.sources.length then annulus.boundary.edgeCount else
       prepared.sources.length) ≤ prepared.sources.length
     by_cases ordered : annulus.boundary.edgeCount ≤ prepared.sources.length
-    · rewrite [if_pos ordered]
+    · rewrite [ite_eq_left ordered]
       exact ordered
-    · rewrite [if_neg ordered]
+    · rewrite [ite_eq_right ordered]
       exact Nat.le_refl _
   exact bounded.trans_eq count
 

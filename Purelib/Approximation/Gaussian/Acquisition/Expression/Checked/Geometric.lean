@@ -5,7 +5,6 @@ public import Purelib.Approximation.Gaussian.Geometric.Preparation
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 import Purelib.Approximation.Gaussian.Provenance.Algebraic

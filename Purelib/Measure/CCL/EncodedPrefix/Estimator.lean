@@ -1,10 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Approximation.Rational.Budget.Dyadic
-public import Purelib.Approximation.Rational.Budget.ReciprocalSquare
+public import Purelib.Measure.Distribution.Sampling.ChebyshevCount
 import Purelib.Data.CCL.Encoding.Cylinder.Projective
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Distance.Power
@@ -19,7 +18,6 @@ public import Purelib.Measure.Distribution.Projective.Chordal.Probe.Affine
 import Purelib.Measure.Sampling.Statistic
 import Purelib.Measure.Weighted.Event
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Sampling.Request
 public import Purelib.Measure.Distribution.Sampling.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -30,7 +28,7 @@ import Purelib.Data.GaussianInt.Basic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # End-to-end finite estimation of encoded affine expectations

@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.Characteristic.Nonzero
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Squares
 import Purelib.Curves.Plane.Conic.Center
@@ -18,9 +17,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib

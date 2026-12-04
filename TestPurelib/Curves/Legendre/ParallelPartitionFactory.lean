@@ -1,6 +1,6 @@
 module
 
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Data.List.DependentProduct
@@ -8,17 +8,18 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 import Purelib.Integration.Path.Dyadic.DyadicTrace
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Whole factory readbacks of actual retained scalar partition caches
 
 The clients consume supplied complete original coarse and fine Layers.
@@ -36,7 +37,6 @@ open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Approximation
-open Purelib.Approximation.Rational
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus
 open Radial.Differential.Refinement
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
@@ -118,11 +118,11 @@ example {parents : Layer initial coarse} {fine : Layer initial (coarse + extra)}
           let pieces := retained.1.val
           let model : PathModel := ⟨retained.2.val⟩
           have radii : ∀ amount : Fraction.Rational,
-              Geometric.Basic.quarterRadius (Geometric.Basic.quarterRadius amount coarse) extra =
-                Geometric.Basic.quarterRadius amount (coarse + extra) := by
+              quarterRadius (quarterRadius amount coarse) extra =
+                quarterRadius amount (coarse + extra) := by
             intro amount
-            rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-              Geometric.Basic.quarterRadius_eq_mul_pow, pow_add]
+            rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow, pow_add]
             ring1
           have outer : pieces ∈
               DependentProduct.mapToList parents.pieces partition.val (fun _ block => block.1.val) := by
@@ -140,7 +140,7 @@ example {parents : Layer initial coarse} {fine : Layer initial (coarse + extra)}
           exact
             { accuracy := fine.accuracy
               accuracy_eq := fine.accuracy_eq.trans ((radii accuracy.tolerance).symm.trans
-                (congrArg (fun amount => Geometric.Basic.quarterRadius amount extra) parents.accuracy_eq.symm))
+                (congrArg (fun amount => quarterRadius amount extra) parents.accuracy_eq.symm))
               pieces
               count := by
                 have counts := congrArg List.length retained.1.property
@@ -153,13 +153,13 @@ example {parents : Layer initial coarse} {fine : Layer initial (coarse + extra)}
                 intro piece member
                 exact (fine.widths piece (original piece member)).trans
                   ((radii (initial.span.width ^ 2)).symm.trans
-                    (congrArg (fun amount => Geometric.Basic.quarterRadius amount extra)
+                    (congrArg (fun amount => quarterRadius amount extra)
                       (parents.widths _ parentMember).symm))
               allowances := by
                 intro piece member
                 exact (fine.allowances piece (original piece member)).trans
                   ((radii initial.cell.allowance).symm.trans
-                    (congrArg (fun amount => Geometric.Basic.quarterRadius amount extra)
+                    (congrArg (fun amount => quarterRadius amount extra)
                       (parents.allowances _ parentMember).symm))
               model
               model_cells := retained.2.property }

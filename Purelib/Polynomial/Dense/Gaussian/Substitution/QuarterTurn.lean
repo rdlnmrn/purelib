@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
 import Purelib.Polynomial.Dense.Leading
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Addition
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring

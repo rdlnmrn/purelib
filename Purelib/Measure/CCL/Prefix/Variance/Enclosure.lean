@@ -12,7 +12,6 @@ import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.CCL.Prefix.Enclosure
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 public import Purelib.Geometry.Projective.Chordal.Probe.Variance
 import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -191,17 +190,7 @@ end Purelib.Measure.CCL.Prefix
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Covariance enclosures from finite CCL prefixes
-
-Three finite variance enclosures, for two rational probes and their sum,
-enclose covariance through the exact rational polarization identity.  This
-uses only displayed prefix families, rational interval arithmetic, and
-finite weighted sums.
--/
 
 namespace Purelib.Geometry.Projective.Chordal.Probe
 namespace ProbeVarianceData
@@ -277,7 +266,5 @@ end
 
 end ProbeVarianceData
 end Purelib.Geometry.Projective.Chordal.Probe
-
-end
 
 end

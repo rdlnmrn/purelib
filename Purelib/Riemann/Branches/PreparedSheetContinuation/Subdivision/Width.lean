@@ -1,12 +1,11 @@
 module
 
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Data.List.Membership
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Width payment on the retained original prepared requests
 
 Width certificates refer to the exact supplied prepared request spine. The
@@ -20,7 +19,6 @@ public section
 namespace Purelib.Riemann.Branches.PreparedSheetContinuation.Subdivision
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
@@ -77,7 +75,7 @@ no duplicate midpoint-width construction is introduced.
 -/
 theorem dyadicRequests_widthsFit (depth : Nat) (left right : Endpoint) (diameter : Coordinate)
     (positive : 0 < diameter) :
-    WidthsFit (Geometric.Basic.quarterRadius ((left.parameter - right.parameter) ^ 2) depth) left
+    WidthsFit (quarterRadius ((left.parameter - right.parameter) ^ 2) depth) left
       (dyadicRequests depth left right diameter positive) := by
   apply WidthsFit.of_edges
   intro edge member
@@ -86,7 +84,7 @@ theorem dyadicRequests_widthsFit (depth : Nat) (left right : Endpoint) (diameter
   have width := UniformPrimitiveMesh.dyadicEdges_width depth left right edge member
   exact (show (edge.left.parameter - edge.right.parameter) ^ 2 =
       (edge.right.parameter - edge.left.parameter) ^ 2 by ring1).trans_le
-    (width.le.trans_eq (congrArg (fun scale => Geometric.Basic.quarterRadius scale depth)
+    (width.le.trans_eq (congrArg (fun scale => quarterRadius scale depth)
       (show (right.parameter - left.parameter) ^ 2 = (left.parameter - right.parameter) ^ 2 by ring1)))
 
 variable {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
@@ -101,7 +99,7 @@ The subdivision, CachedSources, advances and terminal Owner are unchanged.
 theorem tryDyadic_widthsFit (depth : Nat) (diameter : Coordinate) (positive : 0 < diameter)
     {subdivision : Subdivision segment within left owner}
     (success : tryDyadic segment within left right owner depth diameter positive = some subdivision) :
-    WidthsFit (Geometric.Basic.quarterRadius ((left.parameter - right.parameter) ^ 2) depth)
+    WidthsFit (quarterRadius ((left.parameter - right.parameter) ^ 2) depth)
       left subdivision.requests := by
   rewrite [tryDyadic_requests segment within left right owner depth diameter positive success]
   exact dyadicRequests_widthsFit depth left right diameter positive

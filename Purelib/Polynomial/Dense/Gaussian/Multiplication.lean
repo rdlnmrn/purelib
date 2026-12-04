@@ -80,16 +80,6 @@ end Purelib.Polynomial.Dense.Gaussian.Multiplication
 end
 
 section
-/-!
-# Dense polynomials over canonical Gaussian rationals
-
-This module fixes the existing finite high-to-low coefficient-list algorithms
-to the quotient-free canonical Gaussian carrier.  The concrete wrapper
-theorems are dependency audit points: normalization, Horner evaluation,
-coefficientwise addition, finite Horner multiplication, and automatic
-differentiation must remain free of choice and quotient soundness when the
-abstract coefficient interface is discharged by canonical arithmetic.
--/
 
 @[expose] public section
 

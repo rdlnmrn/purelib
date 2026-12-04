@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Program.Gaussian.Arithmetic
 import Purelib.Integration.Program.Gaussian.Basic
@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -25,7 +26,6 @@ coefficient before multiplication by the complex path displacement.
 namespace Purelib.Integration.Program.Gaussian.Basic
 namespace RefinementProgram
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Program in
 /-- The original concatenated path models obey geometric decay at twice the combined error scale.
 
@@ -35,7 +35,7 @@ structure ConcatenationAllowance (left right :
   /-- Every original concatenated stage model obeys the combined geometric allowance bound. -/ aggregate_le : forall
     index,
     ((left.model index).concat (right.model index)).aggregateAllowance <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (2 * (left.errorScale + right.errorScale)) index
 
 open Purelib.Integration.Polynomial.Gaussian.Path in

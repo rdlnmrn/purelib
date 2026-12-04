@@ -4,10 +4,8 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Representation.Basic
 public import Purelib.Approximation.Gaussian.Translation.Schedule
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Nat.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs

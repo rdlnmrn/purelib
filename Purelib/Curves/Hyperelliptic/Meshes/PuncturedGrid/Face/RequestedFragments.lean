@@ -16,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentSums
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Riemann.Branches.RectangularSheetGauge
@@ -46,11 +45,9 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -71,7 +68,6 @@ import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

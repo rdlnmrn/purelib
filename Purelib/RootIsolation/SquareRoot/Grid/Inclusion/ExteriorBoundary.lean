@@ -31,7 +31,7 @@ open Purelib
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
 /-! The resplit original ambient boundary and the enlarged grid's literal
 ambient boundary agree on each lifted sheet, up to certified retracing. -/

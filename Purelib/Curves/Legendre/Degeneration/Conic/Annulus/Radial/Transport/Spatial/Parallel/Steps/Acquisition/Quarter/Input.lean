@@ -3,7 +3,8 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition.Entry
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Query
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
@@ -23,7 +24,6 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Sp
 namespace Steps.Acquisition.Quarter
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
@@ -219,6 +219,83 @@ theorem ofLayer_layer_heq :
   rfl
 
 end OfLayerReadbacks
+
+/-- Acquire an actual fine input on the SAME two certified original endpoint query caches and a sufficient depth.
+
+The supplied source and target Readings are forwarded unchanged. Only the
+original paid scalar cell, actual midpoint Layer and its decomposition
+are new work. The full span, authentic source query and depth-seven width
+condition feed the existing ofLayer constructor. No old Steps execution
+or fixed accuracy is relabelled as a different numerical preparation.
+-/
+def ofQueries (accuracy : AccuracyRequest) (selectedDepth : Nat) (seven_le : 7 ≤ selectedDepth)
+    (sourceQuery : {reading : ReadingAt leg.actual UniformPrimitiveMesh.firstEndpoint //
+      QueryCache leg.actual UniformPrimitiveMesh.firstEndpoint reading})
+    (targetQuery : {reading : ReadingAt leg.actual UniformPrimitiveMesh.lastEndpoint //
+      QueryCache leg.actual UniformPrimitiveMesh.lastEndpoint reading}) : Numerical (data := data) leg :=
+  let freshPiece := Piece.ofSource (actual := leg.actual) data sourceQuery.val leg.regular accuracy
+  let freshLayer := freshPiece.layerAt selectedDepth
+  have sourceFactory : freshPiece.Queried :=
+    Piece.ofSource_queried (actual := leg.actual) data sourceQuery.val leg.regular accuracy
+      (QueryCache.readback sourceQuery.property)
+  let finishCache : {reading : ReadingAt leg.actual freshPiece.upperEndpoint //
+      QueryCache leg.actual freshPiece.upperEndpoint reading} := targetQuery
+  ofLayer (leg := leg) (data := data) freshPiece selectedDepth freshLayer rfl seven_le
+    sourceFactory rfl rfl finishCache
+
+section OfQueriesReadbacks
+
+variable (accuracy : AccuracyRequest) (selectedDepth : Nat) (seven_le : 7 ≤ selectedDepth)
+variable (sourceQuery : {reading : ReadingAt leg.actual UniformPrimitiveMesh.firstEndpoint //
+  QueryCache leg.actual UniformPrimitiveMesh.firstEndpoint reading})
+variable (targetQuery : {reading : ReadingAt leg.actual UniformPrimitiveMesh.lastEndpoint //
+  QueryCache leg.actual UniformPrimitiveMesh.lastEndpoint reading})
+
+/-- The genuinely new fine input retains the exact supplied original accuracy request. -/
+theorem ofQueries_accuracy :
+    (ofQueries (data := data) (leg := leg) accuracy selectedDepth seven_le sourceQuery targetQuery).accuracy =
+      accuracy := by
+  unfold ofQueries ofLayer
+  rfl
+
+/-- The actual midpoint Layer uses the chosen sufficient depth rather than a relabelled old execution. -/
+theorem ofQueries_depth :
+    (ofQueries (data := data) (leg := leg) accuracy selectedDepth seven_le sourceQuery targetQuery).depth =
+      selectedDepth := by
+  unfold ofQueries ofLayer
+  rfl
+
+/-- The new fine input starts at the SAME actual original unit-start endpoint. -/
+theorem ofQueries_lowerEndpoint :
+    (ofQueries (data := data) (leg := leg) accuracy selectedDepth seven_le
+      sourceQuery targetQuery).initial.lowerEndpoint =
+      UniformPrimitiveMesh.firstEndpoint := by
+  unfold ofQueries ofLayer
+  rfl
+
+/-- The new fine input ends at the SAME actual original unit-finish endpoint. -/
+theorem ofQueries_upperEndpoint :
+    (ofQueries (data := data) (leg := leg) accuracy selectedDepth seven_le
+      sourceQuery targetQuery).initial.upperEndpoint =
+      UniformPrimitiveMesh.lastEndpoint := by
+  unfold ofQueries ofLayer
+  rfl
+
+/-- The new actual initial piece forwards the complete GIVEN source Reading with all original root/lift caches. -/
+theorem ofQueries_source_heq :
+    HEq (ofQueries (data := data) (leg := leg) accuracy selectedDepth seven_le sourceQuery targetQuery).initial.source
+      sourceQuery.val := by
+  unfold ofQueries ofLayer
+  rfl
+
+/-- The new fine input forwards the complete GIVEN target-query cache across its exact original endpoint index. -/
+theorem ofQueries_finish_heq :
+    HEq (ofQueries (data := data) (leg := leg) accuracy selectedDepth seven_le sourceQuery targetQuery).finish
+      targetQuery := by
+  unfold ofQueries ofLayer
+  rfl
+
+end OfQueriesReadbacks
 
 end Numerical
 

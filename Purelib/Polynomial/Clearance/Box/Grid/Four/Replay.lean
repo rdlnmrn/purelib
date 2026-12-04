@@ -9,14 +9,12 @@ import Purelib.Polynomial.Elimination.Axis.Cuts
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Data.Rat.Inverse.Check
 import Purelib.Polynomial.Clearance.Box.Line.Bezout
 import Purelib.Geometry.Rational.Box.Intervals
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -187,7 +185,7 @@ def check (data : Data) : Except
       horizontal elimination box y.val ySpec.1 hb.val hb.property⟩
   return ⟨grid, by
     dsimp only [grid]
-    rw [vertical_eq, horizontal_eq]
+    erw [vertical_eq, horizontal_eq]
     rcases x with ⟨x, xEq⟩
     rcases y with ⟨y, yEq⟩
     dsimp only at *

@@ -5,7 +5,7 @@ public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -16,7 +16,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -42,7 +41,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat
 
@@ -75,7 +74,7 @@ structure GeometricApproximation where
   /-- Later samples are within the earlier index's retained quarter-radius allowance. -/ later_close : forall {earlier
     later : Nat}, earlier <= later ->
     Basic.normSq (sample later - sample earlier) <=
-      Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- A uniform rational bound on the squared norm of all samples. -/ centerBound : Fraction.Rational
   /-- The retained uniform squared-norm bound is nonnegative. -/ centerBound_nonneg : 0 <= centerBound
   /-- Every displayed sample satisfies the retained uniform squared-norm bound. -/ sample_bounded : forall index,
@@ -89,9 +88,9 @@ namespace GeometricApproximation
 def toApproximation (source :
   GeometricApproximation) : Sequence.ApproximationData where
   sample := source.sample
-  radiusSq := Basic.quarterRadius source.errorScale
+  radiusSq := quarterRadius source.errorScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg source.errorScale_nonneg
+    quarterRadius_nonneg source.errorScale_nonneg
   later_close := source.later_close
   refineIndex current target _ :=
     Search.firstQuarterBelow source.errorScale current target
@@ -140,7 +139,7 @@ def exact (value : Canonical)
   later_close := by
     intro earlier later order
     rw [sub_self, Basic.normSq_zero]
-    exact Basic.quarterRadius_nonneg le_rfl earlier
+    exact quarterRadius_nonneg le_rfl earlier
   centerBound := Basic.normSq value
   centerBound_nonneg := Basic.normSq_nonneg value
   sample_bounded := fun _ => le_rfl
@@ -279,15 +278,15 @@ def add (left right :
             Basic.normSq (right.sample later - right.sample earlier)) :=
         Bounds.normSq_add_le_two _ _
       _ <= 2 *
-          (Basic.quarterRadius left.errorScale earlier +
-            Basic.quarterRadius right.errorScale earlier) :=
+          (quarterRadius left.errorScale earlier +
+            quarterRadius right.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add leftMovement rightMovement) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           (2 * (left.errorScale + right.errorScale)) earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := 2 * (left.centerBound + right.centerBound)
   centerBound_nonneg :=
@@ -346,19 +345,19 @@ def mul (left right :
         Basic.normSq
             ((left.sample later - left.sample earlier) *
               right.sample later) <=
-          Basic.quarterRadius left.errorScale earlier *
+          quarterRadius left.errorScale earlier *
             right.centerBound := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct leftMovement
         (right.sample_bounded later) (Basic.normSq_nonneg _)
-        (Basic.quarterRadius_nonneg
+        (quarterRadius_nonneg
           left.errorScale_nonneg earlier)
     have secondTerm :
         Basic.normSq
             (left.sample earlier *
               (right.sample later - right.sample earlier)) <=
           left.centerBound *
-            Basic.quarterRadius right.errorScale earlier := by
+            quarterRadius right.errorScale earlier := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct
         (left.sample_bounded earlier) rightMovement (Basic.normSq_nonneg _)
@@ -388,18 +387,18 @@ def mul (left right :
                 (right.sample later - right.sample earlier))) :=
         Bounds.normSq_add_le_two _ _
       _ <= 2 *
-          (Basic.quarterRadius left.errorScale earlier *
+          (quarterRadius left.errorScale earlier *
               right.centerBound +
             left.centerBound *
-              Basic.quarterRadius right.errorScale earlier) :=
+              quarterRadius right.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add firstTerm secondTerm) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           (2 * (left.errorScale * right.centerBound +
             left.centerBound * right.errorScale)) earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := left.centerBound * right.centerBound
   centerBound_nonneg :=

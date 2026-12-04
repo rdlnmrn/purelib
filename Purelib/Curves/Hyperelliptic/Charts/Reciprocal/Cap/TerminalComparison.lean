@@ -1,8 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
-import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -30,7 +26,6 @@ import Purelib.Riemann.Readings.SeededPrimitiveBounds
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

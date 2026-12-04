@@ -8,14 +8,12 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Cache
 public import Purelib.Riemann.Readings.BoundedPreparedBanks
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

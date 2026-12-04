@@ -7,7 +7,7 @@ import Purelib.Tactic.Ring
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite rational geometry of CCL comparisons

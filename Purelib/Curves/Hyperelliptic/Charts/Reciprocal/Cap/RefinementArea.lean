@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedBoundarySegments
@@ -36,6 +35,7 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Approximation
@@ -179,7 +179,7 @@ theorem arc_refinement_bound (bounds : EnergyBounds sample) {first last
     Gaussian.Norm.Basic.normSq (ReciprocalRadialGeometry.arcArea
       sample.primitive.value.eval (coarse + fine) first last -
       ReciprocalRadialGeometry.arcArea sample.primitive.value.eval coarse first last) ≤
-        Rational.Geometric.Basic.quarterRadius (areaScale bounds)
+        quarterRadius (areaScale bounds)
         coarse := by
   have estimate := Path.Dyadic.DyadicAreaRefinement.dyadicArea_refinement_bound
     (fun parameter => sample.primitive.value.eval ((ReciprocalRadialGeometry.source
@@ -229,7 +229,7 @@ theorem parent_refinement_bound (bounds : EnergyBounds sample) {parent
       Path.Dyadic.DyadicBoundaryRibbon.dyadicArea
         (fun parameter => sample.primitive.value.eval ((parent.edge.point parameter)⁻¹) - sample.primitive.value.eval
           ((parent.edge.point 0)⁻¹))
-        coarse 0 1) ≤ Rational.Geometric.Basic.quarterRadius
+        coarse 0 1) ≤ quarterRadius
           (areaScale bounds) coarse := by
   have bounded (left right : Fraction.Rational) (leftUnit : 0 ≤ left ∧ left ≤ 1) (rightUnit : 0 ≤ right ∧ right ≤ 1) :
       Gaussian.Norm.Basic.normSq ((sample.primitive.value.eval ((parent.edge.point right)⁻¹) -

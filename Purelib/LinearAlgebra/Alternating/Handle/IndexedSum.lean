@@ -3,7 +3,6 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.Handle.Pairing
-import Mathlib.Algebra.Ring.Int.Defs
 
 open Purelib.Algebra
 
@@ -11,7 +10,7 @@ open Purelib
 
 open Purelib.LinearAlgebra.Alternating
 
-@[expose] public section
+public section
 
 /-! Read a retained handle list as a finite sum with its certified handle count. -/
 namespace Purelib.LinearAlgebra.Alternating

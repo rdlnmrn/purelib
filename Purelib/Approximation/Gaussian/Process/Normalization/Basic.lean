@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Basic

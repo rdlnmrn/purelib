@@ -4,11 +4,11 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 public import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Observation
 public import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Retained factor-channel agreement at an actual prepared spatial entry
 
 The original factor query at physical segment parameter zero agrees with
@@ -58,9 +58,9 @@ def agrees_source (reading : Reading completed 0 (by decide +kernel)) :
       (Parameter.sourcePoint site parameter (Waist.direction quarter first)).base := by
     change segment.pointAt 0 = Spatial.coordinate site parameter 2 quarter positive first
     exact segment.pointAt_zero
-  have paid : (first - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7 := by
+  have paid : (first - first) ^ 2 ≤ quarterRadius 1 7 := by
     rewrite [show (first - first) ^ 2 = 0 by ring1]
-    exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       (by decide +kernel : (0 : Fraction.Rational) ≤ 1) 7
   exact reading.agrees_target source point_eq paid
 

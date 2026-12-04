@@ -41,6 +41,27 @@ This is local finite branch data, not a global logarithm convention.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 
+/-- Anchor a supplied unit-factor chart with its original exact-zero correction.
+
+The original chart, denominator guard and reduced-disk certificate are
+adopted literally. The original zero-exponential theorem supplies only its
+anchoring certificate; no output value or branch discrepancy is assigned.
+-/
+def ofChart (input : Coherent.CoherentNamed) (data : Logarithm.Chart input.name)
+    (factor : data.factor = 1) (correction : data.correction = Named.exact 0) :
+    Anchored.AnchoredChart input where
+  chart := data
+  certificate :=
+    { factor_ne_zero := by rw [factor]; decide
+      correction_exponential := by
+        rw [factor, correction]
+        have reciprocal : (1 : Data.Gaussian.Basic.Canonical) / 1 = 1 := by decide
+        rw [reciprocal]
+        exact Exponential.Progressive.Range.Exact.automaticExp_zero }
+  correctionCoherent := by
+    rw [correction]
+    exact Gaussian.Process.Coherence.Basic.Coherent.exact 0
+
 /-- The exact coherent input at the rational unit. -/
 def exactOneInput : Coherent.CoherentNamed :=
   Coherence.exact 1

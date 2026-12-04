@@ -125,6 +125,63 @@ original advanceCached result; no common target Owner replaces either input.
         (advanceCached segment within current owner request cached small).parameterNonzero).value.name
       targetChannel.name
 
+/-- Compare the signed moving channel with a given target owner refining the exact prepared source.
+
+The supplied comparison retains the paid original source and prepared
+observations. The common prepared box gives the target candidate bound.
+The result keeps the actual based target state and proves agreement with
+the supplied owner, including for a query strictly inside the step.
+-/
+def compareRefiningTarget (cached : CachedSource segment current owner request)
+    {sourceChannel targetChannel : CoherentNamed}
+    (sourceReading : Equivalence.Observation.Reading sourceChannel)
+    (targetReading : Equivalence.Observation.Reading targetChannel)
+    {root : CertifiedSquareRoot.Certificate (polynomial.eval (segment.pointAt current.parameter))}
+    (root_eq : root = cached.preparedOwner.certificate cached.preparedOwner.parameterNonzero)
+    (preparedReading : Equivalence.Observation.Reading root.value)
+    {comparisonTarget : Fraction.Rational}
+    (compared : Equivalence.Observation.Comparison sourceReading preparedReading comparisonTarget)
+    {target : Canonical} (arrived : Owner target)
+    (refines : arrived.track.initial.box.Refines cached.preparedOwner.track.initial.box)
+    (targetSquare : SquareRootProvenance.SquareIdentity targetChannel target)
+    (floor : Fraction.Rational) (positive : 0 < floor)
+    (sourceLower : floor ≤ Norm.Basic.normSq sourceReading.value) (movement : Fraction.Rational)
+    (targetMovement : ∀ {candidate : Canonical}, targetChannel.name.process.Possible targetReading.state candidate →
+      Norm.Basic.normSq (sourceReading.value - candidate) ≤ movement)
+    (payment : advancePayment sourceReading preparedReading comparisonTarget
+      cached.preparedOwner.track.initial.box.diagonalSq movement ≤ floor) :
+    {retained : CoherentNamed // retained = targetChannel.based targetReading.state} ×
+      NamedEquivalent (arrived.certificate arrived.parameterNonzero).value.name targetChannel.name := by
+  have sourceClose := compared.residual_le
+  rewrite [compared.residual_eq, compared.bound_eq] at sourceClose
+  have preparedInside := CertifiedSquareRoot.Sampling.candidate_in_initial_box cached.preparedOwner
+    root_eq preparedReading.possible
+  let arrivedRoot := arrived.certificate arrived.parameterNonzero
+  let targetBased := targetChannel.based targetReading.state
+  have targetEquivalent := targetChannel.basedEquivalent targetReading.state
+  have basedSquare : SquareRootProvenance.SquareIdentity targetBased
+      target :=
+    (Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects targetBased targetChannel
+      targetBased targetChannel targetEquivalent.symm targetEquivalent.symm).trans targetSquare
+  have sumLower : ∀ leftIndex rightIndex,
+      floor ≤ Canonical.normSq ((Name.Sampling.approximation arrivedRoot.value.name).sample leftIndex +
+        (Name.Sampling.approximation targetBased.name).sample rightIndex) := by
+    intro leftIndex rightIndex
+    have firstPossible := Process.Sampling.witnessAt_possible arrivedRoot.value.name.process
+      arrivedRoot.value.name.state leftIndex
+    have firstInside := arrived.certificate_candidate_in_initial_box arrived.parameterNonzero _ firstPossible
+    have commonInside := refines.contains firstInside
+    have distance := cached.preparedOwner.track.initial.box.normSq_sub_le_diagonalSq commonInside preparedInside
+    have lastPossible := Process.Based.based_initial_persists targetChannel.name.process targetReading.state
+      (Process.Sampling.witnessAt_possible targetBased.name.process targetBased.name.state rightIndex)
+    have floorLower := sum_lower sourceLower sourceClose distance
+      (targetMovement lastPossible) payment
+    rewrite [Norm.Basic.normSq_eq_canonical] at floorLower
+    exact floorLower
+  let equivalent := SquareRootProvenance.equivalent_of_sum_lower
+    arrivedRoot.square basedSquare floor positive sumLower
+  exact ⟨⟨targetBased, rfl⟩, equivalent.trans targetEquivalent.symm⟩
+
 /-- Derive agreement of the actual cached advance endpoint with a moving target channel from paid original observations.
 
 Source agreement is at the original current Owner, before preparation. The
@@ -158,44 +215,17 @@ def advanceAgreement (cached : CachedSource segment current owner request)
       root root_eq preparedReading comparisonTarget comparisonPositive := by
   let compared := Equivalence.Observation.Comparison.build sourceReading preparedReading
     (cached.channelEquivalent root root_eq sourceChannel sourceAgreement) comparisonTarget comparisonPositive
-  have sourceClose := compared.residual_le
-  rewrite [compared.residual_eq, compared.bound_eq] at sourceClose
-  have preparedInside := CertifiedSquareRoot.Sampling.candidate_in_initial_box cached.preparedOwner
-    root_eq preparedReading.possible
   let nonzero := segment.pointAt_eval_ne_zero request.endpoint.parameter request.endpoint.inside
   let pointSmall := (ClearSheetContinuation.evaluation_variation_le segment within
     current.parameter request.endpoint.parameter current.inside request.endpoint.inside).trans_lt small
   let transported := reservedTransport cached.preparedOwner nonzero pointSmall
     (transportReserve segment current request)
-  let transportedRoot := transported.certificate transported.parameterNonzero
-  let targetBased := targetChannel.based targetReading.state
-  have targetEquivalent := targetChannel.basedEquivalent targetReading.state
-  have basedSquare : SquareRootProvenance.SquareIdentity targetBased
-      (polynomial.eval (segment.pointAt request.endpoint.parameter)) :=
-    (Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects targetBased targetChannel
-      targetBased targetChannel targetEquivalent.symm targetEquivalent.symm).trans targetSquare
-  have sumLower : ∀ leftIndex rightIndex,
-      floor ≤ Canonical.normSq ((Name.Sampling.approximation transportedRoot.value.name).sample leftIndex +
-        (Name.Sampling.approximation targetBased.name).sample rightIndex) := by
-    intro leftIndex rightIndex
-    have firstPossible := Process.Sampling.witnessAt_possible transportedRoot.value.name.process
-      transportedRoot.value.name.state leftIndex
-    have firstInside := transported.certificate_candidate_in_initial_box transported.parameterNonzero _ firstPossible
-    have nested := reservedTransport_initial_box_refines cached.preparedOwner nonzero pointSmall
-      (transportReserve segment current request)
-    have commonInside := nested.contains firstInside
-    have distance := cached.preparedOwner.track.initial.box.normSq_sub_le_diagonalSq commonInside preparedInside
-    have lastPossible := Process.Based.based_initial_persists targetChannel.name.process targetReading.state
-      (Process.Sampling.witnessAt_possible targetBased.name.process targetBased.name.state rightIndex)
-    have floorLower := sum_lower sourceLower sourceClose distance
-      (targetMovement lastPossible) payment
-    rewrite [Norm.Basic.normSq_eq_canonical] at floorLower
-    exact floorLower
-  let transportedEquivalent := SquareRootProvenance.equivalent_of_sum_lower
-    transportedRoot.square basedSquare floor positive sumLower
+  have nested := reservedTransport_initial_box_refines cached.preparedOwner nonzero pointSmall
+    (transportReserve segment current request)
+  let signed := cached.compareRefiningTarget sourceReading targetReading root_eq preparedReading compared
+    transported nested targetSquare floor positive sourceLower movement targetMovement payment
   have resetEquivalent := retainedAtReserveRootEquivalent transported (preparedClearanceLower segment current request)
-  exact ⟨⟨targetBased, rfl⟩, ⟨compared, rfl⟩,
-    resetEquivalent.symm.trans (transportedEquivalent.trans targetEquivalent.symm)⟩
+  exact ⟨signed.1, ⟨compared, rfl⟩, resetEquivalent.symm.trans signed.2⟩
 
 namespace AdvanceAgreement
 

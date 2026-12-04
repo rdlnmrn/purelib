@@ -6,15 +6,12 @@ import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Coordinates3.Vector
 
-import Purelib.LinearAlgebra.Coordinates3.Antisymmetric
 public import Purelib.Geometry.Rotations.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
@@ -31,7 +28,6 @@ open Purelib.Algebra.Field
 open Purelib.LinearAlgebra
 open Purelib.LinearAlgebra.Coordinates3
 open Purelib.Geometry.Rotations.Basic
-open Purelib.LinearAlgebra.Coordinates3.Antisymmetric
 namespace Purelib.Geometry.Rotations.Reflection
 variable {K : Type*} [ExplicitField K]
 
@@ -55,7 +51,6 @@ end
 namespace Purelib.Geometry.Rotations.Reflection
 
 open Purelib.LinearAlgebra.Coordinates3
-open Purelib.LinearAlgebra.Coordinates3.Antisymmetric
 open Purelib.Geometry.Rotations.Basic
 
 variable {K : Type*} [ExplicitField K]

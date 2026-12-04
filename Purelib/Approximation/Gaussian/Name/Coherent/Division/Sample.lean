@@ -7,7 +7,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Rational.Budget.Quotient
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
@@ -19,7 +19,6 @@ public import Purelib.Data.Rat.Fraction.Order.Field
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Apart
@@ -29,6 +28,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
@@ -96,9 +96,9 @@ def sampledQuotientApproximation (numerator
   sample index :=
     (Sampling.approximation numerator.name).sample index /
       (Sampling.approximation denominator.name).sample index
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     (sampledQuotientErrorScale numerator denominator apart)
-  radiusSq_nonneg := Basic.quarterRadius_nonneg
+  radiusSq_nonneg := quarterRadius_nonneg
     (sampledQuotientErrorScale_nonnegative numerator denominator
       apart)
   later_close := by
@@ -110,19 +110,19 @@ def sampledQuotientApproximation (numerator
     have numeratorMovement :
         Basic.normSq (numeratorSource.sample later -
             numeratorSource.sample earlier) <=
-          Basic.quarterRadius 4 earlier := by
+          quarterRadius 4 earlier := by
       simpa only [numeratorSource, Sampling.approximation]
         using numeratorSource.later_close order
     have denominatorMovementForward :
         Basic.normSq (denominatorSource.sample later -
             denominatorSource.sample earlier) <=
-          Basic.quarterRadius 4 earlier := by
+          quarterRadius 4 earlier := by
       simpa only [denominatorSource, Sampling.approximation]
         using denominatorSource.later_close order
     have denominatorMovement :
         Basic.normSq (denominatorSource.sample earlier -
             denominatorSource.sample later) <=
-          Basic.quarterRadius 4 earlier := by
+          quarterRadius 4 earlier := by
       have identity : denominatorSource.sample earlier -
           denominatorSource.sample later =
             -(denominatorSource.sample later -
@@ -142,8 +142,8 @@ def sampledQuotientApproximation (numerator
         (numeratorSlope := (1 : Fraction.Rational))
         (numeratorBound := numeratorSource.centerBound)
         (denominatorBound := denominatorSource.centerBound)
-        (pointMovement := Basic.quarterRadius 4 earlier)
-        (rootMovement := Basic.quarterRadius 4 earlier)
+        (pointMovement := quarterRadius 4 earlier)
+        (rootMovement := quarterRadius 4 earlier)
         (by
           simpa only [Fraction.Field.one_mul]
             using numeratorMovement)
@@ -155,7 +155,7 @@ def sampledQuotientApproximation (numerator
     change Basic.normSq
         (numeratorSource.sample later / denominatorSource.sample later -
           numeratorSource.sample earlier / denominatorSource.sample earlier) <=
-      Basic.quarterRadius
+      quarterRadius
         (sampledQuotientErrorScale numerator denominator apart)
           earlier
     calc
@@ -166,13 +166,13 @@ def sampledQuotientApproximation (numerator
         Quotient.quotientBound
           1 numeratorSource.centerBound denominatorSource.centerBound
           apart.certificate.lowerSq
-          (Basic.quarterRadius 4 earlier)
-          (Basic.quarterRadius 4 earlier) := quotientBound
-      _ = Basic.quarterRadius
+          (quarterRadius 4 earlier)
+          (quarterRadius 4 earlier) := quotientBound
+      _ = quarterRadius
           (sampledQuotientErrorScale numerator denominator apart)
             earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         dsimp only [numeratorSource, denominatorSource]
         unfold Quotient.quotientBound
           sampledQuotientErrorScale

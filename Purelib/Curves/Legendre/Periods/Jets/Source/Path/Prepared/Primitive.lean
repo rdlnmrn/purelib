@@ -20,6 +20,8 @@ import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 /-! # Retained primitive requests on the original prepared source cells
 
 The complete source Cell factory determines its exact count/patch view.
@@ -33,7 +35,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent
 
 open Purelib
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -234,7 +235,7 @@ theorem controlled_primitive_paid_le {target coefficientTarget : Rational} {mini
     exact (show request.localRequest.request.numeratorBound =
       1 * request.localRequest.request.numeratorBound by ring1).trans_le scaled
   have oneLe : (1 : Rational) ≤ 4 * request.localRequest.request.numeratorBound := numeratorBound.trans enlarged
-  have inverseNonnegative := Approximation.Rational.Geometric.Basic.quarterRadius_nonneg
+  have inverseNonnegative := quarterRadius_nonneg
     request.localRequest.neighborhood.inverseErrorScale_positive.le request.localRequest.request.index
   have inverseLe : quarterRadius request.localRequest.neighborhood.inverseErrorScale
       request.localRequest.request.index ≤

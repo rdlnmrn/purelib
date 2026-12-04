@@ -1,9 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -19,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.HoleRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.HoleSewing
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.StemRequests
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.NewtonCutPrimitiveArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
@@ -43,7 +39,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -51,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.CutBalance
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccurrences
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -61,7 +55,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
 import Purelib.Riemann.Meshes.GridLiftedFaces

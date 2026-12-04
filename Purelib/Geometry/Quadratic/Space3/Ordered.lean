@@ -35,7 +35,6 @@ enumeration or witness.
 section
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
-section
 
 namespace Purelib.Geometry.Quadratic.Space3.Ordered.RationalFieldClaims
 
@@ -57,8 +56,6 @@ theorem vector_quadrance_nonnegative (vector :
 
 end Purelib.Geometry.Quadratic.Space3.Ordered.RationalFieldClaims
 
-end
-
 /-! ## Ordered half-spread interval -/
 
 section
@@ -79,8 +76,6 @@ section
 variable {F : Type*} [Purelib.Algebra.Field.ExplicitOrder.Basic.OrderedExplicitField F]
 
 attribute [local instance] Purelib.Rotations.OrderedFieldClaims.instDecidableEq_purelib
-
-section
 
 namespace Purelib.Geometry.Quadratic.Space3.Ordered.OrderedFieldClaims
 
@@ -131,7 +126,6 @@ public theorem
 end Purelib.Geometry.Quadratic.Space3.Ordered.OrderedFieldClaims
 
 end
-end
 
 end
 
@@ -139,16 +133,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Rational rotations, section 8: handedness
-
-Handedness is stored as the determinant of the displayed frame formed by an
-anchor axis, a perpendicular vector, and its rotated image.  The determinant
-formula is valid over every explicit field.  Positivity is separated into a
-small coherent ordered-field interface so the algebraic theorem remains
-available over finite fields.
--/
 
 section
 

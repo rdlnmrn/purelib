@@ -3,14 +3,12 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Fin.Bijection.Search
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Polygon.Basic
 
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
@@ -23,7 +21,6 @@ import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.RootContinuation.RootPathTransport
 public import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.RootContinuation.RootOwnerFrames

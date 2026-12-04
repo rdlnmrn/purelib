@@ -9,7 +9,7 @@ import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
 import Purelib.Curves.Legendre.FractionalWords.Periods
 public import Purelib.Curves.Legendre.GuaranteedFold
 import Init.Prelude
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 
 open Purelib.Approximation.Gaussian.Acquisition
 

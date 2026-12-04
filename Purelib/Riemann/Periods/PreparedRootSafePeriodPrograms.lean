@@ -4,7 +4,7 @@ import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
@@ -23,7 +23,6 @@ import Purelib.Riemann.Readings.PreparedBoundaryClosure
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Riemann.Topology.PreparedCycleModels
@@ -33,14 +32,13 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Riemann.Readings.PreparedBoundaryGluing
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Data.Gaussian.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
 
@@ -114,9 +112,9 @@ theorem flatAllowance_le (initial : RootClosedState curve source root) (targets 
   genus))
     (differential : Differential genus) (member : differential ∈ targets) :
     ∀ index, (flatModel initial targets differential index).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) index
+      quarterRadius (initial.state.scheduleBase targets) index
   | 0 => by
-      simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] using
+      simpa only [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] using
         initialAllowance_le initial targets differential member
   | index + 1 => (initial.scheduledStep targets index).flatAllowance_le differential member
 
@@ -130,7 +128,7 @@ theorem flatComparison_le (initial : RootClosedState curve source root) (targets
     (differential : Differential genus) (member : differential ∈ targets) (index : Nat) :
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance (flatStep initial targets
       differential index)) ≤
-      Geometric.Basic.quarterRadius (3 * initial.state.scheduleBase targets) index := by
+      quarterRadius (3 * initial.state.scheduleBase targets) index := by
   have compared := (initial.scheduledStep targets index).comparisonAllowance_le differential member
   have parent := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (flatAllowance_le initial targets differential member index) (show (0 : Fraction.Rational) ≤ 2 by decide)
@@ -139,10 +137,10 @@ theorem flatComparison_le (initial : RootClosedState curve source root) (targets
   calc
     _ ≤ 2 * (flatModel initial targets differential index).aggregateAllowance +
         initial.state.scheduleTarget targets index := compared
-    _ ≤ 2 * Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) index +
-        Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) index := add_le_add parent later
+    _ ≤ 2 * quarterRadius (initial.state.scheduleBase targets) index +
+        quarterRadius (initial.state.scheduleBase targets) index := add_le_add parent later
     _ = _ := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1
 
 open Purelib.Curves.Hyperelliptic in
@@ -207,22 +205,22 @@ def period (initial : RootClosedState curve source root) (targets : List (Differ
         rw [factorEq] at bound
         calc
           _ ≤ factor * (flatModel initial targets differential index).aggregateAllowance := bound
-          _ ≤ factor * Geometric.Basic.quarterRadius flat.errorScale index :=
+          _ ≤ factor * quarterRadius flat.errorScale index :=
             Arithmetic.mul_le_mul_of_nonneg_left_direct (flat.modelAllowance_le index) factorPositive.le
           _ = _ := by
-            rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
             ring1
       later_close := by
         intro earlier later order
         rw [sample_eq_flat initial targets differential, sample_eq_flat initial targets differential]
         calc
-          _ ≤ Geometric.Basic.quarterRadius flat.errorScale earlier := flat.later_close order
-          _ = 1 * Geometric.Basic.quarterRadius flat.errorScale earlier := by ring1
-          _ ≤ factor * Geometric.Basic.quarterRadius flat.errorScale earlier :=
+          _ ≤ quarterRadius flat.errorScale earlier := flat.later_close order
+          _ = 1 * quarterRadius flat.errorScale earlier := by ring1
+          _ ≤ factor * quarterRadius flat.errorScale earlier :=
             Arithmetic.mul_le_mul_of_nonneg_right_direct oneLeFactor
-              (Geometric.Basic.quarterRadius_nonneg flat.errorScale_nonneg earlier)
+              (quarterRadius_nonneg flat.errorScale_nonneg earlier)
           _ = _ := by
-            rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
             ring1
       centerBound := flat.centerBound
       centerBound_nonneg := flat.centerBound_nonneg

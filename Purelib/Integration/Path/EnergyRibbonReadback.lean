@@ -4,12 +4,11 @@ public import Purelib.Integration.Energy.Polygon
 
 public import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Integration.Path.EnergyRibbonCombination
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 
-@[expose] public section
+public section
 
 /-! Scalar energy ribbons read back into paired primitive areas with the
 complete cross-owner endpoint correction. Pointwise equalities suffice. -/

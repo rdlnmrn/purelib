@@ -24,7 +24,7 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Irreducible
 
 public import papers.RFAP.Chapters.Paper
-import papers.CCL.Chapters.Paper
+public import papers.CCL.Chapters.Paper
 
 @[expose] public section
 

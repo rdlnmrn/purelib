@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Flatten
 import Purelib.Data.Nat.Order
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore

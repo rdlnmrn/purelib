@@ -5,7 +5,7 @@ public import Purelib.Riemann.Integration.PreparedWeightedCoefficientBudget
 import Purelib.Riemann.Integration.PreparedWeightedScheduleBudgets
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -17,6 +17,8 @@ import Purelib.Riemann.Paths.PreparedScheduledPrimitivePaths
 
 public import Purelib.Riemann.Paths.PreparedWeightedTraceAllocation
 public import Purelib.Riemann.Integration.PreparedOrientedDepthFloor
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -42,7 +44,6 @@ open Purelib.Riemann.Integration.PreparedRefinementMovement (movementMass_nonneg
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 variable {genus count : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {source :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
@@ -74,7 +75,7 @@ structure WeightedTraceStage (budgets : ScheduleBudgets initial targets requests
   /-- Every later schedule stage has aggregate row error strictly below the retained allocation tolerance. -/ error_lt :
     ∀ stage, predecessor ≤ stage →
     (genus : Coordinate) * FiniteSum.Fin.sumFin (errorBudget requests (initial.states targets (stage + 1)).state.parents
-      (Rational.Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) (stage + 1))) < allocation.tolerance
+      (quarterRadius (initial.state.scheduleBase targets) (stage + 1))) < allocation.tolerance
 
 constructive_injectivity WeightedTraceStage
 
@@ -157,14 +158,14 @@ theorem paid (selected : WeightedTraceStage (initial := initial) (targets := tar
     {coverFloor : Nat} (coverLater : allocation.coverFloor ≤ coverFloor) :
     let error := (genus : Coordinate) * FiniteSum.Fin.sumFin (errorBudget requests
       (initial.states targets (stage + 1)).state.parents
-      (Rational.Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) (stage + 1)))
-    2 * (Rational.Geometric.Basic.quarterRadius resamplingScale coverFloor + (64 * error * (sourceBound + error) + 8 *
+      (quarterRadius (initial.state.scheduleBase targets) (stage + 1)))
+    2 * (quarterRadius resamplingScale coverFloor + (64 * error * (sourceBound + error) + 8 *
       originBound * error)) ≤ target := by
-  have radiusNonnegative := Rational.Geometric.Basic.quarterRadius_nonneg
+  have radiusNonnegative := quarterRadius_nonneg
     (initial.state.scheduleBase_positive targets).le (stage + 1)
   have each (row : Fin genus) : 0 ≤ errorBudget requests
       (initial.states targets (stage + 1)).state.parents
-      (Rational.Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) (stage + 1)) row := by
+      (quarterRadius (initial.state.scheduleBase targets) (stage + 1)) row := by
     unfold errorBudget
     exact add_nonneg
       (Rat.Fraction.Order.Arithmetic.mul_nonneg_direct

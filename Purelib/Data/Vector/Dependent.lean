@@ -87,6 +87,13 @@ theorem ofFn_get {size : Nat} {family : Fin size → Type u} (entries : (index :
           exact ih (fun index => entries index.succ)
             ⟨index, Nat.lt_of_succ_lt_succ bound⟩
 
+/-- Read an entry from a stored vector equal to a materialized family. -/
+theorem get_of_eq_ofFn {size : Nat} {family : Fin size → Type u}
+    (entries : (index : Fin size) → family index) (stored : DependentVector family)
+    (same : stored = ofFn entries) (index : Fin size) : stored.get index = entries index :=
+  (congrArg (fun values : DependentVector family => values.get index) same).trans
+    (ofFn_get entries index)
+
 /-- Pointwise equal retained constructors give the same whole materialized dependent vector.
 
 Structural recursion compares each actual head and the original shifted
@@ -193,3 +200,110 @@ end DependentVector
 end
 
 end Purelib.Data.Vector
+
+public section
+
+namespace Purelib.Data.Vector.DependentVector
+
+universe u
+
+/-- Transport only the original dependent spine's exact dimension, retaining every stored entry.
+
+The supplied equality changes the index carrier through its same Fin cast.
+Equality elimination returns the original vector itself; no family entry,
+length, constructor or source geometry is evaluated by this transport.
+-/
+@[expose] def cast {size targetSize : Nat} {family : Fin targetSize → Type u} (equal : size = targetSize)
+    (entries : DependentVector (fun index : Fin size => family (Fin.cast equal index))) :
+    DependentVector family := by
+  cases equal
+  exact entries
+
+/-- A transported original dependent spine reads the same retained entry at its exact cast index. -/
+theorem cast_get {size targetSize : Nat} {family : Fin targetSize → Type u} (equal : size = targetSize)
+    (entries : DependentVector (fun index : Fin size => family (Fin.cast equal index))) (index : Fin size) :
+    (entries.cast equal).get (Fin.cast equal index) = entries.get index := by
+  cases equal
+  rfl
+
+end Purelib.Data.Vector.DependentVector
+
+public section
+
+namespace Purelib.Data.Vector.DependentVector
+
+universe u v
+
+/-- Transform each stored dependent entry once at its original finite index.
+
+The callback receives the actual entry and its exact source readback. That
+erased equality supports index-dependent target families while the
+structural map retains the original ordered spine and dimension.
+-/
+def map : {size : Nat} → {source : Fin size → Type u} → {target : Fin size → Type v} →
+    (entries : DependentVector source) →
+    ((index : Fin size) → (entry : source index) → entry = entries.get index → target index) →
+      DependentVector target
+  | _, _, _, .nil, _ => .nil
+  | _, _, _, .cons head tail, transform =>
+      .cons (transform ⟨0, Nat.zero_lt_succ _⟩ head rfl)
+        (map tail (fun index => transform index.succ))
+
+/-- A structurally mapped entry is exactly the supplied transformation of its original stored entry. -/
+theorem map_get : ∀ {size : Nat} {source : Fin size → Type u} {target : Fin size → Type v}
+    (entries : DependentVector source)
+    (transform : (index : Fin size) → (entry : source index) → entry = entries.get index → target index)
+    (index : Fin size), (entries.map transform).get index = transform index (entries.get index) rfl
+  | _, _, _, .nil, _, index => Fin.elim0 index
+  | _, _, _, .cons _ _, _, ⟨0, _⟩ => rfl
+  | _, _, _, .cons _ tail, transform, ⟨index + 1, bound⟩ =>
+      map_get tail (fun index => transform index.succ) ⟨index, Nat.lt_of_succ_lt_succ bound⟩
+
+/-- Pointwise equal entries identify two stored dependent spines over the same original family.
+
+Structural induction compares the actual retained head and tail values.
+The family and dimension stay fixed; no equality of functions or families,
+entry enumeration or replacement data is required.
+-/
+theorem ext {size : Nat} {family : Fin size → Type u}
+    (first last : DependentVector family)
+    (same : ∀ index, first.get index = last.get index) : first = last := by
+  induction first with
+  | nil =>
+    cases last
+    rfl
+  | cons head tail ih =>
+    cases last with
+    | cons otherHead otherTail =>
+      have headEqual : head = otherHead := same ⟨0, Nat.zero_lt_succ _⟩
+      have tailEqual : tail = otherTail := ih otherTail (fun index => same index.succ)
+      cases headEqual
+      cases tailEqual
+      rfl
+
+/-- Transport each retained dependent entry through its exact scalar type equality and true size cast.
+
+The original structural map builds a typed spine and returns every same
+stored payload through an erased scalar cast. The final dimension cast
+preserves its actual finite position. No equality of family functions or
+heterogeneous equality of whole spines is assumed or asserted.
+-/
+def castEntries {size target : Nat} {oldFamily : Fin size → Type u} {newFamily : Fin target → Type u}
+    (dimension : size = target) (values : DependentVector oldFamily)
+    (retained : ∀ index, oldFamily index = newFamily (Fin.cast dimension index)) :
+    DependentVector newFamily :=
+  (values.map (fun index entry _ => _root_.cast (retained index) entry)).cast dimension
+
+/-- Read the same complete original entry at the true inverse-cast finite position after typed spine transport. -/
+theorem castEntries_get {size target : Nat} {oldFamily : Fin size → Type u} {newFamily : Fin target → Type u}
+    (dimension : size = target) (values : DependentVector oldFamily)
+    (retained : ∀ index, oldFamily index = newFamily (Fin.cast dimension index)) (index : Fin target) :
+    HEq ((castEntries dimension values retained).get index) (values.get (Fin.cast dimension.symm index)) := by
+  cases dimension
+  dsimp only [castEntries]
+  have first := cast_get rfl
+    (values.map (fun index entry _ => _root_.cast (retained index) entry)) index
+  have last := map_get values (fun index entry _ => _root_.cast (retained index) entry) index
+  exact (heq_of_eq first).trans ((heq_of_eq last).trans (cast_heq _ _))
+
+end Purelib.Data.Vector.DependentVector

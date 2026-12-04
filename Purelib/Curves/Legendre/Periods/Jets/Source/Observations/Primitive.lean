@@ -39,7 +39,7 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.State (CoefficientState)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Differentials.Value (differentialValue)
 open Purelib.Data.Gaussian

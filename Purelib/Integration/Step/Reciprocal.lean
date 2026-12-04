@@ -37,7 +37,7 @@ return zero; in particular the retained origin value is zero. -/
 /-- The origin has the retained exact value zero. -/
 theorem value_zero : value 0 = 0 := by
   unfold value
-  rw [if_neg (by decide : ¬ (0 : Fraction.Rational) < 0)]
+  rw [ite_eq_right (by decide : ¬ (0 : Fraction.Rational) < 0)]
 
 /-- Every rational evaluation lies in the exact closed range from zero to one. -/
 theorem value_range (point : Fraction.Rational) : 0 ≤ value point ∧ value point ≤ 1 := by
@@ -58,7 +58,7 @@ theorem floor_nonnegative (point : Fraction.Rational) (positive : 0 < point) :
 theorem value_eq_integer_parity (point : Fraction.Rational) (positive : 0 < point) :
     value point = ((Rounding.Floor.floor (1 / point) % 2 : Int) : Fraction.Rational) := by
   unfold value
-  rw [if_pos positive]
+  rw [ite_eq_left positive]
   have nonnegative := floor_nonnegative point positive
   cases floorEq : Rounding.Floor.floor (1 / point) with
   | ofNat number =>
@@ -73,7 +73,7 @@ theorem value_of_floor (point : Fraction.Rational) (positive : 0 < point) (index
     (floor_eq : Rounding.Floor.floor (1 / point) = (index : Int)) :
     value point = ((index % 2 : Nat) : Fraction.Rational) := by
   unfold value
-  rw [if_pos positive, floor_eq]
+  rw [ite_eq_left positive, floor_eq]
   rfl
 
 /-- The original floor of a natural rational cast is exactly that natural integer. -/

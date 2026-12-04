@@ -8,7 +8,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Arithmetic
-import Purelib.Approximation.Gaussian.Process.Coherence.Addition
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling
@@ -51,6 +50,37 @@ CCL arithmetic interface. -/
 @[expose] def difference (left right : CoherentNamed) : CoherentNamed :=
   CoherentNamed.add right
     (CoherentNamed.neg left)
+
+/-- Adding an original value to its directed difference reconstructs the original target operationally.
+
+The comparison retains both actual names and their stateful difference.
+Only the proved finite associativity, commutativity and cancellation laws
+remove the repeated source; no inverse is selected from exponentiation.
+-/
+def add_difference_cancel (left right : CoherentNamed) :
+    NamedEquivalent (CoherentNamed.add left (difference left right)).name right.name := by
+  let negative := CoherentNamed.neg left
+  let zero := Coherence.exact 0
+  have reassociate : NamedEquivalent
+      (CoherentNamed.add left (difference left right)).name
+      (CoherentNamed.add (CoherentNamed.add left right) negative).name :=
+    (Add.coherentAdd_assoc left right negative).symm
+  have swap : NamedEquivalent
+      (CoherentNamed.add (CoherentNamed.add left right) negative).name
+      (CoherentNamed.add (CoherentNamed.add right left) negative).name :=
+    Congruence.coherentAdd_respects (CoherentNamed.add left right) (CoherentNamed.add right left)
+      negative negative (Add.coherentAdd_comm left right) (NamedEquivalent.refl negative.name)
+  have associate : NamedEquivalent
+      (CoherentNamed.add (CoherentNamed.add right left) negative).name
+      (CoherentNamed.add right (CoherentNamed.add left negative)).name :=
+    Add.coherentAdd_assoc right left negative
+  have cancel : NamedEquivalent (CoherentNamed.add left negative).name zero.name :=
+    Neg.coherentAdd_neg_right left
+  have remove : NamedEquivalent (CoherentNamed.add right (CoherentNamed.add left negative)).name
+      (CoherentNamed.add right zero).name :=
+    Congruence.coherentAdd_respects right right (CoherentNamed.add left negative) zero
+      (NamedEquivalent.refl right.name) cancel
+  exact reassociate.trans (swap.trans (associate.trans (remove.trans (Add.coherentAdd_zero_right right))))
 
 end
 
@@ -212,7 +242,7 @@ theorem difference_zero_of_equivalent_covered (left right : CoherentNamed)
       leftStart rightStart target positive).rightIndex = rightStart := by
   unfold difference_zero_of_equivalent
   dsimp only
-  rewrite [dif_pos (And.intro covered paid)]
+  erw [dite_eq_left (And.intro covered paid)]
   exact ⟨rfl, rfl⟩
 
 /-- An uncovered bound returns the whole original comparison at the unchanged request, including all payment fields. -/
@@ -226,8 +256,7 @@ theorem difference_zero_of_equivalent_fallback (left right : CoherentNamed)
       leftStart rightStart target positive := by
   unfold difference_zero_of_equivalent
   dsimp only
-  rewrite [dif_neg (fun allowed => uncovered allowed.1)]
-  rfl
+  erw [dite_eq_right (fun allowed => uncovered allowed.1)]
 
 /-- Rejected source-floor coverage consumes the whole original comparison at the same starts and tolerance. -/
 theorem difference_zero_of_equivalent_unpaid (left right : CoherentNamed)
@@ -240,8 +269,7 @@ theorem difference_zero_of_equivalent_unpaid (left right : CoherentNamed)
       leftStart rightStart target positive := by
   unfold difference_zero_of_equivalent
   dsimp only
-  rewrite [dif_neg (fun allowed => unpaid allowed.2)]
-  rfl
+  erw [dite_eq_right (fun allowed => unpaid allowed.2)]
 
 /-- Conversely, a supplied zero discrepancy identifies the two local branch outputs.
 

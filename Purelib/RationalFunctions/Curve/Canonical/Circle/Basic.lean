@@ -7,6 +7,7 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Quadratic.Identities
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.RationalFunctions.Curve.Basic
@@ -121,6 +122,51 @@ theorem circle_denominator_ne (base : Canonical) (parameter : Rational) :
   change parameter ^ 2 + 1 = 0 at realZero
   rw [realZero] at positive
   exact (lt_irrefl 0 positive).elim
+
+/-- The original unit-circle coordinates clear the same positive real denominator. -/
+theorem point_coordinates (time : Rational) :
+    ((circle 1).point time).re * (time ^ 2 + 1) = 1 - time ^ 2 ∧
+      ((circle 1).point time).im * (time ^ 2 + 1) = 2 * time := by
+  have cleared := (circle 1).numeratorAt_eq_point_mul_denominatorAt time (circle_denominator_ne _ _)
+  rewrite [circle_numeratorAt, circle_denominatorAt, Gaussian.Basic.one_mul] at cleared
+  constructor
+  · have real := congrArg Gaussian.Basic.re cleared.symm
+    change ((circle 1).point time).re * (time ^ 2 + 1) - ((circle 1).point time).im * 0 =
+      1 - time ^ 2 at real
+    exact (show ((circle 1).point time).re * (time ^ 2 + 1) =
+      ((circle 1).point time).re * (time ^ 2 + 1) - ((circle 1).point time).im * 0 by ring1).trans real
+  · have imaginary := congrArg Gaussian.Basic.im cleared.symm
+    change ((circle 1).point time).re * 0 + ((circle 1).point time).im * (time ^ 2 + 1) =
+      2 * time at imaginary
+    exact (show ((circle 1).point time).im * (time ^ 2 + 1) =
+      ((circle 1).point time).re * 0 + ((circle 1).point time).im * (time ^ 2 + 1) by ring1).trans imaginary
+
+/-- Negating the actual unit-circle parameter conjugates its original quotient point.
+
+The same nonzero stereographic denominator is cleared on both sides.
+The finite coordinate identity preserves the original circle owner and
+requires no angle, path reversal, branch or winding convention.
+-/
+theorem unit_point_neg (time : Rational) : (circle 1).point (-time) = ((circle 1).point time).conj := by
+  have reflected := point_coordinates (-time)
+  have original := point_coordinates time
+  have square : (-time) ^ 2 = time ^ 2 := by ring1
+  rewrite [square] at reflected
+  have nonzero : time ^ 2 + 1 ≠ 0 := by
+    intro zero
+    apply circle_denominator_ne (1 : Canonical) time
+    rewrite [circle_denominatorAt, zero]
+    rfl
+  apply Gaussian.Basic.ext
+  · apply Rat.Fraction.Field.mul_right_cancel_of_ne nonzero
+    exact reflected.1.trans original.1.symm
+  · apply Rat.Fraction.Field.mul_right_cancel_of_ne nonzero
+    change ((circle 1).point (-time)).im * (time ^ 2 + 1) =
+      -((circle 1).point time).im * (time ^ 2 + 1)
+    calc
+      _ = 2 * (-time) := reflected.2
+      _ = -(2 * time) := by ring1
+      _ = _ := by rewrite [← original.2]; ring1
 
 /-- Every primary-chart point has the same quadrance as the supplied base.
 
@@ -335,6 +381,19 @@ theorem circle_point_scale
   rw [_root_.one_mul,
     Gaussian.Basic.mul_assoc]
 
+/-- The original primary circle parameter zero reads its supplied base. -/
+theorem circle_point_zero (base : Canonical) : (circle base).point 0 = base := by
+  rw [circle_point_scale]
+  have unitPoint : (circle 1).point 0 = 1 := by decide
+  rw [unitPoint, Gaussian.Basic.mul_one]
+
+/-- The original primary circle parameter one reads the next counterclockwise axis. -/
+theorem circle_point_one (base : Canonical) :
+    (circle base).point 1 = base * Gaussian.Constants.imaginaryUnit := by
+  rw [circle_point_scale]
+  have unitPoint : (circle 1).point 1 = Gaussian.Constants.imaginaryUnit := by decide
+  rw [unitPoint]
+
 /-- Each reciprocal-chart point is the base times the corresponding unit-base point. -/
 theorem reciprocalCircle_point_scale
     (base : Canonical) (parameter : Rational) :
@@ -346,6 +405,74 @@ theorem reciprocalCircle_point_scale
     reciprocalCircle_denominatorAt, reciprocalCircle_denominatorAt]
   rw [_root_.one_mul,
     Gaussian.Basic.mul_assoc]
+
+section SmallWindow
+
+open Purelib.Data.Rat
+open Fraction.Order
+
+/-- A signed small stereographic window has a quantitative positive real pivot.
+
+The original unit-circle point and its positive denominator retain both
+parameter signs, including zero. This scalar floor gives no winding or
+positive-cut convention by itself.
+-/
+theorem point_real_lower (time : Rational) (bound : time ^ 2 ≤ 1 / 9) :
+    (4 / 5 : Rational) ≤ ((circle 1).point time).re := by
+  have denominatorPositive : 0 < time ^ 2 + 1 :=
+    (Arithmetic.add_pos_of_nonneg_of_pos_direct
+      (Arithmetic.sq_nonneg_direct time) (by decide))
+  apply Arithmetic.le_of_mul_le_mul_right_direct
+    (c := time ^ 2 + 1) _ denominatorPositive
+  rewrite [(point_coordinates time).1]
+  have scaled := Arithmetic.mul_le_mul_of_nonneg_left_direct
+    bound (by decide : (0 : Rational) ≤ 9 / 5)
+  have paid : (9 / 5 : Rational) * time ^ 2 ≤ 1 / 5 :=
+    scaled.trans_eq (by decide)
+  have margin := Arithmetic.sub_nonneg_direct paid
+  have scalar (square : Rational) :
+      (1 - square) - (4 / 5) * (square + 1) = 1 / 5 - (9 / 5) * square := by
+    rewrite [show (9 / 5 : Rational) = 1 + 4 / 5 from by decide,
+      show (1 / 5 : Rational) = 1 - 4 / 5 from by decide]
+    ring1
+  exact Arithmetic.le_of_sub_nonneg_direct ((scalar (time ^ 2)).symm ▸ margin)
+
+/-- The same signed small circle window stays inside the original symmetric unit slope interval.
+
+The quadrance-one identity and positive real pivot derive both signed
+bounds. No coordinate-sign checker, chart choice or winding value is used.
+-/
+theorem point_slope_inside (time : Rational) (bound : time ^ 2 ≤ 1 / 9) :
+    -1 ≤ ((circle 1).point time).im / ((circle 1).point time).re ∧
+      ((circle 1).point time).im / ((circle 1).point time).re ≤ 1 := by
+  let point := (circle 1).point time
+  have realLower : (4 / 5 : Rational) ≤ point.re := point_real_lower time bound
+  have realPositive : 0 < point.re := (by decide : (0 : Rational) < 4 / 5).trans_le realLower
+  have realSquare : (16 / 25 : Rational) ≤ point.re ^ 2 :=
+    (show (16 / 25 : Rational) = (4 / 5 : Rational) ^ 2 by decide).trans_le
+      (Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 4 / 5) realLower 2)
+  have doubled : (1 : Rational) ≤ 2 * point.re ^ 2 :=
+    (by decide : (1 : Rational) ≤ 2 * (16 / 25)).trans
+      (Arithmetic.mul_le_mul_of_nonneg_left_direct realSquare (by decide))
+  have norm : point.re ^ 2 + point.im ^ 2 = 1 := by
+    have original := normSq_circle_point 1 time
+    change point.re * point.re + point.im * point.im = 1 at original
+    exact (show point.re ^ 2 + point.im ^ 2 = point.re * point.re + point.im * point.im by ring1).trans original
+  have compared : point.im ^ 2 ≤ point.re ^ 2 := by
+    have paid := Arithmetic.sub_le_sub_right_direct doubled (point.re ^ 2)
+    have imaginary : point.im ^ 2 = 1 - point.re ^ 2 :=
+      (show point.im ^ 2 = (point.re ^ 2 + point.im ^ 2) - point.re ^ 2 by ring1).trans
+        (congrArg (fun value => value - point.re ^ 2) norm)
+    exact imaginary.trans_le (paid.trans_eq (by ring1))
+  refine ⟨?_, ?_⟩
+  · apply (Fraction.Order.Field.le_div_iff_pos realPositive).mpr
+    exact (show (-1 : Rational) * point.re = -point.re by ring1).trans_le
+      (Arithmetic.neg_le_of_sq_le_sq_direct realPositive.le compared)
+  · apply (Fraction.Order.Field.div_le_iff_pos realPositive).mpr
+    exact (Arithmetic.le_of_sq_le_sq_direct realPositive.le compared).trans_eq (by ring1)
+
+end SmallWindow
+
 end Purelib.RationalFunctions.Curve.Canonical.Circle
 
 end

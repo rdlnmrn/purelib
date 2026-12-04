@@ -13,9 +13,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Content.Lp.Comparison
-import Purelib.Measure.Distribution.Convergence.Bounded
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Weighted.Basic

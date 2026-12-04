@@ -8,10 +8,8 @@ public import Purelib.RootIsolation.Multiplicity.Observation.Basic
 import Purelib.RootIsolation.Track.Separation.Coprime.Basic
 public import Purelib.RootIsolation.Track.Separation.Coprime.Build
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Roots
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

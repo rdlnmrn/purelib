@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Interval.Basic
-import all Purelib.Geometry.Polynomial.Path.Clearance.Nonzero
+import Purelib.Geometry.Polynomial.Path.Clearance.Nonzero
 
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate

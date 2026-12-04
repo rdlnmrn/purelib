@@ -22,9 +22,7 @@ import Purelib.RootIsolation.Newton.Restart.Anchored.Budget
 public import Purelib.RootIsolation.Residual.Chordal.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Approximation.Rational.SquareBracket.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds

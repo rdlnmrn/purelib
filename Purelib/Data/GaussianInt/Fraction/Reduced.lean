@@ -4,7 +4,6 @@ import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Cancellation
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Data.GaussianInt.GCD
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.Gaussian.Basic

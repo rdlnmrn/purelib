@@ -1,17 +1,20 @@
 module
 
 public import Purelib.Data.Gaussian.Norm.Bounds
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Norm.Weighted
+import Purelib.Data.Gaussian.Multiplication
+import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
-/-! # Quantified movement of two original Gaussian products
+/-! # Bounds for original finite Gaussian products
 
-The two original products retain their ordered factors. Their difference
-splits into factor movement times an original magnitude; the finite
-quadrance estimate gives separately paid contributions without identifying
-any inputs or replacing a reading by a common witness.
+Ordered unit-quadrance products retain their original factors and finite
+count. Two-factor movement and magnitude bounds retain each displayed
+operand, including separately paid quarter-radius residuals.
 -/
 
 public section
@@ -20,8 +23,73 @@ namespace Purelib.Data.Gaussian.Norm.Product
 
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
+
+/-- The original ordered product of unit-quadrance factors has unit quadrance. -/
+theorem normSq_prod_map {Alpha : Type*} (occurrences : List Alpha) (factor : Alpha → Canonical)
+    (unit : ∀ occurrence ∈ occurrences, (factor occurrence).normSq = 1) :
+    ((occurrences.map factor).prod).normSq = 1 := by
+  induction occurrences with
+  | nil => exact Canonical.normSq_one
+  | cons occurrence tail induction =>
+      rewrite [List.map_cons, List.prod_cons, Canonical.normSq_mul,
+        unit occurrence (List.mem_cons_self ..), induction (fun other member =>
+          unit other (List.mem_cons_of_mem occurrence member)), Fraction.Field.one_mul]
+      rfl
+
+/-- Original ordered unit-factor products differ by at most count squared times their actual pointwise squared error.
+
+Both maps read the same retained occurrence list, preserving repetitions and
+ordering. The local hypothesis concerns the original Gaussian factors, not
+the desired product comparison. The proof uses their actual unit norms and
+the original weighted sum inequality, with no new product implementation.
+-/
+theorem normSq_prod_map_sub_le {Alpha : Type*} (occurrences : List Alpha) (left right : Alpha → Canonical)
+    (bound : Rational)
+    (leftUnit : ∀ occurrence ∈ occurrences, (left occurrence).normSq = 1)
+    (rightUnit : ∀ occurrence ∈ occurrences, (right occurrence).normSq = 1)
+    (localBound : ∀ occurrence ∈ occurrences, (left occurrence - right occurrence).normSq ≤ bound) :
+    ((occurrences.map left).prod - (occurrences.map right).prod).normSq ≤
+      (occurrences.length : Rational) * ((occurrences.length : Rational) * bound) := by
+  induction occurrences with
+  | nil =>
+      change ((1 : Canonical) - 1).normSq ≤ (0 : Rational) * (0 * bound)
+      rewrite [Gaussian.Basic.sub_self, Canonical.normSq_zero, Fraction.Field.zero_mul_direct]
+      exact Fraction.Order.Basic.le_refl _
+  | cons occurrence tail induction =>
+      have first := localBound occurrence (List.mem_cons_self ..)
+      have rest := induction
+        (fun other member => leftUnit other (List.mem_cons_of_mem occurrence member))
+        (fun other member => rightUnit other (List.mem_cons_of_mem occurrence member))
+        (fun other member => localBound other (List.mem_cons_of_mem occurrence member))
+      have leftTail := normSq_prod_map tail left
+        (fun other member => leftUnit other (List.mem_cons_of_mem occurrence member))
+      have rightHead := rightUnit occurrence (List.mem_cons_self ..)
+      have headBound : ((left occurrence - right occurrence) * (tail.map left).prod).normSq ≤ bound * 1 ^ 2 := by
+        rewrite [Canonical.normSq_mul, leftTail, Fraction.Field.mul_one_direct]
+        exact first.trans_eq (by ring1)
+      have tailBound : (right occurrence * ((tail.map left).prod - (tail.map right).prod)).normSq ≤
+          bound * (tail.length : Rational) ^ 2 := by
+        rewrite [Canonical.normSq_mul, rightHead, Fraction.Field.one_mul]
+        exact rest.trans_eq (by ring1)
+      rewrite [List.map_cons, List.map_cons, List.prod_cons, List.prod_cons,
+        Gaussian.Multiplication.product_difference_identity]
+      have paid := Weighted.normSq_add_weighted
+        (x := (left occurrence - right occurrence) * (tail.map left).prod)
+        (y := right occurrence * ((tail.map left).prod - (tail.map right).prod))
+        (density := bound) (a := (1 : Rational)) (b := (tail.length : Rational))
+        (show (0 : Rational) ≤ 1 by decide)
+        (Fraction.Cast.Order.natCast_le_direct (n := tail.length) (Nat.zero_le _))
+        ((Basic.normSq_eq_canonical _).trans_le headBound)
+        ((Basic.normSq_eq_canonical _).trans_le tailBound)
+      rewrite [Basic.normSq_eq_canonical] at paid
+      apply paid.trans_eq
+      rewrite [List.length_cons, Fraction.Cast.natCast_add_direct]
+      change bound * (1 + (tail.length : Rational)) ^ 2 =
+        ((tail.length : Rational) + 1) * (((tail.length : Rational) + 1) * bound)
+      ring1
 
 /-- The difference of two original products has its two-factor quadrance bound. -/
 theorem difference_normSq_le (firstLeft lastLeft firstRight lastRight : Canonical) :
@@ -53,7 +121,7 @@ theorem difference_le {firstLeft lastLeft firstRight lastRight : Canonical}
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct firstTerm lastTerm)
       (by decide +kernel))
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 
 /-- Two product residuals with the same quarter-radius stage retain that decay after three fixed factors.
 

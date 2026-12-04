@@ -1,17 +1,14 @@
 module
 
 public import Purelib.Integration.Exponential.Program.Source.Observation.Runner
-public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt
-public import Purelib.Computation.Query.Program.Certified.Cache
-public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Expansion
+public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache
 
 /-!
-# Authenticated model acquisition for the original exponential runner
+# Original exponential model receipts
 
-Each model request is answered by an indexed receipt carrying the actual
-cached model and its original retained-program identity. The original query
-construction controls every continuation. Successful lowering retains the
-same complete model execution, including its ordered original model log.
+A receipt retains the selected Taylor geometry and cached model of its original
+retained program. Finite acquisition, ordered occurrence recording and cache
+reuse belong to the shared observation receipt cache.
 -/
 
 public section
@@ -25,6 +22,7 @@ open Purelib.Integration.Program.Gaussian
 open Purelib.Integration.Program.Gaussian.CCL
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
+open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt
 open Purelib.CCL.Progressive.IntegrationReplay
 
 set_option genInjectivity false in
@@ -51,100 +49,12 @@ structure Receipt {policy : Geometry.Policy} {schedule : PositiveStride} {extraD
     Program.Certified.Source Cached.Basic.CachedModel (Receipt retained) :=
   ⟨retained.program.stage, Receipt.index, Receipt.model, Receipt.model_eq⟩
 
-/-- A failed original model request retaining its actual bank and any rejected receipt. -/
-abbrev Invalid {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) :=
-  Program.Certified.Cache.Failure (receiptSource retained)
-
-/-- Continue original model queries using the supplied same-owner receipt bank. -/
-@[expose] def receiptComputation {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) {Value : Type}
-    (bank : List (Receipt retained)) (original : Program Nat Cached.Basic.CachedModel Value) :=
-  Program.Certified.Cache.computation (receiptSource retained) bank original
-
-/-- A complete original model execution certified against the same retained program. -/
-abbrev Certified {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) {Value : Type}
-    (original : Program Nat Cached.Basic.CachedModel Value) :=
-  {execution : Basic.Execution Nat Cached.Basic.CachedModel Value //
-    execution = original.protocol.run retained.program.stage}
-
-/-- Project a complete actual receipt execution to the certified original model execution. -/
-@[expose] def projectExecution {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) {Value : Type}
-    {original : Program Nat Cached.Basic.CachedModel Value}
-    (execution : Program.Certified.Execution (receiptSource retained) original) : Certified retained original :=
-  ⟨Program.Certified.project (receiptSource retained) execution.val, execution.property.1⟩
-
-/-- Build the existing original runner record from its actual authenticated execution and successful observation.
-
-The original model trace is reused directly. The retained equality certifies
-both record fields; no stage, model or runner query is repeated. -/
-@[expose] def recorded {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : Certified retained (Expansion.program (control retained.program) request count))
-    (observation : Replay.Observation) (success : execution.val.value = .ok observation) :
-    Record.Recorded retained.program request count := by
-  have same := execution.property.trans
-    (Expansion.program_execution (control retained.program) request count retained.program.stage)
-  exact ⟨observation, execution.val.trace, (congrArg Basic.Execution.value same).symm.trans success,
-    congrArg Basic.Execution.trace same⟩
-
-/-- The resulting original runner record retains the actual authenticated model trace. -/
-theorem recorded_trace {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : Certified retained (Expansion.program (control retained.program) request count))
-    (observation : Replay.Observation) (success : execution.val.value = .ok observation) :
-    (recorded retained request count execution observation success).trace = execution.val.trace := rfl
-
-/-- A complete actual receipt execution of one original integration observation. -/
-abbrev ReceiptExecution {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat) :=
-  Program.Certified.Execution (receiptSource retained) (Expansion.program (control retained.program) request count)
-
-/-- Build the existing original record from the actual certified receipt execution. -/
-@[expose] def receiptRecord {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : ReceiptExecution retained request count) (observation : Replay.Observation)
-    (success : execution.val.value = .ok observation) : Record.Recorded retained.program request count :=
-  Replay.Observation.Receipt.record retained.program (receiptSource retained) rfl request count
-    execution observation success
-
-/-- The actual receipt execution has the original selected query at its head. -/
-theorem receiptTrace_nonempty {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : ReceiptExecution retained request count) (observation : Replay.Observation)
-    (success : execution.val.value = .ok observation) : execution.val.trace ≠ [] :=
-  Replay.Observation.Receipt.trace_nonempty retained.program (receiptSource retained) rfl request count
-    execution observation success
-
-/-- Read the actual first selected-stage receipt from the returned runner execution. -/
-@[expose] def selectedReceipt {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : ReceiptExecution retained request count) (observation : Replay.Observation)
-    (success : execution.val.value = .ok observation) : Receipt retained :=
-  Replay.Observation.Receipt.selected retained.program (receiptSource retained) rfl request count
-    execution observation success
-
-/-- The actual selected receipt's model is the existing record's selected model cache. -/
-theorem selectedReceipt_model {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : ReceiptExecution retained request count) (observation : Replay.Observation)
-    (success : execution.val.value = .ok observation) :
-    (selectedReceipt retained request count execution observation success).model =
-      (receiptRecord retained request count execution observation success).selectedExchange.reply :=
-  Replay.Observation.Receipt.selected_model retained.program (receiptSource retained) rfl request count
-    execution observation success
-
-/-- The selected actual receipt reports the original integration request's selected index. -/
-theorem selectedReceipt_index {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : ReceiptExecution retained request count) (observation : Replay.Observation)
-    (success : execution.val.value = .ok observation) :
-    (selectedReceipt retained request count execution observation success).index =
-      selectedIndex (control retained.program) request :=
-  Replay.Observation.Receipt.selected_index retained.program (receiptSource retained) rfl request count
-    execution observation success
+/-- Retain the original indexed receipt source with its exact cached-program owner. -/
+@[expose] def modelSource {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
+    (retained : Program.Retained policy schedule extraDepth) :
+    Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Source
+      retained.program (Receipt retained) :=
+  ⟨receiptSource retained, rfl⟩
 
 /-- A returned receipt is determined by its original retained stage index. -/
 theorem Receipt.eq_of_index {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
@@ -161,14 +71,40 @@ theorem Receipt.eq_of_index {policy : Geometry.Policy} {schedule : PositiveStrid
       cases modelSame
       rfl
 
-/-- The actual first returned receipt belongs to the original selected stage. -/
-theorem selectedReceipt_original {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
-    (retained : Program.Retained policy schedule extraDepth) (request : CertifiedProgram.Request) (count : Nat)
-    (execution : ReceiptExecution retained request count) (observation : Replay.Observation)
-    (success : execution.val.value = .ok observation) :
-    selectedReceipt retained request count execution observation success =
-      originalReply retained (selectedIndex (control retained.program) request) :=
-  Receipt.eq_of_index _ _ (selectedReceipt_index retained request count execution observation success)
+/-- Original model replies complete the finite observation with its actual final read state.
+
+The original receipt factory supplies each missing stage. Successful read
+correspondence identifies the observation while retaining the same final
+bank and ordered occurrences; no acquisition is repeated for its certificate. -/
+theorem computationUsing_run_original {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
+    {OuterQuery OuterReply InnerQuery InnerReply Error : Type}
+    (retained : Program.Retained policy schedule extraDepth) {initial : List (Receipt retained)}
+    (forward : Nat → CheckedRecording OuterQuery OuterReply InnerQuery InnerReply Error (Option (Receipt retained)))
+    (request : CertifiedProgram.Request) (count : Nat)
+    (state : Cache.ReadState (modelSource retained) initial InnerQuery InnerReply)
+    (oracle : OuterQuery → OuterReply)
+    (answer : ∀ index, ∃ trace,
+      ((forward index).run oracle).value = .ok ⟨some (originalReply retained index), trace⟩) :
+    ∃ final, ((Basic.computationUsing (control retained.program) request count
+      (Cache.readRecordedUsing (modelSource retained) forward) state).run oracle).value =
+        .ok (.ok (Record.record retained.program request count).observation, final) := by
+  have total : ∀ (index : Nat) (current : Cache.ReadState (modelSource retained) initial InnerQuery InnerReply),
+      ∃ (model : Cached.Basic.CachedModel)
+        (next : Cache.ReadState (modelSource retained) initial InnerQuery InnerReply),
+        ((Cache.readRecordedUsing (modelSource retained) forward index current).run oracle).value =
+          .ok (model, next) := by
+    intro index current
+    apply Cache.readRecordedUsing_run_total (modelSource retained) forward oracle index current
+    obtain ⟨trace, returned⟩ := answer index
+    exact ⟨originalReply retained index, trace, rfl, returned⟩
+  obtain ⟨value, final, returned⟩ := Cache.observationUsing_run_total (control retained.program)
+    (Cache.readRecordedUsing (modelSource retained) forward) oracle total request count state
+  have correspondence := Cache.computationUsing_run_corresponds (modelSource retained) forward
+    request count state oracle value final returned
+  have same := correspondence.1.trans (Record.record retained.program request count).value_eq
+  refine ⟨final, ?_⟩
+  rw [← same]
+  exact returned
 
 end Purelib.Integration.Exponential.Program.Source.Observation.Runner.Model
 

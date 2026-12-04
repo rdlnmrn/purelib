@@ -6,10 +6,9 @@ import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Acquisition.State.Schedule
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Process.Sampling
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Process.Basic

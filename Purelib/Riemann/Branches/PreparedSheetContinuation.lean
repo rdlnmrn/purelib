@@ -2,7 +2,7 @@ module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
@@ -14,7 +14,6 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Polynomial.Dense.Evaluation
@@ -28,14 +27,13 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.RootIsolation.SquareRoot.Owner
 
 open Purelib.Polynomial.Geometry
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 namespace Purelib.Riemann.Branches.PreparedSheetContinuation
 
@@ -77,6 +75,46 @@ public inductive Subdivision {polynomial : GaussianPolynomial} {ambient : Box}
 constructive_injectivity Subdivision
 
 namespace Subdivision
+
+section Fold
+
+universe u
+
+variable {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+variable {segment : ClearPath.ClearSegment polynomial ambient start finish} {within : segment.WithinAmbient}
+variable {motive : ∀ {current : Endpoint}
+    {owner : Owner (polynomial.eval (segment.pointAt current.parameter))},
+    Subdivision segment within current owner → Type u}
+
+/-- Fold the original prepared subdivision with an abstract result and its exact delayed tail.
+
+The algebra receives the same current owner, request, prepared cache,
+ordering and clearance evidence. Its tail worker traverses the literal
+original remaining subdivision only when that algebra requests it.
+-/
+@[expose] public def fold
+    (empty : ∀ (current : Endpoint)
+      (owner : Owner (polynomial.eval (segment.pointAt current.parameter))),
+      motive (.stop current owner))
+    (step : ∀ (current : Endpoint)
+      (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+      (request : StepRequest) (cached : CachedSource segment current owner request)
+      (ordered : current.parameter ≤ request.endpoint.parameter)
+      (small : ClearSheetContinuation.variationBound segment
+        current.parameter request.endpoint.parameter <
+          (prepared segment current owner request).track.initial.clearance.bound)
+      (remaining : Subdivision segment within request.endpoint
+        (advance segment within current owner request small)),
+      (Unit → motive remaining) → motive (.next current owner request cached ordered small remaining)) :
+    ∀ {current : Endpoint}
+      {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+      (subdivision : Subdivision segment within current owner), motive subdivision
+  | _, _, .stop current owner => empty current owner
+  | _, _, .next current owner request cached ordered small remaining =>
+      step current owner request cached ordered small remaining (fun _ => fold empty step remaining)
+termination_by structural _ _ subdivision => subdivision
+
+end Fold
 
 section
 open Purelib.Polynomial
@@ -1095,7 +1133,9 @@ open Purelib.Polynomial
   | next current request remaining currentEq targetEq ordered ready carries
       tail inductionHypothesis =>
       rw [stationarySubdivision]
-      rw [nextCached_endpoint, castOwner_endpoint,
+      dsimp only
+      rw (config := {transparency := .default})
+        [nextCached_endpoint, castOwner_endpoint,
         inductionHypothesis]
       rfl
 
@@ -1114,7 +1154,9 @@ open Purelib.Polynomial
   | next current request remaining currentEq targetEq ordered ready carries
       tail inductionHypothesis =>
       rw [stationarySubdivision]
-      rw [nextCached_parameterEdges,
+      dsimp only
+      rw (config := {transparency := .default})
+        [nextCached_parameterEdges,
         castOwner_parameterEdges, inductionHypothesis]
       rfl
 
@@ -1247,7 +1289,7 @@ public instance executedMeshSafeDecidable
                       (advanceCached segment within current owner request cached
                         witness) remaining
                   else False)
-                exact ⟨ordered, by simpa only [dif_pos small] using tail⟩
+                exact ⟨ordered, by simpa only [dite_eq_left small] using tail⟩
               · intro safe
                 have right := safe.2
                 change (if witness :
@@ -1258,7 +1300,7 @@ public instance executedMeshSafeDecidable
                     (advanceCached segment within current owner request cached
                       witness) remaining
                 else False) at right
-                simpa only [dif_pos small] using right)
+                simpa only [dite_eq_left small] using right)
         else
           exact isFalse (fun safe => by
             have right := safe.2
@@ -1270,7 +1312,7 @@ public instance executedMeshSafeDecidable
                 (advanceCached segment within current owner request cached
                   witness) remaining
             else False) at right
-            rw [dif_neg small] at right
+            rw [dite_eq_right small] at right
             exact right)
       else
         exact isFalse (fun safe => ordered safe.1)
@@ -1310,7 +1352,7 @@ Each retained prepared cache supplies the next actual owner, and the remaining s
               (advanceCached segment within current owner request cached
                 witness) remaining
           else False) at right
-          simpa only [dif_pos small] using right
+          simpa only [dite_eq_left small] using right
         have canonicalSmall :
             ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
@@ -1333,7 +1375,7 @@ Each retained prepared cache supplies the next actual owner, and the remaining s
               (advanceCached segment within current owner request cached
                 witness) remaining
           else False) at right
-          simp only [dif_neg small] at right
+          simp only [dite_eq_right small] at right
         exact impossible.elim
 
 /-- Certified execution safety makes the attempt return exactly the subdivision constructed from that proof. -/
@@ -1368,10 +1410,10 @@ public theorem trySteps_eq_some_ofExecutedMeshSafe
               (advanceCached segment within current owner request cached
                 witness) remaining
           else False) at right
-          simpa only [dif_pos small] using right
+          simpa only [dite_eq_left small] using right
         rw [trySteps]
         dsimp only
-        rw [dif_pos safe.1, dif_pos small, inductionHypothesis tail]
+        rw [dite_eq_left safe.1, dite_eq_left small, inductionHypothesis tail]
         let canonicalSafe : ExecutedMeshSafe segment within current owner
             (request :: remaining) := by
           change current.parameter <= request.endpoint.parameter ∧
@@ -1383,7 +1425,7 @@ public theorem trySteps_eq_some_ofExecutedMeshSafe
                 (advanceCached segment within current owner request cached
                   witness) remaining
             else False)
-          exact ⟨safe.1, by simpa only [dif_pos small] using tail⟩
+          exact ⟨safe.1, by simpa only [dite_eq_left small] using tail⟩
         have safeEqual : safe = canonicalSafe := Subsingleton.elim _ _
         have outputEqual :
             ofExecutedMeshSafe segment within current owner
@@ -1417,7 +1459,7 @@ public theorem trySteps_eq_some_ofExecutedMeshSafe
               (advanceCached segment within current owner request cached
                 witness) remaining
           else False) at right
-          simp only [dif_neg small] at right
+          simp only [dite_eq_right small] at right
         exact impossible.elim
 
 /-- Construct continuation for a mesh whose variations fit the owner-independent predicted floors.
@@ -1497,7 +1539,7 @@ public theorem trySteps_eq_some_ofFreshMeshSafe
           segment current.parameter request.endpoint.parameter <
             ((CachedSource.canonical segment current prior request).preparedOwner).track.initial.clearance.bound :=
         small
-      simp only [trySteps, dif_pos safe.1, dif_pos cachedSmall]
+      simp only [trySteps, dite_eq_left safe.1, dite_eq_left cachedSmall]
       let nextOwner := advanceCached segment within current prior request
         (CachedSource.canonical segment current prior request) cachedSmall
       have tailSuccess :
@@ -1529,7 +1571,7 @@ public theorem trySteps_eq_some_ofMeshSafe
           segment current.parameter request.endpoint.parameter <
             ((CachedSource.canonical segment current owner request).preparedOwner).track.initial.clearance.bound :=
         safe.2.1
-      simp only [trySteps, dif_pos safe.1, dif_pos cachedSmall]
+      simp only [trySteps, dite_eq_left safe.1, dite_eq_left cachedSmall]
       let nextOwner := advanceCached segment within current owner request
         (CachedSource.canonical segment current owner request) cachedSmall
       have tailSuccess :
@@ -1990,10 +2032,10 @@ public theorem uniformPreparedClearanceFloor_le_freshRequests
   | _current, [] => Fraction.Order.Basic.min_le_right _ _
   | current, endpoint :: remaining => by
       simp only [requestsAtDiameter, FreshMeshPredictedClearanceFloor]
-      apply le_min
+      apply Fraction.Order.Basic.le_min
       · unfold canonicalPredictedClearanceFloor
           canonicalPredictedClearance preparedClearanceLower
-        rw [min_self]
+        rw [Fraction.Order.Basic.min_eq_left (Fraction.Order.Basic.le_refl _)]
         exact uniformPreparedClearanceFloor_le_predicted segment rootDiameter
       · exact uniformPreparedClearanceFloor_le_freshRequests segment
           rootDiameter rootDiameterPositive endpoint remaining
@@ -2013,7 +2055,7 @@ public theorem uniformPreparedClearanceFloor_le_meshRequests
   | [] => Fraction.Order.Basic.min_le_right _ _
   | endpoint :: remaining => by
       simp only [requestsAtDiameter, MeshPredictedClearanceFloor]
-      apply le_min
+      apply Fraction.Order.Basic.le_min
       · exact uniformPreparedClearanceFloor_le_predicted segment rootDiameter
       · exact uniformPreparedClearanceFloor_le_freshRequests segment
           rootDiameter rootDiameterPositive endpoint remaining
@@ -2274,7 +2316,7 @@ public theorem dyadicMeshSafe_of_variation_lt_clearanceFloor
     (rootDiameterPositive : 0 < rootDiameter)
     (ordered : left.parameter <= right.parameter)
     (below :
-      Geometric.Basic.quarterRadius
+      quarterRadius
           (ClearSheetContinuation.variationBound segment
             left.parameter right.parameter) depth <
         dyadicMeshClearanceFloor segment left right owner depth rootDiameter
@@ -2300,7 +2342,7 @@ public theorem dyadicMeshSafe_of_variation_lt_predictedClearanceFloor
     (rootDiameterPositive : 0 < rootDiameter)
     (ordered : left.parameter <= right.parameter)
     (below :
-      Geometric.Basic.quarterRadius
+      quarterRadius
           (ClearSheetContinuation.variationBound segment
             left.parameter right.parameter) depth <
         dyadicMeshPredictedClearanceFloor segment left right owner depth
@@ -2334,7 +2376,7 @@ public theorem sufficientDyadicDepth_variation_lt
     (segment : ClearPath.ClearSegment polynomial ambient start finish)
     (left right : Endpoint) {rootDiameter : Coordinate}
     (rootDiameterPositive : 0 < rootDiameter) :
-    Geometric.Basic.quarterRadius
+    quarterRadius
         (ClearSheetContinuation.variationBound segment
           left.parameter right.parameter)
         (sufficientDyadicDepth segment left right rootDiameter) <
@@ -2345,6 +2387,11 @@ public theorem sufficientDyadicDepth_variation_lt
     0 _ (uniformPreparedClearanceFloor_positive segment rootDiameterPositive)
 
 end
+
+section
+
+-- Keep the original indexed mesh family folded while matching this result.
+attribute [local irreducible] DyadicMeshSafe
 
 open Purelib.Polynomial in
 /-- The selected sufficient depth yields a safe dyadic mesh for ordered endpoints and any original root owner. -/
@@ -2367,6 +2414,8 @@ public theorem sufficientDyadicMeshSafe
     (uniformPreparedClearanceFloor_le_dyadicPredicted segment left right owner
       (sufficientDyadicDepth segment left right rootDiameter) rootDiameter
         rootDiameterPositive)
+
+end
 
 open Purelib.Approximation.Rational in
 open Purelib.Polynomial in
@@ -2451,6 +2500,11 @@ public theorem dyadicMeshSafe_of_accepted
   ofMeshSafe segment within left owner
     (dyadicRequests depth left right rootDiameter rootDiameterPositive) safe
 
+section
+
+-- Match the certificate at the original indexed mesh without expanding it.
+attribute [local irreducible] DyadicMeshSafe
+
 /-- Construct a safe dyadic continuation at the searched sufficient depth for ordered endpoints.
 
 The construction retains the original source owner, exact dyadic requests, and actual prepared caches throughout the
@@ -2470,6 +2524,8 @@ finite continuation. -/
       (sufficientDyadicMeshSafe segment left right owner rootDiameter
         rootDiameterPositive ordered)
 
+end
+
 /-- A dyadic safety certificate makes the attempt return exactly the checked construction. -/
 public theorem tryDyadic_eq_some_checkedDyadic
     {polynomial : GaussianPolynomial} {ambient : Box}
@@ -2486,6 +2542,11 @@ public theorem tryDyadic_eq_some_checkedDyadic
       some (checkedDyadic segment within left right owner depth rootDiameter
         rootDiameterPositive safe) :=
   trySteps_eq_some_ofMeshSafe segment within left owner _ safe
+
+section
+
+-- Keep the exact mesh certificate folded while checking this constructor agreement.
+attribute [local irreducible] DyadicMeshSafe
 
 /-- The attempt at the searched sufficient depth returns exactly the sufficient-depth construction. -/
 public theorem tryDyadic_sufficient_eq_some
@@ -2506,6 +2567,8 @@ public theorem tryDyadic_sufficient_eq_some
       rootDiameterPositive
       (sufficientDyadicMeshSafe segment left right owner rootDiameter
         rootDiameterPositive ordered)
+
+end
 
 end
 
@@ -2664,14 +2727,11 @@ public theorem toClearPath_eq_geometricPath_parameterEdges
   | stop => rfl
   | next current owner request cached ordered small remaining
       inductionHypothesis =>
-      simp only [toClearPath_next, endpoint_next, parameterEdges_next, List.map_cons,
-        ClearSheetContinuation.Subdivision.geometricPath,
-        ClearPath.castFinish_cons]
-      exact congrArg
-        (ClearPath.cons
-          (segment.restrict within current.parameter
-            request.endpoint.parameter current.inside
-              request.endpoint.inside)) inductionHypothesis
+      simp only [toClearPath_next, endpoint_next, parameterEdges_next]
+      let head := segment.restrict within current.parameter request.endpoint.parameter
+        current.inside request.endpoint.inside
+      refine (ClearPath.castFinish_cons head remaining.toClearPath _).trans ?_
+      exact congrArg (ClearPath.cons head) inductionHypothesis
 
 end
 
@@ -2697,6 +2757,11 @@ public theorem castOwner_toClearPath
 section
 open Purelib.Polynomial
 open Purelib.Riemann.Branches
+section
+
+-- Keep scalar arithmetic folded while simplifying the dependent path transport.
+attribute [local irreducible] Fraction.add Fraction.mul
+
 /-- Prepending a cached step prepends its exact segment restriction to the original tail path. -/
 @[simp] public theorem nextCached_toClearPath
     {polynomial : GaussianPolynomial} {ambient : Box}
@@ -2727,13 +2792,16 @@ open Purelib.Riemann.Branches
             left.inside request.endpoint.inside)
           remaining.toClearPath := by
   unfold nextCached
-  simp only [toClearPath_next, endpoint_next, ClearPath.castFinish_cons]
-  apply congrArg (ClearPath.cons
-    (segment.restrict within left.parameter request.endpoint.parameter
-      left.inside request.endpoint.inside))
+  simp only [toClearPath_next, endpoint_next]
+  let head := segment.restrict within left.parameter request.endpoint.parameter
+    left.inside request.endpoint.inside
+  refine (ClearPath.castFinish_cons head _ _).trans ?_
+  apply congrArg (ClearPath.cons head)
   exact castOwner_toClearPath
     (advanceCached_eq_advance segment within left owner request cached
       cachedSmall canonicalSmall) remaining
+
+end
 
 /-- A successful attempt's cleared path equals the geometric path through the exact input request endpoints. -/
 public theorem trySteps_toClearPath_eq_geometricPath
@@ -2787,12 +2855,11 @@ public theorem trySteps_toClearPath_eq_geometricPath
               ((trySteps_endpoint segment within request.endpoint nextOwner
                   remaining recursiveSuccess).trans
                 (finalTarget_requestEndpoints request.endpoint remaining).symm)
-            change computed.toClearPath.castFinish
-                (endpointEqual.trans tailEqual) =
-              ClearSheetContinuation.Subdivision.geometricPath
-                segment within left (requestEndpoints (request :: remaining))
             let head := segment.restrict within left.parameter
               request.endpoint.parameter left.inside request.endpoint.inside
+            change computed.toClearPath.castFinish (endpointEqual.trans tailEqual) =
+              ClearPath.cons head (ClearSheetContinuation.Subdivision.geometricPath
+                segment within request.endpoint (requestEndpoints remaining))
             calc
               computed.toClearPath.castFinish
                     (endpointEqual.trans tailEqual) =
@@ -2815,9 +2882,6 @@ public theorem trySteps_toClearPath_eq_geometricPath
                 exact congrArg (ClearPath.cons head)
                   (inductionHypothesis request.endpoint nextOwner
                     (subdivision := tail) recursiveSuccess)
-              _ = ClearSheetContinuation.Subdivision.geometricPath
-                    segment within left
-                      (requestEndpoints (request :: remaining)) := rfl
         next notSmall => contradiction
       next notOrdered => contradiction
 

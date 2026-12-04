@@ -19,7 +19,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 public import Mathlib.Algebra.Field.Defs
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Algebra.Ring.Nat
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map

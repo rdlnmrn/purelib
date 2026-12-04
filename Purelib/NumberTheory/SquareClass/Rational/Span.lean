@@ -6,7 +6,7 @@ import Purelib.Data.List.Filter
 import Purelib.Data.Bool.Xor
 import Purelib.Data.List.Bool.Xor
 import Purelib.Data.List.Nodup
-import Purelib.Data.Vector.Boolean.Basic
+import Purelib.Data.Vector.Boolean
 import Purelib.LinearAlgebra.Span.Boolean.Basic
 public import Purelib.LinearAlgebra.Span.Boolean.Compute
 import Purelib.NumberTheory.SquareClass.Rational.Basic

@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.SeamAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Polynomial.Rectangle.ClippedExteriorTolerance
 import Purelib.Riemann.Integration.RectangularOwnedTriangulation
 import Purelib.Riemann.Periods.BilinearGridBoundary
@@ -35,10 +34,8 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -50,7 +47,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Tactic.Ring
 import Purelib.Riemann.Integration.RectangularPrimitiveOverlap
-import Purelib.Riemann.Periods.RectangularBilinearCorners
 
 open Purelib.Data.Rat.Fraction.Order
 

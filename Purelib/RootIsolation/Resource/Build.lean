@@ -1,13 +1,13 @@
 module
 import Purelib.Data.Nat.Order
-import all Purelib.Data.Nat.List.Maximum
+import Purelib.Data.Nat.List.Maximum
 
 import Purelib.Algebra.Field.Resource.Magnitude
 import Purelib.Data.List.Map
 
 import Purelib.Data.Rat.Fraction.Resource.Model
 import Purelib.Geometry.Rational.Box.Resource
-import all Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Data
+import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Data
 
 import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Resource
 import Purelib.Polynomial.Dense.Rational.Resource.Magnitude
@@ -24,7 +24,7 @@ import Purelib.Tactic.QuotientFreeOmega
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # RFAP-I calculation-size certificate

@@ -10,7 +10,6 @@ public import Purelib.Approximation.Matrix.Operational.Vector
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Riemann.Periods.PeriodMatrix
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Matrix.Operational.Types
 import Purelib.Data.Gaussian.Basic

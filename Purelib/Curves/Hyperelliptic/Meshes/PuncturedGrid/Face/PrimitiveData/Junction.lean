@@ -9,14 +9,14 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
 import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularPrimitiveOverlap
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual cross-domain primitive anchor drift at a signed junction
 
 The two old primitive/PointReading/Point/Entry caches remain distinct.
@@ -30,7 +30,6 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData.DomainPrimitives
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
@@ -256,9 +255,9 @@ def gap : Canonical :=
 
 /-- The cached original two-model residual formula is an explicit finite increment allowance. -/
 def charge : Rational :=
-  12 * (Geometric.Basic.quarterRadius
+  12 * (quarterRadius
       (leftData.readingCell leftReadings leftFirst).model.bound (leftIndex + 2) +
-    Geometric.Basic.quarterRadius
+    quarterRadius
       (rightData.readingCell rightReadings rightFirst).model.bound (rightIndex + 2)) *
       (prepared.bounds.numeratorUpper * prepared.bounds.inverseUpper) * Norm.Basic.normSq (finish - start)
 

@@ -2,7 +2,6 @@ module
 
 public import Purelib.RationalFunctions.Winding.Circle
 import TestPurelib.Polynomial.Winding.Circle
-import Purelib.System.IO
 
 /-!
 # Independent whole-circle quotient winding regressions
@@ -13,6 +12,10 @@ phase resolution. Signed results include negative winding and cancellation.
 -/
 
 namespace TestPurelib.RationalFunctions.Winding.Circle
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

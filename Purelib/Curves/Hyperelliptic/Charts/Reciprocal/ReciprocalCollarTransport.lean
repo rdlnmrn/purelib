@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.Paths.PreparedPathTrace
@@ -38,7 +37,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Field
@@ -46,7 +44,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Tactic.Ring

@@ -6,7 +6,6 @@ import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -67,14 +66,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Constructive invariance under decoder scale folds
-
-Right multiplication by `S_λ` moves a nonzero scale from an affine tail into
-the first decoder column.  These finite identities are the formal content of
-the scale- and quarter-unit-fold invariance used by the CCL parser.
--/
 
 namespace Purelib.Geometry.Projective.Homography.Scale
 

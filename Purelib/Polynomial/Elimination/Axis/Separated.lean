@@ -5,20 +5,14 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Axis
 public import Purelib.Polynomial.Elimination.Axis.Separated.Replay
 import Purelib.Polynomial.Elimination.Axis.Separated.Eliminant
 import Purelib.Polynomial.Elimination.Separated.Scalar
-import Mathlib.Data.Nat.Basic
 -- The existing public Certificate → Rational.Bezout.Basic → Fraction.Field path exposes Nat.Order.
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Cast
-import Purelib.Data.Gaussian.Cast.Imaginary
-import Purelib.Data.Gaussian.Constants
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 
 /-!

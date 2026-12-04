@@ -8,7 +8,7 @@ public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparati
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
@@ -29,8 +29,6 @@ public import Purelib.Curves.Legendre.PeriodMonodromy
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Core
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Basic

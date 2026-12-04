@@ -10,7 +10,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
 
@@ -25,7 +24,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Point
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §§6.4–6.7: triangle ratio theorems

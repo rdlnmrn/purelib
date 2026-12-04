@@ -6,7 +6,7 @@ import Purelib.Data.List.Membership
 import Purelib.Algebra.NatCast
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
@@ -57,11 +57,11 @@ import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Riemann.Paths.PreparedClearPathModels
 
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone quarterRadius_scale_mono)
 
 public section
 
@@ -500,11 +500,16 @@ path chain. -/
       (_chain : SwitchedPathChain parents (start := start) (finish := finish))
       (blocks : SynchronizedDirectBlockRefinement depth rootDiameter parents),
       SwitchedPathChain blocks.children (start := start) (finish := finish)
-  | _, _, [], _, _, .nil point, .nil => .nil point
-  | _, _, _ :: _, _, _, .edge _ tail, .cons block _ _ remaining =>
-      (ofDirectPathChain block.chain).append (refined tail remaining)
-  | _, _, _, _, _, .stationary coordinate sheet tail, blocks =>
+  | _, _, _, _, _, .nil point => fun blocks => by
+      cases blocks
+      exact .nil point
+  | _, _, _, _, _, .edge _ tail => fun blocks => by
+      cases blocks with
+      | cons block _ _ remaining =>
+          exact (ofDirectPathChain block.chain).append (refined tail remaining)
+  | _, _, _, _, _, .stationary coordinate sheet tail => fun blocks =>
       .stationary coordinate sheet (refined tail blocks)
+termination_by structural _ _ _ _ _ chain => chain
 
 /-- Appending switched chains adds their stationary switch counts. -/
 @[simp] theorem switchCount_append {genus : Nat}
@@ -515,15 +520,15 @@ path chain. -/
       (left : SwitchedPathChain first (start := start) (finish := middle))
       (right : SwitchedPathChain second (start := middle) (finish := finish)),
       (left.append right).switchCount = left.switchCount + right.switchCount
-  | [], _, _, _, _, .nil _, _right => by
-      simp only [append, switchCount, Nat.zero_add]
-      rfl
+  | [], _, _, _, _, .nil _, right => by
+      rewrite [append.eq_1, switchCount.eq_1]
+      exact (Nat.zero_add right.switchCount).symm
   | _ :: _, _, _, _, _, .edge _ tail, right => by
-      simp only [append, switchCount]
+      rewrite [append.eq_2, switchCount.eq_2, switchCount.eq_2]
       exact switchCount_append tail right
   | _, _, _, _, _, .stationary _ _ tail, right => by
-      simp only [append, switchCount, switchCount_append tail right]
-      omega
+      rewrite [append.eq_3, switchCount.eq_3, switchCount.eq_3, switchCount_append tail right]
+      exact Nat.add_right_comm tail.switchCount right.switchCount 1
 
 /-- A chain read from direct edges contains no stationary switches. -/
 @[simp] theorem switchCount_ofDirectPathChain {genus : Nat}
@@ -551,7 +556,7 @@ path chain. -/
       (chain.refined blocks).switchCount = chain.switchCount
   | _, _, [], _, _, .nil _, .nil => rfl
   | _, _, _ :: _, _, _, .edge _ tail, .cons block _ _ remaining => by
-      simp only [refined, switchCount]
+      change ((ofDirectPathChain block.chain).append (tail.refined remaining)).switchCount = tail.switchCount
       calc
         ((ofDirectPathChain block.chain).append
               (tail.refined remaining)).switchCount =
@@ -621,22 +626,13 @@ theorem recastCells_totalWeightedAllowance {genus : Nat}
   | [], _, _, .nil _ => rfl
   | _parent :: remaining, _, _, .edge _ tail => by
       have tailEqual := recastCells_totalWeightedAllowance target tail
-      change
-        (tail.recastCells target).foldr
-            (fun cell total => cell.weightedAllowance + total) 0 =
-          ((remaining.map
-            (PreparedEdgeRecasting.recastCenteredEdge
-              target)).map
-                PreparedSubdivisionModelCore.CenteredEdge.model).foldr
-            (fun cell total => cell.weightedAllowance + total) 0 at tailEqual
       simp only [recastCells, List.map,
-        Basic.PathModel.totalWeightedAllowance,
-        List.foldr_cons]
+        Basic.PathModel.totalWeightedAllowance_cons]
       rw [tailEqual]
   | _, _, _, .stationary coordinate _sheet tail => by
       simp only [recastCells,
-        Basic.PathModel.totalWeightedAllowance,
-        List.foldr_cons, stationaryModel_weightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_cons,
+        stationaryModel_weightedAllowance,
         Fraction.Field.zero_add]
       exact recastCells_totalWeightedAllowance target tail
 
@@ -661,22 +657,13 @@ theorem recastCells_integralSample {genus : Nat}
   | [], _, _, .nil _ => rfl
   | _parent :: remaining, _, _, .edge _ tail => by
       have tailEqual := recastCells_integralSample target tail
-      change
-        (tail.recastCells target).foldr
-            (fun cell total => cell.integralSample + total) 0 =
-          ((remaining.map
-            (PreparedEdgeRecasting.recastCenteredEdge
-              target)).map
-                PreparedSubdivisionModelCore.CenteredEdge.model).foldr
-            (fun cell total => cell.integralSample + total) 0 at tailEqual
       simp only [recastCells, List.map,
-        Basic.PathModel.integralSample,
-        List.foldr_cons]
+        Basic.PathModel.integralSample_cons]
       rw [tailEqual]
   | _, _, _, .stationary coordinate _sheet tail => by
       simp only [recastCells,
-        Basic.PathModel.integralSample,
-        List.foldr_cons, stationaryModel_integralSample,
+        Basic.PathModel.integralSample_cons,
+        stationaryModel_integralSample,
         Basic.zero_add]
       exact recastCells_integralSample target tail
 
@@ -695,19 +682,13 @@ theorem cells_integralSample {genus : Nat}
   | [], _, _, .nil _ => rfl
   | _parent :: remaining, _, _, .edge _ tail => by
       have tailEqual := cells_integralSample tail
-      change
-        tail.cells.foldr (fun cell total => cell.integralSample + total) 0 =
-          (remaining.map
-            PreparedSubdivisionModelCore.CenteredEdge.model).foldr
-              (fun cell total => cell.integralSample + total) 0 at tailEqual
       simp only [cells, List.map,
-        Basic.PathModel.integralSample,
-        List.foldr_cons]
+        Basic.PathModel.integralSample_cons]
       rw [tailEqual]
   | _, _, _, .stationary coordinate _sheet tail => by
       simp only [cells,
-        Basic.PathModel.integralSample,
-        List.foldr_cons, stationaryModel_integralSample,
+        Basic.PathModel.integralSample_cons,
+        stationaryModel_integralSample,
         Basic.zero_add]
       exact cells_integralSample tail
 
@@ -729,19 +710,13 @@ theorem cells_totalWeightedAllowance {genus : Nat}
   | [], _, _, .nil _ => rfl
   | _parent :: remaining, _, _, .edge _ tail => by
       have tailEqual := cells_totalWeightedAllowance tail
-      change
-        tail.cells.foldr (fun cell total => cell.weightedAllowance + total) 0 =
-          (remaining.map
-            PreparedSubdivisionModelCore.CenteredEdge.model).foldr
-              (fun cell total => cell.weightedAllowance + total) 0 at tailEqual
       simp only [cells, List.map,
-        Basic.PathModel.totalWeightedAllowance,
-        List.foldr_cons]
+        Basic.PathModel.totalWeightedAllowance_cons]
       rw [tailEqual]
   | _, _, _, .stationary coordinate _sheet tail => by
       simp only [cells,
-        Basic.PathModel.totalWeightedAllowance,
-        List.foldr_cons, stationaryModel_weightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_cons,
+        stationaryModel_weightedAllowance,
         Fraction.Field.zero_add]
       exact cells_totalWeightedAllowance tail
 
@@ -776,8 +751,7 @@ theorem cells_aggregateAllowance_le_switchFactor {genus : Nat}
   rw [cells_length, cells_totalWeightedAllowance]
   cases parents with
   | nil =>
-      unfold Basic.PathModel.totalWeightedAllowance
-      simp only [List.map, List.length_nil, List.foldr_nil,
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr, List.map, List.length_nil, List.foldr_nil,
         Fraction.Field.mul_zero_direct]
       exact le_rfl
   | cons parent remaining =>
@@ -898,8 +872,7 @@ theorem recastCells_aggregateAllowance_le_switchFactor {genus : Nat}
   cases parents with
   | nil =>
       unfold Basic.PathModel.aggregateAllowance
-        Basic.PathModel.totalWeightedAllowance
-      simp only [List.map, List.length_nil, List.foldr_nil,
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr, List.map, List.length_nil, List.foldr_nil,
         Fraction.Field.mul_zero_direct]
       exact le_rfl
   | cons parent remaining =>
@@ -1077,11 +1050,11 @@ preserved. -/
         rfl
       subst target
       change _ ≤ (if source.index = source.index then bound else _)
-      rewrite [if_pos (Eq.refl source.index)]
+      rewrite [ite_eq_left (Eq.refl source.index)]
       exact boundLe
     else
       change _ ≤ (if target.index = source.index then bound else _)
-      rewrite [if_neg equal]
+      rewrite [ite_eq_right equal]
       exact state.initialAllowance_le target
 
 /-- Every target differential model has one cell per parent edge and stationary switch. -/
@@ -1287,15 +1260,14 @@ theorem refineAccurately_modelAllowance_le {genus : Nat}
 /-! ### A total common-geometry switched schedule -/
 
 section
-open Purelib.Approximation.Rational
 /-- The fixed positive geometric slack at scale one and stage four. -/
 @[expose] def scheduleSlack : Coordinate :=
-  Geometric.Basic.quarterRadius 1 4
+  quarterRadius 1 4
 
 /-- The fixed schedule slack is strictly positive. -/
 theorem scheduleSlack_positive : 0 < scheduleSlack := by
   unfold scheduleSlack
-  exact Geometric.Basic.quarterRadius_pos (by decide) 4
+  exact quarterRadius_pos (by decide) 4
 
 end
 
@@ -1393,14 +1365,13 @@ theorem scheduleBase_positive {genus : Nat}
     scheduleSlack_positive
 
 section
-open Purelib.Approximation.Rational
 /-- The geometric allowance target at the successor of the given stage. -/
 @[expose] def scheduleTarget {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     {source : Differentials.Basic.Differential genus}
     (initial : DirectSwitchedState curve source)
     (targets : List (Differentials.Basic.Differential genus)) (index : Nat) : Coordinate :=
-  Geometric.Basic.quarterRadius (initial.scheduleBase targets) (index + 1)
+  quarterRadius (initial.scheduleBase targets) (index + 1)
 
 /-- Every retained stage target is strictly positive. -/
 theorem scheduleTarget_positive {genus : Nat}
@@ -1409,7 +1380,7 @@ theorem scheduleTarget_positive {genus : Nat}
     (initial : DirectSwitchedState curve source)
     (targets : List (Differentials.Basic.Differential genus)) (index : Nat) :
     0 < initial.scheduleTarget targets index :=
-  Geometric.Basic.quarterRadius_pos
+  quarterRadius_pos
     (initial.scheduleBase_positive targets) (index + 1)
 
 end
@@ -1801,7 +1772,6 @@ theorem initialFlatModelAllowance_le_base {genus : Nat}
         (le_add_of_nonneg_right scheduleSlack_positive.le)
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Integration.Polynomial.Gaussian.Path
 /-- Every requested flat model meets the geometric allowance bound at its exact stage. -/
 theorem flatModel_allowance_le {genus : Nat}
@@ -1812,10 +1782,10 @@ theorem flatModel_allowance_le {genus : Nat}
     (differential : Differentials.Basic.Differential genus) (member : differential ∈ targets) :
     forall index,
       (initial.flatModel targets differential index).aggregateAllowance <=
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (initial.scheduleBase targets) index
   | 0 => by
-      simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      simpa only [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct] using
           initial.initialFlatModelAllowance_le_base targets differential member
   | index + 1 => by
@@ -1839,7 +1809,7 @@ theorem flatRefinementStep_comparisonAllowance_le {genus : Nat}
     (index : Nat) :
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance (initial.flatRefinementStep
       targets differential index)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * initial.scheduleBase targets) index := by
   let result := initial.scheduledRefinement targets index
   have comparisonBound := result.comparisonAllowance_le differential member
@@ -1850,29 +1820,29 @@ theorem flatRefinementStep_comparisonAllowance_le {genus : Nat}
       (show (0 : Coordinate) <= 2 by decide)
   have targetLeParent :
       initial.scheduleTarget targets index <=
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (initial.scheduleBase targets) index :=
     quarterRadius_antitone
       (initial.scheduleBase_positive targets).le (Nat.le_succ index)
   change
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance (result.compatible
       differential)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * initial.scheduleBase targets) index
   calc
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance (result.compatible
       differential)) <=
         2 * (initial.flatModel targets differential index).aggregateAllowance +
           initial.scheduleTarget targets index := comparisonBound
-    _ <= 2 * Geometric.Basic.quarterRadius
+    _ <= 2 * quarterRadius
             (initial.scheduleBase targets) index +
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (initial.scheduleBase targets) index :=
       add_le_add doubledParent targetLeParent
-    _ = Geometric.Basic.quarterRadius
+    _ = quarterRadius
         (3 * initial.scheduleBase targets) index := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 end
@@ -2187,12 +2157,12 @@ come from the exact flat models. -/
                 (initial.flatModel targets differential index).aggregateAllowance := by
             unfold factor SwitchedPathChain.switchFactor
             rw [initial.refinementStates_switchCount targets index]
-          _ <= factor * Geometric.Basic.quarterRadius
+          _ <= factor * quarterRadius
                 flat.errorScale index := scaledFlat
-          _ = Geometric.Basic.quarterRadius
+          _ = quarterRadius
               (factor * flat.errorScale) index := by
-            rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-              Geometric.Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow]
             ring1
       later_close := by
         intro earlier later order
@@ -2200,24 +2170,24 @@ come from the exact flat models. -/
           initial.model_integralSample_eq_flatModel targets differential]
         have flatClose := flat.later_close (earlier := earlier) (later := later) order
         rw [← Norm.Basic.normSq_eq_canonical]
-        have radiusNonnegative := Geometric.Basic.quarterRadius_nonneg
+        have radiusNonnegative := quarterRadius_nonneg
           flat.errorScale_nonneg earlier
         calc
           Norm.Basic.normSq
               ((initial.flatModel targets differential later).integralSample -
                 (initial.flatModel targets differential earlier).integralSample) <=
-              Geometric.Basic.quarterRadius flat.errorScale earlier :=
+              quarterRadius flat.errorScale earlier :=
             (Norm.Basic.normSq_eq_canonical _).trans_le flatClose
-          _ = 1 * Geometric.Basic.quarterRadius flat.errorScale earlier := by
+          _ = 1 * quarterRadius flat.errorScale earlier := by
             ring1
           _ <= factor *
-                Geometric.Basic.quarterRadius flat.errorScale earlier :=
+                quarterRadius flat.errorScale earlier :=
             Arithmetic.mul_le_mul_of_nonneg_right_direct
               oneLeFactor radiusNonnegative
-          _ = Geometric.Basic.quarterRadius
+          _ = quarterRadius
               (factor * flat.errorScale) earlier := by
-            rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-              Geometric.Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow]
             ring1
       centerBound := flat.centerBound
       centerBound_nonneg := flat.centerBound_nonneg
@@ -2266,13 +2236,12 @@ theorem sourceScheduleBase_positive {genus : Nat}
     scheduleSlack_positive
 
 section
-open Purelib.Approximation.Rational
 /-- The source-only geometric target at the successor stage. -/
 @[expose] def sourceScheduleTarget {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     {source : Differentials.Basic.Differential genus}
     (initial : DirectSwitchedState curve source) (index : Nat) : Coordinate :=
-  Geometric.Basic.quarterRadius initial.sourceScheduleBase (index + 1)
+  quarterRadius initial.sourceScheduleBase (index + 1)
 
 /-- Every source-only stage target is strictly positive. -/
 theorem sourceScheduleTarget_positive {genus : Nat}
@@ -2280,7 +2249,7 @@ theorem sourceScheduleTarget_positive {genus : Nat}
     {source : Differentials.Basic.Differential genus}
     (initial : DirectSwitchedState curve source) (index : Nat) :
     0 < initial.sourceScheduleTarget index :=
-  Geometric.Basic.quarterRadius_pos
+  quarterRadius_pos
     initial.sourceScheduleBase_positive (index + 1)
 
 end
@@ -2362,7 +2331,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path in
   exact (initial.sourceScheduledRefinement index).blocks.toCompatibleChildren
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Integration.Polynomial.Gaussian.Path
 /-- Every flat source model meets its stage's geometric allowance bound. -/
 theorem sourceFlatModel_allowance_le {genus : Nat}
@@ -2371,10 +2339,10 @@ theorem sourceFlatModel_allowance_le {genus : Nat}
     (initial : DirectSwitchedState curve source) :
     forall index,
       (initial.sourceFlatModel index).aggregateAllowance <=
-        Geometric.Basic.quarterRadius initial.sourceScheduleBase index
+        quarterRadius initial.sourceScheduleBase index
   | 0 => by
       unfold sourceFlatModel sourceRefinementStates sourceScheduleBase
-      simp only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      simp only [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct]
       calc
         (Basic.PathModel.mk
@@ -2406,7 +2374,7 @@ theorem sourceFlatRefinementStep_comparisonAllowance_le {genus : Nat}
     (initial : DirectSwitchedState curve source) (index : Nat) :
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance
       (initial.sourceFlatRefinementStep index)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * initial.sourceScheduleBase) index := by
   have comparisonBound :=
     (initial.sourceScheduledRefinement index).comparisonAllowanceChildren_le
@@ -2415,7 +2383,7 @@ theorem sourceFlatRefinementStep_comparisonAllowance_le {genus : Nat}
     Arithmetic.mul_le_mul_of_nonneg_left_direct parentBound
       (show (0 : Coordinate) <= 2 by decide)
   have targetLeParent : initial.sourceScheduleTarget index <=
-      Geometric.Basic.quarterRadius initial.sourceScheduleBase index :=
+      quarterRadius initial.sourceScheduleBase index :=
     quarterRadius_antitone
       initial.sourceScheduleBase_positive.le (Nat.le_succ index)
   calc
@@ -2423,15 +2391,15 @@ theorem sourceFlatRefinementStep_comparisonAllowance_le {genus : Nat}
       (initial.sourceFlatRefinementStep index)) <=
         2 * (initial.sourceFlatModel index).aggregateAllowance +
           initial.sourceScheduleTarget index := comparisonBound
-    _ <= 2 * Geometric.Basic.quarterRadius
+    _ <= 2 * quarterRadius
             initial.sourceScheduleBase index +
-          Geometric.Basic.quarterRadius
+          quarterRadius
             initial.sourceScheduleBase index :=
       add_le_add doubledParent targetLeParent
-    _ = Geometric.Basic.quarterRadius
+    _ = quarterRadius
         (3 * initial.sourceScheduleBase) index := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 end
@@ -2458,7 +2426,7 @@ scale. -/
     calc
       (initial.sourceFlatModel 0).aggregateAllowance <=
           initial.sourceScheduleBase := by
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+        simpa only [quarterRadius_eq_mul_pow, pow_zero,
           Fraction.Field.mul_one_direct] using
             initial.sourceFlatModel_allowance_le 0
       _ = 1 * initial.sourceScheduleBase := by ring1
@@ -2641,7 +2609,7 @@ theorem push_get {initial : Thunk (DirectSwitchedState curve source)} {count : N
   | empty => exact (Nat.not_lt_zero index within).elim
   | snoc prior entry equal =>
       change (if old : index < _ then _ else _) = _
-      rw [dif_pos within]
+      rw [dite_eq_left within]
 
 /-- Extending the cache preserves every earlier cached thunk exactly. -/
 theorem extend_get {initial : Thunk (DirectSwitchedState curve source)} {count : Nat}
@@ -2781,12 +2749,12 @@ flat allowances and comparisons while preserving the sample bound. -/
           _ = factor * (initial.sourceFlatModel index).aggregateAllowance := by
             unfold factor SwitchedPathChain.switchFactor
             rw [initial.sourceRefinementStates_switchCount index]
-          _ <= factor * Geometric.Basic.quarterRadius
+          _ <= factor * quarterRadius
                 flat.errorScale index := scaledFlat
-          _ = Geometric.Basic.quarterRadius
+          _ = quarterRadius
               (factor * flat.errorScale) index := by
-            rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-              Geometric.Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow]
             ring1
       later_close := by
         intro earlier later order
@@ -2795,24 +2763,24 @@ flat allowances and comparisons while preserving the sample bound. -/
           initial.sourceModel_integralSample_eq_flatModel]
         have flatClose := flat.later_close (earlier := earlier) (later := later) order
         rw [← Norm.Basic.normSq_eq_canonical]
-        have radiusNonnegative := Geometric.Basic.quarterRadius_nonneg
+        have radiusNonnegative := quarterRadius_nonneg
           flat.errorScale_nonneg earlier
         calc
           Norm.Basic.normSq
               ((initial.sourceFlatModel later).integralSample -
                 (initial.sourceFlatModel earlier).integralSample) <=
-              Geometric.Basic.quarterRadius flat.errorScale earlier :=
+              quarterRadius flat.errorScale earlier :=
             (Norm.Basic.normSq_eq_canonical _).trans_le flatClose
-          _ = 1 * Geometric.Basic.quarterRadius flat.errorScale earlier := by
+          _ = 1 * quarterRadius flat.errorScale earlier := by
             ring1
           _ <= factor *
-                Geometric.Basic.quarterRadius flat.errorScale earlier :=
+                quarterRadius flat.errorScale earlier :=
             Arithmetic.mul_le_mul_of_nonneg_right_direct
               oneLeFactor radiusNonnegative
-          _ = Geometric.Basic.quarterRadius
+          _ = quarterRadius
               (factor * flat.errorScale) earlier := by
-            rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-              Geometric.Basic.quarterRadius_eq_mul_pow]
+            rw [quarterRadius_eq_mul_pow,
+              quarterRadius_eq_mul_pow]
             ring1
       centerBound := flat.centerBound
       centerBound_nonneg := flat.centerBound_nonneg
@@ -3016,13 +2984,14 @@ private theorem totalWeightedAllowance_append
   induction first with
   | nil =>
       simp only [List.nil_append,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil]
       rw [zero_add]
   | cons cell remaining inductionHypothesis =>
       simp only [List.cons_append,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons]
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at inductionHypothesis
       change
         (remaining ++ second).foldr
             (fun model total => model.weightedAllowance + total) 0 =
@@ -3301,8 +3270,8 @@ theorem bridgeState_sourceAllowance_le {genus : Nat}
     (data : PreparedCycleModels.PreparedDoublePath curve) :
     (bridgeState curve source data).chain.switchCount = 2 := by
   unfold bridgeState
-  simp only [SwitchedPathChain.switchCount_append,
-    SwitchedPathChain.switchCount_ofCenteredPathChain]
+  repeat' rewrite (config := {transparency := .default}) [SwitchedPathChain.switchCount_append]
+  repeat' rewrite (config := {transparency := .default}) [SwitchedPathChain.switchCount_ofCenteredPathChain]
   rfl
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -3584,8 +3553,8 @@ theorem boundaryState_sourceAllowance_le {genus : Nat}
     (data : PreparedCycleModels.PreparedBoundaryDoublePath curve) :
     (boundaryState curve source data).chain.switchCount = 2 := by
   unfold boundaryState
-  simp only [SwitchedPathChain.switchCount_append,
-    SwitchedPathChain.switchCount_ofCenteredPathChain]
+  repeat' rewrite (config := {transparency := .default}) [SwitchedPathChain.switchCount_append]
+  repeat' rewrite (config := {transparency := .default}) [SwitchedPathChain.switchCount_ofCenteredPathChain]
   rfl
 
 /-- Count the retained prepared path steps of a bridge or finite-cut cycle. -/
@@ -4258,7 +4227,7 @@ conditional, so this field reads the supplied original source bound. -/
     (compactCycleState curve source data).initialAllowanceBound source =
       cycleSourceAggregateBound source data := by
   unfold compactCycleState DirectSwitchedState.withSourceAllowanceBound
-  exact if_pos (Eq.refl source.index)
+  exact ite_eq_left (Eq.refl source.index)
 
 /-- The compact state's singleton-source base equals the exact retained cycle schedule base. -/
 theorem compactCycleState_scheduleBase_singleton {genus : Nat}
@@ -4759,7 +4728,7 @@ theorem extend_model_of_lt {genus : Nat}
     (cache.extend extra).model index = cache.model index := by
   have extendedWithin : index < count + extra :=
     within.trans_le (Nat.le_add_right count extra)
-  simp only [model, extend, dif_pos extendedWithin, dif_pos within]
+  simp only [model, extend, dite_eq_left extendedWithin, dite_eq_left within]
   rw [cache.refinements.extend_get index within extra]
 
 end CompactSourceCache
@@ -4792,33 +4761,33 @@ preflight constants without replacing the geometric sequence. -/
           cycleSourceErrorScale_nonnegative curve source data
       modelAllowance_le := by
         intro index
-        change _ <= Geometric.Basic.quarterRadius
+        change _ <= quarterRadius
           (cycleSourceErrorScale source data) index
         calc
-          _ <= Geometric.Basic.quarterRadius original.errorScale index :=
+          _ <= quarterRadius original.errorScale index :=
             original.modelAllowance_le index
-          _ = Geometric.Basic.quarterRadius
+          _ = quarterRadius
               (cycleSourceExactErrorScale source data) index := by
             rewrite [compactCycleState_sourceIntegral_errorScale curve source data
               member]
             exact Eq.refl _
-          _ <= Geometric.Basic.quarterRadius
+          _ <= quarterRadius
               (cycleSourceErrorScale source data) index :=
             quarterRadius_scale_mono
               (cycleSourceExactErrorScale_le_preflight source data) index
       later_close := by
         intro earlier later order
-        change _ <= Geometric.Basic.quarterRadius
+        change _ <= quarterRadius
           (cycleSourceErrorScale source data) earlier
         calc
-          _ <= Geometric.Basic.quarterRadius original.errorScale earlier :=
+          _ <= quarterRadius original.errorScale earlier :=
             original.later_close order
-          _ = Geometric.Basic.quarterRadius
+          _ = quarterRadius
               (cycleSourceExactErrorScale source data) earlier := by
             rewrite [compactCycleState_sourceIntegral_errorScale curve source data
               member]
             exact Eq.refl _
-          _ <= Geometric.Basic.quarterRadius
+          _ <= quarterRadius
               (cycleSourceErrorScale source data) earlier :=
             quarterRadius_scale_mono
               (cycleSourceExactErrorScale_le_preflight source data) earlier
@@ -4843,20 +4812,20 @@ preflight constants without replacing the geometric sequence. -/
           calc
             Norm.Basic.normSq
                 (current - initial) <=
-              Geometric.Basic.quarterRadius original.errorScale 0 :=
+              quarterRadius original.errorScale 0 :=
                 (Norm.Basic.normSq_eq_canonical _).trans_le
                   (original.later_close (earlier := 0) (later := index) (Nat.zero_le index))
-            _ = Geometric.Basic.quarterRadius
+            _ = quarterRadius
                 (cycleSourceExactErrorScale source data) 0 := by
               rewrite [compactCycleState_sourceIntegral_errorScale curve source data
                 member]
               exact Eq.refl _
-            _ <= Geometric.Basic.quarterRadius
+            _ <= quarterRadius
                 (cycleSourceErrorScale source data) 0 :=
               quarterRadius_scale_mono
                 (cycleSourceExactErrorScale_le_preflight source data) 0
             _ <= cycleSourceErrorScale source data :=
-              Geometric.Basic.quarterRadius_le_scale
+              quarterRadius_le_scale
                 (cycleSourceErrorScale_nonnegative curve source data) 0
         have initialBound :
             Norm.Basic.normSq initial <=

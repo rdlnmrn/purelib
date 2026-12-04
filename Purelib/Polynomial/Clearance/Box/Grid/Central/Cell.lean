@@ -4,7 +4,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction
 meta import Purelib.Elab.ConstructiveInjectivity

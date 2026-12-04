@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Arithmetic
@@ -25,7 +24,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free Newton winding transfer

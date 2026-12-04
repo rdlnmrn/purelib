@@ -2,7 +2,6 @@ module
 public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Recurrence.Spread.Basic
@@ -336,16 +335,6 @@ end
 
 section
 public section
-
-/-!
-# Divine Proportions, Chapter 26: Platonic solids
-
-All five face-spread computations are recorded by one denominator-cleared
-isosceles-triangle certificate.  Exercise 26.1 is proved directly from three
-displayed edge vectors.  Exercise 26.4 uses a uniformly scaled standard
-icosahedron, so its coordinates are polynomial in a supplied witness
-`root²=5` and contain no selected irrational or completed field.
--/
 
 namespace Purelib.Polynomial.Recurrence.Spread.Roots.Five.Radical
 

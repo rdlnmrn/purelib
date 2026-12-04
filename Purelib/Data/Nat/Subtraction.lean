@@ -29,12 +29,14 @@ The retained inequality prevents natural subtraction from truncating the
 original number below the subtrahend. -/
 public theorem add_sub_of_le : ∀ {left right : Nat}, left ≤ right →
     left + (right - left) = right
-  | 0, right, _ => by
-      rw [Nat.sub_zero, Nat.zero_add]
-  | left + 1, 0, bound => False.elim (Nat.not_succ_le_zero left bound)
-  | left + 1, right + 1, bound => by
-      rw [Nat.succ_sub_succ, Nat.succ_add]
-      exact congrArg Nat.succ (add_sub_of_le (Nat.le_of_succ_le_succ bound))
+  | .zero, right, _ =>
+      (congrArg (fun tail => 0 + tail) (Nat.sub_zero right)).trans (Nat.zero_add right)
+  | .succ left, .zero, bound => False.elim (Nat.not_succ_le_zero left bound)
+  | .succ left, .succ right, bound =>
+      (congrArg (fun tail => left.succ + tail) (Nat.succ_sub_succ right left)).trans <|
+        (Nat.succ_add left (right - left)).trans <|
+          congrArg Nat.succ (add_sub_of_le (Nat.le_of_succ_le_succ bound))
+termination_by structural left _ _ => left
 
 /-- A bounded subtraction preserves the corresponding strict sum bound.
 

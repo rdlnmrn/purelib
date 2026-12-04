@@ -1,7 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.CCL.Prefix.Observation
 import Purelib.Approximation.CCL.Prefix.Sensitivity
@@ -29,7 +27,7 @@ open Purelib.Approximation.CCL
 open Purelib.Data.CCL.Encoding.Cylinder.Basic (Realizes)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite transport couplings from CCL prefixes

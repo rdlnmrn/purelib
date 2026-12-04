@@ -2,10 +2,8 @@ module
 
 public import Purelib.Algebra.Field.ExplicitField
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.List.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib

@@ -4,22 +4,12 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Distribution.Conditioning.Moments
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Moments.Basic
 public import Purelib.Measure.Distribution.Partition.ConditionalExpectation
 import Purelib.Measure.Distribution.Partition.Positive
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Distribution.Partition.Expectation
@@ -200,13 +190,6 @@ end Purelib.Measure
 
 end
 section
-/-!
-# Finite laws of total second moment and variance
-
-The usual conditional moment decompositions are exact rational identities
-over an explicitly displayed positive event partition.  Every conditional
-mean and variance is computed from finite weighted lists.
--/
 
 public section
 

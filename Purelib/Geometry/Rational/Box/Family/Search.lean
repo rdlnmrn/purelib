@@ -49,11 +49,11 @@ theorem findContainingBoxIndex_sound
   | nil => exact Fin.elim0 index
   | cons head tail inductionHypothesis =>
       by_cases headContains : head.Contains point
-      · rw [findContainingBoxIndex, if_pos headContains] at found
+      · rw [findContainingBoxIndex, ite_eq_left headContains] at found
         have indexZero : index = 0 := Option.some.inj found.symm
         subst index
         exact headContains
-      · rw [findContainingBoxIndex, if_neg headContains] at found
+      · rw [findContainingBoxIndex, ite_eq_right headContains] at found
         cases recursive : findContainingBoxIndex tail point with
         | none => rw [recursive] at found; contradiction
         | some tailIndex =>
@@ -72,9 +72,9 @@ theorem findContainingBoxIndex_none
   | nil => intro index; exact Fin.elim0 index
   | cons head tail inductionHypothesis =>
       by_cases headContains : head.Contains point
-      · rw [findContainingBoxIndex, if_pos headContains] at found
+      · rw [findContainingBoxIndex, ite_eq_left headContains] at found
         contradiction
-      · rw [findContainingBoxIndex, if_neg headContains] at found
+      · rw [findContainingBoxIndex, ite_eq_right headContains] at found
         cases recursive : findContainingBoxIndex tail point with
         | some index => rw [recursive] at found; contradiction
         | none =>

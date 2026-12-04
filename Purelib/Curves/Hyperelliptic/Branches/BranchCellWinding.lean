@@ -23,7 +23,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Polynomial.Geometry.Grid.CellSeparation
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement

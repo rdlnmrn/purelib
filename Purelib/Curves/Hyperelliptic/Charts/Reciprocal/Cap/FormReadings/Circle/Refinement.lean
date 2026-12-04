@@ -8,6 +8,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Compatible refinements of actual observed cap-form circle cells
 
 The original whole banks supply their own requested coefficient readings.
@@ -50,6 +51,96 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2}
   {actual : { value : RationalCurve // value = circle base }}
 
+/-- The original coarse observation and uniform separation determine the actual cell scale. -/
+@[expose] def allowanceScaleFor
+    (separation : Fraction.Rational)
+    {anchorLeft anchorRight : Endpoint}
+    (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1) :
+    Fraction.Rational :=
+  8 * (32 * (1 + 1) + 4 * separation * (4 + 1)) +
+    2 * (40 * magnitudeBoundFor separation anchor) + 1
+
+/-- The original cell scale is nonnegative from a nonnegative uniform separation. -/
+theorem allowanceScaleFor_nonnegative
+    (separation : Fraction.Rational) (nonnegative : 0 ≤ separation)
+    {anchorLeft anchorRight : Endpoint}
+    (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1) :
+    0 ≤ allowanceScaleFor separation anchor := by
+  have first : 0 ≤ 8 * (32 * (1 + 1) + 4 * separation * (4 + 1)) :=
+    Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 8)
+    (add_nonneg
+      (Arithmetic.mul_nonneg_direct
+        (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le (by decide))
+      (Arithmetic.mul_nonneg_direct
+        (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 4)
+          nonnegative) (by decide)))
+  have last : 0 ≤ 2 * (40 * magnitudeBoundFor separation anchor) :=
+    Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 2)
+    (Arithmetic.mul_nonneg_direct
+      (Fraction.Cast.Order.natCast_pos_direct (n := 40) (by decide)).le
+      (magnitudeBoundFor_nonnegative separation nonnegative anchor))
+  exact add_nonneg (add_nonneg first last) (by decide)
+
+/-- Consecutive actual readings meet their cell scale from the supplied canonical variation. -/
+theorem get_integrand_refinement_leWith
+    (nonzero : base ≠ 0)
+    (variation : Variation (differential := differential) (cap := cap) (unitBound := unitBound)
+      (collarBound := collarBound) (actual := actual) nonzero)
+    {anchorLeft anchorRight firstLeft firstRight lastLeft lastRight : Endpoint}
+    (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1)
+    (anchorCanonical : anchor =
+      readings differential cap base nonzero unitBound collarBound actual 0 anchorLeft anchorRight 1 (by decide))
+    {firstDepth lastDepth : Nat} (precision : Fraction.Rational) (positive : 0 < precision)
+    (unitPrecision : precision ≤ 1)
+    (first : Readings differential cap base unitBound collarBound actual firstDepth firstLeft firstRight precision)
+    (last : Readings differential cap base unitBound collarBound actual lastDepth lastLeft lastRight (precision / 4))
+    (firstCanonical : first = readings differential cap base nonzero unitBound collarBound actual
+      firstDepth firstLeft firstRight precision positive)
+    (lastCanonical : last = readings differential cap base nonzero unitBound collarBound actual
+      lastDepth lastLeft lastRight (precision / 4) (Fraction.Order.Field.div_pos_direct positive (by decide)))
+    (firstIndex : Fin (dyadicEdges firstDepth firstLeft firstRight).length)
+    (lastIndex : Fin (dyadicEdges lastDepth lastLeft lastRight).length)
+    (movement :
+      (((dyadicEdges lastDepth lastLeft lastRight)[lastIndex.val]'lastIndex.isLt).left.parameter -
+        ((dyadicEdges firstDepth firstLeft firstRight)[firstIndex.val]'firstIndex.isLt).left.parameter) ^ 2 ≤
+        precision) :
+    let firstTime := ((dyadicEdges firstDepth firstLeft firstRight)[firstIndex.val]'firstIndex.isLt).left.parameter
+    let lastTime := ((dyadicEdges lastDepth lastLeft lastRight)[lastIndex.val]'lastIndex.isLt).left.parameter
+    Norm.Basic.normSq
+      (velocity base lastTime * (last.get lastIndex).request.reading.value -
+        velocity base firstTime * (first.get firstIndex).request.reading.value) ≤
+      allowanceScaleFor variation.val anchor * precision := by
+  have dividedPositive := Fraction.Order.Field.div_pos_direct positive (by decide : (0 : Fraction.Rational) < 4)
+  have dividedOrder : precision / 4 ≤ precision := by
+    exact quarterRadius_le_scale positive.le 1
+  have estimate := get_integrand_distance_leWith nonzero variation anchor anchorCanonical
+    positive dividedPositive (dividedOrder.trans unitPrecision) first last firstCanonical lastCanonical
+    firstIndex lastIndex precision positive
+  let coefficient := variation.val
+  let magnitude := magnitudeBoundFor variation.val anchor
+  have coefficientNonnegative : 0 ≤ coefficient := variation.property.1
+  have magnitudeNonnegative : 0 ≤ magnitude := magnitudeBoundFor_nonnegative variation.val variation.property.1 anchor
+  have targetPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Arithmetic.add_le_add_direct dividedOrder (Fraction.Order.Basic.le_refl precision))
+    (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le
+  have pointPayment := Arithmetic.add_le_add_direct
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct movement (by decide : (0 : Fraction.Rational) ≤ 4))
+    (Fraction.Order.Basic.le_refl precision)
+  have coefficientPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct pointPayment
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 4) coefficientNonnegative)
+  have firstPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Arithmetic.add_le_add_direct targetPayment coefficientPayment)
+    (by decide : (0 : Fraction.Rational) ≤ 8)
+  have lastPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct movement
+    (Arithmetic.mul_nonneg_direct
+      (Fraction.Cast.Order.natCast_pos_direct (n := 80) (by decide)).le magnitudeNonnegative)
+  have paid := estimate.trans (Arithmetic.add_le_add_direct firstPayment lastPayment)
+  have reserve := Arithmetic.add_le_add_direct paid positive.le
+  rewrite [_root_.add_zero] at reserve
+  exact reserve.trans_eq (by
+    change _ = (8 * (32 * (1 + 1) + 4 * coefficient * (4 + 1)) + 2 * (40 * magnitude) + 1) * precision
+    ring1)
+
 /-- The actual cached coefficient and coarse-reading bounds determine one nonnegative cell refinement scale. -/
 @[expose] def allowanceScale
     {data : Polynomials differential} (cached : data.Bounds base)
@@ -58,8 +149,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     {anchorLeft anchorRight : Endpoint}
     (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1) :
     Fraction.Rational :=
-  8 * (32 * (1 + 1) + 4 * cached.separationCeiling bounds * (4 + 1)) +
-    2 * (40 * magnitudeBound cached bounds anchor) + 1
+  allowanceScaleFor (cached.separationCeiling bounds) anchor
 
 /-- All retained magnitude and coefficient budgets give a nonnegative actual cell refinement scale. -/
 theorem allowanceScale_nonnegative
@@ -68,21 +158,9 @@ theorem allowanceScale_nonnegative
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     {anchorLeft anchorRight : Endpoint}
     (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1) :
-    0 ≤ allowanceScale cached bounds anchor := by
-  have first : 0 ≤ 8 * (32 * (1 + 1) + 4 * cached.separationCeiling bounds * (4 + 1)) :=
-    Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 8)
-    (add_nonneg
-      (Arithmetic.mul_nonneg_direct
-        (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le (by decide))
-      (Arithmetic.mul_nonneg_direct
-        (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 4)
-          (cached.separationCeiling_nonnegative nonzero bounds)) (by decide)))
-  have last : 0 ≤ 2 * (40 * magnitudeBound cached bounds anchor) :=
-    Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 2)
-    (Arithmetic.mul_nonneg_direct
-      (Fraction.Cast.Order.natCast_pos_direct (n := 40) (by decide)).le
-      (magnitudeBound_nonnegative cached nonzero bounds anchor))
-  exact add_nonneg (add_nonneg first last) (by decide)
+    0 ≤ allowanceScale cached bounds anchor :=
+  allowanceScaleFor_nonnegative (cached.separationCeiling bounds)
+    (cached.separationCeiling_nonnegative nonzero bounds) anchor
 
 /-- Two actual neighbouring-stage integrand readings meet their retained cell scale at the original precision.
 
@@ -119,37 +197,10 @@ theorem get_integrand_refinement_le
     Norm.Basic.normSq
       (velocity base lastTime * (last.get lastIndex).request.reading.value -
         velocity base firstTime * (first.get firstIndex).request.reading.value) ≤
-      allowanceScale cached bounds anchor * precision := by
-  have dividedPositive := Fraction.Order.Field.div_pos_direct positive (by decide : (0 : Fraction.Rational) < 4)
-  have dividedOrder : precision / 4 ≤ precision := by
-    exact Basic.quarterRadius_le_scale positive.le 1
-  have estimate := get_integrand_distance_le cached nonzero pairs degreeBound bounds anchor anchorCanonical
-    positive dividedPositive (dividedOrder.trans unitPrecision) first last firstCanonical lastCanonical
-    firstIndex lastIndex precision positive
-  let coefficient := cached.separationCeiling bounds
-  let magnitude := magnitudeBound cached bounds anchor
-  have coefficientNonnegative : 0 ≤ coefficient := cached.separationCeiling_nonnegative nonzero bounds
-  have magnitudeNonnegative : 0 ≤ magnitude := magnitudeBound_nonnegative cached nonzero bounds anchor
-  have targetPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct dividedOrder (Fraction.Order.Basic.le_refl precision))
-    (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le
-  have pointPayment := Arithmetic.add_le_add_direct
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct movement (by decide : (0 : Fraction.Rational) ≤ 4))
-    (Fraction.Order.Basic.le_refl precision)
-  have coefficientPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct pointPayment
-    (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 4) coefficientNonnegative)
-  have firstPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct targetPayment coefficientPayment)
-    (by decide : (0 : Fraction.Rational) ≤ 8)
-  have lastPayment := Arithmetic.mul_le_mul_of_nonneg_left_direct movement
-    (Arithmetic.mul_nonneg_direct
-      (Fraction.Cast.Order.natCast_pos_direct (n := 80) (by decide)).le magnitudeNonnegative)
-  have paid := estimate.trans (Arithmetic.add_le_add_direct firstPayment lastPayment)
-  have reserve := Arithmetic.add_le_add_direct paid positive.le
-  rewrite [_root_.add_zero] at reserve
-  exact reserve.trans_eq (by
-    change _ = (8 * (32 * (1 + 1) + 4 * coefficient * (4 + 1)) + 2 * (40 * magnitude) + 1) * precision
-    ring1)
+      allowanceScale cached bounds anchor * precision :=
+  get_integrand_refinement_leWith nonzero (variation cached nonzero pairs degreeBound bounds)
+    anchor anchorCanonical precision positive unitPrecision first last firstCanonical lastCanonical
+    firstIndex lastIndex movement
 
 /-- Each actual mapped original cell retains its edge displacement bound and supplied allowance.
 
@@ -179,17 +230,11 @@ theorem cells_bounds
       (edgeBounds edge (List.getElem_mem index.isLt))
   · exact (readingCell.allowance_value _ _ _ _ _ _ _ _ _ _).le
 
-/-- Compare one actual coarse cell with both actual midpoint children using their original retained observations.
-
-The coefficient differences are proved from the canonical numerical banks,
-not supplied as successful comparisons. The same original cell allowances
-pay both errors, and the actual signed displacements add exactly.
--/
-def partitionZero
-    {data : Polynomials differential} (cached : data.Bounds base) (nonzero : base ≠ 0)
-    (pairs : differential.denominatorPairs = 0) (degreeBound : differential.numerator.natDegree ≤ 2 * genus)
-    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
-    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+/-- Split the original depth-zero parent with the supplied canonical variation on its actual readings. -/
+def partitionZeroWith
+    (nonzero : base ≠ 0)
+    (variation : Variation (differential := differential) (cap := cap) (unitBound := unitBound)
+      (collarBound := collarBound) (actual := actual) nonzero)
     {anchorLeft anchorRight : Endpoint}
     (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1)
     (anchorCanonical : anchor =
@@ -202,8 +247,8 @@ def partitionZero
       readings differential cap base nonzero unitBound collarBound actual 0 left right precision positive)
     (fineCanonical : fine = readings differential cap base nonzero unitBound collarBound actual
       1 left right (precision / 4) (Fraction.Order.Field.div_pos_direct positive (by decide))) :
-    let scale := allowanceScale cached bounds anchor
-    let nonnegative := allowanceScale_nonnegative cached nonzero bounds anchor
+    let scale := allowanceScaleFor variation.val anchor
+    let nonnegative := allowanceScaleFor_nonnegative variation.val variation.property.1 anchor
     let parentAllowance : { value : Fraction.Rational // 0 ≤ value } :=
       ⟨scale * precision, Arithmetic.mul_nonneg_direct nonnegative positive.le⟩
     let childAllowance : { value : Fraction.Rational // 0 ≤ value } :=
@@ -211,8 +256,8 @@ def partitionZero
         (Fraction.Order.Field.div_pos_direct positive (by decide)).le⟩
     PathModel.CompatibleConstantPathRefinement (coarse.cells none (some parentAllowance))
       (fine.cells none (some childAllowance)) := by
-  let scale := allowanceScale cached bounds anchor
-  have nonnegative := allowanceScale_nonnegative cached nonzero bounds anchor
+  let scale := allowanceScaleFor variation.val anchor
+  have nonnegative := allowanceScaleFor_nonnegative variation.val variation.property.1 anchor
   let parentAllowance : { value : Fraction.Rational // 0 ≤ value } :=
     ⟨scale * precision, Arithmetic.mul_nonneg_direct nonnegative positive.le⟩
   let childAllowance : { value : Fraction.Rational // 0 ≤ value } :=
@@ -235,12 +280,12 @@ def partitionZero
   have lastMovement : (middle.parameter - left.parameter) ^ 2 ≤ precision := by
     change (midpoint left.parameter right.parameter - left.parameter) ^ 2 ≤ precision
     rewrite [(midpoint_parameterSquares left.parameter right.parameter).1]
-    exact (Basic.quarterRadius_le_scale
+    exact (quarterRadius_le_scale
       (Arithmetic.sq_nonneg_direct (right.parameter - left.parameter)) 1).trans width
-  have firstError := get_integrand_refinement_le cached nonzero pairs degreeBound bounds
+  have firstError := get_integrand_refinement_leWith nonzero variation
     anchor anchorCanonical precision positive unitPrecision coarse fine coarseCanonical fineCanonical
     ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 1⟩ firstMovement
-  have lastError := get_integrand_refinement_le cached nonzero pairs degreeBound bounds
+  have lastError := get_integrand_refinement_leWith nonzero variation
     anchor anchorCanonical precision positive unitPrecision coarse fine coarseCanonical fineCanonical
     ⟨0, Nat.zero_lt_succ 0⟩ ⟨1, Nat.lt_succ_self 1⟩ lastMovement
   change Norm.Basic.normSq (firstValue - reference) ≤ scale * precision at firstError
@@ -282,7 +327,8 @@ def partitionZero
           ((PathModel.comparisonCell parent last).displacement + 0) = parent.displacement
         rewrite [PathModel.comparisonCell_displacement, PathModel.comparisonCell_displacement]
         dsimp only [first, last, parent]
-        rewrite [readingCell.displacement, readingCell.displacement, readingCell.displacement]
+        rewrite (config := {transparency := .default})
+          [readingCell.displacement, readingCell.displacement, readingCell.displacement]
         apply Purelib.Data.Gaussian.Basic.ext <;>
           simp only [Stereographic.Tangent.increment, Basic.add_re, Basic.add_im,
             Basic.zero_re, Basic.zero_im] <;> ring1 }
@@ -290,6 +336,99 @@ def partitionZero
     (coarse.cells none (some parentAllowance)) (fine.cells none (some childAllowance))
   rewrite [cells_zero, cells_one]
   exact PathModel.CompatibleConstantPathRefinement.cons certificate .nil
+
+/-- Recursively assemble the original signed dyadic splits using one uniform variation over the original banks. -/
+def compatibleWith
+    (nonzero : base ≠ 0)
+    (variation : Variation (differential := differential) (cap := cap) (unitBound := unitBound)
+      (collarBound := collarBound) (actual := actual) nonzero)
+    {anchorLeft anchorRight : Endpoint}
+    (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1)
+    (anchorCanonical : anchor =
+      readings differential cap base nonzero unitBound collarBound actual 0 anchorLeft anchorRight 1 (by decide))
+    (precision : Fraction.Rational) (positive : 0 < precision) (unitPrecision : precision ≤ 1) :
+    (depth : Nat) → (left right : Endpoint) →
+    (∀ edge ∈ dyadicEdges depth left right, (edge.right.parameter - edge.left.parameter) ^ 2 ≤ precision) →
+    (coarse : Readings differential cap base unitBound collarBound actual depth left right precision) →
+    (fine : Readings differential cap base unitBound collarBound actual (depth + 1) left right (precision / 4)) →
+    coarse = readings differential cap base nonzero unitBound collarBound actual
+      depth left right precision positive →
+    fine = readings differential cap base nonzero unitBound collarBound actual
+      (depth + 1) left right (precision / 4) (Fraction.Order.Field.div_pos_direct positive (by decide)) →
+    let scale := allowanceScaleFor variation.val anchor
+    let nonnegative := allowanceScaleFor_nonnegative variation.val variation.property.1 anchor
+    let parentAllowance : { value : Fraction.Rational // 0 ≤ value } :=
+      ⟨scale * precision, Arithmetic.mul_nonneg_direct nonnegative positive.le⟩
+    let childAllowance : { value : Fraction.Rational // 0 ≤ value } :=
+      ⟨scale * (precision / 4), Arithmetic.mul_nonneg_direct nonnegative
+        (Fraction.Order.Field.div_pos_direct positive (by decide)).le⟩
+    PathModel.CompatibleConstantPathRefinement (coarse.cells none (some parentAllowance))
+      (fine.cells none (some childAllowance))
+  | 0, left, right, widths, coarse, fine, coarseCanonical, fineCanonical =>
+      partitionZeroWith nonzero variation anchor anchorCanonical
+        left right precision positive unitPrecision (widths ⟨left, right⟩ (List.Mem.head []))
+        coarse fine coarseCanonical fineCanonical
+  | depth + 1, left, right, widths, coarse, fine, coarseCanonical, fineCanonical => by
+      let middle : Endpoint :=
+        ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+      have coarseHalves := (congrArg split coarseCanonical).trans
+        (split_readings differential cap base nonzero unitBound collarBound actual
+          depth left right precision positive)
+      have fineHalves := (congrArg split fineCanonical).trans
+        (split_readings differential cap base nonzero unitBound collarBound actual
+          (depth + 1) left right (precision / 4) (Fraction.Order.Field.div_pos_direct positive (by decide)))
+      have firstWidths : ∀ edge ∈ dyadicEdges depth left middle,
+          (edge.right.parameter - edge.left.parameter) ^ 2 ≤ precision := by
+        intro edge member
+        exact widths edge (Data.List.Membership.mem_append.mpr (Or.inl member))
+      have lastWidths : ∀ edge ∈ dyadicEdges depth middle right,
+          (edge.right.parameter - edge.left.parameter) ^ 2 ≤ precision := by
+        intro edge member
+        exact widths edge (Data.List.Membership.mem_append.mpr (Or.inr member))
+      let first := compatibleWith nonzero variation anchor anchorCanonical
+        precision positive unitPrecision depth left middle firstWidths (split coarse).1 (split fine).1
+        (congrArg Prod.fst coarseHalves) (congrArg Prod.fst fineHalves)
+      let last := compatibleWith nonzero variation anchor anchorCanonical
+        precision positive unitPrecision depth middle right lastWidths (split coarse).2 (split fine).2
+        (congrArg Prod.snd coarseHalves) (congrArg Prod.snd fineHalves)
+      change PathModel.CompatibleConstantPathRefinement (coarse.cells none _) (fine.cells none _)
+      rewrite [split_cells coarse none _, split_cells fine none _]
+      exact PathModel.CompatibleConstantPathRefinement.append first last
+
+/-- Compare one actual coarse cell with both actual midpoint children using their original retained observations.
+
+The coefficient differences are proved from the canonical numerical banks,
+not supplied as successful comparisons. The same original cell allowances
+pay both errors, and the actual signed displacements add exactly.
+-/
+def partitionZero
+    {data : Polynomials differential} (cached : data.Bounds base) (nonzero : base ≠ 0)
+    (pairs : differential.denominatorPairs = 0) (degreeBound : differential.numerator.natDegree ≤ 2 * genus)
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+    {anchorLeft anchorRight : Endpoint}
+    (anchor : Readings differential cap base unitBound collarBound actual 0 anchorLeft anchorRight 1)
+    (anchorCanonical : anchor =
+      readings differential cap base nonzero unitBound collarBound actual 0 anchorLeft anchorRight 1 (by decide))
+    (left right : Endpoint) (precision : Fraction.Rational) (positive : 0 < precision)
+    (unitPrecision : precision ≤ 1) (width : (right.parameter - left.parameter) ^ 2 ≤ precision)
+    (coarse : Readings differential cap base unitBound collarBound actual 0 left right precision)
+    (fine : Readings differential cap base unitBound collarBound actual 1 left right (precision / 4))
+    (coarseCanonical : coarse =
+      readings differential cap base nonzero unitBound collarBound actual 0 left right precision positive)
+    (fineCanonical : fine = readings differential cap base nonzero unitBound collarBound actual
+      1 left right (precision / 4) (Fraction.Order.Field.div_pos_direct positive (by decide))) :
+    let scale := allowanceScale cached bounds anchor
+    let nonnegative := allowanceScale_nonnegative cached nonzero bounds anchor
+    let parentAllowance : { value : Fraction.Rational // 0 ≤ value } :=
+      ⟨scale * precision, Arithmetic.mul_nonneg_direct nonnegative positive.le⟩
+    let childAllowance : { value : Fraction.Rational // 0 ≤ value } :=
+      ⟨scale * (precision / 4), Arithmetic.mul_nonneg_direct nonnegative
+        (Fraction.Order.Field.div_pos_direct positive (by decide)).le⟩
+    PathModel.CompatibleConstantPathRefinement (coarse.cells none (some parentAllowance))
+      (fine.cells none (some childAllowance)) :=
+  partitionZeroWith nonzero (variation cached nonzero pairs degreeBound bounds) anchor anchorCanonical
+    left right precision positive unitPrecision width coarse fine coarseCanonical fineCanonical
 
 /-- Assemble the original compatible refinement of two actual consecutive dyadic banks in their retained order.
 
@@ -323,37 +462,9 @@ def compatible
       ⟨scale * (precision / 4), Arithmetic.mul_nonneg_direct nonnegative
         (Fraction.Order.Field.div_pos_direct positive (by decide)).le⟩
     PathModel.CompatibleConstantPathRefinement (coarse.cells none (some parentAllowance))
-      (fine.cells none (some childAllowance))
-  | 0, left, right, widths, coarse, fine, coarseCanonical, fineCanonical =>
-      partitionZero cached nonzero pairs degreeBound bounds anchor anchorCanonical
-        left right precision positive unitPrecision (widths ⟨left, right⟩ (List.Mem.head []))
-        coarse fine coarseCanonical fineCanonical
-  | depth + 1, left, right, widths, coarse, fine, coarseCanonical, fineCanonical => by
-      let middle : Endpoint :=
-        ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
-      have coarseHalves := (congrArg split coarseCanonical).trans
-        (split_readings differential cap base nonzero unitBound collarBound actual
-          depth left right precision positive)
-      have fineHalves := (congrArg split fineCanonical).trans
-        (split_readings differential cap base nonzero unitBound collarBound actual
-          (depth + 1) left right (precision / 4) (Fraction.Order.Field.div_pos_direct positive (by decide)))
-      have firstWidths : ∀ edge ∈ dyadicEdges depth left middle,
-          (edge.right.parameter - edge.left.parameter) ^ 2 ≤ precision := by
-        intro edge member
-        exact widths edge (Data.List.Membership.mem_append.mpr (Or.inl member))
-      have lastWidths : ∀ edge ∈ dyadicEdges depth middle right,
-          (edge.right.parameter - edge.left.parameter) ^ 2 ≤ precision := by
-        intro edge member
-        exact widths edge (Data.List.Membership.mem_append.mpr (Or.inr member))
-      let first := compatible cached nonzero pairs degreeBound bounds anchor anchorCanonical
-        precision positive unitPrecision depth left middle firstWidths (split coarse).1 (split fine).1
-        (congrArg Prod.fst coarseHalves) (congrArg Prod.fst fineHalves)
-      let last := compatible cached nonzero pairs degreeBound bounds anchor anchorCanonical
-        precision positive unitPrecision depth middle right lastWidths (split coarse).2 (split fine).2
-        (congrArg Prod.snd coarseHalves) (congrArg Prod.snd fineHalves)
-      change PathModel.CompatibleConstantPathRefinement (coarse.cells none _) (fine.cells none _)
-      rewrite [split_cells coarse none _, split_cells fine none _]
-      exact PathModel.CompatibleConstantPathRefinement.append first last
+      (fine.cells none (some childAllowance)) :=
+  compatibleWith nonzero (variation cached nonzero pairs degreeBound bounds) anchor anchorCanonical
+    precision positive unitPrecision
 
 /-- Every actual compatible consecutive bank comparison has the same computed geometric allowance bound.
 
@@ -364,12 +475,12 @@ at most three times the original cached scale and coarse precision.
 theorem comparisonAllowance_le (scale : { value : Fraction.Rational // 0 ≤ value })
     (depth : Nat) (left right : Endpoint)
     (finePrecision : { value : Fraction.Rational // 0 ≤ value })
-    (next : finePrecision.val = Basic.quarterRadius 1 depth / 4)
+    (next : finePrecision.val = quarterRadius 1 depth / 4)
     {firstTarget lastTarget : Fraction.Rational}
     (coarse : Readings differential cap base unitBound collarBound actual depth left right firstTarget)
     (fine : Readings differential cap base unitBound collarBound actual (depth + 1) left right lastTarget) :
-    let precision := Basic.quarterRadius 1 depth
-    let positive := Basic.quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) depth
+    let precision := quarterRadius 1 depth
+    let positive := quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) depth
     let parentAllowance : { value : Fraction.Rational // 0 ≤ value } :=
       ⟨scale.val * precision, Arithmetic.mul_nonneg_direct scale.property positive.le⟩
     let childAllowance : { value : Fraction.Rational // 0 ≤ value } :=
@@ -380,8 +491,8 @@ theorem comparisonAllowance_le (scale : { value : Fraction.Rational // 0 ≤ val
     (refinement : PathModel.CompatibleConstantPathRefinement parents children) →
     comparisonAllowance refinement ≤ 3 * scale.val * precision := by
   dsimp only
-  let precision := Basic.quarterRadius 1 depth
-  have positive := Basic.quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) depth
+  let precision := quarterRadius 1 depth
+  have positive := quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) depth
   let parentAllowance : { value : Fraction.Rational // 0 ≤ value } :=
     ⟨scale.val * precision, Arithmetic.mul_nonneg_direct scale.property positive.le⟩
   let childAllowance : { value : Fraction.Rational // 0 ≤ value } :=
@@ -389,9 +500,9 @@ theorem comparisonAllowance_le (scale : { value : Fraction.Rational // 0 ≤ val
   intro parents children parentsEq childrenEq refinement
   have parentBounds := cells_bounds coarse none parentAllowance precision
     (dyadicEdges_parameterSquare_le depth left right)
-  have childBounds := cells_bounds fine none childAllowance (Basic.quarterRadius 1 (depth + 1))
+  have childBounds := cells_bounds fine none childAllowance (quarterRadius 1 (depth + 1))
     (dyadicEdges_parameterSquare_le (depth + 1) left right)
-  have readback := comparisonCells_bounds refinement (Basic.quarterRadius 1 (depth + 1))
+  have readback := comparisonCells_bounds refinement (quarterRadius 1 (depth + 1))
     parentAllowance.val childAllowance.val (fun cell member => (parentBounds cell (parentsEq ▸ member)).2)
     (fun cell member => childBounds cell (childrenEq ▸ member))
   have count := ((comparisonCells_length refinement).trans (congrArg List.length childrenEq)).trans
@@ -602,7 +713,7 @@ theorem integralSample_distance_le
       compared
   let path := (readings retained).model (some allowance)
   have count : path.cells.length = 2 ^ depth := Readings.model_count (readings retained) (some allowance)
-  have localBounds := cells_bounds (readings retained) none allowance (Basic.quarterRadius 1 depth)
+  have localBounds := cells_bounds (readings retained) none allowance (quarterRadius 1 depth)
     (dyadicEdges_parameterSquare_le depth left right)
   have aggregate := PathModel.uniform_aggregateAllowance_le path depth 1 allowance.val (by decide) count localBounds
   rewrite [Norm.Basic.normSq_eq_canonical]

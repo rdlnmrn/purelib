@@ -24,13 +24,11 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Riemann.Periods.NewtonCanonicalPeriodReadback
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearRequests
 import Purelib.Riemann.Branches.NewtonRequestedCutBudget
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
 import Purelib.Riemann.Periods.NewtonPairedPeriodFragments
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -50,7 +48,6 @@ import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Periods.NewtonPeriodGeometry
@@ -65,11 +62,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Periods.NewtonCanonicalPeriodData
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks

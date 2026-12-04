@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original-channel reality certificates from measured polynomial residuals -/
 
 public section
@@ -23,6 +24,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Equivalent)
+open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -37,7 +39,7 @@ conjugacy residual, and transports through the original channel link.
 def real_of_bound {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) (floor : Nat) (scale : Rational) (nonnegative : 0 ≤ scale)
     (bound : ∀ index, floor ≤ index → normSq (residual.source.sample index -
-      (residual.source.sample index).conj) ≤ Basic.quarterRadius scale index) :
+      (residual.source.sample index).conj) ≤ quarterRadius scale index) :
     NamedEquivalent channel.name (CoherentNamed.conj channel).name := by
   have direct : Equivalent residual.source.toApproximation residual.source.conj.toApproximation := by
     refine ⟨?_⟩
@@ -56,7 +58,7 @@ def real_of_bound {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     have floorOrder := (Purelib.Data.Nat.Order.le_max_right _ _).trans (indexGe.trans secondOrder)
     have moved := movement.close firstOrder originalSecondOrder
     have imaginary := (bound secondLater floorOrder).trans_lt
-      ((Basic.quarterRadius_antitone nonnegative secondOrder).trans_lt
+      ((quarterRadius_antitone nonnegative secondOrder).trans_lt
         (Search.firstQuarterBelow_accurate scale nonnegative start quarter quarterPositive))
     change normSq (residual.source.sample firstLater - (residual.source.sample secondLater).conj) < target
     have via := Purelib.Data.Gaussian.Norm.Bounds.normSq_sub_le_via
@@ -67,7 +69,7 @@ def real_of_bound {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     have total : 2 * (quarter + quarter) = target := by
       calc
         2 * (quarter + quarter) = quarter * 4 := by ring1
-        _ = target := Purelib.Data.Rat.Fraction.Field.div_mul_cancel_of_ne target 4 (by decide)
+        _ = target := Fraction.Field.div_mul_cancel_of_ne target 4 (by decide)
     rewrite [total] at paid
     exact via.trans_lt paid
   exact residual.equivalent.trans
@@ -106,7 +108,7 @@ theorem CubicRegion.bound {polynomial : CoefficientPolynomial} {channel : Cohere
     {residual : Residual polynomial channel} {parameter : Rational} {floor : Nat} {box : Box}
     (region : CubicRegion residual parameter floor box) (index : Nat) (order : floor ≤ index) :
     normSq (residual.source.sample index - (residual.source.sample index).conj) ≤
-      Basic.quarterRadius region.scale index := by
+      quarterRadius region.scale index := by
   have localBound := Power.Gaussian.Reality.cubic_box_conjugate_bound parameter box
     region.real_nonnegative region.gap_positive (region.inside index order)
   rewrite [← region.polynomial_eq] at localBound
@@ -117,10 +119,10 @@ theorem CubicRegion.bound {polynomial : CoefficientPolynomial} {channel : Cohere
     normSq (residual.source.sample index - (residual.source.sample index).conj) ≤
         (4 / Power.Gaussian.Reality.cubicGap box ^ 2) * normSq (polynomial.eval (residual.source.sample index)) :=
       localBound
-    _ ≤ (4 / Power.Gaussian.Reality.cubicGap box ^ 2) * Basic.quarterRadius residual.scale index := paid
-    _ = Basic.quarterRadius region.scale index := by
-      rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
-      exact (Purelib.Data.Rat.Fraction.Field.mul_assoc _ _ _).symm
+    _ ≤ (4 / Power.Gaussian.Reality.cubicGap box ^ 2) * quarterRadius residual.scale index := paid
+    _ = quarterRadius region.scale index := by
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+      exact (Fraction.Field.mul_assoc _ _ _).symm
 
 /-- The original retained cubic region certifies actual original-channel conjugacy, rather than box intersection. -/
 def CubicRegion.real {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
@@ -162,7 +164,7 @@ theorem QuadraticRegion.bound {polynomial : CoefficientPolynomial} {channel : Co
     {residual : Residual polynomial channel} {parameter : Rational} {floor : Nat} {box : Box}
     (region : QuadraticRegion residual parameter floor box) (index : Nat) (order : floor ≤ index) :
     normSq (residual.source.sample index - (residual.source.sample index).conj) ≤
-      Basic.quarterRadius region.scale index := by
+      quarterRadius region.scale index := by
   have localBound := Power.Gaussian.Reality.quadratic_box_conjugate_bound parameter box
     region.gap_positive (region.inside index order)
   rewrite [← region.polynomial_eq] at localBound
@@ -173,10 +175,10 @@ theorem QuadraticRegion.bound {polynomial : CoefficientPolynomial} {channel : Co
     normSq (residual.source.sample index - (residual.source.sample index).conj) ≤
         (4 / Power.Gaussian.Reality.quadraticGap box ^ 2) * normSq (polynomial.eval (residual.source.sample index)) :=
       localBound
-    _ ≤ (4 / Power.Gaussian.Reality.quadraticGap box ^ 2) * Basic.quarterRadius residual.scale index := paid
-    _ = Basic.quarterRadius region.scale index := by
-      rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
-      exact (Purelib.Data.Rat.Fraction.Field.mul_assoc _ _ _).symm
+    _ ≤ (4 / Power.Gaussian.Reality.quadraticGap box ^ 2) * quarterRadius residual.scale index := paid
+    _ = quarterRadius region.scale index := by
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+      exact (Fraction.Field.mul_assoc _ _ _).symm
 
 /-- The original retained quadratic region certifies actual original-channel conjugacy, rather than box intersection. -/
 def QuadraticRegion.real {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
@@ -184,6 +186,47 @@ def QuadraticRegion.real {polynomial : CoefficientPolynomial} {channel : Coheren
     (region : QuadraticRegion residual parameter floor box) :
     NamedEquivalent channel.name (CoherentNamed.conj channel).name :=
   residual.real_of_bound floor region.scale region.scale_nonnegative region.bound
+
+/-- A nonzero scalar multiple of a real quadratic certifies reality on the original residual tail.
+
+Dividing the residual bound by the scalar quadrance retains the same geometric
+samples and channel link. The original box and tail then pay the real
+quadratic's conjugacy bound.
+-/
+def real_of_scaled_quadratic {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
+    (residual : Residual polynomial channel) (parameter : Rational)
+    (scalar : Purelib.Data.Gaussian.Basic.Canonical) (nonzero : scalar ≠ 0)
+    (evaluates : ∀ point, polynomial.eval point = scalar *
+      (Power.Gaussian.rootPolynomial ⟨parameter, 0⟩ ⟨2, by decide⟩).eval point)
+    (floor : Nat) (box : Box) (nonnegative : 0 ≤ box.xLower)
+    (positive : 0 < Power.Gaussian.Reality.quadraticGap box)
+    (inside : ∀ index, floor ≤ index → box.Contains (residual.source.sample index)) :
+    NamedEquivalent channel.name (CoherentNamed.conj channel).name := by
+  let monic := Power.Gaussian.rootPolynomial ⟨parameter, 0⟩ ⟨2, by decide⟩
+  let inverse := (normSq scalar)⁻¹
+  have scalarPositive := Purelib.Data.Gaussian.Norm.Basic.normSq_pos nonzero
+  have inverseNonnegative : 0 ≤ inverse := (Field.inv_pos_direct scalarPositive).le
+  let adjusted : Residual monic channel :=
+    ⟨(by rewrite [Power.Gaussian.rootPolynomial_degree]; decide +kernel),
+      residual.source, residual.equivalent, inverse * residual.scale,
+      Arithmetic.mul_nonneg_direct inverseNonnegative residual.scale_nonnegative, by
+        intro index
+        let point := residual.source.sample index
+        have cancel : normSq (monic.eval point) = inverse * normSq (polynomial.eval point) := by
+          rewrite [evaluates, Purelib.Data.Gaussian.Norm.Basic.normSq_mul]
+          change _ = (normSq scalar)⁻¹ * (normSq scalar * normSq (monic.eval point))
+          rewrite [← Fraction.Field.mul_assoc,
+            Fraction.Field.inv_mul_cancel _ scalarPositive.ne',
+            Fraction.Field.one_mul]
+          rfl
+        calc
+          normSq (monic.eval point) = inverse * normSq (polynomial.eval point) := cancel
+          _ ≤ inverse * quarterRadius residual.scale index :=
+            Arithmetic.mul_le_mul_of_nonneg_left_direct (residual.bound index) inverseNonnegative
+          _ = quarterRadius (inverse * residual.scale) index := by
+            rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+            exact (Fraction.Field.mul_assoc _ _ _).symm⟩
+  exact (QuadraticRegion.mk (residual := adjusted) rfl nonnegative positive inside).real
 
 end Purelib.Polynomial.Approximation.Gaussian.Residual
 

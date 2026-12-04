@@ -1,16 +1,17 @@
 module
 
 -- Complete former selected-output procedure requires access to its original opaque body.
-import all Purelib.Integration.CertifiedProgram.Comparison
+import Purelib.Integration.CertifiedProgram.Comparison
 -- The complete former balanced producer is compared through the original generic arithmetic body.
-import all Purelib.Integration.CertifiedProgram.Arithmetic
+import Purelib.Integration.CertifiedProgram.Arithmetic
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 -- Complete former comparison agreement unfolds the one original finite geometric traversal.
-import all Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Comparison
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Sequence
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -23,6 +24,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
@@ -85,11 +87,11 @@ private structure RetainedProgram where
   /-- The reference nonnegative scale of the geometric squared-error allowance. -/ errorScale : Coordinate
   /-- The retained error scale is nonnegative. -/ errorScale_nonneg : 0 ≤ errorScale
   /-- Every cached stage allowance fits its reference geometric quarter-radius bound. -/ modelAllowance_le : ∀ index,
-    (stage index).allowance ≤ Basic.quarterRadius errorScale index
+    (stage index).allowance ≤ quarterRadius errorScale index
   /-- Later cached samples remain within the earlier stage's retained squared-error bound. -/ later_close : ∀ {earlier
     later : Nat}, earlier ≤ later →
     normSq ((stage later).sample - (stage earlier).sample) ≤
-      Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The reference common bound on squared sample magnitude. -/ centerBound : Coordinate
   /-- The retained sample-magnitude bound is nonnegative. -/ centerBound_nonneg : 0 ≤ centerBound
   /-- Every reference cached sample satisfies the retained magnitude bound. -/ sample_bounded : ∀ index,
@@ -124,8 +126,8 @@ private def retainedCanonical (model : PathModel) : RetainedModel :=
 /-- Expose the retained cached samples as their reference geometrically bounded approximation sequence. -/
 private def retainedApproximation (program : RetainedProgram) : Approximation where
   sample index := (program.stage index).sample
-  radiusSq := Basic.quarterRadius program.errorScale
-  radiusSq_nonneg := Basic.quarterRadius_nonneg program.errorScale_nonneg
+  radiusSq := quarterRadius program.errorScale
+  radiusSq_nonneg := quarterRadius_nonneg program.errorScale_nonneg
   later_close := program.later_close
   refineIndex current target _ := Search.firstQuarterBelow program.errorScale current target
   refineIndex_ge current target _ := Search.firstQuarterBelow_ge program.errorScale current target
@@ -140,7 +142,7 @@ private theorem retainedLaterClose (program : RetainedProgram)
     Data.Gaussian.Basic.Canonical.normSq
       ((program.stage later).model.integralSample -
         (program.stage earlier).model.integralSample) ≤
-      Basic.quarterRadius program.errorScale earlier := by
+      quarterRadius program.errorScale earlier := by
   rw [← Data.Gaussian.Norm.Basic.normSq_eq_canonical,
     ← (program.stage later).sample_eq, ← (program.stage earlier).sample_eq]
   exact program.later_close (earlier := earlier) (later := later) order
@@ -179,7 +181,7 @@ private def retainedOfProgram (program : RefinementProgram) : RetainedProgram wh
     intro earlier later order
     change normSq
       ((program.model later).integralSample - (program.model earlier).integralSample) ≤
-        Basic.quarterRadius program.errorScale earlier
+        quarterRadius program.errorScale earlier
     exact (Data.Gaussian.Norm.Basic.normSq_eq_canonical _).trans_le
       (program.later_close (earlier := earlier) (later := later) order)
   centerBound := program.centerBound
@@ -303,7 +305,7 @@ private def formerOutputComparison (first : CertifiedProgram.Program operations)
     (last : CertifiedProgram.Program otherOperations)
     (bridge : CertifiedProgram.Coordinate) (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq ((first.stage index).sample - (last.stage index).sample) ≤
-      Basic.quarterRadius bridge index) : NamedEquivalent first.output.name last.output.name := by
+      quarterRadius bridge index) : NamedEquivalent first.output.name last.output.name := by
   let scale := 2 * (first.errorScale + 2 * (bridge + last.errorScale))
   have scaleNonnegative : 0 ≤ scale := Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
     (add_nonneg first.errorScale_nonneg (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
@@ -327,9 +329,9 @@ private def formerOutputComparison (first : CertifiedProgram.Program operations)
     have bounded := Norm.Bounds.normSq_sub_le_weighted_sum
       (first.stage leftLater).sample (first.stage common).sample
       (last.stage common).sample (last.stage rightLater).sample
-      (Basic.quarterRadius first.errorScale common) (Basic.quarterRadius bridge common)
-      (Basic.quarterRadius last.errorScale common) left middle right
-    exact (bounded.trans_eq (Basic.quarterRadius_weighted_sum first.errorScale bridge last.errorScale common)).trans_lt
+      (quarterRadius first.errorScale common) (quarterRadius bridge common)
+      (quarterRadius last.errorScale common) left middle right
+    exact (bounded.trans_eq (quarterRadius_weighted_sum first.errorScale bridge last.errorScale common)).trans_lt
       paid
   exact Sequence.Name.Equivalence.approximationEquivalent_toNamed equivalent
 
@@ -348,17 +350,17 @@ private def formerStageSelection (program : CertifiedProgram.Program operations)
   errorScale := program.errorScale
   errorScale_nonneg := program.errorScale_nonneg
   modelAllowance_le := fun index => (program.modelAllowance_le (indices index)).trans
-    (Basic.quarterRadius_antitone program.errorScale_nonneg (floor index))
+    (quarterRadius_antitone program.errorScale_nonneg (floor index))
   later_close := by
     intro earlier later ordered
     if forward : indices earlier ≤ indices later then
       exact (program.later_close forward).trans
-        (Basic.quarterRadius_antitone program.errorScale_nonneg (floor earlier))
+        (quarterRadius_antitone program.errorScale_nonneg (floor earlier))
     else
       have reverse : indices later ≤ indices earlier := Nat.le_of_lt (Nat.lt_of_not_ge forward)
       rewrite [Norm.Bounds.normSq_sub_symm]
       exact (program.later_close reverse).trans
-        (Basic.quarterRadius_antitone program.errorScale_nonneg (ordered.trans (floor later)))
+        (quarterRadius_antitone program.errorScale_nonneg (ordered.trans (floor later)))
   centerBound := program.centerBound
   centerBound_nonneg := program.centerBound_nonneg
   sample_bounded := fun index => program.sample_bounded (indices index)

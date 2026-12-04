@@ -5,7 +5,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Rectangular
 import Purelib.LinearAlgebra.Vector.Dot
-import Mathlib.Tactic.Linter.Lint
 import Mathlib.Tactic.TypeStar
 import Purelib.Tactic.Ring
 
@@ -136,8 +135,8 @@ theorem mul_scaleIdentity {n : Nat} (matrix : Mat
       (right := fun middle => if middle = column then
         matrix row middle * a else 0) (fun middle => by
     by_cases equal : middle = column
-    · rw [if_pos equal, if_pos equal]
-    · rw [if_neg equal, if_neg equal,
+    · rw [ite_eq_left equal, ite_eq_left equal]
+    · rw [ite_eq_right equal, ite_eq_right equal,
         mul_zero])]
   exact sumFin_ite_eq column (fun middle => matrix row middle * a)
 
@@ -163,8 +162,8 @@ theorem scaleIdentity_mul {n : Nat} (a : K)
         a * matrix middle column else 0) (fun middle => by
     by_cases equal : middle = row
     · subst middle
-      rw [if_pos rfl, if_pos rfl]
-    · rw [if_neg equal, if_neg (Ne.symm equal)]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
+    · rw [ite_eq_right equal, ite_eq_right (Ne.symm equal)]
       rw [_root_.mul_comm, mul_zero])]
   exact sumFin_ite_eq row (fun middle => a * matrix middle column)
 
@@ -469,8 +468,8 @@ theorem matrixVector_scaleIdentity {n : Nat} (a :
     rw [matrixOfFn_apply]
     by_cases equal : middle = row
     · subst middle
-      rw [if_pos rfl, if_pos rfl]
-    · rw [if_neg equal, if_neg (Ne.symm equal)]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
+    · rw [ite_eq_right equal, ite_eq_right (Ne.symm equal)]
       rw [_root_.mul_comm,
         mul_zero])]
   exact sumFin_ite_eq row (fun middle => a * vector middle)
@@ -495,8 +494,8 @@ theorem vectorMatrix_scaleIdentity {n : Nat}
     unfold scaleIdentity
     rw [matrixOfFn_apply]
     by_cases equal : row = column
-    · rw [if_pos equal, if_pos equal]
-    · rw [if_neg equal, if_neg equal,
+    · rw [ite_eq_left equal, ite_eq_left equal]
+    · rw [ite_eq_right equal, ite_eq_right equal,
         mul_zero])]
   rw [vectorOfFn_apply]
   exact sumFin_ite_eq column (fun row => vector row * a)
@@ -541,15 +540,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite genus-one Picard--Lefschetz action
-
-This module evaluates the two adjacent three-strand Artin generators as
-explicit integral maps on the displayed genus-one cellular homology.  The
-action is folded in the path order locked by `LegendreConventions`; no braid
-quotient or remembered analytic monodromy matrix is used.
--/
-
 namespace Purelib.LinearAlgebra.Matrix.Multiplication
 
 /-! ## Folded braid-word action -/
@@ -570,9 +560,9 @@ theorem mul_identity_int {dimension : Nat}
       unfold identity
       rw [matrixOfFn_apply]
       by_cases equal : middle = column
-      · rw [if_pos equal, if_pos equal]
+      · rw [ite_eq_left equal, ite_eq_left equal]
         ring1
-      · rw [if_neg equal, if_neg equal]
+      · rw [ite_eq_right equal, ite_eq_right equal]
         ring1)]
   exact sumFin_ite_eq column (fun middle => matrix row middle)
 
@@ -592,9 +582,9 @@ theorem identity_mul_int {dimension : Nat}
       rw [matrixOfFn_apply]
       by_cases equal : middle = row
       · subst middle
-        rw [if_pos rfl, if_pos rfl]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
         ring1
-      · rw [if_neg equal, if_neg (Ne.symm equal)]
+      · rw [ite_eq_right equal, ite_eq_right (Ne.symm equal)]
         ring1)]
   exact sumFin_ite_eq row (fun middle => matrix middle column)
 end Purelib.LinearAlgebra.Matrix.Multiplication

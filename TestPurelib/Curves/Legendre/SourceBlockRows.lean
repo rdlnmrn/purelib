@@ -1,6 +1,6 @@
 module
 
-import all Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
+import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Blocks
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Jet
 import Purelib.Integration.Program.Gaussian.Basic
@@ -111,7 +111,7 @@ private def wrappedProgrammes {count : Nat} {parents : List (CenteredEdge (Fibre
   let values := vectorOfFn wrapped
   have cells (channel : Fin 6) (index : Nat) :
       ((values channel).model index).cells = (PreparedParents.sources covered (saved index) chain).cells channel := by
-    rewrite [vectorOfFn_apply, RefinementProgram.withModels_model]
+    rewrite (config := {transparency := .default}) [vectorOfFn_apply, RefinementProgram.withModels_model]
     rfl
   have scales (channel : Fin 6) : (values channel).errorScale = PreparedParents.errorScale parents := by
     rewrite [vectorOfFn_apply]

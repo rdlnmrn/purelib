@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -19,16 +19,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentQueries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentQueries
-import Purelib.Integration.Path.WeightedPathComparison
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
@@ -44,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -80,13 +76,12 @@ import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -182,10 +177,10 @@ The original inverse-root scale is bounded by one sixteenth. -/
 theorem source_radius_lt {scale radius : Coordinate} {index : Nat}
     (small : scale ≤ 1 / 16) (positive : 0 < radius) (later :
       PairedFragmentValues.sourceQueryMinimum radius ≤ index) :
-    Basic.quarterRadius scale index < radius := by
-  have scaled : Basic.quarterRadius scale index ≤ Basic.quarterRadius (1 / 16)
+    quarterRadius scale index < radius := by
+  have scaled : quarterRadius scale index ≤ quarterRadius (1 / 16)
     index := by
-    rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct small (Arithmetic.pow_nonneg_direct
       (by decide) index)
   exact scaled.trans_lt ((quarterRadius_antitone (by
@@ -197,9 +192,9 @@ theorem source_query_radii_lt (entry : SourceEntry
   plan sample otherSample fine) {radius : Coordinate}
     (positive : 0 < radius) (minimumPaid :
       PairedFragmentValues.sourceQueryMinimum radius ≤ minimum) :
-    Basic.quarterRadius entry.source.localRequest.neighborhood.base.model.bound
+    quarterRadius entry.source.localRequest.neighborhood.base.model.bound
         entry.source.localRequest.request.index < radius ∧
-      Basic.quarterRadius entry.otherSource.localRequest.neighborhood.base.model.bound
+      quarterRadius entry.otherSource.localRequest.neighborhood.base.model.bound
         entry.otherSource.localRequest.request.index < radius := by
   have floor : minimum ≤ plan.floor := by rw [plan.floor_eq]; exact Nat.Order.le_max_left ..
   exact ⟨source_radius_lt entry.source.localRequest.neighborhood.base.model.bound_small positive

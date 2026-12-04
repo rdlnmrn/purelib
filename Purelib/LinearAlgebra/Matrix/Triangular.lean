@@ -106,9 +106,9 @@ theorem lower_mul (firstCorner secondCorner firstDiagonal secondDiagonal : K)
       rw [← Rectangular.mul_at, Rectangular.mul_scaleIdentity, Rectangular.ofFn_apply]
     rw [tailProduct, Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply]
     by_cases equal : row = last
-    · rw [if_pos equal, if_pos equal]
+    · rw [ite_eq_left equal, ite_eq_left equal]
       ring0
-    · rw [if_neg equal, if_neg equal]
+    · rw [ite_eq_right equal, ite_eq_right equal]
       ring0
 
 /-- The leading row of a lower triangular product scales the same original row. -/

@@ -2,7 +2,7 @@ module
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 
@@ -14,20 +14,16 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPro
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearRequests
 import Init.Prelude
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -35,7 +31,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired
 
@@ -59,7 +55,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPu
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms (Prepared)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -73,7 +69,7 @@ structure QuarterRequest (scale target : Rational) where
   /-- The cached stage is exactly the original first geometric search below the target from floor zero. -/ index_eq :
     index = Search.firstQuarterBelow scale 0 target
   /-- The retained selected geometric radius is strictly below its original target. -/ accurate :
-    Basic.quarterRadius scale index < target
+    quarterRadius scale index < target
 
 constructive_injectivity QuarterRequest
 
@@ -91,7 +87,7 @@ certificate. -/
 theorem later {scale target : Rational} (request :
   QuarterRequest scale
   target)
-    {stage : Nat} (after : request.index ≤ stage) : Basic.quarterRadius scale stage ≤ target :=
+    {stage : Nat} (after : request.index ≤ stage) : quarterRadius scale stage ≤ target :=
   ((quarterRadius_antitone request.nonnegative after).trans_lt request.accurate).le
 
 end QuarterRequest
@@ -109,6 +105,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     cycle : Fin genus} {target : Rational} {minimum : Nat}
 
 set_option genInjectivity false in
+attribute [local irreducible] Prepared.periodData in
 /-- The four retained witness-to-model offset searches for one original corrected A/B determinant row. -/
 structure Entry (prepared : Prepared paired) (first second cycle : Fin genus) (target :
   Rational) where
@@ -204,7 +201,7 @@ theorem firstA (request :
   Request prepared first
   second target minimum) {stage : Nat}
     (later : request.index ≤ stage) (cycle : Fin genus) :
-    Basic.quarterRadius (max (prepared.periodData.aProgram first cycle).integral.errorScale 1) stage ≤ target
+    quarterRadius (max (prepared.periodData.aProgram first cycle).integral.errorScale 1) stage ≤ target
       :=
   (request.entries.get cycle).firstA.later
     (((Nat.Order.le_max_left _ _).trans (Nat.Order.le_max_left _ _)).trans ((request.entry_le cycle).trans later))
@@ -214,7 +211,7 @@ theorem secondA (request :
   Request prepared first
   second target minimum) {stage : Nat}
     (later : request.index ≤ stage) (cycle : Fin genus) :
-    Basic.quarterRadius (max (prepared.periodData.aProgram second cycle).integral.errorScale 1) stage ≤ target
+    quarterRadius (max (prepared.periodData.aProgram second cycle).integral.errorScale 1) stage ≤ target
       :=
   (request.entries.get cycle).secondA.later
     (((Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_left _ _)).trans ((request.entry_le cycle).trans later))
@@ -224,7 +221,7 @@ theorem firstB (request :
   Request prepared first
   second target minimum) {stage : Nat}
     (later : request.index ≤ stage) (cycle : Fin genus) :
-    Basic.quarterRadius (max (prepared.periodData.bProgram first cycle).integral.errorScale 1) stage ≤ target
+    quarterRadius (max (prepared.periodData.bProgram first cycle).integral.errorScale 1) stage ≤ target
       :=
   (request.entries.get cycle).firstB.later
     (((Nat.Order.le_max_left _ _).trans (Nat.Order.le_max_right _ _)).trans ((request.entry_le cycle).trans later))
@@ -234,7 +231,7 @@ theorem secondB (request :
   Request prepared first
   second target minimum) {stage : Nat}
     (later : request.index ≤ stage) (cycle : Fin genus) :
-    Basic.quarterRadius (max (prepared.periodData.bProgram second cycle).integral.errorScale 1) stage ≤ target
+    quarterRadius (max (prepared.periodData.bProgram second cycle).integral.errorScale 1) stage ≤ target
       :=
   (request.entries.get cycle).secondB.later
     (((Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_right _ _)).trans ((request.entry_le cycle).trans later))

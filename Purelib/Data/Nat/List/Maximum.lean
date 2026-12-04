@@ -1,8 +1,6 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Order
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 
@@ -30,14 +28,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.CalculationSize
 
 end Purelib.RootIsolation.CalculationSize
@@ -46,14 +36,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.Data.Nat.List.Maximum
 
@@ -69,14 +51,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.CalculationSize
 

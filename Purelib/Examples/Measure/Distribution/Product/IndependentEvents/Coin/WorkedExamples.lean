@@ -1,6 +1,6 @@
 module
 import Purelib.Data.List.Membership
-public import Purelib.Examples.Measure.Distribution.Product.Coin.Basic
+public import Purelib.Examples.Measure.Distribution.Product.Coin
 import Purelib.Data.Rat.Fraction
 import Purelib.Examples.Measure.Distribution.Coin.Basic
 

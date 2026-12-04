@@ -2,8 +2,6 @@ module
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.FromStates

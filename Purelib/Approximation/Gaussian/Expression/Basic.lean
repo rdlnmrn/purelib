@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib

@@ -3,7 +3,7 @@ import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 import Purelib.LinearAlgebra.Matrix.Inverse.Right
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual

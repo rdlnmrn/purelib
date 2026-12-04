@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Leading
 import Mathlib.Algebra.Ring.Defs

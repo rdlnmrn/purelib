@@ -11,7 +11,6 @@ public import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.LinearAlgebra.Vector.Dot
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Polynomial.Dense.Basic
@@ -143,8 +142,8 @@ theorem eval_scaleIdentity (t : K) (a : Basic.Polynomial K) :
   unfold SquareMatrix.Multiplication.scaleIdentity
   rw [SquareMatrix.matrixOfFn_apply]
   by_cases equal : row = column
-  · rw [if_pos equal, if_pos equal]
-  · rw [if_neg equal, if_neg equal, DensePolynomial.eval_zero]
+  · rw [ite_eq_left equal, ite_eq_left equal]
+  · rw [ite_eq_right equal, ite_eq_right equal, DensePolynomial.eval_zero]
 
 /-- Polynomial evaluation commutes with the finite indexed sum.
 

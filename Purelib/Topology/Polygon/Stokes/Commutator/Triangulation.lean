@@ -77,7 +77,7 @@ This is the first original triangle of the displayed two-face table, with its or
 This is the second original triangle of the displayed two-face table, with its cyclic orientation unchanged. -/
 @[simp] theorem genusOneCommutatorFaces_one :
     Triangulation.genusOneCommutatorFaces 1 = ⟨2, 3, 0⟩ := by
-  simp only [Triangulation.genusOneCommutatorFaces, if_neg (by decide : (1 : Fin 2) ≠ 0), -eq_self, -iff_self]
+  simp only [Triangulation.genusOneCommutatorFaces, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), -eq_self, -iff_self]
   rfl
 
 /-- Exact two-face triangulation of `0,a,a+b,b`. Its sole internal diagonal occurs as `(2,0)` and `(0,2)`; the incidence
@@ -136,7 +136,7 @@ The original four-vertex parameterization reads its first supplied primitive inc
   Stokes.PrimitivePoint) :
     Triangulation.genusOneCommutatorPrimitive a b 1 = a := by
   simp only [Triangulation.genusOneCommutatorPrimitive,
-    if_neg (by decide : (1 : Fin 4) ≠ 0), -eq_self, -iff_self]
+    ite_eq_right (by decide : (1 : Fin 4) ≠ 0), -eq_self, -iff_self]
   rfl
 
 /-- The third commutator vertex has primitive increment a plus b.
@@ -146,8 +146,8 @@ The original four-vertex parameterization retains the ordered sum of the two sup
   Stokes.PrimitivePoint) :
     Triangulation.genusOneCommutatorPrimitive a b 2 = a.add b := by
   simp only [Triangulation.genusOneCommutatorPrimitive,
-    if_neg (by decide : (2 : Fin 4) ≠ 0),
-    if_neg (by decide : (2 : Fin 4) ≠ 1), -eq_self, -iff_self]
+    ite_eq_right (by decide : (2 : Fin 4) ≠ 0),
+    ite_eq_right (by decide : (2 : Fin 4) ≠ 1), -eq_self, -iff_self]
   rfl
 
 /-- The fourth commutator vertex has primitive increment b.
@@ -157,9 +157,9 @@ The original four-vertex parameterization ends at the second supplied primitive 
   Stokes.PrimitivePoint) :
     Triangulation.genusOneCommutatorPrimitive a b 3 = b := by
   simp only [Triangulation.genusOneCommutatorPrimitive,
-    if_neg (by decide : (3 : Fin 4) ≠ 0),
-    if_neg (by decide : (3 : Fin 4) ≠ 1),
-    if_neg (by decide : (3 : Fin 4) ≠ 2), -eq_self, -iff_self]
+    ite_eq_right (by decide : (3 : Fin 4) ≠ 0),
+    ite_eq_right (by decide : (3 : Fin 4) ≠ 1),
+    ite_eq_right (by decide : (3 : Fin 4) ≠ 2), -eq_self, -iff_self]
   rfl
 
 /-- The explicit triangulation's outer boundary is definitionally the standard genus-one commutator boundary. -/

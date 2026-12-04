@@ -4,7 +4,6 @@ public import Purelib.Polynomial.Recurrence.Boundary.Shift
 public import Purelib.Algebra.Ring.GaussianReading
 public import Purelib.Polynomial.Dense.Map.Basic
 import Purelib.Data.List.Reverse
-import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
 import Purelib.Algebra.FiniteSum.Fin
 
@@ -45,9 +44,9 @@ theorem values_at (reading : GaussianReading weight scalar) {count : Nat} (input
 theorem sample_eq (reading : GaussianReading weight scalar) {count : Nat} (input : Vec K count)
     (index : Nat) : reading.read (sample input index) = sample (values reading input) index := by
   by_cases inside : index < count
-  · rewrite [sample, dif_pos inside, sample, dif_pos inside, values_at]
+  · rewrite [sample, dite_eq_left inside, sample, dite_eq_left inside, values_at]
     rfl
-  · rewrite [sample, dif_neg inside, sample, dif_neg inside]
+  · rewrite [sample, dite_eq_right inside, sample, dite_eq_right inside]
     exact reading.mapZero
 
 /-- Reversing an original mapped coefficient table preserves the same scalar at every occurrence. -/
@@ -76,9 +75,9 @@ theorem row_eq (reading : GaussianReading weight scalar) (scalarZero : scalar 0 
   rewrite [coefficient_eq source scalarZero, reading.mapScalarMul]
   rewrite [same]
   by_cases included : shift ≤ index + second.val
-  · rewrite [if_pos included, if_pos included, sample_eq]
+  · rewrite [ite_eq_left included, ite_eq_left included, sample_eq]
     rfl
-  · rewrite [if_neg included, if_neg included, reading.mapZero]
+  · rewrite [ite_eq_right included, ite_eq_right included, reading.mapZero]
     rfl
 
 /-- The same original startup boundary vector reads as the actual Gaussian startup boundary. -/

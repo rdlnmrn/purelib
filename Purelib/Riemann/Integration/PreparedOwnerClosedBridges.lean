@@ -20,7 +20,6 @@ public import Purelib.Riemann.Integration.PreparedOwnerClosedSchedules
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Readings.PreparedBoundaryGluing
 import Purelib.Geometry.Rational.Box.Sample

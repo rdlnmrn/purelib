@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian
 import Purelib.Curves.Legendre.Degeneration.Conic.Rotation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -50,13 +49,13 @@ private theorem unit_product (phase : UnitVertex) : phase.value * Basic.conj pha
   exact product
 
 /-- The actual squared phase and squared conjugate cancel by finite commutative-ring arithmetic. -/
-private theorem square_product (phase : UnitVertex) : phase.value ^ 2 * Basic.conj phase.value ^ 2 = 1 := by
+theorem square_product (phase : UnitVertex) : phase.value ^ 2 * Basic.conj phase.value ^ 2 = 1 := by
   calc
     _ = (phase.value * Basic.conj phase.value) ^ 2 := by ring1
     _ = 1 := by rewrite [unit_product]; decide +kernel
 
 /-- The squared conjugate of the SAME certified phase has exact unit norm. -/
-private theorem conjugate_square_norm (phase : UnitVertex) :
+theorem conjugate_square_norm (phase : UnitVertex) :
     Norm.Basic.normSq (Basic.conj phase.value ^ 2) = 1 := by
   have unit := (Norm.Basic.normSq_conj phase.value).trans phase.unit
   rewrite [pow_two]
@@ -329,6 +328,26 @@ theorem transport_outer (time : Fraction.Rational) (point : Point site parameter
     change loop.value ^ 2 * Basic.conj loop.value ^ 2 * point.minus = point.minus
     rewrite [square_product, Basic.one_mul]
     rfl
+
+/-- Read the original inner trivialization's fixed first coordinate. -/
+theorem innerTrivialization_plus (time : Fraction.Rational) (point : Point site parameter) :
+    (innerTrivialization time point).plus = point.plus := by unfold innerTrivialization; rfl
+
+/-- Read the original inner trivialization's actual squared-loop second coordinate. -/
+theorem innerTrivialization_minus (time : Fraction.Rational) (point : Point site parameter) :
+    (innerTrivialization time point).minus = (Twist.phase time).value ^ 2 * point.minus := by
+  unfold innerTrivialization
+  rfl
+
+/-- Read the original outer trivialization's actual squared-loop first coordinate. -/
+theorem outerTrivialization_plus (time : Fraction.Rational) (point : Point site parameter) :
+    (outerTrivialization time point).plus = (Twist.phase time).value ^ 2 * point.plus := by
+  unfold outerTrivialization
+  rfl
+
+/-- Read the original outer trivialization's fixed second coordinate. -/
+theorem outerTrivialization_minus (time : Fraction.Rational) (point : Point site parameter) :
+    (outerTrivialization time point).minus = point.minus := by unfold outerTrivialization; rfl
 
 end Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian
 

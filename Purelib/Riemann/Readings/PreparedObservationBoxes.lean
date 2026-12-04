@@ -18,7 +18,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.EvaluationLower
 
 public import Purelib.Riemann.Readings.PreparedObservationSeparation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Separation
@@ -77,8 +76,8 @@ private theorem entry_le_sum {count : Nat} (values : Fin count -> Coordinate)
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro entry
   by_cases equal : entry = row
-  · rw [if_pos equal]
-  · rw [if_neg equal]
+  · rw [ite_eq_left equal]
+  · rw [ite_eq_right equal]
     exact nonnegative entry
 
 end

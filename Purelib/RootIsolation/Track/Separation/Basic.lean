@@ -4,7 +4,6 @@ public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.Geometry.Rational

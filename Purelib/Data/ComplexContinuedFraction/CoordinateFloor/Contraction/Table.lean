@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction.Cast
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Ring.IntCast
 public import Purelib.Data.ComplexContinuedFraction.CoordinateFloor.Contraction.Digits
 import Purelib.Data.Gaussian.Basic
@@ -23,10 +22,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
-import Mathlib.Algebra.Group.Int.Defs
 
 import Purelib.Data.Int.Order
-import Purelib.Data.Int.Arithmetic
 import Purelib.Algebra.Group.Negation
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -70,13 +67,13 @@ public theorem lambda_le_norm_translate (t : Data.GaussianInt) (realNonnegative 
       Fraction.Cast.Order.cast_int_nonnegative imagNonnegative
     have imagGrowth := Fraction.Order.Square.square_le_square_add_of_nonnegative
       (t.im : Fraction.Rational) q.im imagCastNonnegative imagQNonnegative
-    simp only [Contraction.Digits.lambda, if_pos imagNonnegative, Gaussian.Norm.Basic.normSq,
+    simp only [Contraction.Digits.lambda, ite_eq_left imagNonnegative, Gaussian.Norm.Basic.normSq,
       Basic.add_re,
       Basic.add_im, GaussianInt.toGaussian,
       Ring.IntCast.add, Ring.IntCast.intCast_pow, ← Rat.Fraction.Cast.intCast_eq_fromInt]
     exact Fraction.Order.Arithmetic.add_le_add_direct realGrowth imagGrowth
   · by_cases imagNegOne : t.im = -1
-    · simp only [Contraction.Digits.lambda, if_neg imagNonnegative, if_pos imagNegOne,
+    · simp only [Contraction.Digits.lambda, ite_eq_right imagNonnegative, ite_eq_left imagNegOne,
         Gaussian.Norm.Basic.normSq, Basic.add_re,
         Basic.add_im, GaussianInt.toGaussian,
         Ring.IntCast.intCast_pow, ← Rat.Fraction.Cast.intCast_eq_fromInt]
@@ -108,7 +105,7 @@ public theorem lambda_le_norm_translate (t : Data.GaussianInt) (realNonnegative 
         simpa only [Ring.IntCast.add, Int.cast_one, Ring.IntCast.cast_zero] using castOrder
       have imagGrowth := Fraction.Order.Square.negative_square_growth
         (t.im : Fraction.Rational) q.im imagQSmall.le basePlusOneNonpositive
-      simp only [Contraction.Digits.lambda, if_neg imagNonnegative, if_neg imagNegOne,
+      simp only [Contraction.Digits.lambda, ite_eq_right imagNonnegative, ite_eq_right imagNegOne,
         Gaussian.Norm.Basic.normSq, Basic.add_re,
         Basic.add_im, GaussianInt.toGaussian,
         Ring.IntCast.add, Int.cast_one, Ring.IntCast.intCast_pow, ← Rat.Fraction.Cast.intCast_eq_fromInt]

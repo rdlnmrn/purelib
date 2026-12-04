@@ -2,7 +2,6 @@ module
 
 meta import Purelib.Elab.Deriving.Repr
 
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section

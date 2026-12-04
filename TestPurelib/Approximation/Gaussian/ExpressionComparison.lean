@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Gaussian.Basic
 
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Comparison
 import Purelib.Polynomial.Multivariate.Gaussian.Comparison
@@ -20,6 +21,7 @@ open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Multivariate
 
 /-- The original opaque annotations at two distinct source indices. -/
@@ -45,19 +47,55 @@ private theorem equalRoute_compareForms {arity : Nat} {bindings : Fin arity → 
   · rename_i different
     exact (decide_eq_false different).symm
 
-example (first second : CoherentNamed) :
-    equalRoute (((Expr.add (.atom 0) (.atom 1)).comparison (environment first second)
-      (.add (.atom 1) (.atom 0))).decide) = true := by
-  unfold Comparison.decide
-  rewrite [equalRoute_compareForms]
-  unfold Expr.comparison Compiled.comparison
-  rewrite [Normalized.comparison_left_form, Normalized.comparison_right_form]
-  unfold Compiled.normalize
-  dsimp only
-  rewrite [Construction.normalize_form, Construction.normalize_form]
+/-- Read the coefficient form of one retained compilation without unfolding its numerical data. -/
+private theorem compiled_form {arity : Nat} {env : Fin arity → Annotated} {expression : Expr arity}
+    (compiled : Compiled env expression) :
+    compiled.normalize.polynomial.form =
+      compiled.construction.coefficients compiled.bindings (Binding.inspect compiled.bindings)
+        compiled.annotation compiled.construction.supported_bindings :=
+  Construction.normalize_form compiled.bindings (Binding.inspect compiled.bindings)
+    compiled.construction compiled.construction.supported_bindings
+
+/-- Retain the comparison of the two original orders of the same two atom occurrences. -/
+private def commutedSum (first second : CoherentNamed) : Comparison (environment first second)
+    (.add (.atom 0) (.atom 1)) (.add (.atom 1) (.atom 0)) :=
+  (Expr.add (.atom 0) (.atom 1)).comparison (environment first second) (.add (.atom 1) (.atom 0))
+
+/-- The first sum uses the first two original positions in the common table. -/
+private theorem commuted_left_terms (first second : CoherentNamed) :
+    (commutedSum first second).leftNormalized.form.terms =
+      (Sparse.add (Sparse.atom (R := Canonical) (0 : Fin 4)) (Sparse.atom 1)).terms := by
+  unfold commutedSum Expr.comparison Compiled.comparison
+  rewrite [Normalized.comparison_left_form, compiled_form]
   unfold Normalized.comparison Binding.Alignment.ofInclusion
   dsimp only
-  cbv
+  rfl
+
+/-- The commuted sum uses the same original positions in the opposite order. -/
+private theorem commuted_right_terms (first second : CoherentNamed) :
+    (commutedSum first second).rightNormalized.form.terms =
+      (Sparse.add (Sparse.atom (R := Canonical) (1 : Fin 4)) (Sparse.atom 0)).terms := by
+  unfold commutedSum Expr.comparison Compiled.comparison
+  rewrite [Normalized.comparison_right_form, compiled_form]
+  unfold Normalized.comparison Binding.Alignment.ofInclusion
+  dsimp only
+  rfl
+
+/-- The two orders of the same sparse scalar sum have equal ordered terms. -/
+private theorem commuted_terms_equal :
+    decide ((Sparse.add (Sparse.atom (R := Canonical) (0 : Fin 4)) (Sparse.atom 1)).terms =
+      (Sparse.add (Sparse.atom (R := Canonical) (1 : Fin 4)) (Sparse.atom 0)).terms) = true := by decide +kernel
+
+/-- Distinct original atom positions have distinct sparse scalar terms. -/
+private theorem distinct_terms_differ :
+    decide ((Sparse.atom (R := Canonical) (0 : Fin 2)).terms =
+      (Sparse.atom (R := Canonical) (1 : Fin 2)).terms) = false := by decide +kernel
+
+example (first second : CoherentNamed) :
+    equalRoute (commutedSum first second).decide = true := by
+  unfold Comparison.decide
+  rewrite [equalRoute_compareForms, commuted_left_terms, commuted_right_terms]
+  exact commuted_terms_equal
 
 example (input : CoherentNamed) :
     equalRoute (((Expr.atom (0 : Fin 2)).comparison (fun _ => Annotated.opaque input) (.atom 1)).decide) = false := by
@@ -65,12 +103,12 @@ example (input : CoherentNamed) :
   rewrite [equalRoute_compareForms]
   unfold Expr.comparison Compiled.comparison
   rewrite [Normalized.comparison_left_form, Normalized.comparison_right_form]
-  unfold Compiled.normalize
-  dsimp only
-  rewrite [Construction.normalize_form, Construction.normalize_form]
+  rewrite [compiled_form, compiled_form]
   unfold Normalized.comparison Binding.Alignment.ofInclusion
   dsimp only
-  cbv
+  change decide ((Sparse.atom (R := Canonical) (0 : Fin 2)).terms =
+      (Sparse.atom (R := Canonical) (1 : Fin 2)).terms) = false
+  exact distinct_terms_differ
 
 example (first second : CoherentNamed) (equivalent : NamedEquivalent first.name second.name) :
     NamedEquivalent first.name second.name :=

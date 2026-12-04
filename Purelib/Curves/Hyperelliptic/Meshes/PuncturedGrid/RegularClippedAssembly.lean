@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedRequest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -194,10 +193,20 @@ by
   have translated : mesh.pieces.localBoundary aligned mesh.depth = mesh.pieces.localBoundary raw mesh.depth := by
     apply mesh.pieces.localBoundary_eq_of_translation raw aligned offsets
     intro column row point
-    dsimp only [raw, aligned, offsets]
-    simp only [Integration.RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue,
-      mul_add, FiniteSum.Fin.sumFin_add, Topology.Polygon.Stokes.PrimitivePoint.add]
-    congr 1 <;> ring1
+    have alignedSum (coefficients : Energy.GaussianVector genus) :
+        sumFin (fun i => coefficients i * (cache.atDomain position sheet i).anchors.alignedValue
+          (cache.atDomain position sheet i).offsets column row point) =
+        sumFin (fun i => coefficients i * (cache.atDomain position sheet i).primitives.value column row point) +
+        sumFin (fun i => coefficients i * (cache.atDomain position sheet i).offsets.values column row) := by
+      have perIndex (i : Fin genus) :
+          coefficients i * (cache.atDomain position sheet i).anchors.alignedValue
+            (cache.atDomain position sheet i).offsets column row point =
+          coefficients i * (cache.atDomain position sheet i).primitives.value column row point +
+          coefficients i * (cache.atDomain position sheet i).offsets.values column row := by
+        rw [Integration.RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue]
+        ring1
+      exact (FiniteSum.Fin.sumFin_congr perIndex).trans (FiniteSum.Fin.sumFin_add _ _)
+    exact congrArg₂ Topology.Polygon.Stokes.PrimitivePoint.mk (alignedSum left) (alignedSum right)
   exact translated.symm.trans (assembly.localTotal_eq.symm.trans assembly.decomposition)
 
 end TwoSheetRequest

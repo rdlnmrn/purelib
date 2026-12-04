@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Gaussian.Sequence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -12,6 +11,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace Purelib.Approximation.Gaussian.Sequence.Equivalence
 
 open Purelib.Approximation.Rational.Geometric
@@ -65,7 +65,7 @@ the right constant retains its own independent starting index.
     (scale : Purelib.Data.Rat.Fraction.Rational) (nonnegative : 0 ≤ scale)
     (samples : ∀ index, Purelib.Data.Gaussian.Norm.Basic.normSq
       (approximation.sample index - value) ≤
-        Rational.Geometric.Basic.quarterRadius scale index) :
+        quarterRadius scale index) :
     Gaussian.Equivalence.Equivalent approximation (Constant.constantApproximation value) where
   compare firstStart secondStart target targetPositive := by
     let index := Search.firstQuarterBelow scale firstStart target
@@ -79,7 +79,7 @@ the right constant retains its own independent starting index.
           change Purelib.Data.Gaussian.Norm.Basic.normSq
             (approximation.sample firstLater - value) < target
           exact (samples firstLater).trans_lt
-            ((Rational.Geometric.Basic.quarterRadius_antitone nonnegative firstOrder).trans_lt
+            ((quarterRadius_antitone nonnegative firstOrder).trans_lt
               (Search.firstQuarterBelow_accurate scale nonnegative
                 firstStart target targetPositive)) }
 
@@ -93,7 +93,7 @@ right constant keeps its own independent starting stage.
     (value : Purelib.Data.Gaussian.Basic.Canonical) (floor : Nat)
     (scale : Purelib.Data.Rat.Fraction.Rational) (nonnegative : 0 ≤ scale)
     (samples : ∀ index, floor ≤ index → Purelib.Data.Gaussian.Norm.Basic.normSq
-      (approximation.sample index - value) ≤ Rational.Geometric.Basic.quarterRadius scale index) :
+      (approximation.sample index - value) ≤ quarterRadius scale index) :
     Gaussian.Equivalence.Equivalent approximation (Constant.constantApproximation value) where
   compare firstStart secondStart target positive := by
     let start := max firstStart floor
@@ -116,7 +116,7 @@ right constant keeps its own independent starting stage.
           intro firstLater secondLater firstOrder secondOrder
           change Purelib.Data.Gaussian.Norm.Basic.normSq (approximation.sample firstLater - value) < target
           exact (samples firstLater (floorLe.trans (startLe.trans firstOrder))).trans_lt
-            ((Rational.Geometric.Basic.quarterRadius_antitone nonnegative firstOrder).trans_lt
+            ((quarterRadius_antitone nonnegative firstOrder).trans_lt
               (Search.firstQuarterBelow_accurate scale nonnegative start target positive)) }
 
 end

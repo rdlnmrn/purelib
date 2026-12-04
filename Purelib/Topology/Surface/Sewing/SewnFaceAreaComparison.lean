@@ -12,11 +12,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Energy.Polygon
 
 import Purelib.CCL.Calculus.WeightedAggregateBudget
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
@@ -25,10 +23,8 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Algebra.Ring.Defs
@@ -259,14 +255,14 @@ theorem LocalArea.difference (selected : FaceSelection sample keep) (area : sele
     | false =>
         rw [Filter.filter_cons_of_neg (predicate := fun trace => keep trace.source) (head := first) (tail := remaining)
           (by rw [equal]; exact Bool.noConfusion)]
-        simp only [equal, if_neg (show (false : Bool) ≠ true from fun h => Bool.noConfusion h), List.map_cons,
+        simp only [equal, ite_eq_right (show (false : Bool) ≠ true from fun h => Bool.noConfusion h), List.map_cons,
           gaussianSum, -eq_self, -iff_self]
         rw [Gaussian.Basic.zero_add]
         exact ih
     | true =>
         rw [Filter.filter_cons_of_pos (predicate := fun trace => keep trace.source) (head := first) (tail := remaining)
           equal]
-        simp only [equal, if_pos (rfl : true = true), sumValues, List.map_cons,
+        simp only [equal, ite_eq_left (rfl : true = true), sumValues, List.map_cons,
           gaussianSum, -eq_self, -iff_self]
         exact congrArg (_ + ·) ih
 

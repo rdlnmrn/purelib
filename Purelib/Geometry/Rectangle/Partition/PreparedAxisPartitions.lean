@@ -4,20 +4,18 @@ import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.List.Sort.RationalKey.Basic
 import Purelib.Data.List.Map
+import Purelib.Data.List.Pairwise
 public import Purelib.Data.List.Search
 public import Purelib.Data.List.Filter
 import Purelib.Polynomial.Geometry.Grid.Incidence
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.List.Sort.Key
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.Axis.Full
 public import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Init.SimpLemmas
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
@@ -25,7 +23,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Finite interval partitions containing prescribed rational cuts
@@ -138,6 +135,31 @@ cache. -/ coordinates_spec : ∀ point, point ∈ coordinates ↔
 constructive_injectivity AxisPartition
 
 namespace AxisPartition
+
+open Partition.PreparedAxisPartitions renaming Interval → PartitionCell
+open Partition.PreparedAxisPartitions (Coordinate)
+
+/-- Adopt the same original partition through equality of its retained requested cut lists. -/
+@[expose] public def reindex {lower upper : Partition.PreparedAxisPartitions.Coordinate}
+    {first last : List Partition.PreparedAxisPartitions.Coordinate}
+    (partition : AxisPartition lower upper first) (same : first = last) : AxisPartition lower upper last :=
+  same ▸ partition
+
+/-- Changing only the equal cut-list index preserves the actual original cached cell count. -/
+public theorem reindex_count {lower upper : Partition.PreparedAxisPartitions.Coordinate}
+    {first last : List Partition.PreparedAxisPartitions.Coordinate}
+    (partition : AxisPartition lower upper first) (same : first = last) :
+    (partition.reindex same).count = partition.count := by
+  cases same
+  rfl
+
+/-- Changing only the equal cut-list index preserves every original cached interval occurrence in order. -/
+public theorem reindex_intervals {lower upper : Partition.PreparedAxisPartitions.Coordinate}
+    {first last : List Partition.PreparedAxisPartitions.Coordinate}
+    (partition : AxisPartition lower upper first) (same : first = last) :
+    (partition.reindex same).intervals = partition.intervals := by
+  cases same
+  rfl
 
 variable {lower upper : Partition.PreparedAxisPartitions.Coordinate} {cuts : List
   Partition.PreparedAxisPartitions.Coordinate}
@@ -323,6 +345,13 @@ public theorem interval_bounds (partition : AxisPartition lower upper cuts) {int
   rw [← partition.walk_edges] at member
   exact partition.walk.edge_bounds interval member
 
+/-- Both endpoints of an actual retained partition interval occur in the same original coordinate cache. -/
+public theorem endpoints_mem (partition : AxisPartition lower upper cuts) {interval : PartitionCell}
+    (member : interval ∈ partition.intervals) :
+    interval.lower ∈ partition.coordinates ∧ interval.upper ∈ partition.coordinates := by
+  rewrite [partition.intervals_eq] at member
+  exact Interval.endpoints_mem partition.coordinates partition.ordered member
+
 /-- Retained adjacent intervals are pairwise ordered without interior overlap.
 
 The stored intervals are the adjacent construction on strictly ordered cached
@@ -331,6 +360,87 @@ public theorem separated (partition : AxisPartition lower upper cuts) :
     partition.intervals.Pairwise Interval.Before := by
   rw [partition.intervals_eq]
   exact Interval.adjacent_pairwise partition.coordinates partition.ordered
+
+/-- A strict interior point of one original separated interval identifies any other retained interval containing it. -/
+private theorem interval_eq_in_separated (intervals : List PartitionCell) (ordered : intervals.Pairwise Interval.Before)
+    {first last : PartitionCell} (firstMember : first ∈ intervals) (lastMember : last ∈ intervals)
+    (point : Coordinate) (firstInside : first.lower < point ∧ point < first.upper)
+    (lastInside : last.lower ≤ point ∧ point ≤ last.upper) : first = last := by
+  induction intervals with
+  | nil => exact (List.not_mem_nil firstMember).elim
+  | cons head tail retained =>
+      rcases Membership.mem_cons.mp firstMember with firstEq | firstMember
+      · subst first
+        rcases Membership.mem_cons.mp lastMember with lastEq | lastMember
+        · exact lastEq.symm
+        · have before := (List.pairwise_cons.mp ordered).1 last lastMember
+          exact (not_lt_of_ge (before.trans lastInside.1) firstInside.2).elim
+      · rcases Membership.mem_cons.mp lastMember with lastEq | lastMember
+        · subst last
+          have before := (List.pairwise_cons.mp ordered).1 first firstMember
+          exact (not_lt_of_ge (lastInside.2.trans before) firstInside.1).elim
+        · exact retained (List.pairwise_cons.mp ordered).2 firstMember lastMember
+
+/-- The same original strict cell point uniquely identifies its containing retained partition interval. -/
+public theorem interval_eq_of_interior (partition : AxisPartition lower upper cuts)
+    {first last : PartitionCell} (firstMember : first ∈ partition.intervals) (lastMember : last ∈ partition.intervals)
+    (point : Coordinate) (firstInside : first.lower < point ∧ point < first.upper)
+    (lastInside : last.lower ≤ point ∧ point ≤ last.upper) : first = last :=
+  interval_eq_in_separated partition.intervals partition.separated firstMember lastMember point firstInside lastInside
+
+/-- Equal actual interval lower coordinates identify their same original bounded partition occurrences. -/
+public theorem index_eq_of_lower (partition : AxisPartition lower upper cuts) (first last : Fin partition.count)
+    (same :
+      (partition.intervals[(Fin.cast partition.count_eq first).val]'(Fin.cast partition.count_eq first).isLt).lower =
+      (partition.intervals[(Fin.cast partition.count_eq last).val]'(Fin.cast partition.count_eq last).isLt).lower) :
+    first = last := by
+  let firstIndex := Fin.cast partition.count_eq first
+  let lastIndex := Fin.cast partition.count_eq last
+  let firstCell := partition.intervals[firstIndex.val]'firstIndex.isLt
+  let lastCell := partition.intervals[lastIndex.val]'lastIndex.isLt
+  change firstCell.lower = lastCell.lower at same
+  apply Fin.ext
+  rcases Nat.lt_trichotomy first.val last.val with before | equal | after
+  · have separate := Pairwise.pairwise_get_of_val_lt partition.separated firstIndex lastIndex before
+    change firstCell.upper ≤ lastCell.lower at separate
+    rewrite [← same] at separate
+    exact (not_lt_of_ge separate firstCell.ordered).elim
+  · exact equal
+  · have separate := Pairwise.pairwise_get_of_val_lt partition.separated lastIndex firstIndex after
+    change lastCell.upper ≤ firstCell.lower at separate
+    rewrite [same] at separate
+    exact (not_lt_of_ge separate lastCell.ordered).elim
+
+/-- Select the same original bounded occurrence of a supplied retained partition interval.
+
+The original membership scan compares its actual lower coordinate with
+the retained lower-coordinate list. Strict original interval order
+identifies the exact original interval payload at the returned index.
+-/
+@[expose] public def indexOf (partition : AxisPartition lower upper cuts) (interval : PartitionCell)
+    (member : interval ∈ partition.intervals) :
+    {index : Fin partition.count //
+      partition.intervals[(Fin.cast partition.count_eq index).val]'(
+        (Fin.cast partition.count_eq index).isLt) = interval} :=
+  let coordinates := partition.intervals.map (fun interval => interval.lower)
+  let included : interval.lower ∈ coordinates := Map.mem_map.mpr ⟨interval, member, rfl⟩
+  let actual := Membership.indexOf interval.lower coordinates included
+  let originalIndex := Fin.cast
+    (Map.length_map (fun interval : PartitionCell => interval.lower) partition.intervals) actual
+  let index := Fin.cast partition.count_eq.symm originalIndex
+  ⟨index, by
+    change partition.intervals[originalIndex.val]'originalIndex.isLt = interval
+    have read := Membership.indexOf_getElem interval.lower coordinates included
+    have lowerRead : (partition.intervals[originalIndex.val]'originalIndex.isLt).lower = interval.lower :=
+      (Map.getElem_map (fun interval : PartitionCell => interval.lower) partition.intervals actual.val
+        originalIndex.isLt actual.isLt).symm.trans read
+    have selected := List.getElem_mem originalIndex.isLt
+    have selectedOriginal := Eq.mp (congrArg
+      (fun values : List PartitionCell => partition.intervals[originalIndex.val]'originalIndex.isLt ∈ values)
+        partition.intervals_eq) selected
+    have memberOriginal := Eq.mp (congrArg (fun values : List PartitionCell => interval ∈ values)
+      partition.intervals_eq) member
+    exact AxisNeighbors.eq_of_lower partition.ordered selectedOriginal memberOriginal lowerRead⟩
 
 /-- No retained cut lies strictly inside one of the actual adjacent pieces. The
 disjunction also handles cuts equal to either endpoint.
@@ -345,6 +455,39 @@ public theorem coordinate_outside (partition : AxisPartition lower upper cuts) {
     point ≤ interval.lower ∨ interval.upper ≤ point := by
   rw [partition.intervals_eq] at member
   exact Incidence.Interval.entry_side partition.coordinates partition.ordered member present
+
+/-- Two original cached coordinates with no intervening cached coordinate are the endpoints of their containing cell.
+
+The strict query lies in that actual coordinate gap and in the supplied
+retained interval. Original coordinate separation and the supplied gap's
+exhaustive coordinate condition derive both endpoint readbacks.
+-/
+public theorem interval_endpoints_of_gap (partition : AxisPartition lower upper cuts)
+    (first last point : Coordinate) (firstMember : first ∈ partition.coordinates)
+    (lastMember : last ∈ partition.coordinates)
+    (outside : ∀ value ∈ partition.coordinates, value ≤ first ∨ last ≤ value)
+    (between : first < point ∧ point < last) {interval : PartitionCell}
+    (member : interval ∈ partition.intervals) (inside : interval.lower ≤ point ∧ point ≤ interval.upper) :
+    interval.lower = first ∧ interval.upper = last := by
+  have firstBefore : first ≤ interval.lower := by
+    rcases partition.coordinate_outside member firstMember with before | after
+    · exact before
+    · exact (not_lt_of_ge (inside.2.trans after) between.1).elim
+  have lastAfter : interval.upper ≤ last := by
+    rcases partition.coordinate_outside member lastMember with before | after
+    · exact (not_lt_of_ge (before.trans inside.1) between.2).elim
+    · exact after
+  have endpoints := partition.endpoints_mem member
+  have lowerBefore : interval.lower ≤ first := by
+    rcases outside interval.lower endpoints.1 with before | after
+    · exact before
+    · exact (not_lt_of_ge (after.trans inside.1) between.2).elim
+  have upperAfter : last ≤ interval.upper := by
+    rcases outside interval.upper endpoints.2 with before | after
+    · exact (not_lt_of_ge (inside.2.trans before) between.1).elim
+    · exact after
+  exact ⟨Fraction.Order.Basic.le_antisymm _ _ lowerBefore firstBefore,
+    Fraction.Order.Basic.le_antisymm _ _ lastAfter upperAfter⟩
 
 /-- Every requested cut lies outside the interior of each retained interval.
 

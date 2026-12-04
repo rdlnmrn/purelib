@@ -2,7 +2,6 @@ module
 
 public import Init.Data.Int.Basic
 import Purelib.Data.Nat.Order
-import Purelib.Data.Int.Divisibility
 
 /-!
 # Divisibility and product-order readbacks for natural integer casts

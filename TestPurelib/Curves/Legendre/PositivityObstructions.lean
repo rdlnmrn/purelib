@@ -7,7 +7,7 @@ import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Acquisition.State.Schedule
 public import TestPurelib.Curves.Legendre.SignedAcquisition
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Control.FiniteRunner.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

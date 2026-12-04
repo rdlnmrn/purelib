@@ -244,7 +244,7 @@ private theorem fold_ofIndex (stages : Stages contexts indices K ring equality f
         apply OfFn.Basic.ofFn_congr_size (images.1.blocks_length.trans images.1.roots_length.symm)
         intro index root same
         change value (ofIndex complete images ⟨index.val, _⟩) = value ⟨0, root⟩
-        rewrite [ofIndex, dif_pos index.isLt]
+        rewrite [ofIndex, dite_eq_left index.isLt]
         exact congrArg (fun retained => value ⟨0, retained⟩) (Fin.ext same)
       let later : Origin remaining images.2 → Nat := fun origin => value ⟨origin.factor.succ, origin.root⟩
       have last : List.ofFn (fun index : Fin (blocks remaining images.2).length =>
@@ -256,7 +256,7 @@ private theorem fold_ofIndex (stages : Stages contexts indices K ring equality f
         have beyond : ¬images.1.blocks.length + index.val < images.1.blocks.length :=
           Nat.not_lt_of_ge (Nat.le_add_right _ _)
         change value (ofIndex complete images ⟨images.1.blocks.length + index.val, _⟩) = _
-        rewrite [ofIndex, dif_neg beyond]
+        rewrite [ofIndex, dite_eq_right beyond]
         have tailBound : images.1.blocks.length + index.val - images.1.blocks.length <
             (blocks remaining images.2).length := by
           rewrite [Nat.add_sub_cancel_left]

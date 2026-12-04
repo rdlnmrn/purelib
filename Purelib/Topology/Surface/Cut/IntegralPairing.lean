@@ -14,11 +14,8 @@ import Mathlib.Data.Int.Cast.Defs
 import Init.Data.Int.Lemmas
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Vector.Basic
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

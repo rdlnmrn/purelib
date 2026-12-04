@@ -8,7 +8,6 @@ public import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Gaussian
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction
@@ -28,7 +27,7 @@ open Purelib.Geometry.Projective.Line.Basic
 open Purelib.Geometry.Projective.Line.Gaussian
 
 section
-@[expose] public section
+public section
 
 /-!
 # Root-free L2 stability for actual finite CCL encoder tables

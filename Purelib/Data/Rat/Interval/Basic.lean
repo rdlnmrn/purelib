@@ -9,7 +9,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Rat.Fraction.Order
 
-section
 public section
 
 /-!
@@ -429,18 +428,7 @@ end Purelib.Data.Rat
 
 end
 
-end
-
 section
-/-!
-# Quantile enclosures from finite CCL prefixes
-
-Two finite CCL threshold classifications certify a rational interval for an
-exact lower quantile of every displayed realization family.  The lower cut
-is justified by enough mass at or above it; the upper cut is justified by
-enough mass at or below it, expressed as a lower-threshold test of the
-negated probe.  No infimum or completed number is used.
--/
 
 public section
 
@@ -458,18 +446,6 @@ end
 
 section
 public section
-
-/-!
-# Finite clearance certificates over constructive coordinates
-
-Two displayed dense Bézout cofactors give a pointwise identity for a pair of
-coordinate polynomials.  Finite Horner bounds then turn that identity into a
-positive, uniform sum-of-squares bound on a closed constructive interval.
-Four such bounds combine into a quantitative box-boundary certificate.
-
-All bounds are rational finite data.  The proofs use neither a root set nor
-an infinite-field extensionality argument.
--/
 
 namespace Purelib.Data.Rat.Interval
 
@@ -526,19 +502,3 @@ end Purelib.Data.Rat.Interval
 end
 
 section
-
-section
-public section
-
-/-!
-# Whole-segment comparison of finite polynomial primitives
-
-A uniform bound on the difference of two polynomial coefficients controls
-their primitive increments.  Finite midpoint refinement eliminates the
-Taylor remainder, so the final bound has no polynomial-degree-dependent
-error floor.  Constant terms of either primitive are irrelevant.
--/
-
-end
-
-end

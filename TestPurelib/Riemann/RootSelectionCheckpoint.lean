@@ -3,6 +3,7 @@ module
 import scripts.checkpoint.RootSelection
 import Purelib.Approximation.Gaussian.Sequence.Selection
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Complete original selected comparisons and their actual checked samples -/
 
 namespace TestPurelib.Riemann.RootSelectionCheckpoint
@@ -40,7 +41,7 @@ example (boxes : FTA.Squarefree.BoxResult polynomial)
     (same : boxes = FTA.Squarefree.Build.BoxFTA.prove input)
     (scale : Rational) (nonnegative : 0 ≤ scale)
     (residual : ∀ index, Data.Gaussian.Norm.Basic.normSq (polynomial.eval (source.sample index)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius scale index) :
+      quarterRadius scale index) :
     Preparation.ofIsolation input boxes support source scale nonnegative residual =
       Preparation.ofResidual input source scale nonnegative residual :=
   Preparation.ofIsolation_eq_ofResidual input boxes support same source scale nonnegative residual

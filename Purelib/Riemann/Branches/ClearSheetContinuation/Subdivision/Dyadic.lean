@@ -1,12 +1,13 @@
 module
 
 public import Purelib.Riemann.Branches.ClearSheetContinuation
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original dyadic endpoint containment and paid finite widths
 
 Every actual edge of the original dyadic list retains its original order
@@ -19,7 +20,6 @@ public section
 namespace Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
@@ -73,10 +73,34 @@ theorem endpoint_width_le_one (left right : Endpoint) (ordered : left.parameter 
 theorem dyadicEdges_width_le (depth minimum : Nat) (enough : minimum ≤ depth) (left right : Endpoint)
     (ordered : left.parameter ≤ right.parameter) (edge : ParameterEdge)
     (member : edge ∈ dyadicEdges depth left right) :
-    (edge.right.parameter - edge.left.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 minimum := by
+    (edge.right.parameter - edge.left.parameter) ^ 2 ≤ quarterRadius 1 minimum := by
   rewrite [UniformPrimitiveMesh.dyadicEdges_width depth left right edge member]
-  exact (Geometric.Basic.quarterRadius_scale_mono (endpoint_width_le_one left right ordered) depth).trans
-    (Geometric.Basic.quarterRadius_antitone (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1) enough)
+  exact (quarterRadius_scale_mono (endpoint_width_le_one left right ordered) depth).trans
+    (quarterRadius_antitone (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1) enough)
+
+/-- The original constant parameter edge occurs at every dyadic depth of that same constant interval.
+
+Only its original endpoint records and midpoint recursion are used.
+Repeated edge occurrences are not removed or identified with a different
+subdivision; this membership certificate chooses no root or Owner.
+-/
+theorem dyadicEdges_constant_member (depth : Nat) (point : Endpoint) :
+    (⟨point, point⟩ : ParameterEdge) ∈ dyadicEdges depth point point := by
+  induction depth with
+  | zero => exact Data.List.Membership.mem_singleton.mpr rfl
+  | succ depth ih =>
+    let middle : Endpoint :=
+      ⟨midpoint point.parameter point.parameter, midpoint_inside point.inside point.inside⟩
+    have same : middle = point := congrArg ParameterEdge.right
+      (ParameterEdge.eq_of_parameters (⟨point, middle⟩ : ParameterEdge) ⟨point, point⟩
+        ⟨rfl, Fraction.Order.Basic.le_antisymm _ _
+          (midpoint_le_right (Fraction.Order.Basic.le_refl _))
+          (left_le_midpoint (Fraction.Order.Basic.le_refl _))⟩)
+    change (⟨point, point⟩ : ParameterEdge) ∈
+      dyadicEdges depth point middle ++ dyadicEdges depth middle point
+    apply Data.List.Membership.mem_append.mpr
+    exact Or.inl (Eq.mpr (congrArg (fun finish : Endpoint =>
+      (⟨point, point⟩ : ParameterEdge) ∈ dyadicEdges depth point finish) same) ih)
 
 end Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 

@@ -28,12 +28,10 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EnergyEndBank
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergy
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedCells
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedParent

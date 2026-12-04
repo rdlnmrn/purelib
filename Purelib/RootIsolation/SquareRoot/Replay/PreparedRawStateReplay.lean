@@ -12,14 +12,12 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.State.WindingOne.Raw
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticCoefficientClearance
 import Purelib.RootIsolation.SquareRoot.Replay.PreparedBoundaryReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.PreparedRootStateReplay
 public import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
@@ -302,7 +300,7 @@ theorem attempt_values_eq_of_raw_eq
               cases firstBoundary
               cases secondBoundary
               cases same
-              letI (box ambient : Box) : Decidable (box.Refines ambient) := by
+              let (box ambient : Box) : Decidable (box.Refines ambient) := by
                 unfold Box.Refines
                 infer_instance
               rw [CheckedSquareRootPreparation.attempt_value_eq,

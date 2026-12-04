@@ -3,7 +3,6 @@ import Purelib.Data.List.Membership
 import Purelib.Data.List.Nodup
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.List.Map
 
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch

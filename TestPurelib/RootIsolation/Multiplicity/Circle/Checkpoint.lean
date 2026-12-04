@@ -1,5 +1,7 @@
 module
 
+public import scripts.checkpoint.RootRefinement
+
 import scripts.checkpoint.Circle
 import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Higher
 import TestPurelib.Polynomial.Laurent.Toeplitz.Higher
@@ -8,6 +10,7 @@ import Purelib.RootIsolation.Power.Isolation
 import Purelib.Polynomial.Winding.Circle
 import Purelib.Data.Int.Arithmetic
 import Purelib.System.IO
+import Init.Control.Except
 
 /-!
 # Original higher-degree circle construction regression
@@ -20,6 +23,14 @@ samples of the original owners throughout this construction.
 -/
 
 namespace TestPurelib.RootIsolation.Multiplicity.Circle.Checkpoint
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
 
 open Purelib
 open Purelib.System.FilePath (join)
@@ -52,8 +63,9 @@ private def input : Input polynomial :=
   RootIsolation.Power.Isolation.isolationInput (show (2 : Canonical) ≠ 0 by decide) degree (by decide)
 
 /-- Run one retained higher construction with the original complete numerical procedures. -/
-private def higher (directory : System.FilePath) (mode : String) : CircleCheckpoint.Execution Unit := do
-  let control ← Control.create
+private def higher (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : CircleCheckpoint.Execution Unit := do
+  let control ← Control.create inputControl
     (mode == "replay" || mode == "reuse-replay" || mode == "reading-replay" || mode == "headline-replay")
     (if mode == "crash" || mode == "resume-probe" then some 1 else none)
   let attempt := Boundary.prepare polynomial 5
@@ -129,8 +141,9 @@ private def higher (directory : System.FilePath) (mode : String) : CircleCheckpo
       Purelib.System.IO.println s!"Original higher circle winding {linked.val}; {(toJson counts).compress}"
 
 /-- Restore the original cubic synthetic chain for a short independent checkpoint-recovery fixture. -/
-private def synthetic (directory : System.FilePath) (savedOnly : Bool) : CircleCheckpoint.Execution Unit := do
-  let control ← Control.create savedOnly
+private def synthetic (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (savedOnly : Bool) : CircleCheckpoint.Execution Unit := do
+  let control ← Control.create inputControl savedOnly
   let source : CoefficientPolynomial := ⟨[1, 2, 3, 4]⟩
   let first ← CircleCheckpoint.division source 2 control (join directory (.mk "first"))
   let tail ← CircleCheckpoint.expansion control (join directory (.mk "tail")) first.val.quotient [0, 1] 0
@@ -139,9 +152,9 @@ private def synthetic (directory : System.FilePath) (savedOnly : Bool) : CircleC
   Purelib.System.IO.println "Original synthetic checkpoint restored."
 
 /-- Exercise original-source checkpoint recovery separately from an existing zero error-polynomial expansion. -/
-private def sourceSynthetic (directory : System.FilePath) (savedOnly interrupted : Bool) :
-    CircleCheckpoint.Execution Unit := do
-  let control ← Control.create savedOnly
+private def sourceSynthetic (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (savedOnly interrupted : Bool) : CircleCheckpoint.Execution Unit := do
+  let control ← Control.create inputControl savedOnly
   let source : CoefficientPolynomial := ⟨[1, 0, -1 / 4]⟩
   let nodes : List Canonical := [1 / 2, -1 / 2]
   let scheduled := Polynomial.Dense.Gaussian.Interpolation.Schedule.prepare 1 (by decide) [1, 1] (by
@@ -173,7 +186,8 @@ private def sourceSynthetic (directory : System.FilePath) (savedOnly interrupted
   Purelib.System.IO.println "Original scheduled-source checkpoint restored; separate error expansion retained."
 
 /-- Execute a selected retained higher or synthetic checkpoint phase without external resource limits. -/
-public def run (directory : System.FilePath) (mode : String := "resume") : IO Unit := do
+public def run (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String := "resume") : IO Unit := do
   unless mode == "resume" || mode == "replay" || mode == "crash" || mode == "resume-probe" ||
       mode == "synthetic" || mode == "synthetic-replay" || mode == "reuse-probe" || mode == "reuse-replay" ||
       mode == "source-synthetic" || mode == "source-synthetic-replay" || mode == "source-synthetic-crash" ||
@@ -181,13 +195,13 @@ public def run (directory : System.FilePath) (mode : String := "resume") : IO Un
     throw (IO.userError "unknown original circle checkpoint phase")
   let action := if mode == "source-synthetic" || mode == "source-synthetic-replay" ||
       mode == "source-synthetic-crash" then
-      sourceSynthetic directory (mode == "source-synthetic-replay") (mode == "source-synthetic-crash")
+      sourceSynthetic inputControl directory (mode == "source-synthetic-replay") (mode == "source-synthetic-crash")
     else if mode == "synthetic" || mode == "synthetic-replay" then
-      synthetic directory (mode == "synthetic-replay")
-    else higher directory mode
+      synthetic inputControl directory (mode == "synthetic-replay")
+    else higher inputControl directory mode
   let ((result, inverseCounts), rootCounts) ← CircleCheckpoint.Execution.run action
   saveJson (join directory (.mk s!"execution-counts-{mode}.json"))
     (Json.mkObj [("proposals", toJson rootCounts), ("polynomialStages", toJson inverseCounts)])
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 end TestPurelib.RootIsolation.Multiplicity.Circle.Checkpoint

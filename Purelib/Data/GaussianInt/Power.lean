@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.Int.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # Gaussian-integer natural powers

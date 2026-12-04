@@ -31,6 +31,7 @@ theorem integralSample_map_eq_sumFin {Alpha : Type u} (entries : List Alpha) (ce
   | nil => rfl
   | cons first remaining inductionHypothesis =>
       rewrite [FiniteSum.Fin.sumFin_succ]
+      simp only [List.map_cons, integralSample_cons]
       change (cell first).integralSample + (PathModel.mk (remaining.map cell)).integralSample =
         (cell first).integralSample +
           FiniteSum.Fin.sumFin
@@ -47,7 +48,7 @@ theorem integralSample_eq_sumFin (path : PathModel) :
       induction cells with
       | nil => rfl
       | cons first remaining inductionHypothesis =>
-          rewrite [FiniteSum.Fin.sumFin_succ]
+          rewrite [FiniteSum.Fin.sumFin_succ, integralSample_cons]
           change first.integralSample + (PathModel.mk remaining).integralSample =
             first.integralSample +
               FiniteSum.Fin.sumFin
@@ -61,8 +62,7 @@ theorem integralSample_ofFn_eq_sumFin {count : Nat} (cells : Fin count → CellM
   induction count with
   | zero => rfl
   | succ count previous =>
-      rewrite [Data.List.OfFn.Basic.ofFn_succ, FiniteSum.Fin.sumFin_succ]
-      change (cells 0).integralSample + (PathModel.mk (List.ofFn (fun index => cells index.succ))).integralSample = _
+      rewrite [Data.List.OfFn.Basic.ofFn_succ, FiniteSum.Fin.sumFin_succ, integralSample_cons]
       exact congrArg (fun value : Canonical => (cells 0).integralSample + value)
         (previous (fun index => cells index.succ))
 

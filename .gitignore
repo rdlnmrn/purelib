@@ -5,6 +5,8 @@
 /docs/plans/purelib/p2-compiled-pilots.json
 /.venv/
 __pycache__/
+/scripts/clojure/.cpcache/
+/.clj-kondo/.cache/
 /.external/
 /docs/ccl/node_modules/
 /docs/ccl/dist/

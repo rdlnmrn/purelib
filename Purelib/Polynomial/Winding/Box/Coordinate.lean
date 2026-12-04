@@ -17,7 +17,6 @@ import Purelib.Polynomial.Dense.Rational.Monomial.Coordinate
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Linear.Coordinate
 public import Purelib.Polynomial.Winding.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
 import Mathlib.Order.Basic
@@ -89,7 +88,7 @@ theorem coordinate_bottom_winding {R : Fraction.Rational} (positive : 0 < R) :
       (⟨[1, 0]⟩ : CoordinatePolynomial).eval t = t := by
     change (Monomial.Coordinate.coordinateVariable).eval t = t
     exact Monomial.Coordinate.coordinateVariable_eval t
-  simp only [SignedRemainder.Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [SignedRemainder.Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     rawEval, variableEval, DensePolynomial.eval_neg, DensePolynomial.eval_constant,
       Sign.Variation.variation2, _root_.neg_neg]
   rw [Sign.Jump.signJump_self, Sign.Jump.signJump_self]
@@ -129,7 +128,7 @@ theorem coordinate_top_winding {R : Fraction.Rational} (positive : 0 < R) :
       (⟨[1, 0]⟩ : CoordinatePolynomial).eval t = t := by
     change (Monomial.Coordinate.coordinateVariable).eval t = t
     exact Monomial.Coordinate.coordinateVariable_eval t
-  simp only [SignedRemainder.Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [SignedRemainder.Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     rawEval, variableEval, DensePolynomial.eval_neg, DensePolynomial.eval_constant,
       Sign.Variation.variation2]
   rw [Sign.Jump.signJump_self, Sign.Jump.signJump_self]
@@ -155,7 +154,7 @@ theorem coordinate_right_winding {R : Fraction.Rational} (positive : 0 < R) :
   have nonzero : R ≠ 0 := positive.ne'
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     SignedRemainder.Linear.Coordinate.signedChain_variable_rawLinearConstant nonzero]
-  simp only [SignedRemainder.Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [SignedRemainder.Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Monomial.Coordinate.coordinateVariable_eval,
       Sign.Variation.variation2]
   rw [Sign.Jump.signJump_self]
@@ -185,7 +184,7 @@ theorem coordinate_left_winding {R : Fraction.Rational} (positive : 0 < R) :
     exact positive.ne' positiveZero
   rw [CauchyIndex.Basic.Sturm.cauchyIndex2,
     SignedRemainder.Linear.Coordinate.signedChain_variable_rawLinearConstant nonzero]
-  simp only [SignedRemainder.Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+  simp only [SignedRemainder.Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
     Constants.RawLinear.rawConstant_eval, Monomial.Coordinate.coordinateVariable_eval,
       Sign.Variation.variation2]
   rw [Sign.Jump.signJump_self]

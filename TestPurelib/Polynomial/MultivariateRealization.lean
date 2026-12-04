@@ -62,7 +62,7 @@ example (generator channel : CoherentNamed)
     ((normalized channel).realize (realized generator identity) (mapped generator identity) (fun _ => some input)
       (Terms.supported_all _ (fun _ => rfl) _)).value =
       (⟨7, 5⟩ : Pair Rational (-2)) := by
-  rewrite [Gaussian.Normalized.realize_value]
+  rewrite (config := {transparency := .default}) [Gaussian.Normalized.realize_value]
   change (1 : Pair Rational (realized generator identity).parameter) * (input.value ^ 3 * 1) + 0 = _
   rewrite [same]
   exact cubic_coordinates
@@ -117,7 +117,7 @@ example (generator channel unused : CoherentNamed)
     (normalized.realize (realized generator identity) mapped (optionalEvidence generator channel unused identity input)
       (optional_supported generator channel unused identity input)).value = (⟨7, 5⟩ : Pair Rational (-2)) := by
   dsimp only
-  rewrite [Gaussian.Normalized.realize_value]
+  rewrite (config := {transparency := .default}) [Gaussian.Normalized.realize_value]
   change (1 : Pair Rational (realized generator identity).parameter) * (input.value ^ 3 * (0 ^ 0 * 1)) + 0 = _
   rewrite [same, pow_zero, one_mul (1 : Pair Rational (realized generator identity).parameter)]
   exact cubic_coordinates

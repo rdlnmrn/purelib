@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine.Coordinate
 public import Purelib.Polynomial.Dense.Rational.Constants.RawLinear
 public import Purelib.Polynomial.Dense.Rational.Monomial.Coordinate
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 

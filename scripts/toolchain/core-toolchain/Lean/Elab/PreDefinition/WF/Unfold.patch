@@ -13,11 +13,10 @@
  import Init.Simproc
  
  /-!
-@@ -28,6 +34,390 @@
- namespace Lean.Elab.WF
+@@ -29,6 +35,392 @@
  open Meta
  open Eqns
-+
+ 
 +/-- Expose only original lambda and let applications, retaining conditional discriminators. -/
 +private partial def exposePointwiseStep (e : Expr) : Expr :=
 +  match e with
@@ -44,6 +43,8 @@
 +Scalar transport can then follow dependent proof fields without identifying functions.
 +Fixed cases and available constructor Iff certificates are handled before this reduction. -/
 +private partial def normalizeProofs (e left right : Expr) : MetaM Expr := do
++  -- A subtree without either callback needs no proof normalization.
++  unless (e.find? (fun sub => sub == left || sub == right)).isSome do return e
 +  if e.getAppFn.isConst && (e.getAppArgs.any (fun sub => sub == left || sub == right)) && (← isProp (← inferType e)) then
 +    let info ← getConstInfo e.getAppFn.constName!
 +    if let some body := info.value? (allowOpaque := true) then
@@ -142,8 +143,8 @@
 +    let args := conditional.getAppArgs
 +    let applyDecision (branch : MVarId) (hypothesis : Expr) (positive : Bool) : MetaM Unit := branch.withContext do
 +      let rule := if conditional.isAppOf ``dite then
-+          if positive then ``dif_pos else ``dif_neg
-+        else if positive then ``if_pos else ``if_neg
++          if positive then ``dite_eq_left else ``dite_eq_right
++        else if positive then ``ite_eq_left else ``ite_eq_right
 +      let equation := mkAppN (mkConst rule conditional.getAppFn.constLevels!)
 +        #[args[1]!, args[2]!, hypothesis, args[0]!, args[3]!, args[4]!]
 +      let rewritten ← branch.rewrite (← branch.getType') equation
@@ -401,10 +402,11 @@
 +  solvePointwiseStep goal (mkFVar introduced[3]!) (mkFVar introduced[1]!) (mkFVar introduced[2]!)
 +  let proof ← instantiateMVars proof
 +  return mkAppN (mkConst eqName levels) (args[:4].toArray ++ #[proof, args[4]!])
- 
++
  def rwFixEq (mvarId : MVarId) : MetaM MVarId := mvarId.withContext do
    let target ← mvarId.getType'
-@@ -40,7 +430,12 @@
+   let some (_, lhs, rhs) := target.eq? | unreachable!
+@@ -40,7 +432,12 @@
      | WellFounded.fix _α _C _r _hwf _F _x =>
        pure <| mkAppN (mkConst ``WellFounded.fix_eq lhs'.getAppFn.constLevels!) lhs'.getAppArgs
      | WellFounded.Nat.fix _α _C _motive _F _x =>
@@ -418,7 +420,7 @@
      | _ => throwTacticEx `rwFixEq mvarId m!"expected saturated fixed-point application in {lhs'}"
    let F := lhs'.appFn!.appArg!
    let x := lhs'.appArg!
-@@ -198,7 +593,28 @@
+@@ -198,7 +595,28 @@
    let step ← step.addExtraArgs matcherApp.remaining[1...*]
    return .continue (some step)
  
@@ -447,7 +449,7 @@
    let ctx ← Simp.mkContext (config := { dsimp := false, etaStruct := .none, letToHave := false, singlePass := true })
    let simprocs := ({} : Simp.SimprocsArray)
    let simprocs ← simprocs.add ``matcherPushArg (post := false)
-@@ -220,8 +636,12 @@
+@@ -220,8 +638,12 @@
  
        let main ← mkFreshExprSyntheticOpaqueMVar type
        let mvarId := main.mvarId!

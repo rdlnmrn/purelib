@@ -28,7 +28,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -145,6 +144,33 @@ comparison. -/
       differential domains component (coefficients.perComponent_positive positive) polynomial)
   ⟨positive, coefficients, component, rfl, requests, requests.maximum (fun _ request => request.index), rfl⟩
 
+/-- Bound one signed face word using its actual coefficients and uniformly paid occurrence readings. -/
+private theorem faceValue_component_le
+    (value : OrientedEdge vertices.count → Gaussian.Basic.Canonical)
+    (block : List (SewingRetraction.FaceTerm mesh.triangles.length))
+    (coefficients : Periods.WeightedPeriods.Coefficients (Vector.Basic.vectorOfFn (fun entry : Fin block.length =>
+      block[entry.val].1))) (component : Fraction.Rational)
+    (bounded : ∀ entry : Fin block.length,
+      Gaussian.Basic.Canonical.normSq (SewingRetraction.wordValue value
+        (mesh.triangulation.faces (block[entry.val]'entry.isLt).2).boundary) ≤ component) :
+    Gaussian.Norm.Basic.normSq (SewingRetraction.faceValue mesh.triangulation.faces value block) ≤
+      coefficients.mass * component := open Purelib.Algebra in by
+  have bound := coefficients.normSq_combine_le
+    (fun entry => SewingRetraction.wordValue
+      value
+      (mesh.triangulation.faces (block[entry.val]'entry.isLt).2).boundary)
+    (fun _ => component) bounded
+  have equal := (coefficients.combine_eq
+    (fun entry => SewingRetraction.wordValue
+      value
+      (mesh.triangulation.faces (block[entry.val]'entry.isLt).2).boundary)).trans
+    ((FiniteSum.Fin.sumFin_congr (fun entry => by rw [Vector.Basic.vectorOfFn_apply])).trans
+      (SignedFaceChartRequests.faceValue_sum mesh.triangulation.faces
+        value block).symm)
+  rw [equal, coefficients.charge_constant] at bound
+  rw [← Gaussian.Norm.Basic.normSq_eq_canonical] at bound
+  exact bound
+
 /-- The original retained coefficient cache pays the signed sum of its actual triangle circulations. -/
 private theorem value_accurate {polynomial : Option (Ordinary curve.polynomial)}
     (request : SignedFaceChartRequest mesh terms differential domains target polynomial)
@@ -158,20 +184,8 @@ private theorem value_accurate {polynomial : Option (Ordinary curve.polynomial)}
     Gaussian.Norm.Basic.normSq (SewingRetraction.faceValue mesh.triangulation.faces
       (CanonicalEdgeValues.edgeValuation mesh readings.values) terms) < target :=
       open Purelib.Algebra in by
-  have bound := request.coefficients.normSq_combine_le
-    (fun entry => SewingRetraction.wordValue
-      (CanonicalEdgeValues.edgeValuation mesh readings.values)
-      (mesh.triangulation.faces (terms[entry.val]'entry.isLt).2).boundary)
-    (fun _ => request.component) bounded
-  have equal := (request.coefficients.combine_eq
-    (fun entry => SewingRetraction.wordValue
-      (CanonicalEdgeValues.edgeValuation mesh readings.values)
-      (mesh.triangulation.faces (terms[entry.val]'entry.isLt).2).boundary)).trans
-    ((FiniteSum.Fin.sumFin_congr (fun entry => by rw [Vector.Basic.vectorOfFn_apply])).trans
-      (SignedFaceChartRequests.faceValue_sum mesh.triangulation.faces
-        (CanonicalEdgeValues.edgeValuation mesh readings.values) terms).symm)
-  rw [equal, request.coefficients.charge_constant] at bound
-  rw [← Gaussian.Norm.Basic.normSq_eq_canonical] at bound
+  have bound := faceValue_component_le (CanonicalEdgeValues.edgeValuation mesh readings.values)
+    terms request.coefficients request.component bounded
   exact bound.trans_lt ((congrArg (request.coefficients.mass * ·) request.component_eq).trans_lt
     (request.coefficients.mass_mul_perComponent_lt request.positive))
 
@@ -196,6 +210,16 @@ theorem accurate (request : SignedFaceChartRequest mesh terms
     rw [Gaussian.Norm.Basic.normSq_eq_canonical] at scalar
     exact scalar
   exact value_accurate request readings bounded
+
+/-- Retain the original signed face request's computed payment on its supplied surface readings. -/
+def payment (request : SignedFaceChartRequest mesh terms differential domains target)
+    {stage : Nat} (later : request.index ≤ stage)
+    {shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains}
+    (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh) :
+    {charge : Fraction.Rational //
+      Gaussian.Norm.Basic.normSq (SewingRetraction.faceValue mesh.triangulation.faces
+        (CanonicalEdgeValues.edgeValuation mesh readings.values) terms) ≤ charge} :=
+  ⟨target, (request.accurate later readings).le⟩
 
 /-- The exact triangle comparison caches for every original signed face occurrence, retaining repeats and both signs. -/
 @[expose] def Comparison {polynomial : Option (Ordinary curve.polynomial)}
@@ -232,6 +256,65 @@ theorem comparison_accurate {polynomial : Option (Ordinary curve.polynomial)}
     rewrite [Gaussian.Norm.Basic.normSq_eq_canonical] at scalar
     exact scalar
   exact value_accurate request readings bounded
+
+/-- The exact coefficient mass of the retained signed occurrence list. -/
+def faceCoefficientMass (block : List (SewingRetraction.FaceTerm mesh.triangles.length)) : Fraction.Rational :=
+  (Periods.WeightedPeriods.Coefficients.build
+    (Vector.Basic.vectorOfFn (fun entry : Fin block.length => block[entry.val].1))).mass
+
+/-- Both empty and nonempty signed occurrence lists have nonnegative coefficient mass. -/
+theorem faceCoefficientMass_nonnegative (block : List (SewingRetraction.FaceTerm mesh.triangles.length)) :
+    0 ≤ faceCoefficientMass block :=
+  Periods.WeightedPeriods.Coefficients.mass_nonnegative _
+
+/-- Pay a specified family from the original retained occurrence comparisons on the same surface.
+
+The selection maps every displayed face to its original request index.
+Its weights determine the new scalar charge, while the triangle
+requests, the computed comparisons and the numerical stage come from
+the original signed face request.
+-/
+def selectionPayment {polynomial : Option (Ordinary curve.polynomial)}
+    (request : SignedFaceChartRequest mesh terms differential domains target polynomial)
+    {stage : Nat} (later : request.index ≤ stage)
+    {shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains
+      (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial)}
+    (compared : request.Comparison shared) (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh)
+    (block : List (SewingRetraction.FaceTerm mesh.triangles.length))
+    (select : Fin block.length → Fin terms.length)
+    (same : ∀ entry : Fin block.length, (block[entry.val]'entry.isLt).2 =
+      (terms[(select entry).val]'(select entry).isLt).2) :
+    {charge : Fraction.Rational //
+      Gaussian.Norm.Basic.normSq (SewingRetraction.faceValue mesh.triangulation.faces
+        (CanonicalEdgeValues.edgeValuation mesh readings.values) block) ≤ charge} := by
+  let coefficients := Periods.WeightedPeriods.Coefficients.build
+    (Vector.Basic.vectorOfFn (fun entry : Fin block.length => block[entry.val].1))
+  have bounded (entry : Fin block.length) :
+      Gaussian.Basic.Canonical.normSq (SewingRetraction.wordValue
+        (CanonicalEdgeValues.edgeValuation mesh readings.values)
+        (mesh.triangulation.faces (block[entry.val]'entry.isLt).2).boundary) ≤ request.component := by
+    let source := select entry
+    have sourcePaid := ((request.requests.get source).comparison_accurate
+      ((request.requests.get_le_maximum (fun _ child => child.index) source).trans (request.index_eq ▸ later))
+      (compared.get source) readings).le
+    rw [← Gaussian.Norm.Basic.normSq_eq_canonical, same entry]
+    exact sourcePaid
+  exact ⟨coefficients.mass * request.component, faceValue_component_le
+    (CanonicalEdgeValues.edgeValuation mesh readings.values) block coefficients request.component bounded⟩
+
+/-- The actual selected family charge is its original coefficient mass times the retained component allowance. -/
+theorem selectionPayment_charge {polynomial : Option (Ordinary curve.polynomial)}
+    (request : SignedFaceChartRequest mesh terms differential domains target polynomial)
+    {stage : Nat} (later : request.index ≤ stage)
+    {shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains
+      (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial)}
+    (compared : request.Comparison shared) (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh)
+    (block : List (SewingRetraction.FaceTerm mesh.triangles.length))
+    (select : Fin block.length → Fin terms.length)
+    (same : ∀ entry : Fin block.length, (block[entry.val]'entry.isLt).2 =
+      (terms[(select entry).val]'(select entry).isLt).2) :
+    (request.selectionPayment later compared readings block select same).val =
+      faceCoefficientMass block * request.component := (rfl)
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedFaceChartRequests.SignedFaceChartRequest
 

@@ -4,9 +4,7 @@ public import Purelib.Data.CCL.Encoding.Block.Matrix
 import Purelib.Data.CCL.Encoding.Parser.Syntax
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Mathlib.Order.Basic
 
 section
 @[expose] public section

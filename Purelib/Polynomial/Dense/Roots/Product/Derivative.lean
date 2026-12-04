@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Dense.Roots.Bank.Evaluation
 public import Purelib.Polynomial.Recurrence.Mode.Algebra
 public import Purelib.Data.List.Erase.Index
-import Purelib.Data.List.Map
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

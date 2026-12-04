@@ -25,7 +25,6 @@ public import Purelib.NumberTheory.Approximation.Dirichlet.Window.Basic
 import Purelib.NumberTheory.Pell.FiniteBranch
 import Purelib.Data.GaussianInt.Conjugate
 import Purelib.Data.GaussianInt.Embedding
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Data.GaussianInt.Pair

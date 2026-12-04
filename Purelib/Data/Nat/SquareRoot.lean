@@ -4,7 +4,7 @@ module
 public import Purelib.Algebra.Semiring.Nat
 -- The exposed root builder retains the original quotient/remainder certificate.
 public import Purelib.Data.Nat.Division
-import Mathlib.Algebra.Ring.MinimalAxioms
+import Purelib.Data.Nat.Multiplication
 import Purelib.Tactic.Ring
 public import Batteries.Data.Nat.Basic
 public import Mathlib.Algebra.Group.Nat.Defs
@@ -41,75 +41,79 @@ constructive_injectivity Output
 
 /-- Compute a certified natural square-root floor by base-four recursion.
 
-Recursing on the original value / 4 produces a smaller certified root. The
-retained quotient/remainder equation proves its bounds directly. Doubling the
-same root leaves only the original odd-candidate comparison; both output
-inequalities are retained. -/
-@[expose] def compute : (value : Nat) → Output value :=
-  Nat.strongRec (motive := fun value => Output value)
-    fun value recurse => by
-      by_cases valueZero : value = 0
-      · subst value
-        exact
-          { root := 0
-            square_le := by decide
-            lt_succ_square := by decide }
-      · let quarter := value / 4
-        have valuePositive : 0 < value := Nat.pos_of_ne_zero valueZero
-        have quarterEquation : value % 4 + 4 * quarter = value :=
-          Division.mod_add_div value 4
-        have quarterCleared : 4 * quarter ≤ value := by
-          calc
-            4 * quarter ≤ value % 4 + 4 * quarter := Nat.le_add_left _ _
-            _ = value := quarterEquation
-        have quarterBelow : quarter < value := by
-          by_cases quarterZero : quarter = 0
-          · rw [quarterZero]
-            exact valuePositive
-          · have quarterPositive : 0 < quarter := Nat.pos_of_ne_zero quarterZero
-            have belowProduct : quarter < 4 * quarter := by
-              calc
-                quarter = 1 * quarter := (Nat.one_mul _).symm
-                _ < 4 * quarter :=
-                  Nat.mul_lt_mul_of_pos_right (by decide : 1 < (4 : Nat)) quarterPositive
-            exact Nat.lt_of_lt_of_le belowProduct quarterCleared
-        let previous := recurse quarter quarterBelow
-        let evenRoot := 2 * previous.root
-        have evenRootSquareLe : evenRoot ^ 2 ≤ value := by
-          calc
-            evenRoot ^ 2 = 4 * previous.root ^ 2 := by
-              unfold evenRoot
-              ring1
-            _ ≤ 4 * quarter :=
-              Nat.mul_le_mul_left 4 previous.square_le
-            _ ≤ value := quarterCleared
-        have valueLtNextEvenSquare : value < (evenRoot + 2) ^ 2 := by
-          have valueLtQuarterSuccessor : value < 4 * (quarter + 1) := by
-            calc
-              value = value % 4 + 4 * quarter := quarterEquation.symm
-              _ < 4 + 4 * quarter :=
-                Nat.add_lt_add_right (Nat.mod_lt value (by decide : 0 < (4 : Nat))) _
-              _ = 4 * (quarter + 1) := by rw [Nat.mul_succ, Nat.add_comm]
-          have quarterSuccessorLe :
-              quarter + 1 ≤ (previous.root + 1) ^ 2 := by
-            exact Nat.succ_le_of_lt previous.lt_succ_square
-          calc
-            value < 4 * (quarter + 1) := valueLtQuarterSuccessor
-            _ ≤ 4 * (previous.root + 1) ^ 2 :=
-              Nat.mul_le_mul_left 4 quarterSuccessorLe
-            _ = (evenRoot + 2) ^ 2 := by
-              unfold evenRoot
-              ring1
-        by_cases nextFits : (evenRoot + 1) ^ 2 ≤ value
-        · exact
-            { root := evenRoot + 1
-              square_le := nextFits
-              lt_succ_square := by
-                simpa only [Nat.add_assoc] using valueLtNextEvenSquare }
-        · exact
-            { root := evenRoot
-              square_le := evenRootSquareLe
-              lt_succ_square := Nat.lt_of_not_ge nextFits }
+The original value bounds structural fuel. At each nonzero step the original
+quotient by four is smaller, so its certified root fits the preceding fuel.
+The original odd candidate is tested using its square. -/
+@[expose] def compute (value : Nat) : Output value :=
+  loop value value (Nat.le_refl value)
+where
+  /-- Combine the certified root of one quarter with the original odd candidate. -/
+  fromQuarter (value : Nat) (previous : Output (value / 4)) : Output value := by
+    let quarter := value / 4
+    have quarterEquation : value % 4 + 4 * quarter = value := Division.mod_add_div value 4
+    have quarterCleared : 4 * quarter ≤ value :=
+      Nat.le_trans (Nat.le_add_left _ _) (Nat.le_of_eq quarterEquation)
+    let evenRoot := 2 * previous.root
+    have evenRootSquareLe : evenRoot ^ 2 ≤ value := by
+      calc
+        evenRoot ^ 2 = 4 * previous.root ^ 2 := by
+          unfold evenRoot
+          ring1
+        _ ≤ 4 * quarter :=
+          Nat.mul_le_mul_left 4 previous.square_le
+        _ ≤ value := quarterCleared
+    have valueLtNextEvenSquare : value < (evenRoot + 2) ^ 2 := by
+      have valueLtQuarterSuccessor : value < 4 * (quarter + 1) := by
+        calc
+          value = value % 4 + 4 * quarter := quarterEquation.symm
+          _ < 4 + 4 * quarter :=
+            Nat.add_lt_add_right (Nat.mod_lt value (by decide : 0 < (4 : Nat))) _
+          _ = 4 * (quarter + 1) := by rw [Nat.mul_succ, Nat.add_comm]
+      have quarterSuccessorLe :
+          quarter + 1 ≤ (previous.root + 1) ^ 2 := by
+        exact Nat.succ_le_of_lt previous.lt_succ_square
+      calc
+        value < 4 * (quarter + 1) := valueLtQuarterSuccessor
+        _ ≤ 4 * (previous.root + 1) ^ 2 :=
+          Nat.mul_le_mul_left 4 quarterSuccessorLe
+        _ = (evenRoot + 2) ^ 2 := by
+          unfold evenRoot
+          ring1
+    let oddRoot := evenRoot + 1
+    by_cases nextFits : oddRoot * oddRoot ≤ value
+    · have oddSquareLe : oddRoot ^ 2 ≤ value := by
+        rw [Multiplication.pow_two]
+        exact nextFits
+      exact
+        { root := oddRoot
+          square_le := oddSquareLe
+          lt_succ_square := by
+            simpa only [Nat.add_assoc] using valueLtNextEvenSquare }
+    · have oddSquareAbove : ¬oddRoot ^ 2 ≤ value := by
+        rw [Multiplication.pow_two]
+        exact nextFits
+      exact
+        { root := evenRoot
+          square_le := evenRootSquareLe
+          lt_succ_square := Nat.lt_of_not_ge oddSquareAbove }
+
+  /-- The certified floor at zero. -/
+  zeroOutput : Output 0 :=
+    { root := 0
+      square_le := by decide
+      lt_succ_square := by decide }
+
+  /-- One unit of structural fuel covers each nonzero base-four step. -/
+  loop : (fuel value : Nat) → value ≤ fuel → Output value
+    | 0, value, covered =>
+      (Nat.eq_zero_of_le_zero covered).symm ▸ zeroOutput
+    | fuel + 1, value, covered =>
+      if zero : value = 0 then zero.symm ▸ zeroOutput
+      else
+        have quarterBelow := Division.div_lt_self (Nat.zero_lt_of_ne_zero zero) (by decide : 1 < 4)
+        have quarterCovered : value / 4 ≤ fuel :=
+          Nat.le_of_lt_succ (Nat.lt_of_lt_of_le quarterBelow covered)
+        fromQuarter value (loop fuel (value / 4) quarterCovered)
 
 /-- The executable floor projection. -/
 @[expose] def floor (value : Nat) : Nat := (compute value).root

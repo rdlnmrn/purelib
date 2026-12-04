@@ -8,8 +8,7 @@ public import Purelib.Data.Gaussian.Resource.Model
 import Mathlib.Order.Basic
 
 section
-section
-@[expose] public section
+public section
 
 /-!
 # Finite resource bounds for coefficient clearing
@@ -29,20 +28,8 @@ end Purelib.Polynomial.ClearingCalculationSize
 
 end
 
-end
-
 section
-section
-@[expose] public section
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
+public section
 
 namespace Purelib.Polynomial.ClearingCalculationSize
 
@@ -53,19 +40,8 @@ end Purelib.Polynomial.ClearingCalculationSize
 
 end
 
-end
-
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.NormalizedEliminant
 
@@ -76,16 +52,7 @@ end Purelib.Polynomial.NormalizedEliminant
 end
 
 section
-@[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
+public section
 
 namespace Purelib.Polynomial.NormalizedEliminant
 

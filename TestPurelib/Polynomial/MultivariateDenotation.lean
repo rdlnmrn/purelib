@@ -52,7 +52,7 @@ open Purelib.Polynomial.Approximation
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Approximation.Gaussian.Provenance
 
 /-- Supply exactly the original monomial cache at its actual finite exponent key. -/
@@ -67,7 +67,7 @@ example {arity : Nat} (environment : Fin arity → CoherentNamed) (first : Term 
       some retained := by
   apply Terms.retainWith_head
   unfold lookup
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 example {arity : Nat} (environment : Fin arity → CoherentNamed) (form : Sparse Canonical arity)

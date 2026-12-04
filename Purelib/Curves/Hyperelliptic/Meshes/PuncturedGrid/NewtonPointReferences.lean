@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveReferences
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Riemann.Paths.PreparedBoundarySegments
 import Purelib.Riemann.Paths.PreparedClearPathModels
@@ -29,16 +28,13 @@ import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveComparison
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PointReferences
 import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
-import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveArea
 import Purelib.Riemann.Readings.RectangularPointReadings
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

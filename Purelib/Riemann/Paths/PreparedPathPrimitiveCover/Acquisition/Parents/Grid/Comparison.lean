@@ -2,7 +2,7 @@ module
 
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Grid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Requested
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -10,6 +10,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original-request primitive payments on one actual paid segment
 
 The complete paid Parents, retained split/location/classification cache and
@@ -25,7 +26,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents.GridFragments
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

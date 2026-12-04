@@ -4,7 +4,6 @@ public import Purelib.Data.Gaussian.Fraction.NaturalDenominator.Enumeration
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -77,10 +76,10 @@ theorem selectMinimum_mem {p :
       | some recursiveSelected =>
           by_cases candidateLe : score p candidate ≤ score p
             recursiveSelected
-          · simp only [recursive, if_pos candidateLe] at selection
+          · simp only [recursive, ite_eq_left candidateLe] at selection
             cases selection
             exact List.mem_cons_self
-          · simp only [recursive, if_neg candidateLe] at selection
+          · simp only [recursive, ite_eq_right candidateLe] at selection
             cases selection
             exact List.mem_cons_of_mem _ (inductionHypothesis recursive)
 
@@ -105,9 +104,9 @@ theorem selectMinimum_eq_none_iff
         | some selected =>
             by_cases candidateLe : score p candidate ≤ score p
               selected
-            · simp only [recursive, if_pos candidateLe] at impossible
+            · simp only [recursive, ite_eq_left candidateLe] at impossible
               cases impossible
-            · simp only [recursive, if_neg candidateLe] at impossible
+            · simp only [recursive, ite_eq_right candidateLe] at impossible
               cases impossible
       · intro impossible
         cases impossible
@@ -141,14 +140,14 @@ theorem selectMinimum_le_of_mem
       | some recursiveSelected =>
           by_cases headLe : score p head ≤ score p
             recursiveSelected
-          · simp only [recursive, if_pos headLe] at selection
+          · simp only [recursive, ite_eq_left headLe] at selection
             have selectedIdentity : head = selected := Option.some.inj selection
             subst selected
             cases member with
             | head => exact le_rfl
             | tail _ remainingMember =>
                 exact headLe.trans (inductionHypothesis recursive remainingMember)
-          · simp only [recursive, if_neg headLe] at selection
+          · simp only [recursive, ite_eq_right headLe] at selection
             have selectedIdentity : recursiveSelected = selected :=
               Option.some.inj selection
             subst selected
@@ -202,6 +201,53 @@ theorem best_is_optimal
     score p selected ≤ score p candidate := by
   exact selectMinimum_le_of_mem selection
     (Enumeration.mem_candidates realBound imaginaryBound denominatorBounded)
+
+/-- The selected residual sample lies within the requested numerator and denominator bounds. -/
+theorem best_bounds
+    {p : CoefficientPolynomial} {numeratorBound denominatorBound : Nat}
+    {selected : NaturalDenominator}
+    (selection : best p numeratorBound denominatorBound = some selected) :
+    selected.numerator.re.natAbs ≤ numeratorBound ∧
+      selected.numerator.im.natAbs ≤ numeratorBound ∧
+      selected.denominator ≤ denominatorBound :=
+  Enumeration.bounds_of_mem_candidates (selectMinimum_mem selection)
+
+/-- Total non-`Option` best-residual sample when the denominator bound is positive. -/
+def bestTotal (p : CoefficientPolynomial) (numeratorBound : Nat)
+    {denominatorBound : Nat} (_positive : 0 < denominatorBound) :
+    NaturalDenominator :=
+  match best p numeratorBound denominatorBound with
+  | some selected => selected
+  | none => NaturalDenominator.grid 0 0 1 (by decide)
+
+/-- The total best-residual sample agrees with the `Option`-valued scan whenever the denominator bound is positive. -/
+theorem best_eq_some_bestTotal (p : CoefficientPolynomial) (numeratorBound : Nat)
+    {denominatorBound : Nat} (positive : 0 < denominatorBound) :
+    best p numeratorBound denominatorBound =
+      some (bestTotal p numeratorBound positive) := by
+  unfold bestTotal
+  obtain ⟨selected, hSome⟩ := best_exists p numeratorBound positive
+  rw [hSome]
+
+/-- The total best-residual sample minimizes residual quadrance over all fractions in the bounded window. -/
+theorem bestTotal_is_optimal
+    {p : CoefficientPolynomial} {numeratorBound denominatorBound : Nat}
+    (positive : 0 < denominatorBound) {candidate : NaturalDenominator}
+    (realBound : candidate.numerator.re.natAbs ≤ numeratorBound)
+    (imaginaryBound : candidate.numerator.im.natAbs ≤ numeratorBound)
+    (denominatorBounded : candidate.denominator ≤ denominatorBound) :
+    score p (bestTotal p numeratorBound positive) ≤ score p candidate :=
+  best_is_optimal (best_eq_some_bestTotal p numeratorBound positive)
+    realBound imaginaryBound denominatorBounded
+
+/-- The total best-residual sample satisfies the requested numerator and denominator bounds. -/
+theorem bestTotal_bounds
+    {p : CoefficientPolynomial} {numeratorBound denominatorBound : Nat}
+    (positive : 0 < denominatorBound) :
+    (bestTotal p numeratorBound positive).numerator.re.natAbs ≤ numeratorBound ∧
+      (bestTotal p numeratorBound positive).numerator.im.natAbs ≤ numeratorBound ∧
+      (bestTotal p numeratorBound positive).denominator ≤ denominatorBound :=
+  best_bounds (best_eq_some_bestTotal p numeratorBound positive)
 
 end Purelib.Polynomial.Approximation.BestResidual
 

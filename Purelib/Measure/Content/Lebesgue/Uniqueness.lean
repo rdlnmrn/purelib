@@ -1,6 +1,5 @@
 module
 import Purelib.Measure.Content.Basic
-import Purelib.Measure.Content.Density.Witness
 public import Purelib.Measure.Content.Lebesgue.Basic
 import Purelib.Measure.Content.NullEvent
 import Purelib.Measure.Weighted.Event
@@ -17,7 +16,7 @@ every executable event.  The proof intersects the two explicit singularity
 separators and uses only finite additivity and nonnegative event weights.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

@@ -8,7 +8,6 @@ public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Reduced
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Trigonometric
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.CCL.Request
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Data.Gaussian.Basic (Canonical)

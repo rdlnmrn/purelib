@@ -1,12 +1,13 @@
 module
 
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Comparison
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Finite comparisons at an unchanged source-model stage
 
 A retained source primitive reading and an independently retained channel
@@ -21,7 +22,6 @@ namespace Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborho
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

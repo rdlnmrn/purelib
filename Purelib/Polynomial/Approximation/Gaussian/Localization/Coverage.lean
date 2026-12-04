@@ -11,6 +11,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Complete finite coverage by original multiplicity root candidates
 
@@ -122,7 +123,7 @@ theorem request_residualSmall {polynomial : CoefficientPolynomial} {original : G
     exact request.index_ge
   rewrite [Dense.Basic.DensePolynomial.eval_normalize]
   exact (preparation.residual request.index).trans_lt
-    ((Basic.quarterRadius_antitone preparation.residualScale_nonnegative order).trans_lt budget)
+    ((quarterRadius_antitone preparation.residualScale_nonnegative order).trans_lt budget)
 
 /-- A requested locator is the complete original localization of that same source sample. -/
 theorem request_locate_eq {polynomial : CoefficientPolynomial} {original : GeometricApproximation}

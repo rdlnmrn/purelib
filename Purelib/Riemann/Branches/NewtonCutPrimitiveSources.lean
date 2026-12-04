@@ -34,12 +34,8 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactBanks
-import Purelib.Topology.Surface.Sewing.SewnPathAreaRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewingTree
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Surface.Sewing.SewingConnected

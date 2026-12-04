@@ -5,6 +5,7 @@ public import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -39,6 +40,32 @@ theorem castOwnerParameter_heq {source target : Gaussian}
       owner.track.initial.box := by
   cases equal
   rfl
+
+/-- Parameter reindexing preserves refinement of the owner's original initial box.
+
+The comparison box and the retained refinement proof stay fixed while only
+the owner's scalar parameter changes.
+-/
+theorem castOwnerParameter_refines {source target : Gaussian}
+    (equal : source = target) (owner : Owner source)
+    {box : Purelib.Geometry.Rational.Box}
+    (refines : owner.track.initial.box.Refines box) :
+    (castOwnerParameter equal owner).track.initial.box.Refines box := by
+  cases equal
+  exact refines
+
+/-- Reindex an owner whose complete initial box equals a retained comparison box.
+
+The scalar indices, original owner and comparison box are explicit inputs.
+The supplied whole-box equality gives refinement without first constructing
+an independently specialized refinement premise.
+-/
+theorem castOwnerParameter_refines_of_box_eq
+    (source target : Gaussian) (owner : Owner source) (box : Purelib.Geometry.Rational.Box)
+    (equal : source = target) (ownerBox : owner.track.initial.box = box) :
+    (castOwnerParameter equal owner).track.initial.box.Refines box := by
+  cases equal
+  exact Purelib.Geometry.Rational.Box.Refines.of_eq ownerBox
 
 /-- Reindexing the base parameter preserves the owner's retained initial clearance bound. -/
 @[simp] theorem castOwnerParameter_clearance_bound {source target : Gaussian}

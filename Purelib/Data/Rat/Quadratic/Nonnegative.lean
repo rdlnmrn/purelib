@@ -9,7 +9,7 @@ import Purelib.Tactic.Ring
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
 # Root-free finite Lp bounds

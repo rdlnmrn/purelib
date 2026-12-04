@@ -3,12 +3,10 @@ module
 public import Purelib.Polynomial.Dense.Gaussian.Factorization.Origin
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Origin
 import Purelib.Approximation.Gaussian.Sequence.Equivalence.Power
-import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Data.Gaussian.Power
-import Purelib.Data.Gaussian.Field
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.System.IO
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Exact origin-power data and original finite comparison requests -/
 
 namespace TestPurelib.Polynomial.Dense.Gaussian.Factorization.Origin
@@ -25,11 +23,11 @@ open Purelib.Approximation.Gaussian
 /-- The same exact zero sample program meets every positive natural power bound at all finite indices. -/
 private theorem zeroPowerBound (degree : Nat) (positive : 0 < degree) (index : Nat) :
     normSq ((Sequence.Constant.constantApproximation 0).sample index - 0) ^ degree ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius 0 index := by
+      quarterRadius 0 index := by
   change normSq ((0 : Canonical) - 0) ^ degree ≤ _
   rw [Purelib.Data.Gaussian.Basic.sub_self, Purelib.Data.Gaussian.Norm.Basic.normSq_zero,
     zero_pow (Nat.ne_of_gt positive)]
-  exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide) index
+  exact quarterRadius_nonneg (by decide) index
 
 /-- Execute the original independent starts three and seven at squared tolerance one sixteenth. -/
 private def checkPower : IO Unit := do

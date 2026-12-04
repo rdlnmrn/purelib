@@ -19,9 +19,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Band.Basic
 import Purelib.Geometry.Rational.Box.Bounds
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Basic
-import Purelib.Polynomial.Dense.Evaluation
 import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.Data

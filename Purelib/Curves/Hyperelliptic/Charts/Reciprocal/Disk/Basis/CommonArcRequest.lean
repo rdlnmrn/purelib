@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBound
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -25,12 +24,9 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCo
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonAngularRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisArcs
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CoordinatePolynomial
@@ -39,6 +35,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -99,7 +97,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {depth floor sourceFloor : Nat} {target allowance : Coordinate}
 
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_ge firstQuarterBelow_accurate)
 
 namespace BasisCommonCoordinateBounds
@@ -117,7 +114,7 @@ private theorem arc_mono (basis : BasisBounds bounds)
   have scale := Arithmetic.mul_le_mul_of_nonneg_left_direct square
     (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Coordinate) ≤ 64)
       (Arithmetic.sq_nonneg_direct basis.coefficient))
-  rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct scale (Arithmetic.pow_nonneg_direct
     (by decide : (0 : Coordinate) ≤ 1 / 4) depth)
 
@@ -217,7 +214,7 @@ and mesh constraints. -/
   have paid := (firstQuarterBelow_accurate _ scaleNonnegative coordinate.depth _ budgetPositive).le
   let angular := BasisCommonAngularRequests.ofCommon common regular depth
   let tolerance := min coordinate.tolerance (min angular.tolerance (quarterRadius 1 depth))
-  have meshPositive : 0 < quarterRadius 1 depth := Basic.quarterRadius_pos (by decide) depth
+  have meshPositive : 0 < quarterRadius 1 depth := quarterRadius_pos (by decide) depth
   exact ⟨allowance, rfl, allowancePositive, Weighted.mul_allowance_le positive.le countNonnegative,
     depth, rfl, firstQuarterBelow_ge _ _ _,
       BasisCommonCoordinateBounds.arcPaid_of_uniform

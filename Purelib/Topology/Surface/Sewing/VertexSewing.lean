@@ -2,7 +2,6 @@ module
 import Purelib.Data.Nat.Subtraction
 
 public import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Sewing.PolygonSewing
 import Purelib.Tactic.QuotientFreeOmega
 
 public section
@@ -118,12 +117,12 @@ theorem left_injective : Function.Injective (@left firstCount secondCount) := by
 
 /-- The right seam start maps to the retained left seam finish. -/
 theorem right_start (first : Stokes.OrientedEdge firstCount) (second : Stokes.OrientedEdge secondCount) :
-    right first second second.start = left first.finish := by rw [right, if_pos rfl]
+    right first second second.start = left first.finish := by rw [right, ite_eq_left rfl]
 
 /-- A nondegenerate right seam finish maps to the retained left seam start. -/
 theorem right_finish (first : Stokes.OrientedEdge firstCount) (second : Stokes.OrientedEdge secondCount)
     (distinct : second.start ≠ second.finish) : right first second second.finish = left first.start := by
-  rw [right, if_neg (Ne.symm distinct), if_pos rfl]
+  rw [right, ite_eq_right (Ne.symm distinct), ite_eq_left rfl]
 
 /-- The only cross-bank coincidences are the two explicitly sewn endpoints. -/
 theorem left_eq_right_iff (first : Stokes.OrientedEdge firstCount) (second : Stokes.OrientedEdge secondCount)
@@ -147,7 +146,7 @@ theorem left_eq_right_iff (first : Stokes.OrientedEdge firstCount) (second : Sto
         rcases matched with matched | matched
         · exact (distinct matched.2.symm).elim
         · exact congrArg left matched.1
-    · simp only [right, if_neg atStart, if_neg atFinish]
+    · simp only [right, ite_eq_right atStart, ite_eq_right atFinish]
       constructor
       · intro equal
         have values := congrArg Fin.val equal
@@ -187,7 +186,8 @@ theorem right_injective (first : Stokes.OrientedEdge firstCount) (second : Stoke
           rcases (left_eq_right_iff first second secondDistinct _ i).mp equal.symm with matched | matched
           · exact (iStart matched.2).elim
           · exact (iFinish matched.2).elim
-        · simp only [right, if_neg iStart, if_neg iFinish, if_neg jStart, if_neg jFinish] at equal
+        · simp only [right, ite_eq_right iStart, ite_eq_right iFinish, ite_eq_right jStart,
+          ite_eq_right jFinish] at equal
           apply Fin.ext
           have values := congrArg Fin.val equal
           change firstCount + i.val = firstCount + j.val at values
@@ -218,7 +218,7 @@ The same bounded coordinate is then passed to the supplied projection. -/
 theorem project_left {baseCount : Nat} (first : Fin firstCount → Fin baseCount) (second : Fin secondCount → Fin
   baseCount)
     (index : Fin firstCount) : EndpointGluing.project first second (left index) = first index := by
-  rw [EndpointGluing.project, left, dif_pos index.isLt]
+  rw [EndpointGluing.project, left, dite_eq_left index.isLt]
 
 /-- Oppositely matched seam labels make right embedding preserve projection.
 
@@ -236,11 +236,11 @@ theorem project_right {baseCount : Nat} (first : Fin firstCount → Fin baseCoun
     rw [EndpointGluing.right_start, EndpointGluing.project_left]
     exact (congrArg OrientedEdge.start matched).symm
   · by_cases atFinish : index = secondEdge.finish
-    · simp only [right, if_neg atStart, if_pos atFinish, EndpointGluing.project_left]
+    · simp only [right, ite_eq_right atStart, ite_eq_left atFinish, EndpointGluing.project_left]
       subst index
       exact (congrArg OrientedEdge.finish matched).symm
-    · simp only [right, if_neg atStart, if_neg atFinish, EndpointGluing.project,
-        dif_neg (show ¬firstCount + index.val < firstCount by omega)]
+    · simp only [right, ite_eq_right atStart, ite_eq_right atFinish, EndpointGluing.project,
+        dite_eq_right (show ¬firstCount + index.val < firstCount by omega)]
       congr 1
       apply Fin.ext
       exact Subtraction.add_sub_cancel_left firstCount index.val

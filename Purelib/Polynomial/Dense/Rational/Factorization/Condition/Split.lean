@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Rational.Factorization.Basic
 public import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Basic
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction

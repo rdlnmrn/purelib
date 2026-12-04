@@ -2,9 +2,10 @@ module
 import Purelib.System.IO
 import Purelib.Data.String.Basic
 import Purelib.Data.String.Parsing
-import Purelib.Data.List.ToString
+import Init.Data.String.Search
+import Init.Data.ToString.Extra
 import Purelib.Data.Int.Decimal
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.Accuracy
@@ -17,6 +18,7 @@ import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Branches.ClearSheetContinuation
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 Observe an original-coordinate differential on `y² = x²(x³+1)` along the segment
 from one to seventeen sixteenths. `budget LAYER` reports the computed resolution
@@ -24,11 +26,10 @@ without constructing an observation; `observe BIT_COUNT` runs integration and
 checks its source-free replay and requested accuracy.
 -/
 
-open scoped Purelib.Data.String Purelib.Data.Int.Decimal Purelib.Data.List
+open scoped Purelib.Data.Int.Decimal Purelib.Data.List
 
 namespace SquareFactorObservationHarness
 
-open Purelib.Approximation.Rational
 open Purelib.CCL.Progressive
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor
@@ -112,9 +113,9 @@ def budget (index : Nat) : IO Unit := do
   report
     s!"square-factor: raw squared-slope bound={fractionText slope}; clamped continuation \
       slope={fractionText clampedSlope}"
-  let target := Geometric.Basic.quarterRadius 1 index
+  let target := quarterRadius 1 index
   let resolution ← evaluate fun _ => Accuracy.resolve entry.safe 1 (by decide)
-    target (Geometric.Basic.quarterRadius_pos (by decide) index)
+    target (quarterRadius_pos (by decide) index)
   let depth ← evaluate fun _ => PathContinuation.maximumDepth entry.safe
     resolution.rootDiameter resolution.minimumDepth
   report
@@ -142,7 +143,8 @@ def observe (count : Nat) : IO Unit := do
     PolynomialObservation.observePrepared entry policy query count
   let selected ← evaluate fun _ => observed.recorded.observation
   let preparedRequest ← evaluate fun _ => observed.preparedRequest
-  report s!"square-factor: observed in {(← IO.monoMsNow) - started} ms; word={selected.word}"
+  let word := Purelib.Data.String.intercalate ", " (selected.word.map toString)
+  report s!"square-factor: observed in {(← IO.monoMsNow) - started} ms; word=[{word}]"
   let replayed ← evaluate fun _ => Transcript.replay
     (IntegrationReplay.control (PathObservation.program entry.source policy))
     query count observed.recorded.trace
@@ -156,12 +158,14 @@ def observe (count : Nat) : IO Unit := do
           replayed.selected.ball.radiusSq == preparedRequest.radiusSq && replayed.word.length == count &&
           decide (replayed.selected.ball.radiusSq < query.target ∧ replayed.selected.allowance < query.target) do
         throw (IO.userError "actual original-differential observation failed its numerical/replay checks")
-      report s!"square-factor: replay and accuracy passed; queries={observed.recorded.trace.map (·.query)}"
+      let queries := Purelib.Data.String.intercalate ", "
+        (observed.recorded.trace.map fun entry => toString entry.query)
+      report s!"square-factor: replay and accuracy passed; queries=[{queries}]"
 
 end SquareFactorObservationHarness
 
 /-- Run the coefficient-bound report or a nonempty original-coordinate observation. -/
-public def main (arguments : List String) : IO Unit :=
+public unsafe def main (arguments : List String) : IO Unit :=
   match arguments with
   | ["budget", index] =>
       match Purelib.Data.String.toNat? index with

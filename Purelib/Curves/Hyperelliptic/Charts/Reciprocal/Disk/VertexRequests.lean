@@ -20,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -28,15 +27,11 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointComparison
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReadings
-import Init.Data.Nat.MinMax
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
@@ -61,7 +56,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Purelib.Riemann.Normalization.InverseModelRootRequests
@@ -307,7 +301,7 @@ theorem odd_value (reading : Reading regular model sample
   rw [degree] at balance
   have branch : HyperellipticReciprocal.originOrder curve = 1 := by omega
   have retained := reading.chart_eq
-  rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at retained
+  rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at retained
   exact retained
 
 end Reading

@@ -11,7 +11,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.Reverse
 import Purelib.Data.Gaussian.Basic
 
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk Lookup)
@@ -28,7 +27,7 @@ open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
 
-@[expose] public section
+public section
 
 /-! Subdivision of an original increasing axis walk is the unique
 increasing spine on the enlarged grid, with retained line ownership. -/
@@ -90,7 +89,7 @@ theorem resplit_horizontalIncreasing
         oldLine.coordinate _ _ _).append
         (included.resplit (Walk.horizontalIncreasing oldLine oldMember tail)
           ⟨lastMember, Data.List.Map.mem_map_of_mem oldMember⟩) = _
-      rw [horizontalWalk_increasing headAxis line]
+      rw (config := {transparency := .default}) [horizontalWalk_increasing headAxis line]
       exact congrArg (fun rest => (WindowCircuits.horizontal headAxis line).append
         rest) (ih lastMember tailAxis)
 
@@ -129,7 +128,7 @@ theorem resplit_verticalIncreasing
         interval.upper.coordinate _ _ _).append
         (included.resplit (Walk.verticalIncreasing oldLine oldMember tail)
           ⟨Data.List.Map.mem_map_of_mem oldMember, lastMember⟩) = _
-      rw [verticalWalk_increasing headAxis line]
+      rw (config := {transparency := .default}) [verticalWalk_increasing headAxis line]
       exact congrArg (fun rest => (WindowCircuits.vertical line headAxis).append rest)
         (ih lastMember tailAxis)
 

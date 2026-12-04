@@ -80,7 +80,7 @@
  
  protected theorem UpwardEnumerable.lt_of_le_of_ne {α : Type u} [UpwardEnumerable α]
      [LawfulUpwardEnumerable α] {a b : α} (hle : UpwardEnumerable.LE a b) (hne : a ≠ b) :
-@@ -442,7 +443,7 @@
+@@ -430,7 +431,7 @@
  def UpwardEnumerable.instLETransOfLawfulUpwardEnumerableLE {α : Type u} [LE α]
      [UpwardEnumerable α] [LawfulUpwardEnumerable α] [LawfulUpwardEnumerableLE α] :
      Trans (α := α) (· ≤ ·) (· ≤ ·) (· ≤ ·) where
@@ -89,7 +89,7 @@
  
  /--
  This typeclass ensures that an `UpwardEnumerable α` instance is compatible with `<`.
-@@ -507,7 +508,7 @@
+@@ -495,7 +496,7 @@
  def UpwardEnumerable.instLTTransOfLawfulUpwardEnumerableLT {α : Type u} [LT α]
      [UpwardEnumerable α] [LawfulUpwardEnumerable α] [LawfulUpwardEnumerableLT α] :
      Trans (α := α) (· < ·) (· < ·) (· < ·) where

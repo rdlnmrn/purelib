@@ -10,7 +10,6 @@ import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -20,7 +19,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Nat.Basic

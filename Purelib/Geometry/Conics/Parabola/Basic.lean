@@ -1,6 +1,5 @@
 module
 
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Geometry.Plane.Line.Basic
@@ -8,16 +7,13 @@ public import Purelib.Geometry.Plane.Line.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -48,8 +44,6 @@ conic notation without a quotient or a selected representative.
 section
 
 variable {K : Type*} [ExplicitField K]
-
-section
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -219,25 +213,12 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Exercises 15.8 and 15.9
-
-This module constructs a parabola's axis from its focus and directrix, proves
-that equation preservation characterizes that axis up to the project's
-quotient-free line equivalence, and constructs the unique vertex as the
-midpoint of the focus and its altitude foot on the directrix.
--/
 
 section
 
 variable {K : Type*} [ExplicitField K]
-
-section
 
 namespace Purelib.Geometry.Conics.Parabola.Basic.Conic.ParabolaPresentationData
 
@@ -297,8 +278,6 @@ theorem contains_iff_equal_quadrances_of_presentation [DecidableEq K]
     ring1
 
 end Purelib.Curves.Plane.Conic
-
-end
 
 end
 

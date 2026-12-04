@@ -7,8 +7,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Two
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Vector.Dot
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
 
@@ -71,7 +69,7 @@ Rows and columns exchange while retaining the same finite coordinate type. -/
   by_cases equal : row = column
   · subst column
     rfl
-  · rw [if_neg equal, if_neg (Ne.symm equal)]
+  · rw [ite_eq_right equal, ite_eq_right (Ne.symm equal)]
 
 /-- Transposing an integral matrix product reverses the order of the transposed factors. -/
 theorem transpose_mul {dimension : Nat} (left right : SquareMatrix Int dimension) :

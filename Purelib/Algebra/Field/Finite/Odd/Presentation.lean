@@ -209,7 +209,7 @@ original ordered intersection scan. -/
 theorem squareTableIntersection_nonempty
   (target : K) :
     presentation.squareTableIntersection? target ≠ none := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold squareTableIntersection?
   apply Intersection.firstIntersection?_ne_none_of_length_gt
     presentation.squareValuesNodup

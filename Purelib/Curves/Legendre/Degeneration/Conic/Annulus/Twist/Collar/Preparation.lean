@@ -153,6 +153,8 @@ end Purelib.Curves.Legendre.Degeneration.CoordinateChannels
 
 namespace Purelib.Curves.Legendre.Degeneration.CoordinateChannels.Sweep.Reconstruction
 
+open Conic.NamedReconstruction (Lift lift)
+
 variable {site : Fin 2} {parameter point : Canonical} {source : CoherentNamed}
     {unit : Owner ((unitPolynomial site).eval point)}
     {channels : CoordinateChannels site parameter point source unit}

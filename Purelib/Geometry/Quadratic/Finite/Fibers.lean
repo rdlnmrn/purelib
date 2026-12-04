@@ -17,7 +17,6 @@ import Purelib.Algebra.Group.Negation
 import Init.Core
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -157,7 +156,7 @@ private theorem filter_nonzero_eq_self
        values.filter fun value => value ≠ 0) = values
   | [], _ => rfl
   | head :: tail, allNonzero => by
-      letI : DecidableEq K := eqDecidable
+      let : DecidableEq K := eqDecidable
       rw [Filter.filter_cons_of_pos
         (predicate := fun value : K => decide (value ≠ 0))
         (decide_eq_true (allNonzero head List.mem_cons_self))]
@@ -185,7 +184,7 @@ private theorem
        (values.filter fun value => value ≠ 0).length + 1) = values.length
   | [], _, impossible => nomatch impossible
   | head :: tail, nodup, zeroMember => by
-      letI : DecidableEq K := eqDecidable
+      let : DecidableEq K := eqDecidable
       cases eqDecidable head 0 with
       | isTrue headZero =>
           have tailNonzero : ∀ value ∈ tail, value ≠ 0 := by
@@ -355,7 +354,7 @@ theorem mem_nonzeroScalars_iff (value :
   K) :
     value ∈ presentation.nonzeroScalars ↔
       value ≠ 0 ∧ value ∈ presentation.carrier := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold nonzeroScalars
   constructor
   · intro member
@@ -378,7 +377,7 @@ variable (presentation : FiniteOddFieldPresentation K)
 /-- The nonzero scalar carrier has `q - 1` entries. -/
 theorem nonzeroScalars_length :
     presentation.nonzeroScalars.length = presentation.carrier.length - 1 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold nonzeroScalars
   have count := filter_nonzero_length_add_one
     presentation.eqDecidable
@@ -403,7 +402,7 @@ variable (presentation : FiniteOddFieldPresentation K)
 /-- The filtered nonzero scalar carrier has no duplicates. -/
 theorem nonzeroScalars_nodup :
   presentation.nonzeroScalars.Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold nonzeroScalars
   exact Filter.pairwise_filter _ presentation.carrierNodup
 end
@@ -556,7 +555,7 @@ theorem mem_productFiber_iff (value : K)
   (pair : Pair K (1 : K)) :
     pair ∈ presentation.productFiber value ↔
       pair.re * pair.im = value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold productFiber
   constructor
   · intro member
@@ -698,7 +697,7 @@ variable (presentation : FiniteOddFieldPresentation K)
 /-- Filtering by a coordinate product yields a duplicate-free fiber. -/
 theorem productFiber_nodup (value : K) :
     (presentation.productFiber value).Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold productFiber
   exact Filter.pairwise_filter _ presentation.scalarPairs_nodup
 end
@@ -802,7 +801,7 @@ private theorem ternarySlice_partition
       change 0 = 0 * zeroFiberSize + 0 * nonzeroFiberSize
       rw [Nat.zero_mul, Nat.zero_mul, Nat.zero_add]
   | head :: tail => by
-      letI : DecidableEq K := eqDecidable
+      let : DecidableEq K := eqDecidable
       cases eqDecidable (head ^ 2) value with
       | isTrue equal =>
           have residualZero : value - head ^ 2 = 0 := by rw [equal]; ring1
@@ -892,7 +891,7 @@ equation. The complete displayed pair carrier supplies each source occurrence. -
 theorem mem_twoSquareFiber_iff (value :
   K) (pair : Pair K (1 : K)) :
     pair ∈ presentation.twoSquareFiber value ↔ pair.quadrance = value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold twoSquareFiber
   constructor
   · intro member
@@ -953,7 +952,7 @@ variable (presentation : FiniteOddFieldPresentation K)
 theorem twoSquareFiber_nodup (value : K)
   :
     (presentation.twoSquareFiber value).Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold twoSquareFiber
   exact Filter.pairwise_filter _ presentation.scalarPairs_nodup
 end
@@ -1101,11 +1100,11 @@ def unitCircleParameterBijection
       forward_mem := by
         intro pair member
         if infinity : pair = Coordinates.circleInfinity then
-          rw [if_pos infinity]
+          rw [ite_eq_left infinity]
           unfold circleParameters
           exact Membership.mem_append.mpr (Or.inr List.mem_cons_self)
         else
-          rw [if_neg infinity]
+          rw [ite_eq_right infinity]
           unfold circleParameters
           apply Membership.mem_append.mpr
           left
@@ -1126,18 +1125,18 @@ def unitCircleParameterBijection
         have quadranceOne :=
           (presentation.mem_twoSquareFiber_iff 1 pair).1 member
         if infinity : pair = Coordinates.circleInfinity then
-          rw [if_pos infinity]
+          rw [ite_eq_left infinity]
           exact infinity.symm
         else
-          rw [if_neg infinity]
+          rw [ite_eq_right infinity]
           exact Coordinates.circleParameter_complete
             presentation.eqDecidable minusOneNoRoot pair quadranceOne infinity
       forward_backward := by
         intro parameter _
         cases parameter with
-        | none => rw [if_pos rfl]
+        | none => rw [ite_eq_left rfl]
         | some value =>
-            rw [if_neg (Coordinates.circleParameter_ne_infinity
+            rw [ite_eq_right (Coordinates.circleParameter_ne_infinity
               presentation.twoNonzero minusOneNoRoot value)]
             rw [Coordinates.circleParameter_inverse presentation.twoNonzero
               minusOneNoRoot value] }

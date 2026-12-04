@@ -1,6 +1,6 @@
 module
 
-import all Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
+import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Chain
 import Purelib.Integration.Path.Primitive.Cells.Targets
@@ -15,12 +15,13 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.CertifiedProgram
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Riemann.Integration.PreparedCoveredParentLists
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Six original source programmes on an actual open centered path
 
 The retained cover and centered path provide the real parent occurrences,
@@ -45,7 +46,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1} {count : Nat}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {start finish : LiftedPoint 2}
@@ -79,7 +79,7 @@ example (covered : CoveredParents count parents)
     {earlier later : Nat} (order : earlier ≤ later) :
     Data.Gaussian.Basic.Canonical.normSq (((openProgram covered chain floor channel).model later).integralSample -
       ((openProgram covered chain floor channel).model earlier).integralSample) ≤
-        Geometric.Basic.quarterRadius (PreparedParents.errorScale parents) earlier :=
+        quarterRadius (PreparedParents.errorScale parents) earlier :=
   by
     have bound := (openProgram covered chain floor channel).later_close order
     have scale : (openProgram covered chain floor channel).errorScale = PreparedParents.errorScale parents :=
@@ -88,7 +88,7 @@ example (covered : CoveredParents count parents)
     exact Eq.mp (congrArg (fun errorScale =>
       Data.Gaussian.Basic.Canonical.normSq (((openProgram covered chain floor channel).model later).integralSample -
         ((openProgram covered chain floor channel).model earlier).integralSample) ≤
-          Geometric.Basic.quarterRadius errorScale earlier) scale) bound
+          quarterRadius errorScale earlier) scale) bound
 
 open Purelib.Integration.CertifiedProgram (CachedModel)
 open Purelib.Integration.Program.Gaussian
@@ -110,7 +110,7 @@ def independentFloors (covered : CoveredParents count parents)
       readings.1.model = PathModel.mk ((PreparedParents.sources covered first chain).cells channel) ∧
         readings.2.model = PathModel.mk ((PreparedParents.sources covered last chain).cells channel) ∧
           Norm.Basic.normSq (readings.2.sample - readings.1.sample) ≤
-            Geometric.Basic.quarterRadius (PreparedParents.errorScale parents) earlier} := by
+            quarterRadius (PreparedParents.errorScale parents) earlier} := by
   let first := prepareCovered covered firstFloor (CellEndpoints.Targets.build chain.path earlier)
   let last := prepareCovered covered lastFloor (CellEndpoints.Targets.build chain.path later)
   let firstModel : PathModel := ⟨(PreparedParents.sources covered first chain).cells channel⟩
@@ -183,7 +183,7 @@ example (covered : CoveredParents count parents)
     Norm.Basic.normSq
       ((PathModel.mk ((PreparedParents.sources covered actual.val.2 chain).cells channel)).integralSample -
         (PathModel.mk ((PreparedParents.sources covered actual.val.1 chain).cells channel)).integralSample) ≤
-      Geometric.Basic.quarterRadius (PreparedParents.errorScale parents) earlier := by
+      quarterRadius (PreparedParents.errorScale parents) earlier := by
   let actual := independentTargets covered chain firstPath lastPath firstFloor lastFloor earlier later channel
   exact PreparedParents.later_close covered chain actual.val.1 actual.val.2 channel order
 

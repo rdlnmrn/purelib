@@ -9,10 +9,10 @@ public import Purelib.Integration.Path.Primitive.Cells.Keyed
 public import Purelib.Integration.Path.Primitive.Cells.Targets
 public import Purelib.Geometry.Path.Gaussian.Lifted.Closed
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Admitted original Legendre source stages
 
@@ -687,7 +687,7 @@ theorem lower_sources (stage : Stage parameter original index) (next : Nat) (bef
 /-- The actual zero primitive telescope obeys the retained actual numerical precision. -/
 private theorem zero_error_at_precision_le (stage : Stage parameter original index) :
     Norm.Basic.normSq (PathModel.mk stage.sources.zero).integralSample ≤
-      Geometric.Basic.quarterRadius 1 stage.precision := by
+      quarterRadius 1 stage.precision := by
   cases stage.admissions with
   | inl admitted =>
     have estimate := stage.targets.integral_error_le admitted.zeroCells
@@ -709,15 +709,15 @@ private theorem zero_error_at_precision_le (stage : Stage parameter original ind
 /-- The actual first-row source-cell integral meets this original closed representative's geometric request. -/
 theorem zero_error_le (stage : Stage parameter original index) :
     Norm.Basic.normSq (PathModel.mk stage.sources.zero).integralSample ≤
-      Geometric.Basic.quarterRadius 1 index :=
+      quarterRadius 1 index :=
   (zero_error_at_precision_le stage).trans
-    (Geometric.Basic.quarterRadius_antitone
+    (quarterRadius_antitone
       (by decide +kernel : (0 : Rational) ≤ 1) stage.index_le_precision)
 
 /-- The actual one primitive telescope obeys the retained actual numerical precision. -/
 private theorem one_error_at_precision_le (stage : Stage parameter original index) :
     Norm.Basic.normSq (PathModel.mk stage.sources.one).integralSample ≤
-      Geometric.Basic.quarterRadius 1 stage.precision := by
+      quarterRadius 1 stage.precision := by
   cases stage.admissions with
   | inl admitted =>
     have estimate := stage.targets.integral_error_le admitted.oneCells
@@ -739,15 +739,15 @@ private theorem one_error_at_precision_le (stage : Stage parameter original inde
 /-- The actual second-row source-cell integral meets that same original closed representative's request. -/
 theorem one_error_le (stage : Stage parameter original index) :
     Norm.Basic.normSq (PathModel.mk stage.sources.one).integralSample ≤
-      Geometric.Basic.quarterRadius 1 index :=
+      quarterRadius 1 index :=
   (one_error_at_precision_le stage).trans
-    (Geometric.Basic.quarterRadius_antitone
+    (quarterRadius_antitone
       (by decide +kernel : (0 : Rational) ≤ 1) stage.index_le_precision)
 
 /-- The actual scalar primitive telescope obeys the retained actual numerical precision. -/
 private theorem scalar_error_at_precision_le (stage : Stage parameter original index) :
     Norm.Basic.normSq (PathModel.mk stage.sources.scalar).integralSample ≤
-      Geometric.Basic.quarterRadius 1 stage.precision := by
+      quarterRadius 1 stage.precision := by
   cases stage.admissions with
   | inl admitted =>
     have estimate := stage.targets.integral_error_le admitted.scalarCells
@@ -769,9 +769,9 @@ private theorem scalar_error_at_precision_le (stage : Stage parameter original i
 /-- The actual scalar source-cell integral meets that same original closed representative's request. -/
 theorem scalar_error_le (stage : Stage parameter original index) :
     Norm.Basic.normSq (PathModel.mk stage.sources.scalar).integralSample ≤
-      Geometric.Basic.quarterRadius 1 index :=
+      quarterRadius 1 index :=
   (scalar_error_at_precision_le stage).trans
-    (Geometric.Basic.quarterRadius_antitone
+    (quarterRadius_antitone
       (by decide +kernel : (0 : Rational) ≤ 1) stage.index_le_precision)
 
 end Stage

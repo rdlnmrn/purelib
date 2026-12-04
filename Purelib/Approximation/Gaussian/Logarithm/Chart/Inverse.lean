@@ -117,6 +117,22 @@ reciprocal chart factor. -/
   let inverseFactor :=
     Coherence.exact
       (1 / chart.factor)
+  have expName (value : Named) :
+      (Progressive.Range.Coherent.exp value).name = Progressive.Range.Name.named value := rfl
+  have localOutputName : localOutput.name = Name.localOutput input chart := rfl
+  have correctionName : correction.name = chart.correction := rfl
+  have localExponentialName : localExponential.name =
+      Progressive.Range.Name.named (Name.localOutput input chart) :=
+    (expName localOutput.name).trans
+      (congrArg Progressive.Range.Name.named localOutputName)
+  have correctionExponentialName : correctionExponential.name =
+      Progressive.Range.Name.named chart.correction :=
+    (expName correction.name).trans
+      (congrArg Progressive.Range.Name.named correctionName)
+  have inverseFactorName : inverseFactor.name = Named.exact (1 / chart.factor) := rfl
+  have correctionEquivalent : NamedEquivalent correctionExponential.name inverseFactor.name :=
+    NamedEquivalent.transport correctionExponentialName.symm inverseFactorName.symm
+      certificate.correction_exponential
   have productEquivalent : NamedEquivalent
       (Named.mul
         localExponential.name correctionExponential.name)
@@ -126,10 +142,24 @@ reciprocal chart factor. -/
       localExponential localExponential correctionExponential inverseFactor
       (NamedEquivalent.refl
         localExponential.name)
-      certificate.correction_exponential
+      correctionEquivalent
+  have productEndpoints : NamedEquivalent
+      (Named.mul
+        (Progressive.Range.Name.named (Name.localOutput input chart))
+        (Progressive.Range.Name.named chart.correction))
+      (Named.mul
+        (Progressive.Range.Name.named (Name.localOutput input chart))
+        (Named.exact (1 / chart.factor))) :=
+    NamedEquivalent.transport
+      (congrArg₂ Named.mul localExponentialName correctionExponentialName)
+      (congrArg₂ Named.mul localExponentialName inverseFactorName)
+      productEquivalent
   exact NamedEquivalent.trans
+    (middle := Named.mul
+      (Progressive.Range.Name.named (Name.localOutput input chart))
+      (Progressive.Range.Name.named chart.correction))
     (actualExp_chartedLog_split input chart correctionCoherent)
-    productEquivalent
+    productEndpoints
 
 /-- The anchored local product has no remaining transcendental content: it is operationally the explicit finite Möbius
 reconstruction of the reduced chart readings, scaled by the displayed reciprocal chart factor. -/
@@ -316,8 +346,11 @@ This module makes the unavoidable side condition explicit.  It does not use
 an integer branch index, a completed `2πi`, or a global logarithm.
 -/
 
-/-- On the explicitly zero-aligned local branch, computing the logarithm of the actual CCL exponential returns the
-original coherent CCL input. -/
+/-- Algebraic group-cancellation step turning a certified `LocalAlignment` (`branch.output - input ≈ 0`) into
+operational equivalence `branch.output ≈ input`.
+
+For a non-circular derivation that proves `LocalAlignment` from local exponential injectivity without assuming it, see
+`Selection.SelectedLogarithm.ofCell` and `Selection.SelectedLogarithm.logarithm_exponential_inverse_ofCell`. -/
 @[expose] def logarithm_exponential_inverse (input : CoherentNamed)
     (branch : AnchoredChart (Progressive.Range.Coherent.exp input.name))
     (alignment : Difference.LocalAlignment input (AnchoredChart.output branch)) :

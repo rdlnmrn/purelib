@@ -2,7 +2,6 @@ module
 -- Retained public numeral and subtraction parents use their original operations.
 import Purelib.Data.Nat.Order
 import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.ExplicitOrder.Sign
 import Purelib.Tactic.Ring
@@ -34,8 +33,6 @@ section
 
 variable {K : Type*} [ExplicitField K]
 
-section
-
 namespace Purelib.Curves.Plane.Conic
 
 /-- One plus a scalar square is nonzero exactly when the square differs from negative one. -/
@@ -58,21 +55,8 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, §15.4 and Exercise 19.3: quadrolas
-
-A quadrola is given by one finite Archimedes polynomial in the two focal
-quadrances and its associated quadrance.  The apparent quartic terms cancel
-to an explicit conic.  Its gradient tangent satisfies the equal-spread
-reflection property by a denominator-cleared polynomial identity.
--/
-
-section
 
 section
 
@@ -140,17 +124,6 @@ end
 
 end
 
-end
-
-section
-/-!
-# Divine Proportions, §§5.5–5.7: quadrea and four-point identities
-
-These results are polynomial identities over arbitrary constructive explicit
-fields.  Characteristic two is excluded only when a zero square factor must
-be cancelled or when the source divides by two.
--/
-
 public section
 
 section
@@ -177,18 +150,8 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Exercises 2.1–2.2: spread-number parameters
-
-The square root in the definition of a spread number is an explicit witness.
-Consequently the converse parametrization computes its parameter directly;
-it never selects a root or searches a field.
--/
 
 section
 
@@ -219,14 +182,6 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, Chapter 7: the triple spread formula
-
-The proof is performed directly on the six finite line coefficients.  A
-single explicit common denominator replaces the book's auxiliary triangle,
-and every cancellation is witnessed by the three non-null hypotheses.
--/
-
 section
 
 variable {K : Type*} [ExplicitField K]
@@ -244,17 +199,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §6.9: vertex bisectors
-
-An explicit witness `r² = ‖l₁‖‖l₂‖` produces the two normalized
-bisectors `r l₁ ± ‖l₁‖ l₂`.  This formulation is equivalent to the
-book's longer coefficient display, but is symmetric enough that all finite
-field cancellations remain visible.
--/
 
 section
 
@@ -315,8 +260,6 @@ end Purelib.Algebra.Field.Squares
 namespace Purelib.Algebra.Field.Squares
 
 end Purelib.Algebra.Field.Squares
-
-end
 
 end
 
@@ -405,7 +348,6 @@ end
 
 end
 
-section
 public section
 namespace Purelib.Algebra.Field.Squares
 
@@ -425,9 +367,6 @@ public theorem eq_zero_of_square_eq_zero [DecidableEq K] (value :
 end Purelib.Algebra.Field.Squares
 end
 
-end
-
-section
 namespace Purelib.Algebra.Field.Squares
 open Purelib.Algebra.Field
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
@@ -471,9 +410,7 @@ public theorem
     _ = factor := by rw [cancel]; ring1
 
 end Purelib.Algebra.Field.Squares
-end
 
-section
 namespace Purelib.Algebra.Field.Squares
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
@@ -492,9 +429,7 @@ private theorem direction_nonzero_of_norm_nonzero
   · exact Or.inl firstZero
 
 end Purelib.Algebra.Field.Squares
-end
 
-section
 namespace Purelib.Algebra.Field.Squares
 
 open Purelib
@@ -543,7 +478,6 @@ public theorem
       _ = 0 := by rw [perpendicular, determinantZero]; ring1
 
 end Purelib.Algebra.Field.Squares
-end
 
 section
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]

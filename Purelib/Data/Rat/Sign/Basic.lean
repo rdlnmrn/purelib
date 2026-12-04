@@ -36,14 +36,14 @@ returned integer has exactly one of the three values used by the sign-jump and p
 
 The positive comparison excludes both the negative branch and equality to zero in the retained classifier. -/
 public theorem sign_of_pos {x : Fraction.Rational} (hx : 0 < x) : sign x = 1 := by
-  rewrite [sign, if_neg (not_lt.mpr hx.le), if_neg hx.ne']
+  rewrite [sign, ite_eq_right (not_lt.mpr hx.le), ite_eq_right hx.ne']
   exact Eq.refl _
 
 /-- The integer sign of a negative rational is negative one.
 
 The supplied strict comparison selects the first branch of the original rational classifier. -/
 public theorem sign_of_neg {x : Fraction.Rational} (hx : x < 0) : sign x = -1 := by
-  rewrite [sign, if_pos hx]
+  rewrite [sign, ite_eq_left hx]
   exact Eq.refl _
 
 /-- The integer sign is zero exactly when the rational is zero. -/

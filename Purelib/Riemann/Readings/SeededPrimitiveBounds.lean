@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 public import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
@@ -14,7 +13,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic

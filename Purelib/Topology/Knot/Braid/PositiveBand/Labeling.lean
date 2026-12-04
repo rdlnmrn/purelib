@@ -15,7 +15,7 @@ open Purelib.Data.Fin.Bijection.Basic
 open Purelib.Topology.Knot.Braid
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive orbit labelling of cyclic monodromy

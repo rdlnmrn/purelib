@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -24,7 +23,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.EnergyT
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -36,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceCompari
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -108,8 +105,8 @@ theorem period_coefficient_le (parents count : Nat) {slope : Coordinate}
     (add_nonneg (Arithmetic.mul_nonneg_direct (by
         decide +kernel : (0 : Coordinate) ≤ 64) nonnegative)
       (by decide +kernel : (0 : Coordinate) ≤ 62))
-  exact (add_nonneg (add_nonneg (add_nonneg (by
-      decide +kernel : (0 : Coordinate) ≤ 5790) parentsNonnegative)
+  exact (add_nonneg (add_nonneg (add_nonneg
+      (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le 5790)) parentsNonnegative)
     fourthNonnegative) secondNonnegative).trans_eq (by
         unfold ExteriorEnergyAllowance.surfaceCoefficient ExteriorEnergyAllowance.correctionCoefficient;
         ring1)

@@ -9,7 +9,7 @@ public import Purelib.Geometry.Plane.Line.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 import Purelib.Geometry.Triangles.Quadrea.Basic
-public import Purelib.Geometry.Triangles.Right.Isosceles.Basic
+public import Purelib.Geometry.Triangles.Right.Isosceles
 import Purelib.Geometry.Triangles.Right.Quadrance
 import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 import Purelib.LinearAlgebra.Coordinates3.Vector.Permutation

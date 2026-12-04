@@ -8,28 +8,18 @@ import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.RootIsolation.Exact.Ownership.Basic
 public import Purelib.RootIsolation.Exact.Ownership.Prepare
 import Purelib.RootIsolation.Exact.Ownership.Radius
-import Purelib.RootIsolation.Exact.Partition.Location
-import Purelib.RootIsolation.Exact.Partition.Margin
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Count
-import Purelib.RootIsolation.State.Raw.Interior
 public import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.RootIsolation.Track.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Geometry.Rational
 

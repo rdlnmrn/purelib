@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Rat.Fraction.Order.Cast
 import Purelib.Geometry.Rotations.Cayley.Cap
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.ExplicitOrder.Basic
@@ -10,13 +9,11 @@ public import Purelib.Geometry.Rotations.Axis.Recovery
 import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector
 public import Purelib.LinearAlgebra.Coordinates3.Ray
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Rotations.Basic
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Tactic.Ring

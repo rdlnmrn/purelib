@@ -10,13 +10,9 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.WeightedPathArea
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -40,7 +36,6 @@ abbrev Coordinate := Fraction.Rational
 open Purelib.Data.Gaussian in
 /-- The canonical Gaussian carrier for source area readings. -/
 abbrev Gaussian := Basic.Canonical
-open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Integration.Path in
 /-- An ordered retained parameter list linking its exact original first and last endpoints. -/

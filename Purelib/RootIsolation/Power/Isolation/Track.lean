@@ -11,23 +11,14 @@ import Purelib.RootIsolation.Power.Isolation
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 public import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
-import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.Exact.Basic
 import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Family.Transport
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.RootIsolation.Progressive.Power.Frame

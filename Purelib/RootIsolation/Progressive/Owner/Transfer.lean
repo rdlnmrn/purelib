@@ -10,17 +10,13 @@ public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transpor
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.RootIsolation.Owner.Family.Basic
 public import Purelib.RootIsolation.Progressive.Owner.Stability
-import Purelib.Tactic.Ring
 public import Purelib.RootIsolation.Owner.Family.Refinement
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Bounds

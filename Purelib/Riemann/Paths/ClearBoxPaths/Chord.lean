@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Geometry.Grid.FromPartition
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Topology.Surface.Sewing.PolygonSewing

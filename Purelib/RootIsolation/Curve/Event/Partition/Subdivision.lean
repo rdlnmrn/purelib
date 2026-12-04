@@ -17,7 +17,6 @@ import Purelib.RationalFunctions.Curve.Box.Guard
 public import Purelib.RootIsolation.Curve.Event.Partition.Guard
 public import Purelib.RootIsolation.Sturm.Count.Basic
 import Purelib.RootIsolation.Sturm.Event.Guard
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

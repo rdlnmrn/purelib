@@ -91,6 +91,110 @@ open Purelib.Data.CCL.Encoding in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
 open Purelib.Geometry.Projective in
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
+/-- The normalized annulus denominator is nonzero after the retained sector-and-scale matrix action.
+
+The displayed fraction, selected annulus and retained integral matrix remain fixed. The claim transports their explicit
+coordinate identities and reconstruction evidence. -/
+theorem normalized_step_den_ne (annulus : Annulus)
+    (post : Annulus.PostInversion annulus)
+    (normalized : Annulus.LoopResult post.frac (GaussianInt.normNat annulus.frac.denominator)) :
+    (Line.Matrix.act
+      (Matrix2.mul
+        (Block.Integral.sectorMatrixInt (Sector.select annulus.frac.value))
+        (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent)))
+      ⟨normalized.annulus.frac.numerator, normalized.annulus.frac.denominator⟩).q ≠ 0 := by
+  rw [normalized.num_eq, normalized.den_eq, post.num_eq]
+  dsimp only [Block.Integral.sectorMatrixInt, Line.Matrix.act, Matrix2.mul,
+    Line.Matrix.translate, Line.Matrix.invert, Line.Matrix.scale]
+  simpa only [GaussianInt.zero_add, GaussianInt.one_mul, GaussianInt.mul_zero, GaussianInt.add_zero,
+    GaussianInt.zero_mul] using
+    GaussianInt.mul_ne_zero
+      (GaussianInt.mul_ne_zero (show GaussianInt.gammaInt ≠ 0 by decide)
+        (GaussianInt.natPow_ne_zero GaussianInt.gammaInt (by decide) normalized.exponent))
+      annulus.frac.denominatorNonzero
+end Purelib.Data.CCL.Encoding.Encoder.Integral
+
+end
+
+section
+public section
+namespace Purelib.Data.CCL.Encoding.Encoder.Integral
+
+open Purelib.Data in
+open Purelib.Data.CCL.Encoding in
+open Purelib.Data.ComplexContinuedFraction.Encoding in
+open Purelib.Geometry.Projective in
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
+/-- The retained sector-and-scale matrix reconstructs the original annulus pair from the exact loop-normalized pair.
+
+The displayed fraction, selected annulus and retained integral matrix remain fixed. The claim transports their explicit
+coordinate identities and reconstruction evidence. -/
+theorem normalized_step_reconstruct (annulus : Annulus)
+    (post : Annulus.PostInversion annulus)
+    (normalized : Annulus.LoopResult post.frac (GaussianInt.normNat annulus.frac.denominator)) :
+    Line.Proj.Equivalent
+      (Line.Matrix.act
+        (Matrix2.mul
+          (Block.Integral.sectorMatrixInt (Sector.select annulus.frac.value))
+          (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent)))
+        ⟨normalized.annulus.frac.numerator, normalized.annulus.frac.denominator⟩)
+      ⟨annulus.frac.numerator, annulus.frac.denominator⟩ := by
+  rw [normalized.num_eq, normalized.den_eq, post.num_eq, post.den_eq]
+  dsimp only [Line.Proj.Equivalent, Block.Integral.sectorMatrixInt, Line.Matrix.act,
+    Matrix2.mul, Line.Matrix.translate, Line.Matrix.invert, Line.Matrix.scale]
+  rw [GaussianInt.sub_eq_add_neg]
+  ring1
+end Purelib.Data.CCL.Encoding.Encoder.Integral
+
+end
+
+section
+public section
+namespace Purelib.Data.CCL.Encoding.Encoder.Integral
+
+open Purelib.Data.CCL.Encoding in
+open Purelib.Data.ComplexContinuedFraction.Encoding in
+open Purelib.Geometry.Projective in
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
+/-- At zero selected residual, the retained integral sector matrix sends infinity to the original annulus pair.
+
+The displayed fraction, selected annulus and retained integral matrix remain fixed. The claim transports their explicit
+coordinate identities and reconstruction evidence. -/
+theorem terminal_reconstruct (annulus : Annulus) (sector :
+  Sector.Basic.SourceEncodingEncoderSectorAlias)
+    (residualZero :
+      annulus.frac.numerator - Sector.Integral.sectorInt sector * annulus.frac.denominator = 0) :
+    Line.Proj.Equivalent
+      (Line.Matrix.act (Block.Integral.sectorMatrixInt sector)
+        (Line.Proj.omega : Line.Basic.SourceEncodingEncoderIntegralProjAlias))
+      ⟨annulus.frac.numerator, annulus.frac.denominator⟩ := by
+  have numeratorIdentity :
+      annulus.frac.numerator = Sector.Integral.sectorInt sector * annulus.frac.denominator :=
+    by
+      apply GaussianInt.ext
+      · have coordinate := congrArg GaussianInt.re residualZero
+        change _ - _ = (0 : Int) at coordinate
+        omega0
+      · have coordinate := congrArg GaussianInt.im residualZero
+        change _ - _ = (0 : Int) at coordinate
+        omega0
+  rw [numeratorIdentity]
+  dsimp only [Line.Proj.Equivalent, Block.Integral.sectorMatrixInt, Line.Matrix.act,
+    Matrix2.mul, Line.Matrix.translate, Line.Matrix.invert, Line.Proj.omega]
+  ring1
+end Purelib.Data.CCL.Encoding.Encoder.Integral
+
+end
+
+section
+public section
+namespace Purelib.Data.CCL.Encoding.Encoder.Integral
+
+open Purelib.Data in
+open Purelib.Data.CCL.Encoding in
+open Purelib.Data.ComplexContinuedFraction.Encoding in
+open Purelib.Geometry.Projective in
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
 /-- Compute an annulus encoding with an integral reconstruction matrix and the exact certified continuation word.
 
 The matrix and reconstruction witness come from the original well-founded recursion on denominator norm. The returned
@@ -107,81 +211,35 @@ where
     let sector := Sector.select current.frac.value
     let residual := current.frac.numerator - Sector.Integral.sectorInt sector * current.frac.denominator
     if residualZero : residual = 0 then
-      ⟨sector.code, Block.Integral.sectorMatrixInt sector, by
-        have numeratorIdentity :
-            current.frac.numerator = Sector.Integral.sectorInt sector * current.frac.denominator :=
-          by
-            apply GaussianInt.ext
-            · have coordinate := congrArg GaussianInt.re residualZero
-              change _ - _ = (0 : Int) at coordinate
-              omega0
-            · have coordinate := congrArg GaussianInt.im residualZero
-              change _ - _ = (0 : Int) at coordinate
-              omega0
-        rw [numeratorIdentity]
-        dsimp only [Line.Proj.Equivalent,
-          Block.Integral.sectorMatrixInt, Line.Matrix.act,
-          Matrix2.mul,
-          Line.Matrix.translate,
-          Line.Matrix.invert,
-          Line.Proj.omega]
-        ring1⟩
+      ⟨sector.code, Block.Integral.sectorMatrixInt sector,
+        terminal_reconstruct current sector residualZero⟩
     else
       let post := Annulus.postInversion current (by
         simpa only [residual, sector] using residualZero)
       let normalized := Annulus.normalizeLoop post.frac (GaussianInt.normNat current.frac.denominator)
         post.den_descent rfl
       let tail := coreHere normalized.annulus
-      let factor := Matrix2.mul (Block.Integral.sectorMatrixInt sector)
-        (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent))
-      let matrix := Matrix2.mul factor tail.matrix
-      ⟨sector.code ++ List.replicate normalized.exponent true ++
-          [false] ++ tail.word,
-        matrix, by
-          dsimp only [matrix]
-          rw [Line.Matrix.act_mul]
-          have acted := Line.Matrix.act_respects_equivalent
-            factor tail.reconstruct
-          have stepReconstruct :
-              Line.Proj.Equivalent
-                (Line.Matrix.act factor
-                  ⟨normalized.annulus.frac.numerator,
-                    normalized.annulus.frac.denominator⟩)
-                ⟨current.frac.numerator, current.frac.denominator⟩ := by
-            rw [normalized.num_eq, normalized.den_eq, post.num_eq, post.den_eq]
-            dsimp only [factor, Line.Proj.Equivalent,
-              Block.Integral.sectorMatrixInt, Line.Matrix.act,
-              Matrix2.mul,
-              Line.Matrix.translate,
-              Line.Matrix.invert,
-              Line.Matrix.scale]
-            rw [GaussianInt.sub_eq_add_neg]
-            ring1
-          have stepDenNonzero :
-              (Line.Matrix.act factor
-                ⟨normalized.annulus.frac.numerator,
-                  normalized.annulus.frac.denominator⟩).q ≠ 0 := by
-            rw [normalized.num_eq, normalized.den_eq, post.num_eq]
-            dsimp only [factor, Block.Integral.sectorMatrixInt,
-              Line.Matrix.act,
-              Matrix2.mul,
-              Line.Matrix.translate,
-              Line.Matrix.invert,
-              Line.Matrix.scale]
-            simpa only [GaussianInt.zero_add, GaussianInt.one_mul,
-              GaussianInt.mul_zero, GaussianInt.add_zero,
-              GaussianInt.zero_mul] using
-              GaussianInt.mul_ne_zero
-                (GaussianInt.mul_ne_zero (show GaussianInt.gammaInt ≠ 0 by decide)
-                  (GaussianInt.natPow_ne_zero GaussianInt.gammaInt (by decide) normalized.exponent))
-                current.frac.denominatorNonzero
-          exact GaussianInt.equivalent_trans_of_mid_q acted
-            stepReconstruct stepDenNonzero⟩
+      nonterminal current sector rfl post normalized tail
   termination_by GaussianInt.normNat current.frac.denominator
-  decreasing_by
-    all_goals
-      change GaussianInt.normNat normalized.annulus.frac.denominator < GaussianInt.normNat current.frac.denominator
-      exact normalized.measure_lt
+  decreasing_by exact normalized.measure_lt
+
+  /-- Compose the selected sector and scale with the retained annulus tail. -/
+  nonterminal (current : Annulus) (sector : Sector.Basic.SourceEncodingEncoderSectorAlias)
+      (selected : sector = Sector.select current.frac.value) (post : Annulus.PostInversion current)
+      (normalized : Annulus.LoopResult post.frac (GaussianInt.normNat current.frac.denominator))
+      (tail : TailEncoding normalized.annulus) : TailEncoding current :=
+    let factor := Matrix2.mul (Block.Integral.sectorMatrixInt sector)
+      (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent))
+    let matrix := Matrix2.mul factor tail.matrix
+    ⟨sector.code ++ List.replicate normalized.exponent true ++ [false] ++ tail.word,
+      matrix, by
+        dsimp only [matrix]
+        rw [Line.Matrix.act_mul]
+        have acted := Line.Matrix.act_respects_equivalent factor tail.reconstruct
+        have stepReconstruct := normalized_step_reconstruct current post normalized
+        have stepDenominator := normalized_step_den_ne current post normalized
+        rw [← selected] at stepReconstruct stepDenominator
+        exact GaussianInt.equivalent_trans_of_mid_q acted stepReconstruct stepDenominator⟩
 end Purelib.Data.CCL.Encoding.Encoder.Integral
 
 end
@@ -349,157 +407,6 @@ end Purelib.Data.CCL.Encoding.Encoder.Integral
 
 end
 
-section
-public section
-namespace Purelib.Data.CCL.Encoding.Encoder.Integral
-
-open Purelib.Data in
-open Purelib.Data.CCL.Encoding in
-open Purelib.Data.ComplexContinuedFraction.Encoding in
-open Purelib.Geometry.Projective in
-open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-/-- The normalized annulus denominator is nonzero after the retained sector-and-scale matrix action.
-
-The displayed fraction, selected annulus and retained integral matrix remain fixed. The claim transports their explicit
-coordinate identities and reconstruction evidence. -/
-private theorem normalized_step_den_ne (annulus : Annulus)
-    (post : Annulus.PostInversion annulus)
-    (normalized : Annulus.LoopResult post.frac (GaussianInt.normNat annulus.frac.denominator)) :
-    (Line.Matrix.act
-      (Matrix2.mul
-        (Block.Integral.sectorMatrixInt (Sector.select annulus.frac.value))
-        (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent)))
-      ⟨normalized.annulus.frac.numerator, normalized.annulus.frac.denominator⟩).q ≠ 0 := by
-  rw [normalized.num_eq, normalized.den_eq, post.num_eq]
-  dsimp only [Block.Integral.sectorMatrixInt, Line.Matrix.act, Matrix2.mul,
-    Line.Matrix.translate, Line.Matrix.invert, Line.Matrix.scale]
-  simpa only [GaussianInt.zero_add, GaussianInt.one_mul, GaussianInt.mul_zero, GaussianInt.add_zero,
-    GaussianInt.zero_mul] using
-    GaussianInt.mul_ne_zero
-      (GaussianInt.mul_ne_zero (show GaussianInt.gammaInt ≠ 0 by decide)
-        (GaussianInt.natPow_ne_zero GaussianInt.gammaInt (by decide) normalized.exponent))
-      annulus.frac.denominatorNonzero
-end Purelib.Data.CCL.Encoding.Encoder.Integral
-
-end
-
-section
-public section
-namespace Purelib.Data.CCL.Encoding.Encoder.Integral
-
-open Purelib.Data in
-open Purelib.Data.CCL.Encoding in
-open Purelib.Data.ComplexContinuedFraction.Encoding in
-open Purelib.Geometry.Projective in
-open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-/-- The retained sector-and-scale matrix reconstructs the original annulus pair from the exact loop-normalized pair.
-
-The displayed fraction, selected annulus and retained integral matrix remain fixed. The claim transports their explicit
-coordinate identities and reconstruction evidence. -/
-private theorem normalized_step_reconstruct (annulus : Annulus)
-    (post : Annulus.PostInversion annulus)
-    (normalized : Annulus.LoopResult post.frac (GaussianInt.normNat annulus.frac.denominator)) :
-    Line.Proj.Equivalent
-      (Line.Matrix.act
-        (Matrix2.mul
-          (Block.Integral.sectorMatrixInt (Sector.select annulus.frac.value))
-          (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent)))
-        ⟨normalized.annulus.frac.numerator, normalized.annulus.frac.denominator⟩)
-      ⟨annulus.frac.numerator, annulus.frac.denominator⟩ := by
-  rw [normalized.num_eq, normalized.den_eq, post.num_eq, post.den_eq]
-  dsimp only [Line.Proj.Equivalent, Block.Integral.sectorMatrixInt, Line.Matrix.act,
-    Matrix2.mul, Line.Matrix.translate, Line.Matrix.invert, Line.Matrix.scale]
-  rw [GaussianInt.sub_eq_add_neg]
-  ring1
-end Purelib.Data.CCL.Encoding.Encoder.Integral
-
-end
-
-section
-public section
-namespace Purelib.Data.CCL.Encoding.Encoder.Integral
-
-open Purelib.Data.CCL.Encoding in
-open Purelib.Data.ComplexContinuedFraction.Encoding in
-open Purelib.Geometry.Projective in
-open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-/-- At zero selected residual, the retained integral sector matrix sends infinity to the original annulus pair.
-
-The displayed fraction, selected annulus and retained integral matrix remain fixed. The claim transports their explicit
-coordinate identities and reconstruction evidence. -/
-private theorem terminal_reconstruct (annulus : Annulus) (sector :
-  Sector.Basic.SourceEncodingEncoderSectorAlias)
-    (residualZero :
-      annulus.frac.numerator - Sector.Integral.sectorInt sector * annulus.frac.denominator = 0) :
-    Line.Proj.Equivalent
-      (Line.Matrix.act (Block.Integral.sectorMatrixInt sector)
-        (Line.Proj.omega : Line.Basic.SourceEncodingEncoderIntegralProjAlias))
-      ⟨annulus.frac.numerator, annulus.frac.denominator⟩ := by
-  have numeratorIdentity :
-      annulus.frac.numerator = Sector.Integral.sectorInt sector * annulus.frac.denominator :=
-    by
-      apply GaussianInt.ext
-      · have coordinate := congrArg GaussianInt.re residualZero
-        change _ - _ = (0 : Int) at coordinate
-        omega0
-      · have coordinate := congrArg GaussianInt.im residualZero
-        change _ - _ = (0 : Int) at coordinate
-        omega0
-  rw [numeratorIdentity]
-  dsimp only [Line.Proj.Equivalent, Block.Integral.sectorMatrixInt, Line.Matrix.act,
-    Matrix2.mul, Line.Matrix.translate, Line.Matrix.invert, Line.Proj.omega]
-  ring1
-end Purelib.Data.CCL.Encoding.Encoder.Integral
-
-end
-
-section
-public section
-namespace Purelib.Data.CCL.Encoding.Encoder.Integral
-
-open Purelib.Data in
-open Purelib.Data.CCL.Encoding in
-open Purelib.Data.ComplexContinuedFraction.Encoding in
-open Purelib.Geometry.Projective in
-open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-/-- Compute the integral annulus encoding by strict denominator-norm descent using retained reconstruction helpers.
-
-A zero selected residual returns its sector code and sector matrix. Otherwise retain the post-inversion fraction, loop
-normalization and recursive tail, then compose the exact word and matrices with the original projective reconstruction
-witness. -/
-private def encodeTailCore (annulus : Annulus) : TailEncoding annulus :=
-  let sector := Sector.select annulus.frac.value
-  let residual :=
-    annulus.frac.numerator - Sector.Integral.sectorInt sector * annulus.frac.denominator
-  if residualZero : residual = 0 then
-    ⟨sector.code, Block.Integral.sectorMatrixInt sector,
-      terminal_reconstruct annulus sector (by
-        simpa only [residual, sector] using residualZero)⟩
-  else
-    let post := Annulus.postInversion annulus (by
-      simpa only [residual, sector] using residualZero)
-    let normalized := Annulus.normalizeLoop post.frac (GaussianInt.normNat annulus.frac.denominator)
-      post.den_descent rfl
-    let tail := Integral.encodeTailCore normalized.annulus
-    let factor := Matrix2.mul (Block.Integral.sectorMatrixInt sector)
-      (Line.Matrix.scale (GaussianInt.natPow GaussianInt.gammaInt normalized.exponent))
-    let matrix := Matrix2.mul factor tail.matrix
-    ⟨sector.code ++ List.replicate normalized.exponent true ++
-        [false] ++ tail.word,
-      matrix, by
-        dsimp only [matrix]
-        rw [Line.Matrix.act_mul]
-        have acted := Line.Matrix.act_respects_equivalent factor tail.reconstruct
-        exact GaussianInt.equivalent_trans_of_mid_q acted
-          (normalized_step_reconstruct annulus post normalized)
-          (normalized_step_den_ne annulus post normalized)⟩
-termination_by GaussianInt.normNat annulus.frac.denominator
-decreasing_by exact normalized.measure_lt
-end Purelib.Data.CCL.Encoding.Encoder.Integral
-
-end
-
-section
 public section
 namespace Purelib.Data.CCL.Encoding.Encoder.Annulus
 
@@ -526,9 +433,7 @@ theorem ofSector_residual (sector : Sector) :
 
 end Purelib.Data.CCL.Encoding.Encoder.Annulus
 end
-end
 
-section
 public section
 namespace Purelib.Data.CCL.Encoding.Encoder.Integral
 
@@ -541,5 +446,4 @@ theorem encodeTail_sector_word (sector : Sector) : (encodeTail (Annulus.ofSector
   exact Data.List.Append.append_nil _
 
 end Purelib.Data.CCL.Encoding.Encoder.Integral
-end
 end

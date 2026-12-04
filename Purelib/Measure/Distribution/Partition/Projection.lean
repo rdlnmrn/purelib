@@ -7,7 +7,6 @@ import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Measure.Distribution.Moments.Basic
 public import Purelib.Measure.Distribution.Partition.Cellwise
@@ -244,19 +243,6 @@ end
 section
 public section
 
-/-!
-# Finite martingale differences
-
-Every step of a displayed finite martingale has a rational difference whose
-conditional expectation on the preceding partition is zero.  Consequently
-the difference is orthogonal to every explicitly cellwise observable.  A
-finite induction then gives exact second-moment and variance growth formulas.
-
-There is no unbounded time index, limiting process, or stopping theorem here:
-the expected quadratic variation below is a finite rational sum carried by
-the inductive martingale itself.
--/
-
 namespace Purelib.Measure
 
 open Purelib Purelib.Data.Rat
@@ -352,17 +338,6 @@ end
 
 section
 public section
-
-/-!
-# Finite first-crossing maximal inequality
-
-A displayed list of rational observables has explicit first-crossing events
-at every positive threshold.  These events are disjoint.  If each crossing
-value transfers its restricted integral to one nonnegative terminal
-observable, finite subadditivity and disjoint additivity give the sharp
-Doob-style L1 maximal inequality.  The transfer property is explicit data;
-there is no unbounded time, stopping-time space, or optional-limit theorem.
--/
 
 namespace Purelib.Measure
 

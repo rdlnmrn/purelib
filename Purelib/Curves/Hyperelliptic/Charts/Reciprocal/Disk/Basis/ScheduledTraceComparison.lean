@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -25,11 +25,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBound
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -52,6 +49,7 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Algebra
 
 open Purelib.Approximation
@@ -158,7 +156,7 @@ theorem prepared_source_scheduled_trace_bound {parents children : List
         FiniteSum.Fin.sumFin (fun row => coefficients row *
           (Integration.PreparedEdgeRecasting.recastCenteredEdge (Periods.PeriodMatrix.standardDifferential row)
             child).model.integralSample)))) ≤
-      2 * ((parents.length : Normalization.InverseRootPolynomial.Coordinate)^2 * Rational.Geometric.Basic.quarterRadius
+      2 * ((parents.length : Normalization.InverseRootPolynomial.Coordinate)^2 * quarterRadius
         (4 *
         (WeightedResampling.BasisCommonParentBank.Samples.weightedSourceSlopeMaximum
         anchors sources)^2) coverFloor +

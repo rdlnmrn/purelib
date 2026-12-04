@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Evaluation
 import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Evaluation.PowerMinusOne
 public import Purelib.Polynomial.Recurrence.Lucas.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

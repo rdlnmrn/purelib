@@ -37,7 +37,6 @@ import Purelib.Riemann.Paths.RectangularTraceParameterReadings
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentFragments
 public import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
 import Purelib.Riemann.Readings.RectangularSideReadingReadback
 import Init.Data.Fin.Basic
@@ -54,7 +53,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

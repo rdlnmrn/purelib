@@ -9,9 +9,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
 public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Leading
-import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.GCD
 import Purelib.Tactic.Ring

@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Partition.Unit.Common
 import Purelib.Integration.Partition.Unit.Normalize
 import Purelib.Integration.Polynomial.Gaussian.Partition.Compiled
-import Purelib.Integration.Polynomial.Gaussian.Partition.Ownership
 import Purelib.Integration.Polynomial.Gaussian.Partition.Request
 import Purelib.Integration.Polynomial.Gaussian.Partition.Segment
 import Purelib.Polynomial.Ascending.Gaussian.Basic
@@ -20,7 +19,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.CCL.Program
 import Purelib.Integration.Partition.Interval
-import Purelib.Integration.Partition.Ownership
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 

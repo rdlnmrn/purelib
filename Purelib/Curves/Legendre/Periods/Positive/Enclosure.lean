@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
-public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.PeriodMonodromy
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm

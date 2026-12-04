@@ -10,7 +10,6 @@ import Purelib.Data.Fin
 import Init.Data.Fin.Basic
 public import Init.Data.Function
 import Init.Prelude
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.QuotientFreeOmega
 

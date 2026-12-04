@@ -7,6 +7,7 @@ import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
@@ -34,7 +35,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -42,11 +42,9 @@ import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedEndpointRestoration
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartBudget
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonDepthRequest
@@ -144,7 +142,7 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds (RegularBasisBounds)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest (RegularBasisRequest)
@@ -297,6 +295,12 @@ dependence. -/
 /-- The coefficient-independent uniform displacement allowance for restoring the original source polygon. -/
 @[expose] def uniformSourceTotalError (allowance : Coordinate) : Coordinate := 2050 * allowance ^
   2
+
+/-- The uniform source displacement allowance is nonnegative at every supplied allowance. -/
+theorem uniformSourceTotalError_nonnegative (allowance : Coordinate) : 0 ≤ uniformSourceTotalError allowance := by
+  have weight : (0 : Coordinate) ≤ (2050 : Coordinate) :=
+    Fraction.Cast.Order.natCast_le_direct (m := 0) (n := 2050) (Nat.zero_le 2050)
+  exact Arithmetic.mul_nonneg_direct weight (Arithmetic.sq_nonneg_direct allowance)
 
 /-- The remaining scalar weight is fixed by the retained source covers. -/
 @[expose] def uniformSourceAreaWeight (slope : Coordinate) : Coordinate :=

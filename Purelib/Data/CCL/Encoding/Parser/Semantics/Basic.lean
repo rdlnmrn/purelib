@@ -133,16 +133,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Exact projective semantics of progressive arithmetic cursors
-
-The raw `Machine` remains the original bit-only cursor.  This module adds a
-separate proof wrapper relating its quantitative mode to the ordinary raw
-parser matrix.  In particular, residual modes are interpreted homogeneously
-as `[1 : γr]`; this is an affine inverse tail when `r ≠ 0` and is exactly
-`ω` when `r = 0`.  No equality decision on a completed value is needed.
--/
-
 namespace Purelib.Data.CCL.Encoding.Parser.Semantics.Basic
 
 open Purelib.Data.CCL.Encoding in

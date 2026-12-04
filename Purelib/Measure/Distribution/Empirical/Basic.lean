@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Weighted.Basic
@@ -10,9 +9,7 @@ public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.List.Event
 import Purelib.Data.List.Multiplicity
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Consolidation
 import Purelib.Measure.Event.Singleton
 import Purelib.Measure.Sampling.Statistic

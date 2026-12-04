@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Process
 public import Purelib.Data.Function.Rat.Distance

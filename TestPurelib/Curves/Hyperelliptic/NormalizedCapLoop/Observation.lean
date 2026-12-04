@@ -4,7 +4,7 @@ module
 import Purelib.Riemann.Normalization.InverseModelRootSamples
 import Purelib.Riemann.RootContinuation.SquareRootProvenance
 import Purelib.Approximation.Gaussian.Name.Coherent
-import all Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Partition
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Program
@@ -13,7 +13,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Tangent
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-import all Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
@@ -21,7 +21,6 @@ import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization.Program
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
@@ -42,7 +41,6 @@ import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.RootIsolation.Residual.Global.Bounds
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
-import Purelib.Polynomial.Ascending.Gaussian.Antiderivative
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
@@ -55,8 +53,8 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Int.Decimal
 import Purelib.System.IO
-import Init.Util
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # A nonzero full-form cap-loop request on an exact genus-zero curve -/
 
 namespace TestPurelib.Curves.Hyperelliptic.NormalizedCapLoop.Observation
@@ -270,10 +268,17 @@ private abbrev AnchorRequest (cap : ReciprocalInnerInverse.Data curve collar) (c
   have index_eq : index = original.index := by
     rcases request with ⟨⟨radius, radius_eq⟩, ⟨compared, compared_eq⟩, ⟨source, source_eq⟩, ⟨index, index_eq⟩⟩
     cases radius_eq
-    cases compared_eq
-    cases source_eq
-    cases index_eq
-    rfl
+    exact index_eq.trans
+      ((congrArg (fun retained : Sequence.ApproximationData =>
+        retained.refineIndex compared.leftIndex
+          (cached.certificate.apart.certificate.lowerSq / 8)
+          (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive
+            (by decide +kernel))) source_eq).trans
+        (congrArg (fun retained : AnchorComparison cap cached (anchorRadius cap cached) =>
+          (Name.Sampling.approximation cached.certificate.value.name).refineIndex retained.leftIndex
+            (cached.certificate.apart.certificate.lowerSq / 8)
+            (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive
+              (by decide +kernel))) compared_eq))
   have value_eq : value = original.value := by
     change request.2.2.1.val.sample index = original.value
     rewrite [request.2.2.1.property, index_eq]
@@ -880,8 +885,8 @@ private theorem canonical_sample_zero {cap : ReciprocalInnerInverse.Data curve c
         (velocity base left.parameter * coefficientValue seed (actual.val.point left.parameter)) := by
   change (PathModel.mk ((canonicalBank seed base nonzero unitBound collarBound actual 0 left right
     target positive).cells none allowance)).integralSample = _
-  rewrite [Circle.Readings.cells_zero, PathModel.singleton_integralSample,
-    FormReadings.Circle.readingCell.integralSample]
+  rewrite [Circle.Readings.cells_zero, PathModel.singleton_integralSample]
+  rewrite (config := {transparency := .default}) [FormReadings.Circle.readingCell.integralSample]
   exact congrArg (fun value : Canonical =>
       Geometry.Gaussian.UnitCircle.Stereographic.Tangent.increment (right.parameter - left.parameter) *
         (velocity base left.parameter * value))
@@ -995,11 +1000,11 @@ private theorem actual_quarter_sample {cap : ReciprocalInnerInverse.Data curve c
         (Integral.quarterBase_ne_zero base nonzero _) ((Integral.quarterBase_normSq base _).trans_le unitBound)
         ((Integral.quarterBase_normSq base _).trans_le collarBound) (entries.get quarter).1 index
         Circle.Loop.start Circle.Loop.finish
-        (Geometric.Basic.quarterRadius 1 index)
-        (Geometric.Basic.quarterRadius_pos (by decide) index)
-        (some ⟨quarterValue.2.1.val.val * Geometric.Basic.quarterRadius 1 index,
+        (quarterRadius 1 index)
+        (quarterRadius_pos (by decide) index)
+        (some ⟨quarterValue.2.1.val.val * quarterRadius 1 index,
           Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct quarterValue.2.1.val.property
-            (Geometric.Basic.quarterRadius_nonneg (by decide) index)⟩) := by
+            (quarterRadius_nonneg (by decide) index)⟩) := by
   let quarterKind := Circle.Loop.QuarterProgram (differential := differential)
     (cap := suppliedCap seed) (unitBound := unitBound) (collarBound := collarBound)
     cached bounds (Integral.quarters[quarter.val]'quarter.isLt) (entries.get quarter) edges
@@ -1009,11 +1014,11 @@ private theorem actual_quarter_sample {cap : ReciprocalInnerInverse.Data curve c
         (Integral.quarterBase_ne_zero base nonzero _) ((Integral.quarterBase_normSq base _).trans_le unitBound)
         ((Integral.quarterBase_normSq base _).trans_le collarBound) (entries.get quarter).1 index
         Circle.Loop.start Circle.Loop.finish
-        (Geometric.Basic.quarterRadius 1 index)
-        (Geometric.Basic.quarterRadius_pos (by decide) index)
-        (some ⟨value.2.1.val.val * Geometric.Basic.quarterRadius 1 index,
+        (quarterRadius 1 index)
+        (quarterRadius_pos (by decide) index)
+        (some ⟨value.2.1.val.val * quarterRadius 1 index,
           Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct value.2.1.val.property
-            (Geometric.Basic.quarterRadius_nonneg (by decide) index)⟩)
+            (quarterRadius_nonneg (by decide) index)⟩)
   have whole := Programs.get_programs (differential := differential)
     (cap := suppliedCap seed) (unitBound := unitBound) (collarBound := collarBound)
     entries cached pairs degreeBound bounds edges quarter
@@ -1070,9 +1075,9 @@ private theorem loop_sample_zero {cap : ReciprocalInnerInverse.Data curve collar
     change base * (⟨0, -1⟩ : Canonical) = -(base * (⟨0, 1⟩ : Canonical))
     have scalar : (⟨0, -1⟩ : Canonical) = -(⟨0, 1⟩ : Canonical) := by decide +kernel
     exact (congrArg (fun value : Canonical => base * value) scalar).trans (by ring1)
-  let precision := Geometric.Basic.quarterRadius 1 index
+  let precision := quarterRadius 1 index
   have precisionPositive : 0 < precision :=
-    Geometric.Basic.quarterRadius_pos (by decide) index
+    quarterRadius_pos (by decide) index
   let allowance := fun quarter : Fin Integral.quarters.length =>
     (some ⟨(stored.get quarter).2.1.val.val * precision,
       Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (stored.get quarter).2.1.val.property
@@ -1419,7 +1424,8 @@ private theorem physicalReading_value {Model : Type u}
     (physicalReading program quotient zero index).value =
       (Name.Sampling.approximation quotient.output.name).sample index := by
   change 0 = _
-  rewrite [quotient_sample_readback program quotient index, zero, ExplicitField.zero_div]
+  rewrite [quotient_sample_readback program quotient index]
+  rewrite (config := {transparency := .default}) [zero, ExplicitField.zero_div]
   rfl
 
 /-- Certified physical evaluation preserves the complete original same-state reading constructor.

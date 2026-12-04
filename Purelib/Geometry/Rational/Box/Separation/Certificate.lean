@@ -12,7 +12,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Rat.Fraction.Order
@@ -166,19 +165,19 @@ public theorem separationCertificate?_ne_none
     separationCertificate? left right ≠ none := by
   unfold separationCertificate?
   by_cases leftOf : left.xUpper < right.xLower
-  · rewrite [dif_pos leftOf]
+  · rewrite [dite_eq_left leftOf]
     exact Option.some_ne_none _
-  · rewrite [dif_neg leftOf]
+  · rewrite [dite_eq_right leftOf]
     by_cases rightOf : right.xUpper < left.xLower
-    · rewrite [dif_pos rightOf]
+    · rewrite [dite_eq_left rightOf]
       exact Option.some_ne_none _
-    · rewrite [dif_neg rightOf]
+    · rewrite [dite_eq_right rightOf]
       by_cases below : left.yUpper < right.yLower
-      · rewrite [dif_pos below]
+      · rewrite [dite_eq_left below]
         exact Option.some_ne_none _
-      · rewrite [dif_neg below]
+      · rewrite [dite_eq_right below]
         by_cases above : right.yUpper < left.yLower
-        · rewrite [dif_pos above]
+        · rewrite [dite_eq_left above]
           exact Option.some_ne_none _
         · rcases separated with positive | positive | positive | positive
           · exact (leftOf positive).elim

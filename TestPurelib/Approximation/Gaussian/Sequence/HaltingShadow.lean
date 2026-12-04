@@ -2,7 +2,6 @@ module
 
 public import Purelib.Approximation.Gaussian.Sequence.HaltingShadow
 public import TestPurelib.Computation.Machine.Halting
-import Purelib.Data.Rat.Fraction.Cast
 
 /-! # Total shadow refinement, operational zero and correctly based post-halt apartness -/
 

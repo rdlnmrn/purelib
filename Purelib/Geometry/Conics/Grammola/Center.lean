@@ -5,15 +5,12 @@ import Purelib.Curves.Plane.Conic.QuadraticPart
 public import Purelib.Geometry.Conics.Grammola.Basic
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Intersection
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -24,7 +21,7 @@ open Purelib.Geometry.Plane
 open Purelib.Geometry.Plane.Line
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §15.5: grammolas
@@ -102,16 +99,7 @@ end Purelib.Geometry
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Exercise 15.14
-
-The quadratic coefficients of a grammola determine a binary quadratic whose
-two factors are its diagonal directions.  This avoids diagonalizing a matrix
-or selecting square roots.  The unique center then restores the affine line
-offsets, and evaluation at that center restores the associated quadrance.
--/
+public section
 
 namespace Purelib.Geometry
 

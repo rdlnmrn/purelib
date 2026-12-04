@@ -17,7 +17,6 @@ import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.GaussianInt.Norm.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -888,7 +887,7 @@ private theorem exists_terminal_mem_stagesFromFuel {source : Fraction}
   | succ fuel inductionHypothesis =>
       by_cases terminal : Nearest.remainder stage.quotient = 0
       · refine ⟨stage, ?_, terminal⟩
-        rw [stagesFromFuel, dif_pos terminal]
+        rw [stagesFromFuel, dite_eq_left terminal]
         exact List.Mem.head []
       · have descent :
             normNat (advanceStage stage terminal).quotient.denominator <
@@ -904,7 +903,7 @@ private theorem exists_terminal_mem_stagesFromFuel {source : Fraction}
         obtain ⟨terminalStage, member, terminalStageTerminal⟩ :=
           inductionHypothesis (advanceStage stage terminal) nextEnough
         refine ⟨terminalStage, ?_, terminalStageTerminal⟩
-        rw [stagesFromFuel, dif_neg terminal]
+        rw [stagesFromFuel, dite_eq_right terminal]
         exact List.Mem.tail stage member
 
 /-- The denominator-norm-budgeted stage list contains a retained terminal stage. -/

@@ -5,20 +5,21 @@ import Purelib.Data.ByteArray.Basic
 -- The closed digit regression reduces the original decimal character constructor.
 import all Init.Data.Repr
 import Purelib.Data.Int.Decimal
-import Purelib.Data.String.Basic
+import Init.Data.String.Defs
 import Purelib.System.IO
 
 namespace TestPurelib.Data.Nat.Decimal
 
 open Purelib.Data.Nat.Decimal
-  (repr_eq digits_binaryFuel_eq groupedDigits_eq repr_eq_binaryFuel places repr_bytes)
-open Purelib.Data.String (append)
+  (repr_eq digits_binaryFuel_eq groupedDigits_eq repr_eq_binaryFuel places repr_bytes toDigits_pow_add)
+open _root_.String (append)
 open Purelib.Data.Nat
 
-example (value : Nat) : Decimal.repr value = Nat.repr value := repr_eq value
+example (value : Nat) : Decimal.repr value = _root_.String.ofList (Nat.toDigits 10 value) := repr_eq value
 
 /-- The public all-input byte readback needs no private implementation unfolding. -/
-example (value : Nat) : (Decimal.repr value).toByteArray = (Nat.repr value).toByteArray :=
+example (value : Nat) :
+    (Decimal.repr value).toByteArray = (_root_.String.ofList (Nat.toDigits 10 value)).toByteArray :=
   repr_bytes value
 
 example (width fuel value : Nat) (digits : List Char)
@@ -31,11 +32,23 @@ example (width value : Nat) (digits : List Char) (bound : value < 2 ^ width) :
       Nat.toDigitsCore 10 (9 * width + 1) value digits := groupedDigits_eq width value digits bound
 
 example (value : Nat) :
-    Decimal.repr value = if value < USize.size then Nat.repr value else
+    Decimal.repr value = if value < USize.size then _root_.String.ofList (Nat.toDigits 10 value) else
       _root_.String.ofList (Nat.toDigitsCore 10 (Purelib.Data.Nat.BitWidth.natWidth value + 1) value []) :=
   repr_eq_binaryFuel value
 
 example : places 9 7 [] = ['0', '0', '0', '0', '0', '0', '0', '0', '7'] := by rfl
+
+/-- The original digit list retains the empty suffix at width zero. -/
+example : Nat.toDigits 10 (10 ^ 0 + 0) = ['1'] :=
+  toDigits_pow_add 0 0 (by decide +kernel)
+
+/-- The original digit list retains an entirely zero-padded suffix. -/
+example : Nat.toDigits 10 (10 ^ 4 + 0) = ['1', '0', '0', '0', '0'] :=
+  toDigits_pow_add 4 0 (by decide +kernel)
+
+/-- The original digit list retains leading and internal zero places. -/
+example : Nat.toDigits 10 (10 ^ 4 + 102) = ['1', '0', '1', '0', '2'] :=
+  toDigits_pow_add 4 102 (by decide +kernel)
 
 /-- The closed padding regression exceeds either permitted platform word size.
 
@@ -55,12 +68,16 @@ private theorem largeValue_branch : ¬ (10 ^ 36 + 1000000001 : Nat) < USize.size
 /-- The original exposed renderer reduces a complete large value through an ordinary import. -/
 example : Decimal.repr (10 ^ 36 + 1000000001) = "1000000000000000000000000001000000001" := by
   unfold Decimal.repr
-  rewrite [if_neg largeValue_branch]
+  rewrite [ite_eq_right largeValue_branch]
   rfl
 
-/-- Check original complete bytes across caches, word boundaries, large magnitudes and signed prefixes. -/
-public def check : IO Unit := do
-  letI : DecidableEq _root_.ByteArray := Purelib.Data.ByteArray.decEq
+/-- Independently compare original native bytes at host diagnostic cache, word and signed boundaries.
+
+This host comparison deliberately retains Core's original renderer. Its result
+supplies no mathematical construction or execution admission.
+-/
+public unsafe def check : IO Unit := do
+  letI : DecidableEq _root_.ByteArray := _root_.ByteArray.decEq
   let values : List Nat :=
     [0, 1, 127, 128, 999999999, 1000000000, USize.size - 1, USize.size,
       USize.size + 1, 10 ^ 18 - 1, 10 ^ 18, 10 ^ 18 + 1,

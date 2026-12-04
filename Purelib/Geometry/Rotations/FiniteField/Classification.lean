@@ -3,14 +3,12 @@ module
 public import Purelib.Geometry.Rotations.Cayley.FieldRealizations
 import Purelib.Data.List.Filter
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.List.Append
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Nat.Division
 import Purelib.Geometry.Rotations.Reflection
 import Purelib.Data.List.Nodup
-import Purelib.LinearAlgebra.Coordinates3.Antisymmetric
 import Purelib.Geometry.Rotations.Cayley.Cap
 public import Purelib.Algebra.Quaternion.Projective.UnitObstruction
 public import Purelib.Algebra.Field.Finite.Odd.SquareClassRepresentatives
@@ -39,7 +37,6 @@ import Purelib.Geometry.Rotations.Projective.SquareClass
 import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -134,7 +131,7 @@ private theorem rotation_injective_on_canonical
     (leftMember : left ∈ presentation.nonNullProjectiveRepresentatives)
     (rightMember : right ∈ presentation.nonNullProjectiveRepresentatives)
     (equal : (NonNullProportion.rotation left) = (NonNullProportion.rotation right)) : left = right := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have matrixEqual : (NonNullProportion.rotationMatrix left) = (NonNullProportion.rotationMatrix right) :=
     congrArg Rotation.matrix equal
   have equivalent := NonNullProportion.equivalent_of_rotationMatrix_eq
@@ -160,7 +157,7 @@ theorem rotations_nodup : presentation.rotations.Nodup := by
 inverse from Theorem 58. -/
 theorem rotations_complete (rotation : Rotation K) :
     rotation ∈ presentation.rotations := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   let source := RotationProportion.ofRotation rotation presentation.twoNonzero
   let normalized := (presentation.canonicalize source).representative
   apply Map.mem_map.mpr
@@ -247,7 +244,7 @@ constructive_injectivity RotationMatrixEnumeration
 theorem canonicalRotationRepresentative_mem (rotation : Rotation K) :
     presentation.canonicalRotationRepresentative rotation ∈
       presentation.nonNullProjectiveRepresentatives := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   exact presentation.canonicalize_mem
     (RotationProportion.ofRotation rotation presentation.twoNonzero)
 
@@ -255,7 +252,7 @@ theorem canonicalRotationRepresentative_mem (rotation : Rotation K) :
 theorem canonicalRotationRepresentative_rotation (rotation : Rotation K) :
     (NonNullProportion.rotation (presentation.canonicalRotationRepresentative rotation)) =
       rotation := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   apply (fun {K : Type _} [ExplicitField K] {left right :
     Rotation K} (equal : left.matrix = right.matrix) =>
     (Rotation.eq_of_matrix_eq (K := K) (left := left) (right := right) equal : left =
@@ -334,7 +331,7 @@ half-spread fiber predicate. -/
 /-- Each filtered half-spread fiber has no duplicate representatives. -/
 theorem halfSpreadFiber_nodup (value : K) :
     (presentation.halfSpreadFiber value).Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold halfSpreadFiber
   exact Filter.pairwise_filter _
     presentation.nonNullProjectiveRepresentatives_nodup
@@ -342,7 +339,7 @@ theorem halfSpreadFiber_nodup (value : K) :
 /-- The raw affine quadric filter has no duplicates. -/
 theorem affineQuadricRawRepresentatives_nodup (value : K) :
     (presentation.affineQuadricRawRepresentatives value).Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold affineQuadricRawRepresentatives
   exact Filter.pairwise_filter _ presentation.projectiveRepresentatives_nodup
 
@@ -357,7 +354,7 @@ theorem affineQuadricRepresentatives_nodup (value : K) :
 /-- The raw projective-axis filter has no duplicates. -/
 theorem projectiveAxisRawRepresentatives_nodup :
     presentation.projectiveAxisRawRepresentatives.Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold projectiveAxisRawRepresentatives
   exact Filter.pairwise_filter _ presentation.projectiveRepresentatives_nodup
 
@@ -376,7 +373,7 @@ theorem mem_affineQuadricRepresentatives_iff
       proportion ∈ presentation.nonNullProjectiveRepresentatives ∧
         proportion.scalar = 1 ∧
           proportion.vector.quadrance = value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   constructor
   · intro member
     unfold affineQuadricRepresentatives at member
@@ -406,7 +403,7 @@ theorem mem_projectiveNonNullAxisRepresentatives_iff
     proportion ∈ presentation.projectiveNonNullAxisRepresentatives ↔
       proportion ∈ presentation.nonNullProjectiveRepresentatives ∧
         proportion.scalar = 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   constructor
   · intro member
     unfold projectiveNonNullAxisRepresentatives at member
@@ -448,7 +445,7 @@ theorem mem_quadranceClassKernel_iff_hasUnitRepresentative
     proportion ∈ presentation.quadranceClassKernel ↔
       proportion ∈ presentation.nonNullProjectiveRepresentatives ∧
         (QuaternionObstruction.HasUnitRepresentative proportion) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   constructor
   · intro member
     have filtered := Filter.mem_filter.mp member
@@ -536,7 +533,7 @@ theorem quadranceClassPreimage_realizes
     (RotationQuadranceClass.ofRotation
       (presentation.quadranceClassPreimageRotation target)
       presentation.twoNonzero).Equivalent target := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   let source := presentation.quadranceClassPreimageProportion target
   let canonical := RotationProportion.ofRotation (NonNullProportion.rotation source)
     presentation.twoNonzero
@@ -646,7 +643,7 @@ theorem switchQuadranceClassForward_mem
     (member : source ∈ presentation.quadranceClassKernel) :
     presentation.switchQuadranceClassForward source ∈
       presentation.quadranceClassNontrivialFiber := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have sourceSquareAccepted := (Filter.mem_filter.mp member).2
   unfold FiniteOddFieldPresentation.isSquare at sourceSquareAccepted
   have sourceSquareMember := of_decide_eq_true sourceSquareAccepted
@@ -692,7 +689,7 @@ theorem switchQuadranceClassBackward_mem
     (member : source ∈ presentation.quadranceClassNontrivialFiber) :
     presentation.switchQuadranceClassBackward source ∈
       presentation.quadranceClassKernel := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have sourceRejected := (Filter.mem_filter.mp member).2
   have sourceSquareFalse := Data.Bool.Decide.not_true_iff _ |>.mp sourceRejected
   unfold FiniteOddFieldPresentation.isSquare at sourceSquareFalse
@@ -1388,7 +1385,7 @@ private theorem halfSpreadAccepted_one_of_scalar_zero (raw : Proportion K)
     (scalarZero : raw.scalar = 0) :
     presentation.halfSpreadAccepted 1 raw =
       presentation.normNonzeroAccepted raw := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have normQuadrance : raw.norm = raw.vector.quadrance := by
     unfold Proportion.norm
     rw [scalarZero]
@@ -1403,7 +1400,7 @@ private theorem halfSpreadAccepted_one_of_scalar_zero (raw : Proportion K)
 private theorem halfSpreadAccepted_one_of_scalar_nonzero
     (raw : Proportion K) (scalarNonzero : raw.scalar ≠ 0) :
     presentation.halfSpreadAccepted 1 raw = false := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold halfSpreadAccepted
   apply Bool.eq_false_iff.mpr
   intro accepted
@@ -1437,7 +1434,7 @@ theorem halfSpreadFiberCount_one_eq_infinityCounts :
     presentation.halfSpreadFiberCount 1 =
       presentation.infinityTNonNullCount +
         presentation.infinityRNonNullCount + 1 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have affineZero :
       presentation.vectorCountWhere (fun vector =>
         presentation.halfSpreadAccepted 1 ⟨1, vector⟩) = 0 := by
@@ -1488,7 +1485,7 @@ theorem halfSpreadFiberCount_one_eq_infinityCounts :
     exact one_ne_zero presentation
   unfold halfSpreadFiberCount projectiveCountWhere
   rw [affineZero, infinityTEqual, infinityREqual, infinitySAccepted]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   change 0 + presentation.infinityTNonNullCount +
       presentation.infinityRNonNullCount + 1 = _
   rw [Nat.zero_add]
@@ -1570,7 +1567,7 @@ theorem rotationCount_eq_affineNonNullCount_add_infinityCounts :
     presentation.rotationCount = presentation.affineNonNullCount +
       presentation.infinityTNonNullCount +
         presentation.infinityRNonNullCount + 1 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have predicateEqual := presentation.projectiveCountWhere_congr
     (fun raw => (presentation.certifyNonNull raw).isSome)
     presentation.normNonzeroAccepted
@@ -1613,7 +1610,7 @@ theorem rotationCount_eq_affineNonNullCount_add_infinityCounts :
         presentation.infinityTNonNullCount +
           presentation.infinityRNonNullCount + 1 := by
       unfold projectiveCountWhere affineNonNullCount
-      rw [infinityTEqual, infinityREqual, infinitySAccepted, if_pos rfl]
+      rw [infinityTEqual, infinityREqual, infinitySAccepted, ite_eq_left rfl]
 
 /-- The kernel has half the total number of rotations. -/
 @[expose] public def quadranceClassKernelCount : Nat := by
@@ -1688,7 +1685,7 @@ private theorem halfSpreadAccepted_count_over_carrier
     CountWhere.listCountWhere presentation.carrier (fun value =>
         presentation.halfSpreadAccepted value raw) =
       if presentation.normNonzeroAccepted raw then 1 else 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   cases presentation.eqDecidable raw.norm 0 with
   | isTrue normZero =>
       have normRejected : presentation.normNonzeroAccepted raw = false := by
@@ -1738,7 +1735,7 @@ private theorem halfSpreadAccepted_count_over_carrier
           presentation.carrier presentation.carrierNodup target
           (presentation.carrierComplete target),
         normAccepted]
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
 
 /-- The displayed half-spread fibers form a genuine partition of the rotation carrier. Their finite sum therefore agrees
 with the independently counted group order. -/
@@ -1822,7 +1819,7 @@ theorem halfSpreadFiberCount_eq_vectorQuadranceCount (value : K)
     (notOne : value ≠ 1) :
     presentation.halfSpreadFiberCount value =
       presentation.vectorQuadranceCount (value / (1 - value)) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   apply presentation.projectiveCountWhere_eq_vectorCountWhere_of_infinity_rejected
   · intro vector
     unfold halfSpreadAccepted
@@ -1927,7 +1924,7 @@ theorem halfSpreadFiber_scalar_eq_one {value : K}
     (notOne : value ≠ 1) (proportion : NonNullProportion K)
     (member : proportion ∈ presentation.halfSpreadFiber value) :
     proportion.scalar = 1 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have filtered := Filter.mem_filter.mp member
   have fiberEq := of_decide_eq_true filtered.2
   have rawMember := presentation.raw_mem_of_nonNull_mem filtered.1
@@ -1958,7 +1955,7 @@ theorem halfSpreadFiber_quadrance_eq_affineValue {value : K}
     (notOne : value ≠ 1) (proportion : NonNullProportion K)
     (member : proportion ∈ presentation.halfSpreadFiber value) :
     proportion.vector.quadrance = value / (1 - value) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have filtered := Filter.mem_filter.mp member
   have fiberEq := of_decide_eq_true filtered.2
   have scalarOne := presentation.halfSpreadFiber_scalar_eq_one notOne
@@ -1998,7 +1995,7 @@ public theorem affineQuadric_member_halfSpreadFiber {value : K}
     (member : proportion ∈ presentation.affineQuadricRepresentatives
       (value / (1 - value))) :
     proportion ∈ presentation.halfSpreadFiber value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have classified :=
     (presentation.mem_affineQuadricRepresentatives_iff
       (value / (1 - value)) proportion).1 member
@@ -2062,7 +2059,7 @@ theorem halfSpreadFiber_one_scalar_eq_zero
     (proportion : NonNullProportion K)
     (member : proportion ∈ presentation.halfSpreadFiber 1) :
     proportion.scalar = 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have filtered := Filter.mem_filter.mp member
   have fiberEq := of_decide_eq_true filtered.2
   have dividedCancel := ExplicitField.div_mul_cancel
@@ -2094,7 +2091,7 @@ public theorem projectiveAxis_member_halfSpreadFiber_one
     (member : proportion ∈
       presentation.projectiveNonNullAxisRepresentatives) :
     proportion ∈ presentation.halfSpreadFiber 1 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have classified :=
     (presentation.mem_projectiveNonNullAxisRepresentatives_iff
       proportion).1 member
@@ -2131,7 +2128,7 @@ theorem halfSpread_rotation_eq_value_of_mem (value : K)
     (proportion : NonNullProportion K)
     (member : proportion ∈ presentation.halfSpreadFiber value) :
     Spread.halfSpread (NonNullProportion.rotation proportion) = value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have filtered := Filter.mem_filter.mp member
   rw [NonNullProportion.halfSpread_rotation proportion
     presentation.twoNonzero]
@@ -2143,7 +2140,7 @@ theorem zeroFiber_rotation_identity_iff_vector_eq_zero
     (member : proportion ∈ presentation.halfSpreadFiber 0) :
     (NonNullProportion.rotation proportion).matrix = Matrix3.identity ↔
       proportion.vector = Coordinates3.Vector.zero := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have zeroNotOne : (0 : K) ≠ 1 := by
     intro zeroOne
     exact one_ne_zero presentation zeroOne.symm
@@ -2652,7 +2649,7 @@ scalar-one chart. -/
 /-- The parabolic counter equals the actual nonzero-null-vector list length. -/
 theorem parabolicCount_eq_nonzeroNullVectors_length :
     presentation.parabolicCount = presentation.nonzeroNullVectors.length := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold parabolicCount nonzeroNullVectors
   rw [presentation.vectorCountWhere_eq_length_filter]
 
@@ -2882,28 +2879,12 @@ constructive_injectivity ProblemSixtyNineSolution
 
 end
 
-/-!
-# Certified rotation and projective occurrence counts
-
-The displayed odd-field presentation retains its original finite scalar and
-vector enumerations. Boolean filters and explicit bijections count canonical
-projective representatives and the corresponding rotation strata.
--/
-
 end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
 
 end
 
 section
 public section
-
-/-!
-# Certified rotation and projective occurrence counts
-
-The displayed odd-field presentation retains its original finite scalar and
-vector enumerations. Boolean filters and explicit bijections count canonical
-projective representatives and the corresponding rotation strata.
--/
 
 namespace Purelib.Geometry.Rotations.FiniteField.Classification.FiniteOddFieldPresentation
 

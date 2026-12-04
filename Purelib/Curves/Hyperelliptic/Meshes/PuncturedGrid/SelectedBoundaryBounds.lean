@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedBoundaryDecomposition
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSideRemainders
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalComponents
@@ -25,9 +24,7 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -178,13 +175,13 @@ private theorem hole_term_bound (keep : Fin faces.regulars.length → Bool)
   rw [HoleSideSelection.SideNeighbor.hole_value_eq]
   by_cases matching : side.Matches (faces.regulars[position.val]'position.isLt).cell.box
       (faces.holes[hole.val]'hole.isLt).cell.box
-  · rw [if_pos matching]
+  · rw [ite_eq_left matching]
     cases selected : keep position with
     | false =>
-        rw [SelectedSides.value, if_neg Bool.false_ne_true]
+        rw [SelectedSides.value, ite_eq_right Bool.false_ne_true]
         exact nonnegative
     | true => exact bounded matching selected
-  · rw [if_neg matching]
+  · rw [ite_eq_right matching]
     exact nonnegative
 
 /-- The selected contribution of one original hole is bounded by sixteen times the square of the regular-face count. -/

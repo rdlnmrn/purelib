@@ -31,7 +31,7 @@ inductive Instruction where
   /-- Push a computed numerical register. -/ | assign (expression : Expr)
   /-- Request this computed additional natural bit count. -/ | bits (count : Expr)
   /-- Refine the same retained chart at this computed positive squared allowance. -/ | refine (target : Expr)
-  /-- Recall the actual saved occurrence at this finite coordinate. -/ | recall (index : Expr)
+  /-- Recall the actual saved occurrence at this finite coordinate. -/ | «recall» (index : Expr)
   /-- Select a finite instruction block using a numerical decision. -/ | branch
       (condition : Expr) (whenTrue whenFalse : List Instruction)
   /-- Repeat a finite block a computed finite number of times. -/ | iterate (count : Expr) (body : List Instruction)

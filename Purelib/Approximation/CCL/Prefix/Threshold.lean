@@ -31,7 +31,7 @@ open Purelib.Geometry.Projective
 open Purelib.Geometry.Projective.Line.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Progressive threshold probabilities from finite CCL prefixes

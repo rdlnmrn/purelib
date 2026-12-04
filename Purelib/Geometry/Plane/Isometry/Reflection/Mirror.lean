@@ -1,7 +1,6 @@
 module
 
 import Purelib.Algebra.Field.Squares
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Isometry.Reflection
 import Purelib.Geometry.Plane.Line.Basic
@@ -9,15 +8,13 @@ import Purelib.Geometry.Plane.Line.Relations
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Reflection.Point
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -123,7 +120,7 @@ theorem centralReflectionMirror_nonNull [Nontrivial K]
     ¬ (centralReflectionMirror q r).IsNull := by
   by_cases qOne : q = 1
   · unfold centralReflectionMirror
-    rewrite [dif_pos qOne]
+    rewrite [dite_eq_left qOne]
     simp only [Plane.Line.IsNull, -eq_self, -iff_self]
     intro nullNorm
     apply (one_ne_zero : (1 : K) ≠ 0)
@@ -131,7 +128,7 @@ theorem centralReflectionMirror_nonNull [Nontrivial K]
       (1 : K) = 0 ^ 2 + 1 ^ 2 := by ring1
       _ = 0 := nullNorm
   · unfold centralReflectionMirror
-    rewrite [dif_neg qOne]
+    rewrite [dite_eq_right qOne]
     change ¬ ((q - 1) ^ 2 + r ^ 2 = 0)
     have oneMinusQNonzero : (1 : K) - q ≠ 0 := by
       intro differenceZero
@@ -169,7 +166,7 @@ theorem centralReflectionMirror_reflects [Nontrivial K]
         _ = 1 := ExplicitField.mul_inv_cancel 1 one_ne_zero
     rw [Reflection.Point.reflectPoint_formula]
     apply Plane.Point.ext <;>
-      simp only [centralReflectionMirror, dif_pos qOne,
+      simp only [centralReflectionMirror, dite_eq_left qOne,
         Reflection.Point.reflectionFormula,
         Line.Basic.lineNorm, Reflection.centralReflectionPoint,
         ExplicitField.div_eq_mul_inv, -eq_self, -iff_self] <;>
@@ -220,7 +217,7 @@ theorem centralReflectionMirror_reflects [Nontrivial K]
     rw [Reflection.Point.reflectPoint_formula]
     have zeroDifference (amount : K) : amount - 0 = amount := by ring1
     apply Plane.Point.ext
-    · simp only [centralReflectionMirror, dif_neg qOne,
+    · simp only [centralReflectionMirror, dite_eq_right qOne,
         Reflection.Point.reflectionFormula, Line.Basic.lineNorm, Reflection.centralReflectionPoint,
         ExplicitField.div_eq_mul_inv, mul_zero, zeroDifference, -eq_self, -iff_self]
       change
@@ -232,7 +229,7 @@ theorem centralReflectionMirror_reflects [Nontrivial K]
         (q * norm * point.x - -(r * norm) * point.y) * norm⁻¹ =
             (q * point.x + r * point.y) * (norm * norm⁻¹) := by ring1
         _ = q * point.x + r * point.y := by rw [normCancel]; ring1
-    · simp only [centralReflectionMirror, dif_neg qOne,
+    · simp only [centralReflectionMirror, dite_eq_right qOne,
         Reflection.Point.reflectionFormula, Line.Basic.lineNorm, Reflection.centralReflectionPoint,
         ExplicitField.div_eq_mul_inv, mul_zero, zeroDifference, -eq_self, -iff_self]
       change

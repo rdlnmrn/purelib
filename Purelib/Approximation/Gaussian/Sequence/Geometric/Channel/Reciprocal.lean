@@ -2,28 +2,26 @@ module
 
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib
 
 open Purelib.Approximation.Gaussian.Sequence.Geometric
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -126,18 +124,18 @@ def reciprocal {source : Nat →
                     (Basic.normSq (source earlier))⁻¹) :=
                 Fraction.Field.mul_assoc _ _ _
       _ ≤
-        Geometric.Basic.quarterRadius
+        quarterRadius
             channel.errorScale earlier * (lower⁻¹ * lower⁻¹) :=
           Fraction.Order.Arithmetic.mul_le_mul_direct
             (channel.later_close order) inverseProductBound
             (Fraction.Order.Arithmetic.mul_nonneg_direct (Basic.normSq_nonneg _)
               (Basic.normSq_nonneg _))
-            (Geometric.Basic.quarterRadius_nonneg
+            (quarterRadius_nonneg
               channel.errorScale_nonneg earlier)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
           (channel.errorScale * (lower⁻¹ * lower⁻¹)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         calc
           (channel.errorScale * (1 / 4 : Fraction.Rational) ^ earlier) *
                 (lower⁻¹ * lower⁻¹) =

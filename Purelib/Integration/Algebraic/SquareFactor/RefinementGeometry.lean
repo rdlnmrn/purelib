@@ -4,7 +4,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.ChildCells
 import Purelib.Integration.Algebraic.SquareFactor.ChildMeshes
 import Purelib.Integration.Algebraic.SquareFactor.OwnedCells

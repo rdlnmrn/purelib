@@ -8,7 +8,7 @@ import Purelib.Data.Bool.Relation
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Total variation distance between finite rational laws

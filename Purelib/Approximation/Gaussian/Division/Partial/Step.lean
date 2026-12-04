@@ -10,7 +10,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
@@ -88,7 +87,7 @@ theorem step_is_ready_of_separated (numerator denominator :
     ∃ output : Coherent.CoherentNamed, ∃ valid :
         Ready numerator denominator state output,
       step numerator denominator state = .ready output valid := by
-  rw [step, dif_pos separated]
+  rw [step, dite_eq_left separated]
   exact ⟨_, _, rfl⟩
 
 /-- Failure of the sufficient separation test has exactly one meaning: one canonical certified refinement is returned.
@@ -101,7 +100,7 @@ theorem step_eq_progressed_of_not_separated
         Data.Gaussian.Norm.Basic.normSq (denominator.name.process.ball state.source).center) :
     step numerator denominator state =
       .progressed state.advance (.refined state) := by
-  rw [step, dif_neg notSeparated]
+  rw [step, dite_eq_right notSeparated]
 
 /-- Satisfy the exact typed requirement explicitly, bypassing further automatic search. -/
 def resume (numerator denominator : Coherent.CoherentNamed)

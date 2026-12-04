@@ -158,23 +158,32 @@ structure ProposalTrace (polynomial : GaussianPolynomial) (box : Box) (radius : 
   /-- The cached seed is the unchanged original proposal result. -/
   seed_eq : seed = centeredProposal polynomial box radius remaining center
 
+/-- The successor proposal returns the current center or continues at the rounded Newton center. -/
+theorem centeredProposal_succ (polynomial : GaussianPolynomial) (box : Box) (radius : Coordinate)
+    (remaining : Nat) (center : Gaussian) :
+    centeredProposal polynomial box radius (remaining + 1) center =
+      if Basic.value (Derivative.Evaluation.derivativeEval polynomial center) = 0 then center
+      else centeredProposal polynomial box radius remaining
+        (Grid.Box.roundedCenter box radius 0 (Basic.value (Newton.Basic.newtonCenter polynomial center))) :=
+  (rfl)
+
 /-- Execute the original bounded initial proposals once, retaining their actual numerical data. -/
 def proposalTrace (polynomial : GaussianPolynomial) (box : Box) (radius : Coordinate) :
     (remaining : Nat) → (center : Gaussian) → ProposalTrace polynomial box radius remaining center
   | 0, center => ⟨center, [], .done, rfl⟩
   | remaining + 1, center => by
       let derivative := Basic.value (Derivative.Evaluation.derivativeEval polynomial center)
+      have proposal := centeredProposal_succ polynomial box radius remaining center
       if zero : derivative = 0 then
-        exact ⟨center, [.stationary center derivative], .stationary rfl zero, by
-          rw [centeredProposal, if_pos zero]⟩
+        exact ⟨center, [.stationary center derivative], .stationary rfl zero,
+          (proposal.trans (ite_eq_left zero)).symm⟩
       else
         let newton := Basic.value (Newton.Basic.newtonCenter polynomial center)
         let rounded := Grid.Box.roundedCenter box radius 0 newton
         let tail := proposalTrace polynomial box radius remaining rounded
         exact ⟨tail.seed, .updated center derivative newton rounded :: tail.steps,
-          .updated rfl zero rfl rfl tail.execution, by
-            rw [centeredProposal, if_neg zero]
-            exact tail.seed_eq⟩
+          .updated rfl zero rfl rfl tail.execution,
+          tail.seed_eq.trans ((proposal.trans (ite_eq_right zero)).symm)⟩
 
 open Purelib.Approximation.Rational
 open Purelib.Geometry.Rational

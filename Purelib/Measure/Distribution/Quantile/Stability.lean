@@ -2,9 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Pushforward.Cumulative
 public import Purelib.Measure.Distribution.Quantile.Basic
 import Purelib.Measure.Distribution.Basic
@@ -16,7 +14,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Uniform stability of constructive finite quantiles

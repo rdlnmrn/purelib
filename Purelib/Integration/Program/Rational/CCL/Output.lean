@@ -16,7 +16,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # General certified integration by finite path refinements

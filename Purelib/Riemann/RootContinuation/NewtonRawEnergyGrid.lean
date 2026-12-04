@@ -14,7 +14,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Riemann.RootContinuation.NewtonRawEnergyBudget
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionBankCompatibility
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests

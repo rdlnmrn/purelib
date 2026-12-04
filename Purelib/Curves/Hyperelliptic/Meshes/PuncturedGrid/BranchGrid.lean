@@ -17,7 +17,6 @@ import Init.Data.List.OfFn
 import Purelib.Data.List.OfFn.Basic
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

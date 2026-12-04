@@ -148,7 +148,9 @@ structure ProofOnly (statement : Prop) : Type where
 
 constructive_injectivity ProofOnly
 
+#guard_msgs (drop info) in
 #check_failure ProofOnly.mk.inj
+#guard_msgs (drop info) in
 #check_failure ProofOnly.mk.injEq
 
 /-- Original proof-only constructors with arbitrary supplied evidence are equal.
@@ -175,7 +177,9 @@ end
 constructive_injectivity LeftTree
 constructive_injectivity RightTree
 
+#guard_msgs (drop info) in
 #check_failure LeftTree.leaf.inj
+#guard_msgs (drop info) in
 #check_failure LeftTree.leaf.injEq
 
 /-- Both constructors of the mutual family retain their original child identities. -/
@@ -215,8 +219,11 @@ private theorem AtomicCollision.second.inj {left right : Nat}
 #guard_msgs (error, substring := true) in
 constructive_injectivity AtomicCollision
 
+#guard_msgs (drop info) in
 #check_failure AtomicCollision.first.inj
+#guard_msgs (drop info) in
 #check_failure AtomicCollision.first.injEq
+#guard_msgs (drop info) in
 #check_failure AtomicCollision.second.injEq
 
 /-- The existing implication remains callable after atomic rejection. -/

@@ -15,7 +15,6 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Law.Arithmetic
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Basic
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Coherent
-import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Domain
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Name
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -26,7 +25,6 @@ import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Gaussian.Process.Coherence.Addition
 import Purelib.Approximation.Gaussian.Process.Coherence.Apart
 import Purelib.Approximation.Gaussian.Process.Coherence.Division
-import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 import Purelib.Data.Gaussian.Basic
 
 open Purelib

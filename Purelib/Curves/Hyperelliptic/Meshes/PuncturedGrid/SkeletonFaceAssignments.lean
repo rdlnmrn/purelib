@@ -20,13 +20,11 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Riemann.Meshes.GridLiftedEdgeConnections
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Polynomial.Geometry.Grid.VertexStar
 import Purelib.Topology.Surface.Cut.JumpPaths
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Tactic.QuotientFreeOmega

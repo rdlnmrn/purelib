@@ -17,14 +17,12 @@ import Purelib.RootIsolation.State.Raw
 
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedRootBank
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedSide
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore

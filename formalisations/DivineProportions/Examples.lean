@@ -1,5 +1,5 @@
 module
-public import Purelib.Geometry.Curves.Folium.Formula
+public import Purelib.Curves.Plane.Folium.Formula
 
 public import formalisations.DivineProportions.Chapters.Examples.ChapterOne
 public import formalisations.DivineProportions.Chapters.Examples.ChapterTwo
@@ -10,7 +10,6 @@ public import formalisations.DivineProportions.Chapters.Examples.ChapterFive
 public import formalisations.DivineProportions.Chapters.Examples.ChapterSix
 public import formalisations.DivineProportions.Chapters.Examples.ChapterSeven
 public import formalisations.DivineProportions.Chapters.Examples.ChapterSevenFieldFragments
-import Purelib.Polynomial.Recurrence.Spread.Values
 public import formalisations.DivineProportions.Chapters.Examples.ChapterEightFields
 public import formalisations.DivineProportions.Chapters.Examples.ChapterTen
 public import formalisations.DivineProportions.Chapters.Examples.ChapterEleven

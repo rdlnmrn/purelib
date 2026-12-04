@@ -8,7 +8,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Data.Fin
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # Original square equations and retained reciprocal powers
@@ -32,6 +31,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 /-- The square of the identical cached reciprocal cancels the original sheet's exact square value. -/
@@ -74,6 +74,47 @@ def reciprocalPower_square_mul_cancel (sheet reciprocal : CoherentNamed) (apart 
             (reciprocalSquare_mul_cancel sheet reciprocal apart cached parameter square)).trans
               (Mul.coherentMul_one_right (namedPower reciprocal exponent))))
 
+/-- The square of a retained reciprocal agrees with the exact inverse of its original nonzero radicand. -/
+def reciprocalSquare_inverse (sheet reciprocal : CoherentNamed) (apart : Named.Apart sheet.name)
+    (cached : reciprocal = (Coherence.exact 1).div sheet apart) (parameter : Canonical)
+    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact parameter).name)
+    (nonzero : parameter ≠ 0) :
+    NamedEquivalent (namedPower reciprocal 2).name (Coherence.exact parameter⁻¹).name := by
+  let power := namedPower reciprocal 2
+  let value := Coherence.exact parameter
+  let inverse := Coherence.exact parameter⁻¹
+  let one := Coherence.exact (1 : Canonical)
+  have unit : NamedEquivalent (value.mul inverse).name one.name := by
+    have scalar := Exact.Arithmetic.exact_mul parameter parameter⁻¹
+    rw [Purelib.Algebra.Field.ExplicitField.mul_inv_cancel parameter nonzero] at scalar
+    exact scalar
+  have insert := (Mul.coherentMul_one_right power).symm.trans
+    (Product.Congruence.coherentMul_respects power power one (value.mul inverse)
+      (NamedEquivalent.refl _) unit.symm)
+  have ordered := insert.trans (Product.Laws.coherentMul_assoc power value inverse).symm
+  have cancelled := reciprocalSquare_mul_cancel sheet reciprocal apart cached parameter square
+  exact ordered.trans ((Product.Congruence.coherentMul_respects (power.mul value) one inverse inverse
+    cancelled (NamedEquivalent.refl _)).trans (Mul.coherentMul_one_left inverse))
+
+/-- A retained odd reciprocal power equals one original reciprocal times the exact inverse radicand power.
+
+Every paired factor uses the same original square comparison. The final
+reciprocal retains the original signed sheet and apartness preparation.
+-/
+def reciprocalOdd_inverse (sheet reciprocal : CoherentNamed) (apart : Named.Apart sheet.name)
+    (cached : reciprocal = (Coherence.exact 1).div sheet apart) (parameter : Canonical)
+    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact parameter).name)
+    (nonzero : parameter ≠ 0) (pairs : Nat) :
+    NamedEquivalent (namedPower reciprocal (2 * pairs + 1)).name
+      ((Coherence.exact (parameter⁻¹ ^ pairs)).mul reciprocal).name := by
+  have identity := reciprocalSquare_inverse sheet reciprocal apart cached parameter square nonzero
+  have grouped := (namedPower_mul reciprocal 2 pairs).trans
+    ((namedPower_respects (namedPower reciprocal 2) (Coherence.exact parameter⁻¹) identity pairs).trans
+      (namedPower_exact parameter⁻¹ pairs))
+  exact (namedPower_add reciprocal (2 * pairs) 1).trans
+    (Product.Congruence.coherentMul_respects (namedPower reciprocal (2 * pairs))
+      (Coherence.exact (parameter⁻¹ ^ pairs)) (namedPower reciprocal 1) reciprocal grouped (namedPower_one reciprocal))
+
 /-- Exact original coefficient multiplication and subtraction have their displayed scalar difference as provenance. -/
 private def exact_coefficient_difference (first last parameter : Canonical) :
     NamedEquivalent
@@ -111,8 +152,10 @@ def reciprocalPower_coefficient_difference (sheet reciprocal : CoherentNamed) (a
   let left := ((a.mul f).sub b).mul u
   let right := (a.mul (u.mul f)).sub (b.mul u)
   have forms : left.form.terms = right.form.terms := by
-    dsimp only [left, right, a, b, f, u]
-    simp only [Normalized.mul_form, Normalized.sub_form, Normalized.atom_form, -eq_self, -iff_self]
+    let atom (index : Fin 4) : Sparse Purelib.Data.Gaussian.Basic.Canonical 4 :=
+      Sparse.atom index
+    change ((((atom 0).mul (atom 2)).sub (atom 1)).mul (atom 3)).terms =
+      (((atom 0).mul ((atom 3).mul (atom 2))).sub ((atom 1).mul (atom 3))).terms
     decide +kernel
   have normalized := left.compare right forms
   have firstReduced : NamedEquivalent

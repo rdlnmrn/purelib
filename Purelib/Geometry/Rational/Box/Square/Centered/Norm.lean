@@ -3,7 +3,6 @@ module
 public import Purelib.Geometry.Rational.Box.Square.Centered
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Mathlib.Algebra.Group.Defs
 
 /-! # A rational square enclosing a displayed quadrance budget
 

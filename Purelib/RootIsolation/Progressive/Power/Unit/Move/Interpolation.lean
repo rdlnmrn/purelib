@@ -8,9 +8,7 @@ import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.RootIsolation.Progressive.Power.Owner.Transport
 import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast
 
 /-!
@@ -72,7 +70,7 @@ theorem unitMoveBridge_polynomialAt
   · rw [zero, OrientedRouche.at_zero, Affine.line_zero]
   by_cases one : time = 1
   · rw [one, OrientedRouche.at_one, Affine.line_one]
-  · rw [OrientedRouche.polynomialAt, if_neg zero, if_neg one]
+  · rw [OrientedRouche.polynomialAt, ite_eq_right zero, ite_eq_right one]
     exact (Power.Gaussian.Perturbation.polynomial_affine_eq_add_scaled_perturbation
       source target degree time).symm
 

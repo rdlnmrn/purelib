@@ -6,8 +6,6 @@ public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Identity
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Algebra.Ring.Int.Defs
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Inverse

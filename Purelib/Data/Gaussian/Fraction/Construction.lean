@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Int.Order
 import Purelib.Data.Rat.Fraction.Construction
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Rat.SignedFraction.Normalization
 public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.SignedFraction.Basic

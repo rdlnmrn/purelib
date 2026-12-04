@@ -9,27 +9,13 @@ import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Moments.Covariance
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Distribution.Independence.Moments
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 
-section
 section
 @[expose] public section
 
@@ -164,17 +150,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Independence of finite rational events
-
-Independence is an exact rational multiplication identity between three
-finite event evaluations.  Event families remain displayed lists.
--/
 
 namespace Purelib.Measure
 

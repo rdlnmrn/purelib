@@ -53,18 +53,18 @@ theorem Distribution.thresholdClassification_sound
   have admitted := inside atom member
   by_cases definitelyInside : threshold ≤ (ranges atom.item).lower
   · simp only [thresholdStatus, -eq_self, -iff_self]
-    rewrite [if_pos definitelyInside]
+    rewrite [ite_eq_left definitelyInside]
     change decide (threshold ≤ value atom.item) = true
     exact decide_eq_true (definitelyInside.trans admitted.1)
   · by_cases definitelyOutside : (ranges atom.item).upper < threshold
     · simp only [thresholdStatus, -eq_self, -iff_self]
-      rewrite [if_neg definitelyInside, if_pos definitelyOutside]
+      rewrite [ite_eq_right definitelyInside, ite_eq_left definitelyOutside]
       change decide (threshold ≤ value atom.item) = false
       apply decide_eq_false
       intro selected
       exact definitelyOutside.2 (selected.trans admitted.2)
     · simp only [thresholdStatus, -eq_self, -iff_self]
-      rewrite [if_neg definitelyInside, if_neg definitelyOutside]
+      rewrite [ite_eq_right definitelyInside, ite_eq_right definitelyOutside]
       exact True.intro
 
 /-- The exact classified frontier interval contains the original threshold-event probability of any admitted observable.
@@ -124,7 +124,7 @@ theorem Distribution.thresholdFrontier_lower_eq_probability_lower
             (fun item => thresholdStatus (ranges item) threshold) atom.item =
               .inside := by
           simp only [thresholdStatus, -eq_self, -iff_self]
-          rewrite [if_pos inside]
+          rewrite [ite_eq_left inside]
           rfl
         rw [List.map_cons, headStatus]
         simp only [eventBound, lowerWeight, eventWeight, decide_eq_true inside,
@@ -135,7 +135,7 @@ theorem Distribution.thresholdFrontier_lower_eq_probability_lower
               (fun item => thresholdStatus (ranges item) threshold) atom.item =
                 .outside := by
             simp only [thresholdStatus, -eq_self, -iff_self]
-            rewrite [if_neg inside, if_pos outside]
+            rewrite [ite_eq_right inside, ite_eq_left outside]
             rfl
           rw [List.map_cons, headStatus]
           simp only [eventBound, lowerWeight, eventWeight, decide_eq_false inside,
@@ -145,7 +145,7 @@ theorem Distribution.thresholdFrontier_lower_eq_probability_lower
               (fun item => thresholdStatus (ranges item) threshold) atom.item =
                 .unresolved := by
             simp only [thresholdStatus, -eq_self, -iff_self]
-            rewrite [if_neg inside, if_neg outside]
+            rewrite [ite_eq_right inside, ite_eq_right outside]
             rfl
           rw [List.map_cons, headStatus]
           simp only [eventBound, lowerWeight, eventWeight, decide_eq_false inside,
@@ -178,7 +178,7 @@ theorem Distribution.thresholdFrontier_upper_eq_probability_upper
             (fun item => thresholdStatus (ranges item) threshold) atom.item =
               .inside := by
           simp only [thresholdStatus, -eq_self, -iff_self]
-          rewrite [if_pos inside]
+          rewrite [ite_eq_left inside]
           rfl
         rw [List.map_cons, headStatus]
         simp only [eventBound, upperWeight, eventWeight, decide_eq_true upper,
@@ -190,7 +190,7 @@ theorem Distribution.thresholdFrontier_upper_eq_probability_upper
               (fun item => thresholdStatus (ranges item) threshold) atom.item =
                 .outside := by
             simp only [thresholdStatus, -eq_self, -iff_self]
-            rewrite [if_neg inside, if_pos outside]
+            rewrite [ite_eq_right inside, ite_eq_left outside]
             rfl
           rw [List.map_cons, headStatus]
           simp only [eventBound, upperWeight, eventWeight, decide_eq_false notUpper,
@@ -202,7 +202,7 @@ theorem Distribution.thresholdFrontier_upper_eq_probability_upper
               (fun item => thresholdStatus (ranges item) threshold) atom.item =
                 .unresolved := by
             simp only [thresholdStatus, -eq_self, -iff_self]
-            rewrite [if_neg inside, if_neg outside]
+            rewrite [ite_eq_right inside, ite_eq_right outside]
             rfl
           rw [List.map_cons, headStatus]
           simp only [eventBound, upperWeight, eventWeight, decide_eq_true upper,

@@ -42,11 +42,11 @@ public theorem cast_min_succ_eq_cast_min_add_indicator {α : Type}
         min (value item) (height + 1) = min (value item) height + 1 := by
       change (if value item ≤ height + 1 then value item else height + 1) =
         (if value item ≤ height then value item else height) + 1
-      rewrite [if_neg (Nat.not_le_of_lt above)]
+      rewrite [ite_eq_right (Nat.not_le_of_lt above)]
       by_cases atMostSuccessor : value item ≤ height + 1
-      · rewrite [if_pos atMostSuccessor]
+      · rewrite [ite_eq_left atMostSuccessor]
         exact Nat.le_antisymm atMostSuccessor (Nat.succ_le_of_lt above)
-      · exact if_neg atMostSuccessor
+      · exact ite_eq_right atMostSuccessor
     rewrite [naturalIdentity, NatCast.add, Nat.cast_one]
     unfold Distribution.indicator natAboveEvent
     rewrite [decide_eq_true above]
@@ -56,8 +56,8 @@ public theorem cast_min_succ_eq_cast_min_add_indicator {α : Type}
         min (value item) (height + 1) = min (value item) height := by
       change (if value item ≤ height + 1 then value item else height + 1) =
         (if value item ≤ height then value item else height)
-      rewrite [if_pos (valueLeHeight.trans (Nat.le_succ height)),
-        if_pos valueLeHeight]
+      rewrite [ite_eq_left (valueLeHeight.trans (Nat.le_succ height)),
+        ite_eq_left valueLeHeight]
       rfl
     rewrite [naturalIdentity]
     unfold Distribution.indicator natAboveEvent

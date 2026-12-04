@@ -6,7 +6,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
@@ -40,13 +40,13 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Closed
 import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Program.Gaussian.Sequential
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -148,12 +148,12 @@ structure Schedule {genus : Nat}
   /-- Every stage's aggregate allowance meets its geometric radius bound. -/ modelAllowance_le : forall index,
     (alignedModel curve differential sheet
       (subdivision index)).aggregateAllowance <=
-        Geometric.Basic.quarterRadius errorScale index
+        quarterRadius errorScale index
   /-- Every ordered comparison meets the retained geometric bound at the earlier stage. -/ comparisonAllowance_le :
     forall {earlier later : Nat}
       (order : earlier <= later),
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance (refinements order)) <=
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The uniform squared-norm bound for all retained integral samples. -/ centerBound : Coordinate
   /-- The uniform squared-norm bound is nonnegative. -/ centerBound_nonnegative : 0 <= centerBound
   /-- Each retained model's integral sample satisfies the uniform bound. -/ sample_bounded : forall index,

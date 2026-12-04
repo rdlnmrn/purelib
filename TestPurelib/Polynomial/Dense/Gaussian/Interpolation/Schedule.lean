@@ -1,7 +1,6 @@
 module
 
 import Purelib.Polynomial.Dense.Gaussian.Interpolation.Schedule
-import Purelib.Data.Rat.Fraction.Cast
 
 /-!
 # Unequal residual targets on a retained original synthetic chain

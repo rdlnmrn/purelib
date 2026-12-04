@@ -1,12 +1,10 @@
 module
 import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Measure.Distribution.Enclosure.Basic
-import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Distribution.Kernel.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Expectations of finitely enclosed observables

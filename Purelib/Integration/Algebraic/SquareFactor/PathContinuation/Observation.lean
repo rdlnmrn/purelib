@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
-public import Purelib.Computation.Query.Program
-import Purelib.Computation.Query.Boundary
+public import Purelib.Computation.Query.Computation
+public import Purelib.Computation.Query.Boundary
 import Purelib.Polynomial.Dense.Evaluation
 
 /-!
@@ -23,6 +23,8 @@ open Purelib.Computation.Query
 open Purelib.Curves.Hyperelliptic.Differentials
 
 namespace Observation
+
+universe v
 
 variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.Request}
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
@@ -56,17 +58,15 @@ inductive Question (safe : data.Safe) (sheet : Fin 2) where
 instance {safe : data.Safe} {sheet : Fin 2} : DecidableEq (Question safe sheet) := fun left right =>
   match left, right with
   | .isolate, .isolate => .isTrue rfl
-  | .prepare ⟨first, firstEq⟩, .prepare ⟨second, secondEq⟩ => by
-      cases firstEq
-      cases secondEq
-      exact .isTrue rfl
+  | .prepare first, .prepare second =>
+      .isTrue (congrArg Question.prepare (Subtype.ext (first.property.trans second.property.symm)))
   | .isolate, .prepare _ => .isFalse (fun equal => by cases equal)
   | .prepare _, .isolate => .isFalse (fun equal => by cases equal)
 
 set_option genInjectivity false in
 /-- An actual starting owner or prepared mesh, with identity to its original canonical construction. -/
 inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) where
+    (positive : 0 < diameter) (minimum : Nat) : Type 1 where
   /-- Retain the actual original independently isolated owner. -/ | owner (cached : RetainedOwner safe sheet)
   /-- Retain the same owner's actual mesh and its full original construction identity. -/ | mesh
       (cached : Mesh safe sheet diameter positive minimum)
@@ -74,70 +74,78 @@ inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
 
 set_option genInjectivity false in
 /-- A supplied reply has the wrong original root/preparation operation tag. -/
-inductive Invalidity where
+inductive Invalidity : Type 1 where
   /-- Initial isolation received a prepared mesh instead of its root owner. -/ | expectedOwner
   /-- Mesh preparation received a root owner instead of its prepared mesh. -/ | expectedMesh
+
+/-- Transport the result of one indexed selection function to an equal starting owner. -/
+private theorem selected_mesh_cast {safe : data.Safe}
+    {first second : StartingOwner safe} {diameter : Coordinate} {positive : 0 < diameter} {minimum : Nat}
+    (identity : first = second)
+    (select : ∀ owner : StartingOwner safe, SelectedMesh safe owner diameter positive minimum) :
+    (select first).castOwner identity = select second := by
+  cases identity
+  rfl
 
 /-- Execute the original isolation or prepare the actual owner carried by the displayed query. -/
 def answer (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
     Question safe sheet → Reply safe sheet diameter positive minimum
   | .isolate => .owner ⟨initialOwner safe sheet, rfl⟩
-  | .prepare ⟨owner, ownerEq⟩ =>
-      let selected := selectMeshFromOwner safe owner diameter positive minimum
-      let cached := selected.castOwner ownerEq
-      have cachedEq : cached = selectMesh safe sheet diameter positive minimum := by
-        cases ownerEq
-        rfl
-      .mesh cached cachedEq
+  | .prepare owner =>
+      let select := fun candidate : StartingOwner safe => selectMeshFromOwner safe candidate diameter positive minimum
+      .mesh ((select owner.val).castOwner owner.property) (selected_mesh_cast owner.property select)
 
-/-- Retain isolation and same-owner preparation together with the returned mesh's original construction identity. -/
-def retainedProgram (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) :
-    Computation.Query.Program (Question safe sheet) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (RetainedMesh safe sheet diameter positive minimum)) :=
-  (Computation.Query.Program.query .isolate).bind fun result =>
-    match result with
-    | .mesh _ _ => .pure (.error .expectedOwner)
-    | .owner cached => (Computation.Query.Program.query (.prepare cached)).map fun result =>
-        match result with
+/-- Request isolation and prepare that exact returned owner through a finite supplied procedure. -/
+def retainedUsing {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet → m (Reply safe sheet diameter positive minimum)) :
+    m (Except Invalidity (RetainedMesh safe sheet diameter positive minimum)) := do
+  let result ← read .isolate
+  match result with
+  | .mesh _ _ => pure (.error .expectedOwner)
+  | .owner cached =>
+      let result ← read (.prepare cached)
+      pure (match result with
         | .owner _ => .error .expectedMesh
-        | .mesh selected same => .ok ⟨selected, same⟩
+        | .mesh selected same => .ok ⟨selected, same⟩)
 
-/-- Retain isolation and same-owner preparation as an expandable original query construction. -/
-def program (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
-    Computation.Query.Program (Question safe sheet) (Reply safe sheet diameter positive minimum)
-      (Except Invalidity (Mesh safe sheet diameter positive minimum)) :=
-  (retainedProgram safe sheet diameter positive minimum).map (Except.map Subtype.val)
+/-- Canonical supplied replies preserve the original mesh and complete retained identity through finite sequencing. -/
+theorem retainedUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet → m (Reply safe sheet diameter positive minimum))
+    (correct : ∀ question, laws.Holds (read question) (answer safe sheet diameter positive minimum question)) :
+    laws.Holds (retainedUsing safe sheet diameter positive minimum read)
+      (.ok ⟨selectMesh safe sheet diameter positive minimum, rfl⟩) := by
+  unfold retainedUsing
+  apply laws.bind (correct .isolate)
+  apply laws.bind (correct (.prepare ⟨initialOwner safe sheet, rfl⟩))
+  exact laws.pure _
 
-/-- Original source replies retain the selected mesh and its exact original construction certificate. -/
-private theorem retainedProgram_value_spec (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
+/-- Request the initial root and same-owner mesh while retaining the original construction certificate. -/
+def retained (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
+    Protocol (Question safe sheet) (Reply safe sheet diameter positive minimum)
+      (Except Invalidity (RetainedMesh safe sheet diameter positive minimum)) :=
+  retainedUsing safe sheet diameter positive minimum Protocol.query
+
+/-- Original source replies retain the selected mesh and exact construction certificate. -/
+theorem retained_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) :
-    ((retainedProgram safe sheet diameter positive minimum).protocol.run
-      (answer safe sheet diameter positive minimum)).value =
-      .ok ⟨selectMesh safe sheet diameter positive minimum, rfl⟩ := rfl
-
-/-- The retained preparation construction returns the same original mesh with its cache identity. -/
-theorem retainedProgram_value (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat) :
-    ((retainedProgram safe sheet diameter positive minimum).protocol.run
-      (answer safe sheet diameter positive minimum)).value =
+    ((retained safe sheet diameter positive minimum).run (answer safe sheet diameter positive minimum)).value =
       .ok ⟨selectMesh safe sheet diameter positive minimum, rfl⟩ :=
-  retainedProgram_value_spec safe sheet diameter positive minimum
+  retainedUsing_returns (Protocol.Returns.ofRun _) safe sheet diameter positive minimum Protocol.query (fun _ => rfl)
+
+/-- Prepare the actual returned owner and project the same cached mesh from its retained identity. -/
+def prepareUsing {m : Type 1 → Type v} [Monad m]
+    (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat)
+    (read : Question safe sheet → m (Reply safe sheet diameter positive minimum)) :
+    m (Except Invalidity (Mesh safe sheet diameter positive minimum)) :=
+  Except.map Subtype.val <$> retainedUsing safe sheet diameter positive minimum read
 
 /-- Request the initial root and prepare that exact returned owner, retaining the original selected mesh. -/
 def prepare (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :
     Protocol (Question safe sheet) (Reply safe sheet diameter positive minimum)
       (Except Invalidity (Mesh safe sheet diameter positive minimum)) :=
-  (program safe sheet diameter positive minimum).protocol
-
-/-- Expansion retains the complete original mesh result and both actual isolation/preparation requests. -/
-theorem expand_value {Question Reply : Type} (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
-    (positive : 0 < diameter) (minimum : Nat)
-    (handlers : Observation.Question safe sheet → Protocol Question Reply
-      (Observation.Reply safe sheet diameter positive minimum)) (oracle : Question → Reply) :
-    (((program safe sheet diameter positive minimum).expand handlers).run oracle).value =
-      (prepare safe sheet diameter positive minimum).run (fun question => ((handlers question).run oracle).value) :=
-  Computation.Query.Program.expand_value handlers (program safe sheet diameter positive minimum) oracle
+  prepareUsing safe sheet diameter positive minimum Protocol.query
 
 /-- The displayed isolation and preparation return the same original selected mesh for every safe path and sheet. -/
 private theorem prepare_value_spec (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)

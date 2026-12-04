@@ -26,6 +26,16 @@ example : (Unit.nearestIndex 1 (denominator := 4) (by decide) (by constructor <;
 example : Unit.node 4 (Unit.nearestIndex (7 / 8) (by decide) (by constructor <;> decide)) = 1 := by
   decide +kernel
 
+/-- Every original dyadic node retains its coordinate at any finer depth. -/
+example (depth extra : Nat) (index : Fin (2 ^ depth + 1)) :
+    Unit.node (2 ^ (depth + extra)) (Unit.dyadicRefinedIndex depth extra index) =
+      Unit.node (2 ^ depth) index := Unit.node_dyadicRefined depth extra index
+
+/-- Refinement keeps both endpoint indices, including the original last node. -/
+example : (Unit.dyadicRefinedIndex 2 3 ⟨0, by decide⟩).val = 0 ∧
+    (Unit.dyadicRefinedIndex 2 3 ⟨4, by decide⟩).val = 32 := by
+  constructor <;> decide +kernel
+
 /-- Every original unit parameter has a constructive bounded nearest-node coverage witness. -/
 example (parameter : Fraction.Rational) (denominator : Nat) (positive : 0 < denominator)
     (inside : 0 ≤ parameter ∧ parameter ≤ 1) :

@@ -10,14 +10,11 @@ import Purelib.Geometry.Plane.Line.Incidence
 import Purelib.Geometry.Plane.Line.Intersection
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Dot
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib
@@ -106,20 +103,9 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, Chapter 19: tangent lines and conics
-
-Translations, Taylor conics, and tangent lines are retained as explicit
-finite coefficient records.  A non-singular point carries the disjunction
-that one of the two displayed linear coefficients is nonzero, so every line
-construction remains executable and choice-free.
--/
-
 section
 
 variable {K : Type*} [Algebra.Field.ExplicitField K]
-
-section
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -142,18 +128,7 @@ end
 
 end
 
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, §3.4: the foot of an altitude
-
-The construction is the exact rational formula printed in Theorem 8.  Its only
-denominator is the direction quadrance `a² + b²`, so the source's non-null-line
-hypothesis is exposed as the precise executable cancellation certificate.
--/
 
 section
 
@@ -253,18 +228,7 @@ end
 
 end
 
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, Exercises 3.3–3.10
-
-These line relations and coordinate formulas use only the three displayed
-coefficients of each line.  Parallel directions are related by an explicit
-nonzero scale; no slope quotient or projective representative is selected.
--/
 
 section
 
@@ -324,23 +288,7 @@ end
 
 end
 
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, regular polygon construction
-
-The source uses a doubly infinite reflection sequence.  Here every line and
-point is obtained from the already executable natural-number iterator.  A
-request for vertex `k` computes exactly the first `k` reflection steps.
-
-The point-reflection product identity below is the finite natural-index form
-of Exercise 14.1.  It is then used to prove that the closed formula
-`A₂ₖ = σ_{lₖ}(A₀)` agrees with the source's successive construction through
-the intervening mirrors `l₂ₖ₊₁`.
--/
 
 section
 
@@ -361,8 +309,6 @@ theorem altitudeThrough_nonNull
     _ = 0 := altitudeNull
 
 end Purelib.Geometry.Plane.Line.Altitude
-
-end
 
 end
 

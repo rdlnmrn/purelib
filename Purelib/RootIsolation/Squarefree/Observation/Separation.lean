@@ -7,11 +7,9 @@ public import Purelib.RootIsolation.Squarefree.Observation.Basic
 import Purelib.RootIsolation.Track.Separation.Coprime.Basic
 public import Purelib.RootIsolation.Track.Separation.Coprime.Build
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Roots
 import Mathlib.Data.Nat.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box

@@ -1,12 +1,10 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Vector.Unit
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra
@@ -50,14 +48,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Intersection of the computed integral cycle rows
-
-The actual cycle change of basis has the same signed unit-handle form as
-the reduced matrix. These finite integer identities do not assume a
-geometric genus or a preassigned ordering of branch labels.
--/
-
 namespace Purelib.LinearAlgebra.Bilinear.Integral
 
 variable {n : Nat} {matrix : SquareMatrix.IntegralMatrix n} {raw : List (Handle.Basic.PivotIndices n)}
@@ -95,15 +85,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Constructive integral row spanning from a retained unit normal form
-
-Only the finitely many unused-coordinate kernel tests are required.
-Transform the requested row, solve each disjoint unit handle, and apply
-the retained transpose changes backwards. All coefficients are integers;
-there is no field division, search, quotient, or choice of a preimage.
--/
-
 namespace Purelib.LinearAlgebra.Bilinear.Integral
 
 variable {n : Nat}
@@ -128,14 +109,14 @@ theorem pairing_left_unit (matrix : SquareMatrix.IntegralMatrix n)
       apply FiniteSum.Fin.sumFin_congr
       intro index
       by_cases same : index = row
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         apply FiniteSum.Fin.sumFin_congr
         intro column
-        rw [Unit.unitVector_apply, if_pos same, mul_one]
+        rw [Unit.unitVector_apply, ite_eq_left same, mul_one]
         exact congrArg (fun value : Int => value * values column) Int.cast_id
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         exact (FiniteSum.Fin.sumFin_congr (fun column => by
-          rw [Unit.unitVector_apply, if_neg same, mul_zero, zero_mul])).trans FiniteSum.Fin.sumFin_zero
+          rw [Unit.unitVector_apply, ite_eq_right same, mul_zero, zero_mul])).trans FiniteSum.Fin.sumFin_zero
     _ = _ := FiniteSum.Fin.sumFin_ite_eq row _
 end Purelib.LinearAlgebra.Bilinear.Integral
 

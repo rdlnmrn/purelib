@@ -7,7 +7,6 @@ public import Purelib.RootIsolation.Multiplicity.Observation.Basic
 import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
 public import Purelib.RootIsolation.Roots.CCL.Terminal.Build
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive

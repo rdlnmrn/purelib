@@ -12,9 +12,7 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Translated
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Polynomial.Dense.Gaussian.Constants
 import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Gaussian.Constants
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

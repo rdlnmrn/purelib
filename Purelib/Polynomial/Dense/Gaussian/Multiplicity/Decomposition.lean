@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Product
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis

@@ -9,7 +9,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
@@ -116,9 +115,9 @@ theorem spatialDerivativePolynomial_matches_automatic
         := by
   rw [spatialDerivativePolynomial_eval]
   unfold GCD.derivative
-  rw [Derivative.eval_derivative]
-  unfold Paths.polynomial Derivative.evalDerivativeCoeffs
-    Derivative.evalDerivativeStep
+  rw [Dense.Derivative.eval_derivative]
+  unfold Paths.polynomial Dense.Derivative.evalDerivativeCoeffs
+    Dense.Derivative.evalDerivativeStep
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 
@@ -161,10 +160,10 @@ theorem firstPrimitiveDerivative_eval (point :
       firstPrimitivePolynomial).eval point =
       4 * point - 2 := by
   unfold GCD.derivative
-  rw [Derivative.eval_derivative]
+  rw [Dense.Derivative.eval_derivative]
   unfold firstPrimitivePolynomial
-    Derivative.evalDerivativeCoeffs
-    Derivative.evalDerivativeStep
+    Dense.Derivative.evalDerivativeCoeffs
+    Dense.Derivative.evalDerivativeStep
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 
@@ -175,10 +174,10 @@ theorem secondPrimitiveDerivative_eval (parameter point :
       (secondPrimitivePolynomial parameter)).eval point =
         parameter * (4 * point - 2) := by
   unfold GCD.derivative
-  rw [Derivative.eval_derivative]
+  rw [Dense.Derivative.eval_derivative]
   unfold secondPrimitivePolynomial
-    Derivative.evalDerivativeCoeffs
-    Derivative.evalDerivativeStep
+    Dense.Derivative.evalDerivativeCoeffs
+    Dense.Derivative.evalDerivativeStep
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 
@@ -189,10 +188,10 @@ theorem picardFuchsPrimitiveDerivative_eval (point :
       picardFuchsPrimitivePolynomial).eval point =
         4 * (point * (point - 1)) * (2 * point - 1) := by
   unfold GCD.derivative
-  rw [Derivative.eval_derivative]
+  rw [Dense.Derivative.eval_derivative]
   unfold picardFuchsPrimitivePolynomial
-    Derivative.evalDerivativeCoeffs
-    Derivative.evalDerivativeStep
+    Dense.Derivative.evalDerivativeCoeffs
+    Dense.Derivative.evalDerivativeStep
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 

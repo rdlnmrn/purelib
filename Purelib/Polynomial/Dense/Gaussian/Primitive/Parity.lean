@@ -10,7 +10,6 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Data.List.Fold
 import Mathlib.Algebra.Ring.Defs

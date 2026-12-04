@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 import Purelib.Data.Vector.Basic
@@ -11,6 +11,7 @@ import Purelib.Geometry.Rational.Box.Separation
 
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 
 open Purelib.Geometry.Rectangle.Partition
@@ -51,7 +52,7 @@ structure BoxPartition (depth : Nat) where
   /-- The cached common squared diagonal of the leaf rectangles. -/ leafDiagonalSq :
     PreparedBoxPartitions.Coordinate
   /-- The diagonal cache equals quarter-geometric decay of the parent's squared diagonal. -/ leafDiagonalSq_eq :
-    leafDiagonalSq = Rational.Geometric.Basic.quarterRadius parent.diagonalSq depth
+    leafDiagonalSq = quarterRadius parent.diagonalSq depth
 
 constructive_injectivity BoxPartition
 
@@ -68,7 +69,7 @@ def build (parent : PreparedBoxPartitions.Box) (depth : Nat) : BoxPartition dept
   leaves_eq := rfl
   area := Rational.Box.Content.boxContent parent
   area_eq := rfl
-  leafDiagonalSq := Rational.Geometric.Basic.quarterRadius parent.diagonalSq depth
+  leafDiagonalSq := quarterRadius parent.diagonalSq depth
   leafDiagonalSq_eq := rfl
 
 open Purelib.Geometry in

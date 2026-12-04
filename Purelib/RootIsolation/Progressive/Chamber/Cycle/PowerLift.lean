@@ -3,9 +3,7 @@ import Purelib.Data.Nat.Subtraction
 
 public import Purelib.Data.Fin.Bijection.Cycle
 import Purelib.Data.Fin.Bijection.Iteration
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Cycle.Divisibility
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic

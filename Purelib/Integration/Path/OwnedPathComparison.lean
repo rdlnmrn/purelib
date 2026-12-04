@@ -6,12 +6,10 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.WeightedPathComparison
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -21,7 +19,7 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-@[expose] public section
+public section
 
 /-! Retained owner errors are paid on the full centered path, including
 nonzero increments at zero geometric displacement. -/
@@ -29,7 +27,6 @@ namespace Purelib.Integration.Path.OwnedPathComparison
 
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 
-open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in

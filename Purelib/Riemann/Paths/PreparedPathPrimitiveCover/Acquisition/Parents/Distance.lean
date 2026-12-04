@@ -2,8 +2,8 @@ module
 
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Data.List.Membership
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original physical-query distances on retained paid centered parents
 
 The same original subdivision and center cache supply every actual edge
@@ -51,7 +51,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # One finite Horner secant traversal for original coefficient evaluators -/

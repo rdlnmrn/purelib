@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Lp.L1
@@ -20,7 +19,7 @@ change-of-variables laws.  No quotient function space or measurable-map
 side condition is needed on a displayed finite table.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 namespace Content

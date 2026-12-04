@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data

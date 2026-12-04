@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.List.Map
@@ -8,22 +7,17 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Affine
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Tactic.Ring
-
-open Purelib.Data.Rat.Fraction.Order
 
 /-!
 # Exact geometric cuts of affine edges by a rectangular model grid
@@ -42,15 +36,16 @@ namespace Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 open Purelib
 open Purelib.Data
 open Purelib.Data.List
+open Purelib.Data.Rat.Fraction.Field (mul_right_cancel_of_ne div_mul_cancel_of_ne)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Riemann.Normalization
 
 open Purelib.Riemann.Integration
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Axis Geometry)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Data.Gaussian.Basic (add_re add_im mul_re mul_im sub_re sub_im)
+open Purelib.Data.Rat.Fraction.Order
 
 /-- Evaluate the affine segment between two Gaussian rational endpoints. -/
 @[expose] def point (first last : Gaussian) (parameter : Coordinate) :
@@ -113,14 +108,14 @@ theorem crossings_mono (start velocity : Coordinate) {first last : List
   intro parameter member
   unfold crossings at member ⊢
   by_cases zero : velocity = 0
-  · rewrite [if_pos zero] at member
+  · rewrite [ite_eq_left zero] at member
     exact (List.not_mem_nil member).elim
-  · rewrite [if_neg zero] at member ⊢
+  · rewrite [ite_eq_right zero] at member ⊢
     obtain ⟨cut, present, equal⟩ := Map.mem_map.mp member
     exact Map.mem_map.mpr ⟨cut, included cut present, equal⟩
 
 /-- A computed crossing parameter evaluates exactly to its coordinate cut. -/
-private theorem crossing_eq (start velocity cut : Coordinate) (nonzero : velocity ≠ 0) :
+theorem crossing_eq (start velocity cut : Coordinate) (nonzero : velocity ≠ 0) :
     start + ((cut - start) / velocity) * velocity = cut := by
   rw [Rat.Fraction.Field.div_mul_cancel_of_ne _ _ nonzero]
   ring1
@@ -199,7 +194,7 @@ theorem coordinate_bounds {cuts : List Coordinate}
       apply partition.cut_outside member
       apply included cut present
       unfold crossings
-      rewrite [if_neg zero]
+      rewrite [ite_eq_right zero]
       exact Map.mem_map.mpr ⟨cut, List.mem_cons_self, rfl⟩
     have low := outside lower (by exact List.mem_cons_self)
     have high := outside upper (by exact List.mem_cons_of_mem _ List.mem_cons_self)
@@ -230,6 +225,148 @@ theorem coordinate_bounds {cuts : List Coordinate}
           (Arithmetic.neg_le_neg_iff_direct _ _).mp reversed.1.1⟩,
         ⟨(Arithmetic.neg_le_neg_iff_direct _ _).mp reversed.2.2,
           (Arithmetic.neg_le_neg_iff_direct _ _).mp reversed.2.1⟩⟩
+
+/-- Absence of the actual zero crossing preserves a nonnegative midpoint sign throughout a closed cell. -/
+private theorem nonnegative_of_root (interval : Interval) (start velocity root : Coordinate)
+    (nonzero : velocity ≠ 0) (rootEq : start + root * velocity = 0)
+    (outside : root ≤ interval.lower ∨ interval.upper ≤ root)
+    (middle : 0 ≤ start + ((interval.lower + interval.upper) / 2) * velocity)
+    (parameter : Coordinate) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
+    0 ≤ start + parameter * velocity := by
+  have midpoint := midpoint_bounds interval
+  rcases lt_trichotomy 0 velocity with positive | zero | negative
+  · rcases outside with before | after
+    · exact rootEq.symm.trans_le (Arithmetic.add_le_add_direct (Basic.le_refl start)
+        (Arithmetic.mul_le_mul_of_nonneg_right_direct (before.trans inside.1) positive.le))
+    · have crossed := (Arithmetic.add_lt_add_left_direct
+        (Arithmetic.mul_lt_mul_of_pos_right_direct (midpoint.2.trans_le after) positive) start).trans_eq rootEq
+      exact (not_lt_of_ge middle crossed).elim
+  · exact (nonzero zero.symm).elim
+  · rcases outside with before | after
+    · have reflected := Arithmetic.neg_lt_neg_direct
+        (Arithmetic.mul_lt_mul_of_pos_right_direct (before.trans_lt midpoint.1)
+          (show 0 < -velocity from by
+            have opposite := Arithmetic.neg_lt_neg_direct negative
+            rewrite [show -(0 : Coordinate) = 0 by ring1] at opposite
+            exact opposite))
+      have left : -(((interval.lower + interval.upper) / 2) * (-velocity)) =
+          ((interval.lower + interval.upper) / 2) * velocity := by ring1
+      have right : -(root * (-velocity)) = root * velocity := by ring1
+      rewrite [left, right] at reflected
+      have crossed := (Arithmetic.add_lt_add_left_direct reflected start).trans_eq rootEq
+      exact (not_lt_of_ge middle crossed).elim
+    · exact rootEq.symm.trans_le (Arithmetic.add_le_add_direct (Basic.le_refl start)
+        (Arithmetic.mul_le_mul_of_nonpositive_right (inside.2.trans after) negative.le))
+
+/-- A retained zero cut and nonnegative midpoint certify the same affine coordinate on the whole closed cell.
+
+The only possible zero parameter is the original computed crossing. Its
+membership in the supplied partition cuts excludes an interior sign change.
+Stationary coordinates retain their original constant value.
+-/
+theorem coordinate_nonnegative {cuts : List Coordinate} (partition : AxisPartition 0 1 cuts)
+    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Coordinate)
+    (included : ∀ parameter ∈ crossings start velocity [0], parameter ∈ cuts)
+    (middle : 0 ≤ start + ((interval.lower + interval.upper) / 2) * velocity)
+    (parameter : Coordinate) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
+    0 ≤ start + parameter * velocity := by
+  if zero : velocity = 0 then
+    have constant (time : Coordinate) : start + time * velocity = start := by rewrite [zero]; ring1
+    rewrite [constant] at middle
+    rewrite [constant]
+    exact middle
+  else
+    have present : (0 - start) / velocity ∈ cuts := by
+      apply included
+      dsimp only [crossings]
+      rewrite [ite_eq_right zero]
+      exact Map.mem_map.mpr ⟨0, List.mem_cons_self, rfl⟩
+    exact nonnegative_of_root interval start velocity _ zero (crossing_eq start velocity 0 zero)
+      (partition.cut_outside member present) middle parameter inside
+
+/-- A retained zero cut and nonpositive midpoint certify the same affine coordinate on the whole closed cell.
+
+Negating its actual scalar readings uses the same original crossing and the
+same partition occurrence; no reflected cut list or partition is rebuilt.
+-/
+theorem coordinate_nonpositive {cuts : List Coordinate} (partition : AxisPartition 0 1 cuts)
+    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Coordinate)
+    (included : ∀ parameter ∈ crossings start velocity [0], parameter ∈ cuts)
+    (middle : start + ((interval.lower + interval.upper) / 2) * velocity ≤ 0)
+    (parameter : Coordinate) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
+    start + parameter * velocity ≤ 0 := by
+  if zero : velocity = 0 then
+    have constant (time : Coordinate) : start + time * velocity = start := by rewrite [zero]; ring1
+    rewrite [constant] at middle
+    rewrite [constant]
+    exact middle
+  else
+    have present : (0 - start) / velocity ∈ cuts := by
+      apply included
+      dsimp only [crossings]
+      rewrite [ite_eq_right zero]
+      exact Map.mem_map.mpr ⟨0, List.mem_cons_self, rfl⟩
+    have reflected (time : Coordinate) : -start + time * (-velocity) = -(start + time * velocity) := by ring1
+    have negativeNonzero : -velocity ≠ 0 := by
+      intro equal
+      have original := congrArg Neg.neg equal
+      rewrite [show -(-velocity) = velocity by ring1, show -(0 : Coordinate) = 0 by ring1] at original
+      exact zero original
+    have root := (reflected ((0 - start) / velocity)).trans
+      (congrArg Neg.neg (crossing_eq start velocity 0 zero))
+    rewrite [show -(0 : Coordinate) = 0 by ring1] at root
+    have middleReflected := Arithmetic.neg_le_neg_direct middle
+    rewrite [show -(0 : Coordinate) = 0 by ring1, ← reflected] at middleReflected
+    have bound := nonnegative_of_root interval (-start) (-velocity) _ negativeNonzero root
+      (partition.cut_outside member present) middleReflected parameter inside
+    rewrite [reflected] at bound
+    have original := Arithmetic.neg_le_neg_direct bound
+    rewrite [show -(-(start + parameter * velocity)) = start + parameter * velocity by ring1,
+      show -(0 : Coordinate) = 0 by ring1] at original
+    exact original
+
+/-- A zero of a nontrivial original affine coordinate occurs in its actual computed zero-crossing list.
+
+The nontriviality condition excludes a stationary zero coordinate. The
+actual vanishing reading identifies the same rational root materialized
+by the original crossing procedure.
+-/
+theorem mem_crossings_of_zero (start velocity : Coordinate) (active : start ≠ 0 ∨ velocity ≠ 0)
+    (parameter : Coordinate) (vanished : start + parameter * velocity = 0) :
+    parameter ∈ crossings start velocity [0] := by
+  by_cases stationary : velocity = 0
+  · have constant : start + parameter * velocity = start := by rewrite [stationary]; ring1
+    have zero := constant.symm.trans vanished
+    rcases active with nonzero | moving
+    · exact (nonzero zero).elim
+    · exact (moving stationary).elim
+  · have original : parameter = (0 - start) / velocity := by
+      apply mul_right_cancel_of_ne stationary
+      rewrite [div_mul_cancel_of_ne _ _ stationary]
+      calc
+        parameter * velocity = (start + parameter * velocity) - start := by ring1
+        _ = 0 - start := congrArg (fun value : Coordinate => value - start) vanished
+    dsimp only [crossings]
+    rewrite [ite_eq_right stationary]
+    exact Map.mem_map.mpr ⟨0, List.mem_cons_self, original.symm⟩
+
+/-- A nontrivial affine coordinate cannot vanish strictly inside one original zero-cut cell.
+
+The actual original crossing list is included among the retained cuts. A
+moving zero would therefore be an excluded interior cut, while the
+stationary case retains the supplied nonzero original constant.
+-/
+theorem coordinate_ne_zero {cuts : List Coordinate} (partition : AxisPartition 0 1 cuts)
+    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Coordinate)
+    (included : ∀ parameter ∈ crossings start velocity [0], parameter ∈ cuts)
+    (active : start ≠ 0 ∨ velocity ≠ 0) (parameter : Coordinate)
+    (inside : interval.lower < parameter ∧ parameter < interval.upper) :
+    start + parameter * velocity ≠ 0 := by
+  intro vanished
+  have present := included parameter (mem_crossings_of_zero start velocity active parameter vanished)
+  rcases partition.cut_outside member present with before | after
+  · exact not_lt_of_ge before inside.1
+  · exact not_lt_of_ge after inside.2
 
 end Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 

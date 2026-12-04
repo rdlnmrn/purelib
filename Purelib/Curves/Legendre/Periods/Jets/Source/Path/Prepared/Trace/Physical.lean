@@ -7,7 +7,7 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Fibre
@@ -18,6 +18,7 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual physical primitive increments on the identical paid source parents
 
 The old primitive spine belongs to the literal stored physical trace. Its
@@ -33,7 +34,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge CenterStates centeredEdges)

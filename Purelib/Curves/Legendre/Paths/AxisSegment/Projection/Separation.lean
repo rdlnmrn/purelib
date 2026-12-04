@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Paths.AxisSegment.Projection
 public import Purelib.Curves.Legendre.Paths.Preparation
 import Purelib.Curves.Legendre.Paths
 import Purelib.Data.Gaussian.Coordinates.Rotation
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 

@@ -20,7 +20,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
@@ -167,11 +166,11 @@ theorem value_eq {stage : Nat} {cache : Meshes.PuncturedGrid.RegularDomainMeshes
         (Meshes.PuncturedGrid.HoleAreaRemainder.sideAreaRemainder perimeters position sheet side) else 0 := by
   cases decision with
   | present hole matching discarded allocated =>
-    rw [if_pos discarded, neighbor.holeValue_of_matches hole matching]
+    rw [ite_eq_left discarded, neighbor.holeValue_of_matches hole matching]
     rfl
   | absent certificate =>
     by_cases discarded : fineMask excision position = false
-    · rw [if_pos discarded]
+    · rw [ite_eq_left discarded]
       cases neighbor with
       | exterior _ => rfl
       | neighbor cell member matching location =>
@@ -183,7 +182,7 @@ theorem value_eq {stage : Nat} {cache : Meshes.PuncturedGrid.RegularDomainMeshes
             rw [equal]
             exact matching
           exact False.elim (certificate found physical discarded)
-    · rw [if_neg discarded]
+    · rw [ite_eq_right discarded]
       rfl
 
 end OmittedHoleDecision

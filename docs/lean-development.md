@@ -96,6 +96,24 @@ continuations when wrapping Lean syntax; use explicit blocks for multiline
 proofs. Put `include ... in` before the declaration's doc comment.
 
 For broad migrations, consult the [reference inventory procedure](profiling.md#lsp-with-the-private-core-prefix).
+The Clojure lexical editor ([editor.clj](../scripts/clojure/src/purelib/source/editor.clj))
+provides source-only reviewed plan validation, preparation and application.
+Plans retain Unicode codepoint
+offsets and exact source/instruction/result hashes. Source hashes and offsets
+describe raw UTF-8 text, including CRLF, so unrelated line endings and whitespace
+inside literals remain intact. Application recomputes the
+reviewed edits even for an already applied result; a matching result hash alone
+cannot authorize a changed payload. `--prior-plan` checks the original lineage
+before composing a subsequent review. `--require-docs` includes source fields
+and constructors and rejects unsupported member forms.
+
+The lexical editor preserves names in quotations, syntax expansions, declaration
+heads and assignment labels. Explicit type/calculation endpoint rewrites remain
+opt-in. These checks establish no elaboration or public-interface preservation;
+build the affected consumers and use compiled comparison for that contract.
+Publication of a prepared plan or edited source is atomic, retains file
+permissions and rechecks input bytes and file incarnations before replacement.
+
 Ordinary edits need source searches and affected-consumer checks. A byte-span
 inventory is useful when a migration promises exhaustive reference replacement;
 it is not required for every rename. Supplement reference indices with searches
@@ -127,7 +145,7 @@ the owned `natCast_pos_direct` and `natCast_le_direct` with explicit indices.
 For exact closed computations, rewrite casts with `natCast_eq_fromInt` before
 kernel decision. For marked canonical computations, specialize the marker's
 identity law and compose it with retained equalities. Implicit conversion can
-unfold the entire computation in nanoda even when Lean checks it quickly.
+unfold the entire computation in an independent proof checker even when Lean checks it quickly.
 
 Use the rational `mul_nonneg_direct`, `mul_le_mul_of_nonneg_left_direct` and
 `mul_le_mul_of_nonneg_right_direct` helpers mapped from
@@ -170,6 +188,11 @@ narrowing imports, including automatic index-bound proofs without a written
 tactic call. Check compiled proofs against the original source context and
 audit an existing route before replacing it.
 
+The quotient-free Omega frontend reconstructs finite list and coordinate
+proofs directly. The ring frontend emits `Purelib.Tactic.AC.Soundness`
+certificates with owned scalar operations and proof laws. Those support terms
+are retained mathematical dependencies of the generated proofs.
+
 Split conjunction goals before applying Omega to scalar components. Compound
 preprocessing can retain a classical proposition decision. Clear irrelevant
 existential assumptions first; preprocessing can select witnesses through
@@ -200,9 +223,11 @@ auxiliaries after shared reconstruction changes. Match complete datatype
 arguments when checking constructor metadata: inspecting `Parent.Child` does
 not cover `Parent`.
 
-The repository also has external generators of mathematical Lean sources:
-`scripts.generators.critical_exterior_proofs` rewrites proof schemas in library
-modules, and `scripts.generators.sewing` emits executable Lean regressions.
-Changing their mathematical output requires checking the generated sources and
-consumers, along with producer regressions. See the [verification workflow](verification.md)
-and [script commands](../scripts/README.md) for the applicable checks.
+The exposed `Repr` derivation retains bodies for downstream reduction.
+The finite JSON derivations retain the project JSON carrier, record-literal
+reduction, field ordering and exact decoding errors.
+
+External code/proof generators and external oracles are permitted as temporary
+scaffolding during branch development (checking emitted outputs with
+kernel-checked predicates or verifiers), and should be retired once development
+is complete so the checked-in Lean modules and regressions stand on their own.

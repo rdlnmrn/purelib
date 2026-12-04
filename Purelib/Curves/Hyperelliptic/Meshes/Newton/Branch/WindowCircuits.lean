@@ -17,11 +17,9 @@ public import Purelib.Riemann.RootContinuation.NewtonOriginalAnnularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.CellPolygon
 import Purelib.RootIsolation.SquareRoot.Grid.Subdivision.Self
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitCells
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic

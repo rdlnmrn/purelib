@@ -22,7 +22,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedWitnessSigns
-import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels

@@ -1,6 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Integration.Exponential.Path
 import Purelib.Integration.Exponential.Polynomial.Source
 public import Purelib.Integration.Exponential.Selection
@@ -15,6 +15,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -49,9 +50,9 @@ def snapshot {stage : Nat} (selected :
   { model := Path.path compiled extraDepth
     sample := compiled.sample
     sample_eq := (Path.path_sample compiled extraDepth).symm
-    allowance := selected.geometry.factor * Geometric.Basic.quarterRadius 10 selected.depth
+    allowance := selected.geometry.factor * quarterRadius 10 selected.depth
     allowance_eq := by
-      change selected.geometry.factor * Geometric.Basic.quarterRadius 10 selected.depth =
+      change selected.geometry.factor * quarterRadius 10 selected.depth =
         (Path.path compiled extraDepth).aggregateAllowance
       rw [Path.path_allowance, selected.geometry.factor_eq]
       rfl }
@@ -73,7 +74,7 @@ open Purelib.Approximation.Rational in
 /-- The retained snapshot allowance is strictly below the original selection stage's quarter-radius target. -/
 theorem snapshot_allowance {stage : Nat} (selected :
   Selection stage) (extraDepth : Nat) :
-    (selected.snapshot extraDepth).allowance < Geometric.Basic.quarterRadius 10 stage := selected.allowance_small
+    (selected.snapshot extraDepth).allowance < quarterRadius 10 stage := selected.allowance_small
 end Purelib.Integration.Exponential.Selection
 
 end

@@ -23,7 +23,6 @@ public import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid

@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Axis
 import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.Polynomial.Elimination.Axis.Gap
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Cast.Imaginary
 import Purelib.Data.Gaussian.Constants

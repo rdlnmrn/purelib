@@ -4,7 +4,6 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Division
 import Purelib.Tactic.QuotientFreeOmega
 
-import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

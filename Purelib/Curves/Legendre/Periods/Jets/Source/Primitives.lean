@@ -7,6 +7,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Original-cell primitive comparisons from the shared Legendre source
 
@@ -52,7 +53,7 @@ structure PrimitiveModels (models : CellModels request start finish allowance) w
   /-- The cached original selected source radius. -/
   radius : Rational
   /-- The radius is the allowance of the retained actual source selection. -/
-  radius_eq : radius = Geometric.Basic.quarterRadius cache.scale request.selection.stage
+  radius_eq : radius = quarterRadius cache.scale request.selection.stage
   /-- The common original-cell derivative residual ceiling. -/
   bound : Rational
   /-- The common ceiling consumes the same retained displacement norm and selected source radius. -/
@@ -119,7 +120,7 @@ private theorem displaced_source_bound (box : Geometry.Rational.Box) (cell : Bas
 def build (models : CellModels request start finish allowance)
     (startInside : patch.box.Contains start) (finishInside : patch.box.Contains finish) : PrimitiveModels models := by
   let displacementNorm := Norm.Basic.normSq (finish - start)
-  let radius := Geometric.Basic.quarterRadius cache.scale request.selection.stage
+  let radius := quarterRadius cache.scale request.selection.stage
   let bound := displacementNorm * radius
   have zeroStart : models.zero.start = start := by rw [models.zero_eq]; rfl
   have zeroFinish : models.zero.finish = finish := by rw [models.zero_eq]; rfl

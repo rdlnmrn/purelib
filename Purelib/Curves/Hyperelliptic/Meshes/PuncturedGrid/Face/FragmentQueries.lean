@@ -4,7 +4,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Paths.PreparedPathTrace
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
 import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -38,11 +37,9 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -73,7 +70,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Integration.Observation
 
@@ -126,7 +123,7 @@ open Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
@@ -146,8 +143,8 @@ def queryDensity
     {parent : CenteredEdge curve differential} {count : Nat} {target :
       InverseRootPolynomial.Coordinate}
     (request : LocalRequest parent count target) (index : Nat) : Fraction.Rational :=
-  12 * (Basic.quarterRadius (patch.transported.cell column row).model.bound (index + 2) +
-    Basic.quarterRadius request.neighborhood.base.model.bound request.request.index) *
+  12 * (quarterRadius (patch.transported.cell column row).model.bound (index + 2) +
+    quarterRadius request.neighborhood.base.model.bound request.request.index) *
       (bounds.numerator column row * bounds.inverse)
 
 /-- The original residual and coefficient ceilings make the query discrepancy density nonnegative. -/
@@ -161,8 +158,8 @@ theorem queryDensity_nonnegative
   Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct (by decide)
       (add_nonneg
-        (Basic.quarterRadius_nonneg (patch.transported.cell column row).model.bound_nonnegative _)
-        (Basic.quarterRadius_nonneg request.neighborhood.base.model.bound_nonnegative _)))
+        (quarterRadius_nonneg (patch.transported.cell column row).model.bound_nonnegative _)
+        (quarterRadius_nonneg request.neighborhood.base.model.bound_nonnegative _)))
     (Arithmetic.mul_nonneg_direct (bounds.atCell column row).numeratorUpper_nonnegative
       (bounds.atCell column row).inverseUpper_positive.le)
 
@@ -183,9 +180,9 @@ theorem queryDensity_uniform_le
     (request : LocalRequest parent count target) (index : Nat) :
     queryDensity bounds column row request index ≤
       uniformQueryDensity bounds column row := by
-  have face := Basic.quarterRadius_le_scale (patch.transported.cell column row).model.bound_nonnegative (index
+  have face := quarterRadius_le_scale (patch.transported.cell column row).model.bound_nonnegative (index
     + 2)
-  have source := (Basic.quarterRadius_le_scale request.neighborhood.base.model.bound_nonnegative
+  have source := (quarterRadius_le_scale request.neighborhood.base.model.bound_nonnegative
     request.request.index).trans request.neighborhood.base.model.bound_small
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
@@ -208,7 +205,7 @@ structure QueryTail (bounds : FragmentBounds patch differential)
   /-- The retained residual contribution of the already selected original source request. -/ sourceRadius :
     InverseRootPolynomial.Coordinate
   /-- The source contribution is exactly its original model quarter-radius at the retained request index. -/ source_eq :
-    sourceRadius = Basic.quarterRadius request.neighborhood.base.model.bound request.request.index
+    sourceRadius = quarterRadius request.neighborhood.base.model.bound request.request.index
   /-- The cached query discrepancy density ceiling at all later face stages. -/ ceiling :
     InverseRootPolynomial.Coordinate
   /-- The ceiling combines the requested face radius and unchanged source residual with the original coefficient bounds.
@@ -280,7 +277,7 @@ def queryTail (bounds : FragmentBounds patch differential)
       (positive : 0 < radius) :
     QueryTail bounds column row request radius := by
   let index := Search.firstQuarterBelow (patch.transported.cell column row).model.bound 0 radius
-  let sourceRadius := Basic.quarterRadius request.neighborhood.base.model.bound request.request.index
+  let sourceRadius := quarterRadius request.neighborhood.base.model.bound request.request.index
   let ceiling := 12 * (radius + sourceRadius) * (bounds.numerator column row * bounds.inverse)
   refine ⟨index, rfl, sourceRadius, rfl, ceiling, rfl, ?_⟩
   intro later after
@@ -366,7 +363,7 @@ theorem query_increment_le (bounds : FragmentBounds patch differential)
     (cellInside last lastInside) rightStart rightFinish
   rewrite [PrimitiveOverlapBounds.weight_zero] at bounded
   exact bounded.trans_eq (by
-    change _ = 12 * (Basic.quarterRadius _ (index + 2) + Basic.quarterRadius _ request.index) * _ *
+    change _ = 12 * (quarterRadius _ (index + 2) + quarterRadius _ request.index) * _ *
       _
     rw [Model.refine_bound,
       SeededNeighborhood.refine,

@@ -3,17 +3,13 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.EventFamily
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Weighted.Basic
-import Purelib.Measure.Weighted.Event
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Measure.Event.RationalDistance
 import Purelib.Data.Rat.Distance.Basic
 public import Purelib.Measure.Event.Family
-import Purelib.Measure.Distribution.Convergence.InMeasure
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

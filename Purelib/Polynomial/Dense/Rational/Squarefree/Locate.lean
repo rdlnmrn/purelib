@@ -3,13 +3,10 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 public import Purelib.Polynomial.Dense.Rational.Squarefree.Product
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -76,17 +73,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Constructive root events on rationally parameterized curves
-
-The constant-gcd branch of `CurveClear` excludes a polynomial
-root everywhere on a rational curve.  This module handles the complementary
-finite cases.  If both cleared coordinates vanish identically it records that
-degeneracy explicitly.  Otherwise a nonconstant gcd is an ordinary nonzero
-coordinate polynomial, so its derivative/gcd Sturm chain has the executable
-event partition constructed in `ConstructiveSturmEventPartition`.
--/
 
 namespace Purelib.CCL.Boundary.Curve.Events
 end Purelib.CCL.Boundary.Curve.Events

@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

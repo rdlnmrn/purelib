@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Rat.Interval.Radius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
@@ -17,7 +16,6 @@ import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
 import Purelib.Riemann.Branches.SquareRootSheets
 public import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
@@ -239,7 +237,6 @@ observation list is empty. -/
   observations := []
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- The retained constant cell sample equals its exact span displacement times the cached coefficient. -/
 theorem integralSample (model : Model data span) :
     model.cell.integralSample =

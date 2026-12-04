@@ -19,7 +19,6 @@ import Purelib.Riemann.Meshes.RectangularObservationMesh
 import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PerimeterReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PerimeterCornerReadback
 import Init.Prelude
@@ -33,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample

@@ -5,10 +5,8 @@ public import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
-import Mathlib.Data.Bool.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.Append
 import Purelib.Data.List.Replicate
@@ -236,7 +234,7 @@ public theorem shift {p : CoefficientPolynomial K} {degree : Nat} {coefficient :
         p.normalize.coeffs ++ List.replicate amount 0 := by
     have notZero : p.isZero ≠ true := fun zero =>
       Bool.noConfusion (leading.nonzero.symm.trans zero)
-    rewrite [Basic.DensePolynomial.shift, if_neg notZero]
+    rewrite [Basic.DensePolynomial.shift, ite_eq_right notZero]
     exact Eq.refl _
   have normalized := Basic.DensePolynomial.normalize_shift amount p
   refine
@@ -508,7 +506,7 @@ public theorem sub_same {p q : CoefficientPolynomial K} {degree : Nat} {coeffici
     rfl
   have maximum : max (degree + 1) (degree + 1) = degree + 1 := by
     change (if degree + 1 ≤ degree + 1 then degree + 1 else degree + 1) = degree + 1
-    rewrite [if_pos (Nat.le_refl _)]
+    rewrite [ite_eq_left (Nat.le_refl _)]
     rfl
   refine ⟨Basic.DensePolynomial.normalize_sub p q, ?_⟩
   change (p - q).normalize.coeffs.length ≤ degree
@@ -550,7 +548,7 @@ public theorem add {p q : CoefficientPolynomial K} {degree : Nat} {leftCoefficie
       leftCoefficients, rightCoefficients, List.length_cons]
     have sameMaximum : max (degree + 1) (degree + 1) = degree + 1 := by
       change (if degree + 1 ≤ degree + 1 then degree + 1 else degree + 1) = degree + 1
-      rewrite [if_pos (Nat.le_refl _)]
+      rewrite [ite_eq_left (Nat.le_refl _)]
       exact Eq.refl _
     rw [leftLength, rightLength, left.degree_eq, right.degree_eq,
       sameMaximum, Nat.sub_self]

@@ -2,14 +2,13 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Power
@@ -17,6 +16,8 @@ public import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
 import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -41,7 +42,6 @@ open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial.Dense.Derivative (derivative)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Algebra.Quadratic.Pair.Polynomial
 open Purelib.Algebra.Quadratic
 open Purelib.Polynomial.Dense
@@ -272,7 +272,7 @@ theorem refine_bound (bounds : DifferentialResidualBounds model) (index : Nat) {
   | zero =>
       change normSq (differentialResidual polynomial model.value point) ≤ quarterRadius
         bounds.bound 0
-      rw [← bounds.value_eq, Rational.Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      rw [← bounds.value_eq, quarterRadius_eq_mul_pow, pow_zero,
         Rat.Fraction.Field.mul_one_direct, bounds.bound_eq]
       simpa only [Gaussian.Norm.Basic.normSq_eq_canonical, -eq_self, -iff_self] using
         Dense.Gaussian.Bounds.Box.normSq_eval_le_denseEvalNormBound bounds.value inside
@@ -287,7 +287,7 @@ theorem refine_bound (bounds : DifferentialResidualBounds model) (index : Nat) {
         _ ≤ quarterRadius bounds.bound index * (1 / 4 : Coordinate) :=
           Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct previous (by decide)
         _ = _ := by
-          rw [Rational.Geometric.Basic.quarterRadius_eq_mul_pow, Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
+          rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
             pow_succ]
           ring1
 

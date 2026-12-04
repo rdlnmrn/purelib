@@ -7,7 +7,7 @@ public import Purelib.Data.Gaussian.Scale
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite operational laws for transcendental CCL programs

@@ -2,9 +2,8 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.SignedDigit.Binary.Basic
@@ -14,17 +13,15 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -109,11 +106,11 @@ theorem refines_trans {inner middle outer : Cell}
 
 /-- The scale-two squared-radius allowance at the retained signed-digit depth. -/
 @[expose] def precisionSq (cell : Cell) : Fraction.Rational :=
-  Geometric.Basic.quarterRadius (2 * cell.scale ^ 2) cell.depth
+  quarterRadius (2 * cell.scale ^ 2) cell.depth
 
 /-- The signed-digit squared-precision allowance is nonnegative. -/
 theorem precisionSq_nonneg (cell : Cell) : 0 ≤ cell.precisionSq :=
-  Geometric.Basic.quarterRadius_nonneg
+  quarterRadius_nonneg
     (Arithmetic.mul_nonneg_direct (by decide)
       (Arithmetic.sq_nonneg_direct cell.scale)) cell.depth
 

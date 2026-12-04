@@ -21,7 +21,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -79,7 +78,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Data.Rat.Fraction.Arithmetic

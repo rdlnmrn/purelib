@@ -12,11 +12,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Projective.Homography.Cayley.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -32,7 +30,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Low-to-high finite polynomials for transcendental identities

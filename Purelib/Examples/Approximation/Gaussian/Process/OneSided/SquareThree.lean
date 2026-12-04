@@ -9,7 +9,6 @@ import Purelib.Approximation.OneSided.Basic
 import Purelib.Approximation.OneSided.Located
 import Purelib.Approximation.RationalGap.SqrtThree
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Examples.Approximation.Rational.Algebraic.SquareThree.OneSided
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Bound.Process

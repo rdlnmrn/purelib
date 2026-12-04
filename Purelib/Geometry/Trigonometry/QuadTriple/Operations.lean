@@ -11,7 +11,7 @@ open Purelib
 
 open Purelib.Geometry.Trigonometry
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11: the two struts theorem

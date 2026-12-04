@@ -4,19 +4,19 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
+import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Nat.Subtraction
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Gaussian.Power
-import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -36,11 +36,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -698,7 +697,7 @@ theorem tryAdvance_eq_some_of_small
     tryAdvance segment within left right leftInside rightInside owner =
       some (advance segment within left right leftInside rightInside owner small) := by
   unfold tryAdvance
-  exact dif_pos small
+  exact dite_eq_left small
 
 /-- A failed strict variation comparison makes the one-step attempt return no owner.
 
@@ -716,7 +715,7 @@ theorem tryAdvance_eq_none_of_not_small
       owner.track.initial.clearance.bound) :
     tryAdvance segment within left right leftInside rightInside owner = none := by
   unfold tryAdvance
-  exact dif_neg notSmall
+  exact dite_eq_right notSmall
 
 end
 
@@ -1133,8 +1132,8 @@ Their original lengths add to the displayed binary power. -/
 
 /-- Compute one dyadic parameter edge directly from its bounded index.
 
-The index chooses the left or right midpoint interval recursively; the retained bound certifies the adjusted index in
-the selected half. -/
+The truncated excess of the successor index over the midpoint width selects
+the half. For the right half, its predecessor is the adjusted index. -/
 @[expose] def dyadicEdgeAt : (depth : Nat) -> Endpoint -> Endpoint ->
     Fin (2 ^ depth) -> ParameterEdge
   | 0, left, right, _index => { left := left, right := right }
@@ -1142,18 +1141,25 @@ the selected half. -/
       let middle : Endpoint :=
         ⟨midpoint left.parameter right.parameter,
           midpoint_inside left.inside right.inside⟩
-      if lower : index.val < 2 ^ depth then
-        dyadicEdgeAt depth left middle ⟨index.val, lower⟩
+      let excess := Multiplication.subTwoPow (index.val + 1) depth
+      if lower : excess = 0 then
+        dyadicEdgeAt depth left middle ⟨index.val, by
+          have difference : index.val + 1 - 2 ^ depth = 0 :=
+            (Multiplication.subTwoPow_eq _ _).symm.trans lower
+          exact Nat.le_of_sub_eq_zero difference⟩
       else
         dyadicEdgeAt depth middle right
-          ⟨index.val - 2 ^ depth, by
+          ⟨excess.pred, by
+            have upper : 2 ^ depth ≤ index.val := Nat.le_of_not_lt (fun smaller =>
+              lower ((Multiplication.subTwoPow_eq _ _).trans (Nat.sub_eq_zero_of_le smaller)))
             have total := index.isLt
             have total' : index.val < 2 ^ depth + 2 ^ depth := by
               have doubled : 2 ^ (depth + 1) = 2 ^ depth + 2 ^ depth := by
                 rw [pow_succ, Nat.mul_two]
               exact (congrArg (fun bound : Nat => index.val < bound) doubled).mp total
-            exact Subtraction.sub_lt_left_of_lt_add
-              (Nat.le_of_not_lt lower) total'⟩
+            change (Multiplication.subTwoPow (index.val + 1) depth).pred < 2 ^ depth
+            rw [Multiplication.subTwoPow_eq, ← Nat.pred_sub]
+            exact Subtraction.sub_lt_left_of_lt_add upper total'⟩
 
 /-- Every indexed dyadic edge inherits weak ordering of the original endpoints. -/
 theorem dyadicEdgeAt_ordered (depth : Nat) (left right : Endpoint)
@@ -1341,14 +1347,14 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- Dividing the original scale by four advances its quarter-radius index by one. -/
 private theorem quarterRadius_div_four (scale : Coordinate) (index : Nat) :
-    Geometric.Basic.quarterRadius (scale / 4) index =
-      Geometric.Basic.quarterRadius scale (index + 1) := by
+    quarterRadius (scale / 4) index =
+      quarterRadius scale (index + 1) := by
   have scaleDiv : scale / 4 = scale * (1 / 4 : Coordinate) := by
     rw [Field.ExplicitField.div_eq_mul_inv,
       Field.ExplicitField.div_eq_mul_inv,
       Fraction.Field.one_mul]
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
+  rw [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
   ring1
 
 open Purelib.Approximation.Rational in
@@ -1365,13 +1371,13 @@ theorem dyadicTargets_edgeVariationBound
     (depth : Nat) (left right : Endpoint)
     (ordered : left.parameter <= right.parameter) :
     EdgeVariationBound segment
-      (Geometric.Basic.quarterRadius
+      (quarterRadius
         (variationBound segment left.parameter right.parameter) depth)
       left (dyadicTargets depth left right) := by
   induction depth generalizing left right with
   | zero =>
       refine ⟨ordered, ?_, trivial⟩
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      rw [quarterRadius_eq_mul_pow, pow_zero,
           Fraction.Field.mul_one_direct]
   | succ depth inductionHypothesis =>
       let middle : Endpoint :=
@@ -1382,23 +1388,23 @@ theorem dyadicTargets_edgeVariationBound
       have rightBound := inductionHypothesis middle right
         (midpoint_le_right ordered)
       have leftScale :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (variationBound segment left.parameter middle.parameter) depth =
-            Geometric.Basic.quarterRadius
+            quarterRadius
               (variationBound segment left.parameter right.parameter)
                 (depth + 1) := by
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
             (variationBound segment left.parameter
               (midpoint left.parameter right.parameter)) depth = _
         rw [variationBound_left_midpoint]
         exact quarterRadius_div_four _ _
       have rightScale :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (variationBound segment middle.parameter right.parameter) depth =
-            Geometric.Basic.quarterRadius
+            quarterRadius
               (variationBound segment left.parameter right.parameter)
                 (depth + 1) := by
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
             (variationBound segment
               (midpoint left.parameter right.parameter) right.parameter)
               depth = _

@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -9,15 +9,14 @@ import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Rounding.Floor
 
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Basic
 import Init.Data.Nat.Log2
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Data.Nat.Cast.Basic
 import Purelib.Data.Nat.BitWidth
 import Purelib.Algebra.NatCast
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Explicit finite geometric refinement
 
@@ -33,7 +32,6 @@ public section
 
 namespace Purelib.Approximation.Rational.Geometric.Search
 
-open Purelib.Approximation.Rational
 open Purelib.Data.Nat
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Rounding
@@ -46,7 +44,7 @@ comparison with the displayed power of four controls the same terminal stage. -/
 public theorem terminal_quarterRadius_lt {scale target : Fraction.Rational}
     (scaleNonnegative : 0 ≤ scale) (targetPositive : 0 < target)
     (current : Nat) :
-    Geometric.Basic.quarterRadius scale
+    quarterRadius scale
         (current +
           (Nat.log2 (Floor.ceilNat (scale / target)) + 1)) <
       target := by
@@ -100,7 +98,7 @@ first successful rational comparison or at the displayed terminal stage. -/
 @[expose] public def scanFirstBelow (scale target : Fraction.Rational) : Nat → Nat → Nat
   | current, 0 => current
   | current, fuel + 1 =>
-      if Geometric.Basic.quarterRadius scale current < target then current
+      if quarterRadius scale current < target then current
       else Search.scanFirstBelow scale target (current + 1) fuel
 
 /-- The quarter-radius scan never returns an index before its starting stage.
@@ -139,8 +137,8 @@ A successful comparison supplies the bound directly. A failed comparison
 passes the same terminal-stage certificate to the scan with preceding fuel. -/
 public theorem scanFirstBelow_accurate (scale target : Fraction.Rational) :
     ∀ (current fuel : Nat),
-      Geometric.Basic.quarterRadius scale (current + fuel) < target →
-        Geometric.Basic.quarterRadius scale (Search.scanFirstBelow scale target current fuel) < target
+      quarterRadius scale (current + fuel) < target →
+        quarterRadius scale (Search.scanFirstBelow scale target current fuel) < target
   | current, 0, terminal => by
       simpa only [Nat.add_zero, Search.scanFirstBelow] using terminal
   | current, fuel + 1, terminal => by
@@ -150,35 +148,37 @@ public theorem scanFirstBelow_accurate (scale target : Fraction.Rational) :
       · apply Search.scanFirstBelow_accurate scale target (current + 1) fuel
         simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using terminal
 
-/-- Compute a quarter-radius search stage using the binary width of its rational ceiling.
+/-- Find the first adequate quarter-radius stage in the original bounded scan.
 
-The original logarithm plus one supplies the finite scan fuel. The computation
-retains the supplied scale, target and starting stage. -/
+The current stage is tested before the rational quotient for the fuel is
+computed. On failure, the remaining scan uses the original binary-width fuel
+after spending its first step at the current stage. -/
 @[expose] public def firstQuarterBelow (scale : Fraction.Rational) (current : Nat)
     (target : Fraction.Rational) : Nat :=
-  Search.scanFirstBelow scale target current
-    (Nat.log2 (Floor.ceilNat (scale / target)) + 1)
+  if quarterRadius scale current < target then current
+  else Search.scanFirstBelow scale target (current + 1) (Nat.log2 (Floor.ceilNat (scale / target)))
 
-/-- An already accurate original starting stage is the exact result of the bounded search.
+/-- The first test and remaining fuel execute exactly the original bounded scan. -/
+public theorem firstQuarterBelow_eq_scan (scale : Fraction.Rational) (current : Nat)
+    (target : Fraction.Rational) :
+    firstQuarterBelow scale current target =
+      Search.scanFirstBelow scale target current (Nat.log2 (Floor.ceilNat (scale / target)) + 1) := rfl
 
-The first successful scalar comparison returns the supplied stage before
-spending any of the original logarithmic scan budget.
--/
-theorem firstQuarterBelow_eq_of_lt (scale : Fraction.Rational) (current : Nat)
-    (target : Fraction.Rational)
-    (accurate : Geometric.Basic.quarterRadius scale current < target) :
-    Search.firstQuarterBelow scale current target = current := by
-  unfold Search.firstQuarterBelow
-  rewrite [Search.scanFirstBelow, if_pos accurate]
-  rfl
+/-- An already sufficient original starting stage is the exact result of the same bounded search. -/
+public theorem firstQuarterBelow_eq_current (scale : Fraction.Rational) (current : Nat)
+    (target : Fraction.Rational) (fine : quarterRadius scale current < target) :
+    firstQuarterBelow scale current target = current := by
+  change (if quarterRadius scale current < target then current else _) = current
+  exact ite_eq_left fine
 
 /-- The computed quarter-radius stage is at least the requested starting stage.
 
 The lower bound applies to the same bounded scan with its computed binary fuel. -/
 public theorem firstQuarterBelow_ge (scale : Fraction.Rational) (current : Nat)
     (target : Fraction.Rational) :
-    current ≤ Search.firstQuarterBelow scale current target :=
-  Search.scanFirstBelow_ge scale target current _
+    current ≤ Search.firstQuarterBelow scale current target := by
+  rw [firstQuarterBelow_eq_scan]
+  exact Search.scanFirstBelow_ge scale target current _
 
 /-- The quarter-radius search stage is bounded by the starting stage plus its binary fuel.
 
@@ -188,8 +188,9 @@ public theorem firstQuarterBelow_le (scale : Fraction.Rational) (current : Nat)
     (target : Fraction.Rational) :
     Search.firstQuarterBelow scale current target ≤
       current +
-        (Nat.log2 (Floor.ceilNat (scale / target)) + 1) :=
-  Search.scanFirstBelow_le_add scale target current _
+        (Nat.log2 (Floor.ceilNat (scale / target)) + 1) := by
+  rw [firstQuarterBelow_eq_scan]
+  exact Search.scanFirstBelow_le_add scale target current _
 
 /-- A nonnegative scale and positive target give a computed stage whose quarter-radius is strictly below that target.
 
@@ -198,7 +199,8 @@ bounded scan, preserving its first successful comparison and returned stage. -/
 public theorem firstQuarterBelow_accurate (scale : Fraction.Rational)
     (scaleNonnegative : 0 ≤ scale) (current : Nat) (target : Fraction.Rational)
     (targetPositive : 0 < target) :
-    Geometric.Basic.quarterRadius scale (Search.firstQuarterBelow scale current target) < target := by
+    quarterRadius scale (Search.firstQuarterBelow scale current target) < target := by
+  rw [firstQuarterBelow_eq_scan]
   apply Search.scanFirstBelow_accurate scale target current
   exact Search.terminal_quarterRadius_lt scaleNonnegative targetPositive current
 
@@ -236,7 +238,7 @@ structure Selection (scale : Fraction.Rational) (current : Nat) (target : Fracti
   /-- The actual allowance attained at the returned stage. -/
   allowance : Fraction.Rational
   /-- The allowance uses the retained scale and returned stage. -/
-  allowance_eq : allowance = Geometric.Basic.quarterRadius scale stage
+  allowance_eq : allowance = quarterRadius scale stage
   /-- The attained allowance strictly pays the original accuracy request. -/
   accurate : allowance < target
 
@@ -249,7 +251,7 @@ constructive_injectivity Selection
   let ceiling := Floor.ceilNat quotient
   let fuel := Nat.log2 ceiling + 1
   let stage := scanFirstBelow scale target current fuel
-  let allowance := Geometric.Basic.quarterRadius scale stage
+  let allowance := quarterRadius scale stage
   ⟨scaleNonnegative, targetPositive, quotient, rfl, ceiling, rfl, fuel, rfl, stage, rfl,
     scanFirstBelow_ge _ _ _ _, scanFirstBelow_le_add _ _ _ _, allowance, rfl,
     scanFirstBelow_accurate _ _ _ _ (terminal_quarterRadius_lt scaleNonnegative targetPositive current)⟩
@@ -257,8 +259,8 @@ constructive_injectivity Selection
 /-- Any retained later stage also strictly pays the same original quarter-radius request. -/
 theorem Selection.later_accurate {scale target : Fraction.Rational} {current later : Nat}
     (selection : Selection scale current target) (lower : selection.stage ≤ later) :
-    Geometric.Basic.quarterRadius scale later < target := by
-  have monotone := Geometric.Basic.quarterRadius_antitone selection.scaleNonnegative lower
+    quarterRadius scale later < target := by
+  have monotone := quarterRadius_antitone selection.scaleNonnegative lower
   rewrite [← selection.allowance_eq] at monotone
   exact monotone.trans_lt selection.accurate
 

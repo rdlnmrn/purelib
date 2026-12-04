@@ -3,7 +3,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Grid.Central.Cell
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Refinement
 import Mathlib.Order.Basic
@@ -13,7 +12,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free eight-cell complement of a central band

@@ -79,16 +79,19 @@ theorem radicand_zero_nonzero (curve : HyperellipticCurve genus) : coefficient (
   rewrite [radicand_zero]
   exact Dense.Basic.DensePolynomial.leadingCoeff_ne_zero curve.nonzero
 
-/-- A finite inverse-root cache indexed by the original curve and its retained genus.
+/-- A finite normalized inverse-root cache on the original reversed radicand at the displayed order. -/
+abbrev JetAtOrder (curve : HyperellipticCurve genus) (order : Nat) :=
+  { jet : CoefficientPolynomial // InverseSquareRoot.Specification (radicand curve) order jet }
 
-The type is an exact subtype of the original ascending Gaussian polynomial,
-with the original reversed factor and order `g`; no alternate jet record is introduced. -/
-abbrev Jet (curve : HyperellipticCurve genus) :=
-  { jet : CoefficientPolynomial // InverseSquareRoot.Specification (radicand curve) genus jet }
+/-- The normalized inverse-root cache at the curve's genus order. -/
+abbrev Jet (curve : HyperellipticCurve genus) := JetAtOrder curve genus
+
+/-- Construct one finite inverse-root table at the requested order from the original curve. -/
+@[expose] def prepareAtOrder (curve : HyperellipticCurve genus) (order : Nat) : JetAtOrder curve order :=
+  InverseSquareRoot.build (radicand curve) order (radicand_zero_nonzero curve)
 
 /-- Construct all required finite normalized inverse-root entries from the original curve. -/
-@[expose] def prepare (curve : HyperellipticCurve genus) : Jet curve :=
-  InverseSquareRoot.build (radicand curve) genus (radicand_zero_nonzero curve)
+@[expose] def prepare (curve : HyperellipticCurve genus) : Jet curve := prepareAtOrder curve genus
 
 /-- The prepared cache retains exactly `g+1` physical coefficient entries. -/
 theorem prepare_length (curve : HyperellipticCurve genus) :
@@ -179,37 +182,44 @@ open Purelib.Polynomial.Ascending.Gaussian.Evaluation (eval eval_at_zero)
 open Purelib.Polynomial.Bounds (Horner)
 open Purelib.Geometry.Rational (Box)
 
+variable {order : Nat}
+
 /-- The original finite jet's retained value/slope fold, indexed by that same jet and box.
 
 This exact subtype uses the original Horner carrier and original box fold.
 Its parent equation prevents substituting bounds for a different jet,
 coefficient order or box while keeping the actual computed pair once.
 -/
-abbrev Jet.Bounds {curve : HyperellipticCurve genus} (jet : Jet curve) (box : Box) :=
+abbrev JetAtOrder.Bounds {curve : HyperellipticCurve genus} (jet : JetAtOrder curve order) (box : Box) :=
   { retained : Horner // retained = Bounds.Box.denseHornerNormBounds
       (toDense jet.val) box }
 
 /-- Compute the original dense view and its actual joint value/slope Horner cache once. -/
-@[expose] def Jet.bounds {curve : HyperellipticCurve genus} (jet : Jet curve) (box : Box) : jet.Bounds box :=
+@[expose] def JetAtOrder.bounds {curve : HyperellipticCurve genus} (jet : JetAtOrder curve order)
+    (box : Box) :
+    JetAtOrder.Bounds jet box :=
   let polynomial := toDense jet.val
   let retained := Bounds.Box.denseHornerNormBounds polynomial box
   ⟨retained, rfl⟩
 
 /-- The retained actual jet value ceiling is nonnegative. -/
-theorem Jet.Bounds.value_nonnegative {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
-    (bounds : jet.Bounds box) : 0 ≤ bounds.val.value := by
+theorem JetAtOrder.Bounds.value_nonnegative {curve : HyperellipticCurve genus} {jet : JetAtOrder curve order}
+    {box : Box}
+    (bounds : JetAtOrder.Bounds jet box) : 0 ≤ bounds.val.value := by
   rewrite [bounds.property]
   exact (Bounds.Box.denseHornerNormBounds_nonneg _ _).1
 
 /-- The retained actual jet slope ceiling is nonnegative. -/
-theorem Jet.Bounds.slope_nonnegative {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
-    (bounds : jet.Bounds box) : 0 ≤ bounds.val.slope := by
+theorem JetAtOrder.Bounds.slope_nonnegative {curve : HyperellipticCurve genus} {jet : JetAtOrder curve order}
+    {box : Box}
+    (bounds : JetAtOrder.Bounds jet box) : 0 ≤ bounds.val.slope := by
   rewrite [bounds.property]
   exact (Bounds.Box.denseHornerNormBounds_nonneg _ _).2
 
 /-- The original jet reading in the retained box satisfies the same actual cached value ceiling. -/
-theorem Jet.Bounds.value_le {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
-    (bounds : jet.Bounds box) {point : Canonical} (inside : box.Contains point) :
+theorem JetAtOrder.Bounds.value_le {curve : HyperellipticCurve genus} {jet : JetAtOrder curve order}
+    {box : Box}
+    (bounds : JetAtOrder.Bounds jet box) {point : Canonical} (inside : box.Contains point) :
     Norm.Basic.normSq (eval jet.val point) ≤ bounds.val.value := by
   have bounded := Bounds.Box.normSq_eval_le_denseEvalNormBound
     (toDense jet.val) inside
@@ -218,8 +228,10 @@ theorem Jet.Bounds.value_le {curve : HyperellipticCurve genus} {jet : Jet curve}
   exact bounded
 
 /-- The same actual jet slope cache bounds its reading's departure from the retained constant one. -/
-theorem Jet.Bounds.increment_le {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
-    (bounds : jet.Bounds box) (originInside : box.Contains 0) {point : Canonical} (inside : box.Contains point) :
+theorem JetAtOrder.Bounds.increment_le {curve : HyperellipticCurve genus} {jet : JetAtOrder curve order}
+    {box : Box}
+    (bounds : JetAtOrder.Bounds jet box) (originInside : box.Contains 0)
+    {point : Canonical} (inside : box.Contains point) :
     Norm.Basic.normSq (eval jet.val point - 1) ≤
       bounds.val.slope * Norm.Basic.normSq point := by
   have bounded := Bounds.Box.normSq_eval_sub_eval_le
@@ -229,6 +241,36 @@ theorem Jet.Bounds.increment_le {curve : HyperellipticCurve genus} {jet : Jet cu
     Gaussian.Basic.sub_zero] at bounded
   rewrite [bounds.property]
   exact bounded
+
+/-- The original genus-order Horner cache is the specialization at the curve's genus. -/
+abbrev Jet.Bounds {curve : HyperellipticCurve genus} (jet : Jet curve) (box : Box) :=
+  JetAtOrder.Bounds jet box
+
+/-- Compute the original genus-order Horner cache using the same finite fold. -/
+@[expose] def Jet.bounds {curve : HyperellipticCurve genus} (jet : Jet curve) (box : Box) : jet.Bounds box :=
+  JetAtOrder.bounds jet box
+
+/-- The retained genus-order jet value ceiling is nonnegative. -/
+theorem Jet.Bounds.value_nonnegative {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
+    (bounds : jet.Bounds box) : 0 ≤ bounds.val.value :=
+  JetAtOrder.Bounds.value_nonnegative bounds
+
+/-- The retained genus-order jet slope ceiling is nonnegative. -/
+theorem Jet.Bounds.slope_nonnegative {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
+    (bounds : jet.Bounds box) : 0 ≤ bounds.val.slope :=
+  JetAtOrder.Bounds.slope_nonnegative bounds
+
+/-- The original genus-order evaluation satisfies its retained value ceiling on the box. -/
+theorem Jet.Bounds.value_le {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
+    (bounds : jet.Bounds box) {point : Canonical} (inside : box.Contains point) :
+    Norm.Basic.normSq (eval jet.val point) ≤ bounds.val.value :=
+  JetAtOrder.Bounds.value_le bounds inside
+
+/-- The original genus-order evaluation departs from one by its retained slope estimate on the box. -/
+theorem Jet.Bounds.increment_le {curve : HyperellipticCurve genus} {jet : Jet curve} {box : Box}
+    (bounds : jet.Bounds box) (originInside : box.Contains 0) {point : Canonical} (inside : box.Contains point) :
+    Norm.Basic.normSq (eval jet.val point - 1) ≤ bounds.val.slope * Norm.Basic.normSq point :=
+  JetAtOrder.Bounds.increment_le bounds originInside inside
 
 end JetBounds
 
@@ -298,7 +340,7 @@ theorem evenWeights_pivot (curve : HyperellipticCurve genus) (jet : Jet curve) :
     evenWeights curve jet (pivot genus) = 1 := by
   rewrite [evenWeights_apply]
   change (if genus < genus then 0 else coefficient jet.val (genus - genus)) = 1
-  rewrite [if_neg (Nat.lt_irrefl genus), Nat.sub_self]
+  rewrite [ite_eq_right (Nat.lt_irrefl genus), Nat.sub_self]
   exact jet.property.2.1
 
 /-- Compute the normalized infinity coefficient from the actual affine remainder entries.
@@ -332,7 +374,7 @@ theorem evenFunctional_tail (curve : HyperellipticCurve genus) (jet : Jet curve)
         apply sumFin_congr
         intro index
         dsimp only [term]
-        rewrite [evenWeights_apply, Fin.val_cast, Fin.val_castAdd, if_pos index.isLt]
+        rewrite [evenWeights_apply, Fin.val_cast, Fin.val_castAdd, ite_eq_left index.isLt]
         exact Gaussian.Basic.zero_mul _
       _ = 0 := FiniteSum.Fin.sumFin_zero
   have upper : sumFin (fun index : Fin (genus + 1) => term (Fin.cast size (Fin.natAdd genus index))) =
@@ -342,7 +384,7 @@ theorem evenFunctional_tail (curve : HyperellipticCurve genus) (jet : Jet curve)
     intro index
     dsimp only [term]
     rewrite [evenWeights_apply, Fin.val_cast, Fin.val_natAdd,
-      if_neg (show ¬genus + index.val < genus by omega0),
+      ite_eq_right (show ¬genus + index.val < genus by omega0),
       show genus + index.val - genus = index.val by omega0]
     rfl
   change sumFin term = _
@@ -426,15 +468,15 @@ theorem evenLaurent_coefficient (curve : HyperellipticCurve genus) (jet : Jet cu
   intro index
   rewrite [evenWeights_apply]
   by_cases low : index.val < genus
-  · rewrite [if_pos low, Gaussian.Basic.zero_mul]
+  · rewrite [ite_eq_left low, Gaussian.Basic.zero_mul]
     calc
       _ = sumFin (fun _jetIndex : Fin (genus + 1) => (0 : Canonical)) := by
         apply sumFin_congr
         intro jetIndex
-        rewrite [if_neg (show ¬(genus : Int) - 1 - (index.val : Int) + (jetIndex.val : Int) = -1 by omega0)]
+        rewrite [ite_eq_right (show ¬(genus : Int) - 1 - (index.val : Int) + (jetIndex.val : Int) = -1 by omega0)]
         rfl
       _ = 0 := FiniteSum.Fin.sumFin_zero
-  · rewrite [if_neg low]
+  · rewrite [ite_eq_right low]
     let selected : Fin (genus + 1) := ⟨index.val - genus, by omega0⟩
     calc
       _ = sumFin (fun jetIndex : Fin (genus + 1) =>
@@ -443,8 +485,8 @@ theorem evenLaurent_coefficient (curve : HyperellipticCurve genus) (jet : Jet cu
         intro jetIndex
         by_cases same : jetIndex = selected
         · cases same
-          rewrite [if_pos rfl,
-            if_pos (show (genus : Int) - 1 - (index.val : Int) + (selected.val : Int) = -1 by
+          rewrite [ite_eq_left rfl,
+            ite_eq_left (show (genus : Int) - 1 - (index.val : Int) + (selected.val : Int) = -1 by
               dsimp only [selected]
               omega0)]
           rfl
@@ -454,7 +496,7 @@ theorem evenLaurent_coefficient (curve : HyperellipticCurve genus) (jet : Jet cu
             apply Fin.ext
             dsimp only [selected]
             omega0
-          rewrite [if_neg different, if_neg same]
+          rewrite [ite_eq_right different, ite_eq_right same]
           rfl
       _ = _ := sumFin_ite_eq selected _
 
@@ -479,7 +521,7 @@ theorem oddLaurent_coefficient (curve : HyperellipticCurve genus) (jet : Jet cur
         _ = sumFin (fun _jetIndex : Fin (genus + 1) => (0 : Canonical)) := by
           apply sumFin_congr
           intro jetIndex
-          rewrite [if_neg (show ¬2 * (genus : Int) - 2 - 2 * (index.val : Int) +
+          rewrite [ite_eq_right (show ¬2 * (genus : Int) - 2 - 2 * (index.val : Int) +
             2 * (jetIndex.val : Int) = -1 by omega0)]
           rfl
         _ = 0 := FiniteSum.Fin.sumFin_zero
@@ -543,19 +585,19 @@ theorem nonpivot_injective {left right : Fin (2 * genus)} (same : nonpivot left 
   have values := congrArg Fin.val same
   unfold nonpivot at values
   by_cases leftBefore : left.val < genus
-  · rewrite [dif_pos leftBefore] at values
+  · rewrite [dite_eq_left leftBefore] at values
     by_cases rightBefore : right.val < genus
-    · rewrite [dif_pos rightBefore] at values
+    · rewrite [dite_eq_left rightBefore] at values
       exact values
-    · rewrite [dif_neg rightBefore] at values
+    · rewrite [dite_eq_right rightBefore] at values
       change left.val = right.val + 1 at values
       omega
-  · rewrite [dif_neg leftBefore] at values
+  · rewrite [dite_eq_right leftBefore] at values
     by_cases rightBefore : right.val < genus
-    · rewrite [dif_pos rightBefore] at values
+    · rewrite [dite_eq_left rightBefore] at values
       change left.val + 1 = right.val at values
       omega
-    · rewrite [dif_neg rightBefore] at values
+    · rewrite [dite_eq_right rightBefore] at values
       change left.val + 1 = right.val + 1 at values
       omega
 
@@ -573,12 +615,12 @@ theorem nonpivot_nonpivotIndex (position : Fin (2 * genus + 1)) (different : pos
   unfold nonpivotIndex
   split
   · unfold nonpivot
-    rewrite [dif_pos (by assumption)]
+    rewrite [dite_eq_left (by assumption)]
     rfl
   · have unequal : position.val ≠ genus := fun equal => different (Fin.ext equal)
     have after : genus ≤ position.val - 1 := by omega
     unfold nonpivot
-    rewrite [dif_neg (Nat.not_lt_of_ge after)]
+    rewrite [dite_eq_right (Nat.not_lt_of_ge after)]
     change position.val - 1 + 1 = position.val
     omega
 
@@ -611,7 +653,7 @@ theorem evenFunctional_unit (curve : HyperellipticCurve genus) (jet : Jet curve)
 theorem evenColumn_pivot (curve : HyperellipticCurve genus) (jet : Jet curve) (index : Fin (2 * genus)) :
     evenColumn curve jet index (pivot genus) = -evenWeights curve jet (nonpivot index) := by
   rewrite [evenColumn, correctEven_pivot, evenFunctional_unit, Unit.unitVector_apply,
-    if_neg (Ne.symm (nonpivot_ne index))]
+    ite_eq_right (Ne.symm (nonpivot_ne index))]
   ring1
 
 /-- Read a corrected column at another original nonpivot coordinate. -/
@@ -621,9 +663,9 @@ theorem evenColumn_coordinate (curve : HyperellipticCurve genus) (jet : Jet curv
   rewrite [evenColumn_other curve jet index (nonpivot position) (nonpivot_ne position)]
   by_cases same : position = index
   · subst position
-    rewrite [if_pos rfl, if_pos rfl]
+    rewrite [ite_eq_left rfl, ite_eq_left rfl]
     rfl
-  · rewrite [if_neg same, if_neg (fun equal => same (nonpivot_injective equal))]
+  · rewrite [ite_eq_right same, ite_eq_right (fun equal => same (nonpivot_injective equal))]
     rfl
 
 /-- Materialize all corrected columns once using one original retained weight vector.
@@ -672,9 +714,9 @@ theorem evenCombination_coordinate (curve : HyperellipticCurve genus) (jet : Jet
       rewrite [evenColumn_coordinate]
       by_cases same : index = position
       · subst index
-        rewrite [if_pos rfl, if_pos rfl]
+        rewrite [ite_eq_left rfl, ite_eq_left rfl]
         exact Gaussian.Basic.mul_one _
-      · rewrite [if_neg same, if_neg (Ne.symm same)]
+      · rewrite [ite_eq_right same, ite_eq_right (Ne.symm same)]
         exact Gaussian.Basic.mul_zero _
     _ = _ := sumFin_ite_eq position coordinates
 

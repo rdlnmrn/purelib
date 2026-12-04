@@ -271,7 +271,7 @@ theorem firstName_eq (prepared : PreparedParent patch count floor covered target
   change found.original = prepared.firstVertex.val at original
   have names := congrArg (fun vertex : Vertex parameter (startPoint parent) =>
     vertex.sample.certificate.value.name) original
-  rewrite [prepared.firstVertex.property, Vertex.ofPoint_sample] at names
+  rewrite (config := {transparency := .default}) [prepared.firstVertex.property, Vertex.ofPoint_sample] at names
   exact names
 
 /-- Derive the original prepared source-query comparison to the actual selected source-bank owner.

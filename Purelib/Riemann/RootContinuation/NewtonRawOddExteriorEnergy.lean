@@ -47,7 +47,6 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Riemann.RootContinuation.NewtonRawEnergyGrid
 import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.HomogeneousPhysicalComparison
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

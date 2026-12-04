@@ -26,41 +26,8 @@ import Purelib.Riemann.Periods.PeriodMatrix
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RecastJoins
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitiveReadback
-import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Gaussian.Name.Apart
-import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Power
-import Purelib.Approximation.Gaussian.Process.Apart
-import Purelib.Approximation.Gaussian.Process.Apart.Possible
-import Purelib.Approximation.Gaussian.Process.Apart.Preparation
-import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Process.Division
-import Purelib.Approximation.Gaussian.Request.Basic
-import Purelib.Approximation.Gaussian.Request.Division
-import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Approximation.Rational.Request.Common
-import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
-import Purelib.Curves.Hyperelliptic.Sheets.Basic
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Rounding.Floor
-import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 
 open Purelib.Data.Vector (DependentVector)
 
@@ -132,15 +99,17 @@ uniform model and mesh from the original per-basis banks. -/
 def head (covers : BasisParentSourceCovers (parent ::
   parents)) : BasisSourceCovers parent :=
   DependentVector.ofFn fun row =>
-    match covers.get row with
-    | .cons patch data cover _ => ⟨patch, genus, data, cover⟩
+    (covers.get row).withCons (Result := BasisSourceCover parent row)
+      (fun patch data cover _ => ⟨patch, genus, data, cover⟩)
 
 /-- Reuse each basis row's original remaining parent covers after dropping the same head parent. -/
 def tail (covers : BasisParentSourceCovers (parent ::
   parents)) : BasisParentSourceCovers parents :=
   DependentVector.ofFn fun row =>
-    match covers.get row with
-    | .cons _ _ _ rest => rest
+    (covers.get row).withCons
+      (Result := UniformReciprocalCover.ParentCovers
+        (parents.map (recastCenteredEdge (Periods.PeriodMatrix.standardDifferential row))))
+      (fun _ _ _ rest => rest)
 
 end BasisParentSourceCovers
 

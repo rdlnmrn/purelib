@@ -70,6 +70,21 @@ public theorem mem_signedComponents {component : Int} {bound : Nat}
       apply Membership.mem_append.mpr
       exact Or.inr member
 
+/-- Every integer appearing in the signed magnitude list has absolute value at most the supplied bound. -/
+public theorem natAbs_le_of_mem_signedComponents {component : Int} {bound : Nat}
+    (member : component ∈ signedComponents bound) :
+    component.natAbs ≤ bound := by
+  unfold signedComponents at member
+  rcases Membership.mem_append.mp member with inNonneg | inNeg
+  · rcases Map.mem_map.mp inNonneg with ⟨magnitude, inRange, rfl⟩
+    exact Nat.le_of_lt_succ (Range.Basic.mem_range.mp inRange)
+  · rcases Map.mem_map.mp inNeg with ⟨magnitude, inRange, rfl⟩
+    have bounded : magnitude ≤ bound :=
+      Nat.le_of_lt_succ (Range.Basic.mem_range.mp inRange)
+    cases magnitude with
+    | zero => exact bounded
+    | succ predecessor => exact bounded
+
 /-- The signed magnitude list has twice the successor of its bound many entries.
 
 The two original mapped ranges have the same retained successor length.

@@ -9,7 +9,6 @@ import Purelib.Geometry.Projective.Hermitian.Basic
 public import Purelib.Geometry.Projective.Hermitian.Chart.Source
 import Purelib.Geometry.Projective.Hermitian.Pullback
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

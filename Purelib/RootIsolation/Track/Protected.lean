@@ -6,11 +6,9 @@ import Purelib.Polynomial.Winding.Box.ProtectedBoundary
 import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RootIsolation.State.WindingOne.Raw
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

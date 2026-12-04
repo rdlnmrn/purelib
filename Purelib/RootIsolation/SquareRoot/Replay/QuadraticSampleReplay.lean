@@ -16,7 +16,6 @@ import Purelib.RootIsolation.Track.Accelerated
 import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Newton.Search.Attempt.Replay
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 public import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
@@ -28,11 +27,9 @@ import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticCoefficientClearance
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 import Purelib.RootIsolation.SquareRoot.Replay.PreparedRawStateReplay
 import Purelib.RootIsolation.SquareRoot.Replay.PreparedSourceReplay
-import Purelib.Riemann.Transport.PreparedCenterReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.PreparedRawSourceReplay
 
 import Purelib.Elab.Deriving.Repr
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
@@ -70,7 +67,6 @@ namespace Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
 open Purelib.Riemann.Integration
 open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Branches
-open Purelib.Riemann.Transport
 
 /-- The exact rational coordinate type of the quadratic replay. -/
 abbrev Coordinate := Fraction.Rational
@@ -225,7 +221,7 @@ theorem matches_checkedPreparation
       (CheckedSquareRootPreparation.attempt segment parameter owner diameter).value =
         some accepted) :
     Recipe.Matches .deferred accepted.value := by
-  letI (box ambient : Box) : Decidable (box.Refines ambient) := by
+  let (box ambient : Box) : Decidable (box.Refines ambient) := by
     unfold Box.Refines
     infer_instance
   rw [CheckedSquareRootPreparation.attempt_value_eq] at found
@@ -284,7 +280,7 @@ theorem matches_stationaryTransport {source target : Gaussian}
     recipe.Matches (Clearance.ExactQuadraticOwnerClearance.reservedTransport owner nonzero small reserve) :=
       by
   subst target
-  rw [Clearance.ExactQuadraticOwnerClearance.reservedTransport, dif_pos rfl]
+  rw [Clearance.ExactQuadraticOwnerClearance.reservedTransport, dite_eq_left rfl]
   exact ownerRecipe
 
 /-- The owner returned by the original prepared base query has a retained matching recipe. -/

@@ -2,6 +2,7 @@ module
 
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Checked aggregate payment of a retained observation spine
 
 The original local request and all observations remain unchanged. The
@@ -16,7 +17,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath.Primitive.Spine
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational.Budget
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)

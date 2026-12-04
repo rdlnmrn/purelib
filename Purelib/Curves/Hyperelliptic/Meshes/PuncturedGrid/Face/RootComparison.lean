@@ -36,24 +36,17 @@ import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.AlignedInverseRootSeed
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 open Purelib

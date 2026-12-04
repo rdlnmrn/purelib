@@ -1,6 +1,5 @@
 module
 
-import Mathlib.Algebra.Group.Defs
 -- The exposed monoid retains the original structural semigroup fields.
 public import Purelib.Algebra.Semigroup.Int
 

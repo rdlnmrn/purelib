@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Domain
 import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Polynomial.Error
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -18,13 +18,10 @@ import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name
@@ -33,10 +30,10 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_scale_mono)
 
 public section
 
@@ -157,7 +154,7 @@ reduced readings. -/
           dynamicLocalExpLogChartEquivalentMasterScale
           start smallTarget
     have masterSmall :
-        Basic.quarterRadius
+        quarterRadius
 
               dynamicLocalExpLogChartEquivalentMasterScale
               index < smallTarget :=
@@ -222,11 +219,11 @@ reduced readings. -/
             have directRadius :
                 Error.expLogErrorScale *
                     (1 / 4 : Fraction.Rational) ^ index ≤
-                  Basic.quarterRadius
+                  quarterRadius
 
                       dynamicLocalExpLogChartEquivalentMasterScale
                       index := by
-              rw [Basic.quarterRadius_eq_mul_pow]
+              rw [quarterRadius_eq_mul_pow]
               exact Arithmetic.mul_le_mul_of_nonneg_right_direct
 
                   finiteExpLogScale_le_chartEquivalentMaster

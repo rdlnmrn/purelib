@@ -4,14 +4,12 @@ import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Basi
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Inverse
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Product

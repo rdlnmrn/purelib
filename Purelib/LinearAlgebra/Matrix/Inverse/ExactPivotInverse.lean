@@ -4,7 +4,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 -- Exposed scans retain the original dependent zero-entry certificates.
 public import Purelib.LinearAlgebra.Matrix.Pivot
 public import Purelib.Data.Gaussian.Field
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Blocks
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Compute
 import Purelib.LinearAlgebra.Matrix.Schur

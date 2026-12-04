@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Rotation
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -45,6 +44,46 @@ def phaseChart (position : Fraction.Rational) : UnitCircuitQuarter × Fraction.R
   else if position ≤ 3 / 4 then ⟨.third, 4 * position - 2⟩
   else ⟨.fourth, 4 * position - 3⟩
 
+/-- The scalar index of an original phase quarter, in its traversal order. -/
+@[expose] def phaseQuarterIndex : UnitCircuitQuarter → Nat
+  | .first => 0
+  | .second => 1
+  | .third => 2
+  | .fourth => 3
+
+/-- The actual phase selection reads the original interval and the corresponding affine time.
+
+The lower endpoint belongs to the preceding quarter, except for the
+initial quarter. The time equation follows the same selected branch.
+-/
+theorem phaseChart_read (position : Fraction.Rational) (within : position ≤ 1) :
+    let chart := phaseChart position
+    let index := phaseQuarterIndex chart.1
+    (index = 0 ∨ (index : Fraction.Rational) / 4 < position) ∧
+      position ≤ ((index + 1 : Nat) : Fraction.Rational) / 4 ∧
+      chart.2 = 4 * position - (index : Fraction.Rational) := by
+  unfold phaseChart
+  by_cases first : position ≤ 1 / 4
+  · rewrite [ite_eq_left first]
+    exact ⟨Or.inl rfl, first, by change 4 * position = 4 * position - 0; ring1⟩
+  · have pastFirst := Order.Arithmetic.lt_of_not_ge_direct first
+    by_cases second : position ≤ 1 / 2
+    · rewrite [ite_eq_right first, ite_eq_left second]
+      change (1 = 0 ∨ (1 : Fraction.Rational) / 4 < position) ∧
+        position ≤ (2 : Fraction.Rational) / 4 ∧ 4 * position - 1 = 4 * position - 1
+      exact ⟨Or.inr pastFirst, second.trans_eq (by decide +kernel), rfl⟩
+    · have pastSecond := Order.Arithmetic.lt_of_not_ge_direct second
+      by_cases third : position ≤ 3 / 4
+      · rewrite [ite_eq_right first, ite_eq_right second, ite_eq_left third]
+        change (2 = 0 ∨ (2 : Fraction.Rational) / 4 < position) ∧
+          position ≤ (3 : Fraction.Rational) / 4 ∧ 4 * position - 2 = 4 * position - 2
+        exact ⟨Or.inr ((show (2 : Fraction.Rational) / 4 = 1 / 2 by decide +kernel).trans_lt pastSecond),
+          third, rfl⟩
+      · rewrite [ite_eq_right first, ite_eq_right second, ite_eq_right third]
+        change (3 = 0 ∨ (3 : Fraction.Rational) / 4 < position) ∧
+          position ≤ (4 : Fraction.Rational) / 4 ∧ 4 * position - 3 = 4 * position - 3
+        exact ⟨Or.inr (Order.Arithmetic.lt_of_not_ge_direct third), within.trans_eq (by decide +kernel), rfl⟩
+
 /-- Read the exact certified unit vertex on the selected original waist quarter and its retained affine time. -/
 def phase (position : Fraction.Rational) : UnitVertex :=
   let chart := phaseChart position
@@ -76,7 +115,7 @@ theorem phaseChart_inside (position : Fraction.Rational) (inside : 0 ≤ positio
     0 ≤ (phaseChart position).2 ∧ (phaseChart position).2 ≤ 1 := by
   by_cases first : position ≤ 1 / 4
   · unfold phaseChart
-    rewrite [if_pos first]
+    rewrite [ite_eq_left first]
     have actual := chart_bounds (offset := 0) ⟨inside.1, first⟩
       (by decide +kernel : (4 : Fraction.Rational) * 0 - 0 = 0)
       (by decide +kernel : (4 : Fraction.Rational) * (1 / 4) - 0 = 1)
@@ -84,20 +123,20 @@ theorem phaseChart_inside (position : Fraction.Rational) (inside : 0 ≤ positio
       (by change 4 * position - 0 = 4 * position; ring1)) actual
   · by_cases second : position ≤ 1 / 2
     · unfold phaseChart
-      rewrite [if_neg first, if_pos second]
+      rewrite [ite_eq_right first, ite_eq_left second]
       exact chart_bounds
         ⟨(Fraction.Order.Basic.le_total (1 / 4) position).resolve_right first, second⟩
         (by decide +kernel : (4 : Fraction.Rational) * (1 / 4) - 1 = 0)
         (by decide +kernel : (4 : Fraction.Rational) * (1 / 2) - 1 = 1)
     · by_cases third : position ≤ 3 / 4
       · unfold phaseChart
-        rewrite [if_neg first, if_neg second, if_pos third]
+        rewrite [ite_eq_right first, ite_eq_right second, ite_eq_left third]
         exact chart_bounds
           ⟨(Fraction.Order.Basic.le_total (1 / 2) position).resolve_right second, third⟩
           (by decide +kernel : (4 : Fraction.Rational) * (1 / 2) - 2 = 0)
           (by decide +kernel : (4 : Fraction.Rational) * (3 / 4) - 2 = 1)
       · unfold phaseChart
-        rewrite [if_neg first, if_neg second, if_neg third]
+        rewrite [ite_eq_right first, ite_eq_right second, ite_eq_right third]
         exact chart_bounds
           ⟨(Fraction.Order.Basic.le_total (3 / 4) position).resolve_right third, inside.2⟩
           (by decide +kernel : (4 : Fraction.Rational) * (3 / 4) - 3 = 0)
@@ -106,14 +145,14 @@ theorem phaseChart_inside (position : Fraction.Rational) (inside : 0 ≤ positio
 /-- The actual phase begins at the original first quarter's initial unit vertex. -/
 theorem phase_zero : phase 0 = Waist.direction .first 0 := by
   unfold phase phaseChart
-  rewrite [if_pos (by decide +kernel : (0 : Fraction.Rational) ≤ 1 / 4)]
+  rewrite [ite_eq_left (by decide +kernel : (0 : Fraction.Rational) ≤ 1 / 4)]
   change Waist.direction .first (4 * 0) = Waist.direction .first 0
   exact congrArg (Waist.direction .first) (by decide +kernel)
 
 /-- The first retained rational phase seam is the actual first-to-second quarter join. -/
 theorem phase_first_join : phase (1 / 4) = Waist.direction .second 0 := by
   unfold phase phaseChart
-  rewrite [if_pos (Fraction.Order.Basic.le_refl (1 / 4))]
+  rewrite [ite_eq_left (Fraction.Order.Basic.le_refl (1 / 4))]
   change Waist.direction .first (4 * (1 / 4)) = _
   exact (congrArg (Waist.direction .first) (by decide +kernel : (4 : Fraction.Rational) * (1 / 4) = 1)).trans
     Waist.directions_join.1
@@ -121,8 +160,8 @@ theorem phase_first_join : phase (1 / 4) = Waist.direction .second 0 := by
 /-- The second retained rational phase seam is the actual second-to-third quarter join. -/
 theorem phase_second_join : phase (1 / 2) = Waist.direction .third 0 := by
   unfold phase phaseChart
-  rewrite [if_neg (by decide +kernel : ¬ (1 / 2 : Fraction.Rational) ≤ 1 / 4),
-    if_pos (Fraction.Order.Basic.le_refl (1 / 2))]
+  rewrite [ite_eq_right (by decide +kernel : ¬ (1 / 2 : Fraction.Rational) ≤ 1 / 4),
+    ite_eq_left (Fraction.Order.Basic.le_refl (1 / 2))]
   change Waist.direction .second (4 * (1 / 2) - 1) = _
   exact (congrArg (Waist.direction .second)
     (by decide +kernel : (4 : Fraction.Rational) * (1 / 2) - 1 = 1)).trans Waist.directions_join.2.1
@@ -130,9 +169,9 @@ theorem phase_second_join : phase (1 / 2) = Waist.direction .third 0 := by
 /-- The third retained rational phase seam is the actual third-to-fourth quarter join. -/
 theorem phase_third_join : phase (3 / 4) = Waist.direction .fourth 0 := by
   unfold phase phaseChart
-  rewrite [if_neg (by decide +kernel : ¬ (3 / 4 : Fraction.Rational) ≤ 1 / 4),
-    if_neg (by decide +kernel : ¬ (3 / 4 : Fraction.Rational) ≤ 1 / 2),
-    if_pos (Fraction.Order.Basic.le_refl (3 / 4))]
+  rewrite [ite_eq_right (by decide +kernel : ¬ (3 / 4 : Fraction.Rational) ≤ 1 / 4),
+    ite_eq_right (by decide +kernel : ¬ (3 / 4 : Fraction.Rational) ≤ 1 / 2),
+    ite_eq_left (Fraction.Order.Basic.le_refl (3 / 4))]
   change Waist.direction .third (4 * (3 / 4) - 2) = _
   exact (congrArg (Waist.direction .third)
     (by decide +kernel : (4 : Fraction.Rational) * (3 / 4) - 2 = 1)).trans Waist.directions_join.2.2.1
@@ -141,7 +180,7 @@ theorem phase_third_join : phase (3 / 4) = Waist.direction .fourth 0 := by
 theorem phase_first_chart (time : Fraction.Rational) (upper : time ≤ 1 / 4) :
     phase time = Waist.direction .first (4 * time) := by
   unfold phase phaseChart
-  rewrite [if_pos upper]
+  rewrite [ite_eq_left upper]
   rfl
 
 /-- The actual second closed quarter retains the original first cardinal join. -/
@@ -152,7 +191,7 @@ theorem phase_second_chart (time : Fraction.Rational) (inside : 1 / 4 ≤ time �
     rewrite [same, phase_first_join]
     exact congrArg (Waist.direction .second) (by decide +kernel)
   · unfold phase phaseChart
-    rewrite [if_neg first, if_pos inside.2]
+    rewrite [ite_eq_right first, ite_eq_left inside.2]
     rfl
 
 /-- The actual third closed quarter retains the original second cardinal join. -/
@@ -165,7 +204,7 @@ theorem phase_third_chart (time : Fraction.Rational) (inside : 1 / 2 ≤ time �
     rewrite [same, phase_second_join]
     exact congrArg (Waist.direction .third) (by decide +kernel)
   · unfold phase phaseChart
-    rewrite [if_neg notFirst, if_neg second, if_pos inside.2]
+    rewrite [ite_eq_right notFirst, ite_eq_right second, ite_eq_left inside.2]
     rfl
 
 /-- The actual fourth closed quarter retains the original third cardinal join. -/
@@ -180,15 +219,15 @@ theorem phase_fourth_chart (time : Fraction.Rational) (inside : 3 / 4 ≤ time �
     rewrite [same, phase_third_join]
     exact congrArg (Waist.direction .fourth) (by decide +kernel)
   · unfold phase phaseChart
-    rewrite [if_neg notFirst, if_neg notSecond, if_neg third]
+    rewrite [ite_eq_right notFirst, ite_eq_right notSecond, ite_eq_right third]
     rfl
 
 /-- The complete original phase returns to the first quarter's identical initial unit vertex. -/
 theorem phase_one : phase 1 = Waist.direction .first 0 := by
   unfold phase phaseChart
-  rewrite [if_neg (by decide +kernel : ¬ (1 : Fraction.Rational) ≤ 1 / 4),
-    if_neg (by decide +kernel : ¬ (1 : Fraction.Rational) ≤ 1 / 2),
-    if_neg (by decide +kernel : ¬ (1 : Fraction.Rational) ≤ 3 / 4)]
+  rewrite [ite_eq_right (by decide +kernel : ¬ (1 : Fraction.Rational) ≤ 1 / 4),
+    ite_eq_right (by decide +kernel : ¬ (1 : Fraction.Rational) ≤ 1 / 2),
+    ite_eq_right (by decide +kernel : ¬ (1 : Fraction.Rational) ≤ 3 / 4)]
   change Waist.direction .fourth (4 * 1 - 3) = _
   exact (congrArg (Waist.direction .fourth)
     (by decide +kernel : (4 : Fraction.Rational) * 1 - 3 = 1)).trans Waist.directions_join.2.2.2
@@ -334,6 +373,29 @@ theorem annularTwistInverse_minus_normSq {site : Fin 2} {parameter : Canonical} 
     Norm.Basic.normSq (annularTwistInverse point).minus = Norm.Basic.normSq point.minus := by
   unfold annularTwistInverse
   exact Point.rotate_minus_normSq _ _ _
+
+/-- Read the actual conjugate phase in the original inverse twist's first coordinate. -/
+theorem annularTwistInverse_plus {site : Fin 2} {parameter : Canonical} (point : Point site parameter) :
+    (annularTwistInverse point).plus =
+      point.plus * Basic.conj (Twist.phase (Twist.radialParameter site parameter point.plus)).value := by
+  unfold annularTwistInverse
+  exact Point.rotate_plus _ _ _
+
+/-- Read the original phase in that same inverse twist's second coordinate. -/
+theorem annularTwistInverse_minus {site : Fin 2} {parameter : Canonical} (point : Point site parameter) :
+    (annularTwistInverse point).minus =
+      point.minus * (Twist.phase (Twist.radialParameter site parameter point.plus)).value := by
+  unfold annularTwistInverse
+  rewrite [Point.rotate_minus, Basic.conj_conj]
+  rfl
+
+/-- The original inverse twist retains the identical normalized radius used to select its phase. -/
+theorem annularTwistInverse_radialParameter {site : Fin 2} {parameter : Canonical} (point : Point site parameter) :
+    Twist.radialParameter site parameter (annularTwistInverse point).plus =
+      Twist.radialParameter site parameter point.plus := by
+  unfold Twist.radialParameter
+  rewrite [annularTwistInverse_plus_normSq]
+  rfl
 
 /-- The identical original annulus predicate is preserved by the actual twist, without a replacement radial owner. -/
 theorem annularTwist_contains {site : Fin 2} {parameter : Canonical} (point : Point site parameter)

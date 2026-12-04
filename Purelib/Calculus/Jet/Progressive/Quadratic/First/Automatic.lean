@@ -5,7 +5,6 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Calculus.Jet.Progressive.Quadratic.First
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Trigonometric
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Arithmetic
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Reciprocal
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Exponential

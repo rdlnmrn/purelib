@@ -13,23 +13,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Interior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Data.Fin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
-import Purelib.Riemann.RootContinuation.RootPathTransport.RoundTrip
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Tactic.QuotientFreeOmega
 
 /-! # New numerical banks on the two retained regular-leaf connector routes
 

@@ -151,14 +151,15 @@ preparation is repeated to explain the resulting reading.
     (nodes : List Canonical) (expansion : Interpolation.Expansion observed nodes)
     (bounded : ∀ point ∈ nodes, Norm.Basic.normSq point ≤ radius)
     (paid : expansion.Pays (budget.targets scale cap)) : Sampled budget reading gain_eq nodes (cap * inverseNorm) :=
-  match tower, parameters, target, tolerance, budget, nodes with
-  | .constant _ _, .constant _ _ _, _, _, .constant positive, [] =>
-      { realization := Realization.constant reading gain_eq positive, matched := .nil }
-  | .constant _ _, .constant _ _ _, _, _, .constant _, _ :: _ =>
-      False.elim (Nat.noConfusion paid.length)
-  | .step _ _ _, .step _ _, _, _, .step _ _, [] =>
-      False.elim (Nat.noConfusion paid.length)
-  | .step adjunction decreases remaining, .step current next, _, _, .step tail request, point :: points =>
+  match nodes with
+  | [] => by
+    cases budget with
+    | constant positive => exact { realization := Realization.constant reading gain_eq positive, matched := .nil }
+    | step _ _ => exact False.elim (Nat.noConfusion paid.length)
+  | point :: points => by
+    cases budget with
+    | constant _ => exact False.elim (Nat.noConfusion paid.length)
+    | @step _ _ _ _ adjunction decreases remaining _ _ _ _ _ current next tail request =>
       let observation := sourceObservation leading current reading gain_eq inverse inverseEq inverseNorm inverseNormEq
         observed observedEq point (bounded point List.mem_cons_self)
         expansion.first.remainder expansion.first.remainder_eval
@@ -199,8 +200,8 @@ preparation is repeated to explain the resulting reading.
             currentEq).symm ▸ sourcePaid
         have bound := adjunction.root_reading_error_normSq_le current reading.mapZero point cap currentPaid
         exact bound.trans_eq (congrArg (fun value => cap * value) inverseNormEq.symm)
-      { realization, matched := .cons currentBound rest.matched }
-termination_by structural budget
+      exact { realization, matched := .cons currentBound rest.matched }
+termination_by structural nodes
 
 end Sampled
 

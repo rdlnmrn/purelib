@@ -17,7 +17,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Readings.PreparedObservationPoints
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Basic
@@ -67,8 +66,8 @@ private theorem entry_le_sum {count : Nat} (values : Fin count -> Coordinate)
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro entry
   by_cases equal : entry = index
-  · rw [if_pos equal]
-  · rw [if_neg equal]
+  · rw [ite_eq_left equal]
+  · rw [ite_eq_right equal]
     exact nonnegative entry
 
 /-- A constant finite rational sum equals the index count times its value. -/

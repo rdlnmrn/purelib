@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.GCD
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Rational.Bezout.GCD
 public import Purelib.Polynomial.Dense.Rational.Derivative.Degree
 public import Purelib.Polynomial.Dense.Rational.Factorization.Basic
@@ -16,12 +15,10 @@ import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 public import Purelib.Polynomial.Dense.Rational.Squarefree.Locate
 import Purelib.Polynomial.Dense.Rational.Squarefree.Product
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.GroupWithZero.Nat
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)

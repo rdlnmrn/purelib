@@ -27,6 +27,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -234,14 +235,14 @@ def rootEquivalent {polynomial : Polynomial} {box : Box} {model : Model polynomi
       have leftEq : leftLater - 2 + 2 = leftLater := Nat.sub_add_cancel atLeastTwo
       have leftRadius : (model.refine leftLater).bound ≤ allowance := by
         rw [Model.refine_bound]
-        apply (Geometric.Basic.quarterRadius_antitone model.bound_nonnegative
+        apply (quarterRadius_antitone model.bound_nonnegative
           ((Nat.le_add_right firstIndex 2).trans leftOrder)).trans
         exact (Geometric.Search.firstQuarterBelow_accurate model.bound
           model.bound_nonnegative leftStart allowance allowancePositive).le
       have rightRadius : (patch.base.refine lastIndex).bound ≤ allowance := by
         change (patch.base.model.refine lastIndex).bound ≤ allowance
         rw [Model.refine_bound]
-        apply (Geometric.Basic.quarterRadius_antitone patch.base.model.bound_nonnegative
+        apply (quarterRadius_antitone patch.base.model.bound_nonnegative
           lastSearch).trans
         exact (Geometric.Search.firstQuarterBelow_accurate patch.base.model.bound
           patch.base.model.bound_nonnegative 0 allowance allowancePositive).le

@@ -6,10 +6,8 @@ import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.JoinedTrace
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Data.Gaussian.Basic

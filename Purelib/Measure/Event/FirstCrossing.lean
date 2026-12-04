@@ -1,8 +1,5 @@
 module
 import Purelib.Data.Bool.Decide
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Event.Family
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event

@@ -7,6 +7,7 @@ import Purelib.Polynomial.Dense.Gaussian.LinearFactor
 import Purelib.Data.Gaussian.Basic
 import Purelib.System.IO
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Retained zero, nonzero and finite-inconclusive origin decisions -/
 
 namespace TestPurelib.Polynomial.Approximation.Gaussian.Residual.Origin
@@ -32,7 +33,7 @@ private def coarseSource (point : Canonical) : GeometricApproximation :=
       intro earlier later order
       change Data.Gaussian.Norm.Basic.normSq (point - point) ≤ _
       rewrite [Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-      exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide) earlier }
+      exact quarterRadius_nonneg (by decide) earlier }
 
 /-- Retain the original exact channel and polynomial while using that same coarse original observation program. -/
 private def coarseResidual (point : Canonical) : Residual (LinearFactor.linearFactor point)

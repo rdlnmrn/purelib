@@ -3,7 +3,6 @@ public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Incidence
@@ -18,7 +17,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 section
@@ -92,17 +90,7 @@ end Purelib.Geometry.Plane.Reflection.Spread
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §7.5: spread reflection
-
-The proof clears the two finite spread denominators and factors the resulting
-polynomial.  The two factors say respectively that the original lines are
-parallel or that the reflected first line is parallel to the second.  The
-common-point and distinctness hypotheses eliminate the former.
--/
 
 namespace Purelib.Geometry.Plane.Reflection.Spread
 
@@ -303,7 +291,5 @@ theorem spread_reflection [DecidableEq K]
       reflectedContains secondContains
 
 end Purelib.Geometry.Plane.Reflection.Spread
-
-end
 
 end

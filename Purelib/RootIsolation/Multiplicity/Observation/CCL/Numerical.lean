@@ -11,7 +11,6 @@ public import Purelib.RootIsolation.Track.Approximation.Process.Request
 public import Purelib.RootIsolation.Multiplicity.Observation.Index
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

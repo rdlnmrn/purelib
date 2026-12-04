@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnedFra
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -38,14 +37,11 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ReverseSourceRuns
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceRunRefinement
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -55,9 +51,9 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveBounds
 
@@ -193,14 +189,14 @@ theorem resampling_paid (run : ReverseSourceRun acquired data) {requested :
     (Arithmetic.mul_nonneg_direct (by decide : (0 : Coordinate) ≤ 16)
       (Arithmetic.sq_nonneg_direct (BasisSourceCovers.primitiveSlope covers)))
   have equal : 16 * (BasisSourceCovers.primitiveSlope covers)^2 * refinement.width^2 =
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (SourceRunRefinement.sourceRunScale 1 (BasisSourceCovers.primitiveSlope covers)) refinement.depth := by
     have widthSquare : ((1 / 2 : Coordinate)^refinement.depth)^2 =
         (1 / 4 : Coordinate)^refinement.depth := by
       rw [← pow_mul, Nat.mul_comm, pow_mul]
       exact congrArg (fun value : Coordinate => value^refinement.depth)
         (by decide : (1 / 2 : Coordinate)^2 = 1 / 4)
-    rw [refinement.width_eq, widthSquare, Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [refinement.width_eq, widthSquare, quarterRadius_eq_mul_pow]
     unfold SourceRunRefinement.sourceRunScale
     simp only [Nat.cast_one, one_pow, mul_one, -eq_self, -iff_self]
     rfl

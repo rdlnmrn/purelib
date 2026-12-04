@@ -2,13 +2,11 @@ module
 public import Purelib.Data.Nat.Order
 import Purelib.Algebra.Field.Characteristic.Nonzero
 public import Purelib.Algebra.Field.ExplicitField
-import Purelib.Polynomial.Recurrence.Spread.Roots.Five.Radical
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -16,7 +14,7 @@ open Purelib
 open Purelib.Algebra.Field
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 14.3 and 14.4

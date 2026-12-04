@@ -4,25 +4,23 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Domain
 public import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Sampling
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
 
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -55,7 +53,7 @@ structure ChartSamples where
   /-- Later samples have squared difference within the earlier index's scale-four quarter-radius allowance. -/ close : ∀
     {oldIndex newIndex : Nat}, oldIndex ≤ newIndex →
     (value newIndex - value oldIndex) ^ 2 ≤
-      Geometric.Basic.quarterRadius 4 oldIndex
+      quarterRadius 4 oldIndex
 
 constructive_injectivity ChartSamples
 

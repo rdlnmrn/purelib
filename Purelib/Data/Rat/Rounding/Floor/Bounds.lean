@@ -8,7 +8,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact rational floor and reciprocal-ceiling bounds

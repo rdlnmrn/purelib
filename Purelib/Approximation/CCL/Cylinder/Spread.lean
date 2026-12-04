@@ -11,13 +11,10 @@ public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -133,19 +130,6 @@ end
 section
 public section
 
-/-!
-# Joint finite profile of a completed CCL prefix
-
-A completed-block prefix carries two deliberately separate rational data:
-
-* its fair-bit symbolic cylinder weight, calculated from the raw word; and
-* its geometric squared-chordal spread, calculated from block contraction.
-
-Both improve under finite extension, but no theorem identifies them.  A
-finite realization certificate also turns the prefix into an inhabited
-finite observation, without choosing a point from an eventual intersection.
--/
-
 namespace Purelib.Approximation.CCL.Cylinder
 
 /-- Appending completed-block prefixes multiplies their canonical squared-chordal spreads. -/
@@ -173,18 +157,6 @@ end
 
 section
 public section
-
-/-!
-# Concentration of squared-sensitive probes inside one finite CCL cylinder
-
-For a probe satisfying a squared-separation sensitivity estimate, CCL's
-`2^-k` squared-chordal cylinder contraction gives a `factor * 2^-k` second
-moment bound directly.  This is the natural rate for nonconstant Lipschitz
-observables and avoids selecting a square root.
-
-Every statement concerns an explicitly supplied finite distribution and
-finite realization traces.  No measure on an infinite cylinder is formed.
--/
 
 namespace Purelib.Approximation.CCL.Cylinder
 

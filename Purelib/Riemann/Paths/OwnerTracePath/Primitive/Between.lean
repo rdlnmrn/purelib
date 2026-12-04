@@ -2,6 +2,7 @@ module
 
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original primitive tails with two retained endpoint observations
 
 A nonempty original OwnerPath can retain both supplied endpoint Vertex
@@ -16,7 +17,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath.Primitive
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Riemann.Paths.OwnerTraceReadings (Owner)
 

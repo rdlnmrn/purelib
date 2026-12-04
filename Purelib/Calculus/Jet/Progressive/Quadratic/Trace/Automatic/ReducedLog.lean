@@ -11,7 +11,6 @@ import Purelib.Calculus.Jet.Quadratic.Basic
 import Purelib.Calculus.Jet.Quadratic.Exact
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.RationalEmbedding
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Channel
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Channel

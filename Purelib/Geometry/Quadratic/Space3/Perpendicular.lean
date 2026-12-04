@@ -3,16 +3,13 @@ meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Geometry.Quadratic.Space3.NullTransport
 public import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 import Purelib.Algebra.Field.Squares
 

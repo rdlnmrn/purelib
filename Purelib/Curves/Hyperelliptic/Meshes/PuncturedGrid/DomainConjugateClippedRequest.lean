@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds
 
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent

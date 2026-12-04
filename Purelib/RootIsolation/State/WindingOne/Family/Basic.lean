@@ -9,10 +9,8 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Separation.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-import Mathlib.Algebra.GroupWithZero.Nat
 
 open Purelib.Polynomial.Dense.Gaussian.Basic
 

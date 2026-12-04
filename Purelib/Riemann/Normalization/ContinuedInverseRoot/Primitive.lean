@@ -11,12 +11,12 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Approximation.Gaussian.Name.Coherent.Request
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Primitive endpoint readings on an original continued sheet
 
@@ -38,7 +38,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
-open Purelib.Approximation.Rational
 open Purelib.Approximation.Gaussian
 
 variable {polynomial : Coefficients} {count : Nat}
@@ -144,7 +143,7 @@ theorem root_nonzero (reading : PrimitiveReading sample depth model powers) : re
 /-- The cached inverse reading satisfies the original same-depth inverse-root error bound. -/
 theorem inverse_error_le (reading : PrimitiveReading sample depth model powers) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.inverse - reading.root⁻¹) ≤
-      Geometric.Basic.quarterRadius patch.inverseErrorScale depth := by
+      quarterRadius patch.inverseErrorScale depth := by
   rewrite [Norm.Basic.normSq_eq_canonical, reading.inverse_eq]
   have stageReading := congrArg (fun stage : Model polynomial patch.base.box => stage.value.eval point) reading.model_eq
   rewrite [stageReading]
@@ -159,7 +158,7 @@ theorem root_residual_le (reading : PrimitiveReading sample depth model powers) 
 
 /-- The cached inverse-model residual obeys the original model's geometric refinement bound. -/
 theorem residual_le (reading : PrimitiveReading sample depth model powers) (inside : patch.box.Contains point) :
-    Norm.Basic.normSq reading.residual ≤ Geometric.Basic.quarterRadius patch.base.model.bound depth := by
+    Norm.Basic.normSq reading.residual ≤ quarterRadius patch.base.model.bound depth := by
   rewrite [Norm.Basic.normSq_eq_canonical, reading.residual_eq, model.residual_eq]
   have stageReading := congrArg (fun stage : Model polynomial patch.base.box => stage.value.eval point) reading.model_eq
   rewrite [stageReading]
@@ -181,7 +180,7 @@ theorem inverse_norm_le (reading : PrimitiveReading sample depth model powers) (
   rewrite [← identity] at norm
   exact norm.trans (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (add_le_add ((reading.inverse_error_le inside).trans
-      (Geometric.Basic.quarterRadius_le_scale patch.inverseErrorScale_positive.le depth)) reading.inverse_root_norm_le)
+      (quarterRadius_le_scale patch.inverseErrorScale_positive.le depth)) reading.inverse_root_norm_le)
     (by decide))
 
 /-- The same root and original parameter relate the reciprocal reading to the quadratic generator coefficient. -/
@@ -198,7 +197,7 @@ private theorem inverse_generator_difference (root parameter : Canonical) (rootN
 
 /-- The retained ceiling comparing an actual inverse reading with the same root's exact divided generator reading. -/
 @[expose] def generatorBound (_reading : PrimitiveReading sample depth model powers) : Fraction.Rational :=
-  2 * (Geometric.Basic.quarterRadius patch.inverseErrorScale depth +
+  2 * (quarterRadius patch.inverseErrorScale depth +
     patch.rootLower⁻¹ * (relativeRootError depth * sample.parameterNorm) *
       Norm.Basic.normSq ((polynomial.eval point)⁻¹))
 

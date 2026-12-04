@@ -1,4 +1,5 @@
 module
+public import Purelib.System.IO
 import Purelib.Integration.Cell.Source.Exceptional.Piecewise
 import Purelib.Integration.Cell.Source.Exceptional.Region
 import Purelib.Integration.Cell.Source.Exceptional.Region.Builder
@@ -15,6 +16,7 @@ import Purelib.Tactic.Ring
 namespace TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
 
 open Purelib.Approximation
+open Purelib.Computation.Query
 open Purelib.Data.Rat
 open Purelib.Integration
 open Purelib.Integration.SourceFrontier.Exceptional
@@ -63,14 +65,14 @@ private def subdivision : Piecewise.Modulus step where
       by_cases firstBefore : first < 1 / 2
       · by_cases secondBefore : second < 1 / 2
         · unfold step
-          rw [if_pos firstBefore, if_pos secondBefore]
+          rw [ite_eq_left firstBefore, ite_eq_left secondBefore]
         · have after := Fraction.Order.Arithmetic.le_of_not_gt_direct secondBefore
           exact (noHalf ⟨firstBefore.le, after⟩).elim
       · by_cases secondBefore : second < 1 / 2
         · have after := Fraction.Order.Arithmetic.le_of_not_gt_direct firstBefore
           exact (secondBefore.2 (after.trans ordered)).elim
         · unfold step
-          rw [if_neg firstBefore, if_neg secondBefore]
+          rw [ite_eq_right firstBefore, ite_eq_right secondBefore]
     rw [same]
     exact selfVariation (step second) variation positive
 
@@ -187,7 +189,7 @@ private def endpointRegions : Rational.Exceptional.Region.Modulus endpointJump w
       exact firstNonzero (Fraction.Order.Basic.le_antisymm _ _ firstNonpositive lower)
     have same : endpointJump first = endpointJump second := by
       unfold endpointJump
-      rw [if_neg firstNonzero, if_neg secondNonzero]
+      rw [ite_eq_right firstNonzero, ite_eq_right secondNonzero]
     rw [same]
     exact selfVariation (endpointJump second) variation variationPositive
 
@@ -198,15 +200,15 @@ private def endpointIntegrated := Region.Builder.build endpointRegions ⟨8, by 
 example : let request : AccuracyRequest := ⟨8, by decide⟩
     let prepared := Region.Builder.Preparation.prepare endpointRegions request
     let program := Builder.Observation.computation endpointRegions [] request
-    (program.protocol.run (SourceFrontier.Observation.originalReply endpointJump prepared.partition)).value =
+    (program.run (SourceFrontier.Observation.originalReply endpointJump prepared.partition)).value =
       .ok ⟨Region.Builder.buildCached endpointRegions [] request, rfl⟩ :=
   Builder.Observation.computation_original endpointRegions [] ⟨8, by decide⟩
 
 example : let request : AccuracyRequest := ⟨8, by decide⟩
     let prepared := Region.Builder.Preparation.prepare endpointRegions request
     let program := Builder.Observation.computation endpointRegions [] request
-    program.protocol.replayExact
-      (program.protocol.run (SourceFrontier.Observation.originalReply endpointJump prepared.partition)).trace =
+    program.replayExact
+      (program.run (SourceFrontier.Observation.originalReply endpointJump prepared.partition)).trace =
         .ok (.ok ⟨Region.Builder.buildCached endpointRegions [] request, rfl⟩) :=
   Builder.Observation.computation_replay endpointRegions [] ⟨8, by decide⟩
 
@@ -252,9 +254,9 @@ private def isolatedSubdivision : Piecewise.Modulus isolatedCut where
     intro point _ _
     unfold isolatedCut
     by_cases cut : point = 1 / 2
-    · rw [if_pos cut]
+    · rw [ite_eq_left cut]
       decide
-    · rw [if_neg cut]
+    · rw [ite_eq_right cut]
       unfold step
       split <;> decide
   radius := subdivision.radius
@@ -277,7 +279,7 @@ private def isolatedSubdivision : Piecewise.Modulus isolatedCut where
     change isolatedCut first - variation ≤ isolatedCut second ∧
       isolatedCut second ≤ isolatedCut first + variation
     unfold isolatedCut
-    rw [if_neg firstNotCut, if_neg secondNotCut]
+    rw [ite_eq_right firstNotCut, ite_eq_right secondNotCut]
     exact subdivision.variation interval member variation positive first second lower ordered upper avoids small
 
 /-- The actual finite-exception builder integrates the source with its distinct cut value. -/
@@ -287,5 +289,67 @@ example : isolatedCut 0 = 0 ∧ isolatedCut (1 / 2) = 2 ∧ isolatedCut 1 = 1 :=
 
 example : (integralBound isolatedResult.frontier.cells).width < isolatedResult.preparation.request.tolerance :=
   isolatedResult.accurate
+
+/-- Check the actual endpoint-region source, retained bank, rejected tags and exact replay. -/
+public def run : IO Unit := do
+  let request : AccuracyRequest := ⟨8, by decide⟩
+  let prepared := Region.Builder.Preparation.prepare endpointRegions request
+  let oracle := SourceFrontier.Observation.originalReply endpointJump prepared.partition
+  let computation := Builder.Observation.computation endpointRegions [] request
+  let entries := prepared.partition.intervals.attach
+  let exchanges := fun (trace : Basic.Trace (SourceFrontier.Observation.Entry prepared.partition)
+      (SourcePoint endpointJump)) => trace.map fun exchange =>
+    (exchange.query.val.start, exchange.query.val.finish, exchange.reply.point, exchange.reply.reading)
+  let expected := entries.map fun entry =>
+    (entry.val.start, entry.val.finish, entry.val.start, endpointJump entry.val.start)
+  let cells := fun (frontier : SourceFrontier endpointJump) => frontier.cells.map fun cell =>
+    (cell.item.interval.start, cell.item.interval.finish, cell.item.point, cell.item.reading,
+      cell.weight, cell.lower, cell.upper)
+  let execution := computation.run oracle
+  unless decide (exchanges execution.trace = expected ∧ entries.length > 1) do
+    throw (IO.userError "region source changed its actual occurrence order or reply payloads")
+  match execution.value, computation.replayExact execution.trace with
+  | .ok returned, .ok (.ok replayed) =>
+      unless cells returned.val.frontier == cells endpointIntegrated.frontier &&
+          cells replayed.val.frontier == cells endpointIntegrated.frontier do
+        throw (IO.userError "region source changed its returned or replayed range frontier")
+  | _, _ => throw (IO.userError "region source rejected its original source or successful trace")
+  let bank := endpointIntegrated.frontier.cells.map fun cell => cell.item
+  let retained := (Builder.Observation.computation endpointRegions bank request).run oracle
+  unless retained.trace.isEmpty do
+    throw (IO.userError "region source reacquired a saved interval-start reading")
+  match retained.value with
+  | .ok returned =>
+      unless cells returned.val.frontier == cells endpointIntegrated.frontier do
+        throw (IO.userError "region saved bank changed the original frontier")
+  | .error _ => throw (IO.userError "region saved bank was rejected")
+  let wrong := SourcePoint.observe endpointJump ⟨0, 1⟩ 1 (by decide) (by decide)
+  let reject := fun _ => wrong
+  let rejected := computation.run reject
+  unless decide (exchanges rejected.trace =
+      ((entries.take 1).map fun entry => (entry.val.start, entry.val.finish, wrong.point, wrong.reading))) do
+    throw (IO.userError "region source continued after an invalid returned tag")
+  let failed := fun {A : Type} (result : Except (SourceFrontier.Observation.InvalidTag prepared.partition) A) =>
+    match result with
+    | .error invalid => invalid.entry.val.start == 0 && invalid.reported == 1
+    | .ok _ => false
+  unless failed rejected.value do
+    throw (IO.userError "region source lost its original invalid-tag evidence")
+  match computation.replayExact rejected.trace with
+  | .ok result => unless failed result do
+      throw (IO.userError "region replay changed its invalid-tag result")
+  | .error _ => throw (IO.userError "region replay rejected its complete failed trace")
+  let producer := Builder.producer endpointRegions
+  let cached := SourceFrontier.Producer.effectiveBank endpointIntegrated.frontier bank
+  let continued := SourceFrontier.Observation.Continuation.computation prepared.partition producer
+    endpointIntegrated.frontier bank request
+    (Builder.Observation.historyFreshPrepared endpointRegions cached request prepared rfl)
+  let reused := continued.run (fun _ => wrong)
+  unless reused.trace.isEmpty do
+    throw (IO.userError "region continuation reacquired readings for an already accurate saved frontier")
+  match reused.value with
+  | .ok returned => unless cells returned.frontier == cells endpointIntegrated.frontier do
+      throw (IO.userError "region continuation changed its reused saved frontier")
+  | .error _ => throw (IO.userError "region continuation rejected an accurate saved frontier")
 
 end TestPurelib.Integration.Cell.Source.Exceptional.Piecewise

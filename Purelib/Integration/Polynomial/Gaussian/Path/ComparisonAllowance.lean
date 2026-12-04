@@ -91,7 +91,8 @@ theorem comparisonBlock_integralSample (parent :
     (children : Basic.PathModel) :
     (comparisonBlock parent children).integralSample =
       children.integralSample := by
-  unfold comparisonBlock Basic.PathModel.integralSample
+  unfold comparisonBlock
+  simp only [Basic.PathModel.integralSample_eq_foldr]
   induction children.cells with
   | nil => rfl
   | cons child remaining inductionHypothesis =>

@@ -17,7 +17,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive one-bit raw-parser semantics

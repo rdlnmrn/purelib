@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Bool.Decide
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Division.Basic
@@ -42,18 +41,18 @@ theorem signedRemainderChainFuel_affine (origin slope : Fraction.Rational) (nonz
         Basic.Sturm.signedRemainderChainFuel_succ,
         subst_isZero second origin slope nonzero]
       by_cases secondZero : second.isZero = true
-      · rewrite [if_pos secondZero, if_pos secondZero]
+      · rewrite [ite_eq_left secondZero, ite_eq_left secondZero]
         exact Eq.refl _
-      · rewrite [if_neg secondZero, if_neg secondZero]
+      · rewrite [ite_eq_right secondZero, ite_eq_right secondZero]
         dsimp only
         rewrite [subst_remainder first second origin slope nonzero,
           subst_isZero
             (Basic.DensePolynomial.divMod first second).remainder origin slope nonzero]
         by_cases remainderZero :
             (Basic.DensePolynomial.divMod first second).remainder.isZero = true
-        · rewrite [if_pos remainderZero, if_pos remainderZero]
+        · rewrite [ite_eq_left remainderZero, ite_eq_left remainderZero]
           exact Eq.refl _
-        · rewrite [if_neg remainderZero, if_neg remainderZero]
+        · rewrite [ite_eq_right remainderZero, ite_eq_right remainderZero]
           change subst first origin slope ::
               Basic.Sturm.signedRemainderChainFuel fuel
                 (subst second origin slope)

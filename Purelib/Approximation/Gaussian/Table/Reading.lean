@@ -5,7 +5,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Table.Request
 public import Purelib.Data.Gaussian.List.Proximity
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic

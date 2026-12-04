@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Fold.Entry
 public import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 

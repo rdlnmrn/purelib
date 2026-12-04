@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapBound
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Integration.Path.ConjugateIncrementComparison
-import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Riemann.Meshes.FramedPuncturedGrid

@@ -10,17 +10,14 @@ import Purelib.Polynomial.Winding.Box.Power
 import Purelib.Polynomial.Winding.Box.Product
 import Purelib.RootIsolation.Multiplicity.Site.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.Multiplicity.Site.Protection
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Tactic.Ring
 

@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.GCD
-import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Mathlib.Algebra.Ring.Defs

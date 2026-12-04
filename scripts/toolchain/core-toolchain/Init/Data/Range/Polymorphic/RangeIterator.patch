@@ -21,11 +21,11 @@
 +    | none => rewrite [Monadic.step, hn] at h; cases h
 +    | some b =>
 +      by_cases hb : b ≤ it.internalState.upperBound
-+      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [if_pos hb] at h; cases (IterStep.yield.inj h).2; exact ⟨rfl, hb⟩
-+      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [if_neg hb] at h; cases h
++      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [ite_eq_left hb] at h; cases (IterStep.yield.inj h).2; exact ⟨rfl, hb⟩
++      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [ite_eq_right hb] at h; cases h
 +  · rintro ⟨hn, hp⟩
 +    refine ⟨⟨⟨succ? a, it.internalState.upperBound⟩⟩, ?_⟩
-+    change IterStep.yield _ a = Monadic.step it; rewrite [Monadic.step, hn]; dsimp only; rewrite [if_pos hp]; rfl
++    change IterStep.yield _ a = Monadic.step it; rewrite [Monadic.step, hn]; dsimp only; rewrite [ite_eq_left hp]; rfl
  theorem Iterator.isPlausibleOutput_next
      [UpwardEnumerable α] [LE α] [DecidableLE α]
      {it : Iter (α := Rxc.Iterator α) α} (h : it.internalState.next = some a)
@@ -55,7 +55,7 @@
 -      IterStep.yield.injEq, and_true, instIteratorIteratorIdOfUpwardEnumerableOfDecidableLE] -- TODO
 -    simp [h'.1, ← h'.2]
 +    change IterStep.yield it' a = Monadic.step it
-+    rewrite [Monadic.step, h]; dsimp only; rewrite [if_pos hp]
++    rewrite [Monadic.step, h]; dsimp only; rewrite [ite_eq_left hp]
 +    have hstate : it'.internalState = ⟨succ? a, it.internalState.upperBound⟩ := by cases it' with | mk state => cases state; cases hs; cases hb; rfl
 +    exact congrArg (fun state : Rxc.Iterator α => IterStep.yield (IterM.mk state) a) hstate
 +
@@ -175,7 +175,7 @@
 +      apply Or.inl
 +      refine ⟨next, ?_, h'⟩
 +      change IterStep.yield _ next = Monadic.step _
-+      rewrite [Monadic.step]; dsimp only; rewrite [if_pos hu, hs]; rfl
++      rewrite [Monadic.step]; dsimp only; rewrite [ite_eq_left hu, hs]; rfl
  
  private noncomputable def Iterator.instIteratorLoop.loop.wf [UpwardEnumerable α] [LE α] [DecidableLE α]
      [LawfulUpwardEnumerable α] [LawfulUpwardEnumerableLE α]
@@ -200,11 +200,11 @@
 +    | none => rewrite [Monadic.step, hn] at h; cases h
 +    | some b =>
 +      by_cases hb : b < it.internalState.upperBound
-+      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [if_pos hb] at h; cases (IterStep.yield.inj h).2; exact ⟨rfl, hb⟩
-+      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [if_neg hb] at h; cases h
++      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [ite_eq_left hb] at h; cases (IterStep.yield.inj h).2; exact ⟨rfl, hb⟩
++      · rewrite [Monadic.step, hn] at h; dsimp only at h; rewrite [ite_eq_right hb] at h; cases h
 +  · rintro ⟨hn, hp⟩
 +    refine ⟨⟨⟨succ? a, it.internalState.upperBound⟩⟩, ?_⟩
-+    change IterStep.yield _ a = Monadic.step it; rewrite [Monadic.step, hn]; dsimp only; rewrite [if_pos hp]; rfl
++    change IterStep.yield _ a = Monadic.step it; rewrite [Monadic.step, hn]; dsimp only; rewrite [ite_eq_left hp]; rfl
  theorem Iterator.isPlausibleOutput_next
      [UpwardEnumerable α] [LT α] [DecidableLT α]
      {it : Iter (α := Rxo.Iterator α) α} (h : it.internalState.next = some a)
@@ -234,7 +234,7 @@
 -      IterStep.yield.injEq, and_true, instIteratorIteratorIdOfUpwardEnumerableOfDecidableLT] -- TODO
 -    simp [h'.1, ← h'.2]
 +    change IterStep.yield it' a = Monadic.step it
-+    rewrite [Monadic.step, h]; dsimp only; rewrite [if_pos hp]
++    rewrite [Monadic.step, h]; dsimp only; rewrite [ite_eq_left hp]
 +    have hstate : it'.internalState = ⟨succ? a, it.internalState.upperBound⟩ := by cases it' with | mk state => cases state; cases hs; cases hb; rfl
 +    exact congrArg (fun state : Rxo.Iterator α => IterStep.yield (IterM.mk state) a) hstate
 +
@@ -347,7 +347,7 @@
 +      apply Or.inl
 +      refine ⟨next, ?_, h'⟩
 +      change IterStep.yield _ next = Monadic.step _
-+      rewrite [Monadic.step]; dsimp only; rewrite [if_pos hu, hs]; rfl
++      rewrite [Monadic.step]; dsimp only; rewrite [ite_eq_left hu, hs]; rfl
  
  private noncomputable def Iterator.instIteratorLoop.loop.wf [UpwardEnumerable α] [LT α] [DecidableLT α]
      [LawfulUpwardEnumerable α] [LawfulUpwardEnumerableLT α]

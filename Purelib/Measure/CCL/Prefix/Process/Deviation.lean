@@ -6,13 +6,10 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 
 import Purelib.Approximation.Bound.Process
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Process
 public import Purelib.Data.Function.Rat.Distance
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.CCL.Prefix.Process.Enclosure
-import Purelib.Approximation.OneSided.BoundProcess
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -18,10 +18,8 @@ import Purelib.Polynomial.Ascending.Rational.Monomial
 public import Purelib.Polynomial.Ascending.Rational.Nonnegative
 public import Purelib.Polynomial.Ascending.Rational.Truncation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Int.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -190,11 +188,11 @@ A successor monomial has positive degree and contributes zero at the constant
 readback. The initial constant coefficient therefore persists unchanged. -/
 theorem exponential_zero_coefficient : ∀ depth,
     Rational.Basic.coefficient (Taylor.Polynomial.exponential depth) 0 = 1
-  | 0 => by rw [Taylor.Polynomial.exponential, Coefficientwise.coefficient_constant, if_pos rfl]
+  | 0 => by rw [Taylor.Polynomial.exponential, Coefficientwise.coefficient_constant, ite_eq_left rfl]
   | depth + 1 => by
       rw [Taylor.Polynomial.exponential, Rational.Basic.coefficient_add,
         Purelib.Approximation.Gaussian.Exponential.Taylor.Polynomial.exponential_zero_coefficient depth,
-        Monomial.coefficient_monomial, if_neg ((fun same : 0 = depth + 1 => Nat.noConfusion same.symm))]
+        Monomial.coefficient_monomial, ite_eq_right ((fun same : 0 = depth + 1 => Nat.noConfusion same.symm))]
       ring1
 
 /-- Every finite exponential coefficient is a nonnegative rational.

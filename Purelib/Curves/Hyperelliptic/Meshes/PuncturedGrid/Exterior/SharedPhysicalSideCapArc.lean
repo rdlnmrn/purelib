@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FragmentFamilies
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalOwnerRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalSideOwnerRequest
@@ -30,11 +29,9 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedP
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalSideCapArc
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ReverseSideCapArc
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalArcAggregation
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
@@ -47,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -184,7 +180,7 @@ theorem
       secondBank) readings.first_eq readings.second_eq
   cases forward with
   | false =>
-    simp only [PhysicalArcAggregation.physicalArcError, direction, if_neg (by decide : false ≠ true), -eq_self,
+    simp only [PhysicalArcAggregation.physicalArcError, direction, ite_eq_right (by decide : false ≠ true), -eq_self,
       -iff_self]
     exact JoinedFragmentFamily.buildHorizontal_reverse_conjugate_cap_arc
       trace sources sourceFirst sourceLast selected.piece.budget selected.junction.budget
@@ -246,7 +242,7 @@ theorem
     (firstValue trace firstBank) (secondValue trace secondBank) readings.first_eq readings.second_eq
   cases forward with
   | false =>
-    simp only [PhysicalArcAggregation.physicalArcError, direction, if_neg (by decide : false ≠ true), -eq_self,
+    simp only [PhysicalArcAggregation.physicalArcError, direction, ite_eq_right (by decide : false ≠ true), -eq_self,
       -iff_self]
     exact JoinedFragmentFamily.buildVertical_reverse_conjugate_cap_arc
       trace sources sourceFirst sourceLast selected.piece.budget selected.junction.budget

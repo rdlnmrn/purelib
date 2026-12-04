@@ -2,13 +2,11 @@ module
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 public import Purelib.Polynomial.Dense.Rational.Bezout.Factor
 import Purelib.Polynomial.Dense.Rational.Factorization.Basic
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation

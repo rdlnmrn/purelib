@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -77,14 +76,16 @@ variable {cut : PeriodCoordinates.CutBank prepared} (chains :
 /-- Evaluate only coordinates belonging to the retained handle pivots. -/
 def handleValue (weights : HandleCoordinates.CutBank.HandleVector cut) (value
   : Topology.Polygon.Stokes.OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical) : Gaussian :=
-  FiniteSum.Fin.sumFin fun index => if index ∈ Handle.Basic.handleIndices cut.normal.pivots then
-    ((vget weights index : Int) : Gaussian.Basic.Canonical) * chains.cycleValues value index else 0
+  FiniteSum.Fin.sumFin fun index =>
+    @ite Gaussian _ (Handle.Basic.decideHandleIndex cut.normal.pivots index)
+      (((vget weights index : Int) : Gaussian.Basic.Canonical) * chains.cycleValues value index) 0
 
 /-- Keep every unused cycle contribution until its physical readback has been applied. -/
 def radicalValue (weights : HandleCoordinates.CutBank.HandleVector cut) (value
   : Topology.Polygon.Stokes.OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical) : Gaussian :=
-  FiniteSum.Fin.sumFin fun index => if index ∈ Handle.Basic.handleIndices cut.normal.pivots then 0 else
-    ((vget weights index : Int) : Gaussian.Basic.Canonical) * chains.cycleValues value index
+  FiniteSum.Fin.sumFin fun index =>
+    @ite Gaussian _ (Handle.Basic.decideHandleIndex cut.normal.pivots index) 0
+      (((vget weights index : Int) : Gaussian.Basic.Canonical) * chains.cycleValues value index)
 
 /-- The original normal-form cycle reading is the sum of its retained handle and radical contributions. -/
 theorem value_split (weights : HandleCoordinates.CutBank.HandleVector cut)
@@ -96,9 +97,11 @@ theorem value_split (weights : HandleCoordinates.CutBank.HandleVector cut)
   rw [← FiniteSum.Fin.sumFin_add]
   apply FiniteSum.Fin.sumFin_congr
   intro index
-  by_cases used : index ∈ Handle.Basic.handleIndices cut.normal.pivots
-  · rw [if_pos used, if_pos used, add_zero]
-  · rw [if_neg used, if_neg used, zero_add]
+  refine Decidable.byCases (dec := Handle.Basic.decideHandleIndex cut.normal.pivots index) ?_ ?_
+  · intro used
+    rw [ite_eq_left used, ite_eq_left used, add_zero]
+  · intro unused
+    rw [ite_eq_right unused, ite_eq_right unused, zero_add]
 
 /-- This is a physical-boundary sum, not a claimed zero period. -/
 theorem radicalValue_physical (weights :
@@ -106,16 +109,18 @@ theorem radicalValue_physical (weights :
     (value : Topology.Polygon.Stokes.OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical) (anti : ∀ edge,
       value edge.reverse = -value edge) :
     chains.radicalValue weights value = FiniteSum.Fin.sumFin (fun index =>
-      if index ∈ Handle.Basic.handleIndices cut.normal.pivots then 0 else
-        ((vget weights index : Int) : Gaussian.Basic.Canonical) *
+      @ite Gaussian _ (Handle.Basic.decideHandleIndex cut.normal.pivots index) 0
+        (((vget weights index : Int) : Gaussian.Basic.Canonical) *
           Boundary.BoundaryCoordinates.WordCoordinates.combine (vget (chains.physicalCycleRow index))
           (fun column => value (Sewing.VertexSewing.OrientedEdge.map
-            lifted.cutPolygon.patch.cut.vertexLabels (lifted.cutBoundaryWord.alphabet.generators column)))) := by
+            lifted.cutPolygon.patch.cut.vertexLabels (lifted.cutBoundaryWord.alphabet.generators column))))) := by
   apply FiniteSum.Fin.sumFin_congr
   intro index
-  by_cases used : index ∈ Handle.Basic.handleIndices cut.normal.pivots
-  · rw [if_pos used, if_pos used]
-  · rw [if_neg used, if_neg used, chains.unused_cycleValues index used value anti]
+  refine Decidable.byCases (dec := Handle.Basic.decideHandleIndex cut.normal.pivots index) ?_ ?_
+  · intro used
+    rw [ite_eq_left used, ite_eq_left used]
+  · intro unused
+    rw [ite_eq_right unused, ite_eq_right unused, chains.unused_cycleValues index unused value anti]
 
 /-- Combine the old physical remainder with the explicitly retained unused-cycle values. -/
 def aPhysicalValue {index : Fin genus} (row :

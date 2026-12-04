@@ -1,7 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
@@ -51,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -189,12 +185,17 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
       LastEndpointJoin endpoint charts → parents ≠ [] →
       Junction error
   | [], .nil, _, _, _, _, _, _, _, _, nonempty => (nonempty rfl).elim
-  | [_], .cons _ .nil, _, _, _, _, _, _, charts, joined, _ =>
-      Junction.ofJoin joined capSample
-        charts.1.last.evaluated.chart.stage endpointFloor error positive
-  | _ :: _ :: _, .cons _ (.cons _ _), _, _, _, _, _, _, charts, joined, _ =>
-      lastJunction endpoint endpointFloor
-        error positive charts.2 joined (by intro impossible; cases impossible)
+  | [_], .cons _ .nil, _, _, _, _, samples, fine, charts, joined, _ =>
+      let head : FineCharts.AreaRequest.Evaluation fine.1 samples.1 := charts.1
+      let attached : Overlap.Join head.last.request.prepared.coordinates endpoint := joined
+      Junction.ofJoin attached capSample head.last.evaluated.chart.stage endpointFloor error positive
+  | _ :: _ :: _, .cons _ (.cons next remaining), _, _, _, requests, samples, fine, charts, joined, _ =>
+      let retained : FineSamples samples.2 fine.2 := charts.2
+      let attached : LastEndpointJoin endpoint retained := joined
+      lastJunction endpoint endpointFloor error positive
+        (bank := .cons next remaining) (requests := requests.2) (samples := samples.2) (fine := fine.2)
+        retained attached (by intro impossible; cases impossible)
+termination_by structural _ bank _ _ _ _ _ _ _ _ _ => bank
 
 /-- The final retained comparison targets the exact supplied endpoint's chart approximation. -/
 theorem lastJunction_target {point : Normalization.InverseRootPolynomial.Gaussian}

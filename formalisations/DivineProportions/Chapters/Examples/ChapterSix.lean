@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Field.Ratio
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
@@ -15,8 +14,6 @@ import Purelib.Geometry.Triangles.Quadrea.Basic
 import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 import Purelib.NumberTheory.SquareClass.Rational.Nonsquare
 public import Purelib.Algebra.Field.Finite.Eleven
-import Purelib.Data.Rat.Fraction.Compatibility
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field

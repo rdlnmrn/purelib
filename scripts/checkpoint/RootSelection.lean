@@ -1,7 +1,5 @@
 module
 
-import Purelib.System.IO.Reference
-
 public import scripts.checkpoint.CoherentRootSamples
 import scripts.checkpoint.InitialExtraction
 import Purelib.Data.List.DependentProduct
@@ -239,13 +237,14 @@ structure IsolationStopped (input : FTA.Squarefree.Input polynomial) where
 constructive_injectivity IsolationStopped
 
 /-- Restore the original coefficient isolation with one unchanged checkpoint-production policy. -/
-def isolation (input : FTA.Squarefree.Input polynomial) (savedOnly : Bool) (directory : System.FilePath) :
+def isolation (inputControl : WindingCheckpoint.Control IO) (input : FTA.Squarefree.Input polynomial)
+    (savedOnly : Bool) (directory : System.FilePath) :
     IO (Except (IsolationStopped input)
       { value : Exact.Basic.Output polynomial (RootRadius.Box.largeSquareBox polynomial)
         polynomial.natDegree // value = input.isolation }) := do
   let result ← capture <| InitialExtractionCheckpoint.separatedLargeSquare input
-    { savedOnly := savedOnly } { savedOnly := savedOnly }
-    (← RootRefinementCheckpoint.Control.create savedOnly) directory
+    { savedOnly := savedOnly } { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
+    (← RootRefinementCheckpoint.Control.create inputControl savedOnly) directory
   match result with
   | .ok saved => return .ok saved
   | .error error => return .error ⟨input, rfl, directory, error⟩
@@ -266,7 +265,7 @@ consumes its supplied original family reader. Numerical prefix and per-payment
 diagnostics have distinct directories. The continuation receives the complete
 retained nearby record or the first typed pending request with earlier operands.
 -/
-def nearby {α : Type} (preparation : Preparation input source)
+def nearby (inputControl : WindingCheckpoint.Control IO) {α : Type} (preparation : Preparation input source)
     (boxes_eq : preparation.boxes = FTA.Squarefree.Build.BoxFTA.fromIsolation input preparation.boxes.isolation)
     (states : RootStates preparation) (prefixDirectory : System.FilePath)
     {current : Nat} {target : Rational} (request : Request preparation current target)
@@ -274,7 +273,8 @@ def nearby {α : Type} (preparation : Preparation input source)
     (use : Except (Stopped preparation) (Nearby preparation request) → Execution preparation α) :
     Execution preparation α := do
   let columns : ClearanceCheckpoint.Control IO := { savedOnly := preparationSavedOnly }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := preparationSavedOnly }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := preparationSavedOnly }
   let sample := preparation.source.sample request.index
   let seed := Global.Assignment.insideSeed input input.elimination sample
     (preparation.request_inside request) (Preparation.localizationRadius_positive target)
@@ -395,7 +395,7 @@ directories. Preparation policy controls only their seed-band and assignment
 requests; both candidate-owner payments consume the same supplied original
 family readers. The complete comparison retains the preparation and payments.
 -/
-def compare {α : Type} (preparation : Preparation input source)
+def compare (inputControl : WindingCheckpoint.Control IO) {α : Type} (preparation : Preparation input source)
     (boxes_eq : preparation.boxes = FTA.Squarefree.Build.BoxFTA.fromIsolation input preparation.boxes.isolation)
     (states : RootStates preparation) (prefixDirectory : System.FilePath)
     (left right : Nat) (target : Rational) (positive : 0 < target)
@@ -405,7 +405,7 @@ def compare {α : Type} (preparation : Preparation input source)
   have anchorPositive := Field.div_pos_direct preparation.separated.positive
     (by decide : (0 : Rational) < 16)
   let request := preparation.coverage.request 0 (preparation.separated.gap / 16) anchorPositive
-  nearby preparation boxes_eq states prefixDirectory request preparationSavedOnly (join directory "anchor")
+  nearby inputControl preparation boxes_eq states prefixDirectory request preparationSavedOnly (join directory "anchor")
     (join directory "anchor/owner") fun result => do
     match result with
     | .error missing => use (.error missing)
@@ -422,7 +422,8 @@ def compare {α : Type} (preparation : Preparation input source)
           (Field.div_pos_direct positive (by decide : (0 : Rational) < 8))
         let request := preparation.coverage.request (max left selection.anchor.index)
           (min (preparation.separated.gap / 16) (target / 8)) requestPositive
-        nearby preparation boxes_eq states prefixDirectory request preparationSavedOnly (join directory "comparison")
+        nearby inputControl preparation boxes_eq states prefixDirectory request preparationSavedOnly
+          (join directory "comparison")
           (join directory "comparison/owner")
           fun result => do
             match result with
@@ -444,30 +445,31 @@ consume the same supplied original family readers; their I/O policy belongs to
 the caller. The sample uses the actual returned index; failure retains the
 complete comparison.
 -/
-def observe {α : Type} (preparation : Preparation input source)
+def observe (inputControl : WindingCheckpoint.Control IO) {α : Type} (preparation : Preparation input source)
     (boxes_eq : preparation.boxes = FTA.Squarefree.Build.BoxFTA.fromIsolation input preparation.boxes.isolation)
     (states : RootStates preparation) (prefixDirectory : System.FilePath)
     (left right : Nat) (target : Rational) (positive : 0 < target)
     (directory : System.FilePath)
     (use : Except (Stopped preparation) (Observed preparation left right target) → Execution preparation α) :
     Execution preparation α := do
-  compare preparation boxes_eq states prefixDirectory left right target positive true directory fun result => do
-    match result with
-    | .error missing => use (.error missing)
-    | .ok comparison =>
-        let selection := comparison.anchor.selection
-        let restored ← capture <| states selection.anchor.nearby.owner comparison.value.rightIndex
-        match restored with
-        | .error error => use (.error ⟨preparation, rfl, .reading comparison, prefixDirectory, error⟩)
-        | .ok state =>
-            let reading := state.val.box.anchor
-            have reading_eq : reading = selection.root.approximation.sample comparison.value.rightIndex := by
-              have anchor := congrArg (fun state => state.box.anchor)
-                (state.property.trans (selection.root.stateAt_eq comparison.value.rightIndex))
-              have sample := congrArg (fun approximation : Sequence.ApproximationData =>
-                approximation.sample comparison.value.rightIndex) selection.root.approximation_eq
-              exact anchor.trans (sample.trans (CoherentRoot.approximation_sample _ _)).symm
-            use (.ok ⟨preparation, rfl, comparison, state, reading, reading_eq⟩)
+  compare inputControl preparation boxes_eq states prefixDirectory left right target positive true directory
+    fun result => do
+      match result with
+      | .error missing => use (.error missing)
+      | .ok comparison =>
+          let selection := comparison.anchor.selection
+          let restored ← capture <| states selection.anchor.nearby.owner comparison.value.rightIndex
+          match restored with
+          | .error error => use (.error ⟨preparation, rfl, .reading comparison, prefixDirectory, error⟩)
+          | .ok state =>
+              let reading := state.val.box.anchor
+              have reading_eq : reading = selection.root.approximation.sample comparison.value.rightIndex := by
+                have anchor := congrArg (fun state => state.box.anchor)
+                  (state.property.trans (selection.root.stateAt_eq comparison.value.rightIndex))
+                have sample := congrArg (fun approximation : Sequence.ApproximationData =>
+                  approximation.sample comparison.value.rightIndex) selection.root.approximation_eq
+                exact anchor.trans (sample.trans (CoherentRoot.approximation_sample _ _)).symm
+              use (.ok ⟨preparation, rfl, comparison, state, reading, reading_eq⟩)
 
 namespace Multiplicity
 
@@ -552,18 +554,20 @@ The existing dependent occurrence product stores each factor's existing
 owner-indexed entry container. Reads and updates preserve their original
 bounded indices and every other cell. All table entries and later owner
 payments can consume these same readers, including after a loader failure.
+This runtime host adapter allocates storage; the original checked entry
+builders and authentic factor readers remain normal-phase declarations.
 -/
-def stateReaders {entries : List PositiveEntry} {factors : Family entries} (roots : RootFamily factors)
+unsafe def stateReaders {entries : List PositiveEntry} {factors : Family entries} (roots : RootFamily factors)
     (original : ∀ index, factors.get index = Factor.ofEntry (entries.get index))
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
     (directory : System.FilePath) : IO (RootFamily.StateReaders IO roots) := do
-  let retained ← System.IO.mkRef (initialEntries roots)
+  let retained ← IO.mkRef (initialEntries roots)
   return fun index =>
     let factor := factors.get index
     let readFactor : IO (FactorEntries factor) := do
-      return DependentProduct.get entries (← System.IO.Ref.get retained) index
+      return DependentProduct.get entries (← ST.Ref.get retained) index
     let writeFactor : FactorEntries factor → IO Unit := fun values => do
-      System.IO.Ref.modify retained fun bank => DependentProduct.replace entries bank index values
+      ST.Ref.modify retained fun bank => DependentProduct.replace entries bank index values
     factorStateReaders factor (original index) (roots.get index) columns winding
       (join directory s!"factor-{index.val}") readFactor writeFactor
 
@@ -718,17 +722,15 @@ def localizeFactor {entry : PositiveEntry} (factor : Factor entry) (original : f
 
 /-- Restore the original nearby reading of one retained factor's coherent roots using its actual owner payment.
 
-The selected root retains its same original track, prepared refinement policy,
-maximum-one starting floor and three quarter allocations. Its retained state
-reader consumes completed predecessors and returns the entire original
-nearby certificate, including the actual owner and paid sample index. A
-supplied shared reader retains the same state bank used by other requests. -/
-def nearbyFactor {entry : PositiveEntry} (factor : Factor entry) (original : factor = Factor.ofEntry entry)
+The selected root retains its same original track, maximum-one starting floor
+and three quarter allocations. The required authentic state reader consumes
+completed predecessors from its supplied original bank. The checked builder
+returns the complete nearby certificate at that same owner and paid index. -/
+def nearbyFactor {entry : PositiveEntry} (factor : Factor entry) (_original : factor = Factor.ofEntry entry)
     (roots : CoherentRoot.Multiplicity.Realization factor) (sample : Data.Gaussian.Basic.Canonical)
     {epsilon target : Rational} (positive : 0 < target) (small : epsilon ^ 2 < target / 128)
     (localized : Factor.Localized factor sample epsilon)
-    (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
-    (directory : System.FilePath) (states : Option (Realization.StateReaders IO roots) := none) :
+    (directory : System.FilePath) (states : Realization.StateReaders IO roots) :
     IO {value : Sequence.Selection.Nearby roots.approximation sample target //
       value = roots.nearby sample positive small localized} := by
   cases factor with
@@ -739,23 +741,8 @@ def nearbyFactor {entry : PositiveEntry} (factor : Factor entry) (original : fac
           cases localized with
           | higher assigned => exact do
               let input : FTA.Squarefree.Input entry.part.polynomial := ⟨entry.part.squarefree, degree⟩
-              have preparationEq := Factor.higher_preparation_eq entry degree preparation original
-              let track := preparation.boxes.isolation.tracks.get assigned.owner.owner
               let root := roots.get assigned.owner.owner
-              have origin := preparation.track_origin preparationEq track
-                (List.get_mem preparation.boxes.isolation.tracks assigned.owner.owner)
-              have canonical : ∀ current epsilon positive, track.refine current epsilon positive =
-                  Track.Newton.Refinement.refineState input.degreeAtLeastTwo input.squarefree
-                    (preparation.axis.certificate input.nonzero input.degreePositive) current epsilon positive := by
-                intro current epsilon positive
-                exact (origin.refine current epsilon positive).trans
-                  (congrArg (fun certificate => Track.Newton.Refinement.refineState input.degreeAtLeastTwo
-                    input.squarefree certificate current epsilon positive) preparation.elimination_eq)
-              let states ← match states with
-                | some shared => pure (shared assigned.owner.owner)
-                | none =>
-                    CoherentRootCheckpoint.preparedStateReader root input preparation.axis canonical
-                      columns winding (join directory s!"owner-{assigned.owner.owner.val}")
+              let states := states assigned.owner.owner
               have targetPositive := Field.div_pos_direct
                 (Field.div_pos_direct (Field.div_pos_direct positive (by decide)) (by decide)) (by decide)
               let paid ← CoherentRootCheckpoint.ofTargetWithStates root states (join directory "owner-payment")
@@ -773,8 +760,9 @@ def nearbyFactor {entry : PositiveEntry} (factor : Factor entry) (original : fac
 The same original finite factor scan is computed once. Its selected factor,
 complete prepared assignment, actual owner payment and family embedding are
 retained, with equality to the original requested locator and no replacement
-root, changed radius or altered starting floor. An optional shared state bank
-supplies the same selected owner's original refinement states. -/
+root, changed radius or altered starting floor. The required shared state bank
+supplies the selected owner's authenticated original refinement states; this
+operation allocates no mutable cache. -/
 def nearbyPrepared {polynomial : GaussianPolynomial} {channel : Name.Coherent.CoherentNamed}
     (residual : Polynomial.Approximation.Gaussian.Residual polynomial channel)
     (preparation : Preparation polynomial residual.source) (original : preparation = residual.prepareLocalization)
@@ -783,7 +771,7 @@ def nearbyPrepared {polynomial : GaussianPolynomial} {channel : Name.Coherent.Co
     (samples : (index : Nat) → IO {value : Data.Gaussian.Basic.Canonical //
       value = preparation.source.sample index})
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
-    (directory : System.FilePath) (states : Option (RootFamily.StateReaders IO preparation.roots) := none) :
+    (directory : System.FilePath) (states : RootFamily.StateReaders IO preparation.roots) :
     IO {value : Sequence.Selection.Nearby preparation.roots.candidates
       (preparation.source.sample request.index) target // value = request.locate} := do
   let sample ← samples request.index
@@ -805,8 +793,8 @@ def nearbyPrepared {polynomial : GaussianPolynomial} {channel : Name.Coherent.Co
   let complete := preparation.factors.localizeFromFactor sample.val epsilonPositive small selected rfl
     localized.val localized.property
   let nearby ← nearbyFactor factor factorEq (preparation.roots.get selected.index) sample.val request.positive
-    radiusSmall localized.val columns winding (join directory s!"factor-{selected.index.val}")
-    (states.map (fun readers => readers selected.index))
+    radiusSmall localized.val (join directory s!"factor-{selected.index.val}")
+    (states selected.index)
   let embedded := CoherentRoot.Multiplicity.Family.nearbyFromFactor preparation.roots selected.index sample.val
     request.positive radiusSmall localized.val nearby.val nearby.property
   have completeEq := congrArg (fun result : Residual.Multiplicity.Preparation.Localization

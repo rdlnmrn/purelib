@@ -192,7 +192,10 @@ public theorem quarter_joins :
     (quarterPoint .second 1).value = (quarterPoint .third 0).value ∧
     (quarterPoint .third 1).value = (quarterPoint .fourth 0).value ∧
     (quarterPoint .fourth 1).value = (quarterPoint .first 0).value := by
-  decide
+  dsimp only [quarterPoint]
+  rewrite [Stereographic.unitQuarterPoint_one, Stereographic.unitQuarterPoint_zero]
+  dsimp only [unitCircuitMultiplier]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 /-- Ordered original quarter and parameter indices for a positive `extra + 1` cells per quarter. -/
 @[expose] public def indices (extra : Nat) : List (UnitCircuitQuarter × Nat) :=

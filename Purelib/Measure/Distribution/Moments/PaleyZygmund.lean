@@ -3,9 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Expectation

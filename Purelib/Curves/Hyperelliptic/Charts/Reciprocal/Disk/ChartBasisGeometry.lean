@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -24,8 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -45,6 +43,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves
 
 open Purelib.Data.Rat
@@ -134,7 +133,7 @@ theorem basisArcGeometry (evaluated : ChartAreaRequest.AreaRequest.Evaluation
       decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)
   exact actual.trans ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Fraction.Order.Arithmetic.add_le_add_direct le_rfl reading) (by decide)).trans_eq
-    (by simp only [Rational.Geometric.Basic.quarterRadius, Fraction.Field.div_eq_mul_inv_direct]; ring1))
+    (by simp only [quarterRadius, Fraction.Field.div_eq_mul_inv_direct]; ring1))
 
 end AreaRequest.Evaluation
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisGeometry

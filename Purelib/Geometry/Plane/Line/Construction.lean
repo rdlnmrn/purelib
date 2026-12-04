@@ -7,7 +7,6 @@ import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Incidence
 import Purelib.Geometry.Plane.Point.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -129,14 +128,6 @@ end
 end
 
 public section
-
-/-!
-# Divine Proportions, Exercises 3.3–3.10
-
-These line relations and coordinate formulas use only the three displayed
-coefficients of each line.  Parallel directions are related by an explicit
-nonzero scale; no slope quotient or projective representative is selected.
--/
 
 section
 

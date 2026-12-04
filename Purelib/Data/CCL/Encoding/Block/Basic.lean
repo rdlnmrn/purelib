@@ -5,12 +5,9 @@ import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
-import Mathlib.Order.Basic
 meta import Purelib.Elab.Deriving.Repr
 meta import Purelib.Elab.ConstructiveInjectivity
 
-section
-section
 section
 public section
 namespace Purelib.Data.CCL.Encoding.Block.Basic
@@ -24,9 +21,6 @@ deriving @[expose] DecidableEq
 derive_exposed_repr BlockKind
 end Purelib.Data.CCL.Encoding.Block.Basic
 end
-end
-
-end
 
 section
 public section
@@ -38,8 +32,6 @@ end Purelib.Data.CCL.Encoding.Block.Basic
 
 end
 
-section
-section
 section
 public section
 namespace Purelib.Data.CCL.Encoding
@@ -70,9 +62,6 @@ end Block
 derive_exposed_repr Block
 
 end Purelib.Data.CCL.Encoding
-end
-end
-
 end
 
 section
@@ -134,7 +123,6 @@ end
 end
 
 section
-section
 public section
 namespace Purelib.Data.CCL.Encoding.Block.Redundant
 
@@ -150,9 +138,6 @@ derive_exposed_repr BlockKind
 end Purelib.Data.CCL.Encoding.Block.Redundant
 end
 
-end
-
-section
 section
 public section
 namespace Purelib.Data.CCL.Encoding.Block
@@ -183,10 +168,6 @@ derive_exposed_repr Redundant
 end Purelib.Data.CCL.Encoding.Block
 end
 
-end
-
-section
-section
 section
 public section
 namespace Purelib.Data.CCL.Encoding.Block.Basic
@@ -200,12 +181,7 @@ open Purelib.Data.List in
   | block :: remaining => block.word ++ rawWord remaining
 end Purelib.Data.CCL.Encoding.Block.Basic
 end
-end
 
-end
-
-section
-section
 section
 public section
 namespace Purelib.Data.CCL.Encoding.Block.Basic
@@ -218,12 +194,7 @@ open Purelib.Data.CCL.Encoding in
 
 end Purelib.Data.CCL.Encoding.Block.Basic
 end
-end
 
-end
-
-section
-section
 section
 public section
 namespace Purelib.Data.CCL.Encoding.Block.Basic
@@ -232,7 +203,4 @@ open Purelib.Data.CCL.Encoding in
 /-- The raw word of an empty block list is empty. -/
 @[simp] theorem rawWord_nil : rawWord [] = [] := rfl
 end Purelib.Data.CCL.Encoding.Block.Basic
-end
-end
-
 end

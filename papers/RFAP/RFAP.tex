@@ -4519,21 +4519,14 @@ Purelib.Papers.RFAP.Paper.stageThreeResourceCertificate
 From the root of the accompanying source archive, the complete reproducibility
 check is
 \begin{verbatim}
-scripts/run-lake.sh --wfail build
-scripts/run-lake.sh --wfail build PurelibExamples TestPurelib \
-  CCLExamples DivineProportionsExamples \
-  RationalRotationsExamples
-scripts/check-axioms.sh --configured-scripts --full
-scripts/check-nanoda.sh
+scripts/run-lake.sh --wfail build verify
 \end{verbatim}
 The wrapper selects the pinned toolchain with its tracked Core proof repairs.
-The warning-fatal builds check the reusable and publication sources together
-with the retained tests and optional examples.  The full axiom checker also
-builds and audits configured script owners; it requires empty complete
-dependency closures for its selected declarations.  The final command
-independently checks the complete exported proof dependencies from every
-active source module while admitting no axiom declarations.  The repository
-README documents toolchain preparation and the exact audit-root policy.
+The full target builds the reusable and publication sources with the retained
+tests and optional examples. It audits the complete dependency closures of
+selected declarations, including configured script owners, and runs both
+independent modular proof checkers. The repository README documents toolchain
+preparation and the exact audit-root policy.
 
 \small
 \begin{thebibliography}{9}

@@ -99,18 +99,18 @@ theorem restrictParabola_nonzero {outer : Box} (form : HermitianForm) (arc : Box
 theorem guardedRestriction_nonzero {outer : Box} (form : HermitianForm) (arc : Box.Sample.Parabola outer) :
     (form.guardedRestriction arc).isZero = false := by
   by_cases zero : form.IsZero
-  · rewrite [guardedRestriction, if_pos zero]
+  · rewrite [guardedRestriction, ite_eq_left zero]
     exact DensePolynomial.isZero_false_of_eval_ne (x := 0) (by
       rewrite [DensePolynomial.eval_constant]
       exact Fraction.Field.zero_ne_one.symm)
-  · rewrite [guardedRestriction, if_neg zero]
+  · rewrite [guardedRestriction, ite_eq_right zero]
     exact form.restrictParabola_nonzero arc zero
 
 /-- Nonzero guarded evaluation excludes every non-universal Hermitian boundary at the same retained arc sample. -/
 theorem eval_ne_zero_of_guardedRestriction {outer : Box} (form : HermitianForm) (arc : Box.Sample.Parabola outer)
     {parameter : Fraction.Rational} (nonzero : ¬form.IsZero)
     (evaluatesNonzero : (form.guardedRestriction arc).eval parameter ≠ 0) : form.eval (arc.point parameter) ≠ 0 := by
-  rewrite [guardedRestriction, if_neg nonzero, eval_restrictParabola] at evaluatesNonzero
+  rewrite [guardedRestriction, ite_eq_right nonzero, eval_restrictParabola] at evaluatesNonzero
   exact evaluatesNonzero
 
 end Purelib.Geometry.Projective.Hermitian.HermitianForm

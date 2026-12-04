@@ -154,7 +154,7 @@ theorem advance_reused {source : Fraction.Rational → Fraction.Rational}
     (accurate : (integralBound previous.cells).width < request.tolerance) :
     advance producer previous request = .reused request accurate := by
   unfold advance advanceCached advanceWithBank
-  rw [dif_pos accurate]
+  rw [dite_eq_left accurate]
 
 /-- The continuation retains exactly the supplied request. -/
 theorem advance_request {source : Fraction.Rational → Fraction.Rational}
@@ -178,7 +178,7 @@ theorem advanceWithBank_reused {source : Fraction.Rational → Fraction.Rational
     (accurate : (integralBound previous.cells).width < request.tolerance) :
     advanceWithBank producer readBank previous request = .reused request accurate := by
   unfold advanceWithBank
-  rw [dif_pos accurate]
+  rw [dite_eq_left accurate]
 
 /-- Continuation with a deferred bank retains exactly the supplied request. -/
 theorem advanceWithBank_request {source : Fraction.Rational → Fraction.Rational}

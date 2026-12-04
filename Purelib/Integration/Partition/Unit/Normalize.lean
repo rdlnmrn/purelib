@@ -56,7 +56,7 @@ theorem mem_normalize (value : Fraction.Rational) : ∀ cuts,
   | cut :: tail => by
       unfold normalize
       by_cases inside : 0 < cut ∧ cut < 1
-      · rw [if_pos inside]
+      · rw [ite_eq_left inside]
         constructor
         · intro member
           rcases (Sort.Key.mem_insertRational cut value (normalize tail)).mp member with atCut |
@@ -70,7 +70,7 @@ theorem mem_normalize (value : Fraction.Rational) : ∀ cuts,
           rcases Membership.mem_cons.mp member with atCut | inTail
           · exact Or.inl atCut
           · exact Or.inr ((Normalize.mem_normalize value tail).mpr ⟨inTail, bounds⟩)
-      · rw [if_neg inside]
+      · rw [ite_eq_right inside]
         constructor
         · intro member
           have retained := (Normalize.mem_normalize value tail).mp member
@@ -85,13 +85,13 @@ theorem normalize_eq_of_sorted : ∀ {cuts : List Fraction.Rational},
     cuts.Pairwise (· < ·) → (∀ cut ∈ cuts, 0 < cut ∧ cut < 1) → normalize cuts = cuts
   | [], _, _ => rfl
   | head :: tail, sorted, inside => by
-      rw [normalize, if_pos (inside head List.mem_cons_self),
+      rw [normalize, ite_eq_left (inside head List.mem_cons_self),
         Normalize.normalize_eq_of_sorted (List.pairwise_cons.mp sorted).2
           (fun cut member => inside cut (List.mem_cons_of_mem head member))]
       cases tail with
       | nil => rfl
       | cons next rest =>
-          rw [Sort.Key.insertRational, if_pos ((List.pairwise_cons.mp sorted).1 next
+          rw [Sort.Key.insertRational, ite_eq_left ((List.pairwise_cons.mp sorted).1 next
             List.mem_cons_self)]
 
 end

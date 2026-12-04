@@ -15,7 +15,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Weighted.Basic
 
 section
-section
 public section
 
 /-!
@@ -175,19 +174,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Root-free finite Lp bounds
-
-Square roots of rational second moments need not be rational.  The primitive
-L2 quantity here is therefore the exact powered norm `integral (f^2)`.  Its
-Cauchy--Schwarz inequality is stated after squaring, and so remains wholly
-rational and executable.
--/
 
 namespace Purelib.Measure
 namespace Content

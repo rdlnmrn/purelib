@@ -6,6 +6,7 @@ import Purelib.Polynomial.Dense.Power
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Rational.Geometric.Search
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace TestPurelib.Riemann.PrimitiveOverlap
 
 open Purelib.Approximation.Rational.Geometric
@@ -43,7 +44,7 @@ private theorem former_increment {leftIndex rightIndex : Nat}
     (leftLater : index ≤ leftIndex) (rightLater : index ≤ rightIndex) :
     normSq (first.primitive.value.eval finish - first.primitive.value.eval start +
       (second.primitive.value.eval start - second.primitive.value.eval finish)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius budget.scale index :=
+      quarterRadius budget.scale index :=
   budget.increment_le first second edge unflipped index leftLater rightLater
 
 /-- One actual higher-pair selection pays the two retained primitive increments on their original common edge.

@@ -8,9 +8,7 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Init.Prelude
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.ClearSheetContinuation
 

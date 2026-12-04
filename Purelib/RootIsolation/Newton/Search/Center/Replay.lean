@@ -17,7 +17,6 @@ import Purelib.RootIsolation.Refinement.Basic
 import Purelib.RootIsolation.State.Raw
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Geometry.Rational.Box.Budget.Center
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -140,18 +139,18 @@ def prepare : Preparation
         dsimp only [band, Box.Budget.Center.radius] at strict accurate
         unfold Basic.checkCenter
         change (if h : 0 < Box.Budget.Center.radius current.box epsilon center then _ else _) = _
-        rewrite [dif_pos positive, dif_pos strict, dif_neg accurate]
+        rewrite [dite_eq_left positive, dite_eq_left strict, dite_eq_right accurate]
         exact Eq.refl _)
     else .rejected (.containment positive band rfl strict) (by
       dsimp only [band, Box.Budget.Center.radius] at strict
       unfold Basic.checkCenter
       change (if h : 0 < Box.Budget.Center.radius current.box epsilon center then _ else _) = _
-      rewrite [dif_pos positive, dif_neg strict]
+      rewrite [dite_eq_left positive, dite_eq_right strict]
       exact Eq.refl _)
   else .rejected (.nonpositive positive) (by
     unfold Basic.checkCenter
     change (if h : 0 < Box.Budget.Center.radius current.box epsilon center then _ else _) = _
-    exact dif_neg positive)
+    exact dite_eq_right positive)
 
 set_option genInjectivity false in
 /-- The four cached ambient line clearances for one retained pending band.
@@ -218,9 +217,9 @@ def Pending.finish (pending :
       dsimp only [Box.Budget.Center.radius] at bandEq
       unfold Basic.checkCenter
       change _ = (if h : 0 < Box.Budget.Center.radius current.box epsilon center then _ else _)
-      rw [dif_pos pending.positive]
-      simp only [← bandEq, dif_pos pending.strict, dif_pos pending.accurate,
-        dif_pos (index.property.symm.trans four)]
+      rw [dite_eq_left pending.positive]
+      simp only [← bandEq, dite_eq_left pending.strict, dite_eq_left pending.accurate,
+        dite_eq_left (index.property.symm.trans four)]
       dsimp only [result, left, right, bottom, top]
       rw [lines.left_eq, lines.right_eq, lines.bottom_eq, lines.top_eq]
       rcases pending with ⟨positive, band, equation, strict, accurate⟩
@@ -233,8 +232,8 @@ def Pending.finish (pending :
       rw [← index.property]; exact four
     unfold Basic.checkCenter
     change _ = (if h : 0 < Box.Budget.Center.radius current.box epsilon center then _ else _)
-    rw [dif_pos pending.positive]
-    conv_rhs => simp only [← bandEq, dif_pos pending.strict, dif_pos pending.accurate, dif_neg failed])
+    rw [dite_eq_left pending.positive]
+    conv_rhs => simp only [← bandEq, dite_eq_left pending.strict, dite_eq_left pending.accurate, dite_eq_right failed])
 
 end Purelib.RootIsolation.Newton.Search.Center.Replay
 

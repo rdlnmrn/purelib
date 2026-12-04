@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Bool.Decide
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -18,7 +18,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
@@ -29,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
@@ -41,11 +39,9 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CoordinatePolynomial
 import Purelib.Data.Gaussian.Field
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ComparisonBounds
@@ -65,7 +61,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -141,15 +137,15 @@ theorem CoordinatePolynomial.regular_derivative_eq (coordinate : CoordinatePolyn
     rw [← cap.polynomial_eq]
     unfold DensePolynomial.shift
     by_cases zero : cap.polynomial.isZero = true
-    · rw [if_pos zero, DensePolynomial.normalize_eq_zero_of_isZero zero]
+    · rw [ite_eq_left zero, DensePolynomial.normalize_eq_zero_of_isZero zero]
     · have zeroFalse := Data.Bool.Decide.bool_eq_false_of_not_eq_true _ zero
-      rw [zeroFalse, if_neg (show (false : Bool) ≠ true by decide)]
+      rw [zeroFalse, ite_eq_right (show (false : Bool) ≠ true by decide)]
       simp only [-eq_self, -iff_self, List.replicate_zero, Data.List.Append.append_nil]
       rfl
   rw [coordinate.value_eq]
-  simp only [-eq_self, -iff_self, Derivative.eval_derivative_mul, eval_mul,
+  simp only [-eq_self, -iff_self, Polynomial.Dense.Derivative.eval_derivative_mul, eval_mul,
     differentialResidual, polynomials,
-    Derivative.derivative_normalize, DensePolynomial.eval_normalize]
+    Polynomial.Dense.Derivative.derivative_normalize, DensePolynomial.eval_normalize]
   apply Field.mul_right_cancel_of_ne (by decide : (2 : Gaussian) ≠ 0)
   have cancel (value : Gaussian) : half * value * 2 = value := by
     calc

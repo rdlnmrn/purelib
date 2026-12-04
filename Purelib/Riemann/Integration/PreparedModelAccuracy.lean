@@ -3,7 +3,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -41,7 +41,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectParentBlock directParentBlockAtDepth)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement preparedScale preparationDepth)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 open Purelib.Data.Rat in
@@ -99,7 +99,7 @@ structure Budget (movement scale : Coordinate) (preparationDepth : Coordinate �
   /-- The selected depth meets the exact preparation floor for the retained diameter. -/ prepared : preparationDepth
     diameter ≤ depth
   /-- The original scaled spatial-plus-root error is at most the retained target. -/ paid : scale *
-    (Geometric.Basic.quarterRadius movement depth + diameter) ≤ target
+    (quarterRadius movement depth + diameter) ≤ target
 
 constructive_injectivity Budget
 
@@ -117,7 +117,7 @@ floor. The spatial and root terms each consume at most half the original target.
   have diameterPositive : 0 < diameter := Budget.Weighted.allowance_positive halfPositive scaleNonnegative
   let floor := preparationDepth diameter
   let depth := Geometric.Search.firstQuarterBelow movement floor diameter
-  have spatial : Geometric.Basic.quarterRadius movement depth ≤ diameter :=
+  have spatial : quarterRadius movement depth ≤ diameter :=
     (Geometric.Search.firstQuarterBelow_accurate movement movementNonnegative floor diameter diameterPositive).le
   have halfPaid : scale * diameter ≤ target / 2 :=
     Budget.Weighted.mul_allowance_le halfPositive.le scaleNonnegative
@@ -150,7 +150,7 @@ structure Request {parent : CenteredEdge curve differential} (profile : Profile 
   /-- The stored original child-block root diameter equals the retained request diameter. -/ block_diameter :
     block.rootDiameter = diameter
   /-- The original scaled spatial-plus-root error is at most the retained target. -/ paid : profile.scale *
-    (Geometric.Basic.quarterRadius profile.movement depth + diameter) ≤ target
+    (quarterRadius profile.movement depth + diameter) ≤ target
 
 constructive_injectivity Request
 

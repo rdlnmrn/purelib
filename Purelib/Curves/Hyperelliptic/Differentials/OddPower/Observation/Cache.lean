@@ -5,7 +5,6 @@ import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Data.Gaussian.Norm.Reciprocal
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Bounds
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
@@ -77,11 +76,12 @@ theorem allowanceFactor_nonnegative {parameter : Canonical}
     (source : CertifiedSquareRoot.Certificate parameter) {floor : Fraction.Rational} (positive : 0 < floor) :
     0 ≤ allowanceFactor differential point source floor := by
   unfold allowanceFactor
-  exact Order.Arithmetic.add_le_add_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 1)
+  have retained := Order.Arithmetic.add_le_add_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 1)
     (Fraction.Order.Field.div_nonneg_direct
       (Order.Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 16)
         (sensitivity_nonnegative differential point positive))
       (CertifiedSquareRoot.Sampling.radiusDenominator_pos source).le)
+  exact retained
 
 /-- The actual root spread internally pays the original cache observation's computed arithmetic allowance. -/
 theorem errorBound_le_factor {parameter : Canonical} {accuracy : AccuracyRequest}

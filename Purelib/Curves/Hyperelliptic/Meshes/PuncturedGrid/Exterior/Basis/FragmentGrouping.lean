@@ -32,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIn
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -216,10 +215,10 @@ private theorem insert_flatten (item : IndexedFragment retained inputs outer dat
   | nil => rfl
   | cons run rest =>
     if same : item.parent = run.parent then
-      rw [IndexedRun.insert, dif_pos same]
+      rw [IndexedRun.insert, dite_eq_left same]
       rfl
     else
-      rw [IndexedRun.insert, dif_neg same]
+      rw [IndexedRun.insert, dite_eq_right same]
       rfl
 
 /-- Flattening the grouped runs returns every original indexed fragment in exact order.
@@ -250,10 +249,10 @@ private theorem insert_separated (item : IndexedFragment retained inputs outer d
   | nil => exact ⟨True.intro, True.intro⟩
   | cons run rest =>
     if same : item.parent = run.parent then
-      rw [IndexedRun.insert, dif_pos same]
+      rw [IndexedRun.insert, dite_eq_left same]
       exact apart
     else
-      rw [IndexedRun.insert, dif_neg same]
+      rw [IndexedRun.insert, dite_eq_right same]
       exact ⟨same, apart⟩
 
 /-- Adjacent grouped fragment runs have distinct retained parent positions.

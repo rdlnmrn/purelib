@@ -26,11 +26,9 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -41,7 +39,6 @@ import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdges
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

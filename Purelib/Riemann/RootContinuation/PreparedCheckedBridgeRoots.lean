@@ -29,7 +29,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Geometry.Rational.Box.Separation.Certificate
 

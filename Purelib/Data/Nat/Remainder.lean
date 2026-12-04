@@ -13,44 +13,73 @@ private theorem fuel_congr (value divisor firstFuel secondFuel : Nat)
     (positive : 0 < divisor) (firstBound : value < firstFuel)
     (secondBound : value < secondFuel) :
     Nat.modCore.go divisor positive firstFuel value firstBound =
-      Nat.modCore.go divisor positive secondFuel value secondBound := by
+      Nat.modCore.go divisor positive secondFuel value secondBound :=
   match firstFuel, secondFuel with
-  | 0, _ => exact False.elim (Nat.not_lt_zero value firstBound)
-  | _, 0 => exact False.elim (Nat.not_lt_zero value secondBound)
-  | firstFuel + 1, secondFuel + 1 =>
-      rw [Nat.modCore.go, Nat.modCore.go]
-      by_cases retained : divisor ≤ value
-      · rw [dif_pos retained, dif_pos retained]
-        exact fuel_congr (value - divisor) divisor firstFuel secondFuel positive _ _
-      · rw [dif_neg retained, dif_neg retained]
+  | .zero, _ => False.elim (Nat.not_lt_zero value firstBound)
+  | _, .zero => False.elim (Nat.not_lt_zero value secondBound)
+  | .succ firstFuel, .succ secondFuel =>
+    if retained : divisor ≤ value then
+      have step (fuel : Nat) (bound : value < fuel.succ) :
+          Nat.modCore.go divisor positive fuel.succ value bound =
+            Nat.modCore.go divisor positive fuel (value - divisor)
+              (Nat.div_rec_fuel_lemma positive retained bound) :=
+        dite_eq_left retained
+      (step firstFuel firstBound).trans
+        ((fuel_congr (value - divisor) divisor firstFuel secondFuel positive
+          (Nat.div_rec_fuel_lemma positive retained firstBound)
+          (Nat.div_rec_fuel_lemma positive retained secondBound)).trans
+          (step secondFuel secondBound).symm)
+    else
+      have keep (fuel : Nat) (bound : value < fuel.succ) :
+          Nat.modCore.go divisor positive fuel.succ value bound = value :=
+        dite_eq_right retained
+      (keep firstFuel firstBound).trans (keep secondFuel secondBound).symm
 termination_by structural firstFuel
 
 /-- The core remainder procedure subtracts a positive divisor when it fits. -/
 private theorem core_step (value divisor : Nat) : Nat.modCore value divisor =
     if 0 < divisor ∧ divisor ≤ value then Nat.modCore (value - divisor) divisor
-    else value := by
-  unfold Nat.modCore
-  by_cases positive : 0 < divisor
-  · rw [dif_pos positive]
-    by_cases retained : divisor ≤ value
-    · rw [if_pos ⟨positive, retained⟩, dif_pos positive, Nat.modCore.go, dif_pos retained]
-      exact fuel_congr (value - divisor) divisor value (value - divisor + 1) positive _ _
-    · rw [if_neg (fun condition => retained condition.2), Nat.modCore.go, dif_neg retained]
-  · rw [if_neg (fun condition => positive condition.1), dif_neg positive]
+    else value :=
+  if positive : 0 < divisor then
+    have start (x : Nat) : Nat.modCore x divisor =
+        Nat.modCore.go divisor positive x.succ x (Nat.lt_succ_self x) := by
+      delta Nat.modCore
+      exact dite_eq_left positive
+    if retained : divisor ≤ value then
+      have take :
+          Nat.modCore.go divisor positive value.succ value (Nat.lt_succ_self value) =
+            Nat.modCore.go divisor positive value (value - divisor)
+              (Nat.div_rec_fuel_lemma positive retained (Nat.lt_succ_self value)) :=
+        dite_eq_left retained
+      (start value).trans <| take.trans <|
+        (fuel_congr (value - divisor) divisor value (value - divisor).succ positive
+          (Nat.div_rec_fuel_lemma positive retained (Nat.lt_succ_self value))
+          (Nat.lt_succ_self (value - divisor))).trans <|
+          (start (value - divisor)).symm.trans (ite_eq_left ⟨positive, retained⟩).symm
+    else
+      have keep : Nat.modCore.go divisor positive value.succ value (Nat.lt_succ_self value) = value :=
+        dite_eq_right retained
+      (start value).trans <| keep.trans <| (ite_eq_right (fun condition => retained condition.2)).symm
+  else
+    have keep : Nat.modCore value divisor = value := by
+      delta Nat.modCore
+      exact dite_eq_right positive
+    keep.trans (ite_eq_right (fun condition => positive condition.1)).symm
 
 /-- The core subtraction procedure agrees with ordinary natural remainder. -/
-public theorem core_eq (value divisor : Nat) : Nat.modCore value divisor = value % divisor := by
-  cases value with
-  | zero =>
-      rw [core_step]
-      exact if_neg (fun condition => Nat.lt_irrefl 0
-        (Nat.lt_of_lt_of_le condition.1 condition.2))
-  | succ value =>
-      change Nat.modCore (value + 1) divisor = Nat.mod (value + 1) divisor
-      rw [Nat.mod]
-      by_cases retained : divisor ≤ value + 1
-      · rw [if_pos retained]
-      · rw [if_neg retained, core_step, if_neg (fun condition => retained condition.2)]
+public theorem core_eq (value divisor : Nat) : Nat.modCore value divisor = value % divisor :=
+  match value with
+  | .zero =>
+      (core_step 0 divisor).trans
+        (ite_eq_right (fun condition => Nat.lt_irrefl 0
+          (Nat.lt_of_lt_of_le condition.1 condition.2)))
+  | .succ value =>
+      if retained : divisor ≤ value.succ then
+        (ite_eq_left (t := Nat.modCore value.succ divisor) (e := value.succ) retained).symm
+      else
+        ((core_step value.succ divisor).trans
+          (ite_eq_right (fun condition => retained condition.2))).trans
+          (ite_eq_right (t := Nat.modCore value.succ divisor) (e := value.succ) retained).symm
 
 /-- Natural remainder takes one subtraction step exactly when the divisor fits.
 
@@ -67,14 +96,14 @@ The original subtraction procedure takes no step when its divisor is greater
 than the supplied dividend. The equation uses the original total remainder. -/
 public theorem mod_eq_of_lt {value divisor : Nat} (bound : value < divisor) :
     value % divisor = value := by
-  rw [mod_eq, if_neg (fun condition => Nat.not_le_of_gt bound condition.2)]
+  rw [mod_eq, ite_eq_right (fun condition => Nat.not_le_of_gt bound condition.2)]
 
 /-- Subtracting a bounded divisor preserves the natural remainder. -/
 public theorem mod_eq_sub_mod {value divisor : Nat} (retained : divisor ≤ value) :
     value % divisor = (value - divisor) % divisor := by
   cases divisor with
   | zero => rw [Nat.sub_zero]
-  | succ divisor => rw [mod_eq, if_pos ⟨Nat.zero_lt_succ divisor, retained⟩]
+  | succ divisor => rw [mod_eq, ite_eq_left ⟨Nat.zero_lt_succ divisor, retained⟩]
 
 /-- Adding a displayed divisor multiple preserves the natural remainder.
 

@@ -16,19 +16,13 @@ import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
 public import Purelib.Polynomial.Winding.Box.Grid.Central.Selection
 import Purelib.Polynomial.Clearance.Box.Grid.Central.Separation
-import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Band.Basic
-import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Grid.Central.Cell
-import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.RootIsolation.Newton.Band.Basic

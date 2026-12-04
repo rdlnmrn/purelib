@@ -49,7 +49,7 @@ public theorem mem_insertRational (cut value : Rational) : ∀ cuts,
   | head :: tail => by
       unfold insertRational
       by_cases before : cut < head
-      · rewrite [if_pos before]
+      · rewrite [ite_eq_left before]
         constructor
         · intro member
           cases member with
@@ -60,9 +60,9 @@ public theorem mem_insertRational (cut value : Rational) : ∀ cuts,
           · cases atCut
             exact List.Mem.head _
           · exact List.Mem.tail cut old
-      · rewrite [if_neg before]
+      · rewrite [ite_eq_right before]
         by_cases equal : cut = head
-        · rewrite [if_pos equal]
+        · rewrite [ite_eq_left equal]
           constructor
           · exact Or.inr
           · intro member
@@ -71,7 +71,7 @@ public theorem mem_insertRational (cut value : Rational) : ∀ cuts,
               cases atHead
               exact List.Mem.head tail
             · exact old
-        · rewrite [if_neg equal]
+        · rewrite [ite_eq_right equal]
           constructor
           · intro member
             cases member with
@@ -101,7 +101,7 @@ public theorem insertRational_sorted (cut : Rational) : ∀ {cuts},
       cases sorted with
       | cons headRelated tailSorted =>
           by_cases before : cut < head
-          · rewrite [if_pos before]
+          · rewrite [ite_eq_left before]
             apply List.Pairwise.cons
             · intro value member
               cases member with
@@ -112,11 +112,11 @@ public theorem insertRational_sorted (cut : Rational) : ∀ {cuts},
                     fun reverse => before.2
                       (Basic.le_trans head value cut retained.1 reverse)⟩
             · exact List.Pairwise.cons headRelated tailSorted
-          · rewrite [if_neg before]
+          · rewrite [ite_eq_right before]
             by_cases equal : cut = head
-            · rewrite [if_pos equal]
+            · rewrite [ite_eq_left equal]
               exact List.Pairwise.cons headRelated tailSorted
-            · rewrite [if_neg equal]
+            · rewrite [ite_eq_right equal]
               apply List.Pairwise.cons
               · have headLe : head ≤ cut := Arithmetic.le_of_not_gt_direct before
                 have headLess : head < cut :=

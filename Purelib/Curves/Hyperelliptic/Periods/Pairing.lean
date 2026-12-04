@@ -30,15 +30,11 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Path.Gaussian.Lifted.Closed
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
-import Purelib.Integration.Path.Lifted.Model
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.Tactic.QuotientFreeOmega
 

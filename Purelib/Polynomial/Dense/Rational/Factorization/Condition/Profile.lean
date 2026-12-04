@@ -7,13 +7,11 @@ import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Factorization.Basic
 import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Basic
 public import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Split
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

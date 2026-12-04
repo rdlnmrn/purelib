@@ -2,7 +2,6 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Data.List.Membership
 
@@ -47,11 +46,11 @@ public theorem findContainingIndex_sound
   | [], index, _ => Fin.elim0 index
   | head :: tail, index, found => by
       by_cases headContains : (boxOf head).Contains point
-      · rw [findContainingIndex, if_pos headContains] at found
+      · rw [findContainingIndex, ite_eq_left headContains] at found
         have indexZero : index = 0 := Option.some.inj found.symm
         subst index
         exact headContains
-      · rw [findContainingIndex, if_neg headContains] at found
+      · rw [findContainingIndex, ite_eq_right headContains] at found
         cases recursive : findContainingIndex boxOf point tail with
         | none => rw [recursive] at found; contradiction
         | some tailIndex =>
@@ -79,7 +78,7 @@ public theorem findContainingIndex_ne_none_of_exists
   | cons head tail inductionHypothesis =>
       by_cases headContains : (boxOf head).Contains point
       · intro foundNone
-        rw [findContainingIndex, if_pos headContains] at foundNone
+        rw [findContainingIndex, ite_eq_left headContains] at foundNone
         exact Option.some_ne_none 0 foundNone
       · have tailExists : ∃ value ∈ tail,
             (boxOf value).Contains point := by
@@ -89,7 +88,7 @@ public theorem findContainingIndex_ne_none_of_exists
           · exact ⟨value, tailMember, contains⟩
         have recursive := inductionHypothesis tailExists
         intro foundNone
-        rw [findContainingIndex, if_neg headContains] at foundNone
+        rw [findContainingIndex, ite_eq_right headContains] at foundNone
         cases found : findContainingIndex boxOf point tail with
         | none => exact (recursive found).elim
         | some index =>

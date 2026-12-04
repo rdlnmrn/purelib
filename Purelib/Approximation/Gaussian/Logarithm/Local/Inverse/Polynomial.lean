@@ -29,7 +29,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -160,9 +159,9 @@ theorem coefficient_oneMinusSquare_mul_derivative
     (Coefficientwise.coefficientwise_one_mul (Derivative.derivative polynomial)) degree,
     Monomial.coefficient_monomial_mul, Derivative.coefficient_derivative]
   by_cases below : degree < 2
-  · rw [if_pos below, if_pos below]
+  · rw [ite_eq_left below, ite_eq_left below]
     ring1
-  · rw [if_neg below, if_neg below, Derivative.coefficient_derivative]
+  · rw [ite_eq_right below, ite_eq_right below, Derivative.coefficient_derivative]
     rw [show degree - 2 + 1 = degree - 1 by omega]
     ring1
 
@@ -193,7 +192,7 @@ theorem exponentialLocalLog_low_coefficient (depth : Nat) :
         intro limitBound degree degreeBound
         have degreeZero : degree = 0 := Nat.eq_zero_of_le_zero degreeBound
         subst degree
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact exponentialLocalLog_zero_coefficient depth
     | succ limit inductionHypothesis =>
         intro limitBound degree degreeBound
@@ -205,7 +204,7 @@ theorem exponentialLocalLog_low_coefficient (depth : Nat) :
             Nat.le_antisymm degreeBound
               (Nat.succ_le_of_lt (Nat.lt_of_not_ge earlier))
           subst degree
-          rw [if_neg ((fun impossible => Nat.noConfusion impossible))]
+          rw [ite_eq_right ((fun impossible => Nat.noConfusion impossible))]
           have ode := exponentialLocalLog_ode_below depth
             limit
             (Nat.lt_of_succ_le limitBound)
@@ -215,8 +214,8 @@ theorem exponentialLocalLog_low_coefficient (depth : Nat) :
             (Nat.le_refl _)
           by_cases limitZero : limit = 0
           · subst limit
-            rw [if_pos (by decide)] at current
-            rw [if_pos (by decide)] at ode
+            rw [ite_eq_left (by decide)] at current
+            rw [ite_eq_left (by decide)] at ode
             rw [current] at ode
             change Basic.coefficient
               (exponentialLocalLog (2 * depth + 2) depth) 1 =
@@ -230,10 +229,10 @@ theorem exponentialLocalLog_low_coefficient (depth : Nat) :
                         depth) 1 := by ring1
               _ = 2 * 1 := ode
               _ = 2 := by ring1
-          · rw [if_neg limitZero] at current
+          · rw [ite_eq_right limitZero] at current
             by_cases limitOne : limit = 1
             · subst limit
-              rw [if_pos (by decide)] at ode
+              rw [ite_eq_left (by decide)] at ode
               rw [current] at ode
               apply Fraction.Field.mul_right_cancel_of_ne
                 (show (2 : Fraction.Rational) ≠ 0 by decide)
@@ -251,12 +250,12 @@ theorem exponentialLocalLog_low_coefficient (depth : Nat) :
                       | succ predecessor =>
                           exact Nat.succ_le_succ
                             (Nat.succ_le_succ (Nat.zero_le predecessor))
-              rw [if_neg (Nat.not_lt_of_ge atLeastTwo)] at ode
+              rw [ite_eq_right (Nat.not_lt_of_ge atLeastTwo)] at ode
               have previous := inductionHypothesis limitLeMaximum (limit - 1)
                 (Nat.sub_le limit 1)
               have previousPositive : 0 < limit - 1 :=
                 Data.Nat.Subtraction.sub_pos_of_lt atLeastTwo
-              rw [if_neg previousPositive.ne'] at previous
+              rw [ite_eq_right previousPositive.ne'] at previous
               have scaled :
                   ((limit + 1 : Nat) : Fraction.Rational) *
                       Basic.coefficient polynomial (limit + 1) =
@@ -321,10 +320,10 @@ theorem exponentialLocalLog_equalBelow_geometricPrefix (depth : Nat) :
     omega),
     Geometric.geometricPrefix_coefficient]
   by_cases zero : degree = 0
-  · rewrite [if_pos zero, if_pos zero]
+  · rewrite [ite_eq_left zero, ite_eq_left zero]
     exact Eq.refl _
-  · rewrite [if_neg zero, if_neg zero]
-    rw [if_pos (by omega)]
+  · rewrite [ite_eq_right zero, ite_eq_right zero]
+    rw [ite_eq_left (by omega)]
 
 /-- The evaluated composition minus its matching geometric prefix factors as the first omitted power times the retained
 coefficient tail. -/

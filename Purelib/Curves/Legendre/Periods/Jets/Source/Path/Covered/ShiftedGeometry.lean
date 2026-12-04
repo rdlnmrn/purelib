@@ -7,9 +7,9 @@ import Purelib.Riemann.Integration.PreparedCoveredParentLists.Entries
 public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Admission
 import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Comparison
-import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Data.List.OfFn.Basic
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Global shifted geometry on the same original finite signed parent spine
 
 The retained per-parent shifted acquisitions are inputs, not callbacks that
@@ -24,7 +24,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)

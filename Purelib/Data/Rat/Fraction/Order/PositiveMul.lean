@@ -6,7 +6,7 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 20: finite triangle spread rules
@@ -20,6 +20,18 @@ finite field arithmetic.
 namespace Purelib.Data.Rat.Fraction.Order.PositiveMul
 
 open Purelib.Data.Rat
+/-- Multiplication by a positive rational preserves and reflects strict positivity. -/
+public theorem positive_mul_iff_of_positive
+    (factor value : Fraction.Rational) (factorPositive : 0 < factor) :
+    0 < factor * value ↔ 0 < value := by
+  constructor
+  · intro positive
+    have reordered : 0 * factor < value * factor := by
+      rewrite [zero_mul, mul_comm value factor]
+      exact positive
+    exact Fraction.Order.Arithmetic.lt_of_mul_lt_mul_right_direct reordered factorPositive
+  · exact Fraction.Order.Arithmetic.mul_pos_direct factorPositive
+
 /-- Multiplication by a positive rational preserves and reflects nonnegativity. -/
 public theorem nonnegative_mul_iff_of_positive
     (factor value : Rational) (factorPositive : 0 < factor) :

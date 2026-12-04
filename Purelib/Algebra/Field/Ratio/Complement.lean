@@ -5,7 +5,7 @@ import Purelib.Tactic.Ring
 open Purelib.Algebra.Field
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 24: surveying

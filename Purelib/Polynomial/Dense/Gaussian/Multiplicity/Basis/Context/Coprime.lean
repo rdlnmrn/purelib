@@ -8,9 +8,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Product
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Power
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
 

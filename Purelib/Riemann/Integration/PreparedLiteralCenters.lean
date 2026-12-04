@@ -89,7 +89,7 @@ theorem check_rejects {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCu
     (allowance : Coordinate) (tooLarge : allowance < normSq (literal - center.value)) :
     check center literal allowance = none := by
   unfold check
-  rw [dif_neg (not_le_of_gt tooLarge)]
+  rw [dite_eq_right (not_le_of_gt tooLarge)]
 
 /-- Check a literal against the canonical center of the prepared edge. -/
 def canonical? {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus}

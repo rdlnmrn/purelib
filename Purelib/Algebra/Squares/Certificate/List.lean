@@ -2,7 +2,6 @@ module
 
 public import Purelib.Algebra.Field.ExplicitField
 
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra.Field

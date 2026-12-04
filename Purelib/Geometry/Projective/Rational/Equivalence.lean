@@ -3,8 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Geometry.Projective.Line.Basic
 
-import Lean.Elab.Tactic.Omega
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -23,7 +21,7 @@ on the displayed natural measure and decode in explicit constructive rational
 coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Projective.Rational.Equivalence
 

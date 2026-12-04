@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
 public import Purelib.Integration.Cell.Basic
 public import Purelib.Measure.Weighted.Basic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Interval.Basic
 
@@ -15,7 +14,7 @@ nonnegative weight and rational lower and upper values.  No function space,
 partition limit, supremum, or completed integral is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Integration
 

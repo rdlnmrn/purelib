@@ -1,7 +1,5 @@
 module
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -21,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideOccurrenceReadings
-import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
@@ -30,7 +27,6 @@ import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.EndpointComponents
 public import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -40,7 +36,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRem
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic

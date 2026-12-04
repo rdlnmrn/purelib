@@ -10,7 +10,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Init.Prelude
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 

@@ -1,7 +1,6 @@
 module
 import Purelib.Curves.Plane.Conic.Extensionality
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Curves.Plane.Conic.Scale
@@ -18,15 +17,12 @@ import Purelib.Geometry.Plane.Point.Quadrance
 public import Purelib.Geometry.Plane.Reflection.Line
 import Purelib.Geometry.Plane.Reflection.Line.Evaluation
 import Purelib.Geometry.Plane.Reflection.Point
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -45,7 +41,7 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Plane.Reflection
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 15.8 and 15.9
@@ -232,16 +228,7 @@ end Purelib.Curves.Plane.Conic
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 19: tangent lines and conics
-
-Translations, Taylor conics, and tangent lines are retained as explicit
-finite coefficient records.  A non-singular point carries the disjunction
-that one of the two displayed linear coefficients is nonzero, so every line
-construction remains executable and choice-free.
--/
+public section
 
 namespace Purelib.Curves.Plane.Conic
 

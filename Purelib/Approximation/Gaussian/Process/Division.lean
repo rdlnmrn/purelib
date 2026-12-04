@@ -15,7 +15,6 @@ import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Gaussian.Norm
 

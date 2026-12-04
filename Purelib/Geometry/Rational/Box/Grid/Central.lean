@@ -2,7 +2,6 @@ module
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic

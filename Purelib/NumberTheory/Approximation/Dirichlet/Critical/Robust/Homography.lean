@@ -4,7 +4,6 @@ public import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Run.Placemen
 public import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Robust.Violation
 public import Purelib.NumberTheory.Approximation.Best.Cylinder.Stability
 public import Purelib.Data.Rat.List.Minimum
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-!
 # Proper robust neighbourhoods of placed critical runs

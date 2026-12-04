@@ -5,7 +5,7 @@ import Purelib.Algebra.FiniteSum.Fin.Rational
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -26,13 +26,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartCoordinateSteps
 import Purelib.Integration.Path.Dyadic.DyadicSteps
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartFans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPaths
@@ -46,6 +44,7 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Data.Rat.Fraction.Order
@@ -89,11 +88,11 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
   (evaluated : CommonChartBank.ChartRequest.Evaluation request index)
 
 /-- The squared finite dyadic edge count cancels the unit quarter-power radius exactly. -/
-private theorem count_cancel (depth : Nat) : (((2^depth : Nat) : Coordinate)^2) * Basic.quarterRadius
+private theorem count_cancel (depth : Nat) : (((2^depth : Nat) : Coordinate)^2) * quarterRadius
   1 depth = 1 := by
   calc
     _ = ((2^depth : Nat) : Coordinate) *
-        (((2^depth : Nat) : Coordinate) * Basic.quarterRadius 1 depth) := by ring1
+        (((2^depth : Nat) : Coordinate) * quarterRadius 1 depth) := by ring1
     _ = 1 := DyadicCount.dyadic_count_cancel 1 depth
 
 /-- Each original common interval retains exactly the requested dyadic number of chart edges. -/
@@ -108,7 +107,7 @@ theorem chartWidthSquare (i : Fin common.intervals.length) (edge : Fin (request.
       (request.plans.get i).geometry) edge.succ -
       CommonChartSources.SourceChartRequest.Parameter (geometry :=
         (request.plans.get i).geometry) edge.castSucc)^2 =
-    Basic.quarterRadius 1 depth *
+    quarterRadius 1 depth *
       ((CommonChartPreparation.IntervalAt common i).edge.right.parameter -
       (CommonChartPreparation.IntervalAt common i).edge.left.parameter)^2 := open
       Purelib.Integration in by
@@ -124,7 +123,7 @@ theorem chartWidthSquare (i : Fin common.intervals.length) (edge : Fin (request.
 /-- The original allocated coordinate tolerance is bounded by the unit quarter-power radius at the retained depth. -/
 theorem coordinateTolerance_mesh (i : Fin common.intervals.length) :
     CommonChartCoordinateSteps.Evaluation.coordinateTolerance (request := request)
-      i ≤ Basic.quarterRadius 1 depth := by
+      i ≤ quarterRadius 1 depth := by
   let plan := request.plans.get i
   let budget := plan.request.chart.budget
   have magnitude : 0 ≤ plan.request.chart.magnitude :=
@@ -163,16 +162,16 @@ theorem coordinateTolerance_mesh (i : Fin common.intervals.length) :
     rw [chartEdgeCount] at bound
     exact bound
   have multiplied := Arithmetic.mul_le_mul_of_nonneg_right_direct counted
-    (Basic.quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1) depth)
+    (quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1) depth)
   exact (show CommonChartCoordinateSteps.Evaluation.coordinateTolerance (request :=
     request) i =
       ((((2^depth : Nat) : Coordinate)^2) *
         CommonChartCoordinateSteps.Evaluation.coordinateTolerance (request :=
-        request) i) * Basic.quarterRadius 1 depth by
+        request) i) * quarterRadius 1 depth by
         rw [show ((((2^depth : Nat) : Coordinate)^2) *
           CommonChartCoordinateSteps.Evaluation.coordinateTolerance (request :=
-          request) i) * Basic.quarterRadius 1 depth =
-          ((((2^depth : Nat) : Coordinate)^2) * Basic.quarterRadius 1 depth) *
+          request) i) * quarterRadius 1 depth =
+          ((((2^depth : Nat) : Coordinate)^2) * quarterRadius 1 depth) *
             CommonChartCoordinateSteps.Evaluation.coordinateTolerance (request :=
             request) i by ring1,
           count_cancel]; ring1).trans_le
@@ -183,7 +182,7 @@ quarter-power radius. -/
 theorem coordinateStep_geometric (i : Fin common.intervals.length) {slope : Coordinate} (nonnegative : 0 ≤ slope)
     (edge : Fin (request.plans.get i).geometry.tail.length) :
     CommonChartCoordinateSteps.Evaluation.CoordinateStep (request := request) i
-      slope edge ≤ 2 * (slope + 4) * Basic.quarterRadius 1 depth := by
+      slope edge ≤ 2 * (slope + 4) * quarterRadius 1 depth := by
   have width : ((CommonChartPreparation.IntervalAt common i).edge.right.parameter -
     (CommonChartPreparation.IntervalAt common i).edge.left.parameter)^2 ≤ 1 :=
     (Arithmetic.pow_le_pow_direct (Arithmetic.sub_nonneg_direct
@@ -195,7 +194,7 @@ theorem coordinateStep_geometric (i : Fin common.intervals.length) {slope : Coor
   unfold CommonChartCoordinateSteps.Evaluation.CoordinateStep
   rw [chartWidthSquare]
   have main := Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct width (Basic.quarterRadius_nonneg (by
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct width (quarterRadius_nonneg (by
       decide : (0 : Coordinate) ≤ 1) depth)) nonnegative
   have reading := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (coordinateTolerance_mesh (request := request) i) (by
@@ -210,7 +209,7 @@ theorem preparedInterval_geometric {scale : Coordinate} (scaleNonnegative : 0 �
       (i : Fin common.intervals.length) :
     CommonChartCoordinateSteps.Evaluation.PreparedIntervalArcBound (evaluated :=
       evaluated) scale controls i ≤
-      Basic.quarterRadius (4 * scale * ((controls.get i).bounds.slope + 4)^2) depth := by
+      quarterRadius (4 * scale * ((controls.get i).bounds.slope + 4)^2) depth := by
   let slope := (controls.get i).bounds.slope
   have slopeNonnegative : 0 ≤ slope := (controls.get i).bounds.slope_nonnegative
   have stepNonnegative (edge : Fin (request.plans.get i).geometry.tail.length) :
@@ -222,7 +221,7 @@ theorem preparedInterval_geometric {scale : Coordinate} (scaleNonnegative : 0 �
   have terms := FiniteSum.Rational.Order.Positivity.sumFin_mono
     (fun edge => scale * (CommonChartCoordinateSteps.Evaluation.CoordinateStep
       (request := request) i slope edge)^2)
-    (fun _ => scale * (2 * (slope + 4) * Basic.quarterRadius 1 depth)^2)
+    (fun _ => scale * (2 * (slope + 4) * quarterRadius 1 depth)^2)
     (fun edge => Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.pow_le_pow_direct (stepNonnegative edge)
         (coordinateStep_geometric (request := request) i
@@ -235,11 +234,11 @@ theorem preparedInterval_geometric {scale : Coordinate} (scaleNonnegative : 0 �
   apply counted.trans_eq
   rw [chartEdgeCount]
   calc
-    _ = ((((2^depth : Nat) : Coordinate)^2) * Basic.quarterRadius 1 depth) *
-        (4 * scale * (slope + 4)^2 * Basic.quarterRadius 1 depth) := by ring1
+    _ = ((((2^depth : Nat) : Coordinate)^2) * quarterRadius 1 depth) *
+        (4 * scale * (slope + 4)^2 * quarterRadius 1 depth) := by ring1
     _ = _ := by
       rw [count_cancel];
-      simp only [Basic.quarterRadius_eq_mul_pow, -eq_self, -iff_self];
+      simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self];
       dsimp only [slope, -eq_self, -iff_self];
       ring1
 
@@ -277,7 +276,7 @@ structure GeometricArcBound
   /-- The retained geometric scale is nonnegative. -/ nonnegative : 0 ≤ scale
   /-- The cached quarter-geometric error ceiling at the original depth. -/ bound : Coordinate
   /-- The ceiling equals the quarter-power radius of the retained scale. -/ bound_eq : bound =
-    Basic.quarterRadius scale depth
+    quarterRadius scale depth
   /-- The geometric ceiling dominates the original prepared arc bound. -/ dominates : ceiling.bound ≤ bound
 
 constructive_injectivity GeometricArcBound
@@ -301,20 +300,20 @@ paid in the cached scale, and the original edge count has cancelled. -/
     (FiniteSum.Rational.Order.weight_sum_nonnegative _ (fun _ => Arithmetic.mul_nonneg_direct
       (Arithmetic.mul_nonneg_direct (by decide) preparedNonnegative)
       (Arithmetic.sq_nonneg_direct _)))
-  refine ⟨scale, rfl, nonnegative, Basic.quarterRadius scale depth, rfl, ?_⟩
+  refine ⟨scale, rfl, nonnegative, quarterRadius scale depth, rfl, ?_⟩
   rw [ceiling.bound_eq]
   have localBounds := FiniteSum.Rational.Order.Positivity.sumFin_mono
     (fun i => Data.Vector.get ceiling.intervals i)
-    (fun i => Basic.quarterRadius (4 * prepared.scale * ((ceiling.controls.get i).bounds.slope +
+    (fun i => quarterRadius (4 * prepared.scale * ((ceiling.controls.get i).bounds.slope +
       4)^2) depth)
     (fun i => (ceiling.intervals_eq i).trans_le
       (preparedInterval_geometric (evaluated :=
       evaluated) preparedNonnegative ceiling.controls i))
   apply (Arithmetic.mul_le_mul_of_nonneg_left_direct localBounds (Fraction.Cast.Order.natCast_le_direct
     (Nat.zero_le _))).trans_eq
-  have expanded := FiniteSum.Fin.sumFin_congr (fun i => Basic.quarterRadius_eq_mul_pow
+  have expanded := FiniteSum.Fin.sumFin_congr (fun i => quarterRadius_eq_mul_pow
     (4 * prepared.scale * ((ceiling.controls.get i).bounds.slope + 4)^2) depth)
-  rw [expanded, FiniteSum.Fin.sumFin_mul_right, Basic.quarterRadius_eq_mul_pow]
+  rw [expanded, FiniteSum.Fin.sumFin_mul_right, quarterRadius_eq_mul_pow]
   dsimp only [scale, GeometricArcScale, -eq_self,
     -iff_self]
   ring1

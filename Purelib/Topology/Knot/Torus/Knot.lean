@@ -9,7 +9,6 @@ import Purelib.Topology.Knot.Braid.PositiveBand.Cycle
 import Purelib.Topology.Knot.Braid.Word.Power
 public import Purelib.Topology.Knot.Torus.Basic
 import Purelib.Topology.Knot.Closure.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Fin.Bijection.Basic
 
@@ -24,7 +23,7 @@ open Purelib.Topology.Knot.Braid
 open Purelib.Topology.Knot.Braid.PositiveBand
 
 section
-@[expose] public section
+public section
 
 /-!
 # Coprime torus braids close to knots

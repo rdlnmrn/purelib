@@ -2,7 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 import Purelib.Approximation.Gaussian.Exponential.Taylor.Integral
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.RationalEmbedding.Bounds
 public import Purelib.Integration.Exponential.Polynomial.Source
 public import Purelib.Integration.Partition.Affine
@@ -16,11 +16,11 @@ import Purelib.Integration.Partition.Interval
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Polynomial.Gaussian.Partition (Child)
 
 section
@@ -39,7 +39,6 @@ nonempty, and the general constructor supports every displayed unit parameter.
 namespace Purelib.Integration.Exponential.Cell.Observation
 
 open Purelib.Approximation.Gaussian in
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Exponential in
@@ -56,7 +55,7 @@ def observation {depth : Nat} (child :
     (localParameter : Fraction.Rational) (nonnegative : 0 ≤ localParameter)
     (bounded : localParameter ≤ 1) (extraDepth : Nat) :
     Basic.LocalObservation child.restriction.polynomial
-      (Geometric.Basic.quarterRadius 10 depth) :=
+      (quarterRadius 10 depth) :=
   let reading := Exponential.Horner.Sample.sample (RationalEmbedding.parameter (Affine.sourceParameter child.interval
     localParameter))
     (depth + extraDepth + 1)
@@ -86,7 +85,6 @@ def observation {depth : Nat} (child :
       rw [Norm.Basic.normSq_eq_canonical] at scalar
       exact scalar }
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Exponential in
 open Purelib.Integration.Polynomial in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
@@ -101,8 +99,8 @@ def cell {depth : Nat} (child :
   { start := (Polynomial.Source.source depth).point child.interval.start
     finish := (Polynomial.Source.source depth).point child.interval.finish
     polynomial := child.restriction.polynomial
-    localAllowance := Geometric.Basic.quarterRadius 10 depth
-    localAllowance_nonneg := Geometric.Basic.quarterRadius_nonneg (by decide) depth
+    localAllowance := quarterRadius 10 depth
+    localAllowance_nonneg := quarterRadius_nonneg (by decide) depth
     observations := [observation child valid 0 (by decide) (by decide) extraDepth,
       observation child valid 1 (by decide) (by decide) extraDepth] }
 

@@ -10,14 +10,12 @@ import Purelib.Data.Rat.Rounding.Floor.Bounds
 import Purelib.Data.List.Membership
 public import Purelib.Integration.Partition.Length
 import Purelib.Integration.Partition.Unit.Normalize
+import Purelib.Integration.Partition.Interval
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.NatCast
 public import Purelib.CCL.Progressive.IntegrationPrograms
 import Purelib.Data.List.Range.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Integration.Exponential.Geometry.Policy
-import Purelib.Integration.Partition.QuadraticWeight
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -171,6 +169,17 @@ theorem point_step (denominator start : Nat) :
   rw [NatCast.add, Nat.cast_one]
   simp only [Field.ExplicitField.div_eq_mul_inv]
   ring1
+
+section
+open Purelib.Integration.Partition
+/-- The original unit interval retains the uniform grid's zero and terminal points. -/
+def unitInterval : Interval := ⟨point 1 0, point 1 1⟩
+
+/-- Both actual grid endpoints of the initial unit interval read zero and one. -/
+theorem unitInterval_endpoints : unitInterval.start = 0 ∧ unitInterval.finish = 1 :=
+  ⟨point_zero 1, point_self (denominator := 1) (by decide)⟩
+
+end
 
 section
 open Purelib

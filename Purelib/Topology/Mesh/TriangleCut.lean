@@ -2,10 +2,9 @@ module
 
 public import Purelib.Topology.Surface.Cut.Patch
 public import Purelib.Topology.Mesh.TriangleSourceUniqueness
-import Purelib.Topology.Surface.Sewing.PolygonSewing
-import Purelib.Data.List.Map
+public import Purelib.Topology.Surface.Sewing.PolygonSewing
 import Purelib.Data.List.Membership
-import Purelib.Topology.Surface.Sewing.VertexSewing
+public import Purelib.Topology.Surface.Sewing.VertexSewing
 
 /-! # The original sewn patch for a triangle cut on two incident sides
 
@@ -27,7 +26,7 @@ open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes (BoundarySplit)
 
 /-- The three actual child faces on the five retained ordered cut slots. -/
-def faces : Fin 3 → OrientedTriangle 5 :=
+@[expose] def faces : Fin 3 → OrientedTriangle 5 :=
   Fin.cases ⟨0, 1, 4⟩ (Fin.cases ⟨1, 2, 3⟩ (Fin.cases ⟨1, 3, 4⟩ Fin.elim0))
 
 /-- The first child retains the original apex and both computed side cuts. -/
@@ -40,26 +39,26 @@ theorem faces_one : faces 1 = ⟨1, 2, 3⟩ := by rfl
 theorem faces_two : faces 2 = ⟨1, 3, 4⟩ := by rfl
 
 /-- Select the second child's last side, from the third corner to the first cut. -/
-private def secondSeam : BoundarySplit (faces 1).boundary :=
+@[expose] def secondSeam : BoundarySplit (faces 1).boundary :=
   ⟨[⟨1, 2⟩, ⟨2, 3⟩], ⟨3, 1⟩, [], rfl⟩
 
 /-- Select the third child's first side, the literal reverse of that same seam. -/
-private def thirdSeam : BoundarySplit (faces 2).boundary :=
+@[expose] def thirdSeam : BoundarySplit (faces 2).boundary :=
   ⟨[], ⟨1, 3⟩, [⟨3, 4⟩, ⟨4, 1⟩], rfl⟩
 
 /-- Retain the existing sewn quadrilateral on the side opposite the original apex. -/
-private def opposite : CutPatch faces [1, 2] [⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩, ⟨4, 1⟩] :=
+@[expose] def opposite : CutPatch faces [1, 2] [⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩, ⟨4, 1⟩] :=
   let second := CutPatch.triangle faces 1
   let third := CutPatch.triangle faces 2
   let seam := CutPatch.Seam.build second third secondSeam thirdSeam
   CutPatch.sew second third secondSeam thirdSeam rfl seam
 
 /-- Select the first child's cut-to-cut side. -/
-private def apexSeam : BoundarySplit (faces 0).boundary :=
+@[expose] def apexSeam : BoundarySplit (faces 0).boundary :=
   ⟨[⟨0, 1⟩], ⟨1, 4⟩, [⟨4, 0⟩], rfl⟩
 
 /-- Select its actual opposite occurrence on the retained other two children. -/
-private def oppositeSeam : BoundarySplit (count := 5) [⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩, ⟨4, 1⟩] :=
+@[expose] def oppositeSeam : BoundarySplit (count := 5) [⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩, ⟨4, 1⟩] :=
   ⟨[⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩], ⟨4, 1⟩, [], rfl⟩
 
 /-- The exact original subdivided perimeter, starting at the second cut occurrence.
@@ -67,14 +66,14 @@ private def oppositeSeam : BoundarySplit (count := 5) [⟨1, 2⟩, ⟨2, 3⟩, �
 The cyclic order is second-cut/apex/first-cut/second-corner/third-corner.
 Both split old sides retain their literal ordered sub-occurrences.
 -/
-def boundary : List (OrientedEdge 5) :=
+@[expose] def boundary : List (OrientedEdge 5) :=
   [⟨4, 0⟩, ⟨0, 1⟩, ⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩]
 
 /-- The exact five displayed perimeter occurrences are retained in that cyclic order. -/
 theorem perimeter_eq : boundary = [⟨4, 0⟩, ⟨0, 1⟩, ⟨1, 2⟩, ⟨2, 3⟩, ⟨3, 4⟩] := by rfl
 
 /-- Original source-face/corner occurrences for the five subdivided exterior sides. -/
-def sources : List (SourceEdge 3) :=
+@[expose] def sources : List (SourceEdge 3) :=
   [⟨0, 2, 0⟩, ⟨0, 0, 1⟩, ⟨1, 0, 1⟩, ⟨1, 1, 2⟩, ⟨2, 1, 2⟩]
 
 /-- Every retained exterior source is a positive occurrence of its actual refined child face. -/
@@ -106,7 +105,7 @@ The original triangle constructors and two cached seam occurrences supply
 all incidence and closed-boundary fields. Coordinate geometry, root lift
 and primitive values are separate; no final patch certificate is an input.
 -/
-def build : CutPatch faces [0, 1, 2] boundary :=
+@[expose] def build : CutPatch faces [0, 1, 2] boundary :=
   let first := CutPatch.triangle faces 0
   let rest := opposite
   let seam := CutPatch.Seam.build first rest apexSeam oppositeSeam
@@ -124,7 +123,7 @@ theorem boundary_eq : build.boundary.map (VertexSewing.OrientedEdge.map build.ve
 theorem seams_eq : build.seams.map (VertexSewing.OrientedEdge.map build.vertexLabels) = [⟨1, 4⟩, ⟨3, 1⟩] := by rfl
 
 /-- The two actual opposite child-source occurrences at each ordered internal seam. -/
-def seamSources : Fin 2 → SourceEdge 3 × SourceEdge 3 :=
+@[expose] def seamSources : Fin 2 → SourceEdge 3 × SourceEdge 3 :=
   Fin.cases (⟨0, 1, 2⟩, ⟨2, 2, 0⟩)
     (Fin.cases (⟨1, 2, 0⟩, ⟨2, 0, 1⟩) Fin.elim0)
 

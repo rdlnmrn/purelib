@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Parameter
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Geometry.Rational.Box.Square.Centered.Norm
@@ -104,6 +102,8 @@ theorem targetMargin_positive (samples : Samples layer regular increment admitte
 theorem sumMargin_positive (samples : Samples layer regular increment admitted nonzero) : 0 < samples.sumMargin :=
   samples.sourceMargin_positive
 
+attribute [local irreducible] sourceMargin targetMargin in
+include regular admitted nonzero in
 /-- The two inverse geometric floors provide a nonnegative common reciprocal-quadrance budget. -/
 theorem inverseBudget_nonnegative (samples : Samples layer regular increment admitted nonzero) :
     0 ≤ samples.sourceMargin⁻¹ + samples.targetMargin⁻¹ :=

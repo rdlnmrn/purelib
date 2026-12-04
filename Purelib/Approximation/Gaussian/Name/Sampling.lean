@@ -4,18 +4,15 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Process.Sampling
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Gaussian.Basic
@@ -24,6 +21,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
@@ -77,7 +75,7 @@ theorem inputSample_later_close (input : Named)
     {oldIndex newIndex : Nat} (order : oldIndex ≤ newIndex) :
     Data.Gaussian.Norm.Basic.normSq (ComplexLog.inputSample input newIndex
       - ComplexLog.inputSample input oldIndex) ≤
-      Basic.quarterRadius 4 oldIndex :=
+      quarterRadius 4 oldIndex :=
   Process.Sampling.witnessAt_later_close
     input.process input.state order
 end Purelib.Approximation.Gaussian.Name.Sampling
@@ -170,9 +168,9 @@ allowances. -/
 def approximation (name : Named) :
   ApproximationData where
   sample := Process.Sampling.witnessAt name.process name.state
-  radiusSq := Basic.quarterRadius 4
+  radiusSq := quarterRadius 4
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg (by decide)
+    quarterRadius_nonneg (by decide)
   later_close := Process.Sampling.witnessAt_later_close name.process name.state
   refineIndex current target _ :=
     Search.firstQuarterBelow 4 current target

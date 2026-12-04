@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
@@ -10,15 +9,13 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Stability
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Product and finite-sample total variation bounds

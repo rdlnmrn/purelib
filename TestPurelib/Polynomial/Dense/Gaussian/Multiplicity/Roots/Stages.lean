@@ -148,7 +148,7 @@ private def check (completed : Prepared input) : IO Unit := do
         (bank.block first).multiplicity == origin.context.focus.multiplicity do
       throw (IO.userError "actual Bank origin lost its original position or context multiplicity")
     for second in blockIndices do
-      if first != second then
+      if first.val != second.val then
         unless decide (((bank.block first).point - (bank.block second).point) *
             bank.differenceInverses first second = 1) do
           throw (IO.userError "actual original Bank difference matrix failed")
@@ -158,7 +158,7 @@ private def check (completed : Prepared input) : IO Unit := do
     let jets := DependentProduct.get retained.prepared.indices retained.jets position
     for first in rootsIndices do
       for second in rootsIndices do
-        if first != second then
+        if first.val != second.val then
           let inverse := (jets.pairs.get first second).inverse
           unless decide (((roots.get first).point - (roots.get second).point) * inverse = 1) do
             throw (IO.userError "actual original squarefree first-jet difference inverse failed")

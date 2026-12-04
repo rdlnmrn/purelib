@@ -36,7 +36,7 @@ open Purelib.Data.Gaussian.Scale (scale scale_sub)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Vector (map zipWith)
-open Purelib.Data.Vector.Basic (map_apply vector_ext zipWith_apply)
+open Purelib.Data.Vector.Basic (map_apply vector_ext vectorOfFn vectorOfFn_apply zipWith_apply)
 open Purelib.LinearAlgebra
 open Purelib.LinearAlgebra.Gaussian
 
@@ -330,6 +330,31 @@ private theorem local_error_le {size : Nat} (coefficients : Matrix Canonical siz
         ((width + 1) / width) * Norm.vector remainder :=
       Order.Arithmetic.add_le_add_right_direct paid _
     _ = _ := by unfold growth; ring1
+
+/-- The original Euler defect controls the next sample's quadrance from the current sample.
+
+This specializes the same local error bound to the identically zero
+homogeneous trace, reusing the computed growth and the same defect.
+-/
+theorem sample_norm_le {size : Nat} (coefficients : Matrix Canonical size) (width : Rational)
+    (positive : 0 < width) (current next : Vec Canonical size) :
+    Norm.vector next ≤ (1 + growth coefficients width) * Norm.vector current +
+      ((width + 1) / width) * Norm.vector (defect coefficients width current next) := by
+  let zero := vectorOfFn (fun _ : Fin size => (0 : Canonical))
+  have action : Matrix.Multiplication.matrixVector coefficients zero = zero :=
+    Matrix.Multiplication.matrixVector_zero coefficients
+  have stepZero : step coefficients width zero = zero :=
+    step_eq_of_action_zero coefficients width zero (fun row =>
+      (congrArg (fun values : Vec Canonical size => values row) action).trans (vectorOfFn_apply _ row))
+  have subtraction (values : Vec Canonical size) :
+      Norm.vector (zipWith (· - ·) values zero) = Norm.vector values :=
+    Norm.vector_congr _ _ (fun row => by
+      rw [zipWith_apply]
+      unfold zero
+      rw [vectorOfFn_apply, Data.Gaussian.Basic.sub_zero])
+  have paid := local_error_le coefficients width positive current next zero
+  rw [stepZero, subtraction next, subtraction current] at paid
+  exact paid
 
 /-- Local fourth-order quadrance defects give a finite whole-trace stability bound independent of the step count.
 

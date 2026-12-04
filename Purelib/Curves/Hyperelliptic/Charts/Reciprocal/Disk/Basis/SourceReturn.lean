@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPla
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedRestoration
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationBudget
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs
@@ -29,11 +28,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
@@ -117,6 +113,22 @@ variable {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge 
     bank plans inputs readings}
 
 open Purelib.Data.Rat
+/-- Combine the actual source, restored and chart totals with the return bound. -/
+private theorem source_total_bound_of_errors (restored source chart : Gaussian)
+    (sourceCost chartCost returnCost weight : Coordinate)
+    (sourceError : Gaussian.Norm.Basic.normSq (restored - source) ≤ sourceCost * weight)
+    (chartError : Gaussian.Norm.Basic.normSq (restored - chart) ≤ chartCost * weight)
+    (returned : Gaussian.Norm.Basic.normSq chart ≤ returnCost * weight) :
+    Gaussian.Norm.Basic.normSq source ≤ 2 * (returnCost + 2 * (sourceCost + chartCost)) * weight := by
+  have errors := (Gaussian.Norm.Bounds.normSq_sub_le_two (restored - source) (restored - chart)).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct sourceError
+      chartError) (by decide : (0 : Coordinate) ≤ 2))
+  have combined := (Gaussian.Norm.Bounds.normSq_sub_le_two chart ((restored - source) - (restored - chart))).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct returned
+      errors) (by decide : (0 : Coordinate) ≤ 2))
+  have sourceRead : chart - ((restored - source) - (restored - chart)) = source := by ring1
+  exact (congrArg Gaussian.Norm.Basic.normSq sourceRead).symm.trans_le (combined.trans_eq (by ring1))
+
 /-- The retained source-path total is small after the original sheet returns.
 
 The same parent samples, restoration comparisons, paid joins and closing junction control the bound, scaled by the
@@ -155,14 +167,7 @@ theorem source_total_bound
     branch anchors sources bank plans inputs readings prepared samples closing closingLater
   dsimp only at returned
   rw [← chartTotal] at returned
-  have errors := (Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct sourceError
-      chartError) (by decide : (0 : Coordinate) ≤ 2))
-  have combined := (Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct returned
-      errors) (by decide : (0 : Coordinate) ≤ 2))
-  unfold totalScale
-  convert combined using 1 <;> first | rfl | (apply congrArg Gaussian.Norm.Basic.normSq; ring1) | ring1
+  exact source_total_bound_of_errors _ _ _ _ _ _ _ sourceError chartError returned
 
 /-- Bound the initial-value ribbon of the literal retained source path after sheet return.
 

@@ -5,10 +5,6 @@ import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
-import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -132,28 +128,12 @@ private theorem evalFromWith_map {Scalar : Type} (multiply add : Scalar → Scal
           rewrite [← map_mul, ← map_mul, ← map_mul, ← map_add]
           exact ih (power * den) (accumulator * num + coefficient * power)
 
-/-- Execute homogeneous evaluation with one forward integer accumulator and denominator-power cache.
-
-The original leading coefficient initializes the accumulator. The unchanged
-ordered tail consumes successive powers by multiplication, without retaining
-a separate numerator power at every recursive head.
--/
-public def eval (num : Int) (den : Nat) : List Int → Int
-  | [] => 0
-  | coefficient :: remaining =>
-      let denominator : Int := den
-      evalFrom num denominator denominator coefficient remaining
-
-/-- High-to-low homogeneous evaluation.  For `m+1` coefficients it is the
-ordinary rational evaluation at `num/den`, multiplied by `den^m`.
-
-Each original head contributes its numerator power at the retained tail length.
-The original natural denominator multiplies the recursive evaluation of that tail. -/
-@[expose, implemented_by eval] public def homogeneousEval (num : Int) (den : Nat) : List Int → Int
+/-- Expand each original coefficient into its homogeneous numerator and denominator powers. -/
+private def expansion (num : Int) (den : Nat) : List Int → Int
   | [] => 0
   | coefficient :: remaining =>
       coefficient * num ^ remaining.length +
-        (den : Int) * homogeneousEval num den remaining
+        (den : Int) * expansion num den remaining
 
 /-- The forward accumulator contributes its exact numerator power beside the original homogeneous tail.
 
@@ -163,7 +143,7 @@ integer value before any rational denominator interpretation is required.
 -/
 private theorem evalFrom_eq (num : Int) (den : Nat) (power accumulator : Int) (coefficients : List Int) :
     evalFrom num (den : Int) power accumulator coefficients =
-      accumulator * num ^ coefficients.length + power * homogeneousEval num den coefficients := by
+      accumulator * num ^ coefficients.length + power * expansion num den coefficients := by
   induction coefficients generalizing power accumulator with
   | nil =>
       change accumulator = accumulator * num ^ 0 + power * 0
@@ -181,25 +161,49 @@ private theorem evalFrom_eq (num : Int) (den : Nat) (power accumulator : Int) (c
               (accumulator * num + coefficient * power) (next :: remaining) = _
           rewrite [ih]
           change (accumulator * num + coefficient * power) * num ^ (next :: remaining).length +
-              (power * (den : Int)) * homogeneousEval num den (next :: remaining) =
+              (power * (den : Int)) * expansion num den (next :: remaining) =
             accumulator * num ^ ((next :: remaining).length + 1) +
               power * (coefficient * num ^ (next :: remaining).length +
-                (den : Int) * homogeneousEval num den (next :: remaining))
+                (den : Int) * expansion num den (next :: remaining))
           rewrite [Arithmetic.pow_succ]
           ring1
 
-/-- The executable accumulator returns the complete original homogeneous integer for every input.
+/-- Evaluate a homogeneous integer coefficient table with one forward accumulator.
 
-The original recursive definition remains the logical unfolding contract.
-This pointwise equality also retains the executable target in the mathematical
-proof closure independently of its compiler replacement attribute.
+The original leading coefficient initializes the accumulator. The ordered tail
+consumes cached denominator powers by multiplication. Empty tables return zero,
+including at zero denominators and negative numerators.
 -/
-private theorem eval_eq (num : Int) (den : Nat) (coefficients : List Int) :
-    eval num den coefficients = homogeneousEval num den coefficients := by
+@[expose] public def homogeneousEval (num : Int) (den : Nat) : List Int → Int
+  | [] => 0
+  | coefficient :: remaining =>
+      let denominator : Int := den
+      evalFromWith (fun left right : Int => left * right) (fun left right : Int => left + right)
+        num denominator denominator coefficient remaining
+
+/-- The accumulator has the original coefficient-by-coefficient homogeneous expansion. -/
+private theorem homogeneousEval_eq_expansion (num : Int) (den : Nat) (coefficients : List Int) :
+    homogeneousEval num den coefficients = expansion num den coefficients := by
   cases coefficients with
   | nil => rfl
   | cons coefficient remaining =>
       exact evalFrom_eq num den (den : Int) coefficient remaining
+
+/-- An empty homogeneous coefficient table evaluates to zero. -/
+public theorem homogeneousEval_nil (num : Int) (den : Nat) :
+    homogeneousEval num den [] = 0 := rfl
+
+/-- A leading coefficient contributes its numerator power beside the scaled original tail.
+
+This pointwise recurrence holds for every integer numerator and natural
+denominator, including zero, while execution uses the forward accumulator.
+-/
+public theorem homogeneousEval_cons (num : Int) (den : Nat) (coefficient : Int)
+    (remaining : List Int) :
+    homogeneousEval num den (coefficient :: remaining) =
+      coefficient * num ^ remaining.length + (den : Int) * homogeneousEval num den remaining := by
+  simp only [homogeneousEval_eq_expansion]
+  rfl
 
 /-- Evaluate a retained residue table with the same homogeneous accumulator.
 
@@ -224,7 +228,7 @@ public theorem modularEval_eq (modulus : Nat) [NeZero modulus] (num : Int) (den 
     (coefficients : List Int) :
     modularEval modulus num den (coefficients.map Fin.intCast) =
       Fin.intCast (homogeneousEval num den coefficients) := by
-  letI := Modular.Fin.finCommRing modulus
+  let := Modular.Fin.finCommRing modulus
   have map_mul (left right : Int) :
       Fin.intCast (left * right) = (Fin.intCast left : Fin modulus) * Fin.intCast right := by
     rewrite [Modular.Fin.intCast_eq modulus, Ring.IntCast.intCast_mul,
@@ -240,8 +244,7 @@ public theorem modularEval_eq (modulus : Nat) [NeZero modulus] (num : Int) (den 
   | cons coefficient remaining =>
       have mapped := evalFromWith_map Fin.mul Fin.add (fun value : Int => (Fin.intCast value : Fin modulus))
         map_mul map_add num (den : Int) (den : Int) coefficient remaining
-      exact mapped.trans (congrArg (fun value : Int => (Fin.intCast value : Fin modulus))
-        (eval_eq num den (coefficient :: remaining)))
+      exact mapped
 
 /-- Last high-to-low coefficient, with zero only for the empty list. -/
 @[expose] public def constantCoefficient : List Int → Int
@@ -272,7 +275,7 @@ public theorem denominator_dvd_homogeneousEval_sub_leading
       homogeneousEval num den (leading :: remaining) -
         leading * num ^ remaining.length := by
   refine ⟨homogeneousEval num den remaining, ?_⟩
-  simp only [homogeneousEval]
+  rewrite [homogeneousEval_cons]
   ring1
 
 /-- Every term above the constant term contains the displayed numerator.
@@ -288,14 +291,14 @@ public theorem numerator_dvd_homogeneousEval_sub_constant
   induction remaining generalizing leading with
   | nil =>
       refine ⟨0, ?_⟩
-      rewrite [homogeneousEval, homogeneousEval, constantCoefficient_singleton,
+      rewrite [homogeneousEval_cons, homogeneousEval_nil, constantCoefficient_singleton,
         List.length_nil, Arithmetic.pow_zero]
       ring1
   | cons next remaining inductionHypothesis =>
       rcases inductionHypothesis next with ⟨factor, factorization⟩
       refine ⟨leading * num ^ remaining.length + (den : Int) * factor, ?_⟩
-      simp only [homogeneousEval, constantCoefficient_cons_cons,
-        List.length_cons, pow_succ]
+      rewrite [homogeneousEval_cons num den leading (next :: remaining)]
+      simp only [constantCoefficient_cons_cons, List.length_cons, pow_succ]
       calc
         leading * (num ^ remaining.length * num) +
               (den : Int) * homogeneousEval num den (next :: remaining) -
@@ -325,7 +328,7 @@ public theorem homogeneousEval_cons_eq_scaled
           (coefficient :: remaining) := open Purelib.Algebra.Field in open Purelib.Algebra in by
   induction remaining generalizing coefficient with
   | nil =>
-      rewrite [homogeneousEval, homogeneousEval, evalIntegers_cons, evalIntegers_nil,
+      rewrite [homogeneousEval_cons, homogeneousEval_nil, evalIntegers_cons, evalIntegers_nil,
         List.length_nil, Arithmetic.pow_zero, pow_zero, pow_zero,
         Arithmetic.mul_one, Int.mul_zero, Int.add_zero,
         mul_one, add_zero, one_mul]
@@ -352,6 +355,7 @@ public theorem homogeneousEval_cons_eq_scaled
             numerator ^ (List.length (next :: remaining)) := by
         rewrite [← Semiring.Normalization.product_pow, pointClear]
         exact Eq.refl _
+      rewrite [homogeneousEval_cons num den coefficient (next :: remaining)]
       change
         ((coefficient * num ^ (next :: remaining).length +
             (den : Int) * homogeneousEval num den (next :: remaining) : Int) :

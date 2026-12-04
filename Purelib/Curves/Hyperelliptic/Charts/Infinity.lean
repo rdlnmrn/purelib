@@ -15,7 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 
 public import Purelib.Riemann.Branches.SquareRootSheets
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega

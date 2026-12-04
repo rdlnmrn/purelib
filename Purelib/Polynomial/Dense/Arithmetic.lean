@@ -14,10 +14,7 @@ import Purelib.Data.Nat.Subtraction
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Evaluation
 
-import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.LinearOrder
 import Purelib.Tactic.Ring
@@ -140,14 +137,14 @@ theorem add_comm_direct (p q : DensePolynomial K) : p
   have retainedMaximum (left right : Nat) : max left right = Nat.max left right := by
     by_cases ordered : left ≤ right
     · have actualChoice : max left right = right :=
-        (_root_.max_def left right).trans (if_pos ordered)
+        (_root_.max_def left right).trans (ite_eq_left ordered)
       have naturalChoice : Nat.max left right = right :=
-        Nat.max_def.trans (if_pos ordered)
+        Nat.max_def.trans (ite_eq_left ordered)
       exact actualChoice.trans naturalChoice.symm
     · have actualChoice : max left right = left :=
-        (_root_.max_def left right).trans (if_neg ordered)
+        (_root_.max_def left right).trans (ite_eq_right ordered)
       have naturalChoice : Nat.max left right = left :=
-        Nat.max_def.trans (if_neg ordered)
+        Nat.max_def.trans (ite_eq_right ordered)
       exact actualChoice.trans naturalChoice.symm
   have maximum : max p.coeffs.length q.coeffs.length = max q.coeffs.length p.coeffs.length :=
     (retainedMaximum _ _).trans ((Order.max_comm _ _).trans (retainedMaximum _ _).symm)
@@ -179,7 +176,7 @@ returns the original normalized display. -/
       cases coefficients with
       | nil =>
           have maximum : max (0 : Nat) 1 = 1 :=
-            (max_def 0 1).trans (if_pos (Nat.zero_le 1))
+            (max_def 0 1).trans (ite_eq_left (Nat.zero_le 1))
           change (List.zipWith (fun left right : K => left + right)
             (padLeft (max 0 1 - 0) [])
             (padLeft (max 0 1 - 1) [0])).dropWhile (· = 0) = []
@@ -193,8 +190,8 @@ returns the original normalized display. -/
           have maximum : max (as.length + 1) 1 = as.length + 1 := by
             by_cases ordered : as.length + 1 ≤ 1
             · exact (max_def _ _).trans
-                ((if_pos ordered).trans (Nat.le_antisymm oneBound ordered))
-            · exact (max_def _ _).trans (if_neg ordered)
+                ((ite_eq_left ordered).trans (Nat.le_antisymm oneBound ordered))
+            · exact (max_def _ _).trans (ite_eq_right ordered)
           change (List.zipWith (· + ·)
             (padLeft
               (max (as.length + 1) 1 - (as.length + 1)) (a :: as))
@@ -227,7 +224,7 @@ theorem constant_add_linear {leading : K} (trailing : K)
     (leadingNonzero : leading ≠ 0) :
     constant trailing + ⟨[leading, 0]⟩ = ⟨[leading, trailing]⟩ := by
   apply ext
-  have maximum : max (1 : Nat) 2 = 2 := (max_def 1 2).trans (if_pos (by decide))
+  have maximum : max (1 : Nat) 2 = 2 := (max_def 1 2).trans (ite_eq_left (by decide))
   change (List.zipWith (· + ·)
     (padLeft (max 1 2 - 1) [trailing])
     (padLeft (max 1 2 - 2) [leading, 0])).dropWhile (· = 0) =
@@ -249,7 +246,7 @@ theorem linear_add_constant {leading : K} (trailing constantTerm :
     ⟨[leading, trailing]⟩ + constant constantTerm =
       ⟨[leading, trailing + constantTerm]⟩ := by
   apply ext
-  have maximum : max (2 : Nat) 1 = 2 := (max_def 2 1).trans (if_neg (by decide))
+  have maximum : max (2 : Nat) 1 = 2 := (max_def 2 1).trans (ite_eq_right (by decide))
   change (List.zipWith (· + ·)
     (padLeft (max 2 1 - 2) [leading, trailing])
     (padLeft (max 2 1 - 1) [constantTerm])).dropWhile (· = 0) =
@@ -275,14 +272,14 @@ the original zero-padding and normalization preserve each evaluation. -/
   have hp : p.coeffs.length ≤ n := by
     change p.coeffs.length ≤ max p.coeffs.length q.coeffs.length
     by_cases ordered : p.coeffs.length ≤ q.coeffs.length
-    · rw [max_def, if_pos ordered]
+    · rw [max_def, ite_eq_left ordered]
       exact ordered
-    · rw [max_def, if_neg ordered]
+    · rw [max_def, ite_eq_right ordered]
   have hq : q.coeffs.length ≤ n := by
     change q.coeffs.length ≤ max p.coeffs.length q.coeffs.length
     by_cases ordered : p.coeffs.length ≤ q.coeffs.length
-    · rw [max_def, if_pos ordered]
-    · rw [max_def, if_neg ordered]
+    · rw [max_def, ite_eq_left ordered]
+    · rw [max_def, ite_eq_right ordered]
       exact Nat.le_of_not_ge ordered
   have hps : ps.length = n := by
     dsimp only [ps, padLeft]
@@ -592,8 +589,8 @@ theorem constant_add_sub_constant_of_normalized
         have maximum : max (rest.length + 1 + 1) 1 = rest.length + 1 + 1 := by
           by_cases ordered : rest.length + 1 + 1 ≤ 1
           · exact (max_def _ _).trans
-              ((if_pos ordered).trans (Nat.le_antisymm oneBound ordered))
-          · exact (max_def _ _).trans (if_neg ordered)
+              ((ite_eq_left ordered).trans (Nat.le_antisymm oneBound ordered))
+          · exact (max_def _ _).trans (ite_eq_right ordered)
         have padding : rest.length + 1 + 1 - 1 = rest.length + 1 := by
           exact Subtraction.add_sub_cancel_right (rest.length + 1) 1
         simp only [maximum, Nat.sub_self, padding, padLeft,
@@ -614,7 +611,7 @@ theorem constant_add_sub_constant_of_normalized
         List.length_nil,
         tailDifferenceLength]
       have maximum : max 1 (rest.length + 1 + 1) = rest.length + 1 + 1 :=
-        (max_def _ _).trans (if_pos (Nat.succ_le_succ (Nat.zero_le (rest.length + 1))))
+        (max_def _ _).trans (ite_eq_left (Nat.succ_le_succ (Nat.zero_le (rest.length + 1))))
       have padding : rest.length + 1 + 1 - 1 = rest.length + 1 := by
         exact Subtraction.add_sub_cancel_right (rest.length + 1) 1
       simp only [maximum, Nat.sub_self, padding, padLeft,
@@ -740,8 +737,8 @@ theorem linear_add_sub_linear_of_normalized
     have maximum : max (tail.length + 1) 2 = tail.length + 1 := by
       by_cases ordered : tail.length + 1 ≤ 2
       · exact (max_def _ _).trans
-          ((if_pos ordered).trans (Nat.le_antisymm leadingLengthBound ordered))
-      · exact (max_def _ _).trans (if_neg ordered)
+          ((ite_eq_left ordered).trans (Nat.le_antisymm leadingLengthBound ordered))
+      · exact (max_def _ _).trans (ite_eq_right ordered)
     rw [maximum, Nat.sub_self, firstPadding]
     simp only [padLeft, List.replicate_zero, List.nil_append]
     rw [List.replicate_succ, List.cons_append,
@@ -760,7 +757,7 @@ theorem linear_add_sub_linear_of_normalized
   simp only [add, List.length_cons, tailDifferenceLength]
   simp only [List.length_nil, Nat.zero_add, Nat.reduceAdd]
   have maximum : max 2 (tail.length + 1) = tail.length + 1 :=
-    (max_def _ _).trans (if_pos leadingLengthBound)
+    (max_def _ _).trans (ite_eq_left leadingLengthBound)
   rw [maximum, Nat.sub_self, firstPadding]
   simp only [padLeft, List.replicate_zero, List.nil_append]
   rw [List.replicate_succ, List.cons_append,
@@ -803,7 +800,7 @@ theorem neg_sub_neg_of_normalized (p q :
     dropWhile_zero_idempotent]
 
 /-- Scalar multiplication of every coefficient. -/
-def scale (c : K) (p : DensePolynomial K) :
+public def scale (c : K) (p : DensePolynomial K) :
   DensePolynomial K :=
   normalize ⟨p.coeffs.map (c * ·)⟩
 
@@ -1068,9 +1065,9 @@ def shift (n : ℕ) (p : DensePolynomial K) :
 /-- A zero exponent retains exactly the original normalized coefficient table. -/
 theorem shift_zero_exponent (polynomial : DensePolynomial K) : shift 0 polynomial = polynomial.normalize := by
   by_cases zero : polynomial.isZero = true
-  · rewrite [shift, if_pos zero]
+  · rewrite [shift, ite_eq_left zero]
     exact (normalize_eq_zero_of_isZero zero).symm
-  · rewrite [shift, if_neg zero, List.replicate_zero, List.append_nil]
+  · rewrite [shift, ite_eq_right zero, List.replicate_zero, List.append_nil]
     rfl
 
 /-- Every degree shift of the empty zero polynomial is zero. -/
@@ -1087,13 +1084,13 @@ zero block leaves that head nonzero, so normalization retains the full list. -/
     (shift n p).normalize = shift n p := by
   cases pZero : p.isZero with
   | true =>
-      rw [shift, if_pos pZero]; rfl
+      rw [shift, ite_eq_left pZero]; rfl
   | false =>
       have notZero : ¬p.isZero = true := fun zero => Bool.noConfusion (pZero.symm.trans zero)
       obtain ⟨tail, coefficients, _⟩ := normalized_coeffs_shape pZero
       have leadingNonzero := leadingCoeff_ne_zero pZero
       apply ext
-      rw [shift, if_neg notZero]
+      rw [shift, ite_eq_right notZero]
       change
         ((p.normalize.coeffs ++ List.replicate n 0).dropWhile (· = 0)) =
           p.normalize.coeffs ++ List.replicate n 0
@@ -1113,12 +1110,12 @@ theorem degreeCount_shift_le (n : ℕ) (p :
     (shift n p).degreeCount ≤ p.degreeCount + n := by
   cases zero : p.isZero with
   | true =>
-      rw [shift, if_pos zero, degreeCount]
+      rw [shift, ite_eq_left zero, degreeCount]
       exact Nat.zero_le _
   | false =>
       have notZero : ¬p.isZero = true := fun accepted => Bool.noConfusion (zero.symm.trans accepted)
       rw [degreeCount, normalize_shift,
-        shift, if_neg notZero,
+        shift, ite_eq_right notZero,
         Append.length_append, Replicate.length_replicate]
       exact Nat.le_refl _
 
@@ -1159,17 +1156,17 @@ mapping preserves the exact original coefficient prefix. -/
   cases pZero : p.isZero with
   | true =>
       have negZero : (-p).isZero = true := (isZero_neg p).trans pZero
-      rw [shift, if_pos negZero,
-        shift, if_pos pZero]; rfl
+      rw [shift, ite_eq_left negZero,
+        shift, ite_eq_left pZero]; rfl
   | false =>
       have notZero : ¬p.isZero = true := fun zero => Bool.noConfusion (pZero.symm.trans zero)
       have negNonzero : (-p).isZero = false := (isZero_neg p).trans pZero
       have negNotZero : ¬(-p).isZero = true := fun zero => Bool.noConfusion (negNonzero.symm.trans zero)
       apply ext
-      rw [shift, if_neg negNotZero,
+      rw [shift, ite_eq_right negNotZero,
         normalize_neg, neg_coeffs]
       rw [neg_coeffs, normalize_shift,
-        shift, if_neg notZero]
+        shift, ite_eq_right notZero]
       exact (mappedBlock p.normalize.coeffs).symm
 
 /-- Shifting a nonzero constant once gives the exact descending table `[a, 0]`.
@@ -1185,7 +1182,7 @@ theorem shift_one_constant_of_ne {a : K} (ha : a ≠ 0) :
     rw [normalized]
     intro impossible
     exact Bool.noConfusion impossible
-  rw [shift, if_neg notZero, normalized]; rfl
+  rw [shift, ite_eq_right notZero, normalized]; rfl
 
 omit [DecidableEq K] in
 /-- Folding a zero block multiplies the initial accumulator by the corresponding input power.
@@ -1270,9 +1267,9 @@ public theorem coeffs_length_add_le (p q :
   have hp : p.coeffs.length ≤ n := by
     change p.coeffs.length ≤ max p.coeffs.length q.coeffs.length
     by_cases ordered : p.coeffs.length ≤ q.coeffs.length
-    · rw [max_def, if_pos ordered]
+    · rw [max_def, ite_eq_left ordered]
       exact ordered
-    · rw [max_def, if_neg ordered]
+    · rw [max_def, ite_eq_right ordered]
   have hps : ps.length = n := by
     dsimp only [ps, padLeft]
     rw [Append.length_append, Replicate.length_replicate]

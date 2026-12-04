@@ -3,7 +3,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Evaluation
 import Purelib.RationalFunctions.Reduction.Basic
-import Purelib.RationalFunctions.Reduction.Nonzero
 public import Purelib.RationalFunctions.Reduction.Factorization
 
 section

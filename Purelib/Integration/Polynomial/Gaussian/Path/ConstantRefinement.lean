@@ -117,7 +117,7 @@ theorem integral_difference_eq : forall {parents children : List Basic.CellModel
     induction refinement with
     | nil =>
       apply Basic.ext <;>
-        simp only [Basic.PathModel.integralSample, List.foldr_nil, Basic.sub_re, Basic.sub_im,
+        simp only [Basic.PathModel.integralSample_eq_foldr, List.foldr_nil, Basic.sub_re, Basic.sub_im,
           Basic.zero_re, Basic.zero_im, Basic.PathModel.weightedErrorSum] <;> ring1
     | @cons parent parents childCells children head remaining
         inductionHypothesis =>
@@ -132,7 +132,7 @@ theorem integral_difference_eq : forall {parents children : List Basic.CellModel
       have errorConcat := Basic.PathModel.weightedErrorSum_append childCells children
         head.errors (errors remaining)
           (Basic.PathModel.ConstantComparison.errorsValid head.comparison)
-      rw [childConcat]
+      rw [childConcat, Basic.PathModel.integralSample_cons]
       change
         ((Basic.PathModel.mk childCells).integralSample +
             (Basic.PathModel.mk children).integralSample) -

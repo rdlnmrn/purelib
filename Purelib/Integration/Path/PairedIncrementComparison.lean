@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -11,11 +11,9 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -25,6 +23,7 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -198,27 +197,27 @@ theorem dyadic_area_difference_bound (pairs : List (Stokes.PrimitivePoint × Sto
     (depth : Nat) (count : pairs.length = 2 ^ depth) {movement errorDensity density : PairedIncrementArea.Coordinate}
     (movementNonnegative : 0 ≤ movement) (errorNonnegative : 0 ≤ errorDensity) (densityNonnegative : 0 ≤ density)
     (errors : ∀ pair ∈ pairs, PrimitiveAreaBounds.PrimitivePoint.Bounded (Stokes.PrimitivePoint.sub pair.1 pair.2)
-      (errorDensity * Geometric.Basic.quarterRadius movement depth))
+      (errorDensity * quarterRadius movement depth))
     (leftBound : ∀ pair ∈ pairs, PrimitiveAreaBounds.PrimitivePoint.Bounded pair.1 (density *
-      Geometric.Basic.quarterRadius movement depth))
+      quarterRadius movement depth))
     (rightBound : ∀ pair ∈ pairs, PrimitiveAreaBounds.PrimitivePoint.Bounded pair.2 (density *
-      Geometric.Basic.quarterRadius movement depth)) :
+      quarterRadius movement depth)) :
     Data.Gaussian.Norm.Basic.normSq (PairedIncrementArea.area (pairs.map Prod.fst) - PairedIncrementArea.area (pairs.map
       Prod.snd)) ≤
       16 * errorDensity * density * movement^2 := by
-  have distanceNonnegative := Geometric.Basic.quarterRadius_nonneg movementNonnegative depth
+  have distanceNonnegative := quarterRadius_nonneg movementNonnegative depth
   have bounded := PairedIncrementComparison.area_difference_bound pairs (Fraction.Order.Arithmetic.mul_nonneg_direct
     errorNonnegative distanceNonnegative)
     (Fraction.Order.Arithmetic.mul_nonneg_direct densityNonnegative distanceNonnegative) errors leftBound rightBound
   rw [count] at bounded
   have identity : 16 * (((2 ^ depth : Nat) : PairedIncrementArea.Coordinate)^4) *
-      (errorDensity * Geometric.Basic.quarterRadius movement depth) *
-      (density * Geometric.Basic.quarterRadius movement depth) =
+      (errorDensity * quarterRadius movement depth) *
+      (density * quarterRadius movement depth) =
         16 * errorDensity * density * movement^2 := by
     calc
       _ = 16 * errorDensity * density *
         ((((2 ^ depth : Nat) : PairedIncrementArea.Coordinate) *
-          (((2 ^ depth : Nat) : PairedIncrementArea.Coordinate) * Geometric.Basic.quarterRadius movement depth))^2) :=
+          (((2 ^ depth : Nat) : PairedIncrementArea.Coordinate) * quarterRadius movement depth))^2) :=
             by ring1
       _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
   exact bounded.trans_eq identity

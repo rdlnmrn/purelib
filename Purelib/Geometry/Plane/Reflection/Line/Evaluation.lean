@@ -6,15 +6,12 @@ import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Reflection.Line
 import Purelib.Geometry.Plane.Reflection.Point
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -29,7 +26,7 @@ open Purelib.Geometry.Plane
 open Purelib.Geometry.Plane.Reflection
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercise 15.18
@@ -106,16 +103,7 @@ end Purelib.Geometry.Plane.Reflection.Line.Evaluation.Grammola
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Exercises 15.8 and 15.9
-
-This module constructs a parabola's axis from its focus and directrix, proves
-that equation preservation characterizes that axis up to the project's
-quotient-free line equivalence, and constructs the unique vertex as the
-midpoint of the focus and its altitude foot on the directrix.
--/
+public section
 
 namespace Purelib.Curves.Plane.Conic
 

@@ -11,7 +11,6 @@ import Mathlib.Tactic.NormNum.Pow
 import Mathlib.Tactic.Ring.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Nat
 public import Mathlib.Tactic.NormNum.Result
 
 open Mathlib.Meta
@@ -128,7 +127,7 @@ theorem intPow_negOfNat_bit0
   have even : b % 2 = 0 := by
     rw [← exponent]
     exact Remainder.mul_add_mod 2 b' 0
-  rw [Arithmetic.pow_negOfNat, if_pos even]
+  rw [Arithmetic.pow_negOfNat, ite_eq_left even]
   apply congrArg Int.ofNat
   calc
     Nat.pow a b = Nat.pow a (b' + b') := congrArg (Nat.pow a)
@@ -150,7 +149,7 @@ theorem intPow_negOfNat_bit1
     rw [← exponent]
     exact Remainder.mul_add_mod 2 b' 1
   have notEven : ¬b % 2 = 0 := fun even => Nat.noConfusion (odd.symm.trans even)
-  rw [Arithmetic.pow_negOfNat, if_neg notEven]
+  rw [Arithmetic.pow_negOfNat, ite_eq_right notEven]
   apply congrArg Int.negOfNat
   calc
     Nat.pow a b = Nat.pow a ((b' + b') + 1) :=

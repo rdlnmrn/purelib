@@ -13,7 +13,6 @@ public import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -384,7 +383,7 @@ theorem eval_derivative_shift_one (p : CoefficientPolynomial K) (x : K) :
     (derivative (DensePolynomial.shift 1 p)).eval x =
       (derivative p).eval x * x + p.eval x := by
   by_cases zero : p.isZero = true
-  · rw [DensePolynomial.shift, if_pos zero, eval_derivative]
+  · rw [DensePolynomial.shift, ite_eq_left zero, eval_derivative]
     have pEvalZero := DensePolynomial.eval_eq_zero_of_isZero zero x
     rw [pEvalZero]
     have derivativeZero : derivative p = 0 := by
@@ -393,7 +392,7 @@ theorem eval_derivative_shift_one (p : CoefficientPolynomial K) (x : K) :
     rw [derivativeZero, DensePolynomial.eval_zero, zero_mul, zero_add]
     rfl
   · have coefficients : (DensePolynomial.shift 1 p).coeffs = p.normalize.coeffs ++ [0] := by
-      rewrite [DensePolynomial.shift, if_neg zero]
+      rewrite [DensePolynomial.shift, ite_eq_right zero]
       exact Eq.refl _
     rw [eval_derivative, coefficients]
     simp only [evalDerivativeCoeffs, Fold.foldl_append, List.foldl_cons,
@@ -634,3 +633,84 @@ theorem eval_derivative_mul (p q : CoefficientPolynomial K) (x : K) :
 end
 
 end Purelib.Polynomial.Dense.Derivative
+
+public section
+
+namespace Purelib.Polynomial.Dense.Derivative
+
+open Purelib.Algebra.Field
+open Purelib.Polynomial.Dense.Basic
+open Purelib.Algebra.Group in
+attribute [local instance high] Negation.subNegZeroMonoid
+
+variable {K : Type*} [ExplicitField K] [DecidableEq K]
+
+/-- Negating a sum of normalized dense displays negates both retained operands. -/
+private theorem neg_add_of_normalized (left right : CoefficientPolynomial K)
+    (leftNormalized : left.normalize = left) (rightNormalized : right.normalize = right) :
+    -left + -right = -(left + right) := by
+  have actual := DensePolynomial.neg_sub_neg_of_normalized left (-right)
+    leftNormalized (DensePolynomial.normalize_neg right)
+  change -left + - - -right = -(left + - -right) at actual
+  rewrite [DensePolynomial.neg_neg right, rightNormalized] at actual
+  exact actual
+
+/-- Simultaneous coefficient and state negation commutes with one original Horner derivative step. -/
+private theorem derivativeStep_neg (state : CoefficientPolynomial K × CoefficientPolynomial K) (coefficient : K)
+    (valueNormalized : state.1.normalize = state.1) :
+    derivativeStep (-state.1, -state.2) (-coefficient) =
+      (-(derivativeStep state coefficient).1, -(derivativeStep state coefficient).2) := by
+  apply Prod.ext
+  · change DensePolynomial.shift 1 (-state.1) + DensePolynomial.constant (-coefficient) =
+      -(DensePolynomial.shift 1 state.1 + DensePolynomial.constant coefficient)
+    rewrite [DensePolynomial.shift_neg]
+    by_cases zero : coefficient = 0
+    · subst coefficient
+      rewrite [neg_zero, DensePolynomial.add_constant_zero, DensePolynomial.normalize_neg,
+        DensePolynomial.add_constant_zero, DensePolynomial.normalize_shift]
+      rfl
+    · have negativeConstant : -(DensePolynomial.constant coefficient) =
+          DensePolynomial.constant (-coefficient) := by
+        apply DensePolynomial.ext
+        rewrite [DensePolynomial.neg_coeffs, DensePolynomial.normalize_constant_of_ne zero]
+        rfl
+      rewrite [← negativeConstant]
+      exact neg_add_of_normalized _ _ (DensePolynomial.normalize_shift 1 state.1)
+        (DensePolynomial.normalize_constant_of_ne zero)
+  · change DensePolynomial.shift 1 (-state.2) + -state.1 =
+      -(DensePolynomial.shift 1 state.2 + state.1)
+    rewrite [DensePolynomial.shift_neg]
+    exact neg_add_of_normalized _ _ (DensePolynomial.normalize_shift 1 state.2) valueNormalized
+
+/-- Negating the finite coefficient spine and both original accumulators negates the same derivative fold. -/
+private theorem derivativeFold_neg (coefficients : List K) (state : CoefficientPolynomial K × CoefficientPolynomial K)
+    (valueNormalized : state.1.normalize = state.1) :
+    (coefficients.map (-·)).foldl derivativeStep (-state.1, -state.2) =
+      let original := coefficients.foldl derivativeStep state
+      (-original.1, -original.2) := by
+  induction coefficients generalizing state with
+  | nil => rfl
+  | cons coefficient remaining previous =>
+    change (remaining.map (-·)).foldl derivativeStep (derivativeStep (-state.1, -state.2) (-coefficient)) = _
+    rewrite [derivativeStep_neg state coefficient valueNormalized]
+    exact previous (derivativeStep state coefficient)
+      (DensePolynomial.normalize_add _ _)
+
+/-- Negation commutes with the actual normalized finite derivative table.
+
+The original coefficient spine and both Horner accumulators are negated
+through the same finite recurrence. Leading-zero normalization is retained;
+no evaluation identity, second derivative producer or cache replacement is
+used to identify the resulting coefficient table.
+-/
+theorem derivative_neg (polynomial : CoefficientPolynomial K) :
+    derivative (-polynomial) = -derivative polynomial := by
+  have raw : derivative (⟨polynomial.coeffs.map (-·)⟩ : CoefficientPolynomial K) =
+      -derivative polynomial :=
+    congrArg Prod.snd (derivativeFold_neg polynomial.coeffs (0, 0) rfl)
+  change derivative (DensePolynomial.normalize ⟨polynomial.coeffs.map (-·)⟩) = _
+  exact (derivative_normalize _).trans raw
+
+end Purelib.Polynomial.Dense.Derivative
+
+end

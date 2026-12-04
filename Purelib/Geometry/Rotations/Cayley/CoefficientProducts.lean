@@ -8,15 +8,12 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Rotations.Cayley.Product
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Coordinates3.Vector
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring

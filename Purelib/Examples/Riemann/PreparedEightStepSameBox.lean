@@ -54,12 +54,10 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Bounds
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring
-import Purelib.Algebra.Polynomial.Dense.SmallCoefficients
+import Purelib.Polynomial.Dense.SmallCoefficients
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Fraction.Order
@@ -977,6 +975,11 @@ private theorem eightStepCastOwner_terminalOwner_heq
   cases equal
   rfl
 
+section
+
+-- Keep the original derivative-margin computation folded while composing stored-owner readbacks.
+attribute [local irreducible] ClearSheetContinuation.squareRootDerivativeMargin
+
 /-- Prepending an original cached step preserves the retained tail's exact terminal owner heterogeneously. -/
 theorem eightStepNextCached_terminalOwner_heq
     {polynomial : CoefficientPolynomial}
@@ -1000,8 +1003,85 @@ theorem eightStepNextCached_terminalOwner_heq
     HEq (Subdivision.nextCached segment within left owner request cached
       ordered cachedSmall canonicalSmall remaining).terminalOwner
         remaining.terminalOwner := by
-  unfold Subdivision.nextCached
-  exact eightStepCastOwner_terminalOwner_heq _ _
+  have ownerEq := advanceCached_eq_advance segment within left owner request
+    cached cachedSmall canonicalSmall
+  have castTerminal := eightStepCastOwner_terminalOwner_heq ownerEq remaining
+  have nextTerminal := Subdivision.terminalOwner_next left owner request cached
+    ordered canonicalSmall (remaining.castOwner ownerEq)
+  exact (heq_of_eq nextTerminal).trans castTerminal
+
+end
+
+/-- The exact terminal owner, endpoint, source boxes, requests and edges of a retained subdivision. -/
+abbrev SubdivisionReadbacks
+    {polynomial : CoefficientPolynomial}
+    {ambient : Rational.Box} {start finish : Basic.Canonical}
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {within : segment.WithinAmbient} {left : Endpoint}
+    {owner : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (subdivision : Subdivision segment within left owner)
+    {terminalParameter : Basic.Canonical} (terminalOwner : Owner terminalParameter)
+    (boxes : List Rational.Box)
+    (requests : List StepRequest) (edges : List ClearSheetContinuation.Subdivision.ParameterEdge) : Prop :=
+  subdivision.endpoint.parameter = 1 ∧ subdivision.requests = requests ∧ subdivision.parameterEdges = edges ∧
+    subdivision.preparedBoxes = boxes ∧ HEq subdivision.terminalOwner terminalOwner
+
+/-- Prepending an actual cached step preserves the terminal owner and endpoint and prepends its readbacks.
+
+The equality proofs read the original cached step and its stored tail through
+their constructor laws.
+-/
+theorem nextSubdivisionReadbacks
+    {polynomial : CoefficientPolynomial}
+    {ambient : Rational.Box} {start finish : Basic.Canonical}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
+    (within : segment.WithinAmbient) (left : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt left.parameter)))
+    (request : StepRequest) (cached : CachedSource segment left owner request)
+    (ordered : left.parameter ≤ request.endpoint.parameter)
+    (cachedSmall : ClearSheetContinuation.variationBound segment
+      left.parameter request.endpoint.parameter < cached.preparedOwner.track.initial.clearance.bound)
+    (canonicalSmall : ClearSheetContinuation.variationBound segment
+      left.parameter request.endpoint.parameter < (prepared segment left owner request).track.initial.clearance.bound)
+    (remaining : Subdivision segment within request.endpoint
+      (advanceCached segment within left owner request cached cachedSmall))
+    {terminalParameter : Basic.Canonical} {terminalOwner : Owner terminalParameter}
+    {boxes : List Rational.Box} {box : Rational.Box}
+    {requests : List StepRequest} {edges : List ClearSheetContinuation.Subdivision.ParameterEdge}
+    (headBox : cached.preparedOwner.track.initial.box = box)
+    (readbacks : SubdivisionReadbacks remaining terminalOwner boxes requests edges) :
+    SubdivisionReadbacks (Subdivision.nextCached segment within left owner request cached ordered
+      cachedSmall canonicalSmall remaining) terminalOwner
+      (box :: boxes) (request :: requests) (⟨left, request.endpoint⟩ :: edges) := by
+  have endpoint := Subdivision.nextCached_endpoint segment within left owner request cached ordered
+    cachedSmall canonicalSmall remaining
+  have requestList := Subdivision.nextCached_requests segment within left owner request cached ordered
+    cachedSmall canonicalSmall remaining
+  have edgeList := Subdivision.nextCached_parameterEdges segment within left owner request cached ordered
+    cachedSmall canonicalSmall remaining
+  have boxList := Subdivision.nextCached_preparedBoxes segment within left owner request cached ordered
+    cachedSmall canonicalSmall remaining
+  have ownerEq := eightStepNextCached_terminalOwner_heq segment within left owner request cached ordered
+    cachedSmall canonicalSmall remaining
+  exact ⟨(congrArg (fun value : Endpoint => value.parameter) endpoint).trans readbacks.1,
+    requestList.trans (congrArg (List.cons request) readbacks.2.1),
+    edgeList.trans (congrArg (List.cons ⟨left, request.endpoint⟩) readbacks.2.2.1),
+    boxList.trans (congrArg₂ List.cons headBox readbacks.2.2.2.1),
+    ownerEq.trans readbacks.2.2.2.2⟩
+
+/-- The depth-three dyadic edges have the exact original eight mesh endpoints and requests. -/
+theorem secondParameterEdges :
+    [{ left := Eight.secondMeshEndpoint 0, right := (Eight.secondEdgeRequest 0).endpoint },
+      { left := Eight.secondMeshEndpoint 1, right := (Eight.secondEdgeRequest 1).endpoint },
+      { left := Eight.secondMeshEndpoint 2, right := (Eight.secondEdgeRequest 2).endpoint },
+      { left := Eight.secondMeshEndpoint 3, right := (Eight.secondEdgeRequest 3).endpoint },
+      { left := Eight.secondMeshEndpoint 4, right := (Eight.secondEdgeRequest 4).endpoint },
+      { left := Eight.secondMeshEndpoint 5, right := (Eight.secondEdgeRequest 5).endpoint },
+      { left := Eight.secondMeshEndpoint 6, right := (Eight.secondEdgeRequest 6).endpoint },
+      { left := Eight.secondMeshEndpoint 7, right := (Eight.secondEdgeRequest 7).endpoint }] =
+      ClearSheetContinuation.Subdivision.dyadicEdges 3
+        PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint := by
+  with_unfolding_all rfl
 
 /-- Exact radicand transport preserves the original owner's ambient-clearance dominance. -/
 theorem castSameBoxOwner_dominance
@@ -1620,7 +1700,7 @@ Preserves the original subdivision through its exact input-owner transport and r
   subdivision := Subdivision.castOwner result.startOwnerEq.symm
     result.subdivision
   endpoint_eq := by
-    rw [Subdivision.castOwner_endpoint]
+    rw (config := {transparency := .default}) [Subdivision.castOwner_endpoint]
     exact result.endpoint_eq
 
 /-- The completed segment retains the original exact depth-three dyadic edge list. -/
@@ -1642,7 +1722,7 @@ theorem completeSegment_parameterEdges
           PreparedClearPathModels.oneEndpoint := by
   change (Subdivision.castOwner result.startOwnerEq.symm
     result.subdivision).parameterEdges = _
-  rw [Subdivision.castOwner_parameterEdges]
+  rw (config := {transparency := .default}) [Subdivision.castOwner_parameterEdges]
   exact result.parameterEdges_eq
 
 /-- The completed segment retains the original exact working-diameter request list. -/
@@ -1665,7 +1745,7 @@ theorem completeSegment_requests
             workingRootDiameter_positive := by
   change (Subdivision.castOwner result.startOwnerEq.symm
     result.subdivision).requests = _
-  rw [Subdivision.castOwner_requests]
+  rw (config := {transparency := .default}) [Subdivision.castOwner_requests]
   exact result.requests_eq
 
 /-- The completed segment retains the original ordered list of eight prepared source boxes. -/
@@ -1688,7 +1768,7 @@ theorem completeSegment_preparedBoxes
         result.preparedBox 6, result.preparedBox 7] := by
   change (Subdivision.castOwner result.startOwnerEq.symm
     result.subdivision).preparedBoxes = _
-  rw [Subdivision.castOwner_preparedBoxes]
+  rw (config := {transparency := .default}) [Subdivision.castOwner_preparedBoxes]
   exact result.preparedBoxes_eq
 
 /-- The completed segment retains the exact cached terminal owner heterogeneously. -/
@@ -2113,7 +2193,157 @@ theorem centeredEdge_preparedBox
   rw [target] at indexed
   exact Option.some.inj indexed
 
+/-- Assemble the original eight-step result from its actual terminal request.
+
+Endpoint equality transports the final owner and its state together. The
+constructor retains the original subdivision, box table and readback proofs.
+-/
+@[expose] def ofTerminalRequest
+    {polynomial : CoefficientPolynomial} {ambient : Rational.Box} {start finish : Basic.Canonical}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
+    (within : segment.WithinAmbient)
+    (ownerZero : Owner (polynomial.eval (segment.pointAt (Eight.secondMeshEndpoint 0).parameter)))
+    (box : Rational.Box) (preparedUpper marginFloor : Fraction.Rational)
+    (terminal : Endpoint) (terminal_eq : terminal = Eight.secondMeshEndpoint 8)
+    (owner : Owner (polynomial.eval (segment.pointAt terminal.parameter)))
+    (state : ParametricSameBoxState segment terminal owner box preparedUpper marginFloor)
+    (ambientBound : owner.track.initial.ambientLeftClearance.bound ≤ preparedUpper ^ 2 / 4)
+    (clearanceBound : owner.track.initial.clearance.bound ≤ preparedUpper ^ 2 / 4)
+    (preparedBox : Fin 8 → Rational.Box)
+    (subdivision : Subdivision segment within (Eight.secondMeshEndpoint 0) ownerZero)
+    (originalBoxes : subdivision.preparedBoxes =
+      [preparedBox 0, preparedBox 1, preparedBox 2, preparedBox 3,
+        preparedBox 4, preparedBox 5, preparedBox 6, preparedBox 7])
+    (terminalOwner : HEq subdivision.terminalOwner owner)
+    (endpoint_eq : subdivision.endpoint.parameter = 1)
+    (edges_eq : subdivision.parameterEdges = ClearSheetContinuation.Subdivision.dyadicEdges 3
+      PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint)
+    (requests_eq : subdivision.requests = Subdivision.dyadicRequests 3
+      PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint
+      workingRootDiameter workingRootDiameter_positive) :
+    EightStepSameBoxResult segment within ownerZero box preparedUpper marginFloor := by
+  subst terminal
+  exact ⟨owner, state, ambientBound, clearanceBound, preparedBox, subdivision, originalBoxes,
+    terminalOwner, endpoint_eq, edges_eq, requests_eq⟩
+
 end EightStepSameBoxResult
+
+section MeshElaboration
+
+-- Compare the original owner indices before unfolding polynomial evaluation or reserve retention.
+attribute [local irreducible] DensePolynomial.eval retainedAtReserve
+
+/-- Pass the original last three cached advances and their exact readbacks to a continuation.
+
+The final segment is built from its actual stage-five owner. Each supplied
+step consumes the original state, and the same cached subdivision and final
+owner are passed together with their endpoint and box proofs.
+-/
+@[expose] def withFinalThreeSteps
+    {polynomial : CoefficientPolynomial} {ambient : Rational.Box} {start finish : Basic.Canonical}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
+    (within : segment.WithinAmbient)
+    (ownerFive : Owner (polynomial.eval (segment.pointAt (Eight.secondMeshEndpoint 5).parameter)))
+    (box : Rational.Box) (directLower preparedUpper marginFloor : Fraction.Rational)
+    (stateFive : ParametricSameBoxState segment (Eight.secondMeshEndpoint 5) ownerFive box preparedUpper marginFloor)
+    (preparedContracts : preparedUpper ^ 2 / 4 ≤ preparedUpper)
+    (ordered : ∀ edge : Fin 8,
+      (Eight.secondMeshEndpoint (Eight.secondEdgeSource edge)).parameter ≤
+        (Eight.secondEdgeRequest edge).endpoint.parameter)
+    (step : ∀ (edge : Fin 8), 5 ≤ edge.val →
+      (owner : Owner (polynomial.eval (segment.pointAt
+        (Eight.secondMeshEndpoint (Eight.secondEdgeSource edge)).parameter))) →
+      ParametricSameBoxState segment (Eight.secondMeshEndpoint (Eight.secondEdgeSource edge))
+        owner box preparedUpper marginFloor →
+      ParametricSameBoxStep segment within (Eight.secondMeshEndpoint (Eight.secondEdgeSource edge))
+        owner (Eight.secondEdgeRequest edge) box directLower preparedUpper marginFloor)
+    {Result : Type}
+    (finishSteps : ∀
+      (owner : Owner (polynomial.eval (segment.pointAt (Eight.secondEdgeRequest 7).endpoint.parameter))),
+      ParametricSameBoxState segment (Eight.secondEdgeRequest 7).endpoint owner box preparedUpper marginFloor →
+      owner.track.initial.ambientLeftClearance.bound ≤ preparedUpper ^ 2 / 4 →
+      owner.track.initial.clearance.bound ≤ preparedUpper ^ 2 / 4 →
+      (tail : Subdivision segment within (Eight.secondMeshEndpoint 5) ownerFive) →
+      SubdivisionReadbacks tail owner [box, box, box]
+        [Eight.secondEdgeRequest 5, Eight.secondEdgeRequest 6, Eight.secondEdgeRequest 7]
+        [{ left := Eight.secondMeshEndpoint 5, right := (Eight.secondEdgeRequest 5).endpoint },
+          { left := Eight.secondMeshEndpoint 6, right := (Eight.secondEdgeRequest 6).endpoint },
+          { left := Eight.secondMeshEndpoint 7, right := (Eight.secondEdgeRequest 7).endpoint }] →
+      Result) : Result := by
+  let stepFive := step 5 (by decide) ownerFive stateFive
+  let ownerSix := stepFive.nextOwner
+  have stateSix := stepFive.nextState stateFive preparedContracts
+  let stepSix := step 6 (by decide) ownerSix stateSix
+  let ownerSeven := stepSix.nextOwner
+  have stateSeven := stepSix.nextState stateSix preparedContracts
+  let stepSeven := step 7 (by decide) ownerSeven stateSeven
+  let ownerEight := stepSeven.nextOwner
+  have stateEight := stepSeven.nextState stateSeven preparedContracts
+  let tailEight : Subdivision segment within (Eight.secondEdgeRequest 7).endpoint
+      ownerEight := .stop _ _
+  let tailSeven : Subdivision segment within (Eight.secondMeshEndpoint 7)
+      ownerSeven :=
+    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 7) ownerSeven
+      (Eight.secondEdgeRequest 7)
+        (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
+          (Eight.secondEdgeRequest 7)) (ordered 7) stepSeven.canonicalSmall
+            stepSeven.canonicalSmall tailEight
+  let tailSix : Subdivision segment within (Eight.secondMeshEndpoint 6) ownerSix :=
+    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 6) ownerSix
+      (Eight.secondEdgeRequest 6)
+        (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix
+          (Eight.secondEdgeRequest 6)) (ordered 6) stepSix.canonicalSmall
+            stepSix.canonicalSmall tailSeven
+  let tailFive : Subdivision segment within (Eight.secondMeshEndpoint 5) ownerFive :=
+    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 5) ownerFive
+      (Eight.secondEdgeRequest 5)
+        (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive
+          (Eight.secondEdgeRequest 5)) (ordered 5) stepFive.canonicalSmall
+            stepFive.canonicalSmall tailSix
+  have preparedBoxFive :
+      (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive
+        (Eight.secondEdgeRequest 5)).preparedOwner.track.initial.box = box :=
+    stepFive.advanceCache.initialBox.symm.trans stepFive.nextOwnerBox
+  have preparedBoxSix :
+      (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix
+        (Eight.secondEdgeRequest 6)).preparedOwner.track.initial.box = box :=
+    stepSix.advanceCache.initialBox.symm.trans stepSix.nextOwnerBox
+  have preparedBoxSeven :
+      (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
+        (Eight.secondEdgeRequest 7)).preparedOwner.track.initial.box = box :=
+    stepSeven.advanceCache.initialBox.symm.trans stepSeven.nextOwnerBox
+  have tailEightReadbacks : SubdivisionReadbacks tailEight ownerEight [] [] [] := ⟨rfl, rfl, rfl, rfl, HEq.rfl⟩
+  have tailSevenReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 7) ownerSeven
+    (Eight.secondEdgeRequest 7)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven (Eight.secondEdgeRequest 7))
+    (ordered 7) stepSeven.canonicalSmall stepSeven.canonicalSmall tailEight preparedBoxSeven tailEightReadbacks
+  have tailSixReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 6) ownerSix
+    (Eight.secondEdgeRequest 6)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix (Eight.secondEdgeRequest 6))
+    (ordered 6) stepSix.canonicalSmall stepSix.canonicalSmall tailSeven preparedBoxSix tailSevenReadbacks
+  have tailFiveReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 5) ownerFive
+    (Eight.secondEdgeRequest 5)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive (Eight.secondEdgeRequest 5))
+    (ordered 5) stepFive.canonicalSmall stepFive.canonicalSmall tailSix preparedBoxFive tailSixReadbacks
+  have terminalAmbientBound : ownerEight.track.initial.ambientLeftClearance.bound ≤ preparedUpper ^ 2 / 4 :=
+    stepSeven.nextAmbientLeftLeQuarter
+  have terminalBound : ownerEight.track.initial.clearance.bound ≤ preparedUpper ^ 2 / 4 := by
+    apply stepSeven.advanceCache.clearanceQuarterSq.trans
+    change
+      (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
+          (Eight.secondEdgeRequest
+            7)).preparedOwner.track.initial.ambientLeftClearance.bound ^ 2 *
+          (4 : Fraction.Rational)⁻¹ ≤
+        preparedUpper ^ 2 * (4 : Fraction.Rational)⁻¹
+    apply Arithmetic.mul_le_mul_of_nonneg_right_direct
+    · exact Arithmetic.pow_le_pow_direct
+        (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
+          (Eight.secondEdgeRequest
+            7)).preparedOwner.track.initial.ambientLeftClearance.positive.le
+            stepSeven.preparedAmbientLeftLe 2
+    · exact (Field.inv_pos_direct
+        (by decide : (0 : Fraction.Rational) < 4)).le
+  exact finishSteps ownerEight stateEight terminalAmbientBound terminalBound tailFive tailFiveReadbacks
 
 /-- Thread eight original same-box advances through the retained depth-three mesh.
 
@@ -2155,49 +2385,23 @@ subdivision, requests, boxes and terminal owner. -/
       marginFloor := by
   let stepZero := step 0 ownerZero initialState
   let ownerOne := stepZero.nextOwner
-  let stateOne := stepZero.nextState initialState preparedContracts
+  have stateOne := stepZero.nextState initialState preparedContracts
   let stepOne := step 1 ownerOne stateOne
   let ownerTwo := stepOne.nextOwner
-  let stateTwo := stepOne.nextState stateOne preparedContracts
+  have stateTwo := stepOne.nextState stateOne preparedContracts
   let stepTwo := step 2 ownerTwo stateTwo
   let ownerThree := stepTwo.nextOwner
-  let stateThree := stepTwo.nextState stateTwo preparedContracts
+  have stateThree := stepTwo.nextState stateTwo preparedContracts
   let stepThree := step 3 ownerThree stateThree
   let ownerFour := stepThree.nextOwner
-  let stateFour := stepThree.nextState stateThree preparedContracts
+  have stateFour := stepThree.nextState stateThree preparedContracts
   let stepFour := step 4 ownerFour stateFour
   let ownerFive := stepFour.nextOwner
-  let stateFive := stepFour.nextState stateFour preparedContracts
-  let stepFive := step 5 ownerFive stateFive
-  let ownerSix := stepFive.nextOwner
-  let stateSix := stepFive.nextState stateFive preparedContracts
-  let stepSix := step 6 ownerSix stateSix
-  let ownerSeven := stepSix.nextOwner
-  let stateSeven := stepSix.nextState stateSix preparedContracts
-  let stepSeven := step 7 ownerSeven stateSeven
-  let ownerEight := stepSeven.nextOwner
-  let stateEight := stepSeven.nextState stateSeven preparedContracts
-  let tailEight : Subdivision segment within (Eight.secondMeshEndpoint 8)
-      ownerEight := .stop _ _
-  let tailSeven : Subdivision segment within (Eight.secondMeshEndpoint 7)
-      ownerSeven :=
-    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 7) ownerSeven
-      (Eight.secondEdgeRequest 7)
-        (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-          (Eight.secondEdgeRequest 7)) (ordered 7) stepSeven.canonicalSmall
-            stepSeven.canonicalSmall tailEight
-  let tailSix : Subdivision segment within (Eight.secondMeshEndpoint 6) ownerSix :=
-    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 6) ownerSix
-      (Eight.secondEdgeRequest 6)
-        (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix
-          (Eight.secondEdgeRequest 6)) (ordered 6) stepSix.canonicalSmall
-            stepSix.canonicalSmall tailSeven
-  let tailFive : Subdivision segment within (Eight.secondMeshEndpoint 5) ownerFive :=
-    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 5) ownerFive
-      (Eight.secondEdgeRequest 5)
-        (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive
-          (Eight.secondEdgeRequest 5)) (ordered 5) stepFive.canonicalSmall
-            stepFive.canonicalSmall tailSix
+  have stateFive := stepFour.nextState stateFour preparedContracts
+  refine withFinalThreeSteps segment within ownerFive box directLower preparedUpper marginFloor
+    stateFive preparedContracts
+    ordered (fun edge _ owner state => step edge owner state) ?_
+  intro ownerEight stateEight terminalAmbientBound terminalBound tailFive tailFiveReadbacks
   let tailFour : Subdivision segment within (Eight.secondMeshEndpoint 4) ownerFour :=
     Subdivision.nextCached segment within (Eight.secondMeshEndpoint 4) ownerFour
       (Eight.secondEdgeRequest 4)
@@ -2250,126 +2454,44 @@ subdivision, requests, boxes and terminal owner. -/
       (CachedSource.canonical segment (Eight.secondMeshEndpoint 4) ownerFour
         (Eight.secondEdgeRequest 4)).preparedOwner.track.initial.box = box :=
     stepFour.advanceCache.initialBox.symm.trans stepFour.nextOwnerBox
-  have preparedBoxFive :
-      (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive
-        (Eight.secondEdgeRequest 5)).preparedOwner.track.initial.box = box :=
-    stepFive.advanceCache.initialBox.symm.trans stepFive.nextOwnerBox
-  have preparedBoxSix :
-      (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix
-        (Eight.secondEdgeRequest 6)).preparedOwner.track.initial.box = box :=
-    stepSix.advanceCache.initialBox.symm.trans stepSix.nextOwnerBox
-  have preparedBoxSeven :
-      (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-        (Eight.secondEdgeRequest 7)).preparedOwner.track.initial.box = box :=
-    stepSeven.advanceCache.initialBox.symm.trans stepSeven.nextOwnerBox
-  have tailEightPreparedBoxes : tailEight.preparedBoxes = [] := by
-    rfl
-  have tailSevenPreparedBoxes : tailSeven.preparedBoxes = [box] := by
-    simp only [tailSeven, Subdivision.nextCached_preparedBoxes,
-      preparedBoxSeven]
-    exact congrArg (fun boxes => box :: boxes) tailEightPreparedBoxes
-  have tailSixPreparedBoxes : tailSix.preparedBoxes = [box, box] := by
-    simp only [tailSix, Subdivision.nextCached_preparedBoxes,
-      preparedBoxSix]
-    exact congrArg (fun boxes => box :: boxes) tailSevenPreparedBoxes
-  have tailFivePreparedBoxes : tailFive.preparedBoxes = [box, box, box] := by
-    simp only [tailFive, Subdivision.nextCached_preparedBoxes,
-      preparedBoxFive]
-    exact congrArg (fun boxes => box :: boxes) tailSixPreparedBoxes
-  have tailFourPreparedBoxes : tailFour.preparedBoxes =
-      [box, box, box, box] := by
-    simp only [tailFour, Subdivision.nextCached_preparedBoxes,
-      preparedBoxFour]
-    exact congrArg (fun boxes => box :: boxes) tailFivePreparedBoxes
-  have tailThreePreparedBoxes : tailThree.preparedBoxes =
-      [box, box, box, box, box] := by
-    simp only [tailThree, Subdivision.nextCached_preparedBoxes,
-      preparedBoxThree]
-    exact congrArg (fun boxes => box :: boxes) tailFourPreparedBoxes
-  have tailTwoPreparedBoxes : tailTwo.preparedBoxes =
-      [box, box, box, box, box, box] := by
-    simp only [tailTwo, Subdivision.nextCached_preparedBoxes,
-      preparedBoxTwo]
-    exact congrArg (fun boxes => box :: boxes) tailThreePreparedBoxes
-  have tailOnePreparedBoxes : tailOne.preparedBoxes =
-      [box, box, box, box, box, box, box] := by
-    simp only [tailOne, Subdivision.nextCached_preparedBoxes,
-      preparedBoxOne]
-    exact congrArg (fun boxes => box :: boxes) tailTwoPreparedBoxes
-  have subdivisionPreparedBoxes : subdivision.preparedBoxes =
-      [box, box, box, box, box, box, box, box] := by
-    simp only [subdivision, Subdivision.nextCached_preparedBoxes,
-      preparedBoxZero]
-    exact congrArg (fun boxes => box :: boxes) tailOnePreparedBoxes
-  exact
-    { ownerEight := ownerEight
-      terminalState := stateEight
-      terminalAmbientLeftLeQuarter := stepSeven.nextAmbientLeftLeQuarter
-      terminalClearanceLeQuarter := by
-        apply stepSeven.advanceCache.clearanceQuarterSq.trans
-        change
-          (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-              (Eight.secondEdgeRequest
-                7)).preparedOwner.track.initial.ambientLeftClearance.bound ^ 2 *
-              (4 : Fraction.Rational)⁻¹ ≤
-            preparedUpper ^ 2 * (4 : Fraction.Rational)⁻¹
-        apply Arithmetic.mul_le_mul_of_nonneg_right_direct
-        · exact Arithmetic.pow_le_pow_direct
-            (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-              (Eight.secondEdgeRequest
-                7)).preparedOwner.track.initial.ambientLeftClearance.positive.le
-                stepSeven.preparedAmbientLeftLe 2
-        · exact (Field.inv_pos_direct
-            (by decide : (0 : Fraction.Rational) < 4)).le
-      preparedBox := fun _ => box
-      subdivision := subdivision
-      preparedBoxes_eq := subdivisionPreparedBoxes
-      terminalOwner_heq := by
-        change HEq subdivision.terminalOwner ownerEight
-        exact
-          (eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-            ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-              ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                  ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                    ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                      ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                        ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                          (by rfl))))))))
-      endpoint_eq := by
-        simp only [subdivision, tailOne, tailTwo, tailThree, tailFour,
-          tailFive, tailSix, tailSeven, tailEight,
-          Subdivision.nextCached_endpoint]
-        rfl
-      requests_eq := by
-        simp only [subdivision, tailOne, tailTwo, tailThree, tailFour,
-          tailFive, tailSix, tailSeven, tailEight]
-        exact Eight.ExplicitQuarticPreparedSecondCellCertificate.secondDyadicRequests.symm
-      parameterEdges_eq := by
-        simp only [subdivision, tailOne, tailTwo, tailThree, tailFour,
-          tailFive, tailSix, tailSeven, tailEight,
-          Subdivision.nextCached_parameterEdges]
-        change
-          [{ left := Eight.secondMeshEndpoint 0,
-              right := (Eight.secondEdgeRequest 0).endpoint },
-            { left := Eight.secondMeshEndpoint 1,
-              right := (Eight.secondEdgeRequest 1).endpoint },
-            { left := Eight.secondMeshEndpoint 2,
-              right := (Eight.secondEdgeRequest 2).endpoint },
-            { left := Eight.secondMeshEndpoint 3,
-              right := (Eight.secondEdgeRequest 3).endpoint },
-            { left := Eight.secondMeshEndpoint 4,
-              right := (Eight.secondEdgeRequest 4).endpoint },
-            { left := Eight.secondMeshEndpoint 5,
-              right := (Eight.secondEdgeRequest 5).endpoint },
-            { left := Eight.secondMeshEndpoint 6,
-              right := (Eight.secondEdgeRequest 6).endpoint },
-            { left := Eight.secondMeshEndpoint 7,
-              right := (Eight.secondEdgeRequest 7).endpoint }] =
-            ClearSheetContinuation.Subdivision.dyadicEdges 3
-              PreparedClearPathModels.zeroEndpoint
-                PreparedClearPathModels.oneEndpoint
-        with_unfolding_all rfl }
+  have tailFourReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 4) ownerFour
+    (Eight.secondEdgeRequest 4)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 4) ownerFour (Eight.secondEdgeRequest 4))
+    (ordered 4) stepFour.canonicalSmall stepFour.canonicalSmall tailFive preparedBoxFour tailFiveReadbacks
+  have tailThreeReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 3) ownerThree
+    (Eight.secondEdgeRequest 3)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 3) ownerThree (Eight.secondEdgeRequest 3))
+    (ordered 3) stepThree.canonicalSmall stepThree.canonicalSmall tailFour preparedBoxThree tailFourReadbacks
+  have tailTwoReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 2) ownerTwo
+    (Eight.secondEdgeRequest 2)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 2) ownerTwo (Eight.secondEdgeRequest 2))
+    (ordered 2) stepTwo.canonicalSmall stepTwo.canonicalSmall tailThree preparedBoxTwo tailThreeReadbacks
+  have tailOneReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 1) ownerOne
+    (Eight.secondEdgeRequest 1)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 1) ownerOne (Eight.secondEdgeRequest 1))
+    (ordered 1) stepOne.canonicalSmall stepOne.canonicalSmall tailTwo preparedBoxOne tailTwoReadbacks
+  have subdivisionReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 0) ownerZero
+    (Eight.secondEdgeRequest 0)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 0) ownerZero (Eight.secondEdgeRequest 0))
+    (ordered 0) stepZero.canonicalSmall stepZero.canonicalSmall tailOne preparedBoxZero tailOneReadbacks
+  let preparedBox : Fin 8 → Rational.Box := fun _ => box
+  have originalBoxes : subdivision.preparedBoxes =
+      [preparedBox 0, preparedBox 1, preparedBox 2, preparedBox 3,
+        preparedBox 4, preparedBox 5, preparedBox 6, preparedBox 7] := by
+    exact subdivisionReadbacks.2.2.2.1
+  have terminalPoint : subdivision.endpoint.parameter = 1 := subdivisionReadbacks.1
+  have exactRequests : subdivision.requests = Subdivision.dyadicRequests 3
+      PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint
+      workingRootDiameter workingRootDiameter_positive :=
+    subdivisionReadbacks.2.1.trans Eight.ExplicitQuarticPreparedSecondCellCertificate.secondDyadicRequests.symm
+  have exactEdges : subdivision.parameterEdges = ClearSheetContinuation.Subdivision.dyadicEdges 3
+      PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint :=
+    subdivisionReadbacks.2.2.1.trans secondParameterEdges
+  exact @EightStepSameBoxResult.ofTerminalRequest polynomial ambient start finish segment within ownerZero box
+    preparedUpper marginFloor (Eight.secondEdgeRequest 7).endpoint rfl ownerEight stateEight
+    terminalAmbientBound terminalBound preparedBox subdivision originalBoxes
+    subdivisionReadbacks.2.2.2.2
+    terminalPoint exactEdges exactRequests
 
 /-- Every original uniform eight-step prepared source box equals the retained common box. -/
 theorem eightStepSameBox_preparedBox
@@ -2477,16 +2599,16 @@ exact ordered box/readback lists. -/
       marginFloor := by
   let stepZero := beforeStep 0 ownerZero initialState (by decide)
   let ownerOne := stepZero.nextOwner
-  let stateOne := stepZero.nextState initialState beforeContracts
+  have stateOne := stepZero.nextState initialState beforeContracts
   let stepOne := beforeStep 1 ownerOne stateOne (by decide)
   let ownerTwo := stepOne.nextOwner
-  let stateTwo := stepOne.nextState stateOne beforeContracts
+  have stateTwo := stepOne.nextState stateOne beforeContracts
   let stepTwo := beforeStep 2 ownerTwo stateTwo (by decide)
   let ownerThree := stepTwo.nextOwner
-  let stateThree := stepTwo.nextState stateTwo beforeContracts
+  have stateThree := stepTwo.nextState stateTwo beforeContracts
   let stepThree := beforeStep 3 ownerThree stateThree (by decide)
   let ownerFour := stepThree.nextOwner
-  let stateFour := stepThree.nextState stateThree beforeContracts
+  have stateFour := stepThree.nextState stateThree beforeContracts
   have ownerFourClearanceLe :
       ownerFour.track.initial.clearance.bound ≤ beforeUpper ^ 2 / 4 := by
     apply stepThree.advanceCache.clearanceQuarterSq.trans
@@ -2506,37 +2628,11 @@ exact ordered box/readback lists. -/
         (by decide : (0 : Fraction.Rational) < 4)).le
   let resetFour := resetStep ownerFour stateFour ownerFourClearanceLe
   let ownerFive := resetFour.nextOwner
-  let stateFive := resetFour.nextState
-  let stepFive := afterStep 5 ownerFive stateFive (by decide)
-  let ownerSix := stepFive.nextOwner
-  let stateSix := stepFive.nextState stateFive afterContracts
-  let stepSix := afterStep 6 ownerSix stateSix (by decide)
-  let ownerSeven := stepSix.nextOwner
-  let stateSeven := stepSix.nextState stateSix afterContracts
-  let stepSeven := afterStep 7 ownerSeven stateSeven (by decide)
-  let ownerEight := stepSeven.nextOwner
-  let stateEight := stepSeven.nextState stateSeven afterContracts
-  let tailEight : Subdivision segment within (Eight.secondMeshEndpoint 8)
-      ownerEight := .stop _ _
-  let tailSeven : Subdivision segment within (Eight.secondMeshEndpoint 7)
-      ownerSeven :=
-    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 7) ownerSeven
-      (Eight.secondEdgeRequest 7)
-        (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-          (Eight.secondEdgeRequest 7)) (ordered 7) stepSeven.canonicalSmall
-            stepSeven.canonicalSmall tailEight
-  let tailSix : Subdivision segment within (Eight.secondMeshEndpoint 6) ownerSix :=
-    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 6) ownerSix
-      (Eight.secondEdgeRequest 6)
-        (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix
-          (Eight.secondEdgeRequest 6)) (ordered 6) stepSix.canonicalSmall
-            stepSix.canonicalSmall tailSeven
-  let tailFive : Subdivision segment within (Eight.secondMeshEndpoint 5) ownerFive :=
-    Subdivision.nextCached segment within (Eight.secondMeshEndpoint 5) ownerFive
-      (Eight.secondEdgeRequest 5)
-        (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive
-          (Eight.secondEdgeRequest 5)) (ordered 5) stepFive.canonicalSmall
-            stepFive.canonicalSmall tailSix
+  have stateFive := resetFour.nextState
+  refine withFinalThreeSteps segment within ownerFive newBox afterDirectLower afterUpper marginFloor
+    stateFive afterContracts
+    ordered (fun edge later owner state => afterStep edge owner state later) ?_
+  intro ownerEight stateEight terminalAmbientBound terminalBound tailFive tailFiveReadbacks
   let tailFour : Subdivision segment within (Eight.secondMeshEndpoint 4) ownerFour :=
     Subdivision.nextCached segment within (Eight.secondMeshEndpoint 4) ownerFour
       (Eight.secondEdgeRequest 4)
@@ -2589,131 +2685,46 @@ exact ordered box/readback lists. -/
       (CachedSource.canonical segment (Eight.secondMeshEndpoint 4) ownerFour
         (Eight.secondEdgeRequest 4)).preparedOwner.track.initial.box = newBox :=
     resetFour.preparedBox
-  have preparedBoxFive :
-      (CachedSource.canonical segment (Eight.secondMeshEndpoint 5) ownerFive
-        (Eight.secondEdgeRequest 5)).preparedOwner.track.initial.box = newBox :=
-    stepFive.advanceCache.initialBox.symm.trans stepFive.nextOwnerBox
-  have preparedBoxSix :
-      (CachedSource.canonical segment (Eight.secondMeshEndpoint 6) ownerSix
-        (Eight.secondEdgeRequest 6)).preparedOwner.track.initial.box = newBox :=
-    stepSix.advanceCache.initialBox.symm.trans stepSix.nextOwnerBox
-  have preparedBoxSeven :
-      (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-        (Eight.secondEdgeRequest 7)).preparedOwner.track.initial.box = newBox :=
-    stepSeven.advanceCache.initialBox.symm.trans stepSeven.nextOwnerBox
-  have tailEightPreparedBoxes : tailEight.preparedBoxes = [] := by
-    rfl
-  have tailSevenPreparedBoxes : tailSeven.preparedBoxes = [newBox] := by
-    simp only [tailSeven, Subdivision.nextCached_preparedBoxes,
-      preparedBoxSeven]
-    exact congrArg (fun boxes => newBox :: boxes) tailEightPreparedBoxes
-  have tailSixPreparedBoxes : tailSix.preparedBoxes = [newBox, newBox] := by
-    simp only [tailSix, Subdivision.nextCached_preparedBoxes,
-      preparedBoxSix]
-    exact congrArg (fun boxes => newBox :: boxes) tailSevenPreparedBoxes
-  have tailFivePreparedBoxes : tailFive.preparedBoxes =
-      [newBox, newBox, newBox] := by
-    simp only [tailFive, Subdivision.nextCached_preparedBoxes,
-      preparedBoxFive]
-    exact congrArg (fun boxes => newBox :: boxes) tailSixPreparedBoxes
-  have tailFourPreparedBoxes : tailFour.preparedBoxes =
-      [newBox, newBox, newBox, newBox] := by
-    simp only [tailFour, Subdivision.nextCached_preparedBoxes,
-      preparedBoxFour]
-    exact congrArg (fun boxes => newBox :: boxes) tailFivePreparedBoxes
-  have tailThreePreparedBoxes : tailThree.preparedBoxes =
-      [oldBox, newBox, newBox, newBox, newBox] := by
-    simp only [tailThree, Subdivision.nextCached_preparedBoxes,
-      preparedBoxThree]
-    exact congrArg (fun boxes => oldBox :: boxes) tailFourPreparedBoxes
-  have tailTwoPreparedBoxes : tailTwo.preparedBoxes =
-      [oldBox, oldBox, newBox, newBox, newBox, newBox] := by
-    simp only [tailTwo, Subdivision.nextCached_preparedBoxes,
-      preparedBoxTwo]
-    exact congrArg (fun boxes => oldBox :: boxes) tailThreePreparedBoxes
-  have tailOnePreparedBoxes : tailOne.preparedBoxes =
-      [oldBox, oldBox, oldBox, newBox, newBox, newBox, newBox] := by
-    simp only [tailOne, Subdivision.nextCached_preparedBoxes,
-      preparedBoxOne]
-    exact congrArg (fun boxes => oldBox :: boxes) tailTwoPreparedBoxes
-  have subdivisionPreparedBoxes : subdivision.preparedBoxes =
-      [oldBox, oldBox, oldBox, oldBox, newBox, newBox, newBox, newBox] := by
-    simp only [subdivision, Subdivision.nextCached_preparedBoxes,
-      preparedBoxZero]
-    exact congrArg (fun boxes => oldBox :: boxes) tailOnePreparedBoxes
-  exact
-    { ownerEight := ownerEight
-      terminalState := stateEight
-      terminalAmbientLeftLeQuarter := stepSeven.nextAmbientLeftLeQuarter
-      terminalClearanceLeQuarter := by
-        apply stepSeven.advanceCache.clearanceQuarterSq.trans
-        change
-          (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-              (Eight.secondEdgeRequest
-                7)).preparedOwner.track.initial.ambientLeftClearance.bound ^ 2 *
-              (4 : Fraction.Rational)⁻¹ ≤
-            afterUpper ^ 2 * (4 : Fraction.Rational)⁻¹
-        apply Arithmetic.mul_le_mul_of_nonneg_right_direct
-        · exact Arithmetic.pow_le_pow_direct
-            (CachedSource.canonical segment (Eight.secondMeshEndpoint 7) ownerSeven
-              (Eight.secondEdgeRequest
-                7)).preparedOwner.track.initial.ambientLeftClearance.positive.le
-                stepSeven.preparedAmbientLeftLe 2
-        · exact (Field.inv_pos_direct
-            (by decide : (0 : Fraction.Rational) < 4)).le
-      preparedBox := fun edge => if edge.val < 4 then oldBox else newBox
-      subdivision := subdivision
-      preparedBoxes_eq := by
-        change subdivision.preparedBoxes =
-          [oldBox, oldBox, oldBox, oldBox,
-            newBox, newBox, newBox, newBox]
-        exact subdivisionPreparedBoxes
-      terminalOwner_heq := by
-        change HEq subdivision.terminalOwner ownerEight
-        exact
-          (eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-            ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-              ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                  ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                    ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                      ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                        ((eightStepNextCached_terminalOwner_heq _ _ _ _ _ _ _ _ _ _).trans
-                          (by rfl))))))))
-      endpoint_eq := by
-        simp only [subdivision, tailOne, tailTwo, tailThree, tailFour,
-          tailFive, tailSix, tailSeven, tailEight,
-          Subdivision.nextCached_endpoint]
-        rfl
-      requests_eq := by
-        simp only [subdivision, tailOne, tailTwo, tailThree, tailFour,
-          tailFive, tailSix, tailSeven, tailEight]
-        exact Eight.ExplicitQuarticPreparedSecondCellCertificate.secondDyadicRequests.symm
-      parameterEdges_eq := by
-        simp only [subdivision, tailOne, tailTwo, tailThree, tailFour,
-          tailFive, tailSix, tailSeven, tailEight,
-          Subdivision.nextCached_parameterEdges]
-        change
-          [{ left := Eight.secondMeshEndpoint 0,
-              right := (Eight.secondEdgeRequest 0).endpoint },
-            { left := Eight.secondMeshEndpoint 1,
-              right := (Eight.secondEdgeRequest 1).endpoint },
-            { left := Eight.secondMeshEndpoint 2,
-              right := (Eight.secondEdgeRequest 2).endpoint },
-            { left := Eight.secondMeshEndpoint 3,
-              right := (Eight.secondEdgeRequest 3).endpoint },
-            { left := Eight.secondMeshEndpoint 4,
-              right := (Eight.secondEdgeRequest 4).endpoint },
-            { left := Eight.secondMeshEndpoint 5,
-              right := (Eight.secondEdgeRequest 5).endpoint },
-            { left := Eight.secondMeshEndpoint 6,
-              right := (Eight.secondEdgeRequest 6).endpoint },
-            { left := Eight.secondMeshEndpoint 7,
-              right := (Eight.secondEdgeRequest 7).endpoint }] =
-            ClearSheetContinuation.Subdivision.dyadicEdges 3
-              PreparedClearPathModels.zeroEndpoint
-                PreparedClearPathModels.oneEndpoint
-        with_unfolding_all rfl }
+  have tailFourReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 4) ownerFour
+    (Eight.secondEdgeRequest 4)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 4) ownerFour (Eight.secondEdgeRequest 4))
+    (ordered 4) resetFour.canonicalSmall resetFour.canonicalSmall tailFive preparedBoxFour tailFiveReadbacks
+  have tailThreeReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 3) ownerThree
+    (Eight.secondEdgeRequest 3)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 3) ownerThree (Eight.secondEdgeRequest 3))
+    (ordered 3) stepThree.canonicalSmall stepThree.canonicalSmall tailFour preparedBoxThree tailFourReadbacks
+  have tailTwoReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 2) ownerTwo
+    (Eight.secondEdgeRequest 2)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 2) ownerTwo (Eight.secondEdgeRequest 2))
+    (ordered 2) stepTwo.canonicalSmall stepTwo.canonicalSmall tailThree preparedBoxTwo tailThreeReadbacks
+  have tailOneReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 1) ownerOne
+    (Eight.secondEdgeRequest 1)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 1) ownerOne (Eight.secondEdgeRequest 1))
+    (ordered 1) stepOne.canonicalSmall stepOne.canonicalSmall tailTwo preparedBoxOne tailTwoReadbacks
+  have subdivisionReadbacks := nextSubdivisionReadbacks segment within (Eight.secondMeshEndpoint 0) ownerZero
+    (Eight.secondEdgeRequest 0)
+    (CachedSource.canonical segment (Eight.secondMeshEndpoint 0) ownerZero (Eight.secondEdgeRequest 0))
+    (ordered 0) stepZero.canonicalSmall stepZero.canonicalSmall tailOne preparedBoxZero tailOneReadbacks
+  let preparedBox : Fin 8 → Rational.Box := fun edge => if edge.val < 4 then oldBox else newBox
+  have originalBoxes : subdivision.preparedBoxes =
+      [preparedBox 0, preparedBox 1, preparedBox 2, preparedBox 3,
+        preparedBox 4, preparedBox 5, preparedBox 6, preparedBox 7] := by
+    change subdivision.preparedBoxes =
+      [oldBox, oldBox, oldBox, oldBox, newBox, newBox, newBox, newBox]
+    exact subdivisionReadbacks.2.2.2.1
+  have terminalPoint : subdivision.endpoint.parameter = 1 := subdivisionReadbacks.1
+  have exactRequests : subdivision.requests = Subdivision.dyadicRequests 3
+      PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint
+      workingRootDiameter workingRootDiameter_positive :=
+    subdivisionReadbacks.2.1.trans Eight.ExplicitQuarticPreparedSecondCellCertificate.secondDyadicRequests.symm
+  have exactEdges : subdivision.parameterEdges = ClearSheetContinuation.Subdivision.dyadicEdges 3
+      PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint :=
+    subdivisionReadbacks.2.2.1.trans secondParameterEdges
+  exact @EightStepSameBoxResult.ofTerminalRequest polynomial ambient start finish segment within ownerZero newBox
+    afterUpper marginFloor (Eight.secondEdgeRequest 7).endpoint rfl ownerEight stateEight
+    terminalAmbientBound terminalBound preparedBox subdivision originalBoxes
+    subdivisionReadbacks.2.2.2.2
+    terminalPoint exactEdges exactRequests
 
 /-- The original midpoint-reset cache retains the old box on edges zero through three and the new box thereafter. -/
 theorem eightStepResetAtFour_preparedBox
@@ -2782,5 +2793,7 @@ theorem eightStepResetAtFour_preparedBox
         afterStep).preparedBox edge =
       if edge.val < 4 then oldBox else newBox := by
   rfl
+
+end MeshElaboration
 
 end Purelib.Examples.Riemann.PreparedEightStepSameBox

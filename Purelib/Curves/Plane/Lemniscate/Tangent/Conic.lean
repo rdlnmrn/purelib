@@ -8,15 +8,12 @@ import Purelib.Curves.Plane.Lemniscate.Basic
 public import Purelib.Curves.Plane.Lemniscate.Tangent.Line
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Point.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib.Algebra

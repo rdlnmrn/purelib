@@ -8,19 +8,20 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Binomial
 public import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Data.Nat.Choose
+import Purelib.Data.Nat.Induction
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.NumberTheory.Prime.Binomial
 import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 import Purelib.Tactic.Ring
-import Mathlib.Data.Nat.Prime.Basic
 
 open Purelib.Algebra.Field
 
 open Purelib
 
 open Purelib.Algebra
+open Purelib.Data.Nat
 
 section
 public section
@@ -152,7 +153,7 @@ theorem prime_power_sum_zero_below
     (exponent : Nat) (exponentBelow : exponent < prime - 1) :
     Prime.PowerSum.powerSum (R := R) prime exponent = 0 := open Purelib in open Purelib.NumberTheory in by
   revert exponentBelow
-  refine Nat.strong_induction_on exponent ?_
+  refine Induction.strong exponent ?_
   intro exponent inductionHypothesis exponentBelow
   by_cases exponentZero : exponent = 0
   · rw [exponentZero]

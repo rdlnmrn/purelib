@@ -283,10 +283,16 @@ theorem Column.pathCofactors_left {p positive parameter} (column : Column p posi
     (origin direction : Gaussian.Basic.Canonical) :
     (column.pathCofactors origin direction).1 = column.pathLeft origin direction := by
   apply Rational.Extensionality.rational_normalized_eq_of_eval_eq
-    (by rw [pathCofactors, Path.Components.normalizedReal_eq]; exact DensePolynomial.normalize_normalize _)
+    (by
+      rewrite [pathCofactors]
+      dsimp only
+      rewrite [Path.Components.normalizedReal_eq]
+      exact DensePolynomial.normalize_normalize _)
     (DensePolynomial.normalize_add _ _)
   intro point
-  rewrite [pathCofactors, Path.Components.normalizedReal_eq, DensePolynomial.eval_normalize,
+  rewrite [pathCofactors]
+  dsimp only
+  rewrite [Path.Components.normalizedReal_eq, DensePolynomial.eval_normalize,
     Path.Components.eval_pathReal, DensePolynomial.eval_add,
     Gaussian.Basic.add_re]
   rewrite [DensePolynomial.eval_add, Path.Components.eval_pathReal, Path.Components.eval_pathReal]
@@ -297,10 +303,16 @@ theorem Column.pathCofactors_right {p positive parameter} (column : Column p pos
     (origin direction : Gaussian.Basic.Canonical) :
     (column.pathCofactors origin direction).2 = column.pathRight origin direction := by
   apply Rational.Extensionality.rational_normalized_eq_of_eval_eq
-    (by rw [pathCofactors, Path.Components.normalizedImag_eq]; exact DensePolynomial.normalize_normalize _)
+    (by
+      rewrite [pathCofactors]
+      dsimp only
+      rewrite [Path.Components.normalizedImag_eq]
+      exact DensePolynomial.normalize_normalize _)
     (DensePolynomial.normalize_sub _ _)
   intro point
-  rewrite [pathCofactors, Path.Components.normalizedImag_eq, DensePolynomial.eval_normalize,
+  rewrite [pathCofactors]
+  dsimp only
+  rewrite [Path.Components.normalizedImag_eq, DensePolynomial.eval_normalize,
     Path.Components.eval_pathImag, DensePolynomial.eval_sub,
     Gaussian.Basic.sub_im]
   rewrite [DensePolynomial.eval_sub, Path.Components.eval_pathImag, Path.Components.eval_pathImag]
@@ -395,9 +407,9 @@ equation; no canonical inverse or independent matrix producer is invoked. -/
     _ = (GaussianColumn.unitColumn first) row := by
       rewrite [GaussianColumn.unitColumn, Data.Vector.Basic.vectorOfFn_apply]
       by_cases same : row = first
-      · rewrite [if_pos same, if_pos same]
+      · rewrite [ite_eq_left same, ite_eq_left same]
         exact Gaussian.Basic.Canonical.inv_mul_cancel scalar nonzero
-      · rewrite [if_neg same, if_neg same, mul_zero]
+      · rewrite [ite_eq_right same, ite_eq_right same, mul_zero]
         rfl
 
 /-- A checked unit column reads the normalized column of the same retained prepared inverse.

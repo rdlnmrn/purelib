@@ -9,6 +9,7 @@ public import Purelib.Riemann.Paths.OwnerTracePath.Split.Append
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Root comparison of the same retained complete-segment trace
 
 The input is the actual materialized trace from the original acquisition,
@@ -24,7 +25,6 @@ public section
 namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.Acquisition.Segment
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

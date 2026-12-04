@@ -16,9 +16,7 @@ import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part

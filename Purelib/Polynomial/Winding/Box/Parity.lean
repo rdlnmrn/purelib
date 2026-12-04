@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 public import Purelib.Polynomial.Winding.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Even
 import Purelib.Tactic.Ring
 
@@ -20,7 +19,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive winding on finite polynomial edges

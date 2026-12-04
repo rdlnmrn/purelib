@@ -3,7 +3,6 @@ import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Conditioning.Basic
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Stability
 import Purelib.Measure.Event.Family
 public import Purelib.Measure.Event.IndicatorFamily
@@ -14,15 +13,11 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.EssentialBound.Basic
 import Purelib.Measure.Distribution.Content
-import Purelib.Data.List.Event
 import Purelib.Measure.Weighted.Basic
-import Purelib.Measure.Distribution.Partition.Positive
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
@@ -412,17 +407,7 @@ end Purelib.Measure
 end
 
 section
-section
 public section
-
-/-!
-# Essential bounds under finite conditional expectation
-
-Conditional averaging ignores displayed zero-weight rows and preserves every
-explicit essential magnitude ceiling.  Consequently the computed finite
-essential maximum cannot increase.  This is the constructive finite
-`L∞`-contraction theorem; no supremum or completed function space is used.
--/
 
 namespace Purelib.Measure
 
@@ -477,20 +462,7 @@ end Purelib.Measure
 
 end
 
-end
-
 section
-/-!
-# Explicit finite partition refinement
-
-A refinement here is finite data.  For every displayed coarse cell it gives
-a displayed list of finer cells, proves those cells belong to the finer
-partition and are disjoint, and certifies on every displayed atom that their
-Boolean union is the coarse cell.  This suffices for an exact finite tower
-law for conditional expectation.
-
-There is no filtration over an infinite index and no limiting martingale.
--/
 
 public section
 

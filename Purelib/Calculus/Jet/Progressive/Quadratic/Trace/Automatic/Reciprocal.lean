@@ -9,7 +9,6 @@ import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport.Channel
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Channel
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel.Reciprocal
 import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel.Arithmetic

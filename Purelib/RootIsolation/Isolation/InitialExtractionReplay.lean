@@ -15,7 +15,6 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.Geometry.Rational.Box.Sample.Five
 public import Purelib.RootIsolation.Newton.Extraction.Initial.Build
 import Purelib.RootIsolation.Newton.Extraction.Initial.Search
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

@@ -15,7 +15,6 @@ import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -128,6 +127,11 @@ theorem transportCoefficient_pos (matrix :
         (BoundaryAdjugate.adjugate matrix)) 2)
     (Basic.normSq_pos determinantNonzero)
 
+section
+
+-- Keep rational fast paths folded while elaborating the projective estimate.
+attribute [local irreducible] Fraction.add Fraction.mul
+
 /-- Any one finite invertible decoder can enlarge squared-chordal error by at most its displayed rational condition
 coefficient. This is the accounting needed before later half-contracting blocks make up for one annulus-free initial
 arithmetic digit. -/
@@ -227,21 +231,21 @@ theorem chordalSq_act_le_transportCoefficient
           (determinantNorm * inputDenominator)) * outputDenominator =
           ((coefficient ^ 2 * numerator) /
             (determinantNorm * inputDenominator)) *
-              (outputDenominator / 1) := by
-        congr 1
-        calc
-          outputDenominator =
-              (outputDenominator / 1) * 1 :=
-            (Fraction.Field.div_mul_cancel_of_ne
-              outputDenominator 1 (by decide)).symm
-          _ = outputDenominator / 1 :=
-            Fraction.Field.mul_one_direct _
+              (outputDenominator / 1) :=
+        congrArg (fun factor : Fraction.Rational =>
+          ((coefficient ^ 2 * numerator) /
+            (determinantNorm * inputDenominator)) * factor)
+          ((Fraction.Field.div_mul_cancel_of_ne
+            outputDenominator 1 (by decide)).symm.trans
+              (Fraction.Field.mul_one_direct _))
       _ = ((coefficient ^ 2 * numerator) * outputDenominator) /
           ((determinantNorm * inputDenominator) * 1) :=
         Fraction.Field.div_mul_div_direct _ _ _ _
       _ = (coefficient ^ 2 * numerator * outputDenominator) /
-          (determinantNorm * inputDenominator) := by
-        rw [Fraction.Field.mul_one_direct]
+          (determinantNorm * inputDenominator) :=
+        congrArg (fun divisor : Fraction.Rational =>
+          (coefficient ^ 2 * numerator * outputDenominator) / divisor)
+          (Fraction.Field.mul_one_direct _)
   rw [rightIdentity]
   apply (Field.le_div_iff_pos
     denominatorProductPositive).2
@@ -254,6 +258,8 @@ theorem chordalSq_act_le_transportCoefficient
         numerator * (determinantNorm ^ 2 * inputDenominator) := by ring1
     _ ≤ numerator * (coefficient ^ 2 * outputDenominator) := scaledOrder
     _ = coefficient ^ 2 * numerator * outputDenominator := by ring1
+
+end
 
 /-- Coefficient displayed in the transported no-return bound. -/
 def terminalCoefficient (matrix :

@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ConjugateRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainConjugateExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
@@ -36,13 +35,11 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -191,7 +188,8 @@ theorem remaining_error_bound (request : Surface.ExteriorRequest energy error mi
         | false =>
             dsimp only [difference]
             rw [kept]
-            simp only [if_neg (by decide : false ≠ true), Data.Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self]
+            simp only [ite_eq_right (by decide : false ≠ true), Data.Gaussian.Norm.Basic.normSq_zero, -eq_self,
+              -iff_self]
             exact Arithmetic.mul_nonneg_direct factorNonnegative
               (Aggregate.perTerm_positive perFacePositive _).le)
     apply estimate.trans

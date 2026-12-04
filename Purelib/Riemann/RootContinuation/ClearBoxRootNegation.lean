@@ -22,14 +22,12 @@ public import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
 public import Purelib.Riemann.RootContinuation.RootOwnerNegation
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Tactic.QuotientFreeOmega
 

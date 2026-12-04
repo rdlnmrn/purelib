@@ -3,8 +3,6 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.FilterMap
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Nat.Subtraction
-import Purelib.Data.Nat.Multiplication
-import Purelib.Data.Nat.Division
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Filter
@@ -21,7 +19,6 @@ import Purelib.Geometry.Projective.Quaternion.Finite.Enumeration
 public import Purelib.Geometry.Quadratic.Finite.NullDirections
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -109,7 +106,7 @@ theorem vectorSliceQuadranceCount_eq_twoSquareCount (t value : K) :
       @decide (vector.quadrance = value)
         (presentation.eqDecidable vector.quadrance value)) =
     presentation.twoSquareCount (value - t ^ 2) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.vectorSliceCountWhere FiniteOddFieldPresentation.twoSquareCount
     FiniteOddFieldPresentation.twoSquareFiber FiniteOddFieldPresentation.scalarPairs
   change
@@ -310,11 +307,11 @@ private theorem infinitySCountWhere_eq
       have falseNeTrue : ¬ false = true := by
         intro impossible
         exact Bool.noConfusion impossible
-      rw [if_neg falseNeTrue, if_neg falseNeTrue]
+      rw [ite_eq_right falseNeTrue, ite_eq_right falseNeTrue]
       rfl
   | true =>
       rw [Filter.filter_cons, accepted]
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       rfl
 
 /-- The chart-efficient counter is exactly the length of the corresponding filter of the canonical projective list. -/
@@ -352,7 +349,7 @@ public theorem certifyNonNull_isSome_eq_normNonzeroAccepted
     (raw : Projective.Basic.Proportion K) :
     (presentation.certifyNonNull raw).isSome =
       presentation.normNonzeroAccepted raw := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.certifyNonNull FiniteOddFieldPresentation.normNonzeroAccepted
   split
   next normZero =>
@@ -412,7 +409,7 @@ public theorem certifiedSquareFilter_length_eq_rawCount :
             (FiniteOddFieldPresentation.certifyNonNull_eq_some_toProportion presentation) certified]
           cases square : (FiniteOddFieldPresentation.isSquare presentation) head.norm with
           | false =>
-              rw [if_neg (fun impossible => Bool.noConfusion impossible)]
+              rw [ite_eq_right (fun impossible => Bool.noConfusion impossible)]
               exact
                 certifiedSquareFilter_length_eq_rawCount
                 tail
@@ -442,7 +439,7 @@ public theorem certifiedSquareFilter_length_eq_rawCount :
 private theorem complement_one_add_nonzero (value : K) :
     letI : DecidableEq K := presentation.eqDecidable
     (!decide ((1 : K) + value ≠ 0)) = decide (value = -1) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   apply Purelib.Data.Bool.Decide.eq_of_true_iff
   constructor
   · intro accepted
@@ -489,7 +486,7 @@ theorem affineNonNullCount_add_excludedAnchorQuadric :
       presentation.excludedAnchorQuadric.length =
         presentation.carrier.length *
           (presentation.carrier.length * presentation.carrier.length) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have partition := CountWhere.listCountWhere_add_complementary presentation.vectors
     (fun vector => presentation.normNonzeroAccepted ⟨1, vector⟩)
     (fun vector => decide (vector.quadrance = (-1 : K))) (by
@@ -526,7 +523,7 @@ theorem infinityTNonNullCount_add_twoSquareCount_minus_one :
     presentation.infinityTNonNullCount +
       presentation.twoSquareCount (-1) =
         presentation.carrier.length * presentation.carrier.length := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have partition := CountWhere.listCountWhere_add_complementary
     presentation.scalarPairs
     (fun pair => presentation.normNonzeroAccepted
@@ -551,7 +548,7 @@ theorem infinityTNonNullCount_add_twoSquareCount_minus_one :
 theorem infinityRNonNullCount_add_squareRootCount_minus_one :
     presentation.infinityRNonNullCount +
       presentation.squareRootCount (-1) = presentation.carrier.length := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have partition := CountWhere.listCountWhere_add_complementary presentation.carrier
     (fun s => presentation.normNonzeroAccepted ⟨0, ⟨0, 1, s⟩⟩)
     (fun s => decide (s ^ 2 = (-1 : K))) (by
@@ -640,14 +637,14 @@ theorem vectorQuadranceCount_of_nonsplit_nonsquare
 
 /-- The enumerated zero-quadrance vectors contain no duplicates. -/
 theorem nullVectors_nodup : presentation.nullVectors.Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nullVectors
   exact Filter.pairwise_filter _ presentation.vectors_nodup
 
 /-- The zero vector occurs in the finite null-vector carrier. -/
 theorem zero_mem_nullVectors :
     (Coordinates3.Vector.zero : Coordinates3.Vector K) ∈ presentation.nullVectors := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nullVectors
   apply Filter.mem_filter.mpr
   constructor
@@ -661,7 +658,7 @@ theorem nonzeroNullVectors_eq_filter_nullVectors :
     presentation.nonzeroNullVectors = by
       letI : DecidableEq K := presentation.eqDecidable
       exact presentation.nullVectors.filter fun vector => vector ≠ Coordinates3.Vector.zero := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nonzeroNullVectors FiniteOddFieldPresentation.nullVectors
   exact Filter.filter_and_eq_filter_filter presentation.vectors
     (fun vector => decide (vector.quadrance = 0))
@@ -671,7 +668,7 @@ theorem nonzeroNullVectors_eq_filter_nullVectors :
 theorem nonzeroNullVectors_length_add_one :
     presentation.nonzeroNullVectors.length + 1 =
       presentation.nullVectors.length := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   rw [presentation.nonzeroNullVectors_eq_filter_nullVectors]
   exact Filter.filter_ne_target_length_add_one
     (inferInstanceAs (DecidableEq (Coordinates3.Vector K))) Coordinates3.Vector.zero
@@ -680,7 +677,7 @@ theorem nonzeroNullVectors_length_add_one :
 /-- The null-vector list length is the executable count of quadrance zero. -/
 theorem nullVectors_length_eq_vectorQuadranceCount_zero :
     presentation.nullVectors.length = presentation.vectorQuadranceCount 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nullVectors FiniteOddFieldPresentation.vectorQuadranceCount
   rw [presentation.vectorCountWhere_eq_length_filter]
 
@@ -688,7 +685,7 @@ theorem nullVectors_length_eq_vectorQuadranceCount_zero :
 theorem excludedAnchorQuadric_length_eq_vectorQuadranceCount :
     presentation.excludedAnchorQuadric.length =
       presentation.vectorQuadranceCount (-1) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.excludedAnchorQuadric FiniteOddFieldPresentation.vectorQuadranceCount
   rw [presentation.vectorCountWhere_eq_length_filter]
 
@@ -793,14 +790,6 @@ public theorem nat_eq_sub_of_add_eq_counting
       congrArg (fun count => count - subtracted) added
 
 end FiniteOddFieldPresentation
-
-/-!
-# Certified rotation and projective occurrence counts
-
-The displayed odd-field presentation retains its original finite scalar and
-vector enumerations. Boolean filters and explicit bijections count canonical
-projective representatives and the corresponding rotation strata.
--/
 
 end Purelib.Algebra.Field.Finite.Odd.Presentation
 

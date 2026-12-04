@@ -4,9 +4,7 @@ public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gau
 import Purelib.LinearAlgebra.PolynomialMatrix.Resource.Gaussian.Slots
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Elimination.Separated.Sylvester
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.Polynomial.Dense.Basic
 
@@ -47,14 +45,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.Polynomial.Elimination.Separated.Normalized.Resource.Operation
 
 /-- Coarse clause count for lifting and reflecting the displayed coefficient
@@ -70,14 +60,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Normalized.Resource.Operation
 

@@ -2,8 +2,9 @@ module
 
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Observation
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Retained coefficient observations at compared original generators
 
 The two original cached denotations of one expression keep their divided
@@ -18,7 +19,6 @@ public section
 namespace Purelib.Algebra.Quadratic.Pair.Polynomial.Expression.Denotation
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

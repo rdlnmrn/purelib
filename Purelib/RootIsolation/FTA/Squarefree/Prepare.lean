@@ -10,9 +10,7 @@ public import Purelib.RootIsolation.Exact.LargeSquare
 import Purelib.RootIsolation.Exact.Ownership.Cardinality
 public import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic

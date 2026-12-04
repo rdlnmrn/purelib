@@ -106,14 +106,14 @@ public theorem protectedBoundaryRadius_nonneg
     change 0 ≤ ambient.widthY * (16 : Fraction.Rational)⁻¹
     exact Arithmetic.mul_nonneg_direct ambient.widthY_nonneg
       (Field.inv_pos_direct sixteenPositive).le
-  exact le_min
+  exact Basic.le_min
     (Field.div_pos_direct onePositive
       Box.Boundary.Budget.protectedBoundaryScale_pos).le
-    (le_min
+    (Basic.le_min
       (Field.div_pos_direct clearance.positive
         (Arithmetic.mul_pos_direct twoPositive
           (Gaussian.Bounds.Box.denseLipschitzBound_pos p ambient))).le
-      (le_min widthXQuotientNonnegative widthYQuotientNonnegative))
+      (Basic.le_min widthXQuotientNonnegative widthYQuotientNonnegative))
 
 /-- The computed protected radius is at most one sixteenth of each ambient side width.
 

@@ -10,6 +10,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 meta import Purelib.Data.Gaussian.Norm.Basic
 meta import Purelib.Approximation.Gaussian.Geometric
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original residual coefficient checks and automatic finite-power evidence -/
 
 namespace TestPurelib.Approximation.Gaussian.ResidualPower
@@ -48,9 +49,9 @@ private meta def check : IO Unit := do
       (Polynomial.Approximation.Gaussian.Residual.exact 3).equivalent 0 (by decide +kernel) (by
         intro index
         change Purelib.Data.Gaussian.Norm.Basic.normSq (polynomial.eval 3) ≤
-          Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 0 index
+          quarterRadius 0 index
         rewrite [show polynomial.eval 3 = 0 by decide +kernel, Purelib.Data.Gaussian.Norm.Basic.normSq_zero]
-        exact Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+        exact quarterRadius_nonneg (by decide +kernel) index)
   match nonmonic.inspectPower with
   | .other _ => pure ()
   | .recognized _ _ =>

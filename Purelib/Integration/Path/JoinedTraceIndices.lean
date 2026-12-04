@@ -188,10 +188,10 @@ def junctionEmbedding {first last whole : JoinedTrace.VertexTrace Vertex}
   indexed_eq vertex := by
     rw [JoinedTraceIndices.ofIndexed_indexed]
     by_cases zero : vertex.val = 0
-    · rewrite [if_pos zero, if_pos zero]
+    · rewrite [ite_eq_left zero, ite_eq_left zero]
       exact (left.indexed_eq (Fin.last first.rest.length)).trans (Dyadic.DyadicTrace.indexed_last first.first
         first.rest)
-    · rewrite [if_neg zero, if_neg zero]
+    · rewrite [ite_eq_right zero, ite_eq_right zero]
       exact right.indexed_eq 0
 
 end Purelib.Integration.Path.JoinedTraceIndices

@@ -184,4 +184,28 @@ public theorem gaussian_normalized_eq_of_eval_eq_nonzero
     exact Gaussian.Basic.sub_self _)
   exact Extensionality.normalized_eq_of_sub_isZero leftNormalized rightNormalized differenceZero
 
+/-- Equality on the rational real axis identifies both original normalized Gaussian coefficient tables.
+
+Only the existing coefficient-count natural probe bank is used. Each
+retained probe is the real-axis inclusion of its same rational natural
+cast; the original finite root bound then identifies the coefficients.
+-/
+public theorem gaussian_normalized_eq_of_real_eval_eq
+    {left right : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (leftNormalized : left.normalize = left) (rightNormalized : right.normalize = right)
+    (equal : ∀ time : Fraction.Rational,
+      left.eval (⟨time, 0⟩ : Gaussian.Basic.Canonical) =
+        right.eval (⟨time, 0⟩ : Gaussian.Basic.Canonical)) :
+    left = right := by
+  have differenceZero := isZero_of_grid_zero (left - right) (fun point member => by
+    change point ∈ (List.range (left - right).degreeCount).map
+      (fun value : Nat => (value : Gaussian.Basic.Canonical)) at member
+    rcases (Data.List.Map.mem_map).mp member with ⟨value, _, pointOriginal⟩
+    have scalar : (value : Gaussian.Basic.Canonical) =
+        (⟨(value : Fraction.Rational), 0⟩ : Gaussian.Basic.Canonical) :=
+      Gaussian.Basic.ext (Gaussian.Cast.natCast_re value) (Gaussian.Cast.natCast_im value)
+    rewrite [← pointOriginal, scalar, Basic.DensePolynomial.eval_sub, equal]
+    exact Gaussian.Basic.sub_self _)
+  exact Extensionality.normalized_eq_of_sub_isZero leftNormalized rightNormalized differenceZero
+
 end Purelib.Polynomial.Dense.Gaussian.Extensionality

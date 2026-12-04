@@ -3,7 +3,6 @@ module
 import Purelib.Algebra.Field.Ratio
 import Purelib.Geometry.Plane.Line.VertexBisector.Classification
 import Purelib.Geometry.Plane.Line.VertexBisector.Existence
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Quadrance
 public import Purelib.Geometry.Plane.Line.VertexBisector.Construction
@@ -13,7 +12,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Geometry.Plane.Line.VertexBisector.Basic
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Plane.Line.Relations
@@ -31,7 +30,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Line.VertexBisector
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §6.9: vertex bisectors
@@ -206,19 +205,7 @@ end Purelib.Geometry.Plane.Line.VertexBisector.Quadrance
 end
 
 section
-section
-@[expose] public section
-
-/-!
-# Divine Proportions, §12.5: incenters
-
-The triangle is represented by its three non-null, pairwise nonparallel side
-lines.  A chosen bisector at each of the first two vertices is input data,
-matching the constructive existence condition from Theorem 45.  Reflection
-shows that those bisectors cannot be parallel.  Their intersection has equal
-quadrance to all three side lines, and explicit square witnesses then select a
-third vertex bisector through the same point.
--/
+public section
 
 namespace Purelib.Geometry.Plane.Line.VertexBisector.Quadrance
 
@@ -254,8 +241,6 @@ theorem
     right
     exact Relations.line_contains_of_equivalent negativeEquivalent point onBisector
 end Purelib.Geometry.Plane.Line.VertexBisector.Quadrance
-
-end
 
 end
 

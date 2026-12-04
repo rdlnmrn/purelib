@@ -4,8 +4,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images.Factor
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
 import Purelib.Polynomial.Dense.Reflection
 import Purelib.Algebra.Semiring.Normalization
-import Purelib.Data.List.Map
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Tactic.Ring
 
 /-!

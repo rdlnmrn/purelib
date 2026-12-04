@@ -20,8 +20,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadin
 import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Topology.Surface.Sewing.SewnEnergyCombination
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.ConjugateRemaining
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSewnEnergyRequest
 
 public section
 

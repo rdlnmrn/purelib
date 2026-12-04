@@ -50,20 +50,20 @@ theorem ascendingAction_formula : ∀ (steps value : Nat),
       · subst value
         rfl
       · have notLe : ¬value ≤ 0 := by omega
-        simp only [-eq_self, -iff_self, ascendingAction, if_neg zero, if_neg notLe]
+        simp only [-eq_self, -iff_self, ascendingAction, ite_eq_right zero, ite_eq_right notLe]
         rfl
   | steps + 1, value => by
       rw [ascendingAction, ascendingAction_formula]
       by_cases zero : value = 0
       · subst value
-        simp only [-eq_self, -iff_self, if_pos rfl, adjacentNatSwap]
+        simp only [-eq_self, -iff_self, ite_eq_left rfl, adjacentNatSwap]
         rfl
       · by_cases within : value ≤ steps
         · have withinSucc : value ≤ steps + 1 := by omega
           have predecessorNePivot : value - 1 ≠ steps := by omega
           have predecessorNeNext : value - 1 ≠ steps + 1 := by omega
-          simp only [-eq_self, -iff_self, if_neg zero, if_pos within, if_pos withinSucc,
-            adjacentNatSwap, if_neg predecessorNePivot, if_neg predecessorNeNext]
+          simp only [-eq_self, -iff_self, ite_eq_right zero, ite_eq_left within, ite_eq_left withinSucc,
+            adjacentNatSwap, ite_eq_right predecessorNePivot, ite_eq_right predecessorNeNext]
           rfl
         · by_cases atNext : value = steps + 1
           · subst value
@@ -72,14 +72,15 @@ theorem ascendingAction_formula : ∀ (steps value : Nat),
             have withinSucc : steps + 1 ≤ steps + 1 := Nat.le_refl _
             have nextNePivot : steps + 1 ≠ steps := by omega
             have predecessor : steps + 1 - 1 = steps := by omega
-            simp only [-eq_self, -iff_self, if_neg nonzero, if_neg notWithin, if_pos withinSucc,
-              predecessor, adjacentNatSwap, if_neg nextNePivot, if_pos rfl]
+            simp only [-eq_self, -iff_self, ite_eq_right nonzero, ite_eq_right notWithin, ite_eq_left withinSucc,
+              predecessor, adjacentNatSwap, ite_eq_right nextNePivot, ite_eq_left rfl]
             rfl
           · have aboveNext : steps + 1 < value := by omega
             have notWithinSucc : ¬value ≤ steps + 1 := by omega
             have valueNePivot : value ≠ steps := by omega
-            simp only [-eq_self, -iff_self, if_neg zero, if_neg within, if_neg notWithinSucc, adjacentNatSwap,
-              if_neg valueNePivot, if_neg atNext]
+            simp only [-eq_self, -iff_self, ite_eq_right zero, ite_eq_right within, ite_eq_right notWithinSucc,
+              adjacentNatSwap,
+              ite_eq_right valueNePivot, ite_eq_right atNext]
             rfl
 end Purelib.Data.Nat.Permutation.Adjacent
 

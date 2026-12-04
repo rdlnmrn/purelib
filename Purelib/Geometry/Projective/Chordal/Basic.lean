@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Hermitian
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -99,7 +98,7 @@ theorem chordalSq_comm (x y : GaussianLine) :
       ring1
   simp only [chordalSq, numerator, Basic.normSq_neg]
   congr 1
-  all_goals ring1
+  exact Fraction.Field.mul_comm _ _
 end Purelib.Geometry.Projective.Chordal.Basic
 
 end

@@ -109,7 +109,7 @@ theorem
       targetInput sourceAnchor
       refined =
       .blocked (.overlap refinedSafety) := by
-  rw [Step.step, dif_pos refinedSafety]
+  rw [Step.step, dite_eq_left refinedSafety]
 
 /-- The common possible value one witnesses overlap with the once-refined target. -/
 def refinedOverlap :

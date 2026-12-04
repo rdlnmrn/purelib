@@ -9,7 +9,6 @@ import Purelib.Approximation.Gaussian.Acquisition.State.Schedule
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
 public import Purelib.Curves.Legendre.Acquisition.Positive
 
@@ -18,18 +17,15 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Control.FiniteRunner.Basic
 import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 import Purelib.Curves.Legendre.FractionalWords.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -12,8 +12,6 @@ import Purelib.Measure.Weighted.Integral
 import Purelib.Measure.Weighted.Lp.AlmostEverywhere
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
@@ -104,16 +102,6 @@ end
 
 section
 public section
-
-/-!
-# Powered Lp quantities modulo finite almost-everywhere equality
-
-Natural-powered finite magnitudes and distances depend only on displayed
-nonzero-weight rows.  At every explicitly positive natural exponent they
-vanish exactly when the relevant observables are equal in the finite
-almost-everywhere sense.  The proof is a direct induction over the weighted
-atom list and uses no quotient function space.
--/
 
 namespace Purelib.Measure
 

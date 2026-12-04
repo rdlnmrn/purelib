@@ -121,7 +121,7 @@ theorem Request.CutRequest.decode_serialize (offset : Nat) : ∀ {source : Sourc
     Request.CutRequest.decode offset source (Request.CutRequest.serialize offset request) = .ok request
   | [], .nil => rfl
   | _ :: _, .cons cuts tail => by
-      rw [Request.CutRequest.serialize, Request.CutRequest.decode, dif_pos rfl,
+      rw [Request.CutRequest.serialize, Request.CutRequest.decode, dite_eq_left rfl,
         Request.CutRequest.decode_serialize (offset + 1) tail]
 
 /-- A retained cut error proves the original rows cannot serialize any request for that exact source and offset.

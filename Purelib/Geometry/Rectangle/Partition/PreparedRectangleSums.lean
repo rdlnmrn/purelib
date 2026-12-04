@@ -100,7 +100,7 @@ theorem sumFin_rectangles (horizontal vertical : List Interval)
     apply FiniteSum.Fin.sumFin_congr
     intro index
     dsimp only [extended]
-    rw [Nat.zero_add, dif_pos index.isLt]
+    rw [Nat.zero_add, dite_eq_left index.isLt]
   rw [original, PreparedRectangleIndices.rectangles_count, rangeSum_rows]
   apply FiniteSum.Fin.sumFin_congr
   intro column
@@ -110,7 +110,7 @@ theorem sumFin_rectangles (horizontal vertical : List Interval)
   have bounded : column.val * vertical.length + row.val < (PreparedRectangleCuts.rectangles horizontal vertical).length
     :=
     (PreparedRectangleIndices.rectangleIndex horizontal vertical column row).isLt
-  rw [Nat.zero_add, dif_pos bounded]
+  rw [Nat.zero_add, dite_eq_left bounded]
   rfl
 
 end Purelib.Geometry.Rectangle.Partition.PreparedRectangleSums

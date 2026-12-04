@@ -2,12 +2,10 @@ module
 import Purelib.Data.GaussianInt.Norm.Bounds
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Filter
-import Purelib.Algebra.NatCast
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Embedding
 public import Purelib.Data.GaussianInt.Enumeration
@@ -19,9 +17,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.NumberTheory.Approximation.Best.Basic
 import Purelib.NumberTheory.Approximation.Best.Error
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -416,7 +412,7 @@ theorem mem_retainPassing_iff
         fun selected => (List.not_mem_nil selected.1).elim⟩
   | cons head remaining inductionHypothesis =>
       by_cases headPasses : PassesBestTest source head
-      · rw [retainPassing, if_pos headPasses]
+      · rw [retainPassing, ite_eq_left headPasses]
         constructor
         · intro member
           rcases List.Membership.mem_cons.mp member with equal | tailMember
@@ -429,7 +425,7 @@ theorem mem_retainPassing_iff
           · exact List.Membership.mem_cons.mpr (Or.inl equal)
           · exact List.Membership.mem_cons.mpr
               (Or.inr (inductionHypothesis.mpr ⟨tailMember, selected.2⟩))
-      · rw [retainPassing, if_neg headPasses]
+      · rw [retainPassing, ite_eq_right headPasses]
         constructor
         · intro member
           have selected := inductionHypothesis.mp member
@@ -455,9 +451,9 @@ theorem retainPassing_length_le
   | cons candidate remaining inductionHypothesis =>
       rw [retainPassing]
       by_cases passes : PassesBestTest source candidate
-      · rw [if_pos passes, List.length_cons, List.length_cons]
+      · rw [ite_eq_left passes, List.length_cons, List.length_cons]
         exact Nat.succ_le_succ inductionHypothesis
-      · rw [if_neg passes, List.length_cons]
+      · rw [ite_eq_right passes, List.length_cons]
         exact inductionHypothesis.trans (Nat.le_succ _)
 
 /-- The output list is bounded by the explicit candidate count. -/
@@ -579,10 +575,10 @@ theorem selectRankMinimum_mem
           exact List.mem_cons_self
       | some recursiveSelected =>
           by_cases candidateLe : RankLE source candidate recursiveSelected
-          · simp only [recursive, if_pos candidateLe, -eq_self, -iff_self] at selection
+          · simp only [recursive, ite_eq_left candidateLe, -eq_self, -iff_self] at selection
             cases selection
             exact List.mem_cons_self
-          · simp only [recursive, if_neg candidateLe, -eq_self, -iff_self] at selection
+          · simp only [recursive, ite_eq_right candidateLe, -eq_self, -iff_self] at selection
             cases selection
             exact List.mem_cons_of_mem _ (inductionHypothesis recursive)
 
@@ -602,9 +598,9 @@ theorem selectRankMinimum_eq_none_iff
             cases impossible
         | some selected =>
             by_cases candidateLe : RankLE source candidate selected
-            · simp only [recursive, if_pos candidateLe, -eq_self, -iff_self] at impossible
+            · simp only [recursive, ite_eq_left candidateLe, -eq_self, -iff_self] at impossible
               cases impossible
-            · simp only [recursive, if_neg candidateLe, -eq_self, -iff_self] at impossible
+            · simp only [recursive, ite_eq_right candidateLe, -eq_self, -iff_self] at impossible
               cases impossible
       · intro impossible
         cases impossible
@@ -635,7 +631,7 @@ theorem selectRankMinimum_le_of_mem
           exact rankLE_refl source head
       | some recursiveSelected =>
           by_cases headLe : RankLE source head recursiveSelected
-          · simp only [recursive, if_pos headLe, -eq_self, -iff_self] at selection
+          · simp only [recursive, ite_eq_left headLe, -eq_self, -iff_self] at selection
             have selectedIdentity : head = selected := Option.some.inj selection
             subst selected
             rcases List.Membership.mem_cons.mp member with headIdentity | remainingMember
@@ -643,7 +639,7 @@ theorem selectRankMinimum_le_of_mem
               exact rankLE_refl source head
             · exact headLe.trans
                 (inductionHypothesis recursive remainingMember)
-          · simp only [recursive, if_neg headLe, -eq_self, -iff_self] at selection
+          · simp only [recursive, ite_eq_right headLe, -eq_self, -iff_self] at selection
             have selectedIdentity : recursiveSelected = selected :=
               Option.some.inj selection
             subst selected

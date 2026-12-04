@@ -20,23 +20,19 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointPairs
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -298,10 +294,10 @@ theorem odd_values (evaluated : Evaluation plan
   have branch : HyperellipticReciprocal.originOrder curve = 1 := by omega
   constructor
   · have selected := evaluated.first_eq
-    rw [branch, if_neg (by decide : (1 : Nat) ≠ 0)] at selected
+    rw [branch, ite_eq_right (by decide : (1 : Nat) ≠ 0)] at selected
     exact selected
   · have selected := evaluated.last_eq
-    rw [branch, if_neg (by decide : (1 : Nat) ≠ 0)] at selected
+    rw [branch, ite_eq_right (by decide : (1 : Nat) ≠ 0)] at selected
     exact selected
 
 end Evaluation

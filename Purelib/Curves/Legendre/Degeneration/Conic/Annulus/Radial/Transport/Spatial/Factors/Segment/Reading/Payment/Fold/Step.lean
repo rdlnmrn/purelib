@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Observations
 public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Branches.PreparedSheetContinuation
 
 /-! # Cached physical factors at one actual subdivision step
 

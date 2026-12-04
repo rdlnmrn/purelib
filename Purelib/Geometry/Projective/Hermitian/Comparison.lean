@@ -379,16 +379,6 @@ end
 section
 public section
 
-/-!
-# Finite descriptions of CCL atom boundaries
-
-An unresolved Hermitian atom is useful to the equality-owner layer only when
-its zero boundary retains constructive provenance.  The boundary is either a
-rationally parameterized generalized circle/line, a finite explicit zero set,
-or the identically-zero form.  This avoids recovering geometry from bare
-coefficients by an unbounded search.
--/
-
 namespace Purelib.Geometry.Projective.Hermitian
 
 open Purelib

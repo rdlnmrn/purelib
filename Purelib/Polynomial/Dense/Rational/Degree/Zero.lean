@@ -5,7 +5,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -15,7 +14,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite squarefree decomposition of coordinate polynomials

@@ -20,7 +20,7 @@ the forms `4l+1` and `4l+3` are finite natural-number calculations; no finite
 cardinal, carrier enumeration, or selected square root is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Trigonometry.SpreadNumber.Finite.CountArithmetic
 

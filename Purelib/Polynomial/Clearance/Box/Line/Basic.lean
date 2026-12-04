@@ -9,9 +9,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -28,7 +26,6 @@ open Purelib
 
 open Purelib.Polynomial
 
-section
 @[expose] public section
 
 /-!
@@ -120,42 +117,17 @@ end Purelib.Polynomial.Clearance.Box.Line.Basic
 
 end
 
-section
 @[expose] public section
-
-/-!
-# Choice-free eight-cell complement of a central band
-
-A strictly interior rectangle induces a `3 × 3` grid.  The middle cell is
-the selected Newton band; the other eight cells inherit quantitative
-clearance from the parent boundary and the four globally clear band sides.
--/
 
 namespace Purelib.Polynomial.Geometry.CentralBandGrid
 end Purelib.Polynomial.Geometry.CentralBandGrid
 
 end
 
-section
 @[expose] public section
-
-/-!
-# Choice-free eliminant-safe Newton bands
-
-Four bounded eliminant searches choose axis-parallel sides at distances
-between `r` and `2r` from an extracted Newton center.  The sides carry
-full-line Bézout clearances, while finite Taylor estimates transfer affine
-winding four to the original polynomial on the selected rectangle.
--/
 
 namespace Purelib.RootIsolation.Newton.Band
 end Purelib.RootIsolation.Newton.Band
-
-end
-
-end
-
-end
 
 end
 

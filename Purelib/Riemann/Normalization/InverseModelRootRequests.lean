@@ -6,7 +6,7 @@ import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -39,7 +39,7 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
   residualStep correction_residual residualStep_contracts Model)
 
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 
 variable {polynomial : Polynomial} {box : Box} {model : Model polynomial box} {point : Gaussian}
 

@@ -16,16 +16,12 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularRequests
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEstimates
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedParent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentPaths

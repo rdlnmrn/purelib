@@ -49,7 +49,6 @@ open Purelib.Geometry.Rational.Box.Band.Basic (BandBox)
 
 open Purelib.Data (Json)
 open Purelib.Data.Json (toJson)
-open scoped Purelib.Data.String
 open IntegrationCheckpoint
 open Purelib.System.FilePath (join)
 
@@ -656,7 +655,7 @@ winding request under its original operands. An optional exact elimination
 cache supplies that same retained value to each demanded refinement; zero-
 and one-state prefixes do not force any elimination construction.
 -/
-def rootPrefix
+@[expose] def rootPrefix
     (input : FTA.Squarefree.Input p)
     (loader : RootRefinementCheckpoint.ClearanceLoader input.elimination (.canonical input.elimination) IO)
     (columns : ClearanceCheckpoint.Control IO) (winding : WindingCheckpoint.Control IO)
@@ -866,7 +865,7 @@ private def scanSubdivision (input : FTA.Squarefree.Input p)
   | fuel + 1, index, current, nested, terminal => do
       if accepted : Subdivision.WindingOne.Accepted origin epsilon current then
         return ⟨⟨current, accepted.1, accepted.2, .done current, 0, rfl, Nat.zero_le _⟩, by
-          rewrite [Subdivision.WindingOne.scan_succ, dif_pos accepted]
+          rewrite [Subdivision.WindingOne.scan_succ, dite_eq_left accepted]
           rfl⟩
       else
         let ⟨next, nextEq⟩ ← subdivisionStep input elimination loader winding
@@ -879,7 +878,7 @@ private def scanSubdivision (input : FTA.Squarefree.Input p)
           Nat.succ_le_succ following.bounded⟩, by
             cases nextEq
             cases followingEq
-            rewrite [Subdivision.WindingOne.scan_succ, dif_neg accepted]
+            rewrite [Subdivision.WindingOne.scan_succ, dite_eq_right accepted]
             rfl⟩
 
 /-- Bind only the distinct subdivision policy to its original finite request before loading any stages.
@@ -978,7 +977,8 @@ private def dyadicCandidate (elimination : AxisEliminationCertificate p degreeBo
       match Newton.Search.Center.Replay.prepare elimination current (8 * r) center (.canonical elimination) with
       | .rejected _reason equation =>
           profile directory "REJECTED dyadic candidate geometry"
-          return ⟨none, by unfold Newton.Search.Dyadic.check; rewrite [if_pos positive, if_pos within, equation]; rfl⟩
+          return ⟨none, by unfold Newton.Search.Dyadic.check; rewrite [ite_eq_left positive,
+            ite_eq_left within, equation]; rfl⟩
       | .pending pending =>
           let index ← WindingCheckpoint.box winding (join directory "winding") p pending.band.box
           let outcome ← if four : index.val = 4 then do
@@ -993,30 +993,30 @@ private def dyadicCandidate (elimination : AxisEliminationCertificate p degreeBo
                 profile directory "ACCEPTED dyadic candidate at original accuracy"
                 return ⟨some ⟨value.state, value.strict, accurate⟩, by
                   unfold Newton.Search.Dyadic.check
-                  rewrite [if_pos positive, if_pos within, ← equation]
+                  rewrite [ite_eq_left positive, ite_eq_left within, ← equation]
                   dsimp only
-                  rewrite [dif_pos accurate]
+                  rewrite [dite_eq_left accurate]
                   rfl⟩
               else
                 profile directory "REJECTED dyadic candidate original accuracy"
                 return ⟨none, by
                   unfold Newton.Search.Dyadic.check
-                  rewrite [if_pos positive, if_pos within, ← equation]
+                  rewrite [ite_eq_left positive, ite_eq_left within, ← equation]
                   dsimp only
-                  rewrite [dif_neg accurate]
+                  rewrite [dite_eq_right accurate]
                   rfl⟩
           | .rejected _reason equation =>
               profile directory "REJECTED dyadic candidate winding"
               return ⟨none, by
                 unfold Newton.Search.Dyadic.check
-                rewrite [if_pos positive, if_pos within, ← equation]
+                rewrite [ite_eq_left positive, ite_eq_left within, ← equation]
                 rfl⟩
     else
       profile directory "REJECTED dyadic radius budget"
-      return ⟨none, by unfold Newton.Search.Dyadic.check; rewrite [if_pos positive, if_neg within]; rfl⟩
+      return ⟨none, by unfold Newton.Search.Dyadic.check; rewrite [ite_eq_left positive, ite_eq_right within]; rfl⟩
   else
     profile directory "REJECTED nonpositive dyadic radius"
-    return ⟨none, by unfold Newton.Search.Dyadic.check; rewrite [if_neg positive]; rfl⟩
+    return ⟨none, by unfold Newton.Search.Dyadic.check; rewrite [ite_eq_right positive]; rfl⟩
 
 /-- Restore the same bounded dyadic search while recomputing its cheap exact scalar proposals. -/
 private def searchDyadic (elimination : AxisEliminationCertificate p degreeBound)
@@ -1047,7 +1047,7 @@ private def searchDyadic (elimination : AxisEliminationCertificate p degreeBound
               dsimp only
               rewrite [← candidate.property, found]
               dsimp only
-              rewrite [if_pos zero]
+              rewrite [ite_eq_left zero]
               rfl⟩
           else
             let next := Data.Gaussian.Basic.value (Polynomial.Dense.Gaussian.Newton.Basic.newtonCenter p center)
@@ -1058,7 +1058,7 @@ private def searchDyadic (elimination : AxisEliminationCertificate p degreeBound
               dsimp only
               rewrite [← candidate.property, found]
               dsimp only
-              rewrite [if_neg zero]
+              rewrite [ite_eq_right zero]
               exact following.property⟩
 
 /-- Bind the new dyadic-candidate policy independently of every legacy Newton and subdivision request. -/
@@ -1111,22 +1111,22 @@ def attemptDyadic (elimination : AxisEliminationCertificate p degreeBound)
             (current.box.yLower + current.box.yUpper) / 2⟩
         return ⟨saved.val, by
           unfold Newton.Search.Dyadic.attempt
-          rewrite [if_pos positive, if_pos widthX, if_pos widthY]
+          rewrite [ite_eq_left positive, ite_eq_left widthX, ite_eq_left widthY]
           exact saved.property⟩
       else
         return ⟨none, by
           unfold Newton.Search.Dyadic.attempt
-          rewrite [if_pos positive, if_pos widthX, if_neg widthY]
+          rewrite [ite_eq_left positive, ite_eq_left widthX, ite_eq_right widthY]
           rfl⟩
     else
       return ⟨none, by
         unfold Newton.Search.Dyadic.attempt
-        rewrite [if_pos positive, if_neg widthX]
+        rewrite [ite_eq_left positive, ite_eq_right widthX]
         rfl⟩
   else
     return ⟨none, by
       unfold Newton.Search.Dyadic.attempt
-      rewrite [if_neg positive]
+      rewrite [ite_eq_right positive]
       rfl⟩
 
 /-- Replay the complete dyadic total-policy refinement on the unchanged current state and request.

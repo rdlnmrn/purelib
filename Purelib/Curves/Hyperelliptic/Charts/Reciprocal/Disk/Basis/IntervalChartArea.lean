@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -40,11 +39,9 @@ import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
 import Purelib.Integration.Path.IncrementAreaComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisPath
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PathValues
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PrimitiveComparison
@@ -56,6 +53,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib.Data.Rat.Fraction.Order
@@ -66,7 +64,6 @@ open Purelib.Algebra
 
 open Purelib.Algebra.FiniteSum.Rational
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveBounds
 
@@ -203,9 +200,9 @@ theorem source_increment (path : Evaluation.PathData evaluated originals coeffic
   have square := (Arithmetic.pow_le_pow_direct
     (Arithmetic.sub_nonneg_direct interval.ordered) width 2).trans_eq (_root_.one_pow _)
   have clipped := Arithmetic.mul_le_mul_of_nonneg_left_direct square
-    (Geometric.Basic.quarterRadius_nonneg slopeNonnegative depth)
+    (quarterRadius_nonneg slopeNonnegative depth)
   rw [Fraction.Field.mul_one_direct] at clipped
-  exact bound.trans (clipped.trans (Geometric.Basic.quarterRadius_le_scale slopeNonnegative depth))
+  exact bound.trans (clipped.trans (quarterRadius_le_scale slopeNonnegative depth))
 
 /-- The actual source/chart polygon discrepancy obeys the retained dyadic count, primitive slope and endpoint-error
 bound.

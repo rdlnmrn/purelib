@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
 import Purelib.Geometry.Circles.Unit.Basic
@@ -11,18 +10,15 @@ import Purelib.Geometry.Plane.Line.Intersection
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Gaussian
 public import Purelib.Geometry.Trigonometry.Turn.Composition
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.ExistsUnique
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.ExistsUnique
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 

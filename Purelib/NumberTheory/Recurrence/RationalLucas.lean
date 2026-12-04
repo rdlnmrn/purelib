@@ -4,14 +4,14 @@ public import Purelib.Algebra.Monoid.Int
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Ring.IntCast
-import Purelib.Data.Int.Arithmetic
-import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Nat.Induction
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat
+open Purelib.Data.Nat
 
 section
 @[expose] public section
@@ -129,8 +129,8 @@ theorem homogeneousTraceLucas_cast (trace :
         (denominator : Fraction.Rational) ^ exponent * traceLucas exponent trace
           := open Purelib.Algebra in by
   intro exponent
-  induction exponent using Nat.strong_induction_on with
-  | h exponent inductionHypothesis =>
+  induction exponent using Induction.strong with
+  | step exponent inductionHypothesis =>
       rcases exponent with _ | _ | index
       · simp only [-eq_self, -iff_self, homogeneousTraceLucas_zero,
           traceLucas_zero, pow_zero,
@@ -164,8 +164,8 @@ theorem denominator_dvd_homogeneousTraceLucas_sub_pow
         homogeneousTraceLucas numerator denominator exponent -
           numerator ^ exponent := by
   intro exponent positive
-  induction exponent using Nat.strong_induction_on with
-  | h exponent inductionHypothesis =>
+  induction exponent using Induction.strong with
+  | step exponent inductionHypothesis =>
       rcases exponent with _ | _ | index
       · clear inductionHypothesis
         exfalso

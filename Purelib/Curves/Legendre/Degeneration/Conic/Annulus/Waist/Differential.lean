@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Tangent
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
@@ -11,7 +9,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-!

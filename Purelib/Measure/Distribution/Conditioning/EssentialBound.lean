@@ -4,30 +4,16 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Distribution.Content
 import Purelib.Measure.Weighted.EssentialBound
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Distribution.EssentialMaximum.Basic
 import Purelib.Measure.Distribution.Lp.L1
 import Purelib.Measure.Content.Lp.L1
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Content.EssentialMaximum.Lp
-import Purelib.Data.List.BinaryPrefix.Gauge
-import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -35,7 +21,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Essential bounds under finite conditional expectation

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
-import Purelib.Data.List.Append
 import Purelib.Algebra.NatCast
 import Purelib.Tactic.Ring
 
@@ -18,17 +17,16 @@ theorem totalWeightedAllowance_concat (first second : PathModel) :
     (first.concat second).totalWeightedAllowance = first.totalWeightedAllowance + second.totalWeightedAllowance := by
   cases first with
   | mk cells =>
-      change (cells ++ second.cells).foldr (fun cell total => cell.weightedAllowance + total) 0 =
-        cells.foldr (fun cell total => cell.weightedAllowance + total) 0 + second.totalWeightedAllowance
       induction cells with
       | nil =>
           change second.totalWeightedAllowance = 0 + second.totalWeightedAllowance
           exact (Fraction.Field.zero_add _).symm
       | cons cell cells ih =>
-          change cell.weightedAllowance +
-            (cells ++ second.cells).foldr (fun cell total => cell.weightedAllowance + total) 0 =
-              (cell.weightedAllowance + cells.foldr (fun cell total => cell.weightedAllowance + total) 0) +
-                second.totalWeightedAllowance
+          change (mk (cell :: (cells ++ second.cells))).totalWeightedAllowance =
+            (mk (cell :: cells)).totalWeightedAllowance + second.totalWeightedAllowance
+          simp only [totalWeightedAllowance_cons]
+          change (mk (cells ++ second.cells)).totalWeightedAllowance =
+            (mk cells).totalWeightedAllowance + second.totalWeightedAllowance at ih
           rewrite [ih]
           ring1
 

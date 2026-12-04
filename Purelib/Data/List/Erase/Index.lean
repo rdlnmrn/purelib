@@ -42,25 +42,25 @@ private theorem optional_eraseIdx (values : List Alpha) (removed position : Nat)
   | nil =>
       change none = if position < removed then none else none
       by_cases before : position < removed
-      · rw [if_pos before]
-      · rw [if_neg before]
+      · rw [ite_eq_left before]
+      · rw [ite_eq_right before]
   | cons head remaining previous =>
       cases removed with
       | zero =>
-          rw [if_neg (Nat.not_lt_zero position)]
+          rw [ite_eq_right (Nat.not_lt_zero position)]
           rfl
       | succ removed =>
           cases position with
           | zero =>
-              rw [if_pos (Nat.zero_lt_succ removed)]
+              rw [ite_eq_left (Nat.zero_lt_succ removed)]
               rfl
           | succ position =>
               change getElem? (remaining.eraseIdx removed) position =
                 if position + 1 < removed + 1 then getElem? remaining position else getElem? remaining (position + 1)
               rw [previous removed position]
               by_cases before : position < removed
-              · rw [if_pos before, if_pos (Nat.succ_lt_succ before)]
-              · rw [if_neg before, if_neg (fun next => before (Nat.lt_of_succ_lt_succ next))]
+              · rw [ite_eq_left before, ite_eq_left (Nat.succ_lt_succ before)]
+              · rw [ite_eq_right before, ite_eq_right (fun next => before (Nat.lt_of_succ_lt_succ next))]
 
 /-- Read the original bounded source coordinate of a retained position after deletion. -/
 @[expose] def sourceIndex (values : List Alpha) (removed : Fin values.length)
@@ -81,18 +81,18 @@ theorem getElem_sourceIndex (values : List Alpha) (removed : Fin values.length)
   have reading := optional_eraseIdx values removed.val retained.val
   rw [getElem?_eq_getElem _ retained.val retained.isLt] at reading
   by_cases before : retained.val < removed.val
-  · rw [if_pos before, getElem?_eq_getElem values retained.val (Nat.lt_trans before removed.isLt)] at reading
+  · rw [ite_eq_left before, getElem?_eq_getElem values retained.val (Nat.lt_trans before removed.isLt)] at reading
     have scalar := Option.some.inj reading
-    rw [sourceIndex, dif_pos before]
+    rw [sourceIndex, dite_eq_left before]
     exact scalar
   · have bound : retained.val < values.length - 1 :=
       (congrArg (fun size => retained.val < size) (length_eraseIdx values removed.val removed.isLt)).mp retained.isLt
     have originalBound : retained.val + 1 < values.length := by
       have removedBound := removed.isLt
       omega0
-    rw [if_neg before, getElem?_eq_getElem values (retained.val + 1) originalBound] at reading
+    rw [ite_eq_right before, getElem?_eq_getElem values (retained.val + 1) originalBound] at reading
     have scalar := Option.some.inj reading
-    rw [sourceIndex, dif_neg before]
+    rw [sourceIndex, dite_eq_right before]
     exact scalar
 
 /-- Rebind an original different bounded position after deleting another original occurrence. -/
@@ -115,12 +115,12 @@ theorem sourceIndex_index (values : List Alpha) (removed original : Fin values.l
     (different : original ≠ removed) :
     sourceIndex values removed (index values removed original different) = original := by
   by_cases before : original.val < removed.val
-  · rw [index, dif_pos before]
-    rw [sourceIndex, dif_pos before]
-  · rw [index, dif_neg before]
+  · rw [index, dite_eq_left before]
+    rw [sourceIndex, dite_eq_left before]
+  · rw [index, dite_eq_right before]
     have distinct : original.val ≠ removed.val := fun same => different (Fin.ext same)
     have after : ¬original.val - 1 < removed.val := by omega0
-    rw [sourceIndex, dif_neg after]
+    rw [sourceIndex, dite_eq_right after]
     apply Fin.ext
     change original.val - 1 + 1 = original.val
     omega0

@@ -1154,7 +1154,7 @@ private theorem quaternion_dihedron_forms {K : Type*} [ExplicitField K] [Decidab
         Matrix2.map Quadratic.Pair.conjugate matrix) ∧
       (Matrix2.map Quadratic.Pair.conjugate matrix = matrix ↔
         ∃ base : Matrix2 K, Matrix2.map Quadratic.Pair.scalar base = matrix) := by
-  letI := Quadratic.Pair.ImaginaryField.explicitField noRoot twoNonzero
+  let := Quadratic.Pair.ImaginaryField.explicitField noRoot twoNonzero
   exact ⟨Quaternion.Matrix.imaginary_image_iff_fixed noRoot twoNonzero matrix,
     Quaternion.Matrix.conjugation_fixed_iff_base_matrix twoNonzero matrix⟩
 
@@ -1300,18 +1300,32 @@ private theorem projective_matrix_correspondence {K : Type*} [ExplicitField K] [
     Lorentz.matrixRotation_mul oneNonzero twoNonzero left right,
     Lorentz.matrixRotation_eq_iff_equivalent oneNonzero twoNonzero left right⟩
 
-/-- A retained finite splitting certificate enumerates and counts every original Lorentz rotation. -/
+/-- Direct projective matrix charts enumerate and count every original Lorentz rotation without a split certificate. -/
 private theorem finite_lorentz_rotation_count {K : Type*} [ExplicitField K]
     (oneNonzero : (1 : K) ≠ 0) (presentation : FiniteOddFieldPresentation K)
     (rotation : (TernaryForm.lorentz oneNonzero).SpecialOrthogonal) :
-    let split := Quaternion.SplitMatrix.finiteSplit presentation
-    (Lorentz.finiteRotations oneNonzero presentation split).Nodup ∧
-      rotation ∈ Lorentz.finiteRotations oneNonzero presentation split ∧
-      (Lorentz.finiteRotations oneNonzero presentation split).length =
+    (Lorentz.finiteRotations oneNonzero presentation).Nodup ∧
+      rotation ∈ Lorentz.finiteRotations oneNonzero presentation ∧
+      (Lorentz.finiteRotations oneNonzero presentation).length =
         presentation.carrier.length * (presentation.carrier.length * presentation.carrier.length - 1) :=
-  ⟨Lorentz.finiteRotations_nodup oneNonzero presentation _,
-    Lorentz.finiteRotations_complete oneNonzero presentation _ rotation,
-    Lorentz.finiteRotations_length oneNonzero presentation _⟩
+  ⟨Lorentz.finiteRotations_nodup oneNonzero presentation,
+    Lorentz.finiteRotations_complete oneNonzero presentation rotation,
+    Lorentz.finiteRotations_length oneNonzero presentation⟩
+
+/-- Cap-free Minkowski anchor associativity applies even to a spacelike input `(0, 1, 0)` whose cap denominator is 0. -/
+private theorem spacelike_cap_zero_associative :
+    let oneNonzero : (1 : Rational) ≠ 0 := by decide
+    let first : Vector3 Rational := ⟨0, 1, 0⟩
+    let second : Vector3 Rational := ⟨0, 0, 0⟩
+    let third : Vector3 Rational := ⟨0, 0, 0⟩
+    Lorentz.capDenominator oneNonzero first = 0 ∧
+      Lorentz.anchorProduct oneNonzero
+          (Lorentz.anchorProduct oneNonzero first second (by decide)) third (by decide) =
+        Lorentz.anchorProduct oneNonzero first
+          (Lorentz.anchorProduct oneNonzero second third (by decide)) (by decide) :=
+  ⟨by decide,
+    Lorentz.anchorProduct_associative (by decide) ⟨0, 1, 0⟩ ⟨0, 0, 0⟩ ⟨0, 0, 0⟩
+      (by decide) (by decide) (by decide) (by decide)⟩
 
 /-- The shared anchor form and quadrance have the paper's literal trace definitions. -/
 private theorem anchor_trace_definitions {K : Type*} [ExplicitField K] (left right : Matrix3 K) :

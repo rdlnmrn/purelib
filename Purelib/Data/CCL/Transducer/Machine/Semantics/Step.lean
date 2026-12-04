@@ -2,7 +2,6 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Encoding.Parser.State
-import Purelib.Data.CCL.Transducer.Emission.Semantics.Basic
 import Purelib.Data.CCL.Transducer.Emission.Semantics.Step
 import Purelib.Data.CCL.Transducer.Emission.Step
 public import Purelib.Data.CCL.Transducer.Machine.Advance

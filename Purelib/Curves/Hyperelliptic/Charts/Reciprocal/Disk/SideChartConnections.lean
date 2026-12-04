@@ -25,14 +25,11 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartReque
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideConnections
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Nat
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Tactic.NormNum.Basic

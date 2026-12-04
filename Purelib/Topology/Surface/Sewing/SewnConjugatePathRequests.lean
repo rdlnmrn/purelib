@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
@@ -19,9 +18,7 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
-import Purelib.Topology.Surface.Sewing.SewnPairedPathRequests
 import Purelib.Integration.Path.ConjugateIncrementComparison
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic

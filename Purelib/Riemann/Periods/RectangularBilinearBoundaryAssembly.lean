@@ -12,7 +12,6 @@ import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Riemann.Periods.BilinearGridBoundary
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
@@ -20,7 +19,6 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Corners
 import Purelib.LinearAlgebra.Grid.Offsets
-import Purelib.Riemann.Periods.RectangularBilinearCorners
 public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Readings.RectangularPointReadings

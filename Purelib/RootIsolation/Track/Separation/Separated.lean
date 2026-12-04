@@ -18,7 +18,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Residual
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds
@@ -52,15 +51,19 @@ namespace Purelib.RootIsolation.Track.Separation.Separated
 
 /-- Separated winding-one states cannot share a box below the uniqueness threshold.
 
-The original two tracks refine their supplied states at the same computed
-residual request. Their coordinate gap and the retained derivative/Taylor
-certificates contradict simultaneous support in that smaller common box. -/
-public theorem separated_tracks_not_supported_in_small_common_box_of_separation
-    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+The two tracks each use their own ambient and refine once at the same computed
+residual request. Their sampled states refine a common ambient where the
+retained derivative and Taylor estimates apply. -/
+public theorem separated_tracks_not_supported_in_small_common_box_of_refines
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient leftAmbient rightAmbient : Box}
     (degreePositive : 0 < p.natDegree)
     (separation : Derivative.Separation.Basic.Certificate p ambient)
-    (leftTrack rightTrack : Basic.WindingOneTrack p ambient)
-    (leftState rightState : State.WindingOne.Basic.WindingOneState p ambient)
+    (leftTrack : Basic.WindingOneTrack p leftAmbient)
+    (rightTrack : Basic.WindingOneTrack p rightAmbient)
+    (leftState : State.WindingOne.Basic.WindingOneState p leftAmbient)
+    (rightState : State.WindingOne.Basic.WindingOneState p rightAmbient)
+    (leftWithin : leftState.box.Refines ambient)
+    (rightWithin : rightState.box.Refines ambient)
     (separated : leftState.box.Separated rightState.box)
     (common : Box)
     (leftCommon : leftState.box.Refines common)
@@ -72,29 +75,24 @@ public theorem separated_tracks_not_supported_in_small_common_box_of_separation
   let threshold := Derivative.Separation.Uniqueness.separatedPairResidualThreshold ambient separation gap
   have thresholdPositive := Derivative.Separation.Uniqueness.separatedPairResidualThreshold_pos ambient
     separation gapPositive
-  let radius := Bounds.Box.Residual.Radius.residualRefinementRadius p ambient threshold
-  let radiusPositive := Bounds.Box.Residual.Radius.residualRefinementRadius_pos p ambient
-    thresholdPositive
-  let leftRefined := leftTrack.refine leftState radius radiusPositive
-  let rightRefined := rightTrack.refine rightState radius radiusPositive
+  let leftRadius := Bounds.Box.Residual.Radius.residualRefinementRadius p leftAmbient threshold
+  let rightRadius := Bounds.Box.Residual.Radius.residualRefinementRadius p rightAmbient threshold
+  let leftPositive := Bounds.Box.Residual.Radius.residualRefinementRadius_pos p leftAmbient thresholdPositive
+  let rightPositive := Bounds.Box.Residual.Radius.residualRefinementRadius_pos p rightAmbient thresholdPositive
+  let leftRefined := leftTrack.refine leftState leftRadius leftPositive
+  let rightRefined := rightTrack.refine rightState rightRadius rightPositive
   let u := leftRefined.box.anchor
   let v := rightRefined.box.anchor
-  have leftResidual : Gaussian.Norm.Basic.normSq (p.eval u) ≤ threshold := by
-    simpa only [radius, radiusPositive, leftRefined, u] using
-      Residual.refined_anchor_residual_le degreePositive leftTrack leftState
-        thresholdPositive
-  have rightResidual : Gaussian.Norm.Basic.normSq (p.eval v) ≤ threshold := by
-    simpa only [radius, radiusPositive, rightRefined, v] using
-      Residual.refined_anchor_residual_le degreePositive rightTrack rightState
-        thresholdPositive
+  have leftResidual : Gaussian.Norm.Basic.normSq (p.eval u) ≤ threshold :=
+    Residual.refined_anchor_residual_le degreePositive leftTrack leftState thresholdPositive
+  have rightResidual : Gaussian.Norm.Basic.normSq (p.eval v) ≤ threshold :=
+    Residual.refined_anchor_residual_le degreePositive rightTrack rightState thresholdPositive
   have uLeft : leftState.box.Contains u :=
-    (leftTrack.nested leftState radius radiusPositive).contains
-      leftRefined.box.contains_anchor
+    (leftTrack.nested leftState leftRadius leftPositive).contains leftRefined.box.contains_anchor
   have vRight : rightState.box.Contains v :=
-    (rightTrack.nested rightState radius radiusPositive).contains
-      rightRefined.box.contains_anchor
-  have uAmbient : ambient.Contains u := leftState.refinesAmbient.contains uLeft
-  have vAmbient : ambient.Contains v := rightState.refinesAmbient.contains vRight
+    (rightTrack.nested rightState rightRadius rightPositive).contains rightRefined.box.contains_anchor
+  have uAmbient : ambient.Contains u := leftWithin.contains uLeft
+  have vAmbient : ambient.Contains v := rightWithin.contains vRight
   have uCommon : common.Contains u := leftCommon.contains uLeft
   have vCommon : common.Contains v := rightCommon.contains vRight
   let distance := Gaussian.Norm.Basic.normSq (v - u)
@@ -251,5 +249,27 @@ public theorem separated_tracks_not_supported_in_small_common_box_of_separation
           (2 * (separation.margin * distance))
       _ = 4 * (separation.margin * distance) := by ring1
   exact (not_le_of_gt strict impossible).elim
+
+/-- Separated winding-one states cannot share a box below the uniqueness threshold.
+
+The original two tracks refine their supplied states at the same computed
+residual request. Their coordinate gap and the retained derivative/Taylor
+certificates contradict simultaneous support in that smaller common box. -/
+public theorem separated_tracks_not_supported_in_small_common_box_of_separation
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (degreePositive : 0 < p.natDegree)
+    (separation : Derivative.Separation.Basic.Certificate p ambient)
+    (leftTrack rightTrack : Basic.WindingOneTrack p ambient)
+    (leftState rightState : State.WindingOne.Basic.WindingOneState p ambient)
+    (separated : leftState.box.Separated rightState.box)
+    (common : Box)
+    (leftCommon : leftState.box.Refines common)
+    (rightCommon : rightState.box.Refines common)
+    (small : common.diagonalSq <
+      Derivative.Separation.Uniqueness.separatedUniquenessDiagonalThreshold ambient separation) : False
+        :=
+  separated_tracks_not_supported_in_small_common_box_of_refines degreePositive separation
+    leftTrack rightTrack leftState rightState leftState.refinesAmbient rightState.refinesAmbient
+    separated common leftCommon rightCommon small
 
 end Purelib.RootIsolation.Track.Separation.Separated

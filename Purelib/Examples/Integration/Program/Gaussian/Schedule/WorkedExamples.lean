@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Nat.Schedule.PositiveStride
 public import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
@@ -10,12 +8,7 @@ public import Purelib.Integration.Program.Gaussian.Polynomial.Schedule
 import Purelib.CCL.Progressive.IntegrationPrograms
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.CCL.Program
-import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
 @[expose] public section

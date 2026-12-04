@@ -33,7 +33,6 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Integration.PreparedNumeratorVariation
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -41,7 +40,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Rational.Box.Square.Centered
@@ -188,6 +186,11 @@ end PointRadius
 
 end Bounds
 
+section
+
+-- Keep generated record helpers from expanding the retained arithmetic bounds.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
+
 open Purelib in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
@@ -238,6 +241,8 @@ structure Bounds (segment : Geometry.ClearPath.ClearSegment polynomial ambient s
   /-- The retained common neighborhood radius is strictly positive. -/ radius_positive : 0 < radius
 
 constructive_injectivity Bounds
+
+end
 
 namespace Bounds
 
@@ -555,6 +560,11 @@ theorem seed_norm_le (bounds : Bounds segment requested) (parameter : Coordinate
     (Field.div_le_div_of_nonneg_left_direct
       bounds.rootNorm_nonnegative segment.clearanceBound_positive parameterLower)
 
+section
+
+-- Preserve the prepared owner's arithmetic boundaries during generated helper inference.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
+
 open Purelib.Riemann.RootContinuation in
 set_option genInjectivity false in
 /-- An aligned seed of the exact uniformly prepared original owner with a retained uniform seed-norm bound.
@@ -574,6 +584,8 @@ structure PreparedSeed (bounds : Bounds segment requested) (parameter : Coordina
     aligned.seed.value ≤ bounds.seedNorm
 
 constructive_injectivity PreparedSeed
+
+end
 
 namespace PreparedSeed
 

@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
@@ -36,7 +35,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -47,10 +45,8 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

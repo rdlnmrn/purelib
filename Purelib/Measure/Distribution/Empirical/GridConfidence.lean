@@ -1,16 +1,13 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Sampling.Basic
 import Purelib.Measure.Distribution.Sampling.Request
 import Purelib.Measure.Weighted.Event
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Approximation.Rational.Budget.FiniteFamily
+import Purelib.Measure.Distribution.Sampling.FamilyShare
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Cumulative.Grid
 public import Purelib.Measure.Distribution.Empirical.Basic
 import Purelib.Measure.Distribution.Empirical.Cumulative
@@ -92,7 +89,7 @@ theorem sampleCumulativeGridDistance_eq_of_positive
       (empiricalDistribution samples positiveLength).cumulativeGridDistance
         source thresholds := by
   unfold sampleCumulativeGridDistance
-  rw [dif_pos positiveLength]
+  rw [dite_eq_left positiveLength]
 
 /-- Select samples of the exact requested length whose empirical grid distance reaches the tolerance. -/
 def empiricalCumulativeGridDistanceDeviation

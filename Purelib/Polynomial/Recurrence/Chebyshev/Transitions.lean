@@ -1,7 +1,7 @@
 module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
-public import Purelib.Polynomial.Recurrence.Chebyshev.SecondPrevious.Basic
+public import Purelib.Polynomial.Recurrence.Chebyshev.SecondPrevious
 
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
@@ -12,7 +12,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: constructive rational spread bounds

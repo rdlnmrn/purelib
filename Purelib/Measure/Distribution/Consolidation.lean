@@ -1,10 +1,7 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Equivalence
 public import Purelib.Measure.Weighted.Consolidation
 import Purelib.Data.Rat.Fraction.Arithmetic

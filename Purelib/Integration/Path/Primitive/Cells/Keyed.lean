@@ -4,11 +4,10 @@ public import Purelib.Integration.Path.Primitive.Cells
 public import Purelib.Integration.Path.Primitive.Cells.Targets
 public import Purelib.Topology.Chain.PathBoundary
 import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Primitive comparisons sharing actual finite endpoint keys
 
 The geometric path and its original polynomial cells remain unchanged.
@@ -103,6 +102,7 @@ theorem errorTerms_sum (chain : KeyedCells endpoint localBound endpointBound cel
       change (0 : Basic.Canonical) = endpoint key - endpoint key - 0
       ring1
   | cons cell lifted start_eq finish_eq comparison local_le start_le finish_le tail previous =>
+      rewrite [Path.Basic.PathModel.integralSample_cons]
       change endpoint _ - endpoint _ - cell.integralSample + Norm.Sum.Basic.gaussianSum tail.errorTerms =
         endpoint _ - endpoint _ - (cell.integralSample + (Path.Basic.PathModel.mk _).integralSample)
       rewrite [previous]
@@ -158,7 +158,7 @@ theorem integral_keyed_error_le {sheets : Nat} {start finish : LiftedPoint sheet
     {firstKey lastKey : Key}
     (chain : KeyedCells endpoint targets.localBound targets.endpoint cells original firstKey lastKey) :
     Norm.Basic.normSq ((Path.Basic.PathModel.mk cells).integralSample -
-      (endpoint lastKey - endpoint firstKey)) ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 stage := by
+      (endpoint lastKey - endpoint firstKey)) ≤ quarterRadius 1 stage := by
   have bounded := chain.integral_error_le
   have countEqual := LiftedPath.followedBy_length chain.follows
   rewrite [← targets.count_eq] at countEqual

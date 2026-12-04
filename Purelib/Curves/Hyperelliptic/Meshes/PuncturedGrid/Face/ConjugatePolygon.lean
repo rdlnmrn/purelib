@@ -15,7 +15,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PairedPolygon
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ConjugateTriangleAreas
@@ -23,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -106,7 +104,8 @@ theorem faceSources_conjugate_area
   simp only [-eq_self, -iff_self, LiftedMesh.faceSources, List.map_cons, List.map_nil,
     TriangleReadings.faceSource_increment left, TriangleReadings.faceSource_increment right]
   rw [triangle false, triangle true]
-  simp only [-eq_self, -iff_self, if_neg (show (false : Bool) ≠ true by decide), if_pos (rfl : (true : Bool) = true),
+  simp only [-eq_self, -iff_self, ite_eq_right (show (false : Bool) ≠ true by decide),
+    ite_eq_left (rfl : (true : Bool) = true),
     ConjugatePair.conj_sub]
   exact quadrilateral_area (point
     0) (point 1) (point 2) (point 3)

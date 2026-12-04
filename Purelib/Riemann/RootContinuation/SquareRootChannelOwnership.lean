@@ -33,7 +33,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product

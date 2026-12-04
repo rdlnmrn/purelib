@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Scale
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 import Purelib.Data.Gaussian.Basic
@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Calculus.Jet.Quadratic.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm.Addition
 open Purelib.Approximation.Rational.Geometric
 
@@ -60,19 +61,19 @@ def add {increment : Nat → Canonical}
       intro earlier later order
       calc
         Canonical.normSq (increment later - increment earlier) ≤
-            Basic.quarterRadius
+            quarterRadius
               left.errorScale earlier := left.increment_later_close order
         _ ≤ 2 *
-            (Basic.quarterRadius
+            (quarterRadius
                 left.errorScale earlier +
-              Basic.quarterRadius
+              quarterRadius
                 right.errorScale earlier) :=
           Data.Rat.Fraction.Order.le_twice_sum_of_nonneg _ _
-            (Basic.quarterRadius_nonneg
+            (quarterRadius_nonneg
               left.errorScale_nonneg earlier)
-            (Basic.quarterRadius_nonneg
+            (quarterRadius_nonneg
               right.errorScale_nonneg earlier)
-        _ = Basic.quarterRadius
+        _ = quarterRadius
               (2 * (left.errorScale + right.errorScale)) earlier :=
           (quarterRadius_sum_scale _ _ _).symm
     base_later_close := by

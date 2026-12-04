@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Convolution.Basic
 import Purelib.Measure.Distribution.Convolution.Cumulative
@@ -10,12 +8,11 @@ public import Purelib.Measure.Distribution.Kolmogorov.Basic
 import Purelib.Measure.Distribution.Lp.L1
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Kolmogorov.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact finite Kolmogorov distance

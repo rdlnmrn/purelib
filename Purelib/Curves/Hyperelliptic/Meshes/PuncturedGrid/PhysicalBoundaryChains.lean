@@ -7,7 +7,6 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
 public import Purelib.Topology.Surface.Sewing.AreaChainTests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
@@ -15,7 +14,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops

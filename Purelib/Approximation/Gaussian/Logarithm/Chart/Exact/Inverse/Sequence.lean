@@ -8,7 +8,7 @@ public import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Sequence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -23,7 +23,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Gaussian.Field
@@ -31,6 +30,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -75,12 +75,12 @@ single-valued logarithm is introduced.
 
 /-- The scale-one geometric squared-error request at the displayed finite depth. -/
 @[expose] def correctionTarget (depth : Nat) : Fraction.Rational :=
-  Basic.quarterRadius 1 depth
+  quarterRadius 1 depth
 
 /-- Every displayed correction sample target is strictly positive. -/
 theorem correctionTarget_pos (depth : Nat) : 0 <
   correctionTarget depth :=
-  Basic.quarterRadius_pos (by decide) depth
+  quarterRadius_pos (by decide) depth
 
 /-- Request the branch certificate's finite comparison between the correction exponential and the exact reciprocal chart
 factor.
@@ -217,7 +217,7 @@ theorem expChartedLogSample_error (input : Data.Gaussian.Basic.Canonical)
       Basic.normSq (correction - inverseFactor) ≤
         (1 / 4 : Fraction.Rational) ^ depth := by
     simpa only [correctionTarget,
-      Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Fraction.Field.one_mul] using
         (correctionExponentialSample_close input chart
           certificate depth).le
@@ -286,10 +286,10 @@ recurrence, one requested sample of the correction's CCL exponential, and one Ga
     ApproximationData where
   sample := expChartedLogSample input chart certificate
   radiusSq := fun depth =>
-    Basic.quarterRadius
+    quarterRadius
       (expChartedLogApproximationScale input chart) depth
   radiusSq_nonneg := fun depth =>
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (expChartedLogApproximationScale_nonnegative input
         chart) depth
   later_close := by
@@ -340,10 +340,10 @@ recurrence, one requested sample of the correction's CCL exponential, and one Ga
             earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add (laterError.trans laterScaled) earlierReverse) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           (expChartedLogApproximationScale input chart)
             earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow]
         dsimp only [expChartedLogApproximationScale]
         ring1
   refineIndex := fun current target positive =>

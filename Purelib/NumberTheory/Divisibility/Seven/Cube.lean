@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Nat.Divisibility
 import Purelib.Data.Nat.Remainder.Arithmetic
-import Purelib.Data.Nat.Order
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Nat

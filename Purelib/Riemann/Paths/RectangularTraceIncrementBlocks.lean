@@ -103,9 +103,9 @@ theorem junction_point (trace : side.Trace depth) (column : Fin left.boundaryCol
       else (side.pieceVertices depth column.succ).first) =
         (side.pieces (Fin.cast left.boundaryColumns_eq column.castSucc)).last := by
   by_cases zero : vertex.val = 0
-  · rw [if_pos zero, MatchedHorizontalSide.pieceVertices, VertexTrace.ofIndexed_last]
+  · rw [ite_eq_left zero, MatchedHorizontalSide.pieceVertices, VertexTrace.ofIndexed_last]
     exact (trace.segments.get _).last_point
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     have adjacent := side.consecutive column.val (Fin.cast left.boundaryColumns_eq column.succ).isLt
     exact ((trace.segments.get (Fin.cast left.boundaryColumns_eq column.succ)).first_point).trans adjacent.symm
 
@@ -258,9 +258,9 @@ theorem junction_point (trace : side.Trace depth) (row : Fin left.boundaryRows) 
       else (side.pieceVertices depth row.succ).first) =
         (side.pieces (Fin.cast left.boundaryRows_eq row.castSucc)).last := by
   by_cases zero : vertex.val = 0
-  · rw [if_pos zero, MatchedVerticalSide.pieceVertices, VertexTrace.ofIndexed_last]
+  · rw [ite_eq_left zero, MatchedVerticalSide.pieceVertices, VertexTrace.ofIndexed_last]
     exact (trace.segments.get _).last_point
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     have adjacent := side.consecutive row.val (Fin.cast left.boundaryRows_eq row.succ).isLt
     exact ((trace.segments.get (Fin.cast left.boundaryRows_eq row.succ)).first_point).trans adjacent.symm
 

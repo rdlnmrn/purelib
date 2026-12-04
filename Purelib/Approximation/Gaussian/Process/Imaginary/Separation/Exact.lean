@@ -2,20 +2,9 @@ module
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Approximation.Gaussian.Acquisition.Provenance
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Absolute
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Order.Group.Unbundled.Abs
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Order.Defs.PartialOrder
-import Mathlib.Order.Lattice
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction
@@ -49,7 +38,6 @@ namespace Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Exact
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Approximation.Gaussian.Acquisition (Provenance)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 

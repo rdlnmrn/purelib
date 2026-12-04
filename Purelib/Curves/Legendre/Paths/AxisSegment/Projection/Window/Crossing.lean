@@ -103,49 +103,53 @@ theorem prepareCrossingGeometry {start finish : Gaussian} {segment : AxisSegment
       heightPositive | heightZero | heightNegative
     · rcases fixed with atZero | atOne
       · subst reading
-        rewrite [if_pos rfl] at orders
+        rewrite [ite_eq_left rfl] at orders
         unfold generator
-        rewrite [if_pos rfl, if_pos heightPositive]
+        rewrite [ite_eq_left rfl, ite_eq_left heightPositive]
         dsimp only
-        rewrite [if_pos velocityPositive]
+        rewrite [ite_eq_left velocityPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_above avoidsZero avoidsOne (Or.inl rfl) startMisses finishMisses
           avoids 0 rfl heightPositive
       · subst reading
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)] at orders
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)] at orders
         unfold generator
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0), if_pos heightPositive]
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0), ite_eq_left heightPositive]
         dsimp only
-        rewrite [if_pos velocityPositive]
+        rewrite [ite_eq_left velocityPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_above avoidsZero avoidsOne (Or.inr rfl) startMisses finishMisses
           avoids 2 rfl heightPositive
     · exact (heightNonzero heightZero.symm).elim
     · rcases fixed with atZero | atOne
       · subst reading
-        rewrite [if_pos rfl] at orders
+        rewrite [ite_eq_left rfl] at orders
         unfold generator
-        rewrite [if_pos rfl, if_neg (fun positive => lt_asymm positive heightNegative)]
+        rewrite [ite_eq_left rfl, ite_eq_right (fun positive => lt_asymm positive heightNegative)]
         dsimp only
-        rewrite [if_pos velocityPositive]
+        rewrite [ite_eq_left velocityPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_below avoidsZero avoidsOne (Or.inl rfl) startMisses finishMisses
           avoids 0 rfl heightNegative
       · subst reading
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)] at orders
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)] at orders
         unfold generator
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0),
-          if_neg (fun positive => lt_asymm positive heightNegative)]
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0),
+          ite_eq_right (fun positive => lt_asymm positive heightNegative)]
         dsimp only
-        rewrite [if_pos velocityPositive]
+        rewrite [ite_eq_left velocityPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_below avoidsZero avoidsOne (Or.inr rfl) startMisses finishMisses
           avoids 2 rfl heightNegative
@@ -159,49 +163,53 @@ theorem prepareCrossingGeometry {start finish : Gaussian} {segment : AxisSegment
       heightPositive | heightZero | heightNegative
     · rcases fixed with atZero | atOne
       · subst reading
-        rewrite [if_pos rfl] at orders
+        rewrite [ite_eq_left rfl] at orders
         unfold generator
-        rewrite [if_pos rfl, if_pos heightPositive]
+        rewrite [ite_eq_left rfl, ite_eq_left heightPositive]
         dsimp only
-        rewrite [if_neg velocityNotPositive]
+        rewrite [ite_eq_right velocityNotPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_above avoidsZero avoidsOne (Or.inl rfl) startMisses finishMisses
           avoids 0 rfl heightPositive
       · subst reading
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)] at orders
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)] at orders
         unfold generator
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0), if_pos heightPositive]
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0), ite_eq_left heightPositive]
         dsimp only
-        rewrite [if_neg velocityNotPositive]
+        rewrite [ite_eq_right velocityNotPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_above avoidsZero avoidsOne (Or.inr rfl) startMisses finishMisses
           avoids 2 rfl heightPositive
     · exact (heightNonzero heightZero.symm).elim
     · rcases fixed with atZero | atOne
       · subst reading
-        rewrite [if_pos rfl] at orders
+        rewrite [ite_eq_left rfl] at orders
         unfold generator
-        rewrite [if_pos rfl, if_neg (fun positive => lt_asymm positive heightNegative)]
+        rewrite [ite_eq_left rfl, ite_eq_right (fun positive => lt_asymm positive heightNegative)]
         dsimp only
-        rewrite [if_neg velocityNotPositive]
+        rewrite [ite_eq_right velocityNotPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_below avoidsZero avoidsOne (Or.inl rfl) startMisses finishMisses
           avoids 0 rfl heightNegative
       · subst reading
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)] at orders
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)] at orders
         unfold generator
-        rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0),
-          if_neg (fun positive => lt_asymm positive heightNegative)]
+        rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0),
+          ite_eq_right (fun positive => lt_asymm positive heightNegative)]
         dsimp only
-        rewrite [if_neg velocityNotPositive]
+        rewrite [ite_eq_right velocityNotPositive]
         dsimp only [Braid.CrossingSign.reverse]
-        rewrite [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
+        rewrite (config := {transparency := .default})
+          [bridges.chamberOverlap_bridge_box_at_position, bridges.chamberOverlap_bridge_box_at_position,
           prepareCrossingSamples_window, orders.1]
         exact collision.prepareCrossingWindow_height_below avoidsZero avoidsOne (Or.inr rfl) startMisses finishMisses
           avoids 2 rfl heightNegative

@@ -27,7 +27,7 @@ public theorem add_right_cancel {left right common : Nat}
 end Purelib.Data.Nat.Addition
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite operational laws for transcendental CCL programs

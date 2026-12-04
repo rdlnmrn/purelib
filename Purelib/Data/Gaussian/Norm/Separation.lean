@@ -4,7 +4,6 @@ public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Bounds.Quarter
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-!

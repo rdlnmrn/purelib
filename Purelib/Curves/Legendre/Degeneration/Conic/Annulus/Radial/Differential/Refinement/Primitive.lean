@@ -15,6 +15,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Prescribed primitive increments on actual regular parallel refinements
 
 Every midpoint split retains the same chart endpoints. Their arbitrary
@@ -174,11 +175,11 @@ theorem primitive_integral_error_le (initial : Piece data actual accuracy)
     (movement taylor coefficientError : Fraction.Rational)
     (bounded : ∀ cell ∈ (initial.layerAt depth).model.cells,
       Norm.Basic.normSq (primitive cell.finish - primitive cell.start - cell.integralSample) ≤
-        taylor * Geometric.Basic.quarterRadius movement depth ^ 2 +
-          coefficientError * Geometric.Basic.quarterRadius movement depth) :
+        taylor * quarterRadius movement depth ^ 2 +
+          coefficientError * quarterRadius movement depth) :
     Norm.Basic.normSq (primitive initial.model.finish - primitive initial.model.start -
       (initial.layerAt depth).model.integralSample) ≤
-        taylor * movement * Geometric.Basic.quarterRadius movement depth + coefficientError * movement := by
+        taylor * movement * quarterRadius movement depth + coefficientError * movement := by
   have estimate := Primitive.Dyadic.dyadic_integral_error_le primitive (initial.layerAt depth).model
     (initial.layerAt_primitive_incrementSum primitive depth) depth (initial.layerAt depth).model_count
       movement taylor coefficientError (by
@@ -218,7 +219,7 @@ theorem spatialPrimitive_error_le {initialAccuracy : AccuracyRequest} {initial :
       layer.model.integralSample) ≤
         4 * (primitive.remainderBound * ((25 / 4) * Norm.Basic.normSq (halfGap site parameter)) ^ 2 +
           bounds.value * ((25 / 4) * Norm.Basic.normSq (halfGap site parameter))) *
-            initial.span.width ^ 2 * Geometric.Basic.quarterRadius (initial.span.width ^ 2) depth +
+            initial.span.width ^ 2 * quarterRadius (initial.span.width ^ 2) depth +
               2 * residual.val * initial.span.width ^ 2 := by
   let chartPrimitive (time : Canonical) := primitive.value.eval
     (Radial.point site parameter 2 (Waist.direction quarter time.re) positive).base

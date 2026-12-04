@@ -16,6 +16,8 @@ public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions.Map
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Tactic.Ring
@@ -64,7 +66,7 @@ open Purelib.Algebra.FiniteSum.Rational.Squares (coordinateSum)
 /-- A coordinate below the interval clamps to the lower endpoint. -/
 private theorem clamp_below {lower upper point : Fraction.Rational} (below : point ≤ lower) :
     clamp lower upper point = lower := by rw
-      [clamp, if_pos below]
+      [clamp, ite_eq_left below]
 
 /-- A coordinate above an ordered interval clamps to the upper endpoint. -/
 private theorem clamp_above {lower upper point : Fraction.Rational} (ordered : lower ≤ upper) (above : upper ≤ point) :
@@ -274,5 +276,220 @@ theorem grid_sum (observed : Rational.Box) {grid : Polynomial.Geometry.Grid.Clea
       (clamp observed.xLower observed.xUpper) frame.axes.x)
     (axis_sum_walk
       (clamp observed.yLower observed.yUpper) frame.axes.y)
+
+section CoordinateOverlap
+
+open Purelib.Data.Rat.Fraction.Order
+
+/-- Ordered coordinate clamping preserves the order of actual interval endpoints. -/
+private theorem clamp_mono (lower upper first last : Fraction.Rational) (ordered : lower ≤ upper)
+    (forward : first ≤ last) : clamp lower upper first ≤ clamp lower upper last := by
+  by_cases before : last ≤ lower
+  · rewrite [@clamp_below lower upper first (forward.trans before), @clamp_below lower upper last before]
+    exact Basic.le_refl lower
+  · have afterLower : lower ≤ last := (Basic.le_total lower last).elim id (fun reverse => (before reverse).elim)
+    by_cases after : upper ≤ first
+    · rewrite [@clamp_above lower upper first ordered after,
+        @clamp_above lower upper last ordered (after.trans forward)]
+      exact Basic.le_refl upper
+    · have beforeUpper : first ≤ upper := (Basic.le_total first upper).elim id (fun reverse => (after reverse).elim)
+      by_cases firstBelow : first ≤ lower
+      · rewrite [@clamp_below lower upper first firstBelow]
+        by_cases lastAbove : upper ≤ last
+        · rewrite [@clamp_above lower upper last ordered lastAbove]
+          exact ordered
+        · have lastInside : last ≤ upper :=
+            (Basic.le_total last upper).elim id (fun reverse => (lastAbove reverse).elim)
+          rewrite [@clamp_inside lower upper last afterLower lastInside]
+          exact afterLower
+      · have firstInside : lower ≤ first :=
+          (Basic.le_total lower first).elim id (fun reverse => (firstBelow reverse).elim)
+        rewrite [@clamp_inside lower upper first firstInside beforeUpper]
+        by_cases lastAbove : upper ≤ last
+        · rewrite [@clamp_above lower upper last ordered lastAbove]
+          exact beforeUpper
+        · have lastInside : last ≤ upper :=
+            (Basic.le_total last upper).elim id (fun reverse => (lastAbove reverse).elim)
+          rewrite [@clamp_inside lower upper last afterLower lastInside]
+          exact forward
+
+/-- The actual clamped width of two ordered intervals is symmetric in their original endpoints. -/
+private theorem clamp_width_comm (a b c d : Fraction.Rational) (ab : a ≤ b) (cd : c ≤ d) :
+    clamp a b d - clamp a b c = clamp c d b - clamp c d a := by
+  by_cases disjoint : d ≤ a
+  · rewrite [@clamp_below a b d disjoint, @clamp_below a b c (cd.trans disjoint),
+      @clamp_above c d b cd (disjoint.trans ab), @clamp_above c d a cd disjoint]
+    ring1
+  · have ad : a ≤ d := (Basic.le_total a d).elim id (fun reverse => (disjoint reverse).elim)
+    by_cases otherDisjoint : b ≤ c
+    · rewrite [@clamp_above a b d ab (otherDisjoint.trans cd), @clamp_above a b c ab otherDisjoint,
+        @clamp_below c d b otherDisjoint, @clamp_below c d a (ab.trans otherDisjoint)]
+      ring1
+    · have cb : c ≤ b := (Basic.le_total c b).elim id (fun reverse => (otherDisjoint reverse).elim)
+      by_cases starts : c ≤ a
+      · by_cases finishes : d ≤ b
+        · rewrite [@clamp_inside a b d ad finishes, @clamp_below a b c starts,
+            @clamp_above c d b cd finishes, @clamp_inside c d a starts ad]
+          rfl
+        · have bd : b ≤ d := (Basic.le_total b d).elim id (fun reverse => (finishes reverse).elim)
+          rewrite [@clamp_above a b d ab bd, @clamp_below a b c starts,
+            @clamp_inside c d b cb bd, @clamp_inside c d a starts ad]
+          rfl
+      · have ac : a ≤ c := (Basic.le_total a c).elim id (fun reverse => (starts reverse).elim)
+        by_cases finishes : d ≤ b
+        · rewrite [@clamp_inside a b d ad finishes, @clamp_inside a b c ac cb,
+            @clamp_above c d b cd finishes, @clamp_below c d a ac]
+          rfl
+        · have bd : b ≤ d := (Basic.le_total b d).elim id (fun reverse => (finishes reverse).elim)
+          rewrite [@clamp_above a b d ab bd, @clamp_inside a b c ac cb,
+            @clamp_inside c d b cb bd, @clamp_below c d a ac]
+          rfl
+
+/-- Actual overlap content is nonnegative for both original ordered boxes. -/
+theorem content_nonnegative (observed piece : Rational.Box) : 0 ≤ content observed piece :=
+  Arithmetic.mul_nonneg_direct
+    (Arithmetic.sub_nonneg_direct (clamp_mono observed.xLower observed.xUpper piece.xLower piece.xUpper
+      observed.x_valid piece.x_valid))
+    (Arithmetic.sub_nonneg_direct (clamp_mono observed.yLower observed.yUpper piece.yLower piece.yUpper
+      observed.y_valid piece.y_valid))
+
+/-- Exchanging the original boxes preserves their exact clamped overlap content. -/
+theorem content_comm (first last : Rational.Box) : content first last = content last first :=
+  congrArg₂ (fun x y : Fraction.Rational => x * y)
+    (clamp_width_comm first.xLower first.xUpper last.xLower last.xUpper first.x_valid last.x_valid)
+    (clamp_width_comm first.yLower first.yUpper last.yLower last.yUpper first.y_valid last.y_valid)
+
+/-- Positive actual overlap places the retained max-lower point inside both original boxes.
+
+The point is supplied once with its actual coordinate readbacks. The four
+cross-endpoint bounds follow from the original separated-box zero law and
+the genuinely positive overlap; no intersection point or coverage premise
+is supplied.
+-/
+theorem point_contains_of_positive (first last : Rational.Box) (point : PreparedBoxPartitions.Gaussian)
+    (pointOriginal : point.re = max first.xLower last.xLower ∧ point.im = max first.yLower last.yLower)
+    (positive : 0 < content first last) : first.Contains point ∧ last.Contains point := by
+  have separatedImpossible (outside : last.InteriorSeparated first) : False := by
+    have zero := content_separated outside
+    have reverse : content first last ≤ 0 := by
+      rewrite [zero]
+      exact Basic.le_refl 0
+    exact positive.2 reverse
+  have firstX : first.xLower ≤ last.xUpper := (Basic.le_total first.xLower last.xUpper).elim id
+    (fun reverse => (separatedImpossible (Or.inl reverse)).elim)
+  have lastX : last.xLower ≤ first.xUpper := (Basic.le_total last.xLower first.xUpper).elim id
+    (fun reverse => (separatedImpossible (Or.inr (Or.inl reverse))).elim)
+  have firstY : first.yLower ≤ last.yUpper := (Basic.le_total first.yLower last.yUpper).elim id
+    (fun reverse => (separatedImpossible (Or.inr (Or.inr (Or.inl reverse)))).elim)
+  have lastY : last.yLower ≤ first.yUpper := (Basic.le_total last.yLower first.yUpper).elim id
+    (fun reverse => (separatedImpossible (Or.inr (Or.inr (Or.inr reverse)))).elim)
+  change (first.xLower ≤ point.re ∧ point.re ≤ first.xUpper ∧
+    first.yLower ≤ point.im ∧ point.im ≤ first.yUpper) ∧
+      (last.xLower ≤ point.re ∧ point.re ≤ last.xUpper ∧ last.yLower ≤ point.im ∧ point.im ≤ last.yUpper)
+  rewrite [pointOriginal.1, pointOriginal.2]
+  exact ⟨⟨Basic.le_max_left _ _, Basic.max_le first.x_valid lastX,
+    Basic.le_max_left _ _, Basic.max_le first.y_valid lastY⟩,
+    ⟨Basic.le_max_right _ _, Basic.max_le firstX last.x_valid,
+      Basic.le_max_right _ _, Basic.max_le firstY last.y_valid⟩⟩
+
+/-- The SAME original dyadic cell word telescopes its actual overlap content exactly.
+
+The clamped coordinate functions use the original observation box. Every
+original recursive cut and occurrence remains in its retained traversal
+order; no independently sorted Cartesian partition is identified with it.
+-/
+theorem cells_overlap (observed : Rational.Box) (depth : Nat) (box : Rational.Box) :
+    PreparedBoxPartitions.sumCells (content observed) (PreparedBoxPartitions.cells depth box) =
+      content observed box := by
+  let horizontal := clamp observed.xLower observed.xUpper
+  let vertical := fun point => -clamp observed.yLower observed.yUpper point
+  have actual := PreparedBoxPartitions.cells_coordinate_content depth box horizontal vertical
+  have scalar (small : Rational.Box) : content observed small =
+      (horizontal small.xUpper - horizontal small.xLower) * (vertical small.yLower - vertical small.yUpper) := by
+    dsimp only [content, horizontal, vertical]
+    ring1
+  exact (PreparedBoxPartitions.sumCells_congr _ _ _ (fun small _ => scalar small)).trans
+    (actual.trans (scalar box).symm)
+
+/-- Supplied aligned image occurrences retain the actual clamped endpoint-area readings. -/
+private theorem aligned_overlap (observed : Rational.Box) (horizontal vertical : Fraction.Rational → Fraction.Rational)
+    {source image : List Rational.Box}
+    (aligned : List.Forall₂ (fun first last : Rational.Box =>
+      last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
+        last.yLower = vertical first.yUpper ∧ last.yUpper = vertical first.yLower) source image) :
+    PreparedBoxPartitions.sumCells (content observed) image = PreparedBoxPartitions.sumCells (fun small =>
+      (clamp observed.xLower observed.xUpper (horizontal small.xUpper) -
+        clamp observed.xLower observed.xUpper (horizontal small.xLower)) *
+      (clamp observed.yLower observed.yUpper (vertical small.yLower) -
+        clamp observed.yLower observed.yUpper (vertical small.yUpper))) source := by
+  induction aligned with
+  | nil => rfl
+  | @cons first last source image original remaining inductionHypothesis =>
+      change content observed last + PreparedBoxPartitions.sumCells (content observed) image = _ + _
+      apply congrArg₂ (fun first last : Fraction.Rational => first + last) _ inductionHypothesis
+      dsimp only [content]
+      rewrite [original.1, original.2.1, original.2.2.1, original.2.2.2]
+      rfl
+
+/-- Actual aligned non-affine image cells preserve overlap weights in their original source occurrence order.
+
+Both words and their true endpoint equations remain supplied. The original
+source dyadic partition and clamped coordinate telescope derive the whole
+weight law; no equality with a target dyadic word or point-Jacobian weight
+is assumed.
+-/
+theorem mapped_cells_overlap (observed : Rational.Box) (depth : Nat) (box imageBox : Rational.Box)
+    (horizontal vertical : Fraction.Rational → Fraction.Rational) (source image : List Rational.Box)
+    (sourceOriginal : source = PreparedBoxPartitions.cells depth box)
+    (aligned : List.Forall₂ (fun first last : Rational.Box =>
+      last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
+        last.yLower = vertical first.yUpper ∧ last.yUpper = vertical first.yLower) source image)
+    (rootOriginal : imageBox.xLower = horizontal box.xLower ∧ imageBox.xUpper = horizontal box.xUpper ∧
+      imageBox.yLower = vertical box.yUpper ∧ imageBox.yUpper = vertical box.yLower) :
+    PreparedBoxPartitions.sumCells (content observed) image = content observed imageBox := by
+  have actual := aligned_overlap observed horizontal vertical aligned
+  rewrite [sourceOriginal] at actual
+  have telescope := PreparedBoxPartitions.cells_coordinate_content depth box
+    (fun point => clamp observed.xLower observed.xUpper (horizontal point))
+    (fun point => clamp observed.yLower observed.yUpper (vertical point))
+  exact actual.trans (telescope.trans (by
+    dsimp only [content]
+    rewrite [rootOriginal.1, rootOriginal.2.1, rootOriginal.2.2.1, rootOriginal.2.2.2]
+    rfl))
+
+/-- Independent actual mapped-source and target frontiers have genuine row and column overlap weights.
+
+The source images retain their actual endpoint word and true root-domain
+containment. The target is its independent original dyadic frontier. Each
+row and column sums to its own original box content; neither word, stage,
+sample, source observation or output is substituted for the other.
+-/
+theorem mapped_frontier_weights (sourceDepth targetDepth : Nat) (box imageBox : Rational.Box)
+    (horizontal vertical : Fraction.Rational → Fraction.Rational) (source image target : List Rational.Box)
+    (sourceOriginal : source = PreparedBoxPartitions.cells sourceDepth box)
+    (targetOriginal : target = PreparedBoxPartitions.cells targetDepth imageBox)
+    (aligned : List.Forall₂ (fun first last : Rational.Box =>
+      last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
+        last.yLower = vertical first.yUpper ∧ last.yUpper = vertical first.yLower) source image)
+    (rootOriginal : imageBox.xLower = horizontal box.xLower ∧ imageBox.xUpper = horizontal box.xUpper ∧
+      imageBox.yLower = vertical box.yUpper ∧ imageBox.yUpper = vertical box.yLower)
+    (imageWithin : ∀ piece ∈ image, piece.Refines imageBox) :
+    (∀ piece ∈ image, PreparedBoxPartitions.sumCells (content piece) target = Content.boxContent piece) ∧
+      (∀ piece ∈ target, PreparedBoxPartitions.sumCells (fun observed => content observed piece) image =
+        Content.boxContent piece) := by
+  constructor
+  · intro piece member
+    rewrite [targetOriginal, cells_overlap]
+    exact content_contains (imageWithin piece member)
+  · intro piece member
+    have within : piece.Refines imageBox := by
+      rewrite [targetOriginal] at member
+      exact PreparedBoxPartitions.cells_refine targetDepth imageBox member
+    exact (PreparedBoxPartitions.sumCells_congr _ _ image
+      (fun observed _ => content_comm observed piece)).trans
+      ((mapped_cells_overlap piece sourceDepth box imageBox horizontal vertical source image sourceOriginal
+        aligned rootOriginal).trans (content_contains within))
+
+end CoordinateOverlap
 
 end Purelib.Geometry.Rectangle.Partition.PreparedRectangleOverlap

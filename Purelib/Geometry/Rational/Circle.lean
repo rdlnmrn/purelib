@@ -5,7 +5,6 @@ public import Purelib.Data.Gaussian.Field
 public import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Quadratic.Bounds
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 public import Mathlib.Algebra.Field.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -180,10 +179,10 @@ constructor computes and retains that denominator, its norm and the quotient
 once; no square root or limiting operation is used. -/
 @[expose] public def prepare (source : Canonical) : Retraction source :=
   if nonnegative : 0 ≤ source.re then
-    ofSign source 1 (by rw [if_pos nonnegative]) (by decide)
+    ofSign source 1 (by rw [ite_eq_left nonnegative]) (by decide)
       (by simpa only [Rat.Fraction.Field.one_mul] using nonnegative)
   else
-    ofSign source (-1) (by rw [if_neg nonnegative]) (by decide)
+    ofSign source (-1) (by rw [ite_eq_right nonnegative]) (by decide)
       (by
         have nonpositive : source.re ≤ 0 := (lt_of_not_ge nonnegative).le
         have negated := Arithmetic.neg_le_neg_direct nonpositive

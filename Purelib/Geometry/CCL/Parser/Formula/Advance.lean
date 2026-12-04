@@ -104,28 +104,32 @@ theorem advanceFormula_holds_of_current_incremental
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using And.intro current.1 incremental
   | highUnary count =>
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using And.intro current.1 incremental
   | lowUnary count =>
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using And.intro current.1 incremental
   | loopUnary count =>
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using And.intro current.1 incremental
   | sector kind exponent bits =>
@@ -155,28 +159,32 @@ theorem incrementalAdvanceFormula_holds_of_advance
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using advance.2
   | highUnary count =>
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using advance.2
   | lowUnary count =>
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using advance.2
   | loopUnary count =>
       cases bit <;>
         simpa only [advanceFormula, incrementalAdvanceFormula,
           stateFormula,
-          State.step, BoundaryFormula.Holds, if_pos (Eq.refl true), if_neg (show false ≠ true from Bool.noConfusion),
+          State.step, BoundaryFormula.Holds, ite_eq_left (Eq.refl true),
+          ite_eq_right (show false ≠ true from Bool.noConfusion),
             -eq_self, -iff_self]
           using advance.2
   | sector kind exponent bits =>

@@ -4,7 +4,6 @@ import Purelib.Algebra.Semiring.Normalization
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Ascending.Gaussian.InverseSquareRoot
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -33,7 +32,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -619,9 +617,13 @@ theorem evenJetPullback_error (overlap : RootCoordinates.Overlap cap point owner
       origin jet remainder coefficientCache residualCache factor polynomial affine reading polynomialReading).1.error =
       (overlap.regular.inverseJetRemainder ⟨overlap.regularRoot, overlap.regularRoot_eq⟩
     origin jet remainder coefficientCache residualCache factor).error := by
-  unfold evenJetPullback
+  dsimp only [evenJetPullback]
   exact overlap.regular.quotientJetRemainder_error ⟨overlap.regularRoot, overlap.regularRoot_eq⟩
-    origin jet remainder coefficientCache residualCache factor _ _ _
+    origin jet remainder coefficientCache residualCache factor
+    (point ^ (genus + 1) * (-((point⁻¹) ^ 2) * reading.val)) (-differential.scale * polynomialReading.val)
+    (padded_numerator differential nonzero (by
+      change differential.numerator.degreeCount - 1 ≤ 2 * genus
+      omega0) polynomial reading polynomialReading)
 
 /-- The expanded chart form retains literally the original inverse-root remainder program. -/
 theorem oddJetPullback_error (overlap : RootCoordinates.Overlap cap point owner) (nonzero : point ≠ 0)

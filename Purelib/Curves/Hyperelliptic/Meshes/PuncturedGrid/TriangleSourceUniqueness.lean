@@ -7,7 +7,6 @@ import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeWalks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -20,12 +19,10 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSo
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.Ring
@@ -172,7 +169,7 @@ theorem
     (EdgeRoute.build mesh edge supported).sourceEdge = source := by
   have member : edge ∈ Stokes.triangleEdgeOccurrences mesh.triangulation.faces :=
     equal ▸ SourceEdge.member positive
-  rw [EdgeRoute.build, dif_pos member]
+  rw [EdgeRoute.build, dite_eq_left member]
   exact source_eq_of_project_eq mesh
     (Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness.LiftedFaces.EdgeLocation.sourceEdge_positive
       (mesh.locateEdge edge member)) positive

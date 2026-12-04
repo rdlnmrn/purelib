@@ -2,7 +2,6 @@ module
 import Purelib.Tactic.Ring
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Ring.IntCast
@@ -12,7 +11,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Norm.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Int.Order
 import Purelib.Algebra.Ring.Multiplication
 

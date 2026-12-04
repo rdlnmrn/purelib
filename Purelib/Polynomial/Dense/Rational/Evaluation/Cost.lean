@@ -4,7 +4,6 @@ import Purelib.Computation.Arithmetic.Cost.Basic
 public import Purelib.Computation.Arithmetic.Cost.Rational
 public import Purelib.Polynomial.Dense.Rational.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 

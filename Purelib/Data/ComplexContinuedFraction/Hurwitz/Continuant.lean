@@ -3,7 +3,6 @@ import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Data.GaussianInt.Pair.Basic
 
 import Purelib.Data.GaussianInt.Basic
-import Mathlib.Order.Basic
 
 @[expose] public section
 namespace Purelib.Data.ComplexContinuedFraction.Hurwitz.Continuant

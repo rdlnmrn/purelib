@@ -51,6 +51,7 @@ namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs.Certificate.Ch
 
 open Purelib
 open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Rational.SignedRemainder
 
 /-- The certified polynomial list has matching signs entrywise at both endpoints.
 
@@ -76,8 +77,10 @@ and therefore the doubled finite variation of the exact retained chain. -/
 public theorem endpointVariation_eq {interval : Data.Rat.Interval.Bounds} {chain : List
   Dense.Rational.Basic.CoordinatePolynomial}
     (certificates : Dense.Rational.SignedRemainder.Signs.Certificate.ChainSignCertificates interval chain) :
-    Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2 chain interval.lower =
-      Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2 chain interval.upper := by
+    Variation.Sturm.endpointVariation2 chain interval.lower =
+      Variation.Sturm.endpointVariation2 chain interval.upper := by
+  rw [Variation.Sturm.endpointVariation2_readback,
+    Variation.Sturm.endpointVariation2_readback]
   apply Data.Rat.Sign.Variation.variation2_congr_of_forall₂_sign
   exact certificates.endpoint_signs
 

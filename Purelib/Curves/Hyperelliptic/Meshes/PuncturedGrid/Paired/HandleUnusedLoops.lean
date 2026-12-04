@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -26,7 +25,6 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.SimpleBoundaryCycles
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleRadicalBoundary
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PhysicalCycles
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -35,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleRadicalValues
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -167,9 +164,9 @@ def build (matching : ∀ edge, edge ∈ lifted.cutBoundaryPairs.boundary.map
   (VertexSewing.OrientedEdge.map lifted.cutPolygon.patch.cut.vertexLabels) ↔
     edge ∈ boundary.cycles.flatten) (index : Fin lifted.cutBoundaryWord.alphabet.count) :
       CycleRemainder chains boundary index :=
-  if used : index ∈ Handle.Basic.handleIndices cut.normal.pivots then .handle used
-  else .physical used (UnusedLoopRow.build
-    chains boundary matching index used)
+  @dite _ _ (Handle.Basic.decideHandleIndex cut.normal.pivots index)
+    (fun used => .handle used)
+    (fun unused => .physical unused (UnusedLoopRow.build chains boundary matching index unused))
 
 variable {chains boundary} {index : Fin lifted.cutBoundaryWord.alphabet.count}
 
@@ -188,12 +185,12 @@ theorem value_eq (data : CycleRemainder
   chains boundary index)
     (reading : Topology.Polygon.Stokes.OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical) (anti : ∀ edge,
       reading edge.reverse = -reading edge) :
-    data.value reading = if index ∈ Handle.Basic.handleIndices cut.normal.pivots then 0 else chains.cycleValues reading
-      index := by
+    data.value reading = @ite Gaussian _ (Handle.Basic.decideHandleIndex cut.normal.pivots index) 0
+      (chains.cycleValues reading index) := by
   cases data with
-  | handle used => exact (if_pos used).symm
+  | handle used => exact (ite_eq_left used).symm
   | physical unused row =>
-      rw [if_neg unused]
+      rw [ite_eq_right unused]
       exact (row.value_eq unused reading anti).symm
 
 end CycleRemainder

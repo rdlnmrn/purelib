@@ -3,9 +3,7 @@ import Purelib.Data.Int.Order
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Rat.SignedFraction.Normalization
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
 open Purelib.Data.Int

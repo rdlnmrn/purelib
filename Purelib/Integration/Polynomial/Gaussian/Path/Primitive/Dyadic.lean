@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Primitive
@@ -12,8 +12,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
-@[expose] public section
+public section
 
 /-!
 # Finite primitive comparison for actual path samples
@@ -42,21 +43,21 @@ theorem dyadic_integral_error_le (primitive :
     (movement taylor coefficientError : Fraction.Rational)
     (bounded : ∀ cell ∈ path.cells,
       Basic.Canonical.normSq (primitive cell.finish - primitive cell.start - cell.integralSample) ≤
-        taylor * Geometric.Basic.quarterRadius movement depth ^ 2 + coefficientError * Geometric.Basic.quarterRadius
+        taylor * quarterRadius movement depth ^ 2 + coefficientError * quarterRadius
           movement depth) :
     Basic.Canonical.normSq (primitive finish - primitive start - path.integralSample) ≤
-      taylor * movement * Geometric.Basic.quarterRadius movement depth + coefficientError * movement := by
+      taylor * movement * quarterRadius movement depth + coefficientError * movement := by
   have bound := Primitive.integral_error_le_uniform primitive path telescopes _ bounded
   rw [count] at bound
   have identity : ((2 ^ depth : Nat) : Fraction.Rational) *
       (((2 ^ depth : Nat) : Fraction.Rational) *
-        (taylor * Geometric.Basic.quarterRadius movement depth ^ 2 + coefficientError * Geometric.Basic.quarterRadius
+        (taylor * quarterRadius movement depth ^ 2 + coefficientError * quarterRadius
           movement depth)) =
-      taylor * movement * Geometric.Basic.quarterRadius movement depth + coefficientError * movement := by
+      taylor * movement * quarterRadius movement depth + coefficientError * movement := by
     calc
-      _ = (taylor * Geometric.Basic.quarterRadius movement depth + coefficientError) *
+      _ = (taylor * quarterRadius movement depth + coefficientError) *
         (((2 ^ depth : Nat) : Fraction.Rational) *
-          (((2 ^ depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius movement depth)) := by ring1
+          (((2 ^ depth : Nat) : Fraction.Rational) * quarterRadius movement depth)) := by ring1
       _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]; ring1
   exact identity ▸ bound
 

@@ -1,7 +1,5 @@
 module
 
-import Purelib.Tactic.Ring
-
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Jets
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Bounds
@@ -9,10 +7,6 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Re
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Primitive
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
-import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -24,32 +18,23 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Circuit
 import Purelib.Data.Fin.Two
-import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Periods.Jets.Specification
-import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathParentContainment
-import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.GetD
 import Purelib.Data.Nat.List.Maximum
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original regular circuit endpoints and their six cached differential channels
 
 The fixture constructs both labelled regular circuits from intrinsic parameter
@@ -182,7 +167,8 @@ theorem second_floor_positive (site : Fin 2) (coordinate : Fin 2) :
   Radial.Differential.Bounds.ordinateFloor_positive _ (regular site)
 
 /-- The retained initial scalar cells request this original positive cofactor-square tolerance. -/
-public def accuracy : AccuracyRequest := ⟨1 / 4096, by decide +kernel⟩
+public def accuracy : AccuracyRequest :=
+  ⟨1 / Fraction.Cast.fromInt 4096, by decide +kernel⟩
 
 /-- The original value budget keeps the exact first differential specification. -/
 public def valueData (site : Fin 2) :=
@@ -229,7 +215,7 @@ private def valueLayerRootReading (site : Fin 2) (quarter : UnitCircuitQuarter) 
       actual = piece.cell.rootReading ∧
       actual.value = piece.cell.sample.reading *
         (Radial.point site (parameter site) 2 (Waist.direction quarter piece.span.lower) (by decide +kernel)).ordinate ∧
-      actual.radius ≤ Geometric.Basic.quarterRadius
+      actual.radius ≤ quarterRadius
         (((25 / 4) * Norm.Basic.normSq (Degeneration.halfGap site (parameter site))) * accuracy.tolerance) depth} := by
   dsimp only
   let piece := layer.pieces[index.val]'index.isLt
@@ -273,7 +259,7 @@ theorem channel_later_close (site : Fin 2) (quarter : UnitCircuitQuarter) (index
     {earlier later : Nat} (order : earlier ≤ later) :
     Norm.Basic.normSq (((channelPiece site quarter index).layerAt later).model.integralSample -
       ((channelPiece site quarter index).layerAt earlier).model.integralSample) ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (16 * (channelPiece site quarter index).span.width ^ 2 * (channelPiece site quarter index).cell.allowance)
         earlier :=
   (channelPiece site quarter index).later_close order
@@ -652,7 +638,7 @@ theorem scalar_original_primitive_boundary (site : Fin 2) (quarter : UnitCircuit
           ((25 / 4) * Norm.Basic.normSq (Degeneration.halfGap site (parameter site))) ^ 2 +
           bounds.value * ((25 / 4) * Norm.Basic.normSq (Degeneration.halfGap site (parameter site)))) *
             ((scalarCircuit site).cells.piece quarter).span.width ^ 2 *
-              Geometric.Basic.quarterRadius (((scalarCircuit site).cells.piece quarter).span.width ^ 2) depth +
+              quarterRadius (((scalarCircuit site).cells.piece quarter).span.width ^ 2) depth +
                 2 * layer.primitiveResidual original.coefficient *
                   ((scalarCircuit site).cells.piece quarter).span.width ^ 2 := by
   exact (((scalarCircuit site).cells.piece quarter).layerAt depth).spatialPrimitive_error_le
@@ -832,7 +818,7 @@ private theorem valueLayerMove_original (trace : EntryTrace site quarter coverag
     valueLayerMove site quarter coverage coarse bounds trace bank extra times sameTimes layer original index =
       Entries.get (Parallel.OwnerMoves.entries trace.moves) selected := by
   dsimp only [valueLayerMove]
-  rewrite [DependentProduct.get_castItems]
+  rewrite (config := {transparency := .default}) [DependentProduct.get_castItems]
   exact congrArg (fun retained => Entries.get retained _) bank.property
 
 /-- Build actual primitive/source/reference entries once on the supplied completed quarter's original move bank.
@@ -1382,11 +1368,9 @@ private theorem primitiveBank_scalar_error_le (trace : EntryTrace site quarter c
         (DependentProduct.get parents.pieces values index)
   let samples := fun index : Fin parents.pieces.length =>
     (DependentProduct.get parents.pieces requests index).1.model.integralSample
-  have per : ∀ index : Fin parents.pieces.length,
-      Norm.Basic.normSq (boundary index - samples index) ≤ target := by
-    intro index
-    have attained := (DependentProduct.get parents.pieces requests index).2.property.1.le
-    simpa only [boundary, samples, parentBoundary] using attained
+  have per (index : Fin parents.pieces.length) :
+      Norm.Basic.normSq (boundary index - samples index) ≤ target :=
+    (DependentProduct.get parents.pieces requests index).2.property.1.le
   have estimate := Norm.Sum.Indexed.normSq_sumFin_le
     (fun index : Fin parents.pieces.length => boundary index - samples index) target per
   rewrite [FiniteSum.Fin.sumFin_sub] at estimate

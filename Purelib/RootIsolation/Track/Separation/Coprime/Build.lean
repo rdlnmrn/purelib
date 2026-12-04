@@ -12,8 +12,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Separation.Coprime.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 

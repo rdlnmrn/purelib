@@ -6,8 +6,6 @@ public import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.UnitPivot
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra

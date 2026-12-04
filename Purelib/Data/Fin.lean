@@ -69,7 +69,7 @@ theorem addCases_left {leftSize rightSize : Nat} {Alpha : Sort u}
     addCases left right (Fin.castAdd rightSize index) = left index := by
   unfold addCases
   simp only [Fin.val_castAdd]
-  rw [dif_pos index.isLt]
+  rw [dite_eq_left index.isLt]
 
 /-- The finite-sum splitter returns its right branch on an index embedded by natAdd. -/
 theorem addCases_right {leftSize rightSize : Nat} {Alpha : Sort u}
@@ -80,7 +80,7 @@ theorem addCases_right {leftSize rightSize : Nat} {Alpha : Sort u}
   simp only [Fin.val_natAdd]
   have notBelow : ¬leftSize + index.val < leftSize :=
     Nat.not_lt.mpr (Nat.le_add_right leftSize index.val)
-  rw [dif_neg notBelow]
+  rw [dite_eq_right notBelow]
   apply congrArg right
   apply Fin.ext
   exact Subtraction.add_sub_cancel_left leftSize index.val
@@ -122,7 +122,7 @@ theorem lastCases_castSucc {size : Nat} {Alpha : Sort u}
   unfold lastCases
   change (if before : index.val < size then
       previous ⟨index.val, before⟩ else last) = previous index
-  rw [dif_pos index.isLt]
+  rw [dite_eq_left index.isLt]
 
 /-- Last-position splitting returns the supplied last value at the final index. -/
 theorem lastCases_last {size : Nat} {Alpha : Sort u}
@@ -131,7 +131,7 @@ theorem lastCases_last {size : Nat} {Alpha : Sort u}
   unfold lastCases
   change (if before : size < size then
       previous ⟨size, before⟩ else last) = last
-  rw [dif_neg]
+  rw [dite_eq_right]
   exact Nat.lt_irrefl size
 
 /-- Every successor-size index is the last index or the castSucc image of an explicit

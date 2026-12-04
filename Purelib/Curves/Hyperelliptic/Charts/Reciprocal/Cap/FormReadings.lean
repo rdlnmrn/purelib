@@ -4,8 +4,12 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.Sampling
+import Purelib.Approximation.Gaussian.Process.Sampling
 public import Purelib.Riemann.Normalization.InverseModelRootChannels
+import Purelib.Riemann.Normalization.InverseModelRootChannels.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
+import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Data.Gaussian.Basic
@@ -29,11 +33,13 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 
 open Purelib
+open Purelib.Algebra.Field
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Riemann.Normalization.InverseModelRootChannels
 open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence (coherentMul_respects)
@@ -54,7 +60,7 @@ The finite reciprocal polynomial identity uses the actual curve's
 retained origin order, which is zero or one;
 no square-root comparison or sheet selection is assumed.
 -/
-private theorem radicand_eq (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical) :
+theorem radicand_eq (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical) :
     parameter ^ HyperellipticReciprocal.originOrder curve *
       parameter ^ HyperellipticReciprocal.originOrder curve *
         cap.polynomial.eval (Primitives.point curve parameter) =
@@ -113,7 +119,7 @@ parent. With no supplied scale, the original canonical reciprocal builder
 runs unchanged; both branches build the affine scale from that retained
 reciprocal certificate exactly once.
 -/
-def prepare (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
+@[expose] def prepare (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
     (nonzero : parameter ≠ 0) (inside : collar.box.Contains (Primitives.point curve parameter))
     (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside :=
       RootChannel.prepare cap.model cap.model_small (Primitives.point curve parameter) inside)
@@ -286,7 +292,7 @@ The actual request is built once from that coefficient's original channel.
 The scale remains the original preparation's index; the operation performs
 no root preparation, coordinate scaling or winding attachment.
 -/
-def observe (differential : OddPowerDifferential curve.polynomial)
+@[expose] def observe (differential : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
     (inside : collar.box.Contains (Primitives.point curve parameter))
     (target : Rational) (positive : 0 < target)
@@ -312,7 +318,7 @@ The original request refines that complete channel and retains its actual
 state, witness and visible radius. No Laurent coefficient functional or
 assumed successful pullback comparison replaces the observed program.
 -/
-def read (differential : OddPowerDifferential curve.polynomial)
+@[expose] def read (differential : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical) (nonzero : parameter ≠ 0)
     (inside : collar.box.Contains (Primitives.point curve parameter))
     (target : Rational) (positive : 0 < target)
@@ -330,6 +336,195 @@ theorem read_eq (differential : OddPowerDifferential curve.polynomial)
     read differential cap parameter nonzero inside target positive prepared cached =
       ⟨prepared, cached, Request.build cached.channel target positive⟩ := by
   exact Reading.observe_eq differential cap parameter inside target positive prepared cached
+
+/-- The original reciprocal scale reads its terminal witness from its own prepared denominator. -/
+private theorem canonicalReciprocalWitness (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
+    (nonzero : parameter ≠ 0) (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (index : Nat) :
+    let name := (prepare cap parameter nonzero inside regular).2.1.certificate.value.name
+    Process.Sampling.witnessAt name.process name.state index =
+      (name.process.witness (name.process.refine name.state (Process.Sampling.refinementTarget index)
+        (Process.Sampling.refinementTarget_pos index))).val :=
+  ReciprocalRootNames.ScaledRoot.build_witnessAt regular.certificate
+    (parameter ^ HyperellipticReciprocal.originOrder curve)
+    (ExplicitField.pow_ne_zero_of_ne_zero nonzero _)
+    (HyperellipticReciprocal.polynomial curve) (Primitives.point curve parameter) (radicand_eq cap parameter) index
+
+/-- Read the original affine preparation equation from the original two-scale construction. -/
+private theorem canonicalAffineScale (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
+    (nonzero : parameter ≠ 0) (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (prepared : Preparation cap parameter inside) (owner : prepared = prepare cap parameter nonzero inside regular) :
+    let point := Primitives.point curve parameter
+    let factor := (point⁻¹) ^ (genus + 1)
+    have pointNonzero : point ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero nonzero _
+    have factorNonzero := ExplicitField.pow_ne_zero_of_ne_zero
+      (ExplicitField.inv_ne_zero pointNonzero) (genus + 1)
+    prepared.2.2.prepared = ReciprocalRootNames.prepareScaled factor factorNonzero
+      prepared.2.1.certificate.value prepared.2.1.certificate.apart := by
+  subst prepared
+  exact ReciprocalRootNames.ScaledRoot.affine_prepared _ _
+
+/-- The original coherent expression for one inverse sheet factor and its three exact coefficients. -/
+private def zeroPairChannel (tangent jacobian numerator : Canonical)
+    (root : CoherentNamed) (apart : Named.Apart root.name) : CoherentNamed :=
+  (Coherence.exact tangent).mul ((Coherence.exact jacobian).mul
+    ((Coherence.exact numerator).mul ((Coherence.exact 1).mul (div (Coherence.exact 1) root apart))))
+
+/-- At zero pairs the complete coefficient has exactly one original denominator occurrence. -/
+private theorem zeroPairChannel_eq (differential : OddPowerDifferential curve.polynomial)
+    (point tangent jacobian : Canonical) (root : CoherentNamed) (apart : Named.Apart root.name)
+    (numerator : {value : Canonical // value = differential.scale * differential.numerator.eval point})
+    (pairs : differential.denominatorPairs = 0) :
+    (Coherence.exact tangent).mul ((Coherence.exact jacobian).mul (differential.value point root apart numerator)) =
+      zeroPairChannel tangent jacobian numerator.val root apart := by
+  unfold OddPowerDifferential.value OddPowerDifferential.denominatorExponent
+  rw [pairs]
+  rfl
+
+/-- The original zero-pair state retains its one affine denominator state. -/
+private def zeroPairRootState (tangent jacobian numerator : Canonical)
+    (root : CoherentNamed) (apart : Named.Apart root.name)
+    (state : (zeroPairChannel tangent jacobian numerator root apart).name.process.State) :
+    root.name.process.State :=
+  let coordinates : Unit × Unit × Unit × Unit × Unit × root.name.process.State := state
+  coordinates.2.2.2.2.2
+
+/-- Apply the original ordered scalar operations to the chosen denominator witness. -/
+private def zeroPairValue (tangent jacobian numerator rootValue : Canonical) : Canonical :=
+  tangent * (jacobian * (numerator * (1 * (1 / rootValue))))
+
+/-- The original paired witness reads that same denominator and performs the original scalar operations. -/
+private theorem zeroPairWitness_eq (tangent jacobian numerator : Canonical)
+    (root : CoherentNamed) (apart : Named.Apart root.name)
+    (state : (zeroPairChannel tangent jacobian numerator root apart).name.process.State) :
+    ((zeroPairChannel tangent jacobian numerator root apart).name.process.witness state).val =
+      zeroPairValue tangent jacobian numerator
+        (root.name.process.witness (zeroPairRootState tangent jacobian numerator root apart state)).val := (rfl)
+
+/-- Read the exact regular preparation retained under the two canonical scales. -/
+private theorem canonicalRegular (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
+    (nonzero : parameter ≠ 0) (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (prepared : Preparation cap parameter inside) (owner : prepared = prepare cap parameter nonzero inside regular) :
+    prepared.1 = regular :=
+  (congrArg (fun value : Preparation cap parameter inside => value.1) owner).trans
+    (prepare_regular cap parameter nonzero inside regular)
+
+/-- The original reciprocal scale retains its own prepared product on the actual regular root. -/
+private theorem canonicalReciprocalScale (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)
+    (nonzero : parameter ≠ 0) (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (prepared : Preparation cap parameter inside) (owner : prepared = prepare cap parameter nonzero inside regular) :
+    prepared.2.1.prepared = ReciprocalRootNames.prepareScaled (parameter ^ HyperellipticReciprocal.originOrder curve)
+      (ExplicitField.pow_ne_zero_of_ne_zero nonzero _) prepared.1.certificate.value prepared.1.certificate.apart := by
+  cases owner
+  rfl
+
+/-- Read the same zero-pair coefficient witness using the retained reciprocal scale's terminal state.
+
+The original paired state supplies the affine sample index. Both original
+scaled preparations and the saved coefficient stay in the receiving
+request, and the equality identifies the entire Gaussian reading. -/
+private def canonicalCoefficientWitness (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical) (nonzero : parameter ≠ 0)
+    (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (prepared : Preparation cap parameter inside) (owner : prepared = prepare cap parameter nonzero inside regular)
+    (cached : Coefficient differential prepared) (pairs : differential.denominatorPairs = 0)
+    (state : cached.channel.name.process.State)
+    (regularOwner : Option (PLift (regular = RootChannel.prepare cap.model cap.model_small
+      (Primitives.point curve parameter) inside))) :
+    {value : Canonical // value = (cached.channel.name.process.witness state).val} := by
+  let point := Primitives.point curve parameter
+  let tangent := Primitives.tangent curve parameter
+  let jacobian := -((point⁻¹) ^ 2)
+  let numerator := cached.1.val
+  let affine := prepared.certificate
+  let reciprocal := prepared.2.1.certificate
+  let literal := zeroPairChannel tangent jacobian numerator affine.value affine.apart
+  have assembled := cached.2.2.property.trans (congrArg (fun value : CoherentNamed =>
+    (Coherence.exact tangent).mul ((Coherence.exact jacobian).mul value)) cached.2.1.property)
+  have same : cached.channel = literal :=
+    assembled.trans (zeroPairChannel_eq differential point⁻¹ tangent jacobian affine.value affine.apart cached.1 pairs)
+  let processEq := congrArg (fun channel : CoherentNamed => channel.name.process) same
+  let projected := Process.Sampling.castState processEq state
+  let affineState := zeroPairRootState tangent jacobian numerator affine.value affine.apart projected
+  have pointNonzero : point ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero nonzero _
+  let scale := (point⁻¹) ^ (genus + 1)
+  have scaleNonzero := ExplicitField.pow_ne_zero_of_ne_zero
+    (ExplicitField.inv_ne_zero pointNonzero) (genus + 1)
+  have terminal (index : Nat) :
+      let name := reciprocal.value.name
+      Process.Sampling.witnessAt name.process name.state index =
+        (name.process.witness (name.process.refine name.state (Process.Sampling.refinementTarget index)
+          (Process.Sampling.refinementTarget_pos index))).val := by
+    have nameEq := congrArg (fun value : Preparation cap parameter inside => value.2.1.certificate.value.name) owner
+    exact nameEq.symm ▸ canonicalReciprocalWitness cap parameter nonzero inside regular index
+  let affineOwner := canonicalAffineScale cap parameter nonzero inside regular prepared owner
+  let selected := match regularOwner with
+    | none => ReciprocalRootNames.preparedScaleWitness scale scaleNonzero reciprocal.value reciprocal.apart
+        prepared.2.2.prepared affineOwner terminal affineState
+    | some ⟨canonical⟩ =>
+      let original := prepared.1
+      have originalEq := (canonicalRegular cap parameter nonzero inside regular prepared owner).trans canonical
+      let factor := parameter ^ HyperellipticReciprocal.originOrder curve
+      have factorNonzero := ExplicitField.pow_ne_zero_of_ne_zero nonzero (HyperellipticReciprocal.originOrder curve)
+      let readReciprocal :=
+        ReciprocalRootNames.readPreparedScaleWitness factor factorNonzero original.certificate.value
+          original.certificate.apart prepared.2.1.prepared
+          (canonicalReciprocalScale cap parameter nonzero inside regular prepared owner)
+          (original.readWitness originalEq)
+      ReciprocalRootNames.preparedScaleWitnessWith scale scaleNonzero reciprocal.value reciprocal.apart
+        prepared.2.2.prepared affineOwner readReciprocal affineState
+  let coefficientValue := zeroPairValue tangent jacobian numerator
+  refine ⟨coefficientValue selected.val, ?_⟩
+  have expanded := zeroPairWitness_eq tangent jacobian numerator affine.value affine.apart projected
+  have transport {first last : Process} (equal : first = last) (original : first.State) :
+      (last.witness (Process.Sampling.castState equal original)).val = (first.witness original).val := by
+    cases equal
+    rfl
+  exact (congrArg coefficientValue selected.property).trans (expanded.symm.trans (transport processEq state))
+
+/-- Observe the original coefficient with the same native request and its retained canonical scales.
+
+A zero-pair reading uses the terminal reciprocal witness. Other pair
+counts use the original whole coefficient reader. Both branches retain the
+supplied preparation and complete coefficient. -/
+def readWithCanonicalWitness (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical) (nonzero : parameter ≠ 0)
+    (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (prepared : Preparation cap parameter inside) (owner : prepared = prepare cap parameter nonzero inside regular)
+    (cached : Coefficient differential prepared) (target : Rational) (positive : 0 < target)
+    (regularOwner : Option (PLift (regular = RootChannel.prepare cap.model cap.model_small
+      (Primitives.point curve parameter) inside)) := none) :
+    Reading differential cap parameter inside target :=
+  if pairs : differential.denominatorPairs = 0 then
+    ⟨prepared, cached,
+      Request.buildWithWitness cached.channel target positive
+        (fun state =>
+          canonicalCoefficientWitness differential cap parameter nonzero inside regular prepared owner cached pairs
+            state regularOwner)⟩
+  else read differential cap parameter nonzero inside target positive prepared cached
+
+/-- The specialized witness preserves the whole original form reading and its request. -/
+theorem readWithCanonicalWitness_eq (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical) (nonzero : parameter ≠ 0)
+    (inside : collar.box.Contains (Primitives.point curve parameter))
+    (regular : RootChannel.Preparation cap.model cap.model_small (Primitives.point curve parameter) inside)
+    (prepared : Preparation cap parameter inside) (owner : prepared = prepare cap parameter nonzero inside regular)
+    (cached : Coefficient differential prepared) (target : Rational) (positive : 0 < target)
+    (regularOwner : Option (PLift (regular = RootChannel.prepare cap.model cap.model_small
+      (Primitives.point curve parameter) inside)) := none) :
+    readWithCanonicalWitness differential cap parameter nonzero inside regular prepared owner cached target positive
+      regularOwner =
+      read differential cap parameter nonzero inside target positive prepared cached := by
+  unfold readWithCanonicalWitness
+  split
+  · rw [read_eq, Request.buildWithWitness_eq]
+  · rfl
 
 namespace Reading
 

@@ -16,7 +16,6 @@ import Purelib.Geometry.Projective.Line.Gaussian
 public import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Event.RationalOrder
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
@@ -31,7 +30,7 @@ open Purelib.Data.CCL.Encoding.Cylinder.Projective (ProjectiveRealizes)
 open Purelib.Data.GaussianInt.Fraction.Basic (SourceEncodingEncoderFracAlias)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Threshold stability for squared-sensitive finite CCL probes

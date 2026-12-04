@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 public import Purelib.Geometry.Projective.Line.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -23,10 +22,6 @@ is deliberately separate from `Purelib.CCL.Geometry.Chordal`, whose coordinates 
 `Rat`.  Every coordinate here is an explicit quotient of an integer numerator
 and a positive integer denominator.
 -/
-
-section
-
-section
 
 namespace Purelib.Geometry.Projective.Line.Gaussian.Proj
 
@@ -59,9 +54,6 @@ theorem omega_hasNonzeroCoordinate :
   Or.inl one_ne_zero
 
 end Purelib.Geometry.Projective.Line.Gaussian.Proj
-
-end
-
 
 namespace Purelib.Geometry.Projective.Line.Gaussian.Proj
 
@@ -190,20 +182,7 @@ end Purelib.Geometry.Projective.Line.Gaussian.Proj
 
 end
 
-end
-
-section
-/-!
-# Projective coordinates over constructive Gaussian fractions
-
-The generic finite projective records are specialized here without importing the old `Rat`
-coordinate model.  Transitivity is proved with the explicit Gaussian cancellation theorem, so it
-does not synthesize a generic domain instance through a choice-bearing compatibility constructor.
--/
-
 @[expose] public section
-
-section
 
 namespace Purelib.Geometry.Projective.Line.Gaussian
 
@@ -224,10 +203,6 @@ theorem equivalent_trans_of_mid_q {x y z :
     _ = (z.p * x.q) * y.q := by ring1
 
 end Purelib.Geometry.Projective.Line.Gaussian
-
-end
-
-end
 
 end
 

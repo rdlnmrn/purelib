@@ -14,17 +14,12 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.LinearAlgebra.Coordinates3.Vector
 
-import Purelib.LinearAlgebra.Coordinates3.Antisymmetric
-import Purelib.Geometry.Rotations.Reflection
-import Purelib.Geometry.Rotations.Cayley.Cap
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Quadratic.Ternary.Isometry
 import Purelib.Geometry.Quadratic.Ternary.Reflection
 import Purelib.Tactic.Ring
@@ -74,8 +69,6 @@ open Purelib.LinearAlgebra
 open Purelib.LinearAlgebra.Coordinates3
 open Purelib.Geometry.Rotations.Ternary.Cayley
 open Purelib.LinearAlgebra.Coordinates3.Antisymmetric
-open Purelib.Geometry.Rotations.Reflection
-open Purelib.Geometry.Rotations.Cayley.Cap
 variable {K : Type*} [ExplicitField K]
 
 /-- The first factorization axis is perpendicular to the vector coordinate of the resulting Clifford representative. -/
@@ -114,8 +107,6 @@ end
 namespace Purelib.Geometry.Rotations.Ternary.Cayley
 
 open Purelib.LinearAlgebra.Coordinates3.Antisymmetric
-open Purelib.Geometry.Rotations.Reflection
-open Purelib.Geometry.Rotations.Cayley.Cap
 
 open Purelib.LinearAlgebra.Coordinates3
 

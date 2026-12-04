@@ -11,7 +11,7 @@ import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Riemann.RootContinuation.FixedRootBoxPath
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 

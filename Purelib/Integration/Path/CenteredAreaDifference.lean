@@ -14,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Homogeneous comparison of two cached centered areas. The same coefficient
 vector weights both sides, while all basis-pair errors remain explicit. -/

@@ -5,7 +5,10 @@ import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Exponential.Laws
+import Purelib.Approximation.Gaussian.Exponential.LocalInjectivity
+public import Purelib.Approximation.Gaussian.Name.Coherent.Cell
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Addition
+import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Congruence
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Name
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
@@ -69,6 +72,48 @@ open Purelib.Approximation
         (AnchoredChart.exponential_inverse source))
   exact Laws.exp_difference_unit (AnchoredChart.output source) (AnchoredChart.output target) exponentials
 
+/-- Original anchored charts over the same input have zero transition when their outputs share a small cell.
+
+The original inverse laws compare their actual exponential outputs. The
+finite small-cell separation theorem then derives equality of the original
+charted logarithms, so unit exponential alone is never used as a zero rule.
+-/
+def zero_ofCell {input : CoherentNamed} (source target : AnchoredChart input)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (sourceMember : Cell.CellMember cell source.output) (targetMember : Cell.CellMember cell target.output) :
+    NamedEquivalent (transition source target).name (Named.exact 0) := by
+  let sourceOutput := source.output
+  let targetOutput := target.output
+  let injectivity := LocalInjectivity.LocalExpInjectivity.ofCell sourceOutput targetOutput cell radius
+    sourceMember targetMember
+  have exponentials : NamedEquivalent (Progressive.Range.Name.named sourceOutput.name)
+      (Progressive.Range.Name.named targetOutput.name) :=
+    source.exponential_inverse.trans target.exponential_inverse.symm
+  exact Difference.difference_zero_of_equivalent sourceOutput targetOutput
+    (injectivity.identify exponentials).symm
+
+/-- Original chart transitions vanish when equivalent retained output views share one sufficiently small cell.
+
+Each view keeps its own original operational comparison to the supplied
+branch output, such as a retained inspected refinement. The actual inverse
+laws compare their exponentials, while finite separation of the viewed
+names derives equality of the original outputs. -/
+def zero_ofCellViews {input : CoherentNamed} (source target : AnchoredChart input)
+    (sourceView targetView : CoherentNamed)
+    (sourceEquivalent : NamedEquivalent source.output.name sourceView.name)
+    (targetEquivalent : NamedEquivalent target.output.name targetView.name)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (sourceMember : Cell.CellMember cell sourceView) (targetMember : Cell.CellMember cell targetView) :
+    NamedEquivalent (transition source target).name (Named.exact 0) := by
+  let injectivity := LocalInjectivity.LocalExpInjectivity.ofCell sourceView targetView cell radius
+    sourceMember targetMember
+  have exponentials := (Progressive.Range.Congruence.automaticExp_respects source.output sourceView
+    sourceEquivalent).symm.trans
+    (source.exponential_inverse.trans (target.exponential_inverse.symm.trans
+      (Progressive.Range.Congruence.automaticExp_respects target.output targetView targetEquivalent)))
+  have originals := sourceEquivalent.trans ((injectivity.identify exponentials).trans targetEquivalent.symm)
+  exact Difference.difference_zero_of_equivalent source.output target.output originals.symm
+
 /-- The branch discrepancy between `log(left * right)` and `log(left) + log(right)`, formed entirely from actual CCL
 operations. -/
 @[expose] def productBranchDiscrepancy
@@ -97,38 +142,32 @@ The theorem neither chooses nor completes a branch correction. -/
       (Progressive.Range.Name.named
         (productBranchDiscrepancy leftInput rightInput productInput
           leftBranch rightBranch productBranch).name)
-      (Named.exact 1) := by
-  let leftLog := (AnchoredChart.output leftBranch)
-  let rightLog := (AnchoredChart.output rightBranch)
-  let sumLog :=
-    CoherentNamed.add leftLog rightLog
-  let productLog := (AnchoredChart.output productBranch)
-  let leftExp := Progressive.Range.Coherent.exp leftLog.name
-  let rightExp := Progressive.Range.Coherent.exp rightLog.name
-  have sumExponential : NamedEquivalent
-      (Progressive.Range.Name.named sumLog.name)
-      productInput.name :=
-    NamedEquivalent.trans
-      (NamedEquivalent.symm
-        (by
-          simpa only [sumLog, leftExp, rightExp,
-            CoherentNamed.add,
-            Progressive.Range.Coherent.exp] using
-            Progressive.Range.Addition.automaticExp_add leftLog rightLog))
-      (NamedEquivalent.trans
-        (Congruence.coherentMul_respects leftExp leftInput rightExp rightInput
-          (AnchoredChart.exponential_inverse leftBranch) (AnchoredChart.exponential_inverse rightBranch))
-        (NamedEquivalent.symm
-          productEquivalent))
-  have exponentials : NamedEquivalent
-      (Progressive.Range.Name.named productLog.name)
-      (Progressive.Range.Name.named sumLog.name) :=
-    NamedEquivalent.trans
-      (AnchoredChart.exponential_inverse productBranch)
-      (NamedEquivalent.symm
-        sumExponential)
-  simpa only [productBranchDiscrepancy, sumLog, productLog, leftLog,
-    rightLog] using Laws.exp_difference_unit sumLog productLog exponentials
+      (Named.exact 1) :=
+  compare leftInput rightInput productInput leftBranch.output rightBranch.output productBranch.output
+    (AnchoredChart.exponential_inverse leftBranch) (AnchoredChart.exponential_inverse rightBranch)
+    (AnchoredChart.exponential_inverse productBranch) productEquivalent
+where
+  /-- Compose the exponential comparisons at the supplied chart outputs. -/
+  compare (leftInput rightInput productInput leftLog rightLog productLog : CoherentNamed)
+      (leftInverse : NamedEquivalent (Progressive.Range.Name.named leftLog.name) leftInput.name)
+      (rightInverse : NamedEquivalent (Progressive.Range.Name.named rightLog.name) rightInput.name)
+      (productInverse : NamedEquivalent (Progressive.Range.Name.named productLog.name) productInput.name)
+      (productEquivalent : NamedEquivalent productInput.name (Named.mul leftInput.name rightInput.name)) :
+      NamedEquivalent
+        (Progressive.Range.Name.named (Difference.difference (CoherentNamed.add leftLog rightLog) productLog).name)
+        (Named.exact 1) := by
+    let sumLog := CoherentNamed.add leftLog rightLog
+    let leftExp := Progressive.Range.Coherent.exp leftLog.name
+    let rightExp := Progressive.Range.Coherent.exp rightLog.name
+    have productToInputs : NamedEquivalent (Named.mul leftExp.name rightExp.name)
+        (Named.mul leftInput.name rightInput.name) :=
+      Congruence.coherentMul_respects leftExp leftInput rightExp rightInput leftInverse rightInverse
+    have productToSum : NamedEquivalent (Named.mul leftExp.name rightExp.name)
+        (Progressive.Range.Name.named sumLog.name) :=
+      Progressive.Range.Addition.automaticExp_add leftLog rightLog
+    have sumToProduct : NamedEquivalent (Progressive.Range.Name.named sumLog.name) productInput.name :=
+      NamedEquivalent.trans productToSum.symm (NamedEquivalent.trans productToInputs productEquivalent.symm)
+    exact Laws.exp_difference_unit sumLog productLog (NamedEquivalent.trans productInverse sumToProduct.symm)
 
 /-- A chart's transition to itself is operationally the exact zero name. -/
 @[expose] def transition_self_zero {input : CoherentNamed}

@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds

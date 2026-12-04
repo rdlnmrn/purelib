@@ -75,7 +75,7 @@
 +    | .forallE .. => visitForall cache type #[]
 +    | .app ..  => type.withApp (visitApp cache)
 +    | .fvar .. => visitApp cache type #[]
-     | .proj ``Subtype 0 (.app (.const ``Void.nonemptyType []) _) =>
+     | .proj ``Subtype 0 (.app (.const ``ST.Internal.Void.nonemptyType []) _) =>
        return mkConst ``lcVoid
      | _        => return mkConst ``lcAny
 @@ -200,21 +219,21 @@

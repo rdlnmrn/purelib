@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
-import Purelib.Data.Gaussian.Field
 import Purelib.System.IO
 
 /-! # Exact edge records with shared affine coordinate construction -/

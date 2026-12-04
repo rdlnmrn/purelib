@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Integration.Program.Gaussian.Cached.Basic
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -21,18 +20,17 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Constant
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Polynomial.Gaussian
 
 open Purelib
@@ -260,7 +258,7 @@ theorem errors_sum {sources : List CellModel} (cells :
   | nil => change (0 : Gaussian) = 0 - 0; ring1
   | @cons source remaining head tail ih =>
       change _ + gaussianSum tail.errors = _
-      rw [ih]
+      rw [ih, PathModel.integralSample_cons]
       change (source.integralSample - head.sample) + ((PathModel.mk remaining).integralSample -
         gaussianSum tail.values) =
         (source.integralSample + (PathModel.mk remaining).integralSample) - (head.sample +
@@ -308,20 +306,20 @@ theorem dyadic_error_bound {sources : List CellModel} (cells :
     (coefficients : cells.CoefficientsBounded density) (finishes : ∀ source ∈ sources, lower ≤
       Norm.Basic.normSq source.finish)
     (movements : ∀ source ∈ sources, Norm.Basic.normSq source.displacement ≤
-      Basic.quarterRadius movement depth) :
+      quarterRadius movement depth) :
     Norm.Basic.normSq ((PathModel.mk sources).integralSample -
       gaussianSum cells.values) ≤
-      (density / lower) * movement * Basic.quarterRadius movement depth := by
+      (density / lower) * movement * quarterRadius movement depth := by
   rw [← cells.errors_sum]
   have estimate := Norm.Sum.Bounds.normSq_sum_le cells.errors _
     (cells.errors_bounded lowerPositive coefficients finishes movements)
   rw [cells.errors_length, count] at estimate
   apply estimate.trans_eq
   calc
-    _ = (density / lower) * Basic.quarterRadius movement depth *
+    _ = (density / lower) * quarterRadius movement depth *
         (((2 ^ depth : Nat) : Coordinate) * (((2 ^ depth :
           Nat) : Coordinate) *
-          Basic.quarterRadius movement depth)) := by ring1
+          quarterRadius movement depth)) := by ring1
     _ = _ := by rw [DyadicCount.dyadic_count_cancel]; ring1
 
 end Cells

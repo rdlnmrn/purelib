@@ -64,8 +64,8 @@ private theorem entry_le_sum {count : Nat} (values : Fin count → Coordinate)
   rw [← FiniteSum.Fin.sumFin_ite_eq index values]
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro entry
-  if equal : entry = index then rw [if_pos equal]
-  else rw [if_neg equal]; exact nonnegative entry
+  if equal : entry = index then rw [ite_eq_left equal]
+  else rw [ite_eq_right equal]; exact nonnegative entry
 
 end
 

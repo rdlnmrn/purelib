@@ -6,8 +6,6 @@ import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.UnitDisk
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Approximation
 
 open Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local

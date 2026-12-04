@@ -7,7 +7,6 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -15,7 +14,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 
 import Purelib.Elab.Deriving.Repr
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
@@ -260,6 +258,12 @@ structure Accepted where
 
 constructive_injectivity Accepted
 
+section
+
+-- Keep the original recentered owner folded while assembling retained comparisons.
+attribute [local irreducible] PreparedSheetContinuation.recentered
+
+set_option cleanup.letToHave false in
 /-- Check a recorded same-box/first-recenter choice without evaluating the
 remaining canonical retry budget.  Unsupported or stale choices retain the
 failed readiness/comparison data; they are never silently replaced by a search. -/
@@ -335,6 +339,8 @@ failed readiness/comparison data; they are never silently replaced by a search. 
               · exact .error (.selectedMisses final candidateCarries)
             · exact .error (.notReady .recentered data candidateReady)
   · exact .error (.notReady .inherited initial ready)
+
+end
 
 end Purelib.RootIsolation.SquareRoot.Replay.PreparedSourceReplay
 

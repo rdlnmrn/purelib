@@ -19,9 +19,7 @@ import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Multiplication
 public import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

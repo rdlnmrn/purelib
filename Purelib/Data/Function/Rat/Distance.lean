@@ -38,18 +38,7 @@ end Purelib.Data.Function.Rat
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Centered powered deviations from finite CCL prefixes
-
-Natural-powered rational separation from a displayed center remains an
-ordinary rational probe.  An explicit chordal sensitivity certificate for
-that transformed probe therefore yields static and progressive finite
-enclosures of the exact powered deviation of every supplied realization
-family.
--/
 
 namespace Purelib.Data.Function.Rat
 
@@ -65,7 +54,5 @@ namespace PrefixFamilyProcess
 end PrefixFamilyProcess
 
 end Purelib.Data.Function.Rat
-
-end
 
 end

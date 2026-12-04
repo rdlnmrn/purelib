@@ -23,6 +23,7 @@ open Purelib.Computation.Query
 open Purelib.Data.Nat.Schedule
 open Purelib.Data.Rat
 open Purelib.Integration.Exponential
+open Purelib.Integration.Exponential.Real.Observation
 open Purelib.Integration.Exponential.Program.Source.Observation.Numerical
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 open Purelib.Integration.NumericalFrontier
@@ -166,7 +167,7 @@ inductive NumericalSourceFailure where
       (failure : Real.Observation.Failure)
 
 /-- The original stopped numerical history and its question-owned partial work. -/
-abbrev NumericalStop := Real.Observation.Progress.HistoryStop input.numerical input.numericalRequest
+abbrev NumericalStop := Progress.FiniteHistoryStop input.numerical input.numericalRequest
   NumericalSourceFailure
 
 /-- The actual displayed tagged execution of the progress-bearing numerical history. -/
@@ -224,32 +225,71 @@ structure Result where
 
 /-- Forward one original production operation. -/
 private def productionHandler (question : Full.Question input.production) :
-    Program (Question input) (Reply input) (Except (Failure input) (Full.Reply input.production)) :=
-  .request (.inl question) fun answer => match answer with
-    | .inl reply => .pure (.ok reply)
-    | .inr _ => .pure (.error (.productionOperation question))
+    Protocol (Question input) (Reply input) (Except (Failure input) (Full.Reply input.production)) :=
+  (Protocol.query (.inl question)).map fun answer => match answer with
+    | .inl reply => .ok reply
+    | .inr _ => .error (.productionOperation question)
 
 /-- Observe the complete original production runner. -/
-def productionProgram := (Full.computation input.production).substituteChecked (productionHandler input)
+def productionProgram := Full.executionRecordedWith input.production (productionHandler input)
 
 /-- Forward an original numerical operation and identify any wrong outer reply at that operation. -/
 @[expose] def numericalHandler (question : Real.Observation.Query) :
-    Program (Question input) (Reply input) (Except NumericalSourceFailure Real.Observation.Reply) :=
-  .request (.inr (.inl question)) fun answer => match answer with
-    | .inr (.inl reply) => .pure (.ok reply)
-    | _ => .pure (.error (.operation question))
+    Protocol (Question input) (Reply input) (Except NumericalSourceFailure Real.Observation.Reply) :=
+  (Protocol.query (.inr (.inl question))).map fun answer => match answer with
+    | .inr (.inl reply) => .ok reply
+    | _ => .error (.operation question)
 
 /-- Original combined replies forward each original tagged Gaussian numerical reply. -/
 theorem numericalHandler_original (question : Real.Observation.Query) :
-    ((numericalHandler input question).protocol.run (originalReply input)).value =
+    ((numericalHandler input question).run (originalReply input)).value =
       .ok (Real.Observation.original question) := rfl
 
+/-- Forwarding emits the actual tagged question and the outer oracle's complete reply. -/
+theorem numericalHandler_trace (question : Real.Observation.Query) (oracle : Question input → Reply input) :
+    ((numericalHandler input question).run oracle).trace =
+      [⟨.inr (.inl question), oracle (.inr (.inl question))⟩] := rfl
+
 /-- Observe the original numerical history while retaining any stopped continuation. -/
-def numericalProgram := Real.Observation.Progress.historyWith (numericalHandler input) NumericalSourceFailure.gaussian
-  input.numerical input.numericalRequest
+def numericalProgram : Protocol (Question input) (Reply input)
+    (Except (NumericalStop input) (HistoryExecution input)) :=
+  (Progress.finiteHistoryWith (numericalHandler input)
+  NumericalSourceFailure.gaussian input.numerical input.numericalRequest).map fun result =>
+    result.map fun execution => ⟨.ok execution.value, execution.trace⟩
+
+/-- An actually stopped numerical program retains the original history prefixes. -/
+theorem numericalProgram_stopped_prefix (oracle : Question input → Reply input) (stopped : NumericalStop input)
+    (returned : ((numericalProgram input).run oracle).value = .error stopped) : stopped.originalPrefixes := by
+  unfold numericalProgram at returned
+  rw [Protocol.map_run_value] at returned
+  cases actual : ((Progress.finiteHistoryWith (numericalHandler input)
+      NumericalSourceFailure.gaussian input.numerical input.numericalRequest).run oracle).value with
+  | error failure =>
+      rw [actual] at returned
+      change Except.error failure = Except.error stopped at returned
+      cases returned
+      exact Progress.finiteHistoryWith_stopped_prefix (numericalHandler input)
+        NumericalSourceFailure.gaussian input.numerical input.numericalRequest oracle stopped actual
+  | ok completed =>
+      rw [actual] at returned
+      change Except.ok (⟨.ok completed.value, completed.trace⟩ : HistoryExecution input) =
+        Except.error stopped at returned
+      cases returned
 
 /-- Record the actual tagged history execution, including its first failed operation. -/
-def numericalRecording := (numericalProgram input).substituteChecked (Program.forward id (fun _ reply => reply))
+def numericalRecording := (numericalProgram input).record
+
+/-- Recording returns the complete execution of the original numerical history once. -/
+theorem numericalRecording_value (oracle : Question input → Reply input) :
+    ((numericalRecording input).run oracle).value = ((numericalProgram input).run oracle) := by
+  unfold numericalRecording
+  exact Protocol.record_run_value (numericalProgram input) oracle
+
+/-- Recording preserves every original tagged numerical query and its returned reply. -/
+theorem numericalRecording_trace (oracle : Question input → Reply input) :
+    ((numericalRecording input).run oracle).trace = ((numericalProgram input).run oracle).trace := by
+  unfold numericalRecording
+  exact Protocol.record_run_trace (numericalProgram input) oracle
 
 /-- The actual combined question for one selected mixed source operation. -/
 @[expose] def commonQuestion (production : Full.Result input.production) (question : Points.Query) : Question input :=
@@ -266,33 +306,80 @@ def numericalRecording := (numericalProgram input).substituteChecked (Program.fo
       exact some reply
   | _ => none
 
-/-- Forward a mixed point operation and retain a wrong operation as a missing point reply.
-
-The cached pair program handles that failure at the original occurrence, so
-it can retain previously returned observations and any completed left point. -/
-@[expose] def commonHandler (production : Full.Result input.production) : Points.Query →
-    Program (Question input) (Reply input)
+/-- Forward one actual mixed point query through the finite production boundary. -/
+def commonForward (production : Full.Result input.production) (question : Points.Query) :
+    Protocol (Question input) (Reply input)
       (Except Empty (Option (Points.Reply production.comparison.receipt.selection.depth))) :=
-  Program.forward (commonQuestion input production) (fun _ answer => commonAnswer input production answer)
+  (Protocol.query (commonQuestion input production question)).map fun answer =>
+    .ok (commonAnswer input production answer)
 
-/-- Original combined replies forward the original selected finite or Gaussian point reply. -/
-theorem commonHandler_original (production : Full.Result input.production) (question : Points.Query) :
-    ((commonHandler input production question).protocol.run (originalReply input)).value =
-      .ok (some (Points.original production.comparison.receipt.selection.depth question)) := by
-  unfold commonHandler Program.forward commonQuestion commonAnswer
+/-- The finite forwarder returns the actual decoded reply at the requested question. -/
+theorem commonForward_value (production : Full.Result input.production)
+    (oracle : Question input → Reply input) (question : Points.Query) :
+    ((commonForward input production question).run oracle).value =
+      .ok (commonAnswer input production (oracle (commonQuestion input production question))) := by
+  rw [commonForward, Protocol.map_run_value]
   rfl
 
-/-- Observe common points of the two actual returned frontiers using both retained banks. -/
-def commonProgram (production : Full.Result input.production) (numerical : NumericalDone input) :=
-  (Points.Cached.computationProgress production.comparison.receipt.selection.depth (exactFrontier input production)
-    numerical.state.1 (selectedBank input production) input.rightBank input.pointRequest).substituteChecked
-      (commonHandler input production)
+/-- The finite forwarder records the actual outer question and reply once. -/
+theorem commonForward_trace (production : Full.Result input.production)
+    (oracle : Question input → Reply input) (question : Points.Query) :
+    ((commonForward input production question).run oracle).trace =
+      [⟨commonQuestion input production question, oracle (commonQuestion input production question)⟩] := by
+  rw [commonForward, Protocol.map_run_trace]
+  rfl
 
-/-- Assemble the actual common execution or preserve its exact typed failure and point banks. -/
-def commonFinish (production : Full.Result input.production) (numerical : NumericalDone input) :
-    Program (Question input) (Reply input) (Except (Failure input) (Result input)) :=
-  (commonProgram input production numerical).map fun commonResult =>
-    match commonResult with
+/-- Record the finite common-point traversal and its actual forwarded production exchanges. -/
+def commonRecorded (production : Full.Result input.production) (numerical : NumericalDone input) :=
+  Points.Cached.computationProgressRecorded production.comparison.receipt.selection.depth
+    (exactFrontier input production) numerical.state.1 (selectedBank input production) input.rightBank
+    input.pointRequest (commonForward input production)
+
+/-- The recorded common traversal retains the complete decoded mixed-source execution. -/
+theorem commonRecorded_value (production : Full.Result input.production) (numerical : NumericalDone input)
+    (oracle : Question input → Reply input) :
+    ((commonRecorded input production numerical).run oracle).value =
+      .ok ((Points.Cached.computationProgress production.comparison.receipt.selection.depth
+        (exactFrontier input production) numerical.state.1 (selectedBank input production) input.rightBank
+        input.pointRequest).run fun question =>
+          commonAnswer input production (oracle (commonQuestion input production question))) := by
+  unfold commonRecorded
+  apply Points.Cached.computationProgressRecorded_run
+  intro question
+  exact commonForward_value input production oracle question
+
+/-- The common traversal retains each actual outer reply in the inner occurrence order. -/
+theorem commonRecorded_trace (production : Full.Result input.production) (numerical : NumericalDone input)
+    (oracle : Question input → Reply input) :
+    ((commonRecorded input production numerical).run oracle).trace =
+      (((Points.Cached.computationProgress production.comparison.receipt.selection.depth
+        (exactFrontier input production) numerical.state.1 (selectedBank input production) input.rightBank
+        input.pointRequest).run fun question =>
+          commonAnswer input production (oracle (commonQuestion input production question))).trace.map fun exchange =>
+            ⟨commonQuestion input production exchange.query,
+              oracle (commonQuestion input production exchange.query)⟩) := by
+  unfold commonRecorded
+  apply Points.Cached.computationProgressRecorded_trace
+  · intro question
+    exact commonForward_value input production oracle question
+  · intro question
+    exact commonForward_trace input production oracle question
+
+/-- Original outer replies retain the complete original finite common execution. -/
+theorem commonRecorded_original (production : Full.Result input.production) (numerical : NumericalDone input) :
+    ((commonRecorded input production numerical).run (originalReply input)).value =
+      .ok ((Points.Cached.computationProgress production.comparison.receipt.selection.depth
+        (exactFrontier input production) numerical.state.1 (selectedBank input production) input.rightBank
+        input.pointRequest).run
+          (fun question => some (Points.original production.comparison.receipt.selection.depth question))) := by
+  rw [commonRecorded_value]
+  rfl
+
+/-- Assemble a returned common execution with its original owners and point banks. -/
+def finishCommonResult (production : Full.Result input.production) (numerical : NumericalDone input)
+    (commonResult : Except Empty (CommonExecution input production numerical)) :
+    Except (Failure input) (Result input) :=
+  match commonResult with
     | .error impossible => nomatch impossible
     | .ok execution =>
         match common_eq : execution.value with
@@ -311,89 +398,104 @@ def commonFinish (production : Full.Result input.production) (numerical : Numeri
             .ok ⟨production, numerical, execution, common, common_eq, leftBank, rfl,
               rightBank, rfl⟩
 
+/-- Assemble the finite recorded common execution with the original owners and point banks. -/
+def commonFinishRecorded (production : Full.Result input.production) (numerical : NumericalDone input) :
+    Protocol (Question input) (Reply input) (Except (Failure input) (Result input)) :=
+  Protocol.map (finishCommonResult input production numerical) (commonRecorded input production numerical)
+
 /-- Compose the original runner, continued numerical history and their actual common-point observations. -/
-@[expose] def computation : Program (Question input) (Reply input) (Except (Failure input) (Result input)) :=
-  (productionProgram input).bind fun productionResult =>
+@[expose] def computation : Protocol (Question input) (Reply input) (Except (Failure input) (Result input)) :=
+  Protocol.bind (productionProgram input) fun productionResult =>
     match productionResult with
     | .error failure => .pure (.error failure)
     | .ok productionExecution =>
         match productionExecution.value with
         | .error failure => .pure (.error (.production failure))
         | .ok production =>
-            (numericalRecording input).bind fun numericalResult =>
-              match numericalResult with
-              | .error impossible => nomatch impossible
-              | .ok numericalExecution =>
-                  match returned : numericalExecution.value with
-                  | .error stopped => .pure (.error (.numericalStop production numericalExecution stopped returned))
-                  | .ok history =>
-                      match success : history.value with
-                      | .error failure => .pure (.error (.numericalHistory production history failure success))
-                      | .ok state =>
-                          let numerical : NumericalDone input := ⟨history, state, success⟩
-                          commonFinish input production numerical
+            (numericalRecording input).bind fun numericalExecution =>
+              match returned : numericalExecution.value with
+              | .error stopped => .pure (.error (.numericalStop production numericalExecution stopped returned))
+              | .ok history =>
+                  match success : history.value with
+                  | .error failure => .pure (.error (.numericalHistory production history failure success))
+                  | .ok state =>
+                      let numerical : NumericalDone input := ⟨history, state, success⟩
+                      commonFinishRecorded input production numerical
 
-/-- Original replies preserve the complete original production execution. -/
+/-- An actual stopped numerical recording becomes the corresponding mixed-runner failure. -/
+theorem computation_numericalStop (oracle : Question input → Reply input)
+    (productionExecution : Basic.Execution (Full.Question input.production) (Full.Reply input.production)
+      (Except (Full.Failure input.production) (Full.Result input.production)))
+    (production : Full.Result input.production)
+    (produced : ((productionProgram input).run oracle).value = .ok productionExecution)
+    (productionReturned : productionExecution.value = .ok production)
+    (execution : NumericalProgressExecution input)
+    (recorded : ((numericalRecording input).run oracle).value = execution)
+    (stopped : NumericalStop input) (returned : execution.value = .error stopped) :
+    ((computation input).run oracle).value = .error (.numericalStop production execution stopped returned) := by
+  unfold computation
+  rw [Protocol.bind_run_value, produced]
+  dsimp only
+  rw [productionReturned, Protocol.bind_run_value, recorded]
+  split
+  next actual failed =>
+    have same : actual = stopped := Except.error.inj (failed.symm.trans returned)
+    subst actual
+    rfl
+  next history success =>
+    have impossible := success.symm.trans returned
+    cases impossible
+
+/-- Original replies return a successful production result with its original runner record. -/
 private theorem productionProgram_original :
-    ((productionProgram input).protocol.run (originalReply input)).value =
-      .ok ((Full.computation input.production).protocol.run (Full.originalReply input.production)) := by
+    ∃ production trace, ((productionProgram input).run (originalReply input)).value =
+      .ok ⟨.ok production, trace⟩ ∧ production.recorded = Record.record input.production.retained.program
+        input.production.request input.production.count := by
   unfold productionProgram
-  apply Program.substituteChecked_value
+  apply Full.executionRecordedWith_original
   intro question
   rfl
 
 /-- Original replies preserve the complete actual progress-bearing numerical history. -/
 private theorem numericalRecording_original :
-    ((numericalRecording input).protocol.run (originalReply input)).value =
-      .ok ((numericalProgram input).protocol.run (originalReply input)) := by
-  unfold numericalRecording
-  apply Program.substituteChecked_value
-  intro question
-  rfl
+    ((numericalRecording input).run (originalReply input)).value =
+      ((numericalProgram input).run (originalReply input)) := rfl
 
-/-- Original tagged replies return the exact original numerical-history execution. -/
+/-- Original tagged replies return the complete finite numerical-history execution. -/
 private theorem numericalProgram_original :
-    ((numericalProgram input).protocol.run (originalReply input)).value =
-      .ok ((Continuation.historyComputation Horner.Real.modulus input.numerical input.numericalRequest).protocol.run
-        (Continuation.originalReplyAll (Prepared input) (NumericalBank input) input.numericalRequest)) := by
+    ∃ completed : Basic.Execution (Continuation.Query (Prepared input))
+        (Continuation.Reply (Prepared input) (NumericalBank input) input.numericalRequest)
+        Real.integrationProcess.State,
+      ((numericalProgram input).run (originalReply input)).value = .ok ⟨.ok completed.value, completed.trace⟩ ∧
+      completed.value = Real.integrationProcess.request input.numerical input.numericalRequest.tolerance
+        input.numericalRequest.positive ∧
+      Progress.OriginalHistoryTrace (numericalHandler input) NumericalSourceFailure.gaussian
+        input.numerical input.numericalRequest (originalReply input) completed.trace := by
+  obtain ⟨completed, returned, value, trace⟩ := Progress.finiteHistoryWith_original_trace
+    (numericalHandler input) NumericalSourceFailure.gaussian input.numerical input.numericalRequest
+    (originalReply input) (numericalHandler_original input)
+  refine ⟨completed, ?_, value, trace⟩
   unfold numericalProgram
-  exact Real.Observation.Progress.historyWith_original (numericalHandler input) NumericalSourceFailure.gaussian
-    input.numerical input.numericalRequest (originalReply input) (numericalHandler_original input)
-
-/-- Original replies preserve the complete actual banked common-point execution. -/
-private theorem commonProgram_original (production : Full.Result input.production) (numerical : NumericalDone input) :
-    ((commonProgram input production numerical).protocol.run (originalReply input)).value =
-      .ok ((Points.Cached.computationProgress production.comparison.receipt.selection.depth
-        (exactFrontier input production) numerical.state.1 (selectedBank input production) input.rightBank
-        input.pointRequest).protocol.run
-          (fun question => some (Points.original production.comparison.receipt.selection.depth question))) := by
-  unfold commonProgram
-  apply Program.substituteChecked_value
-  intro question
+  rw [Protocol.map_run_value, returned]
   rfl
 
-/-- Original replies complete the common comparison of the supplied actual owners.
-
-The common readings are built from the supplied production frontier and
-numerical state, including both retained banks. No claim is made about how
-either owner was obtained.
--/
-theorem commonFinish_original (production : Full.Result input.production) (numerical : NumericalDone input) :
+/-- Original replies finish the finite common traversal with its actual owners and banks. -/
+theorem commonFinishRecorded_original (production : Full.Result input.production) (numerical : NumericalDone input) :
     ∃ result : Result input,
-      ((commonFinish input production numerical).protocol.run (originalReply input)).value = .ok result ∧
+      ((commonFinishRecorded input production numerical).run (originalReply input)).value = .ok result ∧
       result.production = production ∧ result.numerical = numerical ∧
       result.commonExecution =
         (Points.Cached.computationProgress result.production.comparison.receipt.selection.depth
           (exactFrontier input result.production) result.numerical.state.1 (selectedBank input result.production)
-          input.rightBank input.pointRequest).protocol.run
+          input.rightBank input.pointRequest).run
             (fun question => some (Points.original result.production.comparison.receipt.selection.depth question)) ∧
       result.common = Common.Cache.commonReadings (exactFrontier input result.production)
         result.numerical.state.1
         (Independent.Cache.leftAvailable (exactFrontier input result.production) (selectedBank input result.production))
         (Independent.Cache.rightAvailable result.numerical.state.1 input.rightBank) input.pointRequest := by
-  unfold commonFinish
-  rw [Program.map_execution, Protocol.map_run_value, commonProgram_original]
-  dsimp only
+  unfold commonFinishRecorded
+  rw [Protocol.map_run_value, commonRecorded_original]
+  dsimp only [finishCommonResult]
   have commonValue := Points.Cached.computationProgress_original production.comparison.receipt.selection.depth
     (exactFrontier input production) numerical.state.1 (selectedBank input production) input.rightBank
     input.pointRequest
@@ -416,75 +518,49 @@ theorem commonFinish_original (production : Full.Result input.production) (numer
 /-- Original replies return the original production, numerical history and actual bank-selected common readings. -/
 theorem computation_original :
     ∃ result : Result input,
-      ((computation input).protocol.run (originalReply input)).value = .ok result ∧
+      ((computation input).run (originalReply input)).value = .ok result ∧
       result.production.recorded = Record.record input.production.retained.program
         input.production.request input.production.count ∧
       result.numerical.state = Real.integrationProcess.request input.numerical
         input.numericalRequest.tolerance input.numericalRequest.positive ∧
-      result.numerical.execution =
-        (Continuation.historyComputation Horner.Real.modulus input.numerical input.numericalRequest).protocol.run
-          (Continuation.originalReplyAll (Prepared input) (NumericalBank input) input.numericalRequest) ∧
+      Progress.OriginalHistoryTrace (numericalHandler input) NumericalSourceFailure.gaussian
+        input.numerical input.numericalRequest (originalReply input) result.numerical.execution.trace ∧
       result.commonExecution =
         (Points.Cached.computationProgress result.production.comparison.receipt.selection.depth
           (exactFrontier input result.production) result.numerical.state.1 (selectedBank input result.production)
-          input.rightBank input.pointRequest).protocol.run
+          input.rightBank input.pointRequest).run
             (fun question => some (Points.original result.production.comparison.receipt.selection.depth question)) ∧
       result.common = Common.Cache.commonReadings (exactFrontier input result.production)
         result.numerical.state.1
         (Independent.Cache.leftAvailable (exactFrontier input result.production) (selectedBank input result.production))
         (Independent.Cache.rightAvailable result.numerical.state.1 input.rightBank) input.pointRequest := by
-  obtain ⟨production, productionValue, recorded⟩ := Full.computation_original input.production
-  have historyValue := Continuation.historyComputation_original Horner.Real.modulus
-    input.numerical input.numericalRequest
+  obtain ⟨production, trace, productionValue, recorded⟩ := productionProgram_original input
+  obtain ⟨completed, historyReturned, historyValue, historyTrace⟩ := numericalProgram_original input
   unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value, productionProgram_original]
+  rw [Protocol.bind_run_value, productionValue]
   dsimp only
-  rw [productionValue]
-  rw [Program.bind_execution, Protocol.bind_run_value, numericalRecording_original]
-  dsimp only
-  have originalHistory := numericalProgram_original input
+  rw [Protocol.bind_run_value, numericalRecording_original]
   split
   next stopped failed =>
-    have impossible : Except.error stopped = Except.ok
-        ((Continuation.historyComputation Horner.Real.modulus input.numerical input.numericalRequest).protocol.run
-          (Continuation.originalReplyAll (Prepared input) (NumericalBank input) input.numericalRequest)) :=
-      failed.symm.trans originalHistory
+    have impossible : Except.error stopped =
+        .ok (⟨.ok completed.value, completed.trace⟩ : HistoryExecution input) :=
+      failed.symm.trans historyReturned
     cases impossible
   next history returned =>
-    have history_eq : history =
-        (Continuation.historyComputation Horner.Real.modulus input.numerical input.numericalRequest).protocol.run
-          (Continuation.originalReplyAll (Prepared input) (NumericalBank input) input.numericalRequest) :=
-      Except.ok.inj (returned.symm.trans originalHistory)
-    cases history_eq
-    split
-    next failure failed =>
-      have impossible : Except.error failure = .ok (Real.integrationProcess.request input.numerical
-          input.numericalRequest.tolerance input.numericalRequest.positive) := failed.symm.trans historyValue
-      cases impossible
-    next state success =>
-      have state_eq : state = Real.integrationProcess.request input.numerical
-          input.numericalRequest.tolerance input.numericalRequest.positive :=
-        Except.ok.inj (success.symm.trans historyValue)
-      unfold commonFinish
-      rw [Program.map_execution, Protocol.map_run_value, commonProgram_original]
-      dsimp only
-      have commonValue := Points.Cached.computationProgress_original production.comparison.receipt.selection.depth
-        (exactFrontier input production) state.1 (selectedBank input production) input.rightBank input.pointRequest
-      split
-      next failure failed =>
-        have impossible : Except.error failure = .ok (Common.Cache.commonReadings
-            (exactFrontier input production) state.1
-            (Independent.Cache.leftAvailable (exactFrontier input production) (selectedBank input production))
-            (Independent.Cache.rightAvailable state.1 input.rightBank) input.pointRequest) :=
-          failed.symm.trans commonValue
-        cases impossible
-      next common success =>
-        have common_eq : common = Common.Cache.commonReadings
-            (exactFrontier input production) state.1
-            (Independent.Cache.leftAvailable (exactFrontier input production) (selectedBank input production))
-            (Independent.Cache.rightAvailable state.1 input.rightBank) input.pointRequest :=
-          Except.ok.inj (success.symm.trans commonValue)
-        exact ⟨_, rfl, recorded, state_eq, rfl, rfl, common_eq⟩
+    have same : history = (⟨.ok completed.value, completed.trace⟩ : HistoryExecution input) :=
+      Except.ok.inj (returned.symm.trans historyReturned)
+    cases same
+    dsimp only
+    obtain ⟨result, finished, productionEq, numericalEq, commonExecution, common⟩ :=
+      commonFinishRecorded_original input production ⟨⟨.ok completed.value, completed.trace⟩, completed.value, rfl⟩
+    rw [finished]
+    refine ⟨result, rfl, ?_, ?_, ?_, commonExecution, common⟩
+    · rw [productionEq]
+      exact recorded
+    · rw [numericalEq]
+      exact historyValue
+    · rw [numericalEq]
+      exact historyTrace
 
 /-- Continue both actual returned owners with the retained mixed point banks. -/
 @[expose] def Result.continuation (result : Result input) (runnerRequest : CertifiedProgram.Request)
@@ -535,16 +611,16 @@ theorem Result.pointBudget_le (result : Result input) :
 
 /-- Exact replay preserves every actual success or first typed failure. -/
 theorem computation_replay (oracle : Question input → Reply input) :
-    (computation input).protocol.replayExact ((computation input).protocol.run oracle).trace =
-      .ok ((computation input).protocol.run oracle).value :=
-  (computation input).protocol.replayExact_run oracle
+    (computation input).replayExact ((computation input).run oracle).trace =
+      .ok ((computation input).run oracle).value :=
+  (computation input).replayExact_run oracle
 
 /-- Changing replies outside the actual combined trace preserves its complete execution. -/
 theorem payload_erasure {Payload : Type} (oracle : Question input → Reply input) (payload : Payload)
     (outside : Payload → Question input → Reply input) :
-    (computation input).protocol.run (Boundary.Trace.overlay
-      ((computation input).protocol.run oracle).trace (outside payload)) = (computation input).protocol.run oracle :=
-  (computation input).protocol.annotation_erasure oracle payload outside
+    (computation input).run (Boundary.Trace.overlay
+      ((computation input).run oracle).trace (outside payload)) = (computation input).run oracle :=
+  (computation input).annotation_erasure oracle payload outside
 
 end Purelib.Integration.Exponential.Program.Source.Observation.Runner.Numerical
 

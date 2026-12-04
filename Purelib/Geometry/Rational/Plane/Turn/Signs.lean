@@ -88,7 +88,7 @@ public theorem smallTurnCompatible_of_dot_pos
             (FiniteSign.ofCoordinate Bₗ) := by
         simpa only [FiniteSign.ofCoordinate_mul] using
           Turn.ofCoordinate_eq_of_mul_pos crossProductPositive
-      rw [if_neg ASignsDiffer]
+      rw [ite_eq_right ASignsDiffer]
       exact ⟨BSignsEqual, by simpa only [cross] using turn⟩
   · exact (AProductNonzero AProductZero).elim
   · rcases lt_trichotomy (Bₗ * Bᵣ) 0 with
@@ -119,12 +119,12 @@ public theorem smallTurnCompatible_of_dot_pos
         simpa only [FiniteSign.ofCoordinate_neg,
           FiniteSign.ofCoordinate_mul] using
           Turn.ofCoordinate_eq_of_mul_pos crossProductPositive
-      rw [if_pos ASignsEqual, if_neg BSignsDiffer]
+      rw [ite_eq_left ASignsEqual, ite_eq_right BSignsDiffer]
       simpa only [cross] using turn
     · exact (BProductNonzero BProductZero).elim
     · have ASignsEqual := Turn.ofCoordinate_eq_of_mul_pos AProductPositive
       have BSignsEqual := Turn.ofCoordinate_eq_of_mul_pos BProductPositive
-      rw [if_pos ASignsEqual, if_pos BSignsEqual]
+      rw [ite_eq_left ASignsEqual, ite_eq_left BSignsEqual]
       trivial
 
 end Purelib.Geometry.Rational.Plane.Turn.Signs

@@ -8,13 +8,11 @@ import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Algebra.Quadratic.Ternary.Basic
 import Purelib.LinearAlgebra.Coordinates3.Vector
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib

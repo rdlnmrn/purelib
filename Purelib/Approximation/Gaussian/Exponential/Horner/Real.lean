@@ -7,7 +7,6 @@ public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.RationalEmbedding.Bounds
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
 /-!
@@ -51,10 +50,11 @@ theorem unit_input (point : Fraction.Rational) (unit : 0 ≤ point ∧ point ≤
 instance (point : Fraction.Rational) : DecidableEq (source point).State := by
   unfold source
   by_cases unit : 0 ≤ point ∧ point ≤ 1
-  · rw [dif_pos unit]
+  · rw [dite_eq_left unit]
     change DecidableEq (Process.Coordinate.State (approximation point unit).toProcess (0 : Nat) Basic.Canonical.re)
-    infer_instance
-  · rw [dif_neg unit]
+    exact @Process.Coordinate.instDecidableEqStateOfState (approximation point unit).toProcess
+      (approximation point unit).stateDecidableEq (0 : Nat) Basic.Canonical.re
+  · rw [dite_eq_right unit]
     change DecidableEq Unit
     infer_instance
 
@@ -130,9 +130,9 @@ requested variation without selecting an exact or completed exponential. -/
     have firstUnit : 0 ≤ first ∧ first ≤ 1 := ⟨lower, ordered.trans upper⟩
     have secondUnit : 0 ≤ second ∧ second ≤ 1 := ⟨lower.trans ordered, upper⟩
     have firstEq : source first = unitProcess first firstUnit := by
-      rw [source, dif_pos firstUnit]
+      rw [source, dite_eq_left firstUnit]
     have secondEq : source second = unitProcess second secondUnit := by
-      rw [source, dif_pos secondUnit]
+      rw [source, dite_eq_left secondUnit]
     generalize firstOwnerEq : source first = firstOwner at firstState ⊢
     generalize secondOwnerEq : source second = secondOwner at secondState ⊢
     have firstOwnerIdentity : firstOwner = unitProcess first firstUnit := firstOwnerEq.symm.trans firstEq

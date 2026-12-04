@@ -4,8 +4,6 @@ public import Purelib.Geometry.Rational.Box.Basic
 
 import Init.Prelude
 import Purelib.Data.Nat.Order
-import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 
 /-!
 # Endpoint magnitudes of rational boxes

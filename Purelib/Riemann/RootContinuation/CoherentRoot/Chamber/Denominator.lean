@@ -18,10 +18,8 @@ import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 import Purelib.RootIsolation.FTA.Positive.Input
 import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.Data.Rat.Fraction
-import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring

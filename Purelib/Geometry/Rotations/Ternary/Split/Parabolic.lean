@@ -16,8 +16,6 @@ import Purelib.Algebra.Clifford.Ternary.Basic
 import Purelib.Algebra.Quadratic.Ternary.Basic
 import Purelib.Algebra.Quadratic.Ternary.Minkowski
 import Purelib.Geometry.Quadratic.Ternary.Isometry
-import Purelib.Geometry.Quadratic.Ternary.SplitNullConic
-import all Purelib.Geometry.Quadratic.Ternary.SplitNullConic
 
 public import Purelib.Geometry.Rotations.Orientation.Handedness
 import Purelib.Geometry.Rotations.Ternary.Basic
@@ -25,13 +23,11 @@ public import Purelib.Geometry.Rotations.Ternary.Clifford
 import Purelib.LinearAlgebra.Coordinates3.Vector
 public import Init.Data.Function
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 
@@ -730,7 +726,7 @@ theorem parabolic_nonidentity [DecidableEq
   have tZero := (fun {K : Type _} [ExplicitField K] [DecidableEq K] (value : K) (squareZero :
     value ^ 2 = 0) => (Algebra.Field.Squares.eq_zero_of_square_eq_zero (K := K) value squareZero : value = 0))
     axis.t tSquareZero
-  letI : SubNegZeroMonoid K := Algebra.Group.Negation.subNegZeroMonoid
+  let : SubNegZeroMonoid K := Algebra.Group.Negation.subNegZeroMonoid
   have twiceS : 2 * axis.s = 0 := by
     calc
       2 * axis.s = -(-2 * axis.t * axis.r - 2 * axis.s) := by

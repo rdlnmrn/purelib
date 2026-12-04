@@ -11,8 +11,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry
@@ -35,7 +34,7 @@ fields.  Characteristic two is excluded only when a zero square factor must
 be cancelled or when the source divides by two.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Plane.Point.Quadrance.Collinear
 

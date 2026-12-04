@@ -2,8 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
-import Purelib.Data.List.Map
-import Purelib.Data.List.Reverse
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.OfFn.Basic
 
@@ -16,7 +14,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Topology.Surface.Sewing.PolygonSewing
 import Batteries.Logic
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data
 

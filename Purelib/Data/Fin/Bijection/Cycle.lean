@@ -4,7 +4,6 @@ import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Fin.Bijection.Basic
 public import Purelib.Data.Fin.Bijection.Iteration
 import Purelib.Data.Fin.Bijection.Search
-import Mathlib.Tactic.Linter.Lint
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 

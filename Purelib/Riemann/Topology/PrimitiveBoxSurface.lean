@@ -325,7 +325,9 @@ def build (surface : PrimitiveBoxSurface preflight box target) : Readings surfac
 def refineIndex (readings : Readings surface) (index : Nat) (later : surface.budget.index ≤ index) :
     Readings (surface.refineIndex index later) where
   entries := Vector.Basic.vectorOfFn fun face => (readings.entries face).atIndex index
-  point_eq := fun face => by rw [Vector.Basic.vectorOfFn_apply]; exact readings.point_eq face
+  point_eq := fun face => by
+    rw (config := {transparency := .default}) [Vector.Basic.vectorOfFn_apply]
+    exact readings.point_eq face
 
 end
 

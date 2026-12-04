@@ -2,23 +2,13 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.Distribution.Partition.PredictableStake
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
 import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
 import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Distribution.Partition.Projection
-import Purelib.Measure.EventAlgebra.Basic
 public import Purelib.Measure.Filtration.Martingale.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Partition.Refinement
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Distribution.Partition.Cellwise
 import Purelib.Measure.Distribution.Partition.ConditionalExpectation
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -123,10 +113,9 @@ theorem expectation_terminalGain_eq_zero {α : Type}
       inductionHypothesis =>
       intro strategy
       rcases strategy with ⟨pastStrategy, stake⟩
-      rw [terminalGain, distribution.expectation_add,
-        inductionHypothesis pastStrategy]
-      change 0 + distribution.expectation (fun item =>
+      change distribution.expectation (fun item => past.terminalGain pastStrategy item +
         (fineValue item - coarseValue item) * stake.value item) = 0
+      rw [distribution.expectation_add, inductionHypothesis pastStrategy]
       rw [coarse.expectation_stepDifference_mul_cellwise_eq_zero
         fineValue coarseValue stake.value step stake.cellwise, zero_add]
 

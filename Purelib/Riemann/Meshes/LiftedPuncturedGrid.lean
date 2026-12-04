@@ -13,7 +13,6 @@ public import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Arithmetic

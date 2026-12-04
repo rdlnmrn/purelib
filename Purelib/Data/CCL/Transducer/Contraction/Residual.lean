@@ -9,17 +9,12 @@ import Purelib.Data.CCL.Transducer.Mode.Basic
 import Purelib.Data.CCL.Transducer.Mode.Semantics
 import Purelib.Geometry.Projective.Line.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.CCL.Transducer.Contraction.Loop
 import Purelib.Approximation.Gaussian.Process.Gamma.Inverse.Projective
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Residual
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.CCL.Encoding.Padding.Residual
-import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Transducer.Emission.Basic
 

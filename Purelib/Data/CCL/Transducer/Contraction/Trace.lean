@@ -12,7 +12,6 @@ import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Chordal.Transport
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

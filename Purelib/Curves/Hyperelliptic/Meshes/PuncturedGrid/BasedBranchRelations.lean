@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Fin.Two
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -20,7 +21,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Topology.Surface.Sewing.AreaChainTests
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -197,6 +197,35 @@ theorem reference_hole_value (hole : PuncturedGridFaces.BranchHole base.bank.toB
       lastReference (bank.pair hole.index hole.index sheet),
     Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_hole_value hole _ value anti]
   rfl
+
+/-- Opposite-seed pair values add to the two original doubled branch-reference readings.
+
+Each reference walk occurs once on each of its own original sheets.
+The exact edge-bank word readback gives this sum for every valuation.
+-/
+theorem opposite_value (pair : BasedBranchBank.Pair bank first last sheet)
+    (other : BasedBranchBank.Pair bank first last (BranchCutLifts.otherSheet sheet))
+    (value : Stokes.OrientedEdge lifted.vertices.count → Gaussian) :
+    wordValue value other.closed.indexed + wordValue value pair.closed.indexed =
+      (wordValue value (lifted.edges.indexedEdges lifted.vertices (bank.rows.get first).reference.walk 0) +
+        wordValue value (lifted.edges.indexedEdges lifted.vertices (bank.rows.get first).reference.walk 1)) +
+      (wordValue value (lifted.edges.indexedEdges lifted.vertices (bank.rows.get last).reference.walk 0) +
+        wordValue value (lifted.edges.indexedEdges lifted.vertices (bank.rows.get last).reference.walk 1)) := by
+  let read (label : BranchIsolation.Data.Index branches) (seed : Fin 2) :=
+    wordValue value (lifted.edges.indexedEdges lifted.vertices (bank.rows.get label).reference.walk seed)
+  have both (label : BranchIsolation.Data.Index branches) :
+      read label sheet + read label (BranchCutLifts.otherSheet sheet) = read label 0 + read label 1 := by
+    rcases Data.Fin.Two.finTwo_cases sheet with zero | one
+    · rw [zero, BranchCutLifts.otherSheet_zero]
+    · rw [one, BranchCutLifts.otherSheet_one]
+      exact Data.Gaussian.Basic.add_comm _ _
+  rw [other.indexed, pair.indexed, wordValue_append, wordValue_append, BranchCutLifts.otherSheet_other]
+  change (read first (BranchCutLifts.otherSheet sheet) + read last sheet) +
+    (read first sheet + read last (BranchCutLifts.otherSheet sheet)) = _
+  calc
+    _ = (read first sheet + read first (BranchCutLifts.otherSheet sheet)) +
+        (read last sheet + read last (BranchCutLifts.otherSheet sheet)) := by ring1
+    _ = _ := congrArg₂ (fun left right : Gaussian => left + right) (both first) (both last)
 
 end Pair
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations

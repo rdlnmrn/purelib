@@ -1,12 +1,9 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Weighted.Density
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

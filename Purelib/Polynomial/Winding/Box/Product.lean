@@ -14,8 +14,6 @@ public import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 public import Purelib.Polynomial.Winding.Edge.Product
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Clearance.Box.Boundary

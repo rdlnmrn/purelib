@@ -7,13 +7,10 @@ public import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 
-section
 section
 @[expose] public section
 
@@ -181,19 +178,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite almost-everywhere calculus
-
-Equality almost everywhere means equality at every displayed atom whose
-rational weight is nonzero.  The relation is executable on finite atom
-tables and supports arithmetic, integration, and an exact L1
-characterization without quotienting a function space.
--/
 
 namespace Purelib.Measure
 namespace EqualOffZeroWeightOn

@@ -31,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
@@ -135,7 +134,8 @@ theorem horizontal_endpoints (bank : ParentBank.ParentBlockBank occurrence mesh 
   have start := occurrence.source_span_endpoints.1
   have finish := occurrence.source_span_endpoints.2
   simp only [SurfaceOccurrence.sourceSpan, axis, forward, SourceBlockParameters.signedAxis,
-    SourceBlockParameters.signedInterval, if_pos (rfl : true = true), if_neg Bool.false_ne_true, -eq_self, -iff_self]
+    SourceBlockParameters.signedInterval, ite_eq_left (rfl : true = true), ite_eq_right Bool.false_ne_true,
+      -eq_self, -iff_self]
       at start finish
   have initial := MeshEndpoints.at_axis_start (bank.get
     (Fin.cast mesh.boundaryColumns_eq 0)) axis.symm forward
@@ -158,7 +158,7 @@ theorem vertical_endpoints (bank : ParentBank.ParentBlockBank occurrence mesh tr
   have start := occurrence.source_span_endpoints.1
   have finish := occurrence.source_span_endpoints.2
   simp only [SurfaceOccurrence.sourceSpan, axis, forward, SourceBlockParameters.signedAxis,
-    SourceBlockParameters.signedInterval, if_pos (rfl : true = true), -eq_self, -iff_self] at start finish
+    SourceBlockParameters.signedInterval, ite_eq_left (rfl : true = true), -eq_self, -iff_self] at start finish
   have initial := MeshEndpoints.at_axis_start (bank.get
     (Fin.cast mesh.boundaryRows_eq 0)) axis.symm forward
     (mesh.y_first.trans (by rw [boxEq]; exact start.symm))

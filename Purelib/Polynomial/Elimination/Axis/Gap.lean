@@ -1,13 +1,10 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Rational.Nonzero.Search.Central
 public import Purelib.Polynomial.Elimination.Axis.Certificate
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

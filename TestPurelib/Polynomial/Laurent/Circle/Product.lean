@@ -1,7 +1,6 @@
 module
 
 import Purelib.Polynomial.Laurent.Circle.Product
-import Purelib.System.IO
 
 /-!
 # Original Laurent product comparison construction chains
@@ -12,6 +11,10 @@ the separate multiplicity inventories and independently computed readings.
 -/
 
 namespace TestPurelib.Polynomial.Laurent.Circle.Product
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Polynomial.Laurent.Basic (LaurentPolynomial)

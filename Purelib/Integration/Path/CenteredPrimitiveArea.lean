@@ -3,11 +3,10 @@ public import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Data.Gaussian.Basic
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-!
 # Exact recentering of primitive boundary area

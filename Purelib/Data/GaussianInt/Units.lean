@@ -5,7 +5,6 @@ import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Nat.Addition
 import Purelib.Data.Int.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.GaussianInt.Norm.Basic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic

@@ -1,7 +1,4 @@
 module
-import Mathlib.Order.Defs.PartialOrder
-import Mathlib.Data.Int.Basic
-import Mathlib.Data.Int.Order.Basic
 import Mathlib.Order.Lattice
 
 public import Init.Data.Int.DivMod.Basic

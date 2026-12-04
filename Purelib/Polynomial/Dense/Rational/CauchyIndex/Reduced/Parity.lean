@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Rational.Pair.Reduction
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Reduced
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
-import Purelib.Polynomial.Dense.Rational.Pair.NoCommonZero
 import Mathlib.Algebra.Group.Even
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -22,7 +21,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Gcd-reduced constructive Sturm root counts
@@ -58,14 +57,14 @@ theorem endpointVariation2_reducedChain_even
         rewrite [SignedRemainder.Reduced.reducedChain]
         unfold SignedRemainder.Basic.Sturm.signedRemainderChain
         rw [SignedRemainder.Basic.Sturm.signedRemainderChainWF_eq]
-        rewrite [if_pos numeratorZero]
+        rewrite [ite_eq_left numeratorZero]
         rfl
       rw [chain]
       exact ⟨0, rfl⟩
   | false =>
       have parity := SignedRemainder.Variation.endpointVariation2_sub_firstZeroFlag_even
         numeratorZero coprime parameter
-      rewrite [if_neg reducedDenominatorNonzero, Data.Int.Arithmetic.sub_zero] at parity
+      rewrite [ite_eq_right reducedDenominatorNonzero, Data.Int.Arithmetic.sub_zero] at parity
       exact parity
 
 /-- Clear rational endpoints make the doubled reduced count even. -/

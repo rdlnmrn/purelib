@@ -11,14 +11,12 @@ import Purelib.Topology.Polygon.Stokes
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Polynomial.Geometry.Grid.Winding
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdges
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Tactic.QuotientFreeOmega
@@ -38,7 +36,7 @@ open Purelib
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
 /-!
 # Endpoint coherence of cached affine root transports

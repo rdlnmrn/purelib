@@ -1,9 +1,10 @@
 module
 
--- Public signatures retain the original IO owners and native reference operations.
-public import Purelib.System.IO.Reference
+-- Public operations retain the original IO actions and state execution carriers.
+public import Init.System.IO
 -- The public state execution alias retains the original finite state transformer.
 public import Init.Control.State
+import Init.Control.Except
 -- Inline newline writers retain the native String append owner publicly.
 public import Purelib.Data.String.Basic
 
@@ -21,7 +22,8 @@ namespace Purelib.System.IO
 
 universe u
 
-open Purelib.Data.String (append decapitalize fromUTF8?)
+open _root_.String (append)
+open Purelib.Data.String (fromUTF8?)
 
 /-- Read the complete original file bytes as exactly certified UTF8 text.
 
@@ -79,90 +81,12 @@ original putStr operation, preserving redirected streams and write failures. -/
 public def println {Alpha : Type u} [ToString Alpha] (value : Alpha) : IO Unit :=
   _root_.IO.print (append (ToString.toString value) "\n")
 
-/-- Render a file-bearing original IO error with its retained code and details.
-
-Only the first ASCII letter of the gist and optional details is lowercased.
-The original decimal code, punctuation, newline and filename remain in their
-original order without changing the original error record. -/
-private def Error.fopenErrorToString (gist filename : String) (code : UInt32) :
-    Option String → String
-  | some details =>
-      append (append (append (append (append (append (decapitalize gist)
-        " (error code: ") (Nat.repr code.toNat)) ", ") (decapitalize details))
-        ")\n  file: ") filename
-  | none =>
-      append (append (append (append (decapitalize gist) " (error code: ")
-        (Nat.repr code.toNat)) ")\n  file: ") filename
-
-/-- Render an original IO error without a filename from its code and details.
-
-The first ASCII letter of the gist and optional details is lowercased. The
-original decimal code and punctuation remain unchanged, and absent details
-produce exactly the shorter original diagnostic. -/
-private def Error.otherErrorToString (gist : String) (code : UInt32) :
-    Option String → String
-  | some details =>
-      append (append (append (append (append (decapitalize gist) " (error code: ")
-        (Nat.repr code.toNat)) ", ") (decapitalize details)) ")"
-  | none =>
-      append (append (append (decapitalize gist) " (error code: ")
-        (Nat.repr code.toNat)) ")"
-
-/-- Render an original IO error with its original diagnostic grammar.
-
-Every constructor retains its original gist, filename, decimal code, optional
-details and punctuation. User errors retain their supplied message verbatim;
-formatting does not replace the original structured error carrier. -/
-public def Error.toString : _root_.IO.Error → String
-  | .unexpectedEof => "end of file"
-  | .inappropriateType (some filename) code details =>
-      Error.fopenErrorToString "inappropriate type" filename code (some details)
-  | .inappropriateType none code details =>
-      Error.otherErrorToString "inappropriate type" code (some details)
-  | .interrupted filename code details =>
-      Error.fopenErrorToString "interrupted system call" filename code (some details)
-  | .invalidArgument (some filename) code details =>
-      Error.fopenErrorToString "invalid argument" filename code (some details)
-  | .invalidArgument none code details =>
-      Error.otherErrorToString "invalid argument" code (some details)
-  | .noFileOrDirectory filename code _ =>
-      Error.fopenErrorToString "no such file or directory" filename code none
-  | .noSuchThing (some filename) code details =>
-      Error.fopenErrorToString "no such thing" filename code (some details)
-  | .noSuchThing none code details =>
-      Error.otherErrorToString "no such thing" code (some details)
-  | .permissionDenied (some filename) code details =>
-      Error.fopenErrorToString details filename code none
-  | .permissionDenied none code details =>
-      Error.otherErrorToString details code none
-  | .resourceExhausted (some filename) code details =>
-      Error.fopenErrorToString "resource exhausted" filename code (some details)
-  | .resourceExhausted none code details =>
-      Error.otherErrorToString "resource exhausted" code (some details)
-  | .alreadyExists none code details =>
-      Error.otherErrorToString "already exists" code (some details)
-  | .alreadyExists (some filename) code details =>
-      Error.fopenErrorToString "already exists" filename code (some details)
-  | .otherError code details => Error.otherErrorToString details code none
-  | .resourceBusy code details => Error.otherErrorToString "resource busy" code (some details)
-  | .resourceVanished code details =>
-      Error.otherErrorToString "resource vanished" code (some details)
-  | .hardwareFault code _ => Error.otherErrorToString "hardware fault" code none
-  | .illegalOperation code details =>
-      Error.otherErrorToString "illegal operation" code (some details)
-  | .protocolError code details => Error.otherErrorToString "protocol error" code (some details)
-  | .timeExpired code details => Error.otherErrorToString "time expired" code (some details)
-  | .unsatisfiedConstraints code _ => Error.otherErrorToString "directory not empty" code none
-  | .unsupportedOperation code details =>
-      Error.otherErrorToString "unsupported operation" code (some details)
-  | .userError message => message
-
 set_option backward.match.sparseCases false in
 /-- Run the original process request and capture its complete UTF8 output.
 
 The original spawn configuration, optional input writes, dedicated stdout task,
-stderr read and wait order are retained. Only the two original binary-to-text
-reads use the same exactly certified UTF8 conversion and original diagnostics. -/
+stderr read and wait order are retained. Both streams use the exactly certified
+UTF8 conversion. A failed stdout read throws its original structured IO error. -/
 public def Process.output (args : _root_.IO.Process.SpawnArgs)
     (input? : Option String := none) : IO _root_.IO.Process.Output := do
   let child ←
@@ -178,9 +102,7 @@ public def Process.output (args : _root_.IO.Process.SpawnArgs)
   let stdout ← _root_.IO.asTask (FS.Handle.readToEnd child.stdout) Task.Priority.dedicated
   let stderr ← FS.Handle.readToEnd child.stderr
   let exitCode ← child.wait
-  let stdout ←
-    letI : ToString _root_.IO.Error := ⟨Error.toString⟩
-    _root_.IO.ofExcept stdout.get
+  let stdout ← liftExcept stdout.get
   pure { exitCode := exitCode, stdout := stdout, stderr := stderr }
 
 public section

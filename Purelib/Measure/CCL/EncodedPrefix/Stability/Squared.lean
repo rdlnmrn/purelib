@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Approximation.CCL.Cylinder.Spread
@@ -19,7 +18,6 @@ import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Event.RationalDistance
 import Purelib.Measure.Weighted.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Lp.Comparison

@@ -232,7 +232,8 @@ theorem ExteriorSourceRequest.boundary_periods_small
         obtain ⟨component, inComponents, rfl⟩ := List.Map.mem_map.mp member
         obtain ⟨i, inRange, equal⟩ := List.getElem_of_mem inComponents
         exact equal ▸ bounded ⟨i, inRange⟩)
-    rw [Map.length_map, component_words_sum] at bound
+    rewrite [Map.length_map] at bound
+    rewrite (config := {transparency := .default}) [component_words_sum prepared.exterior.prepared value] at bound
     exact bound.trans_lt (Rational.Budget.Aggregate.count_mul_perTerm_lt positive _)
   exact ⟨aggregate left (fun i => (each i).1), aggregate right (fun i => (each i).2)⟩
 

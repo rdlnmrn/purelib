@@ -8,7 +8,6 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Block
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Compute
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Map
 
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.LinearAlgebra.PolynomialMatrix.Map

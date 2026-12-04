@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.Append
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.Histogram
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Content

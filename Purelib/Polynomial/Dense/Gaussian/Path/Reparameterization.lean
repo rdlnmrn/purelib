@@ -23,7 +23,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Affine reparameterization of Gaussian polynomial paths

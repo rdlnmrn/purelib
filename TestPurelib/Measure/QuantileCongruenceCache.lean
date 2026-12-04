@@ -2,8 +2,6 @@ module
 import Purelib.Measure.Weighted.Consolidation
 import Purelib.Measure.Content.Histogram
 import Purelib.Measure.Distribution.TotalVariation.Basic
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
 
 namespace TestPurelib.Measure.QuantileCongruenceCache
 open Purelib.Measure

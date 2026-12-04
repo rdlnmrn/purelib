@@ -14,9 +14,7 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Conditioning.Jensen
 import Purelib.Measure.Distribution.Content
 import Purelib.Measure.Distribution.Moments.Basic

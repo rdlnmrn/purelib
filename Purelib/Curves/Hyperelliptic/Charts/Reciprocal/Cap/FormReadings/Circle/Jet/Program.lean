@@ -11,6 +11,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Operational finite Laurent expansion of the original total-form programme -/
 
 public section
@@ -83,7 +84,7 @@ abbrev Model (source : CertifiedProgram.Program (Circle.operations (differential
     (cap := cap) (base := base) (unitBound := unitBound) (collarBound := collarBound)
       (actual := actual) left right budget) // cache = source.stage index }) ×
     Jets original.val.model.2.1 origin jet remainder polynomial retained primitive
-      (Basic.quarterRadius 1 original.val.model.1) (Basic.quarterRadius 1 original.val.model.1)
+      (quarterRadius 1 original.val.model.1) (quarterRadius 1 original.val.model.1)
 
 variable {source : CertifiedProgram.Program (Circle.operations (differential := differential)
     (cap := cap) (base := base) (unitBound := unitBound) (collarBound := collarBound)
@@ -128,8 +129,8 @@ private def stage (nonzero : base ≠ 0) (pairs : differential.denominatorPairs 
       (remainder := remainder) (polynomial := polynomial) (retained := retained) (primitive := primitive)) :=
   let original := source.stage index
   let stored := original.model.2.1
-  let target := Basic.quarterRadius 1 original.model.1
-  have positive := Basic.quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) original.model.1
+  let target := quarterRadius 1 original.model.1
+  have positive := quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) original.model.1
   let expanded := stored.jets nonzero pairs bound origin jet remainder polynomial retained primitive
     (fun occurrence reading => factors
       ((dyadicEdges original.model.1 left right)[occurrence.val]'occurrence.isLt).left.parameter reading)
@@ -161,15 +162,15 @@ private theorem stage_distance (nonzero : base ≠ 0) (pairs : differential.deno
     (indexed : ∀ index, (source.stage index).model.1 = index) (index : Nat) :
     Norm.Basic.normSq ((stage (source := source) (remainder := remainder) (polynomial := polynomial)
       (retained := retained) (primitive := primitive) nonzero pairs bound factors index).sample -
-        (source.stage index).sample) ≤ Basic.quarterRadius (144 * Norm.Basic.normSq base) index := by
+        (source.stage index).sample) ≤ quarterRadius (144 * Norm.Basic.normSq base) index := by
   let cached := stage (source := source) (remainder := remainder) (polynomial := polynomial)
     (retained := retained) (primitive := primitive) nonzero pairs bound factors index
   let original := cached.model.2.1
   let expanded := cached.model.2.2
   let sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value } :=
-    some ⟨budget.val * Basic.quarterRadius 1 original.val.model.1,
+    some ⟨budget.val * quarterRadius 1 original.val.model.1,
       Fraction.Order.Arithmetic.mul_nonneg_direct budget.property
-        (Basic.quarterRadius_nonneg (by decide) original.val.model.1)⟩
+        (quarterRadius_nonneg (by decide) original.val.model.1)⟩
   have pathSample := Stage.sample original.val.model.2
   have actualSample := original.val.sample_eq.trans
     ((Circle.operations_sample left right budget original.val.model).trans pathSample)
@@ -181,7 +182,7 @@ private theorem stage_distance (nonzero : base ≠ 0) (pairs : differential.deno
     ⟨0, Fraction.Order.Basic.le_refl _⟩
   have indexEq : original.val.model.1 = cached.model.1 := Model.source_index cached.model indexed
   have stageIndex : cached.model.1 = index := by unfold cached stage; rfl
-  have radiusEq := congrArg (Basic.quarterRadius (144 * Norm.Basic.normSq base)) (indexEq.trans stageIndex)
+  have radiusEq := congrArg (quarterRadius (144 * Norm.Basic.normSq base)) (indexEq.trans stageIndex)
   have scalar := congrArg₂ (fun first last : Canonical => first - last) outputSample sourceSample
   have result := (congrArg Norm.Basic.normSq scalar).trans_le
     ((Norm.Bounds.normSq_sub_symm _ _).trans_le paid)
@@ -214,10 +215,10 @@ private def program (nonzero : base ≠ 0) (pairs : differential.denominatorPair
     intro index
     exact (stage_allowance (source := source) (remainder := remainder) (polynomial := polynomial)
       (retained := retained) (primitive := primitive) nonzero pairs bound factors index).trans
-        (Basic.quarterRadius_nonneg (source.perturbationScale_nonnegative bridge nonnegative) index)
+        (quarterRadius_nonneg (source.perturbationScale_nonnegative bridge nonnegative) index)
   let changed := source.perturb produced bridge nonnegative distance allowances
   have close (index : Nat) : Norm.Basic.normSq ((source.stage index).sample - (changed.stage index).sample) ≤
-      Basic.quarterRadius bridge index := by
+      quarterRadius bridge index := by
     have cacheEq := CertifiedProgram.Program.perturb_stage source produced bridge nonnegative distance allowances index
     have actual := congrArg (fun value => value.sample) cacheEq
     exact (congrArg (fun value => Norm.Basic.normSq ((source.stage index).sample - value)) actual).trans_le

@@ -7,8 +7,6 @@ import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.List.Reverse
 import Purelib.Data.Bool.Decide
 public import Purelib.Polynomial.Ascending.Integer.Basic
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

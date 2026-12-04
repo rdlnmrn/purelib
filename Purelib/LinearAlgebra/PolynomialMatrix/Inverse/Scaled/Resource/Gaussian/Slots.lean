@@ -16,7 +16,6 @@ import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Fin
 import Purelib.Data.Nat.Order
-import Purelib.Data.Nat.Multiplication
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic

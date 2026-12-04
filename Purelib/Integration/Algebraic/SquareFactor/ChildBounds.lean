@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Integration.Program.Gaussian.Cached.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
@@ -10,7 +9,6 @@ import Purelib.Integration.Polynomial.Gaussian.Path.ComparisonAllowance
 import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Purelib.Integration.Algebraic.SquareFactor.ChildCells
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
@@ -31,6 +29,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -85,7 +84,7 @@ open Purelib.Riemann.Branches in
 -/
 theorem width_sq (cell : Cell safe) (member : cell ∈ block.cells) :
     cell.edge.span.width ^ 2 =
-      Geometric.Basic.quarterRadius (parent.edge.span.width ^ 2) depth := by
+      quarterRadius (parent.edge.span.width ^ 2) depth := by
   have edgeMember : (⟨cell.edge.left, cell.edge.step.endpoint⟩ : ClearSheetContinuation.Subdivision.ParameterEdge) ∈
       block.cells.map (fun child =>
         (⟨child.edge.left, child.edge.step.endpoint⟩ : ClearSheetContinuation.Subdivision.ParameterEdge)) :=
@@ -109,25 +108,25 @@ open Purelib.Integration.Algebraic.SquareFactor in
 /-- Each retained child's squared displacement is the original parent displacement norm scaled by the quarter radius. -/
 theorem displacement_sq (cell : Cell safe) (member : cell ∈ block.cells) :
     Norm.Basic.normSq cell.model.cell.displacement =
-      Geometric.Basic.quarterRadius (Norm.Basic.normSq parent.model.cell.displacement)
+      quarterRadius (Norm.Basic.normSq parent.model.cell.displacement)
         depth := by
   change Norm.Basic.normSq (segment.point cell.edge.span.interval.upper - segment.point
     cell.edge.span.interval.lower) =
-    Geometric.Basic.quarterRadius
+    quarterRadius
       (Norm.Basic.normSq (segment.point parent.edge.span.interval.upper - segment.point
         parent.edge.span.interval.lower)) _
   rw [MeshBounds.pointMovement, MeshBounds.pointMovement]
   change Norm.Basic.normSq segment.direction * cell.edge.span.width ^ 2 =
-    Geometric.Basic.quarterRadius (Norm.Basic.normSq segment.direction * parent.edge.span.width ^ 2) _
-  rw [width_sq block cell member, Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius (Norm.Basic.normSq segment.direction * parent.edge.span.width ^ 2) _
+  rw [width_sq block cell member, quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]
   ring1
 
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- The child-block local allowance bound, retaining separate parameter-width and root-diameter contributions. -/
 @[expose] def localBound (_block : Block parent diameter depth) : Coordinate :=
-  CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius (parent.edge.span.width ^ 2)
+  CoefficientBounds.parameterSlope data * quarterRadius (parent.edge.span.width ^ 2)
     depth + CoefficientBounds.rootSlope data * diameter
 
 open Purelib.Integration.Algebraic.SquareFactor in

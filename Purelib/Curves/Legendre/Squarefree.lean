@@ -12,7 +12,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
@@ -74,10 +73,10 @@ theorem derivative_eval (lambda point : Gaussian) :
     (Purelib.Polynomial.Dense.Gaussian.GCD.derivative (Purelib.Curves.Legendre.Paths.polynomial lambda)).eval point =
       3 * point * point - 2 * (lambda + 1) * point + lambda := by
   unfold GCD.derivative
-  rw [Derivative.eval_derivative]
+  rw [Dense.Derivative.eval_derivative]
   unfold Paths.polynomial
-    Derivative.evalDerivativeCoeffs
-    Derivative.evalDerivativeStep
+    Dense.Derivative.evalDerivativeCoeffs
+    Dense.Derivative.evalDerivativeStep
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 
@@ -150,10 +149,10 @@ theorem derivative_eval (lambda point :
     (Purelib.Polynomial.Dense.Gaussian.GCD.derivative (Purelib.Curves.Legendre.Paths.polynomial lambda)).eval point =
       3 * point * point - 2 * (lambda + 1) * point + lambda := by
   unfold GCD.derivative
-  rw [Derivative.eval_derivative]
+  rw [Dense.Derivative.eval_derivative]
   unfold Paths.polynomial
-    Derivative.evalDerivativeCoeffs
-    Derivative.evalDerivativeStep
+    Dense.Derivative.evalDerivativeCoeffs
+    Dense.Derivative.evalDerivativeStep
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 

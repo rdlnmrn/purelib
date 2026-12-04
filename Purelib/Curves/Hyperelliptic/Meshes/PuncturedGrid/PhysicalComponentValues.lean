@@ -12,7 +12,6 @@ import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 
@@ -121,7 +120,7 @@ theorem SideNeighbor.hole_component_supported (neighbor : Meshes.PuncturedGridFa
         exact matching
       · apply False.elim
         apply nonzero
-        simp only [SideNeighbor.componentValue, if_neg same,
+        simp only [SideNeighbor.componentValue, ite_eq_right same,
           -eq_self, -iff_self]
         rfl
 

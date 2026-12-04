@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Endpoints
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.AffineBasisEnergy
@@ -35,7 +34,6 @@ import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -208,7 +206,8 @@ cached discrepancy budget. -/
     rw [Data.Vector.Basic.vectorOfFn_apply]
     exact (rows.get row).1.sample_eq
   have chartEq (row : Fin genus) : chart row = (polynomials.get row).primitive.value.eval reading.coordinate := by
-    rw [Data.Vector.Basic.vectorOfFn_apply, (rows.get row).2.value_eq, branch, if_neg (show (1 : Nat) ≠ 0 by decide)]
+    rw [Data.Vector.Basic.vectorOfFn_apply, (rows.get row).2.value_eq, branch,
+      ite_eq_right (show (1 : Nat) ≠ 0 by decide)]
     rw [(rows.get row).1.coordinate_eq, reading.coordinate_eq]
   have each (row : Fin genus) : Gaussian.Norm.Basic.normSq (discrepancies row) ≤ request.tolerance := by
     rw [Data.Vector.Basic.vectorOfFn_apply]

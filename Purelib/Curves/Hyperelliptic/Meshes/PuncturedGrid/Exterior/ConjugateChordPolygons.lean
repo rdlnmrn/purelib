@@ -19,7 +19,6 @@ import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateArcFamily
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank

@@ -236,7 +236,13 @@ inequalities. -/
         Nat.le_trans
           (Nat.add_le_add_left (by decide : 1 ≤ 3) numeratorNorm) impossible
     exact (Nat.not_succ_le_self numeratorNorm successorLeSelf).elim
-  let result := LastConsecutive.scanLast predicate (fun _ => inferInstance) 1 numeratorNorm
+  let decidePredicate (exponent : Nat) : Decidable (predicate exponent) :=
+    let scaled := Multiplication.twoPow exponent * denominatorNorm
+    let same : scaled = 2 ^ exponent * denominatorNorm :=
+      congrArg (fun power : Nat => power * denominatorNorm) (Multiplication.twoPow_eq exponent)
+    cast (congrArg (fun product => Decidable (product ≤ numeratorNorm)) same)
+      (inferInstanceAs (Decidable (scaled ≤ numeratorNorm)))
+  let result := LastConsecutive.scanLast predicate decidePredicate 1 numeratorNorm
     starts terminalFailure
   refine ⟨result.exponent, result.start_le, result.holds, ?_⟩
   exact Nat.lt_of_not_ge result.next_fails
@@ -265,7 +271,13 @@ the denominator. -/
         Nat.mul_le_mul_left (2 ^ denominatorNorm) numeratorAtLeastOne
     simpa only [predicate, Nat.zero_add] using
       Nat.le_trans denominatorLePower powerLeProduct
-  let result := First.scanFirst predicate (fun _ => inferInstance) 0 denominatorNorm
+  let decidePredicate (exponent : Nat) : Decidable (predicate exponent) :=
+    let scaled := Multiplication.twoPow exponent * numeratorNorm
+    let same : scaled = 2 ^ exponent * numeratorNorm :=
+      congrArg (fun power : Nat => power * numeratorNorm) (Multiplication.twoPow_eq exponent)
+    cast (congrArg (fun product => Decidable (denominatorNorm ≤ product)) same)
+      (inferInstanceAs (Decidable (denominatorNorm ≤ scaled)))
+  let result := First.scanFirst predicate decidePredicate 0 denominatorNorm
     terminalHolds
   refine ⟨result.exponent, result.holds, ?_⟩
   cases exponentIdentity : result.exponent with
@@ -320,7 +332,13 @@ upper bound. -/
       exact Nat.lt_of_le_of_lt powerBound (Nat.lt_of_le_of_lt productBound (by
         simpa only [predicate, Nat.zero_add] using terminalHolds))
     exact (Nat.not_lt_of_ge (Nat.le_add_right numeratorNorm 2) impossible).elim
-  let result := LastConsecutive.scanLast predicate (fun _ => inferInstance) 0 numeratorNorm
+  let decidePredicate (exponent : Nat) : Decidable (predicate exponent) :=
+    let scaled := Multiplication.twoPow exponent * denominatorNorm
+    let same : scaled = 2 ^ exponent * denominatorNorm :=
+      congrArg (fun power : Nat => power * denominatorNorm) (Multiplication.twoPow_eq exponent)
+    cast (congrArg (fun product => Decidable (product < numeratorNorm)) same)
+      (inferInstanceAs (Decidable (scaled < numeratorNorm)))
+  let result := LastConsecutive.scanLast predicate decidePredicate 0 numeratorNorm
     starts terminalFailure
   refine ⟨result.exponent, result.holds, ?_⟩
   exact Nat.le_of_not_gt result.next_fails

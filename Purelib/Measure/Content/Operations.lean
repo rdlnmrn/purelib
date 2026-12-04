@@ -1,11 +1,8 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Content.Basic
 import Purelib.Measure.Weighted.Operations
 public import Purelib.Measure.Weighted.Transform

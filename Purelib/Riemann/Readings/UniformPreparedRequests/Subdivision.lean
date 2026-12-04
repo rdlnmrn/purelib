@@ -7,7 +7,6 @@ import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
 
 /-! # Original primitive requests on a supplied covered prepared subdivision

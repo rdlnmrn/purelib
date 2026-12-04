@@ -10,7 +10,6 @@ import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
 import Purelib.Geometry.Polynomial.Path.Clearance.UnitCircle
 import Purelib.Geometry.Rational.Affine.Segment
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Constants
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 public import Purelib.Polynomial.Winding.Edge.Product

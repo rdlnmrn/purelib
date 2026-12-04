@@ -5,7 +5,6 @@ import Purelib.Polynomial.Ascending.Rational.Basic
 public import Purelib.Polynomial.Ascending.Rational.Composition
 public import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
 
@@ -14,7 +13,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Low-to-high finite polynomials for transcendental identities

@@ -7,11 +7,9 @@ public import Purelib.Tactic.AC.Soundness
 public import Purelib.Tactic.NormNum.Integer
 public import Purelib.Tactic.NormNum.Natural
 -- Generated client proofs retain this semiring's structural law fields.
-import Purelib.Algebra.Semiring.Nat
 public import Purelib.Algebra.Semiring.Normalization
 public import Purelib.Algebra.Ring.Normalization
 -- Generated client certificates retain these instances and their proof fields.
-import Purelib.Algebra.Ring.Int
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Data.Nat.Order
 

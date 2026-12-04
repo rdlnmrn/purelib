@@ -13,7 +13,6 @@ public import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Integration.Path.IncrementArea
 public import Purelib.Integration.Path.PairedIncrementArea
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring

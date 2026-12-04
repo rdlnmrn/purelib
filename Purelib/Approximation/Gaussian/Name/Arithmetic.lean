@@ -5,7 +5,6 @@ public import Purelib.Approximation.Gaussian.Process.Addition
 public import Purelib.Approximation.Gaussian.Process.Division
 public import Purelib.Approximation.Gaussian.Process.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Process.Basic
 
 open Purelib.Approximation

@@ -1,6 +1,6 @@
 --- a/Init/Data/Nat/Basic.lean
 +++ b/Init/Data/Nat/Basic.lean
-@@ -176,8 +176,8 @@
+@@ -172,8 +172,8 @@
  
  protected theorem add_left_cancel {n m k : Nat} : n + m = n + k → m = k := by
    induction n with
@@ -11,7 +11,7 @@
  
  protected theorem add_right_cancel {n m k : Nat} (h : n + m = k + m) : n = k := by
    rw [Nat.add_comm n m, Nat.add_comm k m] at h
-@@ -227,9 +227,11 @@
+@@ -223,9 +223,11 @@
    right_id := Nat.mul_one
  
  protected theorem left_distrib (n m k : Nat) : n * (m + k) = n * m + n * k := by
@@ -26,7 +26,7 @@
  
  protected theorem right_distrib (n m k : Nat) : (n + m) * k = n * k + m * k := by
    rw [Nat.mul_comm, Nat.left_distrib]; simp [Nat.mul_comm]
-@@ -242,7 +244,9 @@
+@@ -238,7 +240,9 @@
  
  protected theorem mul_assoc : ∀ (n m k : Nat), (n * m) * k = n * (m * k)
    | _, _, 0      => rfl
@@ -37,7 +37,7 @@
  instance : Std.Associative (α := Nat) (· * ·) := ⟨Nat.mul_assoc⟩
  
  protected theorem mul_left_comm (n m k : Nat) : n * (m * k) = m * (n * k) := by
-@@ -293,8 +297,8 @@
+@@ -289,8 +293,8 @@
  
  theorem sub_add_eq (a b c : Nat) : a - (b + c) = a - b - c := by
    induction c with
@@ -48,7 +48,7 @@
  
  protected theorem lt_of_lt_of_eq {n m k : Nat} : n < m → m = k → n < k :=
    fun h₁ h₂ => h₂ ▸ h₁
-@@ -740,7 +744,7 @@
+@@ -736,7 +740,7 @@
  @[simp] protected theorem zero_ne_one : 0 ≠ (1 : Nat) :=
    fun h => Nat.noConfusion h
  
@@ -57,7 +57,7 @@
  
  instance instNeZeroSucc {n : Nat} : NeZero (n + 1) := ⟨succ_ne_zero n⟩
  
-@@ -955,14 +959,14 @@
+@@ -951,14 +955,14 @@
    | succ i => rw [Nat.sub_succ, Nat.succ_sub_succ]; apply Nat.pred_le
  
  theorem zero_lt_sub_of_lt (h : i < a) : 0 < a - i := by
@@ -80,7 +80,7 @@
  
  theorem sub_succ_lt_self (a i : Nat) (h : i < a) : a - (i + 1) < a - i := by
    rw [Nat.add_succ, Nat.sub_succ]
-@@ -973,17 +977,19 @@
+@@ -969,17 +973,19 @@
  
  theorem sub_ne_zero_of_lt : {a b : Nat} → a < b → b - a ≠ 0
    | 0, 0, h      => absurd h (Nat.lt_irrefl 0)
@@ -106,7 +106,7 @@
  
  theorem sub_one_cancel : ∀ {a b : Nat}, 0 < a → 0 < b → a - 1 = b - 1 → a = b
    | _+1, _+1, _, _ => congrArg _
-@@ -993,8 +999,8 @@
+@@ -989,8 +995,8 @@
  
  protected theorem add_sub_add_right (n k m : Nat) : (n + k) - (m + k) = n - m := by
    induction k with
@@ -117,7 +117,7 @@
  
  protected theorem add_sub_add_left (k n m : Nat) : (k + n) - (k + m) = n - m := by
    rw [Nat.add_comm k n, Nat.add_comm k m, Nat.add_sub_add_right]
-@@ -1055,8 +1061,12 @@
+@@ -1051,8 +1057,12 @@
    rw [Nat.add_sub_add_left, Nat.zero_sub]
  
  @[simp] protected theorem sub_eq_zero_of_le {n m : Nat} (h : n ≤ m) : n - m = 0 := by
@@ -132,7 +132,7 @@
  
  theorem sub_le_of_le_add {a b c : Nat} (h : a ≤ c + b) : a - b ≤ c := by
    match le.dest h, Nat.le_total a b with
-@@ -1074,13 +1084,13 @@
+@@ -1070,13 +1080,13 @@
    | ⟨d, hd⟩ =>
      apply @le.intro _ _ d
      rw [Nat.eq_add_of_sub_eq hle hd.symm]
@@ -148,7 +148,7 @@
      have hd := Nat.sub_eq_of_eq_add hd.symm
      exact hd.symm
  
-@@ -1092,11 +1102,11 @@
+@@ -1088,11 +1098,11 @@
      rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt hgt)] at h
      exact h
    have : a.succ + b ≤ c := add_le_of_le_sub hle h
@@ -163,7 +163,7 @@
    le_sub_of_add_le this
  
  theorem sub.elim {motive : Nat → Prop}
-@@ -1117,8 +1127,8 @@
+@@ -1113,8 +1123,8 @@
  
  protected theorem sub_sub (n m k : Nat) : n - m - k = n - (m + k) := by
    induction k with

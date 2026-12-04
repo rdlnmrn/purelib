@@ -11,8 +11,6 @@ import Purelib.RationalFunctions.Curve.Basic
 public import Purelib.RationalFunctions.Curve.Coordinates
 public import Purelib.RationalFunctions.Curve.Transform
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.LinearAlgebra.Coordinates2.Matrix
 open Purelib.Geometry.Projective.Homography
 

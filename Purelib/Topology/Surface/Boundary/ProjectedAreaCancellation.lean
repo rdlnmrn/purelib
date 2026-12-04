@@ -73,7 +73,7 @@ private theorem coefficient_nonnegative {count : Nat} (selected : OrientedEdge c
       have rest := ProjectedAreaCancellation.coefficient_nonnegative selected tail
         (fun next member => absent next (List.mem_cons_of_mem _ member))
       rw [Sewing.AreaChainTests.coefficient, Sewing.AreaChainTests.edgeCoefficient,
-        if_neg (absent edge List.mem_cons_self)]
+        ite_eq_right (absent edge List.mem_cons_self)]
       split <;> omega
 
 namespace ProjectedEdgePairing
@@ -134,7 +134,7 @@ theorem boundary_empty_of_projected_area_zero (pairing : ProjectedEdgePairing
       have total := coefficientZero (OrientedEdge.map labels first)
       rw [equation, List.map_cons, Sewing.AreaChainTests.coefficient,
         Sewing.AreaChainTests.edgeCoefficient,
-        if_pos rfl, if_neg (absent (OrientedEdge.map labels first)
+        ite_eq_left rfl, ite_eq_right (absent (OrientedEdge.map labels first)
           List.mem_cons_self)] at total
       omega
 

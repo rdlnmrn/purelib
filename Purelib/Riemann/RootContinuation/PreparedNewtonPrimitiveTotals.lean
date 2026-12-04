@@ -32,9 +32,8 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate

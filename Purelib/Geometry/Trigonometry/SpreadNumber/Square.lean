@@ -7,14 +7,11 @@ public import Purelib.Algebra.Squares.Basic
 import Purelib.Algebra.Squares.Equality
 public import Purelib.Geometry.Trigonometry.Spread.Number.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib

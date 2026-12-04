@@ -65,6 +65,7 @@ abbrev Observation (argument : PositiveArgument inventory) (bounds : Bounds.Fami
       (Stages.Reading.factor_eq_map reading mappedEq) (Fraction.Order.Basic.le_refl _)
 
 set_option genInjectivity false in
+set_option genSizeOf false in
 /-- The retained original factor associations certifying one same original stage realization.
 
 Each constructor retains its actual selected payload. The next association

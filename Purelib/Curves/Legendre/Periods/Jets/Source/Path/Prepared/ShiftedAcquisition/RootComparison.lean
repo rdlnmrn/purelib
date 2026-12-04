@@ -8,6 +8,7 @@ import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Signed finish comparison on the same actual shifted physical parent
 
 The original whole-box strip payment supplies one retained Budget on the
@@ -24,7 +25,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent.ShiftedAcquisition
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian
@@ -50,7 +50,12 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
     {range : Variation.Point.Range (patch.neighborhood count)} {target : Paths.Frame (parameter + increment)}
     {admitted : Norm.Basic.normSq increment ≤ range.shiftedBound}
     {firstSample : ContinuedNeighborhood.Point (patch.neighborhood count) (startPoint parent).coordinate}
-    {firstStep : Variation.Point.Step firstSample increment} {width : AccuracyRequest}
+    {firstTarget_eq :
+      (Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate =
+        (Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate}
+    {firstStep : Variation.Point.Step firstSample increment
+      ((Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate) firstTarget_eq}
+    {width : AccuracyRequest}
     (retained : ShiftedAcquisition (covered := covered) range target admitted firstStep width)
     (strip : Norm.Basic.normSq increment ≤ range.stripBound)
 
@@ -130,6 +135,16 @@ theorem firstReference_box : comparison.firstReference.track.initial.box =
   rewrite [comparison.firstReference_eq]
   exact range.seedOwner_box comparison.budget comparison.budget_eq (start_inside patch count) increment strip
 
+/-- The retained first reference refines its original neighborhood seed box.
+
+The proof is checked with the physical parent and cached comparison abstract,
+so selecting a list occurrence does not recompute the seed's coordinates.
+-/
+theorem firstReference_refines : comparison.firstReference.track.initial.box.Refines
+    (patch.neighborhood count).base.seed.owner.track.initial.box := by
+  rewrite [comparison.firstReference_box]
+  exact Geometry.Rational.Box.refines_refl _
+
 /-- Derive initial signed agreement from the actual first Step's retained source/seed refinements. -/
 def startEquivalent : NamedEquivalent (ownerRootName firstStep.owner.parameterNonzero firstStep.owner)
     (ownerRootName comparison.firstReference.parameterNonzero comparison.firstReference) := by
@@ -153,6 +168,16 @@ theorem finishReference_box : comparison.finishReference.track.initial.box =
   unfold finishReference
   exact comparison.paths.finishReference_box comparison.firstReference comparison.firstReference_box
 
+/-- The retained finishing reference refines the same original neighborhood seed box.
+
+The original comparison spine supplies its stored reference and box identity;
+no physical endpoint, finite list index or reference producer is reduced here.
+-/
+theorem finishReference_refines : comparison.finishReference.track.initial.box.Refines
+    (patch.neighborhood count).base.seed.owner.track.initial.box := by
+  rewrite [comparison.finishReference_box]
+  exact Geometry.Rational.Box.refines_refl _
+
 /-- The same materialized shifted acquisition's actual finish agrees with its cached original-seed reference. -/
 def referenceEquivalent : NamedEquivalent
     (ownerRootName retained.acquired.traced.finishOwner.parameterNonzero retained.acquired.traced.finishOwner)
@@ -173,7 +198,11 @@ finishing comparison, source query or advancement is an input.
 -/
 def finishEquivalent
     {lastSample : ContinuedNeighborhood.Point (patch.neighborhood count) (finishPoint parent).coordinate}
-    (lastStep : Variation.Point.Step lastSample increment) :
+    {lastTarget_eq :
+      (Paths.polynomial (parameter + increment)).eval (finishPoint parent).coordinate =
+        (Paths.polynomial (parameter + increment)).eval (finishPoint parent).coordinate}
+    (lastStep : Variation.Point.Step lastSample increment
+      ((Paths.polynomial (parameter + increment)).eval (finishPoint parent).coordinate) lastTarget_eq) :
     NamedEquivalent
       (ownerRootName retained.acquired.traced.finishOwner.parameterNonzero retained.acquired.traced.finishOwner)
       lastStep.root.value.name := by
@@ -190,7 +219,11 @@ def finishEquivalent
 /-- The SAME covered subdivision's actual terminal root agrees with that independent original endpoint Step. -/
 def coveredFinishEquivalent
     {lastSample : ContinuedNeighborhood.Point (patch.neighborhood count) (finishPoint parent).coordinate}
-    (lastStep : Variation.Point.Step lastSample increment) :
+    {lastTarget_eq :
+      (Paths.polynomial (parameter + increment)).eval (finishPoint parent).coordinate =
+        (Paths.polynomial (parameter + increment)).eval (finishPoint parent).coordinate}
+    (lastStep : Variation.Point.Step lastSample increment
+      ((Paths.polynomial (parameter + increment)).eval (finishPoint parent).coordinate) lastTarget_eq) :
     NamedEquivalent
       (ownerRootName retained.parents.covered.subdivision.terminalOwner.parameterNonzero
         retained.parents.covered.subdivision.terminalOwner) lastStep.root.value.name :=

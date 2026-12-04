@@ -1,6 +1,5 @@
 module
 
-import Init.Data.List.Lemmas
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -15,7 +14,7 @@ public section
 
 namespace Purelib.Computation.Query.Basic
 
-universe u v w
+universe u v w x y
 
 set_option genInjectivity false in
 /-- One query and its recorded reply.
@@ -34,6 +33,21 @@ The list retains the original occurrence order and repeated queries. Each entry
 keeps its query and reply in the same nominal exchange carrier. -/
 abbrev Trace (Query : Type u) (Reply : Type v) := List (Exchange Query Reply)
 
+namespace Trace
+
+/-- Project each recorded reply in order, stopping at the first rejected occurrence.
+
+Every accepted exchange retains its original query. A rejection returns the
+actual projection error instead of a partial successful trace. -/
+@[expose] def projectChecked {Query : Type u} {Reply : Type v} {Output : Type w} {Error : Type x}
+    (project : Reply → Except Error Output) : Trace Query Reply → Except Error (Trace Query Output)
+  | [] => .ok []
+  | exchange :: remaining => match project exchange.reply with
+    | .error failure => .error failure
+    | .ok reply => (projectChecked project remaining).map fun tail => ⟨exchange.query, reply⟩ :: tail
+
+end Trace
+
 set_option genInjectivity false in
 /-- A returned value together with the finite trace that produced it.
 
@@ -46,6 +60,15 @@ structure Execution (Query : Type u) (Reply : Type v) (Value : Type w) where
 constructive_injectivity Execution
 
 namespace Execution
+
+/-- Project the replies of a recorded execution while retaining its returned value.
+
+The complete ordered trace is projected by the supplied check; a rejected
+occurrence returns its actual error. -/
+@[expose] def projectChecked {Query : Type u} {Reply : Type v} {Output : Type w}
+    {Error : Type x} {Value : Type y} (project : Reply → Except Error Output)
+    (execution : Execution Query Reply Value) : Except Error (Execution Query Output Value) :=
+  (Trace.projectChecked project execution.trace).map fun trace => ⟨execution.value, trace⟩
 
 /-- Executions agree when their original returned values and ordered traces agree separately. -/
 theorem ext {Query : Type u} {Reply : Type v} {Value : Type w}

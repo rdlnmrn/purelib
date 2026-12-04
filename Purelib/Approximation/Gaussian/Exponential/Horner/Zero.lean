@@ -4,7 +4,6 @@ import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Constant
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic

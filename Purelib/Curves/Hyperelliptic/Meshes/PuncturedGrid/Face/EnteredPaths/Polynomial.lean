@@ -6,9 +6,6 @@ public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPrepar
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
 public import Purelib.Riemann.Readings.RectangularPointReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
-import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -27,7 +24,7 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths.EnteredPath
 
 open Purelib
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

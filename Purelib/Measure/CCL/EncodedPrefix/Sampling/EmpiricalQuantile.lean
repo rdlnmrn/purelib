@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 public import Purelib.Measure.CCL.EncodedPrefix.Law
 public import Purelib.Measure.Distribution.Empirical.GridConfidence
 public import Purelib.Measure.Distribution.Empirical.KolmogorovConfidence
@@ -17,12 +16,11 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Measure.Distribution.Projective
 
 section
-@[expose] public section
+public section
 
 /-!
 # Empirical quantiles of actual CCL encoder probes

@@ -9,7 +9,6 @@ import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 public import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodNonempty
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.GeometricBasis

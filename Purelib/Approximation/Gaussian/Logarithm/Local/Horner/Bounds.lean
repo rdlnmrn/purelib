@@ -15,7 +15,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -234,6 +233,32 @@ theorem horner_add_depth_close {w :
           _ = 10 * (1 / 4 : Fraction.Rational) ^ (earlier + 1) := by
             rw [pow_succ]
             ring1)
+/-- Every finite positive-index Horner value has real coordinate at least one half on the reduced disk.
+
+The genuine next Horner correction has squared norm at most one quarter.
+Its real coordinate is therefore at least minus one half, including every
+retained tail depth and coefficient index.
+-/
+theorem half_le_horner_re {w : Canonical} (wBound : Norm.Basic.normSq w ≤ 1 / 9)
+    (depth index : Nat) (positive : 1 ≤ index) :
+    (1 / 2 : Fraction.Rational) ≤ (Basic.horner w index depth).re := by
+  cases depth with
+  | zero =>
+    rewrite [Basic.horner_zero, Basic.one_re]
+    decide
+  | succ depth =>
+    have correction := scaled_term_bound_quarter positive wBound
+      (horner_bound_nine_four wBound depth (index + 1) (by omega0))
+    have squared : Norm.Basic.normSq (ComplexLog.scalar (ComplexLog.coefficient index) * w *
+        Basic.horner w (index + 1) depth) ≤ (1 / 2 : Fraction.Rational) ^ 2 :=
+      correction.trans_eq (by decide)
+    have lower := (Norm.Bounds.coordinate_bounds_of_normSq_le (by decide) squared).1
+    rewrite [Basic.horner_succ, Basic.step_eq, Basic.add_re, Basic.one_re]
+    calc
+      (1 / 2 : Fraction.Rational) = 1 + -(1 / 2) := by decide
+      _ ≤ 1 + (ComplexLog.scalar (ComplexLog.coefficient index) * w *
+          Basic.horner w (index + 1) depth).re := add_le_add (le_refl _) lower
+
 end Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Bounds
 
 end

@@ -6,7 +6,6 @@ public import Purelib.Data.CCL.Transducer.Emission.Low
 public import Purelib.Data.CCL.Transducer.Emission.Residual
 import Purelib.Data.CCL.Transducer.Mode.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Approximation.Gaussian.Process.Route.Request
 import Purelib.Approximation.Gaussian.Process.Apart.Based
 import Purelib.Data.CCL.Transducer.Emission.Initial.Budget

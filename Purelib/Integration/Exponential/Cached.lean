@@ -1,7 +1,7 @@
 module
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Integration.Exponential.Path
 import Purelib.Integration.Exponential.Polynomial.Source
 import Purelib.Integration.Partition.QuadraticWeight
@@ -16,6 +16,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Partition.Unit (Normalized)
 open Purelib.Integration.Polynomial.Gaussian.Partition.Segment (CompiledSegment)
 
@@ -49,7 +50,7 @@ def cached {depth : Nat} (compiled :
   { model := Path.path compiled extraDepth
     sample := compiled.sample
     sample_eq := (Path.path_sample compiled extraDepth).symm
-    allowance := QuadraticWeight.amplification compiled.partition * Geometric.Basic.quarterRadius 10 depth
+    allowance := QuadraticWeight.amplification compiled.partition * quarterRadius 10 depth
     allowance_eq := (Path.path_allowance compiled extraDepth).symm }
 
 open Purelib.Approximation.Gaussian in
@@ -91,7 +92,7 @@ theorem compile_allowance (depth : Nat) (partition :
   Normalized)
   (extraDepth : Nat) :
     (compile depth partition extraDepth).allowance = QuadraticWeight.amplification partition *
-      Geometric.Basic.quarterRadius 10 depth := rfl
+      quarterRadius 10 depth := rfl
 
 open Purelib.Integration.Exponential in
 open Purelib.Integration.Partition in

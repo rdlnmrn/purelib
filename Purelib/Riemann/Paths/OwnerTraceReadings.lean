@@ -27,7 +27,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -36,7 +35,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Riemann.RootContinuation.SquareRootTraceHomotopy
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
 public import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Data.Nat.Order
 import Purelib.RootIsolation.State.WindingOne.Basic
@@ -331,6 +329,32 @@ def acquire (left right : Owner parameter)
   · by_cases leftRefines : left.track.initial.box.Refines right.track.initial.box
     · exact ofApproximationTails leftTail rightTail (approximationEquivalentOfRefines right left leftRefines).symm
     · exact ofTails leftTail rightTail equivalent
+
+open Purelib.Approximation.Gaussian in
+/-- The original acquisition retains equal intrinsic lower bounds on both owner tails.
+
+Every refinement branch uses the same two acquired tails, independently of
+the operational comparison selected between their distinct owners.
+-/
+theorem acquire_lower_eq (left right : Owner parameter)
+    (equivalent : Equivalence.NamedEquivalent (ownerName left) (ownerName right)) :
+    (acquire left right equivalent).leftTail.lower = (acquire left right equivalent).rightTail.lower := by
+  unfold acquire
+  split
+  · exact OwnerTail.acquire_lower_eq left right
+  · split <;> exact OwnerTail.acquire_lower_eq left right
+
+/-- Exact transport of the right owner preserves equality of the retained scalar lower bounds.
+
+The whole supplied join is transported; its two tails and comparison are
+not acquired again. The equality changes only the dependent owner index.
+-/
+theorem mpr_right_lower_eq {source target : Owner parameter} (same : source = target)
+    (join : OwnerJoin left target) (lower : join.leftTail.lower = join.rightTail.lower) :
+    ((congrArg (OwnerJoin left) same).mpr join).leftTail.lower =
+      ((congrArg (OwnerJoin left) same).mpr join).rightTail.lower := by
+  cases same
+  exact lower
 
 open Purelib.Approximation.Gaussian in
 /-- Construct a reflexive owner join that reuses the same acquired original tail on both sides. -/

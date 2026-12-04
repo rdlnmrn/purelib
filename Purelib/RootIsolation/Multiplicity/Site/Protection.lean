@@ -7,13 +7,9 @@ public import Purelib.RootIsolation.Isolation.Coprime.Protection.Request
 public import Purelib.RootIsolation.Multiplicity.Site.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor

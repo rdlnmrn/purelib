@@ -114,3 +114,24 @@ end
 end Purelib.RationalFunctions.Path.Polynomial
 
 end
+
+public section
+
+namespace Purelib.RationalFunctions.Path.Polynomial
+
+/-- The actual denominator-cleared real coordinate retains the normalized table produced by its dense arithmetic. -/
+theorem quotientPathReal_normalized (numerator denominator : CoefficientPolynomial)
+    (origin direction : Canonical) :
+    (quotientPathReal numerator denominator origin direction).normalize =
+      quotientPathReal numerator denominator origin direction :=
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize_sub _ _
+
+/-- The actual denominator-cleared imaginary coordinate retains the normalized table produced by its dense
+arithmetic. -/
+theorem quotientPathImag_normalized (numerator denominator : CoefficientPolynomial)
+    (origin direction : Canonical) :
+    (quotientPathImag numerator denominator origin direction).normalize =
+      quotientPathImag numerator denominator origin direction :=
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize_add _ _
+
+end Purelib.RationalFunctions.Path.Polynomial

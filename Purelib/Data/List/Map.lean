@@ -1,4 +1,5 @@
 module
+public import Batteries.Data.List.Basic
 import Purelib.Data.List.Membership
 
 /-!
@@ -24,6 +25,20 @@ public theorem length_map (function : Alpha → Beta) :
     ∀ values : List Alpha, (values.map function).length = values.length
   | [] => rfl
   | _ :: values => congrArg Nat.succ (Purelib.Data.List.Map.length_map function values)
+
+/-- Tail-recursive mapping retains the same ordered values as structural mapping.
+
+Each original head enters the reversed accumulator once. Reversing that
+accumulator with the mapped remainder preserves the original entry order. -/
+public theorem mapTR_eq_map (function : Alpha → Beta) (values : List Alpha) :
+    values.mapTR function = values.map function := by
+  have readback (remaining : List Alpha) (accumulator : List Beta) :
+      List.mapTR.loop function remaining accumulator =
+        List.reverseAux accumulator (remaining.map function) := by
+    induction remaining generalizing accumulator with
+    | nil => rfl
+    | cons head tail retained => exact retained (function head :: accumulator)
+  exact readback values []
 
 /-- Mapping a retained concatenation concatenates the two mapped lists.
 
@@ -102,6 +117,28 @@ public theorem map_map (second : Beta → Gamma) (first : Alpha → Beta) :
   | value :: values =>
       congrArg (List.cons (second (first value))) (map_map second first values)
 
+/-- Mapping each retained entry gives its exact ordered two-list occurrence alignment.
+
+The supplied function remains a scalar parameter throughout the structural
+proof. Every mapped head is related to that same original source head,
+including repeated entries and the empty list.
+-/
+public theorem forall₂_map (function : Alpha → Beta) : ∀ values : List Alpha,
+    List.Forall₂ (fun value mapped => mapped = function value) values (values.map function)
+  | [] => .nil
+  | _ :: values => .cons rfl (forall₂_map function values)
+
+/-- Two retained whole-map equations compose in the same original source order.
+
+The supplied intermediate and final lists keep their exact original spines.
+The original map-composition law transports only their value equations.
+-/
+public theorem map_comp_eq (first : Alpha → Beta) (second : Beta → Gamma)
+    {source : List Alpha} {middle : List Beta} {target : List Gamma}
+    (first_eq : source.map first = middle) (second_eq : middle.map second = target) :
+    source.map (second ∘ first) = target :=
+  (map_map second first source).symm.trans ((congrArg (List.map second) first_eq).trans second_eq)
+
 /-- Mapping identity over a finite list leaves the list unchanged. -/
 public theorem map_id {α : Type u} (values : List α) : values.map id = values := by
   induction values with
@@ -144,7 +181,7 @@ public theorem maps_pointwise {Item : Type u} {Value : Type v} (first second : I
 
 Both inputs must occur in the original finite list. Structural induction uses
 the distinct mapped head and retained tail to identify their original entries. -/
-public theorem equal_of_map_unique {α β : Type} (map : α → β) {items : List α}
+public theorem equal_of_map_unique {α : Type u} {β : Type v} (map : α → β) {items : List α}
     (unique : (items.map map).Nodup) {first last : α} (firstMember : first ∈ items) (lastMember : last ∈ items)
     (equal : map first = map last) : first = last := by
   induction items with
@@ -198,6 +235,39 @@ public theorem map_inj_right {f : Alpha → Beta} (injective : Function.Injectiv
   · intro equal
     cases equal
     rfl
+
+/-- Projecting the original parent from each retained dependent pair recovers that same ordered source list. -/
+public theorem map_sigma_fst {Family : Alpha → Type v} (retain : (entry : Alpha) → Family entry)
+    (values : List Alpha) :
+    (values.map (fun entry => (⟨entry, retain entry⟩ : Sigma Family))).map Sigma.fst = values := by
+  induction values with
+  | nil => rfl
+  | cons head tail retained => exact congrArg (List.cons head) retained
+
+/-- Adopt an original source entry at a bounded coordinate of its retained mapped list.
+
+The whole-map equation derives the source bound. The constructor reads only
+the original list and numeric index; the target, function and readback evidence
+remain in the dependent specification. -/
+public def getOfMap (values : List Alpha) (read : Alpha → Beta) (target : List Beta)
+    (original : values.map read = target) (index : Fin target.length) :
+    {entry : Alpha // read entry = target[index.val]'index.isLt} :=
+  have count : target.length = values.length :=
+    (congrArg List.length original).symm.trans (length_map read values)
+  let sourceIndex := Fin.cast count index
+  let entry := values[sourceIndex.val]'sourceIndex.isLt
+  have mappedBound : sourceIndex.val < (values.map read).length :=
+    Eq.ndrec (motive := fun size => sourceIndex.val < size) sourceIndex.isLt (length_map read values).symm
+  have mapped := getElem_map read values sourceIndex.val sourceIndex.isLt mappedBound
+  have retained := getElem_congr original (Eq.refl index.val) mappedBound
+  ⟨entry, mapped.symm.trans retained⟩
+
+/-- The original bounded mapped-list adopter returns an entry of its same supplied source list. -/
+public theorem getOfMap_mem (values : List Alpha) (read : Alpha → Beta) (target : List Beta)
+    (original : values.map read = target) (index : Fin target.length) :
+    (getOfMap values read target original index).val ∈ values := by
+  dsimp only [getOfMap]
+  exact List.getElem_mem _
 
 end Purelib.Data.List.Map
 

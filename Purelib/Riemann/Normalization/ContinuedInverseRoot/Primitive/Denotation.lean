@@ -7,13 +7,13 @@ import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
 import Purelib.Polynomial.Dense.Power
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Retained primitive denotations at the actual shared root witnesses
 
@@ -34,7 +34,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
-open Purelib.Approximation.Rational
 
 variable {polynomial : Coefficients} {count : Nat}
     {patch : ContinuedNeighborhood polynomial count} {point : Canonical}
@@ -118,7 +117,7 @@ theorem oddValue_readback (reading : PrimitiveReading sample depth model powers)
 theorem oddValue_error_le (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) (pairs : Fin 3) :
     Norm.Basic.normSq (reading.oddValue pairs - reading.root * bounds.parameterInverse ^ (pairs.val + 1)) ≤
-      Geometric.Basic.quarterRadius (bounds.scale pairs) depth := by
+      quarterRadius (bounds.scale pairs) depth := by
   cases pairs with
   | mk pairs below =>
     cases pairs with
@@ -245,7 +244,7 @@ theorem PrimitiveValue.residual_le {sample : Point patch point} {depth : Nat}
     (value : PrimitiveValue reading pairs numerator original source) (bounds : PrimitiveBounds sample)
     (inside : patch.box.Contains point) :
     Norm.Basic.normSq value.residual ≤
-      Geometric.Basic.quarterRadius (Norm.Basic.normSq (numerator.eval point) * bounds.scale pairs) depth := by
+      quarterRadius (Norm.Basic.normSq (numerator.eval point) * bounds.scale pairs) depth := by
   have identity : value.residual = numerator.eval point *
       (reading.oddValue pairs - reading.root * bounds.parameterInverse ^ (pairs.val + 1)) := by
     have polynomialReading := congrArg (fun polynomial : Coefficients => polynomial.eval point) value.polynomial_eq
@@ -260,7 +259,7 @@ theorem PrimitiveValue.residual_le {sample : Point patch point} {depth : Nat}
   rewrite [identity, Norm.Basic.normSq_mul]
   exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (reading.oddValue_error_le bounds inside pairs) (Norm.Basic.normSq_nonneg _)).trans_eq (by
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1)
 
 end Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point

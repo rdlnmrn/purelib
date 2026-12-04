@@ -3,8 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -56,17 +54,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Choice-free eliminant-safe Newton bands
-
-Four bounded eliminant searches choose axis-parallel sides at distances
-between `r` and `2r` from an extracted Newton center.  The sides carry
-full-line Bézout clearances, while finite Taylor estimates transfer affine
-winding four to the original polynomial on the selected rectangle.
--/
-
-section
-
 namespace Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
 open Purelib.Polynomial in
 /-- The Newton band Taylor coefficient `4 * 9 * 9` is strictly positive. -/
@@ -82,7 +69,5 @@ public theorem
     (Fraction.Order.Arithmetic.mul_pos_direct fourPositive ninePositive)
     ninePositive
 end Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
-
-end
 
 end

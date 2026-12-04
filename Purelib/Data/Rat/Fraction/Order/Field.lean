@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
-section
 public section
 
 /-!
@@ -146,18 +145,8 @@ end Purelib.Data.Rat.Fraction.Order.Field
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Requested error budgets for finite sums
-
-The local squared-error request pays both factors of the actual term count.
-The positive `count + 1` denominator also handles an empty sum without a
-nonemptiness premise.  Nothing here holds the term count fixed across requests.
--/
 
 namespace Purelib.Data.Rat.Fraction.Order.Field
 
@@ -183,19 +172,6 @@ end
 
 section
 public section
-
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
 
 namespace Purelib.Data.Rat.Fraction.Order.Field
 
@@ -234,17 +210,7 @@ end Purelib.Data.Rat.Fraction.Order.Field
 
 end
 
-section
 public section
-
-/-!
-# Riemann compatibility facade for finite quotient variation
-
-The constructive Gaussian-rational estimates now live in the arithmetic core,
-where progressive division can use them without importing the Riemann layer.
-These declarations preserve the established Riemann names for downstream
-modules without duplicating their proof bodies.
--/
 
 namespace Purelib.Data.Rat.Fraction.Order.Field
 
@@ -264,8 +230,6 @@ theorem scaled_div_square_antitone
     (Arithmetic.mul_pos_direct lowerPositive lowerPositive)
     squareOrder
 end Purelib.Data.Rat.Fraction.Order.Field
-
-end
 
 end
 
@@ -307,6 +271,27 @@ public theorem fraction_inside {lower upper point : Rational}
   refine ⟨div_nonneg_direct (Arithmetic.sub_nonneg_direct inside.1) positive.le, ?_⟩
   apply (div_le_iff_pos positive).mpr
   exact (Arithmetic.sub_le_sub_right_direct inside.2 lower).trans_eq (by ring1)
+
+/-- A unit-interval normalized coordinate lies between its original strictly ordered rational endpoints.
+
+Multiplication by the same positive endpoint difference recovers both original
+bounds, retaining the displayed quotient and its denominator evidence. -/
+public theorem inside_of_fraction_inside {lower upper point : Rational}
+    (ordered : lower < upper)
+    (inside : 0 ≤ (point - lower) / (upper - lower) ∧
+      (point - lower) / (upper - lower) ≤ 1) :
+    lower ≤ point ∧ point ≤ upper := by
+  have positive := Arithmetic.sub_pos_direct ordered
+  have lowerBound := (le_div_iff_pos positive).mp inside.1
+  have upperBound := (div_le_iff_pos positive).mp inside.2
+  have nonnegative : 0 ≤ point - lower := by
+    simpa only [Field.zero_mul_direct] using lowerBound
+  refine ⟨Arithmetic.le_of_sub_nonneg_direct nonnegative, ?_⟩
+  have difference : point - lower ≤ upper - lower :=
+    upperBound.trans_eq (Field.one_mul _)
+  have translated := Arithmetic.add_le_add_right_direct difference lower
+  exact (show point = (point - lower) + lower by ring1).trans_le
+    (translated.trans_eq (by ring1))
 
 end Purelib.Data.Rat.Fraction.Order.Field
 

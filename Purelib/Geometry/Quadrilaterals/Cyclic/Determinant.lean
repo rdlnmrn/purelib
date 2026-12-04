@@ -11,8 +11,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -28,7 +27,7 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Quadrilaterals.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Theorem 109: cyclic quadrilaterals

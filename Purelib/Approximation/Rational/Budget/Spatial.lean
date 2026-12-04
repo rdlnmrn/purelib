@@ -3,8 +3,9 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
+public import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
@@ -13,14 +14,14 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Rational
@@ -61,9 +62,9 @@ structure SpatialBudget (target movement taylorWeight errorWeight preparedScale 
   /-- The selected depth meets the preparation floor for this exact root-diameter request. -/ prepared_depth :
     preparationDepth rootDiameter ≤ depth
   /-- The prepared scale times spatial and root errors is at most the retained model-error allowance. -/ modelError_le :
-    preparedScale * (Geometric.Basic.quarterRadius movement depth + rootDiameter) ≤ error
+    preparedScale * (quarterRadius movement depth + rootDiameter) ≤ error
   /-- The spatial Taylor contribution uses at most one third of the target. -/ taylor_le : taylorWeight *
-    Geometric.Basic.quarterRadius movement depth ≤ target / 3
+    quarterRadius movement depth ≤ target / 3
   /-- The weighted model error uses at most one third of the target. -/ error_le : errorWeight * error ≤ target / 3
 
 constructive_injectivity SpatialBudget
@@ -84,8 +85,11 @@ evaluating its preparation floor, then retains a sufficient geometric depth and 
   let third := target / 3
   have thirdPositive : 0 < third := Fraction.Order.Field.div_pos_direct targetPositive (by decide)
   let error := min (denominatorLower / 4096) (Weighted.allowance third errorWeight)
+  have scalePositive : (0 : Fraction.Rational) < 4096 := by
+    rw [show (4096 : Fraction.Rational) = Fraction.Cast.fromInt 4096 from Fraction.Cast.natCast_eq_fromInt 4096]
+    decide +kernel
   have errorPositive : 0 < error := Fraction.Order.Basic.lt_min
-    (Fraction.Order.Field.div_pos_direct lowerPositive (by decide +kernel))
+    (Fraction.Order.Field.div_pos_direct lowerPositive scalePositive)
     (Weighted.allowance_positive thirdPositive errorNonnegative)
   let rootDiameter := Weighted.allowance (error / 2) preparedScale
   have rootPositive : 0 < rootDiameter := Weighted.allowance_positive
@@ -95,9 +99,9 @@ evaluating its preparation floor, then retains a sufficient geometric depth and 
     (Weighted.allowance_positive thirdPositive taylorNonnegative)
   let floor := preparationDepth rootDiameter
   let depth := Search.firstQuarterBelow movement floor spatialTarget
-  have spatialBound : Geometric.Basic.quarterRadius movement depth < spatialTarget :=
+  have spatialBound : quarterRadius movement depth < spatialTarget :=
     Search.firstQuarterBelow_accurate movement movementNonnegative floor spatialTarget spatialPositive
-  have movementLe : Geometric.Basic.quarterRadius movement depth ≤ rootDiameter :=
+  have movementLe : quarterRadius movement depth ≤ rootDiameter :=
     spatialBound.le.trans (Fraction.Order.Basic.min_le_left _ _)
   refine
     { error := error
@@ -144,7 +148,7 @@ unchanged; neither finite search nor numerical preparation runs again.
 @[expose] def atTarget
     (budget : SpatialBudget target movement taylorWeight errorWeight preparedScale denominatorLower preparationDepth)
     (next : Fraction.Rational)
-    (taylorPaid : taylorWeight * Geometric.Basic.quarterRadius movement budget.depth ≤ next / 3)
+    (taylorPaid : taylorWeight * quarterRadius movement budget.depth ≤ next / 3)
     (errorPaid : errorWeight * budget.error ≤ next / 3) :
     SpatialBudget next movement taylorWeight errorWeight preparedScale denominatorLower preparationDepth :=
   { error := budget.error
@@ -161,7 +165,7 @@ unchanged; neither finite search nor numerical preparation runs again.
 /-- Retaining the original target preserves the entire original spatial budget, including all numerical caches. -/
 theorem atTarget_self
     (budget : SpatialBudget target movement taylorWeight errorWeight preparedScale denominatorLower preparationDepth)
-    (taylorPaid : taylorWeight * Geometric.Basic.quarterRadius movement budget.depth ≤ target / 3)
+    (taylorPaid : taylorWeight * quarterRadius movement budget.depth ≤ target / 3)
     (errorPaid : errorWeight * budget.error ≤ target / 3) : budget.atTarget target taylorPaid errorPaid = budget := by
   cases budget
   rfl

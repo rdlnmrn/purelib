@@ -25,14 +25,14 @@ public section
 theorem clamp_inside (value : Rational) : 0 ≤ clamp value ∧ clamp value ≤ 1 := by
   by_cases lower : value ≤ 0
   · unfold clamp
-    rewrite [if_pos lower]
+    rewrite [ite_eq_left lower]
     exact ⟨Order.Basic.le_refl _, (by decide +kernel)⟩
   · by_cases upper : 1 ≤ value
     · unfold clamp
-      rewrite [if_neg lower, if_pos upper]
+      rewrite [ite_eq_right lower, ite_eq_left upper]
       exact ⟨(by decide +kernel), Order.Basic.le_refl _⟩
     · unfold clamp
-      rewrite [if_neg lower, if_neg upper]
+      rewrite [ite_eq_right lower, ite_eq_right upper]
       exact ⟨(Order.Basic.le_total 0 value).resolve_right lower,
         (Order.Basic.le_total value 1).resolve_right upper⟩
 
@@ -41,15 +41,15 @@ theorem clamp_eq {value : Rational} (inside : 0 ≤ value ∧ value ≤ 1) : cla
   by_cases lower : value ≤ 0
   · have same : value = 0 := lower.antisymm inside.1
     unfold clamp
-    rewrite [if_pos lower]
+    rewrite [ite_eq_left lower]
     exact same.symm
   · by_cases upper : 1 ≤ value
     · have same : value = 1 := inside.2.antisymm upper
       unfold clamp
-      rewrite [if_neg lower, if_pos upper]
+      rewrite [ite_eq_right lower, ite_eq_left upper]
       exact same.symm
     · unfold clamp
-      rewrite [if_neg lower, if_neg upper]
+      rewrite [ite_eq_right lower, ite_eq_right upper]
       rfl
 
 end
@@ -60,7 +60,7 @@ private theorem ordered_difference {left right : Rational} (ordered : left ≤ r
   by_cases rightLow : right ≤ 0
   · have leftLow : left ≤ 0 := ordered.trans rightLow
     unfold clamp
-    rewrite [if_pos rightLow, if_pos leftLow, show (0 - 0 : Rational) = 0 by ring1]
+    rewrite [ite_eq_left rightLow, ite_eq_left leftLow, show (0 - 0 : Rational) = 0 by ring1]
     exact ⟨Order.Basic.le_refl _, Order.Arithmetic.sub_nonneg_direct ordered⟩
   · by_cases leftLow : left ≤ 0
     · have widening : right ≤ right - left :=
@@ -68,27 +68,27 @@ private theorem ordered_difference {left right : Rational} (ordered : left ≤ r
           (Order.Arithmetic.sub_le_sub_left_direct leftLow right)
       by_cases rightHigh : 1 ≤ right
       · unfold clamp
-        rewrite [if_neg rightLow, if_pos rightHigh, if_pos leftLow,
+        rewrite [ite_eq_right rightLow, ite_eq_left rightHigh, ite_eq_left leftLow,
           show (1 - 0 : Rational) = 1 by ring1]
         exact ⟨(by decide +kernel), rightHigh.trans widening⟩
       · unfold clamp
-        rewrite [if_neg rightLow, if_neg rightHigh, if_pos leftLow,
+        rewrite [ite_eq_right rightLow, ite_eq_right rightHigh, ite_eq_left leftLow,
           show right - 0 = right by ring1]
         exact ⟨(Order.Basic.le_total 0 right).resolve_right rightLow, widening⟩
     · by_cases leftHigh : 1 ≤ left
       · have rightHigh : 1 ≤ right := leftHigh.trans ordered
         unfold clamp
-        rewrite [if_neg rightLow, if_pos rightHigh, if_neg leftLow, if_pos leftHigh,
+        rewrite [ite_eq_right rightLow, ite_eq_left rightHigh, ite_eq_right leftLow, ite_eq_left leftHigh,
           show (1 - 1 : Rational) = 0 by ring1]
         exact ⟨Order.Basic.le_refl _, Order.Arithmetic.sub_nonneg_direct ordered⟩
       · by_cases rightHigh : 1 ≤ right
         · unfold clamp
-          rewrite [if_neg rightLow, if_pos rightHigh, if_neg leftLow, if_neg leftHigh]
+          rewrite [ite_eq_right rightLow, ite_eq_left rightHigh, ite_eq_right leftLow, ite_eq_right leftHigh]
           exact ⟨Order.Arithmetic.sub_nonneg_direct
             ((Order.Basic.le_total left 1).resolve_right leftHigh),
             Order.Arithmetic.sub_le_sub_right_direct rightHigh left⟩
         · unfold clamp
-          rewrite [if_neg rightLow, if_neg rightHigh, if_neg leftLow, if_neg leftHigh]
+          rewrite [ite_eq_right rightLow, ite_eq_right rightHigh, ite_eq_right leftLow, ite_eq_right leftHigh]
           exact ⟨Order.Arithmetic.sub_nonneg_direct ordered, Order.Basic.le_refl _⟩
 
 public section

@@ -1,7 +1,5 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
-
 section
 @[expose] public section
 

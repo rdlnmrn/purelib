@@ -9,7 +9,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -62,15 +61,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 10: the median triangle
-
-All three midpoint sides are retained as displayed lines.  Their distinctness,
-parallelism, and non-nullity are proved explicitly, so the final similarity
-statement is a finite triple of spread equalities over any explicit field of
-characteristic different from two.
--/
 
 namespace Purelib.Geometry.Triangles.Medial.Basic
 

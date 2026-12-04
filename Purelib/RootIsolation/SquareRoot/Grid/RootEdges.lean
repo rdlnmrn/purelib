@@ -17,8 +17,6 @@ import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 public import Purelib.Riemann.RootContinuation.RootPathTransport
 public import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path

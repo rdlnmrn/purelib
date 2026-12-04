@@ -1,8 +1,6 @@
 module
 public import Purelib.Geometry.Coordinates.Polar.Squared
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -14,7 +12,7 @@ open Purelib
 open Purelib.Geometry.Coordinates.Polar.Squared
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Appendix A: rational polar equations of curves

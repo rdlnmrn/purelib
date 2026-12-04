@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -38,7 +37,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.EnergyRequest
@@ -156,11 +154,11 @@ private theorem reverse_trace (branch : HyperellipticReciprocal.originOrder curv
       rw [ih chain.2, chain.1, head.chart_eq]
       have firstValue : head.first.chartValue = capSample.primitive.value.eval head.first.root.coordinate := by
         have value := head.first.chart_eq
-        rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+        rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
         exact value
       have lastValue : head.last.chartValue = capSample.primitive.value.eval head.last.root.coordinate := by
         have value := head.last.chart_eq
-        rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+        rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
         exact value
       rw [← firstValue, ← lastValue, show head.first.chartValue + (head.last.chartValue - head.first.chartValue) =
         head.last.chartValue by ring1]
@@ -184,7 +182,7 @@ theorem reversed_chart_area (evaluated : Evaluation charts original stage)
   have firstValue : evaluated.vertices.first.chartValue = capSample.primitive.value.eval
     evaluated.vertices.first.root.coordinate := by
     have value := evaluated.vertices.first.chart_eq
-    rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+    rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
     exact value
   rw [← firstValue, IncrementArea.traceArea_eq, ← evaluated.vertices.path.chart.area_eq,
     ← evaluated.vertices.path.chart.total_eq, evaluated.vertices.path.chart_total, BoundaryRibbon.area_sub_self_right]

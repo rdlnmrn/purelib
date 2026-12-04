@@ -20,7 +20,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Taylor
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -499,7 +499,7 @@ public theorem mul_self_pos {value : Int} (nonzero : value ≠ 0) : 0 < value * 
 
 end Purelib.Data.Int.Order
 
-@[expose] public section
+public section
 
 /-!
 # Casts and order for canonical fractions

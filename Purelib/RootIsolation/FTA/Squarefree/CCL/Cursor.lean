@@ -22,7 +22,6 @@ public import Purelib.RootIsolation.FTA.Squarefree.Approximation
 import Mathlib.Algebra.Ring.Defs
 public import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -51,7 +50,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free box/CCL finite FTA interface

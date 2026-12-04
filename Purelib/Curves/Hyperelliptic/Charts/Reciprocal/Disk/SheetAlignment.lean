@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOver
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -46,7 +45,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ComparisonBounds
@@ -72,9 +70,8 @@ section
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -404,10 +401,10 @@ The reciprocal differential supplies the retained monomial factor. The same
 initial comparison bit negates both the primitive and inverse in the flipped branch. -/
 theorem primitive_derivative (alignment : RegularAlignment
   sample) (point : Gaussian) :
-    (Derivative.derivative alignment.primitive).eval point =
+    (Dense.Derivative.derivative alignment.primitive).eval point =
       -(point ^ (HyperellipticReciprocal.reversedDifferential differential).exponent) *
         (if alignment.first.flip then -capSample.inverse.value.eval point else capSample.inverse.value.eval point) := by
-  have canonical : (Derivative.derivative capSample.primitive.value).eval point =
+  have canonical : (Dense.Derivative.derivative capSample.primitive.value).eval point =
       -(point ^ (HyperellipticReciprocal.reversedDifferential differential).exponent) * capSample.inverse.value.eval
         point := by
     rw [← GCD.derivative, capSample.primitive.derivative_eq, capSample.coefficient_eq, capSample.pulledInverse_eq]
@@ -417,10 +414,10 @@ theorem primitive_derivative (alignment : RegularAlignment
   rw [alignment.primitive_eq]
   cases alignment.first.flip
   · exact canonical
-  · change (Derivative.derivative (-capSample.primitive.value)).eval point =
+  · change (Dense.Derivative.derivative (-capSample.primitive.value)).eval point =
       -(point ^ (HyperellipticReciprocal.reversedDifferential differential).exponent) *
         (-capSample.inverse.value.eval point)
-    rw [Derivative.eval_derivative_neg, canonical]
+    rw [Dense.Derivative.eval_derivative_neg, canonical]
     ring1
 
 /-- This consumes the original cap-comparison coefficient, including its reciprocal orientation. The signed primitive
@@ -429,7 +426,7 @@ theorem coefficient_distance_le (alignment : RegularAlignment
   sample) (parameter : Coordinate)
     (between : edge.left.parameter ≤ parameter ∧ parameter ≤ edge.right.parameter) :
     Norm.Basic.normSq (sample.pullback.coefficient.eval (parent.edge.point parameter)⁻¹ -
-      (Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
+      (Dense.Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
       6 * (sample.retained.inverse.bound + quarterRadius (1 / 256) index) *
         Norm.Basic.normSq (sample.retained.inverse.value.eval (parent.edge.point parameter)⁻¹) :=
           by
@@ -464,9 +461,9 @@ actual inverse arc. -/
 theorem derivative_distance_le (alignment : RegularAlignment
   sample) (parameter : Coordinate)
     (between : edge.left.parameter ≤ parameter ∧ parameter ≤ edge.right.parameter) :
-    Norm.Basic.normSq ((Derivative.derivative sample.pullback.value).eval (parent.edge.point
+    Norm.Basic.normSq ((Dense.Derivative.derivative sample.pullback.value).eval (parent.edge.point
       parameter)⁻¹ -
-      (Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
+      (Dense.Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
       2 * (quarterRadius comparison.disk.scale index +
         6 * (sample.retained.inverse.bound + quarterRadius (1 / 256) index) *
           Norm.Basic.normSq (sample.retained.inverse.value.eval (parent.edge.point parameter)⁻¹))
@@ -480,9 +477,9 @@ geometric request schedule as the original local cap comparison, independently o
 theorem derivative_error (alignment : RegularAlignment
   sample) (parameter : Coordinate)
     (between : edge.left.parameter ≤ parameter ∧ parameter ≤ edge.right.parameter) :
-    Norm.Basic.normSq ((Derivative.derivative sample.pullback.value).eval (parent.edge.point
+    Norm.Basic.normSq ((Dense.Derivative.derivative sample.pullback.value).eval (parent.edge.point
       parameter)⁻¹ -
-      (Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
+      (Dense.Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
       quarterRadius
         (2 * (comparison.disk.scale + 6 * (cell.model.bound + 1 / 256) * comparison.disk.inverseUpper)) index := by
   have boundary := data.boundary.point ⟨edge.left.inside.1.trans between.1, between.2.trans edge.right.inside.2⟩

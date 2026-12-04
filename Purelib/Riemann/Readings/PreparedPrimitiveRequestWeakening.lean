@@ -18,7 +18,7 @@ import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Rat.Fraction.Order.Basic

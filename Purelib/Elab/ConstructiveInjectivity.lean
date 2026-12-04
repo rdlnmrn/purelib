@@ -10,9 +10,9 @@ Lean.Meta.Injective implementation, replacing proposition equality with Iff
 and omitting the simplifier's proposition-equality registration.
 -/
 
--- Generated theorem splitters retain the original expression datatype in the normal phase.
+-- The certificate builder and its generated matchers inspect the original expression datatype.
 import Lean.Expr
-import Purelib.Data.Nat.Subtraction
+import Init.Data.Nat.Basic
 public meta import Lean.Elab.Command
 -- The public command retains the original constructor-name and optParam builders.
 public meta import Lean.Meta.Injective
@@ -43,18 +43,6 @@ its constructors, computational fields or executable operations.
 namespace Purelib.Elab.ConstructiveInjectivity
 
 open Lean Elab Command Meta
-
-/-- Assemble a right-associated conjunction of the displayed field relations.
-
-An empty array supplies no constructor injectivity API, matching the original
-compiler's treatment of constructors without relevant nonproof fields. -/
-private meta def conjunction? (relations : Array Expr) : Option Expr := Id.run do
-  if relations.isEmpty then
-    return none
-  let mut result := relations.back!
-  for relation in relations.reverse[1...*] do
-    result := mkApp2 (mkConst ``And) relation result
-  return some result
 
 /-- Compare corresponding original nonproof fields by equality or heterogeneous equality.
 
@@ -91,15 +79,11 @@ private meta def withAccessibleArguments (arguments : Array Expr) (action : Meta
       context := context.setUserName declaration.fvarId name
   withLCtx' context action
 
-open Purelib.Data.Nat in
-set_option backward.match.sparseCases false in
 /-- Construct an original constructor's implication or equivalence certificate type.
 
 Fields occurring in the constructor's result type or the types of its indices
 are shared between the two applications. Remaining dependent fields are
-introduced in their original order, with the compiler's original binder choices.
-Ordinary case splitting retains these expression cases without sparse bitmask
-discriminator certificates. -/
+introduced in their original order, with the compiler's original binder choices. -/
 private meta def certificateType? (constructor : ConstructorVal) (equivalence : Bool) :
     MetaM (Option Expr) := do
   let levels := constructor.levelParams.map mkLevelParam
@@ -109,7 +93,9 @@ private meta def certificateType? (constructor : ConstructorVal) (equivalence : 
       let finish (right newRight : Array Expr) : MetaM (Option Expr) := do
         let constructorExpression := mkAppN (mkConst constructor.name levels) parameters
         let equality ← mkEq (mkAppN constructorExpression left) (mkAppN constructorExpression right)
-        let some relations := conjunction? (← fieldRelations left right) | return none
+        let relations ← fieldRelations left right
+        if relations.isEmpty then return none
+        let relations := mkAndN relations.toList
         let context ← getLCtx
         let result := if equivalence then mkIff equality relations else
           mkForall (unusedBinderName context `x) .default equality (relations.liftLooseBVars 0 1)
@@ -134,7 +120,7 @@ private meta def certificateType? (constructor : ConstructorVal) (equivalence : 
         all_goals
           exact (Nat.sub_succ left.size index).symm ▸
             Nat.pred_lt (Nat.ne_of_gt
-              (Subtraction.sub_pos_of_lt bound))
+              (Nat.sub_pos_of_lt bound))
       if equivalence then
         introduceRight 0 type #[] #[]
       else
@@ -157,14 +143,11 @@ private meta def implicationProof (constructor : Name) (type : Expr) : MetaM Exp
           throwError "could not identify a constructor field for `{constructor}`"
     mkLambdaFVars arguments goal
 
-set_option backward.match.sparseCases false in
 /-- Prove both directions of the original constructor's field equivalence.
 
 The forward direction consumes the generated implication. The reverse
 substitutes the original Eq and HEq field identities in their dependency
-order, then closes equality of the same constructors by kernel reflexivity.
-Ordinary case splitting handles the expression and proof-goal branches without
-retaining sparse bitmask discriminator certificates. -/
+order, then closes equality of the same constructors by kernel reflexivity. -/
 private meta def equivalenceProof (constructor : ConstructorVal) (type : Expr) : MetaM Expr :=
   forallTelescopeReducing type fun arguments target => do
     let goal ← mkFreshExprSyntheticOpaqueMVar target
@@ -188,14 +171,11 @@ private meta def equivalenceProof (constructor : ConstructorVal) (type : Expr) :
     reverse.refl
     mkLambdaFVars arguments goal
 
-set_option backward.match.sparseCases false in
 /-- Add one opaque constructor certificate under its original mathematical name.
 
 The datatype's original visibility and universe parameters are retained.
 The certificate is kernel checked, documented and left without simplifier
-registration, whose generated proposition equality would require propext.
-Ordinary case splitting handles the optional field relation without retaining
-sparse bitmask discriminator certificates. -/
+registration, whose generated proposition equality would require propext. -/
 private meta def emitCertificate (constructor : ConstructorVal) (equivalence : Bool)
     (origin : Syntax) : MetaM Unit := do
   let name := if equivalence then mkInjectiveEqTheoremNameFor constructor.name
@@ -266,5 +246,13 @@ meta def elabConstructiveInjectivity : CommandElab := fun stx => do
         throw exception
 
 end
+
+-- Preserve the elaborator's actual phase for its locally generated matchers
+-- and related helpers. The generated constructor certificates belong to the
+-- modules invoking the command and retain their original mathematical phase.
+run_cmd do
+  let env ← getEnv
+  for (name, _) in env.constants.map₂.toList do
+    modifyEnv fun current => markMeta (setDeclMeta current name) name
 
 end Purelib.Elab.ConstructiveInjectivity

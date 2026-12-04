@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Localization
-import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

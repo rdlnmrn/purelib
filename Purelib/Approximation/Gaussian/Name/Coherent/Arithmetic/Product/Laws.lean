@@ -13,7 +13,6 @@ public import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Sequence
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws

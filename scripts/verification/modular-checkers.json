@@ -1,0 +1,36 @@
+{
+  "checkers": {
+    "con-leche": {
+      "repository": "https://github.com/leanprover/con-leche.git",
+      "revision": "cfa7cd1dff6631e28da0d7b72feae9334cce297b",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "patch-sha256": "9783395d6dd7a14fd2bdacb77590de9cef7a504ebb00071517560c639841868c",
+      "extra-patches": [
+        {
+          "file": "con-leche-io-cache.patch",
+          "sha256": "f7ab42d8f10adef718f6ace93625363d1d389417afd26f435064e6babc5bf36b"
+        }
+      ]
+    },
+    "con-ron": {
+      "repository": "https://github.com/leanprover/con-ron.git",
+      "revision": "87e353af060838482558421919b3f1bc79ab6ff6",
+      "toolchain": "1.95.0",
+      "patch-sha256": "0c94a59d77551e099b5428551c1b4496bf3702323e682af664ed9cfda3626420",
+      "extra-patches": [
+        {
+          "file": "con-ron-io-cache.patch",
+          "sha256": "e4874a3cd819457a23aee2f1569da2e8433119824cbe721cbc131668b69737a8"
+        }
+      ]
+    }
+  },
+  "nat-pins": {
+    "variant": "leanprover-lean4-v4.37.0-rc1",
+    "pinner-base": "leanprover-lean4-nightly-nightly-2026-11-16",
+    "toolchain": "leanprover/lean4:v4.37.0-rc1",
+    "variant-sha256": "d74cca4f6eba01834938de14e4387c24aecf076a932ce332573da7ad65b233b7",
+    "rust-dump-sha256": "be31863d08eed7bd0fc6209de5556ba927b54aef4728f0d3f0499bae26e2f057",
+    "loader-prelude": "leanprover-lean4-v4.36.0.prelude.ndjson"
+  }
+}

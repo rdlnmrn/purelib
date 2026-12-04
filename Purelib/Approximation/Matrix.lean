@@ -15,7 +15,6 @@ import Purelib.LinearAlgebra.Matrix.Schur
 import Purelib.LinearAlgebra.Vector.Dot
 import Init.Data.Fin.Basic
 import Init.Prelude
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.LinearAlgebra.Matrix.Inverse.Scaled

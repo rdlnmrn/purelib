@@ -31,7 +31,7 @@ open Purelib.Polynomial
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
 /-! Original canonical connectors on the enlarged root bank. The two
 reversals in the left-then-top route are cancelled as finite lifted words,
@@ -79,7 +79,7 @@ theorem Window.resplit_reverse_connect_comparison {box : Box} (window :
           last) _
   let middle : FromStates.ContainsVertex original (Gaussian.Components.Basic.point box.xLower
     box.yUpper) := ⟨first.1, last.2⟩
-  rw [AxisChainCoherence.horizontalWalk_decreasing window.x window.top,
+  rw (config := {transparency := .default}) [AxisChainCoherence.horizontalWalk_decreasing window.x window.top,
     AxisChainCoherence.verticalWalk_decreasing window.y window.left,
     Walks.Walk.reverse_append]
   erw [included.resplit_append _ _ middle last, WindowBoundary.Window.northEast,

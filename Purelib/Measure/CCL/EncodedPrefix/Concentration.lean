@@ -9,12 +9,8 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.CCL.Cylinder.Concentration.Squared
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -72,17 +68,7 @@ end Purelib.Measure.CCL.EncodedPrefix
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite iid sampling certificates from CCL encoder cylinders
-
-A squared-sensitive probe on one finite CCL cylinder has an explicit rational
-variance budget.  Substituting that budget into the constructive Chebyshev
-sample-count request yields a finite iid sample-mean deviation certificate.
-For an actual encoder run, every quantity in the request is executable.
--/
 
 namespace Purelib.Measure.CCL.EncodedPrefix
 
@@ -109,7 +95,5 @@ theorem encodedProbeVarianceBudget_nonnegative
   Fraction.Order.Arithmetic.mul_nonneg_direct factorNonnegative
     (Approximation.CCL.Cylinder.cylinderSpread_nonneg _)
 end Purelib.Measure.CCL.EncodedPrefix
-
-end
 
 end

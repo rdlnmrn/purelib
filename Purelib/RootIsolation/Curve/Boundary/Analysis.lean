@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Evaluation.Decision
 public import Purelib.RootIsolation.Curve.Chart.Analysis
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -131,20 +130,6 @@ constructive_injectivity AnalyzedBoundary
           outcome := .universal zero }
 
 end Purelib.RootIsolation.Curve.Boundary
-
-/-!
-# Finite dispatch through initial CCL boundary ownership
-
-One persistent controller step first separates the current box from the
-single affine pole of its decoder matrix, then removes the bounded set of
-rational terminals, and finally inspects the current nonterminal child
-formula.  It either executes a box-stable strict-sign/equality-owned step or
-retains the first genuinely parameterized Hermitian boundary with its
-analysis and a uniform positive decoder-denominator margin.  Universal zero
-boundaries are discharged structurally, and finite zero sets are exhausted
-by a bounded form-cache loop.  Coupling the remaining curve events to the
-persistent sample provider remains.
--/
 
 namespace Purelib.RootIsolation.Curve.Boundary.Analysis
 

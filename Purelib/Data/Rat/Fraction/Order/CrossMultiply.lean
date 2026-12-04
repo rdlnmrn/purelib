@@ -7,7 +7,7 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Generated sample certificates for the horizontal quartic connector

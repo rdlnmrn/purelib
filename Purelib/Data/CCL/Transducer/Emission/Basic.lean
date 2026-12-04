@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Data.CCL.Transducer.Mode.Basic
 public import Purelib.Data.List.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 section
 @[expose] public section

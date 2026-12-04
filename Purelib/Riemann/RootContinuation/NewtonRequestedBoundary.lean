@@ -55,7 +55,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryReq
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
 import Purelib.Polynomial.Dense.Basic

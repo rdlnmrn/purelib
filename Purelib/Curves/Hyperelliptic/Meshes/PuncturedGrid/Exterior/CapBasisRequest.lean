@@ -2,41 +2,28 @@ module
 import Purelib.Algebra.NatCast
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds
 public import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Approximation
 
@@ -100,7 +87,7 @@ structure RegularBasisRequest {polynomials :
   /-- The actual depth meets the supplied floor. -/ minimum_le : minimum ≤ depth
   /-- The cached squared mesh-diameter ceiling. -/ distance : Fraction.Rational
   /-- The distance is the original quarter-power radius with scale sixty-four. -/ distance_eq : distance =
-    Basic.quarterRadius 64 depth
+    quarterRadius 64 depth
   /-- The retained mesh-distance ceiling is positive. -/ distance_positive : 0 < distance
   /-- The original Taylor remainder times the retained distance fits the squared surface tolerance. -/ taylor :
     bounds.remainder * distance ≤ tolerance.epsilon^2
@@ -127,15 +114,15 @@ and complete error bound. -/
     bounds.coefficient_nonnegative (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide +kernel)
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count))) positive
   let depth := Search.firstQuarterBelow (64 * bounds.remainder) minimum (tolerance.epsilon^2)
-  let distance := Basic.quarterRadius 64 depth
-  have distancePositive : 0 < distance := Basic.quarterRadius_pos (by decide +kernel) depth
+  let distance := quarterRadius 64 depth
+  have distancePositive : 0 < distance := quarterRadius_pos (by decide +kernel) depth
   have taylor : bounds.remainder * distance ≤ tolerance.epsilon^2 := by
     have bound := (Search.firstQuarterBelow_accurate (64 * bounds.remainder)
       (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide +kernel) bounds.remainder_nonnegative) minimum _
       (Fraction.Order.Arithmetic.pow_pos_direct tolerance.positive 2)).le
-    have equal : bounds.remainder * distance = Basic.quarterRadius (64 * bounds.remainder) depth :=
+    have equal : bounds.remainder * distance = quarterRadius (64 * bounds.remainder) depth :=
       by
-      simp only [distance, Basic.quarterRadius_eq_mul_pow]
+      simp only [distance, quarterRadius_eq_mul_pow]
       ring1
     exact equal.trans_le bound
   let total := 128 * (count : Fraction.Rational) * (2 * bounds.coefficient + 3) * tolerance.epsilon
@@ -153,7 +140,7 @@ variable {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
   count target minimum) (depth : Nat)
     (later : request.depth ≤ depth) : RegularBasisRequest
       bounds count target minimum := by
-  let distance := Basic.quarterRadius 64 depth
+  let distance := quarterRadius 64 depth
   have smaller : distance ≤ request.distance := by
     rw [request.distance_eq]
     exact quarterRadius_antitone (by decide +kernel) later
@@ -163,7 +150,7 @@ variable {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
     minimum_le := request.minimum_le.trans later
     distance := distance
     distance_eq := rfl
-    distance_positive := Basic.quarterRadius_pos (by decide +kernel) depth
+    distance_positive := quarterRadius_pos (by decide +kernel) depth
     taylor := (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct smaller bounds.remainder_nonnegative).trans
       request.taylor }
 
@@ -171,7 +158,7 @@ variable {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
 theorem face_count_cancel (request : RegularBasisRequest
   bounds count target minimum) : ((2 * 4^request.depth : Nat) : Fraction.Rational) * request.distance = 128 := by
   rw [request.distance_eq]
-  simp only [NatCast.mul, NatCast.pow, Nat.cast_ofNat, Basic.quarterRadius, -eq_self, -iff_self]
+  simp only [NatCast.mul, NatCast.pow, Nat.cast_ofNat, quarterRadius, -eq_self, -iff_self]
   calc
     _ = 2 * ((64 / (4 : Fraction.Rational)^request.depth) * (4 : Fraction.Rational)^request.depth) := by ring1
     _ = _ := by rw [Fraction.Field.div_mul_cancel_of_ne _ _ (Fraction.Order.Arithmetic.pow_pos_direct (by decide)

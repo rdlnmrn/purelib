@@ -9,11 +9,9 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual.Nearby
 import Purelib.Polynomial.Winding.Box.Residual.Nearby
 public import Purelib.RootIsolation.State.Raw
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -29,7 +27,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free degree-sharp maximality

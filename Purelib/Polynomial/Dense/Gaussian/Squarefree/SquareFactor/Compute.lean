@@ -185,7 +185,7 @@ theorem squarefree_decomposition_length (polynomial : Basic.CanonicalCoefficient
   · rename_i common outcome
     unfold Decision.squarefreeOutcome Coprime.Decision.coprimeOutcome
       at outcome
-    rw [dif_pos degreeZero] at outcome
+    rw [dite_eq_left degreeZero] at outcome
     cases outcome
 
 /-- Constants retain their entire scalar as the reduced radicand. -/
@@ -248,7 +248,7 @@ theorem reduce_preserves_squarefree (polynomial : Basic.CanonicalCoefficients.Co
   · have preprocessing : Decomposition.Compute.preprocess polynomial =
         .constant nonzero degreeZero := by
       unfold Decomposition.Compute.preprocess
-      rw [dif_neg notZero, dif_pos degreeZero]
+      rw [dite_eq_right notZero, dite_eq_left degreeZero]
     rw [reduce, preprocessing]
     exact ⟨rfl, rfl⟩
   · have normalizedNonzero : polynomial.normalize.isZero = false := by
@@ -260,7 +260,7 @@ theorem reduce_preserves_squarefree (polynomial : Basic.CanonicalCoefficients.Co
     have preprocessing : Decomposition.Compute.preprocess polynomial =
         .positive ⟨nonzero, Nat.pos_of_ne_zero degreeZero, decomposition⟩ := by
       unfold Decomposition.Compute.preprocess
-      rw [dif_neg notZero, dif_neg degreeZero]
+      rw [dite_eq_right notZero, dite_eq_right degreeZero]
     rw [reduce, preprocessing]
     have length := squarefree_decomposition_length polynomial.normalize
       (Basic.DensePolynomial.normalize_normalize polynomial) normalizedNonzero positive squarefree

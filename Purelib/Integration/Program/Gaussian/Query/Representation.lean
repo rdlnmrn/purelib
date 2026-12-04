@@ -146,13 +146,11 @@ same scalar formulas and original source-index map. -/
   ball_eq := by
     intro state
     change BallData.ofBall ((process.ball state).sub (Enclosure.Ball.point shift)) = _
-    rw [← BallData.translate_ofBall, representation.ball_eq]
-    rfl
+    rewrite [← BallData.translate_ofBall]
+    exact congrArg (fun data => data.translate shift) (representation.ball_eq state)
   refine_eq := by
     intro state target positive
-    change representation.index (process.refine state (target / 4) _) = _
-    rw [representation.refine_eq]
-    rfl
+    exact representation.refine_eq state (target / 4) _
 
 /-- Retain the exact representation after multiplying the original process and recipe by the supplied Gaussian factor.
 
@@ -179,7 +177,8 @@ accuracy targets agree at the same original process states. -/
     intro state target positive
     change representation.index (process.refine state.2
       (target / (target + (4 * (Norm.Basic.normSq factor + process.centerBound) + 2))) _) = _
-    rw [representation.refine_eq, representation.bound_eq]
+    refine (representation.refine_eq state.2 _ _).trans ?_
+    rewrite [representation.bound_eq]
     dsimp only [Process.Recipe.refine, Process.Recipe.sourceTarget,
       Process.Recipe.scaled]
     rw [Basic.Canonical.Norm.Comparison.normSqFromReduced_eq]
@@ -262,7 +261,8 @@ bound, cached center bound and original refinement-target formula. -/
       ((target * (apart.lowerSq * apart.lowerSq)) / (4 * (Norm.Basic.normSq numerator +
         process.centerBound +
         1))) _) = _
-    rw [representation.refine_eq, representation.bound_eq]
+    refine (representation.refine_eq state.2 _ _).trans ?_
+    rewrite [representation.bound_eq]
     dsimp only [Process.Recipe.refine, Process.Recipe.sourceTarget,
       Process.Recipe.divided]
     rw [Basic.Canonical.Norm.Comparison.normSqFromReduced_eq]

@@ -3,8 +3,8 @@ module
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Jet
 public import Purelib.Integration.CertifiedProgram.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # The retained origin reciprocal times the same closed principal programme -/
 
 public section
@@ -86,29 +86,29 @@ theorem source_sample (index : Nat) (actual : CertifiedProgram.Observation.Sourc
 def targets (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box) :
     CertifiedProgram.Observation.Targets source.val.1 :=
   fun _ actual => Readings.Jets.principalTarget cached jetBounds
-    (Basic.quarterRadius 1 actual.val.model.2.1.val.model.1)
+    (quarterRadius 1 actual.val.model.2.1.val.model.1)
 
 /-- Every target computed from the same retained logarithmic cache is strictly positive. -/
 theorem targets_positive (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box)
     (index : Nat) (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
     0 < targets logarithmic parameterCached polar regular source cached jetBounds index actual :=
-  Readings.Jets.principalTarget_positive cached jetBounds nonzero (Basic.quarterRadius_pos (by decide) _)
+  Readings.Jets.principalTarget_positive cached jetBounds nonzero (quarterRadius_pos (by decide) _)
 
 /-- The actual retained logarithmic depth makes its reciprocal target pay the original requested geometric stage. -/
 theorem targets_bounded (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box)
     (index : Nat) (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
     targets logarithmic parameterCached polar regular source cached jetBounds index actual ≤
-      Basic.quarterRadius 1 index :=
+      quarterRadius 1 index :=
   (Readings.Jets.principalTarget_le cached jetBounds nonzero
-    (Basic.quarterRadius_pos (by decide) _)).trans
-      (Basic.quarterRadius_antitone (by decide)
+    (quarterRadius_pos (by decide) _)).trans
+      (quarterRadius_antitone (by decide)
         (source_depth_ge logarithmic parameterCached polar regular source index actual))
 
 /-- The computed reciprocal target reads the same displayed whole cache's actual retained logarithmic depth. -/
 theorem targets_value (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box)
     (index : Nat) (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
     targets logarithmic parameterCached polar regular source cached jetBounds index actual =
-      Readings.Jets.principalTarget cached jetBounds (Basic.quarterRadius 1 actual.val.model.2.1.val.model.1) :=
+      Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 actual.val.model.2.1.val.model.1) :=
   (rfl)
 
 /-- Build the actual origin-weighted principal programme and its retained logarithmic output comparison.

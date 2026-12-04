@@ -21,7 +21,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 public import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Tactic.QuotientFreeOmega

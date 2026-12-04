@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.GaussianInt.Embedding
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Data.GaussianInt.Nearest
@@ -9,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Tactic.Ring
 import Purelib.Algebra.NatCast

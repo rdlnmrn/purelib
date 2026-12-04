@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quaternion.Projective.Basic
 public import Purelib.Algebra.Quaternion.Projective.UnitObstruction
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Geometry.Rotations.Projective.Action
 import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector

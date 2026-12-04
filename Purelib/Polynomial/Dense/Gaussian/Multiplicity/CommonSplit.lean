@@ -10,13 +10,9 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Factors
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Ring.Defs
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.GCD
 
 open Purelib.Polynomial.Dense.Gaussian.Coprime.Basic (CoprimeCertificate)

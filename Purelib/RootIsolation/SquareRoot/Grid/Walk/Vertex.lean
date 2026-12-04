@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.FromStates

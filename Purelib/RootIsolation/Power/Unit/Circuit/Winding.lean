@@ -3,7 +3,6 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.RootIsolation.Power.Unit.Chain.Rotation
@@ -25,6 +24,7 @@ open Purelib.RootIsolation.Power.Unit.Chain.Basic (UnitChain)
 open Purelib
 
 open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate (coordinatePolynomial)
 
 open Purelib.RootIsolation
 
@@ -55,11 +55,11 @@ of the repository's raw winding. -/
 theorem unitQuarterChain_raw_eq_one
     (quarter : Geometry.Gaussian.UnitCircle.Quarter.UnitCircuitQuarter) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) :
-    Winding.Polygon.Basic.chainRaw Dense.Gaussian.Monomial.Coordinate.coordinatePolynomial
+    Winding.Polygon.Basic.chainRaw coordinatePolynomial
         (Vertex.unitCircuitVertex quarter degree degreeAtLeastTwo 0).value
         (Chain.unitQuarterChain quarter degree degreeAtLeastTwo).vertices = 1 := by
   have identity :
-      Winding.Polygon.Basic.chainRaw Dense.Gaussian.Monomial.Coordinate.coordinatePolynomial
+      Winding.Polygon.Basic.chainRaw coordinatePolynomial
           (Vertex.unitCircuitVertex quarter degree degreeAtLeastTwo 0).value
           (Chain.unitQuarterChain quarter degree degreeAtLeastTwo).vertices =
         UnitChain.rotationEndpointCorrection quarter
@@ -104,7 +104,7 @@ open Purelib.Data.Gaussian
 theorem unitQuarterChain_parameterRaw_eq_one
     (quarter : Geometry.Gaussian.UnitCircle.Quarter.UnitCircuitQuarter) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) :
-    UnitChain.parameterRaw Dense.Gaussian.Monomial.Coordinate.coordinatePolynomial
+    UnitChain.parameterRaw coordinatePolynomial
       (Chain.unitQuarterChain quarter degree degreeAtLeastTwo) = 1 :=
   unitQuarterChain_raw_eq_one quarter degree degreeAtLeastTwo
 end Purelib.RootIsolation.Power.Unit.Circuit.Winding
@@ -136,14 +136,25 @@ open Purelib.Data.Gaussian
 /-- The four retained quarter chains and equal-value connectors have total raw parameter winding exactly four. -/
 theorem unitCircuitChain_parameterRaw_eq_four
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
-    UnitChain.parameterRaw Dense.Gaussian.Monomial.Coordinate.coordinatePolynomial
+    UnitChain.parameterRaw coordinatePolynomial
       (Chain.unitCircuitChain degree degreeAtLeastTwo) = 4 := by
+  let count := Subdivision.unitCircuitStepCount degree degreeAtLeastTwo
+  let vertex quarter index := Vertex.unitCircuitVertex quarter degree degreeAtLeastTwo index
+  let joins := Join.unitCircuitQuarters_join degree degreeAtLeastTwo
+  have first : UnitChain.parameterRaw coordinatePolynomial
+        (Chain.unitCircuitFirstSecondJoin degree degreeAtLeastTwo) = 0 :=
+    @UnitChain.parameterRaw_equalValue degree degreeAtLeastTwo (vertex .first count) (vertex .second 0) joins.1
+  have second : UnitChain.parameterRaw coordinatePolynomial
+        (Chain.unitCircuitSecondThirdJoin degree degreeAtLeastTwo) = 0 :=
+    @UnitChain.parameterRaw_equalValue degree degreeAtLeastTwo (vertex .second count) (vertex .third 0) joins.2.1
+  have third : UnitChain.parameterRaw coordinatePolynomial
+        (Chain.unitCircuitThirdFourthJoin degree degreeAtLeastTwo) = 0 :=
+    @UnitChain.parameterRaw_equalValue degree degreeAtLeastTwo (vertex .third count) (vertex .fourth 0) joins.2.2.1
+  have fourth : UnitChain.parameterRaw coordinatePolynomial
+        (Chain.unitCircuitFourthFirstJoin degree degreeAtLeastTwo) = 0 :=
+    @UnitChain.parameterRaw_equalValue degree degreeAtLeastTwo (vertex .fourth count) (vertex .first 0) joins.2.2.2
   unfold Chain.unitCircuitChain
-  simp only [UnitChain.parameterRaw_append,
-    unitQuarterChain_parameterRaw_eq_one,
-    Chain.unitCircuitFirstSecondJoin, Chain.unitCircuitSecondThirdJoin,
-    Chain.unitCircuitThirdFourthJoin, Chain.unitCircuitFourthFirstJoin,
-    UnitChain.parameterRaw_equalValue]
+  simp only [UnitChain.parameterRaw_append, unitQuarterChain_parameterRaw_eq_one, first, second, third, fourth]
   decide
 end Purelib.RootIsolation.Power.Unit.Circuit.Winding
 
@@ -177,7 +188,7 @@ connector copies. -/
 theorem repeatedUnitCircuitParameterPolygon_windingFour
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (circuits : Nat) :
-    Winding.Polygon.Basic.closedRaw Dense.Gaussian.Monomial.Coordinate.coordinatePolynomial
+    Winding.Polygon.Basic.closedRaw coordinatePolynomial
         (Vertex.unitCircuitVertex .first degree degreeAtLeastTwo 0).value
         (UnitChain.liftParameterVertices
           ((Chain.unitCircuitChain degree degreeAtLeastTwo).repeatClosed circuits)) =

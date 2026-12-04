@@ -25,7 +25,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PointContacts
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -37,7 +36,6 @@ import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Integration.RectangularRefinementSigns
 import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.RootContinuation.RootOwnerFrames

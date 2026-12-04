@@ -1,0 +1,35 @@
+--- a/Lean/PrettyPrinter/Delaborator/Builtins.lean
++++ b/Lean/PrettyPrinter/Delaborator/Builtins.lean
+@@ -14,6 +14,7 @@
+ public import Lean.PrettyPrinter.Parenthesizer
+ meta import Lean.Parser.Command
+ meta import Lean.PrettyPrinter.Delaborator.DeclWithSig
++import Lean.ExtraModUses
+ 
+ public section
+ 
+@@ -1559,6 +1560,14 @@
+   For types in the signature, we want to be sure pi binder types are pretty printed.
+   -/
+   delabTy : DelabM Term := withOptions (pp.piBinderTypes.set · true) delab
++  /-- Follow the original binder type through hint or legacy annotation lenses. -/
++  delabAutoParamTy : DelabM Term := do
++    let e ← getExpr
++    match e with
++    | .mdata _ _ =>
++      if e.getAutoParamHint?.isSome then withMDataExpr delabTy
++      else withMDataExpr delabAutoParamTy
++    | _ => withAppFn <| withAppArg delabTy
+   /-
+   Similar to `delabBinders`, but does not uniquify binder names (since for named arguments we want to know the name),
+   and it always merges binder groups when possible.
+@@ -1614,7 +1623,8 @@
+             let val ← withAppArg delabTy
+             pure fun curIds => `(bracketedBinderF|($curIds* : $ty := $val))
+           else if let some (.const tacticDecl _) := d.getAutoParamTactic? then
+-            let ty ← withAppFn <| withAppArg delabTy
++            let ty ← delabAutoParamTy
++            recordExtraModUseFromDecl tacticDecl (isMeta := true)
+             let tacticSyntax ← ofExcept <| evalSyntaxConstant (← getEnv) (← getOptions) tacticDecl
+             pure fun curIds => `(bracketedBinderF|($curIds* : $ty := by $tacticSyntax))
+           else

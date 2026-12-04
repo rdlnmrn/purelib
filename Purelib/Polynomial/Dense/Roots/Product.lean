@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Dense.Roots.Bank
 public import Purelib.Polynomial.Dense.Multiplication.Laws
-import Purelib.Data.List.Replicate
 
 /-!
 # Original root-block products with simple factors

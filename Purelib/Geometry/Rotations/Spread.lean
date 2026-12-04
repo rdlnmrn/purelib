@@ -8,13 +8,11 @@ public import Purelib.Geometry.Rotations.Reflection
 public import Purelib.Geometry.Rotations.Cayley.Cap
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Coordinates3.Vector
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -28,7 +26,6 @@ open Purelib.Geometry.Rotations.Basic
 open Purelib.Geometry.Rotations.Reflection
 open Purelib.Geometry.Rotations.Cayley.Cap
 
-section
 @[expose] public section
 
 /-!
@@ -661,27 +658,8 @@ end Purelib.Geometry.Rotations.Spread
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Section 13.3: open problems
-
-Problem 68 is refuted as printed by the projection counterexample already
-recorded for Conjecture 52; its hardened unital five-parameter replacement is
-proved over the paper's primary rational field.  For Problem 69, the missing PDF glyph is the
-quadrance-class homomorphism `chi`, represented here by
-`RotationQuadranceClass.ofRotation`; the exact excluded affine quadric is
-`Q = -1`.  The executable finite enumerators and small-field regression
-tables live in `FiniteFieldCounting`.  Problems 70 and 71 retain the pointwise
-finite data and algebraic parts that follow from the preceding development;
-Problem 70's finitely generated subgroup clause is classified through exact
-arbitrary finite-word queries and its complete finite `chi` quotient;
-Problem 72 is completed by the constructive projective polarity in
-`ProjectiveDuality`.
--/
 
 namespace Purelib.Geometry.Rotations.Spread
 

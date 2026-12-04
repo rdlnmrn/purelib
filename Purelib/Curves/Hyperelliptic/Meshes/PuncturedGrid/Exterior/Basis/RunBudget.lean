@@ -2,7 +2,7 @@ module
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnedFra
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -42,7 +41,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceR
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -52,6 +50,7 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis
@@ -171,12 +170,12 @@ theorem resampling_paid (run : SourceRun acquired data)
         (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers)))
   have equal : 16 * (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope
     covers)^2 * refinement.width^2 =
-      Rational.Geometric.Basic.quarterRadius
+      quarterRadius
         (SourceRunRefinement.sourceRunScale 1
           (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers))
           refinement.depth := by
     rw [refinement.width_eq, SourceRuns.half_square,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow]
     unfold SourceRunRefinement.sourceRunScale
     simp only [-eq_self, -iff_self, Nat.cast_one, one_pow, mul_one]
     rfl

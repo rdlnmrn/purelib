@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
 import Purelib.Algebra.NatCast
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -44,7 +44,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianNormSqSum)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements_length)
 open Purelib.Integration.Path.Dyadic.DyadicAreaRefinement (dyadicIncrements_bounded)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus count : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {source :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus} {target : Coordinate}
@@ -68,7 +68,7 @@ open Purelib.Integration.Path.Dyadic in
 private theorem path_bounded (depth : Nat) {slope : Coordinate} :
     ∀ {parents : List (CenteredEdge curve source)} (requests : RequestedParents count target parents),
     PrimitiveSlopeBound slope requests → ∀ value ∈ dyadicPrimitivePath depth requests,
-      normSq value ≤ Geometric.Basic.quarterRadius slope depth
+      normSq value ≤ quarterRadius slope depth
   | _, .nil, _, _, member => nomatch member
   | parent :: _, .cons request tail, bounded, value, member => by
       rcases Purelib.Data.List.Membership.mem_append.mp member with inHead | inTail
@@ -108,7 +108,7 @@ theorem dyadicPrimitivePath_mass {parents : List (CenteredEdge curve source)}
   rw [path_length, Purelib.Algebra.NatCast.mul]
   calc
     _ = (parents.length : Coordinate)^2 *
-        (((2 ^ depth : Nat) : Coordinate) * (((2 ^ depth : Nat) : Coordinate) * Geometric.Basic.quarterRadius slope
+        (((2 ^ depth : Nat) : Coordinate) * (((2 ^ depth : Nat) : Coordinate) * quarterRadius slope
           depth)) := by ring1
     _ = _ := congrArg (fun value => (parents.length : Coordinate)^2 * value)
       (Geometric.DyadicCount.dyadic_count_cancel slope depth)

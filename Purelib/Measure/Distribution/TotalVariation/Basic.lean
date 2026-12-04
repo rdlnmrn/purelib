@@ -1,7 +1,4 @@
 module
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
-meta import Lean.Meta.Basic
 import Purelib.Algebra.Group.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction

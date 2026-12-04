@@ -1,13 +1,11 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.CCL.Prefix.Observation
 import Purelib.Approximation.Rational.Budget.Dyadic
 import Purelib.Data.CCL.Encoding.Cylinder.Basic
 public import Purelib.Data.CCL.Encoding.Cylinder.Certificate
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Projective.Chordal.Basic

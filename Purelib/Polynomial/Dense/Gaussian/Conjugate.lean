@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Map.Ring
+public import Purelib.Polynomial.Dense.Gaussian.Derivative
 public import Purelib.Data.Gaussian.Conjugate.Arithmetic
 public import Purelib.Polynomial.Dense.ZeroMultiplicity
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
@@ -31,6 +32,48 @@ theorem eval (source : DensePolynomial Canonical) (point : Canonical) :
   have mapped := Map.map_eval Canonical.conj rfl Canonical.conj_add Canonical.conj_mul source (Canonical.conj point)
   rewrite [Canonical.conj_conj] at mapped
   exact mapped.symm
+
+/-- Coefficient conjugation transports the same original scalar value-and-derivative Horner state. -/
+private theorem derivativeFold (coefficients : List Canonical) (point : Canonical)
+    (state : Canonical × Canonical) :
+    (coefficients.map Canonical.conj).foldl (Derivative.evalDerivativeStep point)
+      (Canonical.conj state.1, Canonical.conj state.2) =
+    let actual := coefficients.foldl (Derivative.evalDerivativeStep (Canonical.conj point)) state
+    (Canonical.conj actual.1, Canonical.conj actual.2) := by
+  induction coefficients generalizing state with
+  | nil => rfl
+  | cons coefficient remaining retained =>
+    dsimp only [List.map_cons, List.foldl_cons]
+    have step : Derivative.evalDerivativeStep point (Canonical.conj state.1, Canonical.conj state.2)
+        (Canonical.conj coefficient) =
+        (Canonical.conj (Derivative.evalDerivativeStep (Canonical.conj point) state coefficient).1,
+          Canonical.conj (Derivative.evalDerivativeStep (Canonical.conj point) state coefficient).2) := by
+      apply Prod.ext
+      · change Canonical.conj state.1 * point + Canonical.conj coefficient =
+          Canonical.conj (state.1 * Canonical.conj point + coefficient)
+        rewrite [Canonical.conj_add, Canonical.conj_mul, Canonical.conj_conj]
+        rfl
+      · change Canonical.conj state.2 * point + Canonical.conj state.1 =
+          Canonical.conj (state.2 * Canonical.conj point + state.1)
+        rewrite [Canonical.conj_add, Canonical.conj_mul, Canonical.conj_conj]
+        rfl
+    change (remaining.map Canonical.conj).foldl (Derivative.evalDerivativeStep point)
+      (Derivative.evalDerivativeStep point (state.1.conj, state.2.conj) coefficient.conj) = _
+    rewrite [step]
+    exact retained _
+
+/-- The actual formal derivative of a conjugated coefficient table evaluates as the conjugate original derivative.
+
+The same original finite Horner derivative fold supplies both sides. No
+pointwise differential identity or replacement derivative table is assumed.
+-/
+theorem derivative_eval (source : DensePolynomial Canonical) (point : Canonical) :
+    (Gaussian.Derivative.derivative (polynomial source)).eval point =
+      Canonical.conj ((Gaussian.Derivative.derivative source).eval (Canonical.conj point)) := by
+  have retained := congrArg Prod.snd (derivativeFold source.coeffs point (0, 0))
+  exact (Gaussian.Derivative.eval_derivative (polynomial source) point).trans
+    (retained.trans (congrArg Canonical.conj
+      (Gaussian.Derivative.eval_derivative source (Canonical.conj point))).symm)
 
 /-- Conjugating an original normalized table retains that same normalization. -/
 theorem normalized (source : DensePolynomial Canonical) (retained : source.normalize = source) :

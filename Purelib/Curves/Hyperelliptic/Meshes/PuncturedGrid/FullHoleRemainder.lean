@@ -1,4 +1,5 @@
 module
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
@@ -27,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentCorrec
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -101,7 +101,7 @@ private theorem component_sub {face : RegularFace base.bank.toBranchCellBank} {s
     (a b : Gaussian) : SideNeighbor.componentValue neighbor component (a - b) =
       SideNeighbor.componentValue neighbor component a - SideNeighbor.componentValue neighbor component b := by
   cases neighbor with
-  | exterior _ => cases component <;> first | rfl | exact (Data.Gaussian.Basic.sub_self _).symm
+  | exterior _ => cases component <;> rfl
   | neighbor _ _ _ location =>
     cases location with
     | regular _ _ => cases component <;> exact (Data.Gaussian.Basic.sub_self _).symm
@@ -112,8 +112,8 @@ private theorem component_sub {face : RegularFace base.bank.toBranchCellBank} {s
         change (if hole = found then a - b else 0) =
           (if hole = found then a else 0) - (if hole = found then b else 0)
         by_cases same : hole = found
-        · simp only [if_pos same, -eq_self, -iff_self]; rfl
-        · simp only [if_neg same, -eq_self, -iff_self]; rfl
+        · simp only [ite_eq_left same, -eq_self, -iff_self]; rfl
+        · simp only [ite_eq_right same, -eq_self, -iff_self]; rfl
 
 /-- The original physical-component projection preserves the sum over both retained sheets. -/
 private theorem component_sum {face : RegularFace base.bank.toBranchCellBank} {side :
@@ -124,10 +124,10 @@ private theorem component_sum {face : RegularFace base.bank.toBranchCellBank} {s
       (FiniteSum.Fin.sumFin values) = FiniteSum.Fin.sumFin (fun sheet => SideNeighbor.componentValue neighbor component
       (values sheet)) := by
   cases neighbor with
-  | exterior _ => cases component <;> first | rfl | exact FiniteSum.Fin.sumFin_zero.symm
+  | exterior _ => cases component <;> rfl
   | neighbor _ _ _ location =>
     cases location with
-    | regular _ _ => cases component <;> first | rfl | exact FiniteSum.Fin.sumFin_zero.symm
+    | regular _ _ => cases component <;> rfl
     | hole found _ =>
       cases component with
       | exterior => exact FiniteSum.Fin.sumFin_zero.symm
@@ -135,10 +135,10 @@ private theorem component_sum {face : RegularFace base.bank.toBranchCellBank} {s
         change (if hole = found then FiniteSum.Fin.sumFin values else 0) =
           FiniteSum.Fin.sumFin (fun sheet => if hole = found then values sheet else 0)
         by_cases same : hole = found
-        · rewrite [if_pos same]
-          exact (FiniteSum.Fin.sumFin_congr (fun sheet => if_pos same)).symm
-        · rewrite [if_neg same]
-          exact (FiniteSum.Fin.sumFin_congr (fun sheet => if_neg same)).trans
+        · rewrite [ite_eq_left same]
+          exact (FiniteSum.Fin.sumFin_congr (fun sheet => ite_eq_left same)).symm
+        · rewrite [ite_eq_right same]
+          exact (FiniteSum.Fin.sumFin_congr (fun sheet => ite_eq_right same)).trans
             FiniteSum.Fin.sumFin_zero |>.symm
 
 /-- The original physical-component projection sends zero to zero. -/
@@ -177,23 +177,67 @@ theorem component_remainder (perimeters : Matched.FacePerimeters (request := req
       (fun side p => FiniteSum.Fin.sumFin (fun sheet => HoleAreaRemainder.sideAreaRemainder perimeters p sheet side))
         component =
       PhysicalComponentCorrection.physicalComponentCorrection perimeters neighbors left right component := by
-  simp only [SelectedPhysicalComponents.componentEvaluation, SelectedSides.value, if_pos (rfl : true = true),
-    HoleAreaRemainder.sideAreaRemainder,
-    FiniteSum.Fin.sumFin_sub, FullHoleRemainder.component_sub,
-      FullHoleRemainder.component_sum,
-    Numerics.normalized_bottom_chord cache,
-    Numerics.normalized_left_chord cache,
-    TriangleReadings.normalized_right_chord left right,
-    TriangleReadings.normalized_top_chord left right,
-      FullHoleRemainder.component_neg,
-    FiniteSum.Fin.sumFin_neg, Data.Gaussian.Basic.sub_zero,
-    PhysicalComponentCorrection.physicalComponentCorrection, FacePerimeters.componentPerimeter, FacePerimeters.sideSum,
-      PhysicalComponentCorrection.componentTriangleArea,
-    FiniteSum.Fin.sumFin_add, FiniteSum.Fin.sumFin_sub, -eq_self, -iff_self]
-  rw [FiniteSum.Fin.sumFin_swap (fun sheet p => SideNeighbor.componentValue (neighbors.entries.get p).right component
-    (TriangleReadings.bilinearArea left right (lifted.mesh.triangleIndex p sheet false))),
-    FiniteSum.Fin.sumFin_swap (fun sheet p => SideNeighbor.componentValue (neighbors.entries.get p).top component
-      (TriangleReadings.bilinearArea left right (lifted.mesh.triangleIndex p sheet true)))]
+  let neighbor := fun (position : Fin base.faces.regulars.length) (side : GridSide) =>
+    NeighborPerimeterSums.BranchCellBank.PuncturedFaces.FaceNeighbors.at (neighbors.entries.get position) side
+  let project := fun position side (amount : Gaussian) => componentValue (neighbor position side) component amount
+  let chord := fun position sheet side => Numerics.sideChord cache.normalize i j position sheet side
+  let remainderTotal := fun side => sumFin (fun position => project position side
+    (sumFin (fun sheet => sideAreaRemainder perimeters position sheet side)))
+  let perimeterTotal := fun side => sumFin (fun position => project position side
+    (sideSum perimeters side position))
+  let chordTotal := fun side => sumFin (fun position => sumFin (fun sheet =>
+    project position side (chord position sheet side)))
+  have atFace (position : Fin base.faces.regulars.length) (side : GridSide) :
+      project position side (sumFin (fun sheet => sideAreaRemainder perimeters position sheet side)) =
+        project position side (sideSum perimeters side position) -
+          sumFin (fun sheet => project position side (chord position sheet side)) := by
+    let parts := fun sheet => match side with
+      | .bottom => ((perimeters.perimeters.get position).get sheet).bottom
+      | .right => ((perimeters.perimeters.get position).get sheet).right
+      | .top => ((perimeters.perimeters.get position).get sheet).top
+      | .left => ((perimeters.perimeters.get position).get sheet).left
+    have pointwise (sheet : Fin 2) :
+        sideAreaRemainder perimeters position sheet side = parts sheet - chord position sheet side := by
+      simp only [sideAreaRemainder, -eq_self, -iff_self]
+      cases side <;> rfl
+    have split : sumFin (fun sheet => sideAreaRemainder perimeters position sheet side) =
+        sideSum perimeters side position - sumFin (fun sheet => chord position sheet side) :=
+      (sumFin_congr pointwise).trans (sumFin_sub parts (fun sheet => chord position sheet side))
+    exact (congrArg (project position side) split).trans
+      ((component_sub (neighbor position side) component _ _).trans
+        (congrArg (fun total => project position side (sideSum perimeters side position) - total)
+          (component_sum (neighbor position side) component (fun sheet => chord position sheet side))))
+  have sideSplit (side : GridSide) :
+      remainderTotal side = perimeterTotal side - chordTotal side :=
+    (sumFin_congr (fun position => atFace position side)).trans (sumFin_sub _ _)
+  have zeroChord (side : GridSide)
+      (zero : ∀ position sheet, chord position sheet side = 0) : chordTotal side = 0 :=
+    (sumFin_congr (fun position => (sumFin_congr (fun sheet =>
+      (congrArg (project position side) (zero position sheet)).trans
+        (component_zero (neighbor position side) component))).trans sumFin_zero)).trans sumFin_zero
+  let triangle := fun position sheet (upper : Bool) =>
+    TriangleReadings.bilinearArea left right (lifted.mesh.triangleIndex position sheet upper)
+  have rightChord : chordTotal .right =
+      sumFin (fun sheet => sumFin (fun position => project position .right (triangle position sheet false))) :=
+    (sumFin_congr (fun position => sumFin_congr (fun sheet => congrArg (project position .right)
+      (TriangleReadings.normalized_right_chord left right position sheet)))).trans (sumFin_swap _)
+  have topChord : chordTotal .top =
+      -sumFin (fun sheet => sumFin (fun position => project position .top (triangle position sheet true))) :=
+    (sumFin_congr (fun position =>
+      (sumFin_congr (fun sheet =>
+        (congrArg (project position .top) (TriangleReadings.normalized_top_chord left right position sheet)).trans
+          (component_neg (neighbor position .top) component _))).trans (sumFin_neg _))).trans
+      ((sumFin_neg _).trans (congrArg Neg.neg (sumFin_swap _)))
+  dsimp only [componentEvaluation, SelectedSides.value, physicalComponentCorrection, componentPerimeter,
+    componentTriangleArea]
+  change remainderTotal .right - remainderTotal .left - (remainderTotal .top - remainderTotal .bottom) =
+    perimeterTotal .right - perimeterTotal .left - (perimeterTotal .top - perimeterTotal .bottom) -
+      sumFin (fun sheet =>
+        sumFin (fun position => project position .right (triangle position sheet false)) +
+        sumFin (fun position => project position .top (triangle position sheet true)))
+  rw [sideSplit .right, sideSplit .left, sideSplit .top, sideSplit .bottom, rightChord, topChord,
+    zeroChord .bottom (Numerics.normalized_bottom_chord cache i j),
+    zeroChord .left (Numerics.normalized_left_chord cache i j), sumFin_add]
   ring1
 
 /-- The complete physical hole-side remainder equals the sum of the original indexed hole-component corrections.
@@ -208,11 +252,15 @@ theorem fullHoleEvaluation_eq_correction (perimeters : Matched.FacePerimeters (r
       HoleAreaRemainder.sideAreaRemainder perimeters p sheet side)) =
       FiniteSum.Fin.sumFin (fun hole => PhysicalComponentCorrection.physicalComponentCorrection perimeters neighbors
         left right (.hole hole)) := by
-  rw [HoleSelectionPartition.fullHoleEvaluation_partition neighbors (fun _ => true)]
-  simp only [HoleSelectionPartition.omittedHoleEvaluation, if_neg (by decide : true ≠ false), FiniteSum.Fin.sumFin_zero,
-    sub_self, add_zero, -eq_self, -iff_self]
-  exact FiniteSum.Fin.sumFin_congr (fun hole =>
-    FullHoleRemainder.component_remainder perimeters neighbors left right
-    (.hole hole))
+  let values := fun side position => sumFin (fun sheet => sideAreaRemainder perimeters position sheet side)
+  have omitted : omittedHoleEvaluation neighbors (fun _ => true) values = 0 := by
+    unfold omittedHoleEvaluation
+    change sumFin (fun _ : Fin base.faces.regulars.length => (0 : Gaussian)) - sumFin (fun _ => 0) -
+      (sumFin (fun _ => 0) - sumFin (fun _ => 0)) = 0
+    rewrite [sumFin_zero]
+    ring1
+  have selected := fullHoleEvaluation_partition neighbors (fun _ => true) values
+  rw [omitted, add_zero] at selected
+  exact selected.trans (sumFin_congr (fun hole => component_remainder perimeters neighbors left right (.hole hole)))
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FullHoleRemainder

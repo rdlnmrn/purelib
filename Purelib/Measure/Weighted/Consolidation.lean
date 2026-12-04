@@ -1,7 +1,4 @@
 module
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
-meta import Lean.Meta.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event
@@ -9,9 +6,7 @@ public import Purelib.Measure.Weighted.Integral
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -114,10 +109,10 @@ theorem insertWeighted_eq_of_decidableEq {α : Type} (first second : DecidableEq
   | cons current remaining ih =>
       cases first atom.item current.item with
       | isTrue equality =>
-          simp only [-eq_self, -iff_self, insertWeighted, dif_pos equality]
+          simp only [-eq_self, -iff_self, insertWeighted, dite_eq_left equality]
           rfl
       | isFalse inequality =>
-          simp only [-eq_self, -iff_self, insertWeighted, dif_neg inequality]
+          simp only [-eq_self, -iff_self, insertWeighted, dite_eq_right inequality]
           exact congrArg (List.cons current) ih
 
 /-- Insertion adds the inserted occurrence's weight to the exact original total. -/
@@ -130,10 +125,10 @@ theorem totalWeight_insertWeighted {α : Type} [DecidableEq α]
       rfl
   | current :: remaining => by
       by_cases equal : atom.item = current.item
-      · rw [insertWeighted, dif_pos equal]
+      · rw [insertWeighted, dite_eq_left equal]
         simp only [-eq_self, -iff_self,  totalWeight]
         ring1
-      · rw [insertWeighted, dif_neg equal]
+      · rw [insertWeighted, dite_eq_right equal]
         simp only [-eq_self, -iff_self,  totalWeight,
           totalWeight_insertWeighted atom remaining]
         ring1
@@ -150,11 +145,11 @@ theorem eventWeight_insertWeighted {α : Type} [DecidableEq α]
       rfl
   | current :: remaining => by
       by_cases equal : atom.item = current.item
-      · rw [insertWeighted, dif_pos equal]
+      · rw [insertWeighted, dite_eq_left equal]
         dsimp only [eventWeight]
         rw [equal]
         cases event current.item <;> dsimp only <;> ring1
-      · rw [insertWeighted, dif_neg equal]
+      · rw [insertWeighted, dite_eq_right equal]
         dsimp only [eventWeight]
         rw [eventWeight_insertWeighted atom event remaining]
         ring1
@@ -172,12 +167,12 @@ theorem expectationWeight_insertWeighted {α : Type} [DecidableEq α]
       rfl
   | current :: remaining => by
       by_cases equal : atom.item = current.item
-      · rw [insertWeighted, dif_pos equal]
+      · rw [insertWeighted, dite_eq_left equal]
         simp only [-eq_self, -iff_self,
           Distribution.expectationWeight]
         rw [equal]
         ring1
-      · rw [insertWeighted, dif_neg equal]
+      · rw [insertWeighted, dite_eq_right equal]
         simp only [-eq_self, -iff_self,
           Distribution.expectationWeight,
           expectationWeight_insertWeighted atom value remaining]
@@ -190,10 +185,10 @@ theorem insertWeighted_length_le {α : Type} [DecidableEq α]
   | [] => le_rfl
   | current :: remaining => by
       by_cases equal : atom.item = current.item
-      · rw [insertWeighted, dif_pos equal]
+      · rw [insertWeighted, dite_eq_left equal]
         simp only [-eq_self, -iff_self,  List.length_cons]
         exact Nat.le_add_right _ 1
-      · rw [insertWeighted, dif_neg equal]
+      · rw [insertWeighted, dite_eq_right equal]
         simp only [-eq_self, -iff_self,  List.length_cons]
         exact Nat.succ_le_succ (insertWeighted_length_le atom remaining)
 
@@ -220,10 +215,10 @@ theorem payloadAbsent_insertWeighted {α : Type} [DecidableEq α]
   | current :: remaining, absent => by
       rcases absent with ⟨currentDifferent, remainingAbsent⟩
       by_cases equal : atom.item = current.item
-      · rw [insertWeighted, dif_pos equal]
+      · rw [insertWeighted, dite_eq_left equal]
         simp only [-eq_self, -iff_self,  PayloadAbsent]
         exact ⟨currentDifferent, remainingAbsent⟩
-      · rw [insertWeighted, dif_neg equal]
+      · rw [insertWeighted, dite_eq_right equal]
         simp only [-eq_self, -iff_self,  PayloadAbsent]
         exact ⟨currentDifferent,
           payloadAbsent_insertWeighted item atom different remaining
@@ -240,10 +235,10 @@ theorem insertWeighted_noRepeatedPayloads {α : Type} [DecidableEq α]
   | current :: remaining, noRepeated => by
       rcases noRepeated with ⟨currentAbsent, remainingNoRepeated⟩
       by_cases equal : atom.item = current.item
-      · rw [insertWeighted, dif_pos equal]
+      · rw [insertWeighted, dite_eq_left equal]
         simp only [-eq_self, -iff_self,  NoRepeatedPayloads]
         exact ⟨currentAbsent, remainingNoRepeated⟩
-      · rw [insertWeighted, dif_neg equal]
+      · rw [insertWeighted, dite_eq_right equal]
         simp only [-eq_self, -iff_self,  NoRepeatedPayloads]
         constructor
         · exact payloadAbsent_insertWeighted current.item atom

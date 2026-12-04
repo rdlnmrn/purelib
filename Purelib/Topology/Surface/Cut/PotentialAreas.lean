@@ -15,7 +15,6 @@ public import Purelib.Topology.Surface.Cut.PotentialReadings
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.Topology.Surface.Cut.PotentialClosed
 import Purelib.Topology.Surface.Sewing.SewnPathArea
 public import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Data.Vector.Basic

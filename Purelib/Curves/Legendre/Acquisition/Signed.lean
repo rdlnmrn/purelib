@@ -10,11 +10,9 @@ import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
 import Purelib.Curves.Legendre.FractionalWords.Periods
 public import Purelib.Curves.Legendre.GuaranteedFold
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Signed
 import Purelib.Approximation.Gaussian.Name.Basic

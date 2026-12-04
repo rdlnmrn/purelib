@@ -26,10 +26,30 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
+open Purelib.Polynomial.Clearance.Box.Line.Elimination
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.RootIsolation
 open Purelib.RootIsolation.Newton.Restart
 open Purelib.RootIsolation.Residual.Global
+
+section CanonicalLines
+
+variable {p : CoefficientPolynomial} {degreeBound : Nat}
+  (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+  (current ambient : Box) (center : Gaussian.Basic.Canonical) {radius : Rational} (positive : 0 < radius)
+
+-- The shared construction still reduces to all eight complete original line records.
+example : Newton.Band.Prepare.Lines.canonical elimination current ambient center positive =
+    ⟨⟨⟨Band.selectedBandLeftClearance elimination current center positive, rfl⟩,
+        ⟨Band.selectedBandLeftClearance elimination ambient center positive, rfl⟩⟩,
+      ⟨⟨Band.selectedBandRightClearance elimination current center positive, rfl⟩,
+        ⟨Band.selectedBandRightClearance elimination ambient center positive, rfl⟩⟩,
+      ⟨⟨Band.selectedBandBottomClearance elimination current center positive, rfl⟩,
+        ⟨Band.selectedBandBottomClearance elimination ambient center positive, rfl⟩⟩,
+      ⟨⟨Band.selectedBandTopClearance elimination current center positive, rfl⟩,
+        ⟨Band.selectedBandTopClearance elimination ambient center positive, rfl⟩⟩⟩ := rfl
+
+end CanonicalLines
 
 section Seed
 

@@ -4,24 +4,23 @@ import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Basic
 import Purelib.Approximation.Gaussian.Exponential.Horner.Bounds
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib
 
 open Purelib.Approximation.Gaussian.Exponential
 
-open Purelib.Approximation.Rational
 
 section
 @[expose] public section
@@ -63,11 +62,11 @@ theorem expRelSample_later_close {z :
     (order : earlier ≤ later) :
     Data.Gaussian.Norm.Basic.normSq (expRelSample z
       later - expRelSample z earlier) ≤
-      Geometric.Basic.quarterRadius 10 earlier := by
+      quarterRadius 10 earlier := by
   obtain ⟨extra, rfl⟩ : ∃ extra, later = earlier + extra :=
     ⟨later - earlier, (Data.Nat.Subtraction.add_sub_of_le order).symm⟩
   simpa only [expRelSample,
-    Geometric.Basic.quarterRadius_eq_mul_pow] using
+    quarterRadius_eq_mul_pow] using
       Horner.Bounds.horner_add_depth_close z unitInput
         earlier extra 2 (by decide)
 

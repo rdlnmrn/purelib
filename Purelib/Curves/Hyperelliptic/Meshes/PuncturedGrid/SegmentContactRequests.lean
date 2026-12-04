@@ -33,7 +33,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBan
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -285,7 +284,8 @@ theorem polynomial_accurate (contact : SegmentContact first last piece different
     ((congrArg Prod.snd firstCoordinates).trans first.finish_eq)
     ((congrArg Prod.fst lastCoordinates).trans last.start_eq)
     ((congrArg Prod.snd lastCoordinates).trans last.finish_eq)
-  rewrite [contact.left.sharedData_corners, contact.right.sharedData_corners] at bounded
+  rewrite (config := {transparency := .default})
+    [contact.left.sharedData_corners, contact.right.sharedData_corners] at bounded
   rewrite [readings.route_increment, readings.route_increment]
   exact bounded
 

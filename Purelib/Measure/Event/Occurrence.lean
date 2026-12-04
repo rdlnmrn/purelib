@@ -16,7 +16,6 @@ import Mathlib.Data.Nat.Basic
 public import Purelib.Measure.Weighted.IntegralTransform
 
 section
-section
 public section
 
 /-!
@@ -66,10 +65,10 @@ theorem cast_occurrenceCount_cons {α : Type}
       Distribution.indicator event item +
         (occurrenceCount remaining item : Fraction.Rational) := by
   cases selected : event item
-  · simp only [-eq_self, -iff_self, occurrenceCount, selected, if_neg (by decide : ¬ false = true),
+  · simp only [-eq_self, -iff_self, occurrenceCount, selected, ite_eq_right (by decide : ¬ false = true),
       Distribution.indicator, zero_add]
     rfl
-  · simp only [-eq_self, -iff_self, occurrenceCount, selected, if_pos rfl,
+  · simp only [-eq_self, -iff_self, occurrenceCount, selected, ite_eq_left rfl,
       Distribution.indicator, NatCast.add, Nat.cast_one]
     rfl
 
@@ -85,31 +84,19 @@ theorem atLeastOccurrences_one_eq_unionEvents {α : Type}
   | cons event remaining inductionHypothesis =>
       cases selected : event item
       · simp only [-eq_self, -iff_self, atLeastOccurrences, occurrenceCount, selected,
-          if_neg (by decide : ¬ false = true), Nat.zero_add, unionEvents,
+          ite_eq_right (by decide : ¬ false = true), Nat.zero_add, unionEvents,
           unionEvent, Bool.false_or]
         exact inductionHypothesis
       · simp only [-eq_self, -iff_self, atLeastOccurrences, occurrenceCount, selected,
-          if_pos rfl, unionEvents, unionEvent, Bool.true_or]
+          ite_eq_left rfl, unionEvents, unionEvent, Bool.true_or]
         exact decide_eq_true (by omega)
 
 end Purelib.Measure
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Second moments of finite event counts
-
-Expanding the square of a displayed occurrence count gives the exact sum of
-the individual probabilities and twice the pair-intersection sum.  Applying
-the finite Paley--Zygmund inequality at fraction zero then gives the standard
-second-moment lower bound for a finite union.  All sums and events are
-displayed and finite.
--/
 
 namespace Purelib.Measure
 
@@ -134,11 +121,11 @@ theorem cast_pairOccurrenceCount_cons {α : Type}
         (pairOccurrenceCount remaining item : Fraction.Rational) := by
   cases selected : event item
   · simp only [-eq_self, -iff_self, pairOccurrenceCount, selected,
-      if_neg (by decide : ¬ false = true), Distribution.indicator,
+      ite_eq_right (by decide : ¬ false = true), Distribution.indicator,
       zero_mul, zero_add]
     rfl
   · simp only [-eq_self, -iff_self, pairOccurrenceCount, selected,
-      if_pos rfl, Distribution.indicator, one_mul, NatCast.add]
+      ite_eq_left rfl, Distribution.indicator, one_mul, NatCast.add]
     rfl
 
 /-- The rational occurrence count minus the selecting-pair count is bounded by the union indicator.
@@ -155,7 +142,7 @@ theorem occurrenceCount_sub_pairOccurrenceCount_le_indicator_union
   | event :: remaining, item => by
       cases selected : event item
       · simpa only [-eq_self, -iff_self, occurrenceCount, pairOccurrenceCount, selected,
-          if_neg (by decide : ¬ false = true), Nat.zero_add, unionEvents,
+          ite_eq_right (by decide : ¬ false = true), Nat.zero_add, unionEvents,
           unionEvent, Bool.false_or, Distribution.indicator] using
           occurrenceCount_sub_pairOccurrenceCount_le_indicator_union
             remaining item
@@ -169,7 +156,7 @@ theorem occurrenceCount_sub_pairOccurrenceCount_le_indicator_union
                 (pairOccurrenceCount (event :: remaining) item : Fraction.Rational) =
               1 - (pairOccurrenceCount remaining item : Fraction.Rational) := by
             simp only [-eq_self, -iff_self, occurrenceCount, pairOccurrenceCount, selected,
-              if_pos rfl, NatCast.add, Nat.cast_one]
+              ite_eq_left rfl, NatCast.add, Nat.cast_one]
             ring1
           _ ≤ 1 := Fraction.Order.Arithmetic.sub_le_iff_le_add_direct.mpr (by
             have translated := Fraction.Order.Arithmetic.add_le_add_right_direct

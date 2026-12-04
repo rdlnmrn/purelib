@@ -9,6 +9,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Uniform original-sheet odd-reading requests
 
@@ -120,7 +121,7 @@ theorem inverseScale_nonnegative (bounds : UniformBounds patch) : 0 ≤ bounds.i
   rewrite [bounds.inverseScale_eq]
   exact Order.Arithmetic.mul_nonneg_direct (by decide)
     (add_nonneg patch.inverseErrorScale_positive.le
-      (Order.Arithmetic.mul_nonneg_direct bounds.lowerInverse_nonnegative (by decide +kernel)))
+      (Order.Arithmetic.mul_nonneg_direct bounds.lowerInverse_nonnegative relativeRootError_base_positive.le))
 
 /-- The retained uniform cubic-reading scale is nonnegative. -/
 theorem cubeScale_nonnegative (bounds : UniformBounds patch) : 0 ≤ bounds.cubeScale := by
@@ -311,7 +312,7 @@ theorem residual_lt {patch : ContinuedNeighborhood polynomial count} {bounds : U
       (localBounds.scale_nonnegative pairs)
       (request.numeratorUpper_eq.symm ▸ (Bounds.Box.denseHornerNormBounds_nonneg numerator patch.box).1)
   exact (value.residual_le localBounds inside).trans_lt
-    ((Basic.quarterRadius_scale_mono scaleBound depth).trans_lt (request.selection.later_accurate stage))
+    ((quarterRadius_scale_mono scaleBound depth).trans_lt (request.selection.later_accurate stage))
 
 end UniformRequest
 

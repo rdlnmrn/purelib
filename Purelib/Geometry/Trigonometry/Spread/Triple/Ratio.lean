@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Squares
 public import Purelib.Geometry.Trigonometry.Spread.Triple
@@ -8,7 +7,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -20,7 +18,7 @@ open Purelib.Geometry.Trigonometry.Spread
 open Purelib.Geometry.Trigonometry.Spread.Triple
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 7: the triple spread formula

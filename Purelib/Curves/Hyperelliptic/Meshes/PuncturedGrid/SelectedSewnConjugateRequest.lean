@@ -30,7 +30,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequ
 import Purelib.Integration.Surface.Sewn.Selection.ConjugateReadback
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

@@ -4,7 +4,6 @@ public import Purelib.Data.Vector.Basic
 public import Purelib.Curves.Hyperelliptic.Topology.Cells
 import Purelib.Topology.BranchedCover.Double.Attachment
 
-import Purelib.Topology.Surface.CellularHomology
 public import Init.Data.Fin.Lemmas
 import Init.Data.Int.Basic
 import Init.Prelude
@@ -164,21 +163,21 @@ theorem faceChain_total (face : Face) {genus : Nat}
   unfold faceChain
   rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
   rcases sheet_eq_zero_or_one (oddFaceSheet face index) with equal | equal
-  · rw [equal, if_pos rfl]
+  · rw [equal, ite_eq_left rfl]
     have different : sheetZero ≠ sheetOne := by
       intro impossible
       have values := congrArg Fin.val impossible
       change (0 : Nat) = 1 at values
       omega0
-    rw [if_neg different]
+    rw [ite_eq_right different]
     omega0
-  · rw [equal, if_pos rfl]
+  · rw [equal, ite_eq_left rfl]
     have different : sheetOne ≠ sheetZero := by
       intro impossible
       have values := congrArg Fin.val impossible
       change (1 : Nat) = 0 at values
       omega0
-    rw [if_neg different]
+    rw [ite_eq_right different]
     omega0
 
 /-- The explicit attached face chain satisfies the constant-total vertex-cycle condition. -/
@@ -230,19 +229,19 @@ theorem faceChain_upperZero (genus : Nat) :
   · unfold faceChain
       upperZeroFace oddFaceSheet
       boundaryCombination
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
     by_cases even : index.val % 2 = 0
-    · rw [if_pos even]
-    · rw [if_neg even]
+    · rw [ite_eq_left even]
+    · rw [ite_eq_right even]
   · unfold faceChain
       upperZeroFace oddFaceSheet
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply,
-      if_neg sheetZero_ne_sheetOne]
+      ite_eq_right sheetZero_ne_sheetOne]
     by_cases even : index.val % 2 = 0
-    · rw [if_pos even]
+    · rw [ite_eq_left even]
       decide
-    · rw [if_neg even]
+    · rw [ite_eq_right even]
       decide
 
 /-- The upper one-sheet attaching word is the total boundary generator. -/
@@ -255,18 +254,18 @@ theorem faceChain_upperOne (genus : Nat) :
       upperOneFace oddFaceSheet
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply,
-      if_neg sheetOne_ne_sheetZero]
+      ite_eq_right sheetOne_ne_sheetZero]
     by_cases even : index.val % 2 = 0
-    · rw [if_pos even]
-    · rw [if_neg even]
+    · rw [ite_eq_left even]
+    · rw [ite_eq_right even]
   · unfold faceChain
       upperOneFace oddFaceSheet
       boundaryCombination
-    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+    rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
     by_cases even : index.val % 2 = 0
-    · rw [if_pos even]
+    · rw [ite_eq_left even]
       ring1
-    · rw [if_neg even]
+    · rw [ite_eq_right even]
       ring1
 
 /-- The lower zero face follows the canonical alternating lower sheet. -/
@@ -282,6 +281,12 @@ private theorem lowerOneFace_sheet {genus : Nat}
       (Cells.oddLowerSheet index) := by
   rfl
 
+/-- The alternating lower sheet reads the parity of its base index. -/
+private theorem oddLowerSheet_eq {genus : Nat} (index : Fin (EdgeCount genus)) :
+    Cells.oddLowerSheet index =
+      if index.val % 2 = 0 then Attachment.sheetZero else Attachment.sheetOne := by
+  rfl
+
 /-- The alternating lower zero-sheet word is the even-parity generator. -/
 theorem faceChain_lowerZero (genus : Nat) :
     faceChain (genus := genus)
@@ -292,23 +297,23 @@ theorem faceChain_lowerZero (genus : Nat) :
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · rw [lowerZeroFace_sheet, Cells.oddLowerSheet, if_pos even,
-        if_pos rfl]
-      rw [if_pos even]
-    · rw [lowerZeroFace_sheet, Cells.oddLowerSheet, if_neg even,
-        if_neg sheetOne_ne_sheetZero]
-      rw [if_neg even]
+    · rw [lowerZeroFace_sheet, oddLowerSheet_eq, ite_eq_left even,
+        ite_eq_left rfl]
+      rw [ite_eq_left even]
+    · rw [lowerZeroFace_sheet, oddLowerSheet_eq, ite_eq_right even,
+        ite_eq_right sheetOne_ne_sheetZero]
+      rw [ite_eq_right even]
   · unfold faceChain
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · rw [lowerZeroFace_sheet, Cells.oddLowerSheet, if_pos even,
-        if_neg sheetZero_ne_sheetOne]
-      rw [if_pos even]
+    · rw [lowerZeroFace_sheet, oddLowerSheet_eq, ite_eq_left even,
+        ite_eq_right sheetZero_ne_sheetOne]
+      rw [ite_eq_left even]
       ring1
-    · rw [lowerZeroFace_sheet, Cells.oddLowerSheet, if_neg even,
-        if_pos rfl]
-      rw [if_neg even]
+    · rw [lowerZeroFace_sheet, oddLowerSheet_eq, ite_eq_right even,
+        ite_eq_left rfl]
+      rw [ite_eq_right even]
       ring1
 
 /-- The alternating lower one-sheet word is the odd-parity generator. -/
@@ -321,23 +326,23 @@ theorem faceChain_lowerOne (genus : Nat) :
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · rw [lowerOneFace_sheet, Cells.oddLowerSheet, if_pos even,
-        Attachment.toggleSheet_zero, if_neg sheetOne_ne_sheetZero]
-      rw [if_pos even]
-    · rw [lowerOneFace_sheet, Cells.oddLowerSheet, if_neg even,
-        Attachment.toggleSheet_one, if_pos rfl]
-      rw [if_neg even]
+    · rw [lowerOneFace_sheet, oddLowerSheet_eq, ite_eq_left even,
+        Attachment.toggleSheet_zero, ite_eq_right sheetOne_ne_sheetZero]
+      rw [ite_eq_left even]
+    · rw [lowerOneFace_sheet, oddLowerSheet_eq, ite_eq_right even,
+        Attachment.toggleSheet_one, ite_eq_left rfl]
+      rw [ite_eq_right even]
   · unfold faceChain
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · rw [lowerOneFace_sheet, Cells.oddLowerSheet, if_pos even,
-        Attachment.toggleSheet_zero, if_pos rfl]
-      rw [if_pos even]
+    · rw [lowerOneFace_sheet, oddLowerSheet_eq, ite_eq_left even,
+        Attachment.toggleSheet_zero, ite_eq_left rfl]
+      rw [ite_eq_left even]
       ring1
-    · rw [lowerOneFace_sheet, Cells.oddLowerSheet, if_neg even,
-        Attachment.toggleSheet_one, if_neg sheetZero_ne_sheetOne]
-      rw [if_neg even]
+    · rw [lowerOneFace_sheet, oddLowerSheet_eq, ite_eq_right even,
+        Attachment.toggleSheet_one, ite_eq_right sheetZero_ne_sheetOne]
+      rw [ite_eq_right even]
       ring1
 
 /-- With the two hemispheres oppositely oriented, the complete boundary of the four actual attached faces cancels edge
@@ -360,17 +365,17 @@ theorem upperFaceChains_eq_lowerFaceChains (genus : Nat) :
     unfold boundaryCombination
     simp only [Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · simp only [if_pos even, -eq_self, -iff_self]
+    · simp only [ite_eq_left even, -eq_self, -iff_self]
       rfl
-    · simp only [if_neg even, -eq_self, -iff_self]
+    · simp only [ite_eq_right even, -eq_self, -iff_self]
       rfl
   · simp only [EdgeChain.add_sheetOne]
     unfold boundaryCombination
     simp only [Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · simp only [if_pos even, -eq_self, -iff_self]
+    · simp only [ite_eq_left even, -eq_self, -iff_self]
       rfl
-    · simp only [if_neg even, -eq_self, -iff_self]
+    · simp only [ite_eq_right even, -eq_self, -iff_self]
       rfl
 
 /-- Every displayed boundary combination is literally an integral linear combination of three of the four attached face
@@ -397,9 +402,9 @@ theorem boundaryCombination_eq_faceCombination (genus : Nat)
     unfold boundaryCombination
     repeat' rw [Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · repeat' rw [if_pos even]
+    · repeat' rw [ite_eq_left even]
       ring1
-    · repeat' rw [if_neg even]
+    · repeat' rw [ite_eq_right even]
       ring1
   · rw [EdgeChain.add_sheetOne,
       EdgeChain.scale_sheetOne,
@@ -409,9 +414,9 @@ theorem boundaryCombination_eq_faceCombination (genus : Nat)
     unfold boundaryCombination
     repeat' rw [Data.Vector.Basic.vectorOfFn_apply]
     by_cases even : index.val % 2 = 0
-    · repeat' rw [if_pos even]
+    · repeat' rw [ite_eq_left even]
       ring1
-    · repeat' rw [if_neg even]
+    · repeat' rw [ite_eq_right even]
       ring1
 /-- The zero-sheet coefficient at the first parity reference is the even boundary weight. -/
 @[simp] theorem boundaryCombination_sheetZero_zero (genus : Nat)
@@ -479,9 +484,9 @@ theorem isBoundary_iff_isFaceBoundary {genus : Nat}
   unfold boundaryCombination
   rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
   by_cases even : index.val % 2 = 0
-  · rw [if_pos even, if_pos even]
+  · rw [ite_eq_left even, ite_eq_left even]
     ring1
-  · rw [if_neg even, if_neg even]
+  · rw [ite_eq_right even, ite_eq_right even]
     ring1
 
 /-- Every explicit boundary combination satisfies the vertex-cycle condition. -/
@@ -575,9 +580,9 @@ theorem coordinates_representative {genus : Nat}
   rw [Data.Vector.Basic.vectorOfFn_apply,
     representative_sheetZero_tail]
   by_cases even : index.val % 2 = 0
-  · rw [if_pos even, representative_sheetZero_zero]
+  · rw [ite_eq_left even, representative_sheetZero_zero]
     ring1
-  · rw [if_neg even, representative_sheetZero_one]
+  · rw [ite_eq_right even, representative_sheetZero_one]
     ring1
 
 /-- Every explicit face-boundary combination has zero free homology coordinates. -/
@@ -642,9 +647,9 @@ theorem cycle_decomposition {genus : Nat} (chain : EdgeChain genus)
           else chain.sheetZero 1)
       rw [parity]
       by_cases even : index.val % 2 = 0
-      · rw [if_pos even]
+      · rw [ite_eq_left even]
         ring1
-      · rw [if_neg even]
+      · rw [ite_eq_right even]
         ring1
   · intro position
     rw [EdgeChain.add_sheetOne,
@@ -684,9 +689,9 @@ theorem cycle_decomposition {genus : Nat} (chain : EdgeChain genus)
             else chain.sheetZero 1)
         rw [parity]
         by_cases even : index.val % 2 = 0
-        · rw [if_pos even]
+        · rw [ite_eq_left even]
           ring1
-        · rw [if_neg even]
+        · rw [ite_eq_right even]
           ring1
     have boundaryTotalSimplified :
         (boundaryCombination genus (chain.sheetZero 0)

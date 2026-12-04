@@ -1,19 +1,14 @@
 module
-import Purelib.Data.CCL.Encoding.Parser.Inverse
 import Purelib.Data.CCL.Encoding.Parser.Next
 import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
 import Purelib.Data.CCL.Encoding.Parser.State
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Geometry.CCL.Parser.Formula.Advance
 import Purelib.Geometry.CCL.Parser.Formula.Input
-import Purelib.Geometry.CCL.Parser.Formula.State
-import Purelib.Geometry.Projective.Hermitian.Formula.Pullback
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.LinearAlgebra.Coordinates2.Matrix
 public import Purelib.RootIsolation.CCL.Persistent.Sample.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Projective.Hermitian.Formula.Basic
-import Purelib.Geometry.Projective.Homography.Basic
 
 open Purelib.Geometry.CCL.Parser
 

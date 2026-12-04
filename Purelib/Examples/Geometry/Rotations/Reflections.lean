@@ -1,11 +1,9 @@
 module
 import Purelib.LinearAlgebra.Coordinates3.Matrix
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Coordinates3.Vector
 
 public import Purelib.Geometry.Rotations.Reflection
-import Purelib.Data.Rat.Fraction.Compatibility
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field

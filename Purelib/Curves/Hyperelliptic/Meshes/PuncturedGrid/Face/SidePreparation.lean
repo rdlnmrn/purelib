@@ -18,7 +18,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPairedSegm
 public import Purelib.Data.Vector.Dependent
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic

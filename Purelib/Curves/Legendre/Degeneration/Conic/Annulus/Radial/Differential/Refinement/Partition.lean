@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 public import Purelib.Integration.Partition.Interval.Chain
 import Purelib.Data.List.Map
@@ -116,7 +114,7 @@ theorem seam (layer : Layer initial depth) {start finish : Fraction.Rational}
   have mappedNext : index + 1 < (Piece.chartIntervals layer.pieces).length := by
     rewrite [Piece.chartIntervals, Data.List.Map.length_map]
     exact nextBound
-  have endpoint := Partition.Interval.Chain.adjacent chain index mappedBound mappedNext
+  have endpoint := Partition.Interval.Chain.adjacent chain index mappedNext
   dsimp only [Piece.chartIntervals] at endpoint
   rewrite [Data.List.Map.getElem_map Piece.chartInterval _ index bound mappedBound,
     Data.List.Map.getElem_map Piece.chartInterval _ (index + 1) nextBound mappedNext] at endpoint

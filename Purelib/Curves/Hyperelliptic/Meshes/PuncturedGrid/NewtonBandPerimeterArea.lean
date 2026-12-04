@@ -13,7 +13,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PerimeterGe
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Riemann.Integration.RectangularCenteredPerimeter
 public import Purelib.Riemann.Integration.RectangularPerimeterLengths
@@ -29,14 +28,11 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonDomainPerimeterArea
 public import Purelib.Riemann.RootContinuation.PreparedNewtonAreaRate
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

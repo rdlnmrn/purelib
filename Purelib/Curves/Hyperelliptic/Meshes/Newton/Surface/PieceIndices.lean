@@ -16,12 +16,10 @@ import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleSums
-import Purelib.Geometry.Rectangle.Partition.PreparedAxisAdjacency
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid

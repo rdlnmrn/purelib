@@ -1,6 +1,6 @@
 --- a/Init/Data/BitVec/Lemmas.lean
 +++ b/Init/Data/BitVec/Lemmas.lean
-@@ -5751,12 +5751,12 @@
+@@ -6042,12 +6042,12 @@
  -/
  theorem toNat_sub_of_le {x y : BitVec n} (h : y ≤ x) :
      (x - y).toNat = x.toNat - y.toNat := by

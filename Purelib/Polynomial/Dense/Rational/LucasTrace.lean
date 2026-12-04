@@ -5,10 +5,8 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Leading
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Data.List.DropWhile.Basic
-import Purelib.Polynomial.Dense.Multiplication
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -44,9 +42,9 @@ open Purelib.Data.List
 public theorem normalizedConstant_atMost (value : Fraction.Rational) :
     Dense.Leading.DegreeAtMost (normalizedConstant value) 0 := by
   by_cases zero : value = 0
-  · rw [normalizedConstant, if_pos zero]
+  · rw [normalizedConstant, ite_eq_left zero]
     exact Dense.Leading.DegreeAtMost.zero 0
-  · rw [normalizedConstant, if_neg zero]
+  · rw [normalizedConstant, ite_eq_right zero]
     exact (Dense.Leading.LeadingTerm.constant zero).atMost
 
 /-- The polynomial `2X`. -/

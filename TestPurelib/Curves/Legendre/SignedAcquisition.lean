@@ -8,11 +8,9 @@ import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Curves.Legendre.Acquisition.Signed
 
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Certificate
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Result
 import Purelib.Approximation.Gaussian.Enclosure.Signed

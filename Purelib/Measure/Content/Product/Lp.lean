@@ -6,8 +6,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Operations
-import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Content.Lp.Natural
 import Purelib.Measure.Content.Lp.L2
 import Purelib.Measure.Content.Lp.L1
@@ -15,7 +13,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Powered Lp laws on explicit finite products

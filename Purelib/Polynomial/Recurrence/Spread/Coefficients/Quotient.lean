@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.NatCast
 import Purelib.Data.Nat.Subtraction
 import Purelib.Algebra.Field.ExplicitField
@@ -9,7 +8,6 @@ public import Purelib.Polynomial.Recurrence.Spread.Coefficients.Array
 import Purelib.Polynomial.Recurrence.Spread.Coefficients.Formula
 
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Choose.Basic
 import Purelib.Tactic.Ring
@@ -21,7 +19,7 @@ open Purelib.Algebra
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: the spread coefficient array

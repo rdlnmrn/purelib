@@ -187,7 +187,7 @@ private theorem head_closed (head : SewingTree.SewnPatch faces) (remaining : Lis
     ∀ {first next}, ∀ edge ∈ (faces first).boundary, edge.reverse ∈ (faces next).boundary →
       first ∈ head.faceIndices → next ∈ head.faceIndices := by
   intro first next edge firstEdge nextEdge firstMember
-  by_cases nextMember : next ∈ head.faceIndices
+  rcases @Decidable.em _ (Membership.decideEq next head.faceIndices) with nextMember | nextMember
   · exact nextMember
   · have inRemaining := (Membership.mem_append.mp (covers next)).resolve_left nextMember
     rcases Flatten.mem_flatMap.mp inRemaining with ⟨other, otherMember, nextFace⟩

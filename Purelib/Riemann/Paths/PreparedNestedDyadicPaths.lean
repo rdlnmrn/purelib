@@ -7,7 +7,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Riemann.Paths.PreparedCheckedPrimitivePaths
 public import Purelib.Riemann.RootContinuation.PreparedNestedRootRefinements
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries

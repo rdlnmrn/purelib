@@ -5,9 +5,7 @@ public import Purelib.Algebra.Quadratic.TracePair.Power
 public import Purelib.Polynomial.Ascending.Integer.PowerMinusOne
 public import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-import Mathlib.Data.Int.Cast.Basic
 
 open Purelib.Algebra.Field
 

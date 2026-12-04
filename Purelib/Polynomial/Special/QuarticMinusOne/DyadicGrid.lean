@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Order.NatCast
 public import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Data.Rat.Dyadic.Grid
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
@@ -24,7 +23,7 @@ open Purelib
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact local certificates for the prepared cyclic quartic

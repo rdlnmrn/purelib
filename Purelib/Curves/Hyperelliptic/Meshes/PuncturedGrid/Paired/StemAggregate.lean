@@ -38,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -55,7 +54,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 
@@ -345,8 +343,8 @@ theorem surface_accurate (request :
         lifted.edges.chainArea lifted.vertices value base.bank.exterior sheet)) < target := by
   dsimp only
   rw [prepared.surfaceResidual_split]
-  convert request.accurate readings later using 1
-  congr 1
+  apply _root_.lt_of_eq_of_lt _ (request.accurate readings later)
+  apply congrArg normSq
   ring1
 
 end StemAggregate.Prepared.StemAggregateRequest

@@ -1,12 +1,10 @@
 module
 public import Purelib.Data.Gaussian.Basic
-import Mathlib.Tactic.Linter.Lint
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.LinearAlgebra.Vector.Dot
 import Purelib.Tactic.Ring
@@ -18,7 +16,7 @@ open Purelib
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite Bézout extraction from the separated Sylvester inverse

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Dense.Roots.Bank
 public import Purelib.Polynomial.Dense.Map.Ring
-import Purelib.Data.List.Replicate
 import Purelib.Tactic.Ring
 
 /-!

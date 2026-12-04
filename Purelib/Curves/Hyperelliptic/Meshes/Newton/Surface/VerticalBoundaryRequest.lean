@@ -31,7 +31,6 @@ import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceRequests
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder
@@ -39,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSidePreparation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -62,7 +60,6 @@ import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Riemann.Readings.RectangularPairedEndpointReadings
 import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

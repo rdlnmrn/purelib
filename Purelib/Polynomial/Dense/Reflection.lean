@@ -100,8 +100,8 @@ theorem coefficient_readback {dimension : Nat} (cyclic : Cyclic (Shift.matrix K 
           Arithmetic.power (Shift.matrix K dimension) index.val row cyclic.origin = _
         rw [Shift.power_apply, origin, Nat.zero_add]
         by_cases same : index = selected
-        · rw [if_pos same, if_pos (congrArg Fin.val same).symm, mul_one]
-        · rw [if_neg same, if_neg (fun equal => same (Fin.ext equal.symm)), mul_zero]
+        · rw [ite_eq_left same, ite_eq_left (congrArg Fin.val same).symm, mul_one]
+        · rw [ite_eq_right same, ite_eq_right (fun equal => same (Fin.ext equal.symm)), mul_zero]
       _ = getD polynomial.coeffs.reverse selected.val 0 :=
         sumFin_ite_eq selected (fun index => getD polynomial.coeffs.reverse index.val 0)
       _ = _ := rfl
@@ -114,7 +114,7 @@ theorem coefficient_readback {dimension : Nat} (cyclic : Cyclic (Shift.matrix K 
           Arithmetic.power (Shift.matrix K dimension) index.val row cyclic.origin = _
         rw [Shift.power_apply, origin, Nat.zero_add]
         have different : row.val ≠ index.val := fun same => bounded (same ▸ index.isLt)
-        rw [if_neg different, mul_zero]
+        rw [ite_eq_right different, mul_zero]
       _ = 0 := sumFin_zero
       _ = _ := (getD_eq_default_of_length_le _ _ _ (Nat.le_of_not_lt bounded)).symm
 

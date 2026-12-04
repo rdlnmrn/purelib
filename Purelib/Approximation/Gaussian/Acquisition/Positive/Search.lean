@@ -4,7 +4,7 @@ import Purelib.Approximation.Gaussian.Acquisition.State
 public import Purelib.Approximation.Gaussian.Acquisition.State.Schedule
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 public import Purelib.Control.FiniteRunner.Basic
 import Init.Core
 import Init.Prelude
@@ -58,14 +58,14 @@ theorem inspect_of_positive {tau :
   Coherent.CoherentNamed} (state : State tau)
     (test : Positive.PositiveTest state.ball) :
     inspect tau state = .inl (Enclosure.enclosure state test) := by
-  rw [inspect, dif_pos test]
+  rw [inspect, dite_eq_left test]
 
 /-- An unresolved cached-ball positivity test makes inspection return exactly one canonical refinement. -/
 theorem inspect_of_unresolved {tau :
   Coherent.CoherentNamed} (state : State tau)
     (unresolved : ¬ Positive.PositiveTest state.ball) :
     inspect tau state = .inr (State.advance state) := by
-  rw [inspect, dif_neg unresolved]
+  rw [inspect, dite_eq_right unresolved]
 
 /-- A bounded positivity-search result retaining either a positive enclosure or the exact exhausted acquisition state.
 -/

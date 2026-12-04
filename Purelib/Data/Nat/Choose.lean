@@ -90,17 +90,6 @@ end Purelib.Data.Nat.Choose.Pascal
 
 end
 
-section
-section
-/-!
-# Finite constructive binomial expansion
-
-The bounded sum below is primitive recursion on a natural count.  The
-binomial theorem is proved directly from Pascal's recursion for `Nat.choose`.
-No `Finset`, infinite series, completed object, carrier enumeration, or choice
-principle enters this project-owned proof.
--/
-
 public section
 
 namespace Purelib.Data.Nat.Choose
@@ -220,37 +209,29 @@ theorem choose_succ_right_eq (row column : Nat) :
 
 In the row left + right, choosing left and choosing right give the same coefficient.
 The equality is proved directly by Pascal recursion in both coordinates. -/
-theorem choose_symm_add : ∀ left right : Nat,
-    (left + right).choose left = (left + right).choose right
-  | 0, right => by
-      simp only [Nat.zero_add, Nat.choose_zero_right,
-        choose_self, -eq_self, -iff_self]
-      rfl
-  | left + 1, 0 => by
-      simp only [Nat.add_zero, choose_self,
-        Nat.choose_zero_right, -eq_self, -iff_self]
-      rfl
-  | left + 1, right + 1 => by
-      have leftPascal :
-          ((left + right + 1) + 1).choose (left + 1) =
-            (left + right + 1).choose left +
-              (left + right + 1).choose (left + 1) :=
-        Nat.choose_succ_succ' (left + right + 1) left
-      have rightPascal :
-          ((left + right + 1) + 1).choose (right + 1) =
-            (left + right + 1).choose right +
-              (left + right + 1).choose (right + 1) :=
-        Nat.choose_succ_succ' (left + right + 1) right
-      have firstSymmetry := choose_symm_add left (right + 1)
-      have secondSymmetry := choose_symm_add (left + 1) right
-      rw [show left + (right + 1) = left + right + 1 by omega0]
-        at firstSymmetry
-      rw [show left + 1 + right = left + right + 1 by omega0]
-        at secondSymmetry
-      rw [show (left + 1) + (right + 1) =
-          (left + right + 1) + 1 by omega0,
-        leftPascal, rightPascal, firstSymmetry, secondSymmetry,
-        Nat.add_comm]
+theorem choose_symm_add (left right : Nat) :
+    (left + right).choose left = (left + right).choose right := by
+  induction left generalizing right with
+  | zero =>
+      rw [Nat.zero_add, Nat.choose_zero_right, choose_self]
+  | succ left firstInduction =>
+      induction right with
+      | zero =>
+          rw [Nat.add_zero, choose_self, Nat.choose_zero_right]
+      | succ right secondInduction =>
+          have leftPascal :=
+            Nat.choose_succ_succ' (left + right + 1) left
+          have rightPascal :=
+            Nat.choose_succ_succ' (left + right + 1) right
+          have firstSymmetry := firstInduction (right + 1)
+          rw [Nat.succ_add] at secondInduction
+          change (left + right + 1).choose (left + 1) =
+            (left + right + 1).choose right at secondInduction
+          change (left + right + 1).choose left =
+            (left + right + 1).choose (right + 1) at firstSymmetry
+          have row : (left + 1) + (right + 1) = left + right + 1 + 1 :=
+            Nat.succ_add left (right + 1)
+          rw [row, leftPascal, rightPascal, firstSymmetry, secondInduction, Nat.add_comm]
 
 /-- Complementary columns in a fixed binomial row have equal coefficients.
 
@@ -259,17 +240,11 @@ in the same finite row. -/
 theorem choose_symm {row index : Nat} (within : index ≤ row) :
     row.choose (row - index) = row.choose index := by
   have symmetry := choose_symm_add index (row - index)
-  rw [show index + (row - index) = row by omega0] at symmetry
+  rw [(Nat.add_comm index (row - index)).trans (Nat.sub_add_cancel within)] at symmetry
   exact symmetry.symm
 end Purelib.Data.Nat.Choose
 
 end
-
-end
-
-end
-
-section
 
 namespace Purelib.Data.Nat.Choose
 /-- Four adjacent binomial rows satisfy the paired-row wave recurrence. -/
@@ -310,4 +285,3 @@ public theorem
       Nat.choose_succ_succ' (top + 2) (lower + 1)
   omega0
 end Purelib.Data.Nat.Choose
-end

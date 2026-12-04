@@ -3,7 +3,6 @@ module
 meta import Purelib.Elab.Deriving.Repr
 
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 public import Init.Prelude
 meta import Purelib.Elab.ConstructiveInjectivity
 

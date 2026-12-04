@@ -3,7 +3,6 @@ import Purelib.Algebra.Group.Basic
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Affine
 import Purelib.Geometry.Plane.Line.Incidence
@@ -27,8 +26,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 public import Purelib.Geometry.Plane.Medians
 import Purelib.Tactic.Ring
 

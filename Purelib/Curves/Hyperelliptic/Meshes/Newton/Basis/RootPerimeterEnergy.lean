@@ -51,7 +51,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -214,7 +213,7 @@ theorem requested_newton_endpoints :
         cache coefficients occurrence.sideOccurrence.position
         occurrence.sideOccurrence.sheet occurrence.sideOccurrence.side
       if occurrence.sourceForward then endpoint else -endpoint) := by
-  rw
+  rewrite (config := {transparency := .default})
     [Basis.RequestedEndpoints.RequestedSurfaceRuns.PhysicalSamples.endpointSides_eq_cached]
   apply congrArg Gaussian.Norm.Sum.Basic.gaussianSum
   apply List.OfFn.Basic.ofFn_congr

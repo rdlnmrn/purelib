@@ -3,11 +3,9 @@ import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Integration.Path.PairedAreaBlocks

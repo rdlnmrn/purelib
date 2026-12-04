@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Trigonometry.QuadTriple.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -19,7 +18,7 @@ is the statement that the coordinate-determinant square is nonnegative; no
 absolute value, square root, compactness, or extremum is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Trigonometry.QuadTriple.Null
 

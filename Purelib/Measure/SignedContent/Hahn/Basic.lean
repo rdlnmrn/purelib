@@ -62,7 +62,7 @@ theorem signObservable_magnitude_one {α : Type}
     (item : α) :
     Distance.rationalSeparation (certificate.signObservable item) 0 = 1 := by
   cases selected : certificate.positiveEvent item <;>
-    simp only [-eq_self, -iff_self, signObservable, selected, if_pos rfl, Distance.rationalSeparation] <;>
+    simp only [-eq_self, -iff_self, signObservable, selected, ite_eq_left rfl, Distance.rationalSeparation] <;>
     decide
 
 end
@@ -89,14 +89,15 @@ private theorem signedEventWeight_positive_eq {α : Type}
         fun candidate member selected => unselectedNonpositive candidate
           (List.mem_cons_of_mem atom member) selected
       cases selected : event atom.item
-      · simp only [-eq_self, -iff_self, signedEventWeight, selected, if_neg (by decide : ¬ false = true), zero_add,
+      · simp only [-eq_self, -iff_self, signedEventWeight, selected, ite_eq_right (by decide : ¬ false = true),
+        zero_add,
           List.map_cons, totalWeight,
           SignedContent.positivePartAtom_weight]
         rw [Data.Rat.positiveWeight_eq_zero_of_nonpos
           (unselectedNonpositive atom List.mem_cons_self selected), zero_add]
         exact signedEventWeight_positive_eq event remaining tailSelected
           tailUnselected
-      · simp only [-eq_self, -iff_self, signedEventWeight, selected, if_pos rfl,
+      · simp only [-eq_self, -iff_self, signedEventWeight, selected, ite_eq_left rfl,
           List.map_cons, totalWeight, SignedContent.positivePartAtom_weight]
         rw [Data.Rat.positiveWeight_eq_self_of_nonneg
           (selectedNonnegative atom List.mem_cons_self selected)]
@@ -129,7 +130,7 @@ private theorem signedEventWeight_negative_eq {α : Type}
         fun candidate member selected => unselectedNonpositive candidate
           (List.mem_cons_of_mem atom member) selected
       cases selected : event atom.item
-      · simp only [-eq_self, -iff_self, signedEventWeight, selected, Bool.not_false, if_pos rfl, List.map_cons,
+      · simp only [-eq_self, -iff_self, signedEventWeight, selected, Bool.not_false, ite_eq_left rfl, List.map_cons,
           totalWeight,
           SignedContent.negativePartAtom_weight]
         rw [Data.Rat.negativeWeight_eq_neg_of_nonpos
@@ -138,7 +139,7 @@ private theorem signedEventWeight_negative_eq {α : Type}
           tailUnselected]
         ring1
       · simp only [-eq_self, -iff_self, signedEventWeight, selected, Bool.not_true,
-          if_neg (by decide : ¬ false = true), zero_add, List.map_cons, totalWeight,
+          ite_eq_right (by decide : ¬ false = true), zero_add, List.map_cons, totalWeight,
           SignedContent.negativePartAtom_weight]
         rw [Data.Rat.negativeWeight_eq_zero_of_nonneg
           (selectedNonnegative atom List.mem_cons_self selected), zero_add]
@@ -235,7 +236,7 @@ theorem integral_signObservable_eq_variationTotal {α : Type}
       content.integral_congr _ _ (fun item => by
         cases selected : certificate.positiveEvent item <;>
           simp only [-eq_self, -iff_self, signObservable, Distribution.indicator, selected, Bool.not_false,
-            Bool.not_true, if_pos rfl, if_neg (by decide : ¬ false = true)] <;> ring1)
+            Bool.not_true, ite_eq_left rfl, ite_eq_right (by decide : ¬ false = true)] <;> ring1)
     _ = content.measure certificate.positiveEvent -
           content.measure
             (fun item => !(certificate.positiveEvent item)) := by

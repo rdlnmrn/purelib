@@ -8,7 +8,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Data.List.Basic
 import Purelib.Geometry.Projective.Line.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

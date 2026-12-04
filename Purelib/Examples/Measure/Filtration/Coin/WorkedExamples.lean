@@ -1,6 +1,6 @@
 module
 import Purelib.Examples.Measure.Distribution.Coin.Basic
-import Purelib.Examples.Measure.Distribution.Partition.Positive.Coin.Basic
+import Purelib.Examples.Measure.Distribution.Partition.Positive.Coin
 public import Purelib.Examples.Measure.Distribution.Partition.Refinement.Coin.WorkedExamples
 
 import Purelib.Tactic.QuotientFreeOmega
@@ -33,17 +33,8 @@ def coinFiltration : Filtration
 /-- Every observable represented on the coarse whole-event partition remains represented on the original singleton
 refinement. -/
 theorem coinFiltrationCellwiseCompatible :
-    coinFiltration.CellwiseCompatible := by
-  constructor
-  · trivial
-  · intro value represented
-    rcases represented with ⟨represented⟩
-    refine ⟨{
-      cellValue := fun _ => represented.cellValue (fun _ : Bool => true)
-      agrees := ?_ }⟩
-    intro fineEvent fineMember atom atomMember selected
-    exact represented.agrees (fun _ : Bool => true) List.mem_cons_self
-      atom atomMember rfl
+    coinFiltration.CellwiseCompatible :=
+  coinFiltration.cellwiseCompatible
 
 /-- The retained coin filtration has depth two. -/
 example : coinFiltration.depth = 2 := by

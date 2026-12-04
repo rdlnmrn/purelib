@@ -175,6 +175,13 @@ private def pathProgram :=
 /-- Original rational replies for the same two source occurrences. -/
 private def pathOracle := pathReply path tighter tighter
 
+example (oracle : Query path tighter tighter → Reply path) :
+    ((computationRecordedWith path saved savedImaginaryPath tighter tighter
+      (Transport := Empty) (fun question =>
+        (Purelib.Computation.Query.Protocol.query question).map Except.ok)).run oracle).value =
+      .ok (pathProgram.run oracle) :=
+  computationRecordedWith_run path saved savedImaginaryPath tighter tighter _ oracle oracle (by intro; rfl)
+
 /-- The original polynomial policy, model runner and ordered path requests. -/
 private def policy : PartitionPolicy path := .uniform 1 0
 private def retained := Retained.canonical path policy
@@ -231,7 +238,7 @@ example := Observation.sample_midpoint_normSq_le first realSource.initial imagin
 
 /-- Exercise both source owners, replay and typed early rejection for the original nonreal segment. -/
 public def run : IO Unit := do
-  let execution := coordinateProgram.protocol.run coordinateOracle
+  let execution := coordinateProgram.run coordinateOracle
   if execution.trace.isEmpty then
     throw (IO.userError "polynomial coordinate request made no source observations")
   let mut realCount := 0
@@ -256,7 +263,7 @@ public def run : IO Unit := do
     (boundProcess (Partition.Continuous.projectedIm source)).bound states.2
   unless decide (realBound.Contains first.sample.re ∧ imaginaryBound.Contains first.sample.im) do
     throw (IO.userError "coordinate enclosures lost the original nonreal segment sample")
-  match coordinateProgram.protocol.replayExact execution.trace with
+  match coordinateProgram.replayExact execution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "polynomial coordinate source trace did not replay")
   let wrongOwner : Observation.Query source tighter tighter → Observation.Reply source := fun question =>
@@ -265,7 +272,7 @@ public def run : IO Unit := do
         (Partition.Continuous.projectedIm source).eval 0)
     | .inr _ => .inl (Purelib.Integration.SourceFrontier.Continuous.Observation.Continuation.originalPoint
         (Partition.Continuous.projected source).eval 0)
-  let rejectedOwner := coordinateProgram.protocol.run wrongOwner
+  let rejectedOwner := coordinateProgram.run wrongOwner
   match rejectedOwner.value with
   | .error (.owner _) =>
       unless rejectedOwner.trace.length == 1 do
@@ -277,13 +284,13 @@ public def run : IO Unit := do
         (Partition.Continuous.projected source).eval 2)
     | .inr _ => .inr (Purelib.Integration.SourceFrontier.Continuous.Observation.Continuation.originalPoint
         (Partition.Continuous.projectedIm source).eval 2)
-  let rejectedTag := coordinateProgram.protocol.run wrongTag
+  let rejectedTag := coordinateProgram.run wrongTag
   match rejectedTag.value with
   | .error (.real _) | .error (.imaginary _) =>
       unless rejectedTag.trace.length == 1 do
         throw (IO.userError "wrong polynomial tag did not stop the first source request")
   | _ => throw (IO.userError "wrong polynomial coordinate tag was not rejected")
-  let comparedExecution := independentSegment.protocol.run independentSegmentOracle
+  let comparedExecution := independentSegment.run independentSegmentOracle
   let compared ← match comparedExecution.value with
     | .error _ => throw (IO.userError "independent nonreal segment comparison rejected original replies")
     | .ok result => pure result
@@ -295,13 +302,13 @@ public def run : IO Unit := do
     (integralBound reverseImaginarySource.initial.1.cells).width + compared.imaginary.val.pointBudget
   unless decide (Norm.Basic.normSq (first.sample - reversedSegment.sample) ≤ realBudget ^ 2 + imaginaryBudget ^ 2) do
     throw (IO.userError "independent segment point budgets did not pay the nonreal reversed-sample bound")
-  match independentSegment.protocol.replayExact comparedExecution.trace with
+  match independentSegment.replayExact comparedExecution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "independent segment comparison did not replay")
   let cachedSegment := Observation.Independent.computation source source.reversed
     comparisonReal reverseRealSource.initial comparisonImaginary reverseImaginarySource.initial
     (some compared.real) (some compared.imaginary)
-  unless (cachedSegment.protocol.run independentSegmentOracle).trace.isEmpty do
+  unless (cachedSegment.run independentSegmentOracle).trace.isEmpty do
     throw (IO.userError "independent segment comparison repeated cached common readings")
   let wrongSegmentOwner : Observation.Independent.Query →
       Observation.Independent.Reply source source.reversed := fun question =>
@@ -310,10 +317,10 @@ public def run : IO Unit := do
         (Partition.Continuous.projectedIm source).eval (Partition.Continuous.projectedIm source.reversed).eval question)
     | .inr question => .inl (SourceFrontier.Comparison.Observation.originalReply
         (Partition.Continuous.projected source).eval (Partition.Continuous.projected source.reversed).eval question)
-  match (independentSegment.protocol.run wrongSegmentOwner).value with
+  match (independentSegment.run wrongSegmentOwner).value with
   | .error (.realOwner _) => pure ()
   | _ => throw (IO.userError "independent segment comparison accepted the wrong coordinate owner")
-  let independentExecution := independentRunner.protocol.run independentRunnerOracle
+  let independentExecution := independentRunner.run independentRunnerOracle
   let independentResult ← match independentExecution.value with
     | .ok result => pure result
     | .error _ => throw (IO.userError "independent polynomial runners rejected original replies")
@@ -329,10 +336,10 @@ public def run : IO Unit := do
     throw (IO.userError "independent path point budgets did not pay the actual selected-sample bound")
   unless decide (sampleDifference.im ≠ 0) do
     throw (IO.userError "independent reversed/stationary path regression lost its nonreal difference")
-  match independentRunner.protocol.replayExact independentExecution.trace with
+  match independentRunner.replayExact independentExecution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "independent polynomial runner comparison did not replay")
-  let repeatedComparison := independentResult.recompare.protocol.run
+  let repeatedComparison := independentResult.recompare.run
     (fun question => some (Cells.Continuous.Observation.Independent.original independentAlignment question))
   unless repeatedComparison.trace.isEmpty do
     throw (IO.userError "independent runner comparison repeated retained common-point requests")
@@ -344,15 +351,36 @@ public def run : IO Unit := do
     match question with
     | .inr (.inr (.inr (.inl _))) => .inl (.inl (Runner.stageReply retained 0))
     | _ => independentRunnerOracle question
-  match (independentRunner.protocol.run wrongSecond).value with
-  | .error (.comparison _ _ (.inr (head, .inr (.inl (.inr invalid))))) =>
+  let rejectedSecond := independentRunner.run wrongSecond
+  match rejectedSecond.value with
+  | .error (.comparison firstRunner secondRunner (.inr (head, .inr (.inl (.inr invalid))))) =>
       unless !head.real.val.readings.isEmpty && !head.imaginary.val.readings.isEmpty do
         throw (IO.userError "wrong second segment lost the completed first segment comparison")
+      unless firstRunner.recorded.observation.selected.sample ==
+          independentResult.left.recorded.observation.selected.sample &&
+          secondRunner.recorded.observation.selected.sample ==
+            independentResult.right.recorded.observation.selected.sample &&
+          firstRunner.bank.length == independentResult.left.bank.length &&
+          secondRunner.bank.length == independentResult.right.bank.length do
+        throw (IO.userError "wrong second segment lost its two actual completed runners")
+      let rejectedAttempts := rejectedSecond.trace.filter fun exchange => match exchange.query with
+        | .inr (.inr (.inr (.inl _))) => true
+        | _ => false
+      unless rejectedAttempts.length == 1 do
+        throw (IO.userError "wrong second segment continued after its rejected common-point request")
       match invalid with
       | .realOuter _ | .imaginaryOuter _ _ => pure ()
       | _ => throw (IO.userError "wrong second segment lost the actual outer-operation failure")
   | _ => throw (IO.userError "wrong second segment did not retain the completed first segment")
-  let runnerExecution := runnerProgram.protocol.run runnerOracle
+  match independentRunner.replayExact rejectedSecond.trace with
+  | .ok (.error (.comparison _ _ (.inr (head, .inr (.inl (.inr invalid)))))) =>
+      unless !head.real.val.readings.isEmpty && !head.imaginary.val.readings.isEmpty do
+        throw (IO.userError "wrong second segment replay discarded its completed first comparison")
+      match invalid with
+      | .realOuter _ | .imaginaryOuter _ _ => pure ()
+      | _ => throw (IO.userError "wrong second segment replay changed its outer-operation failure")
+  | _ => throw (IO.userError "wrong second segment failure did not replay its actual stopping prefix")
+  let runnerExecution := runnerProgram.run runnerOracle
   let runnerResult ← match runnerExecution.value with
     | .error _ => throw (IO.userError "polynomial model runner and ordered path failed")
     | .ok result => pure result
@@ -384,23 +412,23 @@ public def run : IO Unit := do
         runnerCounts := runnerCounts.modify current (· + 1)
   unless runnerCounts.all (· > 0) do
     throw (IO.userError "polynomial runner omitted an original path coordinate")
-  match runnerProgram.protocol.replayExact runnerExecution.trace with
+  match runnerProgram.replayExact runnerExecution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "polynomial runner and path trace did not replay")
   let continuedInput := runnerResult.continuation integrationRequest 2 tighter tighter
   let continuedProgram := Runner.computation continuedInput
-  let continuedExecution := continuedProgram.protocol.run (Runner.originalReply continuedInput)
+  let continuedExecution := continuedProgram.run (Runner.originalReply continuedInput)
   let continuedResult ← match continuedExecution.value with
     | .error _ => throw (IO.userError "polynomial runner continuation failed")
     | .ok result => pure result
   unless continuedResult.selected.compiled.sample == runnerResult.selected.compiled.sample &&
       continuedResult.bank.length == runnerResult.bank.length && continuedExecution.trace.isEmpty do
     throw (IO.userError "polynomial runner continuation did not reuse its returned bank and path states")
-  match continuedProgram.protocol.replayExact continuedExecution.trace with
+  match continuedProgram.replayExact continuedExecution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "polynomial runner continuation did not replay")
   let otherProgram := Runner.computation otherRunnerInput
-  let otherExecution := otherProgram.protocol.run (Runner.originalReply otherRunnerInput)
+  let otherExecution := otherProgram.run (Runner.originalReply otherRunnerInput)
   let otherResult ← match otherExecution.value with
     | .error _ => throw (IO.userError "independent polynomial runner and path failed")
     | .ok result => pure result
@@ -412,7 +440,7 @@ public def run : IO Unit := do
       ((process.bound runnerResult.real).width + (process.bound otherResult.real).width) ^ 2 +
       ((imaginaryPath.bound runnerResult.imaginary).width + (imaginaryPath.bound otherResult.imaginary).width) ^ 2) do
     throw (IO.userError "independent polynomial runner midpoints exceeded their returned width budget")
-  match otherProgram.protocol.replayExact otherExecution.trace with
+  match otherProgram.replayExact otherExecution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "independent polynomial runner trace did not replay")
   let wrongRunnerOracle (question : Runner.Question runnerInput) :
@@ -420,10 +448,11 @@ public def run : IO Unit := do
     match question with
     | .inl index => .inl (Runner.stageReply retained (index + 1))
     | _ => runnerOracle question
-  let rejectedModel := runnerProgram.protocol.run wrongRunnerOracle
+  let rejectedModel := runnerProgram.run wrongRunnerOracle
   match rejectedModel.value with
-  | .error (.modelFailure (.index requested receipt bank _)) =>
-      unless receipt.index == requested + 1 && bank.isEmpty && rejectedModel.trace.length == 1 do
+  | .error (.modelFailure (.index requested receipt bank _) state _) =>
+      unless receipt.index == requested + 1 && bank.isEmpty && state.bank.isEmpty &&
+          state.occurrences.isEmpty && state.exchanges.length == 1 && rejectedModel.trace.length == 1 do
         throw (IO.userError "polynomial runner lost its actual wrong-stage failure")
   | _ => throw (IO.userError "polynomial runner accepted a wrong compiled stage")
   let preloaded := Runner.stageReply retained 1000
@@ -433,19 +462,25 @@ public def run : IO Unit := do
     match question with
     | .inl index => .inl (Runner.stageReply retained (index + 1))
     | _ => Runner.originalReply preloadedInput question
-  let rejectedWithBank := preloadedProgram.protocol.run preloadedOracle
+  let rejectedWithBank := preloadedProgram.run preloadedOracle
   match rejectedWithBank.value with
-  | .error (.modelFailure (.index requested receipt [savedReceipt] _)) =>
+  | .error (.modelFailure (.index requested receipt [savedReceipt] _) state _) =>
       unless receipt.index == requested + 1 && savedReceipt.index == preloaded.index &&
-          savedReceipt.compiled.sample == preloaded.compiled.sample do
+          savedReceipt.compiled.sample == preloaded.compiled.sample && state.bank.length == 1 &&
+          state.occurrences.isEmpty && state.exchanges.length == 1 do
         throw (IO.userError "wrong polynomial stage discarded its original supplied bank")
   | _ => throw (IO.userError "wrong polynomial stage did not retain its supplied bank")
+  match preloadedProgram.replayExact rejectedWithBank.trace with
+  | .ok (.error (.modelFailure (.index _ _ _ _) state _)) =>
+      unless state.exchanges.length == 1 && state.bank.length == 1 do
+        throw (IO.userError "wrong polynomial stage replay lost its actual read state")
+  | _ => throw (IO.userError "wrong polynomial stage failure did not replay")
   let wrongPathOracle (question : Runner.Question runnerInput) :
       Runner.Reply runnerInput :=
     match question with
     | .inr _ => .inl (Runner.stageReply retained 0)
     | _ => runnerOracle question
-  let rejectedPath := runnerProgram.protocol.run wrongPathOracle
+  let rejectedPath := runnerProgram.run wrongPathOracle
   match rejectedPath.value with
   | .error (.pathOperation completed observation success _) =>
       let recorded := Runner.completedRecord runnerInput completed observation success
@@ -460,7 +495,7 @@ public def run : IO Unit := do
           !completed.bank.isEmpty && !modelMisses.isEmpty && pathAttempts.length == 1 do
         throw (IO.userError "polynomial path failure lost its original selected compilation")
   | _ => throw (IO.userError "polynomial runner accepted a wrong path operation")
-  let pathExecution := pathProgram.protocol.run pathOracle
+  let pathExecution := pathProgram.run pathOracle
   let mut counts := #[0, 0, 0, 0]
   let mut last := 0
   for exchange in pathExecution.trace do
@@ -482,18 +517,37 @@ public def run : IO Unit := do
   unless decide ((process.bound states.1).Contains leftPath.sample.re ∧
       (imaginaryPath.bound states.2).Contains leftPath.sample.im) do
     throw (IO.userError "polynomial path enclosures lost the original compiled sample")
-  match pathProgram.protocol.replayExact pathExecution.trace with
+  match pathProgram.replayExact pathExecution.trace with
   | .ok (.ok _) => pure ()
   | _ => throw (IO.userError "polynomial path source trace did not replay")
   let wrongOccurrence : Query path tighter tighter →
       Reply path := fun _ =>
     .inr (.inl (.inl (Purelib.Integration.SourceFrontier.Continuous.Observation.Continuation.originalPoint
       (Partition.Continuous.projected source.reversed).eval 0)))
-  let rejectedOccurrence := pathProgram.protocol.run wrongOccurrence
+  let rejectedOccurrence := pathProgram.run wrongOccurrence
   match rejectedOccurrence.value with
   | .error (.owner _) =>
       unless rejectedOccurrence.trace.length == 1 do
         throw (IO.userError "wrong path occurrence did not stop the first source request")
   | _ => throw (IO.userError "wrong polynomial path occurrence was not rejected")
+  let wrongLaterOccurrence : Query path tighter tighter → Reply path := fun question =>
+    match question with
+    | .inl _ => pathOracle question
+    | .inr _ => .inl (.inl (SourceFrontier.Continuous.Observation.Continuation.originalPoint
+        (Partition.Continuous.projected source).eval 0))
+  let rejectedLater := pathProgram.run wrongLaterOccurrence
+  match rejectedLater.value with
+  | .error (.owner (.inr _)) =>
+      unless rejectedLater.trace.length > 1 do
+        throw (IO.userError "later path owner failure lost the completed head requests")
+      let tailAttempts := rejectedLater.trace.filter fun exchange => match exchange.query with
+        | .inl _ => false
+        | .inr _ => true
+      unless tailAttempts.length == 1 do
+        throw (IO.userError "later path owner failure continued after its rejected request")
+      match pathProgram.replayExact rejectedLater.trace with
+      | .ok (.error (.owner (.inr _))) => pure ()
+      | _ => throw (IO.userError "later path owner failure did not replay its actual stopping prefix")
+  | _ => throw (IO.userError "later polynomial path occurrence was not rejected")
 
 end TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous

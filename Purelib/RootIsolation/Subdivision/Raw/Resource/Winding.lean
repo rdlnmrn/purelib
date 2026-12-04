@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Winding.Box.Resource
 import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.Subdivision.Raw.Grid.Elimination
 public import Purelib.RootIsolation.Subdivision.Raw.Iteration
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.GroupWithZero.Nat
 import Purelib.Polynomial.Clearance.Box.Refinement.Contracting
 import Purelib.RootIsolation.Subdivision.Raw.Grid
@@ -54,14 +53,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.Subdivision.Raw.Resource.Winding
 
 /-- Collect the original four-child winding boxes inspected throughout a fixed number of raw refinement rounds. -/
@@ -79,14 +70,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Subdivision.Raw.Resource.Winding
 
@@ -106,14 +89,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Subdivision.Raw.Resource.Winding
 

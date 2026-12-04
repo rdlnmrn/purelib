@@ -9,14 +9,13 @@ import Purelib.Measure.Content.Normalization.Basic
 public import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Kernel.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 
 open Purelib.Data.List.BinaryPrefix (CCLMeasureWord)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Explicit finite-depth raw-prefix contents

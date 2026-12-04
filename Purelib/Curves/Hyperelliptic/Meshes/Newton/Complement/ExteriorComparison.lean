@@ -18,8 +18,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.BoundaryBudg
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.CenteredBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
@@ -41,7 +39,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.LinearAlgebra.Coordinates3.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Algebra.Field
@@ -50,14 +49,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 8: bordered-tridiagonal determinants
-
-The determinant family in Exercise 8.8 is evaluated by its finite continuant
-and last-column cofactor expansion.  The first four literal determinants from
-the source are also checked independently.
--/
 
 namespace Purelib.LinearAlgebra.Coordinates4.Determinant
 

@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Subtraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Scale
 import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Data.Nat.Schedule.PositiveStride
@@ -16,6 +16,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration
 
 /-!
@@ -46,7 +47,7 @@ structure Selection (stage : Nat) where
   /-- The selected polynomial approximation depth. -/ depth : Nat
   /-- The selected depth is at least the original target stage. -/ stage_le_depth : stage ≤ depth
   /-- The retained geometry-amplified allowance is strictly below the original stage's quarter-radius target. -/
-    allowance_small : geometry.factor * Geometric.Basic.quarterRadius 10 depth < Geometric.Basic.quarterRadius 10 stage
+    allowance_small : geometry.factor * quarterRadius 10 depth < quarterRadius 10 stage
 
 constructive_injectivity Selection
 
@@ -60,18 +61,18 @@ strict accuracy certificate. -/
 @[expose] def select (schedule : Data.Nat.Schedule.PositiveStride) (geometry : QuadraticWeight.Cache.Geometry)
   (stage previousDepth : Nat) : Selection stage :=
   let start := max previousDepth (schedule.index stage)
-  let depth := Geometric.Search.firstQuarterBelow (10 * geometry.factor) start (Geometric.Basic.quarterRadius 10 stage)
+  let depth := Geometric.Search.firstQuarterBelow (10 * geometry.factor) start (quarterRadius 10 stage)
   { geometry := geometry
     depth := depth
     stage_le_depth := (schedule.index_ge stage).trans
       (((Order.max_eq_natMax previousDepth (schedule.index stage)).symm ▸
           Order.le_max_right previousDepth (schedule.index stage)).trans
-        (Geometric.Search.firstQuarterBelow_ge (10 * geometry.factor) start (Geometric.Basic.quarterRadius 10 stage)))
+        (Geometric.Search.firstQuarterBelow_ge (10 * geometry.factor) start (quarterRadius 10 stage)))
     allowance_small := by
       rw [Geometric.Scale.amplified_quarter]
       exact Geometric.Search.firstQuarterBelow_accurate _
         (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide) geometry.factor_nonnegative)
-        start _ (Geometric.Basic.quarterRadius_pos (by decide) stage) }
+        start _ (quarterRadius_pos (by decide) stage) }
 
 end Selection
 

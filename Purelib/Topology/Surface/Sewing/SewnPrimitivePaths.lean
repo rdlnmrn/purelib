@@ -13,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Chord
@@ -33,7 +32,6 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
@@ -149,7 +147,7 @@ theorem cutEdge_build (edge : OrientedEdge patch.count) (supported : edge ∈ pa
 theorem build_positive (edge : OrientedEdge patch.count)
     (supported : edge ∈ patch.boundary ∨ edge.reverse ∈ patch.boundary) (forward : edge ∈ patch.boundary) :
     SourceEdge.Positive (build edge supported).sourceEdge faces := by
-  rw [build, dif_pos forward]
+  rw [build, dite_eq_left forward]
   exact TriangleEdgeOwner.sourceEdge_positive (SewnPrimitiveBoundary.boundaryOwner patch edge forward)
 
 end OrientedOwner
@@ -284,7 +282,7 @@ Traversal reversal negates both the local increment and discrepancy while retain
       cases reversed
       · rfl
       · simp only [OrientedOwner.sourceEdge, SourceEdge.increment,
-          if_pos (Eq.refl true), -eq_self, -iff_self]
+          ite_eq_left (Eq.refl true), -eq_self, -iff_self]
         ring1
     error := if route.reversed then -reading.error else reading.error
     error_eq := by

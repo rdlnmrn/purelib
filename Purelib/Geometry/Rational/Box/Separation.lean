@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 import Mathlib.Order.Basic
 
 /-!
@@ -78,6 +77,22 @@ refinements turn the retained weak gap into positive coordinate separation. -/
 @[expose] public def InteriorSeparated (left right : Rational.Box) : Prop :=
   left.xUpper ≤ right.xLower ∨ right.xUpper ≤ left.xLower ∨
     left.yUpper ≤ right.yLower ∨ right.yUpper ≤ left.yLower
+
+/-- Interior-separated boxes are distinct when the first box has positive widths.
+
+Equality would make one of its own upper endpoints at most the matching
+lower endpoint. Either alternative contradicts the same original proper
+coordinate interval; no point selection or overlap argument is needed.
+-/
+public theorem InteriorSeparated.ne {left right : Rational.Box}
+    (separated : left.InteriorSeparated right) (proper : left.Proper) : left ≠ right := by
+  intro same
+  cases same
+  rcases separated with horizontal | horizontal | vertical | vertical
+  · exact (not_le_of_gt proper.1) horizontal
+  · exact (not_le_of_gt proper.1) horizontal
+  · exact (not_le_of_gt proper.2) vertical
+  · exact (not_le_of_gt proper.2) vertical
 
 /-- Interior separation is symmetric in the two boxes. -/
 public theorem interiorSeparated_symm {left right : Rational.Box}

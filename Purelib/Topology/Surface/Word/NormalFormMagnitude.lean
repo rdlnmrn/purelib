@@ -110,8 +110,8 @@ private theorem bump_conjugate {count : Nat}
   rw [Update.bump_apply, Update.bump_apply,
     Gaussian.Basic.conj_add, related position]
   by_cases same : position = index
-  · rw [if_pos same, if_pos same, amountEq]
-  · rw [if_neg same, if_neg same, Gaussian.Basic.conj_zero]
+  · rw [ite_eq_left same, ite_eq_left same, amountEq]
+  · rw [ite_eq_right same, ite_eq_right same, Gaussian.Basic.conj_zero]
 
 /-- An integral dual shear preserves pointwise conjugacy of Gaussian vectors. -/
 private theorem shear_conjugate {count : Nat} {first last : Fin count} (shear :

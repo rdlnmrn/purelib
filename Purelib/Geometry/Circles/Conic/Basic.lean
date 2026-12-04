@@ -8,17 +8,14 @@ public import Purelib.Geometry.Plane.Point.Quadrance
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Data.Nat.Order
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 public import Mathlib.Algebra.GroupWithZero.NeZero
 
 open Purelib
@@ -247,14 +244,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §16.2: subtended spreads
-
-The Extended spread law supplies the fixed cleared ratio on a circle.  A
-second finite determinant identity for the two radius vectors converts that
-ratio into the source's `S₂(s) = 4s(1-s)` formula.
--/
 
 namespace Purelib.Curves.Plane.Conic
 

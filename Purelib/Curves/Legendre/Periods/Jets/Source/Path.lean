@@ -314,13 +314,9 @@ theorem zero_integralSample (sources : Path parameter original) :
       change (0 : Canonical) = Clearance.connectionDenominator parameter * 0 - (parameter * 0 - 0)
       ring1
   | cons head tail ih =>
-      change head.models.zero.integralSample + (PathModel.mk tail.zero).integralSample = _
+      simp only [Path.zero, Path.firstZero, Path.valueZero, Path.valueOne,
+        PathModel.integralSample_cons]
       rw [head.models.zero_integralSample, ih]
-      change _ = Clearance.connectionDenominator parameter *
-        (head.models.firstZero.model.integralSample + (PathModel.mk tail.firstZero).integralSample) -
-          (parameter *
-            (head.models.valueZero.model.integralSample + (PathModel.mk tail.valueZero).integralSample) -
-              (head.models.valueOne.model.integralSample + (PathModel.mk tail.valueOne).integralSample))
       ring1
 
 /-- The second original relation path integrates the same weighted first and original value source paths. -/
@@ -334,14 +330,9 @@ theorem one_integralSample (sources : Path parameter original) :
       change (0 : Canonical) = Clearance.connectionDenominator parameter * 0 - (parameter * 0 - parameter * 0)
       ring1
   | cons head tail ih =>
-      change head.models.one.integralSample + (PathModel.mk tail.one).integralSample = _
+      simp only [Path.one, Path.firstOne, Path.valueZero, Path.valueOne,
+        PathModel.integralSample_cons]
       rw [head.models.one_integralSample, ih]
-      change _ = Clearance.connectionDenominator parameter *
-        (head.models.firstOne.model.integralSample + (PathModel.mk tail.firstOne).integralSample) -
-          (parameter *
-            (head.models.valueZero.model.integralSample + (PathModel.mk tail.valueZero).integralSample) -
-              parameter *
-                (head.models.valueOne.model.integralSample + (PathModel.mk tail.valueOne).integralSample))
       ring1
 
 /-- The original scalar relation path integrates the same second, first and value source paths. -/
@@ -355,13 +346,9 @@ theorem scalar_integralSample (sources : Path parameter original) :
       change (0 : Canonical) = 4 * parameter * (1 - parameter) * 0 + 4 * (1 - 2 * parameter) * 0 - 0
       ring1
   | cons head tail ih =>
-      change head.models.scalar.integralSample + (PathModel.mk tail.scalar).integralSample = _
+      simp only [Path.scalar, Path.secondZero, Path.firstZero, Path.valueZero,
+        PathModel.integralSample_cons]
       rw [head.models.scalar_integralSample, ih]
-      change _ = 4 * parameter * (1 - parameter) *
-        (head.models.secondZero.model.integralSample + (PathModel.mk tail.secondZero).integralSample) +
-          4 * (1 - 2 * parameter) *
-            (head.models.firstZero.model.integralSample + (PathModel.mk tail.firstZero).integralSample) -
-              (head.models.valueZero.model.integralSample + (PathModel.mk tail.valueZero).integralSample)
       ring1
 
 /-- The first relation's exact polynomial cells have zero total weighted allowance.
@@ -374,7 +361,7 @@ theorem zero_totalWeightedAllowance (sources : Path parameter original) :
   induction sources with
   | nil => rfl
   | cons head tail ih =>
-      change head.models.zero.weightedAllowance + (PathModel.mk tail.zero).totalWeightedAllowance = 0
+      simp only [Path.zero, PathModel.totalWeightedAllowance_cons]
       rw [ih, head.models.zero_eq]
       change _ * (0 : Rational) + 0 = 0
       rw [Field.mul_zero_direct, Field.zero_add]
@@ -385,7 +372,7 @@ theorem one_totalWeightedAllowance (sources : Path parameter original) :
   induction sources with
   | nil => rfl
   | cons head tail ih =>
-      change head.models.one.weightedAllowance + (PathModel.mk tail.one).totalWeightedAllowance = 0
+      simp only [Path.one, PathModel.totalWeightedAllowance_cons]
       rw [ih, head.models.one_eq]
       change _ * (0 : Rational) + 0 = 0
       rw [Field.mul_zero_direct, Field.zero_add]
@@ -396,7 +383,7 @@ theorem scalar_totalWeightedAllowance (sources : Path parameter original) :
   induction sources with
   | nil => rfl
   | cons head tail ih =>
-      change head.models.scalar.weightedAllowance + (PathModel.mk tail.scalar).totalWeightedAllowance = 0
+      simp only [Path.scalar, PathModel.totalWeightedAllowance_cons]
       rw [ih, head.models.scalar_eq]
       change _ * (0 : Rational) + 0 = 0
       rw [Field.mul_zero_direct, Field.zero_add]

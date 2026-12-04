@@ -3,11 +3,9 @@ module
 import Purelib.Polynomial.Laurent.Toeplitz.Deformation
 import TestPurelib.Polynomial.Laurent.Circle.Deformation
 import Purelib.Data.Gaussian.Norm.Separation
-import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
-import Purelib.System.IO
 
 /-!
 # Actual recurrence ledgers through collisions and changing support
@@ -18,6 +16,10 @@ and changing-degree paths reuse the original whole-boundary payments.
 -/
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz.Deformation
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Purelib.Data

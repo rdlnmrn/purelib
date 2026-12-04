@@ -41,7 +41,6 @@ import Purelib.RootIsolation.Progressive.Chamber.Overlap
 import Purelib.Topology.Knot.Braid.Artin
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -50,7 +49,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Basic
@@ -59,7 +57,6 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.Deriving.Repr
 
 open Purelib.Polynomial.Clearance.Box.Boundary
@@ -996,11 +993,11 @@ theorem narrowBroadPolynomial_eq (level : Level) (position : Position) :
   bridge := narrowBroadBridge level position
   bridge_refines_left := by
     intro index
-    rw [narrowBroadBridge_box]
+    rw (config := {transparency := .default}) [narrowBroadBridge_box]
     exact Rational.Box.refines_refl _
   bridge_refines_right := by
     intro index
-    rw [narrowBroadBridge_box]
+    rw (config := {transparency := .default}) [narrowBroadBridge_box]
     rcases Cases.three index with indexZero | indexOne | indexTwo <;>
       subst index
     · exact Rational.Box.refines_refl _
@@ -1071,44 +1068,44 @@ theorem narrowBroadOverlap_projected_order (level : Level) (position : Position)
         positive := Connectors.transitionSheetBound_positive .oneLeft 2
         leftLower := by
           intro index
-          rw [narrowBroadOverlap_leftClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_leftClearance_bound]
           exact Connectors.transitionSheetBound_le .oneLeft 2 index
         rightLower := by
           intro index
-          rw [narrowBroadOverlap_rightClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_rightClearance_bound]
           exact Connectors.transitionSheetBound_le .oneLeft 2 index }
   | .upper, .right =>
       { bound := Connectors.transitionSheetBound .oneRight 2
         positive := Connectors.transitionSheetBound_positive .oneRight 2
         leftLower := by
           intro index
-          rw [narrowBroadOverlap_leftClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_leftClearance_bound]
           exact Connectors.transitionSheetBound_le .oneRight 2 index
         rightLower := by
           intro index
-          rw [narrowBroadOverlap_rightClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_rightClearance_bound]
           exact Connectors.transitionSheetBound_le .oneRight 2 index }
   | .lower, .left =>
       { bound := Connectors.transitionSheetBound .oneLeft (-2)
         positive := Connectors.transitionSheetBound_positive .oneLeft (-2)
         leftLower := by
           intro index
-          rw [narrowBroadOverlap_leftClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_leftClearance_bound]
           exact Connectors.transitionSheetBound_le .oneLeft (-2) index
         rightLower := by
           intro index
-          rw [narrowBroadOverlap_rightClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_rightClearance_bound]
           exact Connectors.transitionSheetBound_le .oneLeft (-2) index }
   | .lower, .right =>
       { bound := Connectors.transitionSheetBound .oneRight (-2)
         positive := Connectors.transitionSheetBound_positive .oneRight (-2)
         leftLower := by
           intro index
-          rw [narrowBroadOverlap_leftClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_leftClearance_bound]
           exact Connectors.transitionSheetBound_le .oneRight (-2) index
         rightLower := by
           intro index
-          rw [narrowBroadOverlap_rightClearance_bound]
+          rw (config := {transparency := .default}) [narrowBroadOverlap_rightClearance_bound]
           exact Connectors.transitionSheetBound_le .oneRight (-2) index }
 
 /-- The constant-parameter transition from the narrow connector frame to the broad crossing frame. -/

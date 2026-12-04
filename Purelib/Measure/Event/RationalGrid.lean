@@ -1,7 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Event.RationalOrder
 import Purelib.Data.Rat.Fraction
 

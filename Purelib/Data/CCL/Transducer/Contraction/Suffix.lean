@@ -9,7 +9,6 @@ import Purelib.Data.CCL.Transducer.Emission.Residual
 public import Purelib.Data.CCL.Transducer.Emission.Step
 import Purelib.Data.CCL.Transducer.Mode.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Large
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Residual

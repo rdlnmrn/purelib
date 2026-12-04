@@ -14,13 +14,11 @@ import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 import Purelib.Polynomial.Ascending.Rational.Geometric
 import Purelib.Polynomial.Ascending.Rational.Geometric.Cayley
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

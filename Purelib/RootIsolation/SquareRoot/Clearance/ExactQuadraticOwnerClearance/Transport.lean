@@ -144,7 +144,7 @@ theorem directTransport_clearance_lower (owner : Owner source) (targetNonzero : 
   by_cases same : source = target
   · subst target
     unfold directTransport reservedTransport
-    rewrite [dif_pos rfl]
+    rewrite [dite_eq_left rfl]
     unfold transportFloor
     exact Fraction.Order.Basic.min_le_left _ _
   · have leftSmall := paid.trans_lt left

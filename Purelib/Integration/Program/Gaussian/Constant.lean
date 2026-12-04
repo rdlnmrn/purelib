@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.ConstantRefinement
 public import Purelib.Integration.Program.Gaussian.Basic
@@ -11,7 +11,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 section
 public section
@@ -27,7 +27,6 @@ coefficient before multiplication by the complex path displacement.
 
 namespace Purelib.Integration.Program.Gaussian.Constant
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -45,7 +44,7 @@ structure ConstantRefinementProgram where
   /-- The retained error scale is nonnegative. -/ errorScale_nonneg : 0 <= errorScale
   /-- Every original model allowance obeys the retained geometric scale. -/ modelAllowance_le : forall index,
     (model index).aggregateAllowance <=
-      Geometric.Basic.quarterRadius errorScale index
+      quarterRadius errorScale index
   /-- The retained common sample magnitude bound. -/ centerBound : Fraction.Rational
   /-- The retained center bound is nonnegative. -/ centerBound_nonneg : 0 <= centerBound
   /-- Every original model sample satisfies the retained center bound. -/ sample_bounded : forall index,
@@ -55,7 +54,6 @@ constructive_injectivity ConstantRefinementProgram
 
 namespace ConstantRefinementProgram
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Integration.Program in
@@ -78,9 +76,9 @@ quantitative bound is reused. -/
             (program.model earlier).integralSample) <=
         (program.model later).aggregateAllowance :=
         (ConstantRefinement.PathModel.ConstantPathRefinement.integral_difference_le (program.refinements order))
-      _ <= Geometric.Basic.quarterRadius program.errorScale later :=
+      _ <= quarterRadius program.errorScale later :=
         program.modelAllowance_le later
-      _ <= Geometric.Basic.quarterRadius program.errorScale earlier :=
+      _ <= quarterRadius program.errorScale earlier :=
         quarterRadius_antitone
           program.errorScale_nonneg order
   centerBound := program.centerBound

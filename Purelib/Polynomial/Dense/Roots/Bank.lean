@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Dense.Multiplication.Basic
 public import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Data.List.GetD
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

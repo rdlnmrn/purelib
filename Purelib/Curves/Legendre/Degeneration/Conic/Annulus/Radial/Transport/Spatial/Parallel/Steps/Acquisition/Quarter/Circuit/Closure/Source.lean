@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Request
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Schedule
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
@@ -19,6 +19,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # The actual same-cache four-quarter affine source telescope
 
 Shared original source families are independent of the primitive row.
@@ -67,7 +68,6 @@ variable {fourthOriginal : Steps.Quarter circuit.fourth.actual circuit.fourth.re
   UniformPrimitiveMesh.firstEndpoint fourthReading fourthOriginalOwner}
 variable {execution : Execution initial secondOriginal thirdOriginal fourthOriginal}
 
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Curves.Legendre.Periods.Jets.Source (Row)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
@@ -151,6 +151,7 @@ variable (sources : Execution.Sources (frame := frame) (basis := basis) (modelCo
   (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) execution)
 
 set_option genInjectivity false in
+attribute [local irreducible] Paths.polynomial in
 /-- Four actual quarter comparisons retain the SAME old allocation/closing input and original shared source families.
 
 Each completed comparison has its own exact factory law. No source model,

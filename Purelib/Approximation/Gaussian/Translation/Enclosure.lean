@@ -1,6 +1,5 @@
 module
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
-import Purelib.Data.Gaussian.Field
 public import Purelib.Approximation.Gaussian.Translation.Observation
 public import Purelib.Approximation.Gaussian.Translation.Realizer
 import Purelib.Data.Gaussian.Basic
@@ -15,14 +14,11 @@ public import Purelib.Approximation.Gaussian.Representation.Box
 public import Purelib.Approximation.Gaussian.Representation.Process
 public import Purelib.Approximation.Gaussian.Representation.Sequence
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Refinement
 import Purelib.Approximation.Gaussian.Representation.Basic

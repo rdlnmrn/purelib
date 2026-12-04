@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Norm.Stability
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Robust.CoefficientBound
 import Purelib.Tactic.Ring
 
@@ -385,7 +384,7 @@ theorem strictExterior_of_denominator_perturbation
         ((Basic.min_le_right _ _).trans
           (minimumCoefficientDistanceSq_le_of_mem errorParameter denominatorParameter _ member)))
     unfold coefficientDistanceSq at coefficientSmall
-    rewrite [if_pos needs] at coefficientSmall
+    rewrite [ite_eq_left needs] at coefficientSmall
     have originalExterior : Gaussian.Norm.Basic.normSq (1 : Gaussian.Basic.Canonical) <
         Gaussian.Norm.Basic.normSq (normalizedDenominator denominatorParameter left right) := by
       rewrite [Gaussian.Norm.Basic.normSq_one]

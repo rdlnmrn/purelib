@@ -4,7 +4,7 @@ import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -21,6 +21,7 @@ import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Integration.CCL.Program
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -138,15 +139,15 @@ those samples, and the squared norm of the source sample supplies the center bou
     errorScale_nonneg := le_rfl
     modelAllowance_le := by
       intro index
-      change 0 ≤ Geometric.Basic.quarterRadius 0 index
-      exact Geometric.Basic.quarterRadius_nonneg le_rfl index
+      change 0 ≤ quarterRadius 0 index
+      exact quarterRadius_nonneg le_rfl index
     later_close := by
       intro earlier later _
       change Norm.Basic.normSq ((compiled later).sample - (compiled earlier).sample) ≤
-        Geometric.Basic.quarterRadius 0 earlier
+        quarterRadius 0 earlier
       rw [(compiled later).sample_source, (compiled earlier).sample_source, Data.Gaussian.Basic.sub_self,
         Norm.Basic.normSq_zero]
-      exact Geometric.Basic.quarterRadius_nonneg le_rfl earlier
+      exact quarterRadius_nonneg le_rfl earlier
     centerBound := normSq integral
     centerBound_nonneg := Data.Gaussian.Basic.Canonical.normSq_nonneg integral
     sample_bounded := by

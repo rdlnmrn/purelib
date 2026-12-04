@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.GCD
 public import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

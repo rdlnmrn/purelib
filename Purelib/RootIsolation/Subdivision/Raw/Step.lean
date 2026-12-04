@@ -7,7 +7,6 @@ import Purelib.RootIsolation.State.Raw
 public import Purelib.RootIsolation.Subdivision.Raw.Grid.Elimination
 public import Purelib.RootIsolation.Subdivision.Raw.Selection
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

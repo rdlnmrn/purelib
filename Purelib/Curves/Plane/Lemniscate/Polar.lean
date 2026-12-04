@@ -2,7 +2,6 @@ module
 public import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Coordinates.Polar.Squared
 import Mathlib.Algebra.Group.Defs
@@ -10,7 +9,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 section
@@ -81,22 +79,7 @@ end Purelib.Curves.Plane.Lemniscate.Polar
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Appendix A: rational polar equations of curves
-
-The source leaves the conversions in this catalogue to the reader.  This
-module supplies the missing finite algebraic derivations.  Every result is
-denominator-cleared and valid over an arbitrary explicit field; divisions by
-the radial quadrance are represented by an explicit nonzero hypothesis.
-
-Three displayed equations in the source do not follow from the equations
-immediately preceding them.  The trisectrix has the wrong sign, the bullet
-nose omits a factor `4` in the denominator, and the hippopede loses powers of
-`B`.  Corrected theorems and closed rational counterexamples are included.
--/
 
 namespace Purelib.Curves.Plane.Lemniscate.Polar.RationalPolarCatalogue
 
@@ -128,7 +111,5 @@ theorem bernoulli_lemniscate_rational_polar
     4 * spread - (Q + 2) = -(Q - (4 * spread - 2)) := by ring1
     _ = 0 := by rw [linearZero]; ring1
 end Purelib.Curves.Plane.Lemniscate.Polar.RationalPolarCatalogue
-
-end
 
 end

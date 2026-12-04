@@ -14,13 +14,9 @@ public import Purelib.RootIsolation.Exact.Build
 import Purelib.RootIsolation.Exact.Run
 import Purelib.RootIsolation.Exact.State
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Separation.Basic
 
 open Purelib.RootIsolation.Exact.State (IsolationState)
 

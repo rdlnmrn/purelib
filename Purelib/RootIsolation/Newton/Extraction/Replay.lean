@@ -9,7 +9,6 @@ public import Purelib.RootIsolation.Newton.Extraction.Build
 public import Purelib.RootIsolation.Newton.Extraction.Prepare
 import Purelib.RootIsolation.Newton.Extraction.Source
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -24,7 +23,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-! Restore the original Newton source selection from checked safe-subdivision
 stages, then reuse that source in the unchanged local extraction construction.

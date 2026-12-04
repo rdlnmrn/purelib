@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -41,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FaceBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid

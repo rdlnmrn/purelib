@@ -18,7 +18,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.RootContinuation.ClearBoxRootNegation
 import Purelib.Polynomial.Clearance.Box.Region
 
@@ -35,7 +34,6 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Order.Basic

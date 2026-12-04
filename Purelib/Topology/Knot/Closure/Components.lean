@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Fin.Bijection.Iteration
 public import Purelib.Topology.Knot.Closure.Basic
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Fin.Bijection.Basic

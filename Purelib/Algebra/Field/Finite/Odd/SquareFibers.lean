@@ -36,7 +36,7 @@ private theorem filter_squareRoot_eq_nil
        values.filter fun root => root ^ 2 = value) = []
   | [] => rfl
   | head :: tail => by
-      letI : DecidableEq K := eqDecidable
+      let : DecidableEq K := eqDecidable
       rw [List.filter_cons_of_neg
         (p := fun root : K => decide (root ^ 2 = value))
         (fun accepted => noRoot head (of_decide_eq_true accepted))]
@@ -156,7 +156,7 @@ private theorem
        (values.filter fun root => root ^ 2 ≠ value).length) = values.length
   | [] => rfl
   | head :: tail => by
-      letI : DecidableEq K := eqDecidable
+      let : DecidableEq K := eqDecidable
       cases eqDecidable (head ^ 2) value with
       | isTrue equal =>
           rw [List.filter_cons_of_pos
@@ -232,7 +232,7 @@ Carrier completeness ensures every scalar satisfying the equation occurs in the 
 theorem mem_squareRootFiber_iff (value
   root : K) :
     root ∈ presentation.squareRootFiber value ↔ root ^ 2 = value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold squareRootFiber
   constructor
   · intro member
@@ -280,7 +280,7 @@ Filtering preserves the original carrier's distinctness certificate. -/
 theorem squareRootFiber_nodup (value :
   K) :
     (presentation.squareRootFiber value).Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold squareRootFiber
   exact Filter.pairwise_filter _ presentation.carrierNodup
 end FiniteOddFieldPresentation

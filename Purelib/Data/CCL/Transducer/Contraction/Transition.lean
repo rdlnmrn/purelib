@@ -8,7 +8,6 @@ import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 public import Purelib.Geometry.Projective.SectorBlock.Safe.Tail
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.CCL.Encoding.Block.Matrix
 import Purelib.Geometry.Projective.Line.Basic
 

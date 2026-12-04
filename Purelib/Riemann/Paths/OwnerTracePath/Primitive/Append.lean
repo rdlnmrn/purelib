@@ -3,10 +3,11 @@ module
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Paths.OwnerTraceReadings
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Complete old primitive caches across an original path append
 
 The same original OwnerPath append determines the indices. Splitting an old
@@ -21,7 +22,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath.Primitive
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Riemann.Paths.OwnerTraceReadings (Owner)
 

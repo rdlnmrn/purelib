@@ -1,10 +1,11 @@
 module
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Approximation.Gaussian.Name.Coherent.Based
 import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -18,6 +19,7 @@ public import Purelib.Riemann.Normalization.InverseModelRootSamples
 public import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
@@ -51,7 +53,7 @@ open Purelib.Data in
 /-- Two inverse values close to the same normalized root choose the same nearest sheet.
 
 Each squared mismatch is at most one divided by 32; the resulting difference norm is no greater than the sum norm. -/
-private theorem nearest_of_common_mismatch {root left right : Gaussian}
+theorem nearest_of_common_mismatch {root left right : Gaussian}
     (leftSmall : normSq (1 - root * left) ≤ 1 / 32)
     (rightSmall : normSq (1 - root * right) ≤ 1 / 32) :
     normSq (left - right) ≤ normSq (left + right) := by
@@ -146,6 +148,16 @@ namespace Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborho
 
 open Purelib.Approximation
 open Purelib.Data
+
+/-- The residual request used in overlap comparisons is positive. -/
+theorem overlapResidual_positive : (0 : Coordinate) < 1 / 4096 :=
+  relativeRootError_base_positive
+
+/-- The polynomial approximation and residual budgets sum to the overlap mismatch bound. -/
+theorem overlapMismatch_budget :
+    (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128 :=
+  maximum_mismatch_eq
+
 /-- Operationally equivalent roots select the same polynomial sheet at independent refinement indices.
 
 The shared point lies in both continuation boxes. A finite root comparison proves the nearestness inequality without
@@ -157,29 +169,34 @@ theorem equivalent_nearest (first
     (leftIndex rightIndex : Nat) :
     normSq ((left.base.refine leftIndex).value.eval point - (right.base.refine rightIndex).value.eval point) ≤
       normSq ((left.base.refine leftIndex).value.eval point + (right.base.refine rightIndex).value.eval point) := by
-  let firstRoot := first.certificate.value.based (first.residualState (1 / 4096) (by decide +kernel))
-  let secondRoot := second.certificate.value.based (second.residualState (1 / 4096) (by decide +kernel))
+  let firstRoot := first.certificate.value.based (first.residualState (1 / 4096) relativeRootError_base_positive)
+  let secondRoot := second.certificate.value.based (second.residualState (1 / 4096) relativeRootError_base_positive)
   let equivalent := Gaussian.Equivalence.NamedEquivalent.trans
-    (first.certificate.value.basedEquivalent (first.residualState (1 / 4096) (by decide +kernel))).symm
+    (first.certificate.value.basedEquivalent (first.residualState (1 / 4096) relativeRootError_base_positive)).symm
     (Gaussian.Equivalence.NamedEquivalent.trans roots
-      (second.certificate.value.basedEquivalent (second.residualState (1 / 4096) (by decide +kernel))))
+      (second.certificate.value.basedEquivalent (second.residualState (1 / 4096) relativeRootError_base_positive)))
   apply ContinuedInverseRootOverlap.nearest_of_equivalent_samples
     (Gaussian.Name.Sampling.approximation firstRoot.name) (Gaussian.Name.Sampling.approximation secondRoot.name)
     equivalent 0 0 ((left.base.refine leftIndex).value.eval point) ((right.base.refine rightIndex).value.eval point)
   · intro index _
     have possible := Gaussian.Process.Sampling.witnessAt_possible_start
       firstRoot.name.process firstRoot.name.state index
-    have mismatch := first.polynomial_mismatch leftInside (1 / 4096) (by decide +kernel) le_rfl possible leftIndex
+    have mismatch := first.polynomial_mismatch leftInside (1 / 4096) relativeRootError_base_positive
+      le_rfl possible leftIndex
     exact (mismatch.trans ((Arithmetic.add_le_add_direct
-      (Rational.Geometric.Basic.quarterRadius_le_scale (by decide +kernel) leftIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))).trans (by decide +kernel)
+      (quarterRadius_le_scale alignmentScale_positive.le leftIndex) le_rfl).trans_eq
+        maximum_mismatch_eq)).trans
+      (Rat.Fraction.Order.Field.div_le_div_of_nonneg_left_direct (left := 32) (right := 128)
+        (by decide) (Rat.Fraction.Cast.Order.natCast_pos_direct (n := 32) (Nat.zero_lt_succ 31))
+        (Rat.Fraction.Cast.Order.natCast_le_direct (m := 32) (n := 128) (by decide)))
   · intro index _
     have possible := Gaussian.Process.Sampling.witnessAt_possible_start
       secondRoot.name.process secondRoot.name.state index
-    have mismatch := second.polynomial_mismatch rightInside (1 / 4096) (by decide +kernel) le_rfl possible rightIndex
+    have mismatch := second.polynomial_mismatch rightInside (1 / 4096) relativeRootError_base_positive
+      le_rfl possible rightIndex
     exact mismatch.trans ((Arithmetic.add_le_add_direct
-      (Rational.Geometric.Basic.quarterRadius_le_scale (by decide +kernel) rightIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))
+      (quarterRadius_le_scale alignmentScale_positive.le rightIndex) le_rfl).trans_eq
+        maximum_mismatch_eq)
 
 /-- Actual finite samples of one original inverse model and an operationally equal continued root select the same sheet.
 
@@ -196,9 +213,9 @@ theorem samples_nearest {leftBox : InverseRootPolynomial.Box}
       (Gaussian.Name.Sampling.approximation second.certificate.value.name)) (leftIndex rightIndex : Nat) :
     normSq ((model.refine (leftIndex + 2)).value.eval point - (right.base.refine rightIndex).value.eval point) ≤
       normSq ((model.refine (leftIndex + 2)).value.eval point + (right.base.refine rightIndex).value.eval point) := by
-  let secondRoot := second.certificate.value.based (second.residualState (1 / 4096) (by decide +kernel))
+  let secondRoot := second.certificate.value.based (second.residualState (1 / 4096) relativeRootError_base_positive)
   let equivalent := roots.trans
-    (second.certificate.value.basedEquivalent (second.residualState (1 / 4096) (by decide +kernel)))
+    (second.certificate.value.basedEquivalent (second.residualState (1 / 4096) relativeRootError_base_positive))
   apply ContinuedInverseRootOverlap.nearest_of_equivalent_samples (data.approximation small leftInside)
     (Gaussian.Name.Sampling.approximation secondRoot.name) equivalent (leftIndex + 2) 0
     ((model.refine (leftIndex + 2)).value.eval point) ((right.base.refine rightIndex).value.eval point)
@@ -207,10 +224,11 @@ theorem samples_nearest {leftBox : InverseRootPolynomial.Box}
   · intro index _
     have possible := Gaussian.Process.Sampling.witnessAt_possible_start
       secondRoot.name.process secondRoot.name.state index
-    have mismatch := second.polynomial_mismatch rightInside (1 / 4096) (by decide +kernel) le_rfl possible rightIndex
+    have mismatch := second.polynomial_mismatch rightInside (1 / 4096) relativeRootError_base_positive
+      le_rfl possible rightIndex
     exact mismatch.trans ((Arithmetic.add_le_add_direct
-      (Rational.Geometric.Basic.quarterRadius_le_scale (by decide +kernel) rightIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))
+      (quarterRadius_le_scale alignmentScale_positive.le rightIndex) le_rfl).trans_eq
+        maximum_mismatch_eq)
 
 end Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
 

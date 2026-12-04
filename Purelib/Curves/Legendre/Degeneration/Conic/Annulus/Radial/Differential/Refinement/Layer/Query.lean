@@ -44,6 +44,16 @@ theorem Queried.readback {piece : Piece data actual accuracy} (queried : piece.Q
   unfold Queried at queried
   exact queried
 
+/-- A whole-query receipt on the GIVEN source authenticates the exact original full-span piece without another query. -/
+theorem ofSource_queried (data : Waist.Differential.Bounds.Data site parameter differential)
+    (source : Transport.Reading actual 0 ⟨by decide +kernel, by decide +kernel⟩)
+    (regular : parameter ≠ criticalValue site) (accuracy : AccuracyRequest)
+    (factory : source = Transport.Reading.build actual 0 ⟨by decide +kernel, by decide +kernel⟩) :
+    (ofSource data source regular accuracy).Queried := by
+  unfold Queried
+  change source = Transport.Reading.build actual 0 _
+  exact factory
+
 /-- The SAME two stored children of the actual original split retain their original complete source factories. -/
 theorem built_children_queried (piece : Piece data actual accuracy) (queried : piece.Queried)
     (child : Piece data actual accuracy.quarter)

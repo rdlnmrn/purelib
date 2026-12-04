@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Phase.Basic
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Phase.Resolution
 public import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

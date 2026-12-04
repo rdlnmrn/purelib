@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
@@ -10,7 +8,6 @@ public import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 
 public import Purelib.Data.Bool.Relation
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Coupling.Basic
 public import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Weighted.Basic
@@ -18,7 +15,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
-section
 section
 @[expose] public section
 
@@ -209,20 +205,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite transport couplings from CCL prefixes
-
-Two realization families over the same finite weighted prefix table have a
-canonical rowwise coupling.  CCL cylinder contraction bounds its exact
-expected rational-separation cost.  This is the stable transport statement;
-it does not claim that nearby but unequal atomic laws have small total
-variation distance.
--/
 
 namespace Purelib.Measure.Coupling.Law
 

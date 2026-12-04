@@ -177,11 +177,11 @@ theorem diagonal_unit (dimension : Nat) :
   · refine Purelib.Data.Fin.cases_induction ?_ (fun column => ?_) column
     · change diagonal (1 : K) (Multiplication.scaleIdentity 1) 0 0 =
         Multiplication.scaleIdentity 1 0 0
-      rw [diagonal_zero_zero, Multiplication.scaleIdentity_apply, if_pos rfl]
+      rw [diagonal_zero_zero, Multiplication.scaleIdentity_apply, ite_eq_left rfl]
     · change diagonal (1 : K) (Multiplication.scaleIdentity 1) 0 column.succ =
         Multiplication.scaleIdentity 1 0 column.succ
       rw [diagonal_zero_succ, Multiplication.scaleIdentity_apply,
-        if_neg (fun equal => by
+        ite_eq_right (fun equal => by
           have values := congrArg Fin.val equal
           change 0 = column.val + 1 at values
           exact Nat.noConfusion values)]
@@ -189,15 +189,15 @@ theorem diagonal_unit (dimension : Nat) :
     · change diagonal (1 : K) (Multiplication.scaleIdentity 1) row.succ 0 =
         Multiplication.scaleIdentity 1 row.succ 0
       rw [diagonal_succ_zero, Multiplication.scaleIdentity_apply,
-        if_neg (fun equal => by
+        ite_eq_right (fun equal => by
           have values := congrArg Fin.val equal
           change row.val + 1 = 0 at values
           exact Nat.noConfusion values)]
     · rw [diagonal_succ_succ, Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply]
       by_cases equal : row = column
       · subst column
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg equal, if_neg (fun successorEqual =>
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right equal, ite_eq_right (fun successorEqual =>
           equal (Fin.ext (Nat.succ.inj (congrArg Fin.val successorEqual))))]
 
 end

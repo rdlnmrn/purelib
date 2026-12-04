@@ -3,14 +3,14 @@ module
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Preparation
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Layer
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Preparation
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Layer
 import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.DependentProduct
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -37,6 +37,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Integration.Program.Gaussian.Name
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid scalar layers from original scaled odd-power primitives
 
 These clients retain the original primitive, finite precision and cell
@@ -93,7 +94,7 @@ variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Geometry reading targetReading leg.regular payment}
 variable {oldFirst oldLast : Canonical}
 variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast

@@ -36,7 +36,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAreaRemainde
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
@@ -44,7 +43,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Basic
@@ -194,11 +192,11 @@ theorem sourceChord_side (left : TrianglePrimitiveReadings.TriangleReadings (cac
   cases side
   all_goals
     first
-    | rw [if_pos (show GridSide.top = .top ∨ GridSide.top = .left from Or.inl rfl)]
-    | rw [if_pos (show GridSide.left = .top ∨ GridSide.left = .left from Or.inr rfl)]
-    | rw [if_neg (show ¬ (GridSide.bottom = .top ∨ GridSide.bottom = .left) from by
+    | rw [ite_eq_left (show GridSide.top = .top ∨ GridSide.top = .left from Or.inl rfl)]
+    | rw [ite_eq_left (show GridSide.left = .top ∨ GridSide.left = .left from Or.inr rfl)]
+    | rw [ite_eq_right (show ¬ (GridSide.bottom = .top ∨ GridSide.bottom = .left) from by
         intro impossible; rcases impossible with impossible | impossible <;> nomatch impossible)]
-    | rw [if_neg (show ¬ (GridSide.right = .top ∨ GridSide.right = .left) from by
+    | rw [ite_eq_right (show ¬ (GridSide.right = .top ∨ GridSide.right = .left) from by
         intro impossible; rcases impossible with impossible | impossible <;> nomatch impossible)]
   all_goals
     simp only [Numerics.sideChord, Numerics.cornerPair, -eq_self, -iff_self]
@@ -308,9 +306,9 @@ theorem holeAreaRemainder_eq_sourceChords
     intro impossible; rcases impossible with impossible | impossible <;> nomatch impossible
   have rightRejected : ¬ (GridSide.right = .top ∨ GridSide.right = .left) := by
     intro impossible; rcases impossible with impossible | impossible <;> nomatch impossible
-  rw [if_pos (show GridSide.top = .top ∨ GridSide.top = .left from Or.inl rfl),
-    if_pos (show GridSide.left = .top ∨ GridSide.left = .left from Or.inr rfl),
-    if_neg bottomRejected, if_neg rightRejected]
+  rw [ite_eq_left (show GridSide.top = .top ∨ GridSide.top = .left from Or.inl rfl),
+    ite_eq_left (show GridSide.left = .top ∨ GridSide.left = .left from Or.inr rfl),
+    ite_eq_right bottomRejected, ite_eq_right rightRejected]
   ring1
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleSourceChords.LiftedPuncturedGrid

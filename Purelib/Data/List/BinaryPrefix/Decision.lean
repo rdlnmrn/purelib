@@ -1,8 +1,6 @@
 module
 public import Purelib.Data.List.BinaryPrefix.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Data.List.BinaryPrefix
 
 open Purelib.Data.List.BinaryPrefix.Basic

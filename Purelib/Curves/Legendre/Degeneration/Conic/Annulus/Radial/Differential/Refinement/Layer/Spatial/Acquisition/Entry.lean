@@ -4,8 +4,8 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differen
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Reading.Time
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Data.List.Membership
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # A supplied original source Owner entering the SAME actual finer numerical layer
 
 One finite decomposition reads the original nonempty Layer's actual first
@@ -20,7 +20,6 @@ public section
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -190,7 +189,7 @@ def ofLayer (enough : 7 ≤ depth) :
     exact Eq.mpr (congrArg (fun time => Interval.Chain time initial.span.upper
       (Piece.chartIntervals (parts.first :: parts.remaining))) (parts.start_time factory)) original
   have widths : ∀ piece ∈ parts.first :: parts.remaining,
-      piece.span.width ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 := by
+      piece.span.width ^ 2 ≤ quarterRadius 1 7 := by
     intro piece member
     have actualMember := Eq.mpr (congrArg (fun pieces => piece ∈ pieces) parts.pieces_eq) member
     exact layer.width_le 7 enough piece actualMember

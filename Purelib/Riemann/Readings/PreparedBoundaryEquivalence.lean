@@ -20,7 +20,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Riemann.RootContinuation.SquareRootDegree

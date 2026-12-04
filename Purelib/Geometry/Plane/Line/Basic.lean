@@ -9,9 +9,8 @@ import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 public import Mathlib.Algebra.GroupWithZero.NeZero
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -23,7 +22,6 @@ open Purelib.Curves.Plane.Conic
 
 open Purelib.Geometry
 
-section
 @[expose] public section
 
 /-!
@@ -52,10 +50,6 @@ structure Line (K : Type*) [Zero K] where
   /-- At least one direction coefficient is nonzero. -/ direction_nonzero : a ≠ 0 ∨ b ≠ 0
 
 constructive_injectivity Line
-
-end
-
-section
 
 end
 
@@ -129,25 +123,8 @@ end Purelib.Geometry.Plane
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Exercise 16.8: rational polar form
-
-A Cartesian point is used as a finite Gaussian pair.  Multiplication and
-scaling are explicit coordinate operations; no completed complex carrier is
-introduced.  The unit-circle parameter is recovered by the finite quotient
-`y / (1+x)`, and the chord through `-1` has the displayed equation
-`lambda*x-y+lambda=0`.
-
-The multiplication theorem uses the same `turnComposition` operation as
-Exercise 9.2.  Its premise `1-lambda₁*lambda₂ != 0` is essential: when it
-vanishes, the product unit point is the excluded point `[-1,0]`, so the finite
-chart has no resulting parameter.
--/
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -178,15 +155,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, §15.5: grammolas
-
-A grammola is retained through its two explicit non-null diagonal lines and
-associated quadrance.  Multiplying by the two line norms clears exactly the
-two finite divisions and produces an executable conic.  The intersection of
-the diagonals is then an explicit center.
--/
-
 namespace Purelib.Geometry.Plane.Line.Basic
 
 section
@@ -206,16 +174,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Exercise 15.18
-
-The two axes of a grammola are constructed from an explicit square witness
-for the product of its diagonal norms.  Reflection in either normalized
-vertex bisector swaps the two weighted squared line values, so it preserves
-the grammola equation.  Conversely, two finite reflection probes show that
-every axis satisfies the equal-spread bisector equation.
--/
-
 namespace Purelib.Geometry.Plane.Line.Basic
 
 variable {K : Type*} [ExplicitField K]
@@ -231,15 +189,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Exercises 15.8 and 15.9
-
-This module constructs a parabola's axis from its focus and directrix, proves
-that equation preservation characterizes that axis up to the project's
-quotient-free line equivalence, and constructs the unique vertex as the
-midpoint of the focus and its altitude foot on the directrix.
--/
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -257,16 +206,7 @@ end Purelib.Curves.Plane.Conic
 
 end
 
-section
 @[expose] public section
-
-/-!
-# Divine Proportions, §3.4: the foot of an altitude
-
-The construction is the exact rational formula printed in Theorem 8.  Its only
-denominator is the direction quadrance `a² + b²`, so the source's non-null-line
-hypothesis is exposed as the precise executable cancellation certificate.
--/
 
 namespace Purelib.Geometry.Plane.Line.Basic
 
@@ -290,18 +230,8 @@ end Purelib.Geometry.Plane.Line.Basic
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 96: regular stars of order five
-
-The five cyclic reflection equations and all ten nonparallel pairs are stored
-as finite data.  The executable reflection iterator is then related to these
-displayed representatives using quotient-free line congruence.
--/
 
 namespace Purelib.Geometry.Plane.Line.Basic
 
@@ -324,15 +254,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §6.9: vertex bisectors
-
-An explicit witness `r² = ‖l₁‖‖l₂‖` produces the two normalized
-bisectors `r l₁ ± ‖l₁‖ l₂`.  This formulation is equivalent to the
-book's longer coefficient display, but is symmetric enough that all finite
-field cancellations remain visible.
--/
 
 namespace Purelib.Geometry.Plane.Line.Basic
 

@@ -4,29 +4,16 @@ import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.Distribution.TotalVariation.Basic
 
 import Purelib.Data.Bool.Relation
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Coupling.Law.Basic
 import Purelib.Measure.Coupling.Law.Product
 import Purelib.Measure.MaximalCoupling
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Coupling.Law.TotalVariation
-import Purelib.Measure.Coupling.Basic
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Products of finite couplings

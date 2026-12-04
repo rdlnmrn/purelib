@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.RootContinuation.SquareRootContinuation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
@@ -19,7 +18,6 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.SquareRoot.Replay.PreparedBoundaryReplay
@@ -90,7 +88,7 @@ theorem reservedTransport_eq_of_initial_eq
       cases secondTrack
       cases initial
       unfold reservedTransport
-      rw [dif_neg different, dif_neg different]
+      rw [dite_eq_right different, dite_eq_right different]
       rfl
 
 /-- A finite source-state checkpoint is enough to reproduce a nonstationary
@@ -211,7 +209,7 @@ theorem carriedState_owner_eq_reservedTransport {source target :
           bottomSmall topSmall) =
       reservedTransport (ownerOfState sourceNonzero state) targetNonzero small reserve := by
   unfold reservedTransport
-  rw [dif_neg different]
+  rw [dite_eq_right different]
   change Gaussian.Norm.Basic.normSq (source - target) <
     (ownerOfState sourceNonzero state).track.initial.ambientLeftClearance.bound at leftSmall
   change Gaussian.Norm.Basic.normSq (source - target) <
@@ -222,8 +220,8 @@ theorem carriedState_owner_eq_reservedTransport {source target :
     (ownerOfState sourceNonzero state).track.initial.ambientTopClearance.bound at topSmall
   change reserve < (SquareRootContinuation.transportedOwner
     (ownerOfState sourceNonzero state).track.initial small).clearance.bound at reserveSmall
-  rw [dif_pos leftSmall, dif_pos rightSmall, dif_pos bottomSmall, dif_pos topSmall,
-    dif_pos reserveSmall]
+  rw [dite_eq_left leftSmall, dite_eq_left rightSmall, dite_eq_left bottomSmall, dite_eq_left topSmall,
+    dite_eq_left reserveSmall]
   rfl
 
 set_option genInjectivity false in

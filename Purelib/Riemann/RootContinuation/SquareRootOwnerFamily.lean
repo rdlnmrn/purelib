@@ -8,7 +8,6 @@ import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 public import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree

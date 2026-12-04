@@ -4,6 +4,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
+public import Purelib.Approximation.Gaussian.Enclosure.Ball.Refinement
+public import Purelib.Approximation.Gaussian.Name.Coherent.Based
+public import Purelib.Approximation.Gaussian.Name.Coherent.Cell
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 public import Purelib.Approximation.Gaussian.Process.Apart.Based
@@ -14,7 +17,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -108,6 +110,41 @@ theorem accurate {denominator :
     inspection.ball.radiusSq < target := by
   rw [inspection.ball_eq, inspection.source_eq]
   exact denominator.name.process.accurate start.source target positive
+
+/-- Restrict the original name to the same source state retained by the supplied inspection.
+
+The cached refinement and enclosure are not rerun. The resulting existing
+based-name owner preserves the original process and exact source state. -/
+def based {denominator : Coherent.CoherentNamed} {start : State denominator}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (inspection : Inspection denominator start target positive) : Coherent.CoherentNamed :=
+  denominator.based inspection.retained.source
+
+/-- The retained inspected future realizes the same original coherent name operationally. -/
+def based_equivalent {denominator : Coherent.CoherentNamed} {start : State denominator}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (inspection : Inspection denominator start target positive) :
+    Equivalence.NamedEquivalent denominator.name inspection.based.name :=
+  denominator.basedEquivalent inspection.retained.source
+
+/-- Original whole-process cell membership persists to the same retained inspected source state. -/
+theorem based_member_of_original {denominator : Coherent.CoherentNamed} {start : State denominator}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (inspection : Inspection denominator start target positive) {cell : Cell}
+    (member : Cell.CellMember cell denominator) : Cell.CellMember cell inspection.based where
+  possible_near possible := member.possible_near (inspection.retained.persists possible)
+
+/-- A proved refinement of the actual cached ball admits every retained inspected reading in the original cell. -/
+theorem based_member {denominator : Coherent.CoherentNamed} {start : State denominator}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (inspection : Inspection denominator start target positive) (cell : Cell)
+    (refines : Ball.Refinement.Refines inspection.ball cell.enclosure) : Cell.CellMember cell inspection.based := by
+  constructor
+  intro value possible
+  have inside := denominator.name.process.possible_inside possible
+  change (denominator.name.process.ball inspection.retained.source).Contains value at inside
+  rw [← inspection.ball_eq] at inside
+  exact refines inside
 
 /-- Transport apartness of the exact cached enclosure to candidate apartness of the process based at its retained
 source. -/

@@ -16,13 +16,12 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.DyadicScale
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Dyadic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Sequence
@@ -30,7 +29,7 @@ import Purelib.Approximation.Gaussian.Sequence.Coherence
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 namespace Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Scaling
 
@@ -47,7 +46,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Sequence
 open Purelib.Approximation.Gaussian.Sequence.Arithmetic
 open Purelib.Approximation.Gaussian.Sequence.Name
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
@@ -191,10 +189,10 @@ theorem automaticCommonAddUnitDisk
       rw [← sumCommon]
       exact Nat.le_add_right _ _
     have radiusOrder :
-        Geometric.Basic.quarterRadius
+        quarterRadius
             (Bounds.inputBound sumInput.name)
             common ≤
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (Bounds.inputBound sumInput.name)
             (DyadicReduction.rangeExponent
               sumInput.name) :=
@@ -208,19 +206,19 @@ theorem automaticCommonAddUnitDisk
       (Basic.left_distrib _ _ _).symm
     rw [identity, Norm.Basic.normSq_mul, Dyadic.normSq_inverseDyadicAt]
     calc
-      Geometric.Basic.quarterRadius 1 common *
+      quarterRadius 1 common *
           Norm.Basic.normSq (leftSource + rightSource) ≤
-        Geometric.Basic.quarterRadius 1 common *
+        quarterRadius 1 common *
           Bounds.inputBound sumInput.name :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct sumBound
-          (Geometric.Basic.quarterRadius_nonneg (by decide) _)
-      _ = Geometric.Basic.quarterRadius
+          (quarterRadius_nonneg (by decide) _)
+      _ = quarterRadius
           (Bounds.inputBound sumInput.name)
           common := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
-      _ ≤ Geometric.Basic.quarterRadius
+      _ ≤ quarterRadius
           (Bounds.inputBound sumInput.name)
           (DyadicReduction.rangeExponent sumInput.name) :=
         radiusOrder

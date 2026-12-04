@@ -7,15 +7,13 @@ import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Reflection.Line
 public import Purelib.Geometry.Stars.Regular.OrderFive.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Algebra.CharZero.Defs

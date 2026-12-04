@@ -2,12 +2,13 @@ module
 
 public import Purelib.RootIsolation.SquareRoot.Preparation.Terminal.Width.Acquisition
 public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Polynomial.Geometry.ClearPath
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original covered paths from retained width-paid acquisitions
 
 Each original physical edge acquires its primitive/trace budget and actual
@@ -24,7 +25,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace CoveredTracedPath
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry (ClearPath)

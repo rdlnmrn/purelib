@@ -32,18 +32,14 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Bounds
-import Purelib.Geometry.Rational.Box.Band.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.RootIsolation.State.WindingOne.Raw
-import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 
 open Purelib.Geometry.Rational.Box.Refinement

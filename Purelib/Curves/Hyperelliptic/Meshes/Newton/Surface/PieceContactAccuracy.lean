@@ -30,7 +30,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CrossFaceRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CenteredPerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.OwnedEnergy
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -41,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SidePreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalConjugateEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSidePreparation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

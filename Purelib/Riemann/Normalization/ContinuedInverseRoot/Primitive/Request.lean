@@ -9,6 +9,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Source-owned precision requests for continued primitive endpoints
 
@@ -69,7 +70,7 @@ structure PrimitiveRequest (sample : Point patch point) (pairs : Fin 3) (numerat
   /-- The selected stage retains the original floor. -/
   stage_ge : floor ≤ stage
   /-- The actual selected quarter-radius allowance pays the original requested target. -/
-  payment : Geometric.Basic.quarterRadius scale stage < target
+  payment : quarterRadius scale stage < target
 
 constructive_injectivity PrimitiveRequest
 
@@ -114,7 +115,7 @@ theorem PrimitiveRequest.residual_lt {sample : Point patch point} {pairs : Fin 3
   have estimate := value.residual_le request.bounds inside
   rewrite [← request.factor_eq, ← request.factorNorm_eq, ← request.scale_eq] at estimate
   exact estimate.trans_lt
-    ((Geometric.Basic.quarterRadius_antitone request.scale_nonnegative stage).trans_lt request.payment)
+    ((quarterRadius_antitone request.scale_nonnegative stage).trans_lt request.payment)
 
 set_option genInjectivity false in
 /-- An actual requested shared root witness on the original continued point's selected process.

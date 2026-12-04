@@ -1,20 +1,18 @@
 module
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Normalization.InverseModelOverlapCocycle
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Riemann.Normalization.InverseModelOverlap
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -22,6 +20,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Field.Defs
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
@@ -113,12 +112,11 @@ private theorem residual_at (model : Model polynomial box) (point : Gaussian) (i
   rw [← model.residual_eq]
   exact model.residualBound point inside
 
-open Purelib.Approximation.Rational in
 /-- Refining an original overlap-small model retains its one-over-256 bound. -/
 private theorem refined_small (model : Model polynomial box) (small : model.bound ≤ 1 / 256) (index : Nat) :
     (model.refine index).bound ≤ 1 / 256 :=
   ((model.refine_bound index).trans_le
-    (Geometric.Basic.quarterRadius_le_scale model.bound_nonnegative index)).trans small
+    (quarterRadius_le_scale model.bound_nonnegative index)).trans small
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -162,7 +160,7 @@ theorem refine_self_flip (model : Model polynomial box) (small : model.bound ≤
   | zero =>
       change (SignAlignment.build (model.value.eval point) (model.value.eval point)).flip = false
       unfold SignAlignment.build
-      rw [dif_pos (by rw [Basic.sub_self, normSq_zero]; exact normSq_nonneg _)]
+      rw [dite_eq_left (by rw [Basic.sub_self, normSq_zero]; exact normSq_nonneg _)]
   | succ index ih =>
       have composed := InverseModelOverlapCocycle.SignAlignment.cocycle
         (SignAlignment.build (model.value.eval point) ((model.refine index).value.eval point))

@@ -6,7 +6,6 @@ import Purelib.Approximation.Observation.Basic
 public import Purelib.Approximation.Observation.Interval
 public import Purelib.Approximation.Observation.Process
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic

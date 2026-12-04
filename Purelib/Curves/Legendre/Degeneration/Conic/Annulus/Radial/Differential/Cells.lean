@@ -21,13 +21,13 @@ public import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Radius
 import Purelib.Data.Rat.Fraction.Order
-import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid original odd-power cells on the retained regular parallel chart
 
 Every numerical cell retains an actual requested-time reading of the original
@@ -272,9 +272,8 @@ fields retain their original propositions. No new sample is acquired.
 theorem reweight_self (model : Model data source accuracy) : model.reweight data = model := by
   cases model with
   | mk regular sample signed residual center center_eq allowance allowance_eq nonnegative =>
-      cases center_eq
-      cases allowance_eq
-      rfl
+      apply (Model.mk.injEq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mpr
+      exact ⟨rfl, center_eq.symm, allowance_eq.symm⟩
 
 /-- Reweighting uses the complete original paid observation cache and performs no second root sample. -/
 theorem reweight_sample (model : Model data source accuracy) {nextDifferential : OddPowerDifferential targetRadicand}
@@ -386,7 +385,7 @@ theorem primitiveResidual_le (model : Model data source accuracy)
             (match differential.denominatorPairs with
             | 0 => shared.inverse
             | remaining + 1 => shared.inverse ^ (2 * (remaining + 1) + 1))) :
-    let error := 2 * (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale depth +
+    let error := 2 * (quarterRadius patch.inverseErrorScale depth +
       (floor⁻¹ * floor⁻¹) * comparison.bound)
     let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
     model.primitiveResidual coefficient ≤
@@ -396,7 +395,7 @@ theorem primitiveResidual_le (model : Model data source accuracy)
         (match differential.denominatorPairs with
         | 0 => error
         | remaining + 1 => Norm.Power.differenceFactor upper (2 * (remaining + 1) + 1) * error) := by
-  let error := 2 * (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale depth +
+  let error := 2 * (quarterRadius patch.inverseErrorScale depth +
     (floor⁻¹ * floor⁻¹) * comparison.bound)
   let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
   change model.primitiveResidual coefficient ≤ _ *
@@ -531,7 +530,7 @@ theorem primitiveComparison_le (model : Model data source accuracy)
     {target : Fraction.Rational}
     (comparison : Equivalence.Observation.Comparison model.rootReading shared.rootReading target) :
     let floor := comparisonFloor source patch
-    let error := 2 * (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale stage +
+    let error := 2 * (quarterRadius patch.inverseErrorScale stage +
       (floor⁻¹ * floor⁻¹) * comparison.bound)
     let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
     model.primitiveResidual common.coefficient ≤
@@ -599,7 +598,7 @@ compact until a client reads an actual retained component.
     {actual : Equivalence.Observation.Comparison model.rootReading shared.val.rootReading accuracy.tolerance //
       actual.bound ≤ model.comparisonAllowance ∧
       let floor := comparisonFloor source patch
-      let error := 2 * (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale stage +
+      let error := 2 * (quarterRadius patch.inverseErrorScale stage +
         (floor⁻¹ * floor⁻¹) * model.comparisonAllowance)
       let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
       model.primitiveResidual common.coefficient ≤
@@ -642,7 +641,7 @@ acquired again.
     (Arithmetic.mul_nonneg_direct inverseNonnegative inverseNonnegative)
   have errorPaid := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl
-      (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale stage)) transferred)
+      (quarterRadius patch.inverseErrorScale stage)) transferred)
     (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
   have inverseSumNonnegative : 0 ≤ patch.inverseErrorScale + patch.rootLower⁻¹ := by
     calc

@@ -19,7 +19,6 @@ import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Riemann.RootContinuation.NewtonSelectedSideGeometry
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.Paths.PreparedBoundarySegments

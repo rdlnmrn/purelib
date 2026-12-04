@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Bounds.Square
 public import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Bounds.Scale
@@ -16,7 +15,6 @@ import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 public import Purelib.Polynomial.Dense.Rational.Bounds.Taylor
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

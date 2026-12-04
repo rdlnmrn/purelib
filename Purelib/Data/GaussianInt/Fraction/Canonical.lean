@@ -4,7 +4,6 @@ import Purelib.Data.Int.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Conjugate
-import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Cancellation
 import Purelib.Data.GaussianInt.Fraction.Basic
@@ -24,7 +23,6 @@ open Purelib.Data.GaussianInt
 
 open Purelib.Data.GaussianInt.Fraction
 
-section
 @[expose] public section
 
 /-!
@@ -92,9 +90,9 @@ theorem canonicalAssociate_isCanonical
     canonicalizingUnit]
   by_cases realPositive : 0 < denominator.re
   · by_cases imaginaryNonnegative : 0 ≤ denominator.im
-    · rw [if_pos realPositive, if_pos imaginaryNonnegative, one_mul]
+    · rw [ite_eq_left realPositive, ite_eq_left imaginaryNonnegative, one_mul]
       exact ⟨realPositive, imaginaryNonnegative⟩
-    · rw [if_pos realPositive, if_neg imaginaryNonnegative]
+    · rw [ite_eq_left realPositive, ite_eq_right imaginaryNonnegative]
       simp only [mul_re, mul_im, Units.imaginaryUnit,
         Int.Arithmetic.zero_mul, Int.one_mul, Int.Arithmetic.zero_sub,
         Int.Arithmetic.zero_add, -eq_self, -iff_self]
@@ -107,7 +105,7 @@ theorem canonicalAssociate_isCanonical
       · exact Int.Order.le_of_lt realPositive
   · by_cases realNegative : denominator.re < 0
     · by_cases imaginaryPositive : 0 < denominator.im
-      · rw [if_neg realPositive, if_pos realNegative, if_pos imaginaryPositive]
+      · rw [ite_eq_right realPositive, ite_eq_left realNegative, ite_eq_left imaginaryPositive]
         simp only [mul_re, mul_im, neg_re,
           neg_im, Units.imaginaryUnit, Int.neg_zero,
           Int.Arithmetic.neg_mul, Int.Arithmetic.zero_mul, Int.one_mul,
@@ -119,7 +117,7 @@ theorem canonicalAssociate_isCanonical
           rewrite [Int.neg_zero]
             at bound
           exact bound
-      · rw [if_neg realPositive, if_pos realNegative, if_neg imaginaryPositive]
+      · rw [ite_eq_right realPositive, ite_eq_left realNegative, ite_eq_right imaginaryPositive]
         simp only [mul_re, mul_im, neg_re,
           neg_im, one_re, one_im,
           Int.neg_zero, Int.Arithmetic.neg_mul, Int.one_mul,
@@ -139,7 +137,7 @@ theorem canonicalAssociate_isCanonical
         Int.Order.le_antisymm (Int.Order.le_of_not_lt realPositive)
           (Int.Order.le_of_not_lt realNegative)
       by_cases imaginaryPositive : 0 < denominator.im
-      · rw [if_neg realPositive, if_neg realNegative, if_pos imaginaryPositive]
+      · rw [ite_eq_right realPositive, ite_eq_right realNegative, ite_eq_left imaginaryPositive]
         simp only [mul_re, mul_im, neg_re,
           neg_im, Units.imaginaryUnit, Int.neg_zero,
           Int.Arithmetic.neg_mul, Int.Arithmetic.zero_mul, Int.one_mul,
@@ -152,7 +150,7 @@ theorem canonicalAssociate_isCanonical
       · have imaginaryNonzero : denominator.im ≠ 0 := by
           intro imaginaryZero
           exact denominatorNonzero (GaussianInt.ext realZero imaginaryZero)
-        rw [if_neg realPositive, if_neg realNegative, if_neg imaginaryPositive]
+        rw [ite_eq_right realPositive, ite_eq_right realNegative, ite_eq_right imaginaryPositive]
         simp only [mul_re, mul_im, Units.imaginaryUnit,
           Int.Arithmetic.zero_mul, Int.one_mul, Int.Arithmetic.zero_sub,
           Int.Arithmetic.zero_add, -eq_self, -iff_self]
@@ -409,19 +407,8 @@ end Purelib.Data.GaussianInt.Fraction.Canonical
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Intrinsic Gaussian-denominator residual bounds
-
-This module repeats the finite homogeneous-evaluation argument with a
-displayed Gaussian-integer denominator.  It also gives exact conversions in
-both directions between Gaussian-denominator records and the older positive
-natural common-denominator records.
--/
 
 namespace Purelib.Polynomial.GaussianDenominatorHeight
 end Purelib.Polynomial.GaussianDenominatorHeight

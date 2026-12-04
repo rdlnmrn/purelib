@@ -12,14 +12,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryAxisLo
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.SourceIntervals
 import Purelib.Riemann.Integration.PreparedParentAxisLocation
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentHandoffs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
@@ -28,7 +26,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceG
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
@@ -94,7 +91,8 @@ private theorem parent_bounds
     (SourceIntervals.axisCoordinate occurrence.sourceVertical) (fun parent member => by
       have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
       have weak := ordered.le
-      simpa only [forward, SourceBlockParameters.signedAxis, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+      simpa only [forward, SourceBlockParameters.signedAxis, ite_eq_left (rfl : true = true),
+        ite_eq_right Bool.false_ne_true,
         -eq_self, -iff_self] using weak) block.index
   exact bounds
 
@@ -110,7 +108,8 @@ theorem at_occurrence_start
     (fun parent member => ?_) block.index endpoint,
     block.first_parameter_of_parent_endpoint (start.trans endpoint.symm)⟩
   have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
-  simpa only [forward, SourceBlockParameters.signedAxis, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+  simpa only [forward, SourceBlockParameters.signedAxis, ite_eq_left (rfl : true = true),
+    ite_eq_right Bool.false_ne_true,
     -eq_self, -iff_self] using ordered
 
 /-- A physical block ending at the occurrence finish exhausts the parent bank and ends at parameter one. -/
@@ -126,7 +125,8 @@ theorem at_occurrence_finish
     (fun parent member => ?_) block.index endpoint,
     block.last_parameter_of_parent_endpoint (finish.trans endpoint.symm)⟩
   have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
-  simpa only [forward, SourceBlockParameters.signedAxis, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+  simpa only [forward, SourceBlockParameters.signedAxis, ite_eq_left (rfl : true = true),
+    ite_eq_right Bool.false_ne_true,
     -eq_self, -iff_self] using ordered
 
 /-- The original reversed occurrence span bounds the selected parent endpoints in physical-coordinate order. -/
@@ -145,7 +145,8 @@ private theorem reverse_parent_bounds {physical : PreparedAxisPartitions.Interva
       simpa only [backward, -eq_self, -iff_self] using ordered.le) block.index
   have first := Fraction.Order.Arithmetic.neg_le_neg_direct bounds.1
   have last := Fraction.Order.Arithmetic.neg_le_neg_direct bounds.2
-  simp only [SourceBlockParameters.signedAxis, if_neg Bool.false_ne_true, neg_neg, -eq_self, -iff_self] at first last
+  simp only [SourceBlockParameters.signedAxis, ite_eq_right Bool.false_ne_true, neg_neg, -eq_self,
+    -iff_self] at first last
   exact ⟨first, last⟩
 
 /-- The low physical endpoint of a reversed occurrence starts at the last source parent and parameter one. -/

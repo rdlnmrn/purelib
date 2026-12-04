@@ -1,8 +1,6 @@
 module
 
 import Purelib.Data.List.Membership
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Data.Nat.Basic
 import Mathlib.Algebra.Group.Nat.Defs
 
@@ -78,9 +76,9 @@ theorem countItem_le_length {α : Type} [DecidableEq α]
   | nil => exact Nat.le_refl 0
   | cons item remaining inductionHypothesis =>
       by_cases equal : item = target
-      · rw [List.countItem, if_pos equal, Nat.one_add]
+      · rw [List.countItem, ite_eq_left equal, Nat.one_add]
         exact Nat.succ_le_succ inductionHypothesis
-      · rw [List.countItem, if_neg equal, Nat.zero_add]
+      · rw [List.countItem, ite_eq_right equal, Nat.zero_add]
         exact Nat.le_trans inductionHypothesis (Nat.le_succ _)
 
 /-- Recursive absence evidence forces the target payload's multiplicity to zero. -/
@@ -93,7 +91,7 @@ theorem countItem_eq_zero_of_sampleAbsent
   | nil => intro absent; rfl
   | cons item remaining inductionHypothesis =>
       intro absent
-      rw [List.countItem, if_neg absent.1, Nat.zero_add]
+      rw [List.countItem, ite_eq_right absent.1, Nat.zero_add]
       exact inductionHypothesis absent.2
 
 /-- Recursive occurrence evidence makes the target payload's multiplicity strictly
@@ -108,9 +106,9 @@ theorem countItem_pos_of_sampleContains
   | cons item remaining inductionHypothesis =>
       intro contains
       by_cases equal : item = target
-      · rw [List.countItem, if_pos equal, Nat.one_add]
+      · rw [List.countItem, ite_eq_left equal, Nat.one_add]
         exact Nat.zero_lt_succ _
-      · rw [List.countItem, if_neg equal, Nat.zero_add]
+      · rw [List.countItem, ite_eq_right equal, Nat.zero_add]
         rcases contains with same | tail
         · exact (equal same).elim
         · exact inductionHypothesis tail

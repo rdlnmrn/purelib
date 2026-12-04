@@ -5,7 +5,6 @@ import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Branches.PreparedPolynomialSheetReadings
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Transport
-import Purelib.Tactic.Ring
 
 /-! # Sheet persistence on the actual cap power-circle
 

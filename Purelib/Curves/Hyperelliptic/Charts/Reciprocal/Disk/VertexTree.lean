@@ -17,10 +17,8 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexRequests
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcCoarsening
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

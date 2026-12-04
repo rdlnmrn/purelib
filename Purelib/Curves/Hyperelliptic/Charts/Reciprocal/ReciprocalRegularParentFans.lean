@@ -5,7 +5,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.List.Map
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -33,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedRadialRibbon
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularCoordinatePolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularPolynomialArcs
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
@@ -42,13 +41,11 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
 import Purelib.Riemann.RootContinuation.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularChartFans
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentTrace
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPreparation
@@ -70,6 +67,7 @@ import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -165,7 +163,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
   let fan : FanRequest entry fanAllowance floor :=
     ⟨left, right, scale, rfl, radialDepth, Nat.le_refl _,
       Search.firstQuarterBelow_ge scale floor fanAllowance,
-      Parameters.build radialDepth, Basic.quarterRadius scale radialDepth, rfl,
+      Parameters.build radialDepth, quarterRadius scale radialDepth, rfl,
       Search.firstQuarterBelow_accurate scale nonnegative floor fanAllowance fanPositive⟩
   exact ⟨maximumEdges, rfl, intervalAllowance, rfl, intervalPositive,
     Aggregate.count_mul_perTerm_lt positive _, fanAllowance, rfl, fanPositive,

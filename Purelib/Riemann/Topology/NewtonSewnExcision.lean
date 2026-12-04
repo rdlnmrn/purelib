@@ -15,11 +15,9 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSo
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
-import Purelib.Topology.Surface.Sewing.SewnFaceAreaComparison
 
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -33,11 +31,9 @@ import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
@@ -96,11 +92,11 @@ theorem sourcePosition_triangleIndex (lifted : LiftedPuncturedGrid grid.puncture
   cases upper with
   | false =>
       dsimp only [sourcePosition, triangleIndex]
-      rw [if_neg (show ¬ (false = true) from fun impossible => nomatch impossible)]
+      rw [ite_eq_right (show ¬ (false = true) from fun impossible => nomatch impossible)]
       omega0
   | true =>
       dsimp only [sourcePosition, triangleIndex]
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       omega0
 
 /-- The original regular face underlying the retained source triangle. -/

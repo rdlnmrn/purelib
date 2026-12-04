@@ -129,29 +129,40 @@ def finishUnit (actual : Quarter site parameter quarter regular bound) :
     Owner ((unitPolynomial site).eval (Waist.point site parameter (direction quarter 1) regular bound).base) :=
   SquareRoot.Owner.Transport.castOwnerParameter (actual.data.point_eq 1) actual.prepared.finishOwner
 
+/-- Operational agreement of both complete endpoint owners at the original cubic cofactor.
+
+The complete quarter telescope remains inside this claim. Each root-name
+reader receives the exact common cofactor parameter explicitly, rather than
+inferring it from a computed owner or certificate projection.
+-/
+@[expose] def FinishUnitAgreement :=
+  ∀ {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+    {regular : parameter ≠ criticalValue site}
+    {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
+    (actual : Quarter site parameter quarter regular bound),
+    let endpoint := Waist.point site parameter (direction quarter 1) regular bound
+    let cofactor := (unitPolynomial site).eval endpoint.base
+    let advanced : Owner cofactor := actual.finishUnit
+    let independent : Owner cofactor := UnitRoot.owner site endpoint.base
+      (point_inside site parameter (direction quarter 1) regular bound)
+    NamedEquivalent
+      (@ownerRootName cofactor (Owner.parameterNonzero (parameter := cofactor) advanced) advanced)
+      (@ownerRootName cofactor (Owner.parameterNonzero (parameter := cofactor) independent) independent)
+
 /-- The actual advanced endpoint cofactor agrees with the independent signed owner at the same original cubic point. -/
-def finishUnit_agrees (actual : Quarter site parameter quarter regular bound) :
-    NamedEquivalent (ownerRootName actual.finishUnit.parameterNonzero actual.finishUnit)
-      (ownerRootName
-        (UnitRoot.owner site (Waist.point site parameter (direction quarter 1) regular bound).base
-          (point_inside _ _ _ regular bound)).parameterNonzero
-        (UnitRoot.owner site (Waist.point site parameter (direction quarter 1) regular bound).base
-          (point_inside _ _ _ regular bound))) := by
-  let independent := UnitRoot.owner site (Waist.point site parameter (direction quarter 1) regular bound).base
-    (point_inside _ _ _ regular bound)
-  let atPath := SquareRoot.Owner.Transport.castOwnerParameter (actual.data.point_eq 1).symm independent
-  have refines : atPath.track.initial.box.Refines actual.data.source.track.initial.box := by
-    rewrite [SquareRoot.Owner.Transport.castOwnerParameter_initial_box, UnitRoot.owner_initial_box,
-      actual.data.source_eq, UnitRoot.Transport.source_box]
+def finishUnit_agrees : FinishUnitAgreement := by
+  intro site parameter quarter regular bound actual
+  let endpoint := Waist.point site parameter (direction quarter 1) regular bound
+  let independent : Owner ((unitPolynomial site).eval endpoint.base) :=
+    UnitRoot.owner site endpoint.base
+      (point_inside site parameter (direction quarter 1) regular bound)
+  have refines : independent.track.initial.box.Refines actual.data.source.track.initial.box := by
+    rewrite [UnitRoot.owner_initial_box site endpoint.base
+      (point_inside site parameter (direction quarter 1) regular bound),
+      actual.data.source_eq, UnitRoot.Transport.source_box site]
     exact Box.refines_refl _
-  have independentAgreement := actual.data.path.firstRetained 1 (by decide +kernel) atPath refines
-  have cachedName := congrArg (fun owner : Owner (actual.data.path.point 1) =>
-    ownerRootName owner.parameterNonzero owner) actual.prepared.target_eq
-  have moved := actual.prepared.finish_agrees.trans
-    (NamedEquivalent.transport cachedName.symm rfl independentAgreement)
-  exact NamedEquivalent.transport
-    (ownerRootName_castOwnerParameter (actual.data.point_eq 1) actual.prepared.finishOwner).symm
-    (ownerRootName_castOwnerParameter (actual.data.point_eq 1).symm independent) moved
+  exact actual.prepared.finishRetainedEquivalent (path := actual.data.path)
+    (target := (unitPolynomial site).eval endpoint.base) (actual.data.point_eq 1) independent refines
 
 /-- Construct actual original cubic channels using the same retained transported endpoint cofactor owner. -/
 def finishLift (actual : Quarter site parameter quarter regular bound) :

@@ -25,6 +25,7 @@ open Purelib.Approximation.Gaussian.Coherent.Additive (coherentNeg_respects)
 namespace Purelib.Approximation.Gaussian.Division.Cancellation
 
 open Purelib
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 /-- Reassociate the retained two quotient channels before their original denominator cancellations. -/
@@ -40,9 +41,11 @@ private def inverse_difference_cross_rearrange (first second inverse quotient : 
   let source := (u.add q.neg).mul (b.mul a)
   let target := (b.mul (u.mul a)).add (a.mul (q.mul b)).neg
   have same : source.form.terms = target.form.terms := by
-    dsimp only [source, target, a, b, u, q]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.neg_form, Normalized.atom_form,
-      -eq_self, -iff_self]
+    let atom (index : Fin 4) : Sparse Purelib.Data.Gaussian.Basic.Canonical 4 :=
+      Sparse.atom index
+    change (((atom 2).add (atom 3).neg).mul ((atom 1).mul (atom 0))).terms =
+      (((atom 1).mul ((atom 2).mul (atom 0))).add
+        ((atom 0).mul ((atom 3).mul (atom 1))).neg).terms
     decide +kernel
   exact source.compare target same
 
@@ -56,9 +59,10 @@ private def difference_squares (first second : CoherentNamed) :
   let source := (a.add b.neg).mul (a.add b)
   let target := (a.mul a).add (b.mul b).neg
   have same : source.form.terms = target.form.terms := by
-    dsimp only [source, target, a, b]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.neg_form, Normalized.atom_form,
-      -eq_self, -iff_self]
+    let atom (index : Fin 2) : Sparse Purelib.Data.Gaussian.Basic.Canonical 2 :=
+      Sparse.atom index
+    change (((atom 0).add (atom 1).neg).mul ((atom 0).add (atom 1))).terms =
+      (((atom 0).mul (atom 0)).add ((atom 1).mul (atom 1)).neg).terms
     decide +kernel
   exact source.compare target same
 
@@ -91,9 +95,11 @@ public def inverse_difference_cleared (first second coefficient : CoherentNamed)
   let cleared := (b.mul firstCancellation).add (a.mul secondCancellation).neg
   let cross := b.add (a.mul h).neg
   have same : cleared.form.terms = cross.form.terms := by
-    dsimp only [cleared, cross, firstCancellation, secondCancellation, a, b, h]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.neg_form, Normalized.ofRational_form,
-      Normalized.ofAtomComparison_form, Normalized.atom_form, -eq_self, -iff_self]
+    let atom (index : Fin 3) : Sparse Purelib.Data.Gaussian.Basic.Canonical 3 :=
+      Sparse.atom index
+    change (((atom 1).mul (Sparse.constant 1)).add
+        ((atom 0).mul (atom 2)).neg).terms =
+      ((atom 1).add ((atom 0).mul (atom 2)).neg).terms
     decide +kernel
   have crossIdentity := (inverse_difference_cross_rearrange first second inverse quotient).trans
     (cleared.compare cross same)

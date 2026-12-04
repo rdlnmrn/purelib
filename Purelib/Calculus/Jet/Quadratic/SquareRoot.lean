@@ -3,7 +3,6 @@ module
 public import Purelib.Calculus.Jet.Quadratic.Composition
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -219,13 +218,24 @@ readings' reciprocals. No remainder or movement bound is supplied by the caller.
       _ ≤ 1 * (2 * (Norm.Basic.normSq (error first last increment coefficient) +
           Norm.Basic.normSq ((last - first) ^ 2))) * Norm.Basic.normSq first⁻¹ := by
         apply Arithmetic.mul_le_mul_of_nonneg_right_direct _ (Norm.Basic.normSq_nonneg _)
-        exact Arithmetic.mul_le_mul_of_nonneg_left_direct
-          ((Norm.Bounds.normSq_sub_le_two _ _).trans_eq (by ring1))
-          (Norm.Basic.normSq_nonneg half) |>.trans
-            (Arithmetic.mul_le_mul_of_nonneg_right_direct half_norm_le
-              (Arithmetic.mul_nonneg_direct (by decide +kernel)
-                (Arithmetic.add_le_add_direct (Norm.Basic.normSq_nonneg _)
-                  (Norm.Basic.normSq_nonneg _))))
+        have errorNonnegative :=
+          Norm.Basic.normSq_nonneg (error first last increment coefficient)
+        have squareNonnegative := Norm.Basic.normSq_nonneg ((last - first) ^ 2)
+        have scalarFactorNonnegative (left right : Fraction.Rational)
+            (leftNonnegative : 0 ≤ left) (rightNonnegative : 0 ≤ right) :
+            0 ≤ 2 * (left + right) := by
+          have sumNonnegative : (0 : Fraction.Rational) ≤ left + right := by
+            exact Arithmetic.add_le_add_direct leftNonnegative rightNonnegative
+          exact Arithmetic.mul_nonneg_direct (by decide +kernel) sumNonnegative
+        have factorNonnegative := scalarFactorNonnegative
+          (Norm.Basic.normSq (error first last increment coefficient))
+          (Norm.Basic.normSq ((last - first) ^ 2)) errorNonnegative squareNonnegative
+        have differenceBound := Arithmetic.mul_le_mul_of_nonneg_left_direct
+          (Norm.Bounds.normSq_sub_le_two (error first last increment coefficient)
+            ((last - first) ^ 2)) (Norm.Basic.normSq_nonneg half)
+        have halfBound :=
+          Arithmetic.mul_le_mul_of_nonneg_right_direct half_norm_le factorNonnegative
+        exact differenceBound.trans halfBound
       _ ≤ 1 * (2 * (2 * (firstFactor + lastFactor) * Norm.Basic.normSq increment ^ 2 +
           movement ^ 2 * Norm.Basic.normSq increment ^ 2)) * Norm.Basic.normSq first⁻¹ := by
         apply Arithmetic.mul_le_mul_of_nonneg_right_direct _ (Norm.Basic.normSq_nonneg _)

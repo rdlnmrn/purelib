@@ -10,8 +10,6 @@ public import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.RootBound
 
-import Purelib.Tactic.QuotientFreeOmega
-
 /-!
 # Coefficient extensionality for normalized dense polynomials
 

@@ -21,7 +21,6 @@ public import Purelib.Topology.Surface.Cut.Spanning
 public import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Cut.Chord
 import Purelib.Topology.Surface.Cut.JumpPaths
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 section
@@ -176,7 +175,7 @@ theorem cycle_value (coordinate : ChordCycleBank.ChordCoordinate word) (anchor :
           (fun column => value (OrientedEdge.map labels (word.alphabet.generators column))) = 0 := by
         apply (FiniteSum.Fin.sumFin_congr ?_).trans FiniteSum.Fin.sumFin_zero
         intro column
-        rw [integral.paired_eq, side, Bool.true_or, if_pos rfl, Algebra.Ring.IntCast.cast_zero, zero_mul]
+        rw [integral.paired_eq, side, Bool.true_or, ite_eq_left rfl, Algebra.Ring.IntCast.cast_zero, zero_mul]
       have physicalZero : WordCoordinates.combine (vectorOfFn fun _ : Fin word.alphabet.count => (0 : Int))
           (fun column => value (OrientedEdge.map labels (word.alphabet.generators column))) = 0 := by
         apply (FiniteSum.Fin.sumFin_congr ?_).trans FiniteSum.Fin.sumFin_zero

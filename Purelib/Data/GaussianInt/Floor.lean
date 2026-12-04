@@ -5,13 +5,11 @@ import Purelib.Algebra.Ring.IntCast
 public import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Rounding.Floor
 public import Purelib.Geometry.Region.Gaussian.UnitSquare
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data

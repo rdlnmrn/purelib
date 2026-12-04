@@ -277,12 +277,12 @@ def inspect (pending : Pending elimination current epsilon clearances initialPro
             return .finished (.zeroDerivative center derivative (pending.inspected + 1)
               (by omega) derivativeEq zero (by
                 rw [unfoldSearch, accepted]
-                exact if_pos zero) (.zeroDerivative history center centerEq accepted zero)
+                exact ite_eq_left zero) (.zeroDerivative history center centerEq accepted zero)
                 ⟨remaining, pending.extraBits, pending.proposal, pending.inspected, rfl, history, centerEq, accepted⟩)
           else
             if exhausted : remaining = 0 then
               return .finished (.exhausted (pending.inspected + 1) (by omega) (by
-                rw [unfoldSearch, accepted, if_neg zero, exhausted, Iteration.search_zero])
+                rw [unfoldSearch, accepted, ite_eq_right zero, exhausted, Iteration.search_zero])
                 (.exhausted (bits := pending.extraBits + 2)
                   (proposal := Gaussian.Basic.value
                     (Newton.Basic.newtonCenter p center)) (by
@@ -304,7 +304,7 @@ def inspect (pending : Pending elimination current epsilon clearances initialPro
                   history := fun next nextEq =>
                     Prefix.step history center next centerEq accepted zero nextEq
                   equation := fun next nextEq => by
-                    rw [unfoldSearch, accepted, if_neg zero, nextEq] }
+                    rw [unfoldSearch, accepted, ite_eq_right zero, nextEq] }
 
 /-- Check a supplied next Newton value against the retained derivative and original polynomial value.
 

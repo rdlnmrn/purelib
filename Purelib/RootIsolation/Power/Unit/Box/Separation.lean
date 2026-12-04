@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import all Purelib.Geometry.Rational.Box.CenteredSquare
+import Purelib.Geometry.Rational.Box.CenteredSquare
 
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Square.Centered
@@ -31,23 +31,9 @@ open Purelib.Geometry.Rational
 
 open Purelib.RootIsolation
 
-section
-@[expose] public section
+public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+/-! Pairwise separation of robust boxes for unit power roots. -/
 
 namespace Purelib.RootIsolation.Power.Unit.Box.Separation
 
@@ -127,6 +113,5 @@ theorem unitRobustBox_pairwiseSeparated
         (Power.Unit.Source.Refinement.unitRobustSourceState_pairwiseSeparated parameterNonzero parameterUnit
           degree degreeAtLeastTwo left right different)
         common leftSourceCommon rightSourceCommon commonSmall)
-end Purelib.RootIsolation.Power.Unit.Box.Separation
 
-end
+end Purelib.RootIsolation.Power.Unit.Box.Separation

@@ -6,9 +6,7 @@ import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic
 import Purelib.Topology.Knot.Braid.PositiveBand.Basic
 public import Purelib.Topology.Knot.Braid.PositiveBand.Labeling
-import Purelib.Data.Fin.Bijection.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Path.Transport
-import Purelib.Topology.Knot.Braid.Word.Basic
 
 open Purelib
 

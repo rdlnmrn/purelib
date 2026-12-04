@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic

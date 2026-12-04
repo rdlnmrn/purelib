@@ -7,6 +7,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
+import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Fin
 import Purelib.Data.Gaussian.Field
@@ -32,9 +33,12 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
-namespace Purelib.Curves.Legendre.Degeneration.CoordinateChannels.Sweep
+public section
+
+namespace Purelib.Curves.Legendre.Degeneration.Conic
 
 /-- Half-sum and half-difference programs satisfy the same named conic relation as their original product. -/
 private def quadratic (plus minus : CoherentNamed) (smoothing : Canonical)
@@ -54,9 +58,12 @@ private def quadratic (plus minus : CoherentNamed) (smoothing : Canonical)
   let left := ordinate.mul ordinate
   let right := (abscissa.mul abscissa).sub (a.mul b)
   have forms : left.form.terms = right.form.terms := by
-    dsimp only [left, right, abscissa, ordinate, half, a, b]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.sub_form,
-      Normalized.constant_form, Normalized.atom_form, -eq_self, -iff_self]
+    let x : Sparse Canonical 2 := Sparse.atom 0
+    let y : Sparse Canonical 2 := Sparse.atom 1
+    let half : Sparse Canonical 2 := Sparse.constant (1 / 2)
+    let first := half.mul (x.add y)
+    let last := half.mul (x.sub y)
+    change (last.mul last).terms = ((first.mul first).sub (x.mul y)).terms
     decide +kernel
   have identity := left.compare right forms
   have replace := Sum.Congruence.coherentAdd_respects
@@ -68,7 +75,100 @@ private def quadratic (plus minus : CoherentNamed) (smoothing : Canonical)
     (Coherent.Additive.coherentNeg_respects _ _ product)
   exact identity.trans replace
 
-public section
+/-- Actual named reconstruction retains four arithmetic caches and their original conic-product comparison. -/
+@[expose] def NamedReconstruction (site : Fin 2) (parameter : Canonical) (plus minus : CoherentNamed) : Type _ :=
+  (abscissa : { value : CoherentNamed // value = (Coherence.exact (1 / 2 : Canonical)).mul
+    (plus.add minus) }) ×
+  (base : { value : CoherentNamed // value = (Coherence.exact (center site parameter)).add abscissa.val }) ×
+  (ordinate : { value : CoherentNamed // value = (Coherence.exact (1 / 2 : Canonical)).mul
+    (plus.add minus.neg) }) ×
+  (_ : { value : CoherentNamed // value = base.val.add (Coherence.exact (-(remainingValue site))) }) ×
+    NamedEquivalent (ordinate.val.mul ordinate.val).name
+      ((abscissa.val.mul abscissa.val).add (Coherence.exact (smoothing site parameter)).neg).name
+
+/-- Reconstruct the named base, normalized ordinate and cofactor from the conic channels and product comparison. -/
+def NamedReconstruction.build (site : Fin 2) (parameter : Canonical) (plus minus : CoherentNamed)
+    (smoothingProduct : NamedEquivalent (plus.mul minus).name (Named.exact (smoothing site parameter))) :
+    NamedReconstruction site parameter plus minus := by
+  let abscissa := (Coherence.exact (1 / 2 : Canonical)).mul
+    (plus.add minus)
+  let base := (Coherence.exact (center site parameter)).add abscissa
+  let ordinate := (Coherence.exact (1 / 2 : Canonical)).mul
+    (plus.add minus.neg)
+  let cofactor := base.add (Coherence.exact (-(remainingValue site)))
+  let compared := quadratic plus minus (smoothing site parameter) smoothingProduct
+  exact ⟨⟨abscissa, rfl⟩, ⟨base, rfl⟩, ⟨ordinate, rfl⟩, ⟨cofactor, rfl⟩, compared⟩
+
+namespace NamedReconstruction
+
+open Name.Coherent.Exact.Arithmetic (exact_add exact_mul)
+open Polynomial.Quadratic
+
+variable {site : Fin 2} {parameter : Canonical} {plus minus : CoherentNamed}
+  (actual : NamedReconstruction site parameter plus minus) {point : Point site parameter}
+
+/-- Add two retained coherent names and compare their sum to the exact sum. -/
+private def addExact {left right : CoherentNamed} {a b : Canonical}
+    (first : NamedEquivalent left.name (Named.exact a))
+    (last : NamedEquivalent right.name (Named.exact b)) :
+    NamedEquivalent (left.add right).name (Named.exact (a + b)) :=
+  (Sum.Congruence.coherentAdd_respects left (Coherence.exact a) right (Coherence.exact b) first last).trans
+    (exact_add a b)
+
+/-- Read the actual retained half scaling through an exact comparison of its input. -/
+private def halfExact {value : CoherentNamed} {exactValue : Canonical}
+    (onValue : NamedEquivalent value.name (Named.exact exactValue)) :
+    NamedEquivalent ((Coherence.exact (1 / 2 : Canonical)).mul value).name (Named.exact (exactValue / 2)) := by
+  have scalar : (1 / 2 : Canonical) * exactValue = exactValue / 2 := by
+    rewrite [Algebra.Field.ExplicitField.div_eq_mul_inv (1 : Canonical) 2,
+      Algebra.Field.ExplicitField.div_eq_mul_inv exactValue 2]
+    ring1
+  exact (Product.Congruence.coherentMul_respects (Coherence.exact (1 / 2 : Canonical))
+    (Coherence.exact (1 / 2 : Canonical)) value (Coherence.exact exactValue) (NamedEquivalent.refl _) onValue).trans
+    (NamedEquivalent.transport rfl (congrArg Named.exact scalar) (exact_mul _ _))
+
+/-- The cached named base compares with the exact point recovered from the same two conic coordinates. -/
+def base_agrees
+    (first : NamedEquivalent plus.name (Named.exact point.plus))
+    (last : NamedEquivalent minus.name (Named.exact point.minus)) :
+    NamedEquivalent actual.2.1.val.name (Named.exact point.base) := by
+  have reversal : (point.plus + point.minus) / 2 = point.abscissa :=
+    congrArg (fun value : Canonical => value / 2) (Basic.add_comm point.plus point.minus)
+  have abscissa : NamedEquivalent actual.1.val.name (Named.exact point.abscissa) :=
+    NamedEquivalent.transport (congrArg CoherentNamed.name actual.1.property.symm) (congrArg Named.exact reversal)
+      (halfExact (addExact first last))
+  exact NamedEquivalent.transport (congrArg CoherentNamed.name actual.2.1.property.symm) rfl
+    (addExact (NamedEquivalent.refl (Named.exact (center site parameter))) abscissa)
+
+/-- The retained named ordinate compares with the original signed exact half-difference. -/
+def ordinate_agrees
+    (first : NamedEquivalent plus.name (Named.exact point.plus))
+    (last : NamedEquivalent minus.name (Named.exact point.minus)) :
+    NamedEquivalent actual.2.2.1.val.name (Named.exact point.ordinate) := by
+  have negated := (Coherent.Additive.coherentNeg_respects minus (Coherence.exact point.minus) last).trans
+    (Arithmetic.Neg.exactNeg point.minus)
+  have scalar : (point.plus + -point.minus) / 2 = point.ordinate := by
+    unfold Point.ordinate Split.halfGap
+    apply congrArg (fun value : Canonical => value / 2)
+    ring1
+  exact NamedEquivalent.transport (congrArg CoherentNamed.name actual.2.2.1.property.symm)
+    (congrArg Named.exact scalar) (halfExact (addExact first negated))
+
+/-- The retained named affine factor compares with the exact cofactor at the independently compared base. -/
+def cofactor_agrees {value : Canonical} (onBase : NamedEquivalent actual.2.1.val.name (Named.exact value)) :
+    NamedEquivalent actual.2.2.2.1.val.name (Named.exact ((unitPolynomial site).eval value)) := by
+  have scalar : value + -(remainingValue site) = (unitPolynomial site).eval value := by
+    rewrite [unitPolynomial, Polynomial.Dense.Gaussian.Linear.Translated.translatedCoordinate_eval]
+    ring1
+  exact NamedEquivalent.transport (congrArg CoherentNamed.name actual.2.2.2.1.property.symm)
+    (congrArg Named.exact scalar)
+    (addExact onBase (NamedEquivalent.refl (Named.exact (-(remainingValue site)))))
+
+end NamedReconstruction
+
+end Purelib.Curves.Legendre.Degeneration.Conic
+
+namespace Purelib.Curves.Legendre.Degeneration.CoordinateChannels.Sweep
 
 variable {site : Fin 2} {parameter point : Canonical} {source : CoherentNamed}
     {unit : Owner ((unitPolynomial site).eval point)}
@@ -76,27 +176,13 @@ variable {site : Fin 2} {parameter point : Canonical} {source : CoherentNamed}
     {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational)}
     {profile : Profile channels bound} {time : Fraction.Rational}
 
-/-- Actual named reconstruction retains four arithmetic caches and their original conic-product comparison. -/
+/-- Reconstruct the same named coordinates in the fixed fibre of the retained sweep. -/
 @[expose] def Reconstruction (rotated : Sweep channels bound profile time) : Type _ :=
-  (abscissa : { value : CoherentNamed // value = (Coherence.exact (1 / 2 : Canonical)).mul
-    (rotated.2.1.val.add rotated.2.2.1.val) }) ×
-  (base : { value : CoherentNamed // value = (Coherence.exact (center site parameter)).add abscissa.val }) ×
-  (ordinate : { value : CoherentNamed // value = (Coherence.exact (1 / 2 : Canonical)).mul
-    (rotated.2.1.val.add rotated.2.2.1.val.neg) }) ×
-  (_ : { value : CoherentNamed // value = base.val.add (Coherence.exact (-(remainingValue site))) }) ×
-    NamedEquivalent (ordinate.val.mul ordinate.val).name
-      ((abscissa.val.mul abscissa.val).add (Coherence.exact (smoothing site parameter)).neg).name
+  Conic.NamedReconstruction site parameter rotated.2.1.val rotated.2.2.1.val
 
-/-- Reconstruct the named base, normalized ordinate and affine cofactor once from the SAME retained sweep. -/
-def reconstruct (rotated : Sweep channels bound profile time) : Reconstruction rotated := by
-  let abscissa := (Coherence.exact (1 / 2 : Canonical)).mul
-    (rotated.2.1.val.add rotated.2.2.1.val)
-  let base := (Coherence.exact (center site parameter)).add abscissa
-  let ordinate := (Coherence.exact (1 / 2 : Canonical)).mul
-    (rotated.2.1.val.add rotated.2.2.1.val.neg)
-  let cofactor := base.add (Coherence.exact (-(remainingValue site)))
-  let compared := quadratic rotated.2.1.val rotated.2.2.1.val (smoothing site parameter) rotated.2.2.2
-  exact ⟨⟨abscissa, rfl⟩, ⟨base, rfl⟩, ⟨ordinate, rfl⟩, ⟨cofactor, rfl⟩, compared⟩
+/-- Reconstruct the actual named base and ordinate with the original sweep's smoothing product. -/
+def reconstruct (rotated : Sweep channels bound profile time) : Reconstruction rotated :=
+  Conic.NamedReconstruction.build site parameter rotated.2.1.val rotated.2.2.1.val rotated.2.2.2
 
 /-- The actual time-zero forward rotated channel agrees with the original plus channel. -/
 def plus_zero (rotated : Sweep channels bound profile 0) :
@@ -167,21 +253,11 @@ def source_zero :
 
 /-- The SAME new named cofactor at zero time agrees with the original affine cofactor evaluation. -/
 def cofactor_zero : NamedEquivalent actual.2.2.2.1.val.name
-    (Named.exact ((unitPolynomial site).eval point)) := by
-  have shifted := Sum.Congruence.coherentAdd_respects
-    actual.2.1.val (Coherence.exact point) (Coherence.exact (-(remainingValue site)))
-    (Coherence.exact (-(remainingValue site)))
-    (base_zero (channels := channels) (profile := profile) (rotated := rotated) actual) (NamedEquivalent.refl _)
-  have replace := NamedEquivalent.transport
-    (congrArg CoherentNamed.name actual.2.2.2.1.property.symm) rfl shifted
-  have scalar : point + -(remainingValue site) = (unitPolynomial site).eval point := by
-    rewrite [unitPolynomial, Polynomial.Dense.Gaussian.Linear.Translated.translatedCoordinate_eval]
-    ring1
-  exact replace.trans (NamedEquivalent.transport rfl (congrArg Named.exact scalar)
-    (Name.Coherent.Exact.Arithmetic.exact_add _ _))
+    (Named.exact ((unitPolynomial site).eval point)) :=
+  Conic.NamedReconstruction.cofactor_agrees actual (base_zero actual)
 
 end Reconstruction
 
-end
-
 end Purelib.Curves.Legendre.Degeneration.CoordinateChannels.Sweep
+
+end

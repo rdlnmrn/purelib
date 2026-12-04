@@ -115,7 +115,7 @@ conserved weight. -/
   conserved := by
     simp only [-eq_self, -iff_self, BinaryPrefix.rawBinaryChildren, BinaryPrefix.rawClassified,
       BinaryPrefix.rawPrefixAtom,
-      Measure.classifiedWeight, add_zero]; try rfl
+      Measure.classifiedWeight, add_zero]
     exact rawPrefixWeight_children_add word
   statuses := by
     rw [unresolved]
@@ -163,10 +163,10 @@ theorem terminalFrontierAt_weight : ∀ (event :
       rawPrefixWeight stem
   | .empty, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.classifiedWeight,
-        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; try rfl
+        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; rfl
   | .full, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.classifiedWeight,
-        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; try rfl
+        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; rfl
   | .branch falseChild trueChild, stem => by
       rw [terminalFrontierAt,
         Measure.classifiedWeight_append,
@@ -187,11 +187,11 @@ theorem terminalFrontierAt_lower : ∀ (event : RawEvent)
   | .empty, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.lowerWeight,
         BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, weight, mul_zero, add_zero];
-          try rfl
+          rfl
   | .full, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.lowerWeight,
         BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, weight, mul_one, add_zero];
-          try rfl
+          rfl
   | .branch falseChild trueChild, stem => by
       rw [terminalFrontierAt, Measure.lowerWeight_append,
         terminalFrontierAt_lower falseChild,
@@ -213,11 +213,11 @@ theorem terminalFrontierAt_upper : ∀ (event : RawEvent)
   | .empty, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.upperWeight,
         BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, weight, mul_zero, add_zero];
-          try rfl
+          rfl
   | .full, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.upperWeight,
         BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, weight, mul_one, add_zero];
-          try rfl
+          rfl
   | .branch falseChild trueChild, stem => by
       rw [terminalFrontierAt, Measure.upperWeight_append,
         terminalFrontierAt_upper falseChild,
@@ -240,10 +240,10 @@ theorem terminalFrontierAt_unresolved : ∀ (event :
     Measure.unresolvedWeight (terminalFrontierAt stem event) = 0
   | .empty, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.unresolvedWeight,
-        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; try rfl
+        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; rfl
   | .full, stem => by
       simp only [-eq_self, -iff_self, terminalFrontierAt, Measure.unresolvedWeight,
-        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; try rfl
+        BinaryPrefix.rawClassified, BinaryPrefix.rawPrefixAtom, add_zero]; rfl
   | .branch falseChild trueChild, stem => by
       rw [terminalFrontierAt, Measure.unresolvedWeight_append,
         terminalFrontierAt_unresolved falseChild,

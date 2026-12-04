@@ -2,7 +2,6 @@ module
 
 import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Divisibility.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 public import Purelib.Data.Nat.Coprime.Basic
 -- Exposed divisor transport retains the exact-division proof in its certificate.
 public import Purelib.Data.Nat.Division

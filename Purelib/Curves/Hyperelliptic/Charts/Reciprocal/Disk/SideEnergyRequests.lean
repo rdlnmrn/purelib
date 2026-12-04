@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Nat.Order
-import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -24,15 +23,12 @@ import Purelib.Riemann.RootContinuation.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.StageEnergy
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartRequests
 import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReplacementRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedParent

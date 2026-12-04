@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
-import Mathlib.Data.List.Basic
 
 /-!
 # Gcd-reduced rational signed chains
@@ -54,7 +53,7 @@ theorem reducedChain_all_nonzero
         unfold reducedChain
           Basic.Sturm.signedRemainderChain
         rw [Basic.Sturm.signedRemainderChainWF_eq]
-        rewrite [if_pos numeratorZero]
+        rewrite [ite_eq_left numeratorZero]
         exact Eq.refl _
       intro polynomial member
       rewrite [chain] at member

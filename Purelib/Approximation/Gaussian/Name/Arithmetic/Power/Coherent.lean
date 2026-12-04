@@ -4,7 +4,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 public import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 
 open Purelib.Approximation.Gaussian.Process.Coherence.Basic (Coherent)

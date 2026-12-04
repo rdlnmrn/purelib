@@ -18,9 +18,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Name
-import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name
 
 open Purelib.Approximation.Gaussian.Exponential.Progressive.Range

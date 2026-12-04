@@ -13,7 +13,6 @@ import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 

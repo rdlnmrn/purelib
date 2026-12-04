@@ -13,7 +13,7 @@
  
  /--
  Returns the least power of two that's greater than or equal to `n`.
-@@ -51,7 +51,7 @@
+@@ -52,7 +52,7 @@
  
  theorem isPowerOfTwo_mul_two_of_isPowerOfTwo (h : isPowerOfTwo n) : isPowerOfTwo (n * 2) :=
    have ⟨k, h⟩ := h

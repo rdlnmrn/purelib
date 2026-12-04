@@ -11,10 +11,8 @@ public import Purelib.Data.GaussianInt.Constants
 import Purelib.Data.Gaussian.Power
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Integral
 import Purelib.Data.GaussianInt.Constants.Power
-import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Power
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section

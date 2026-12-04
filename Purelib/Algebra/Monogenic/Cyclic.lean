@@ -55,9 +55,9 @@ theorem mul_power_column (cyclic : Cyclic generator) (matrix : SquareMatrix K di
       intro middle
       rewrite [cyclic.coordinate index middle]
       by_cases same : middle = index
-      · rewrite [if_pos same, if_pos same, mul_one]
+      · rewrite [ite_eq_left same, ite_eq_left same, mul_one]
         rfl
-      · rewrite [if_neg same, if_neg same, mul_zero]
+      · rewrite [ite_eq_right same, ite_eq_right same, mul_zero]
         rfl
     _ = matrix row index := sumFin_ite_eq index (fun middle => matrix row middle)
 

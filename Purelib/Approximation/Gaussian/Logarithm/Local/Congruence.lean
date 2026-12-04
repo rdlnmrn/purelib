@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sensitivity
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -19,13 +19,11 @@ import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
-import Init.Data.Nat.MinMax
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -33,6 +31,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 public section
@@ -110,12 +109,12 @@ requested rational comparison. -/
       Search.firstQuarterBelow_ge
         5 start smallTarget
     have tailSmall :
-        Basic.quarterRadius 5 depth <
+        quarterRadius 5 depth <
           smallTarget :=
       Search.firstQuarterBelow_accurate
         5 (by decide) start smallTarget smallPositive
     have tailSmall' : 5 * (1 / 4 : Fraction.Rational) ^ depth < smallTarget := by
-      simpa only [Basic.quarterRadius_eq_mul_pow]
+      simpa only [quarterRadius_eq_mul_pow]
         using tailSmall
     have inputLeftLeDepth : inputComparison.leftIndex ≤ depth :=
       (Data.Nat.Order.le_max_left inputComparison.leftIndex

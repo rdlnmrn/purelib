@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -28,7 +27,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Gaussian.UnitCircle.Basic
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-! ### The certified finite chamber loop -/
@@ -48,23 +46,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.Geometry.Gaussian.UnitCircle.Basic.UnitVertex
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 section
 

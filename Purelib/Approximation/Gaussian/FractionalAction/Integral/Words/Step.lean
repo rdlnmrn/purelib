@@ -1,6 +1,5 @@
 module
 
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.Riemann.Integration.LegendreModularMonodromy

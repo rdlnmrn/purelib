@@ -1,13 +1,12 @@
 module
 
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Interval.Basic
-import Purelib.Geometry.Rational.Affine
-import Purelib.Polynomial.Clearance.Pair.Basic
-import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Path.Components
+public import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Interval.Basic
+public import Purelib.Geometry.Rational.Affine
+public import Purelib.Polynomial.Clearance.Pair.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Path.Components
 
 open Purelib
 
@@ -22,7 +21,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic
 open Purelib.Polynomial.Dense.Gaussian.Path
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite monodromy for `Z^d - w`
@@ -46,7 +45,7 @@ open Purelib.Data.Gaussian
 /-- A certified clearance for the path components excludes a zero of the Gaussian polynomial.
 
 At each parameter in the retained interval, the real and imaginary evaluations cannot vanish simultaneously. -/
-private theorem path_value_ne_zero_of_certificate
+public theorem path_value_ne_zero_of_certificate
     (p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) (origin direction :
       Data.Gaussian.Basic.Canonical)
     {interval : Data.Rat.Interval.Bounds}

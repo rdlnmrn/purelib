@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Refinement
@@ -24,14 +23,12 @@ import Purelib.RootIsolation.Progressive.Chamber.State.Request
 import Purelib.RootIsolation.State.Raw
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Bezout
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Bounds
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Transport.Coarse
@@ -690,7 +687,7 @@ theorem predictedOwnerClearance_le_next
       ((state.nextFamily epsilon positive).owner index).clearance.bound := by
   have predicted :=
     (state.extractionAt epsilon positive index).predicted_clearance_le
-  rw [Dense.Gaussian.Newton.Box.Budget.Majorants.predictedExtractionClearance_eq_data] at predicted
+  erw [Dense.Gaussian.Newton.Box.Budget.Majorants.predictedExtractionClearance_eq_data] at predicted
   simpa only [predictedOwnerClearance,
     separationAt_margin,
     transferAt_clearance_bound,

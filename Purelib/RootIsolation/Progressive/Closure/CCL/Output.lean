@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.CCL.Transducer.Machine.Advance
 public import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
-import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Chamber.Basic
 public import Purelib.RootIsolation.Progressive.Closure.Basic
@@ -94,6 +93,16 @@ theorem roots_productive
           (closure.roots index).machine count).emitted.length = count := by
   rw [closure.roots_eq]
   exact closure.continuation.rootNameAt_productive index count
+
+/-- Larger finite bit requests on a retained root name extend the emitted word of smaller requests. -/
+theorem roots_prefix_mono
+    {reference : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable} {chamber :
+      Progressive.Chamber.Basic.SimpleRootChamber reference}
+    (closure : Progressive.Closure.Basic.EffectiveAlgebraicClosure chamber)
+    (index : Fin reference.degree) {first second : Nat} (ordered : first ≤ second) :
+    (Machine.Advance.advance (closure.roots index).machine first).emitted.IsPrefix
+      (Machine.Advance.advance (closure.roots index).machine second).emitted :=
+  Machine.Advance.advance_prefix_mono (closure.roots index).machine ordered
 end EffectiveAlgebraicClosure
 
 end Purelib.RootIsolation.Progressive.Closure.Basic

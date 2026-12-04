@@ -11,12 +11,13 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Extensionality
 public import Purelib.Polynomial.Dense.RootBound
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
+import Purelib.Polynomial.Dense.Rational.Nonzero.Search.Interval
+public import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-!
 # A finite rational evaluation grid
@@ -91,6 +92,34 @@ public theorem rational_normalized_eq_of_eval_eq
         (rationalPoints_nodup _) zeros
       rw [rationalPoints_length] at tooMany
       exact (Nat.lt_irrefl _ tooMany).elim
+  exact Extensionality.normalized_eq_of_sub_isZero leftNormalized rightNormalized
+    differenceZero
+
+/-- Equality on a proper rational interval identifies the original normalized coefficient lists.
+
+The original finite interior search for the difference supplies a nonzero
+value if that difference is nonzero. Its certified point lies in the same
+proper interval, where the supplied equality makes that value zero.
+-/
+public theorem rational_normalized_eq_of_eval_eq_on_interval
+    {left right : RationalPolynomial}
+    (leftNormalized : left.normalize = left)
+    (rightNormalized : right.normalize = right)
+    {first last : Fraction.Rational} (proper : first < last)
+    (equal : ∀ point : Fraction.Rational, first < point → point < last →
+      left.eval point = right.eval point) :
+    left = right := by
+  have differenceZero : (left - right).isZero = true := by
+    by_cases zero : (left - right).isZero = true
+    · exact zero
+    · have nonzero : (left - right).isZero = false :=
+        Decide.bool_eq_false_of_not_eq_true _ zero
+      have selected := Nonzero.Search.Interval.interiorSearchValue_spec
+        (left - right) (left - right).natDegree proper nonzero (Nat.le_refl _)
+      apply False.elim
+      apply selected.1
+      rewrite [Basic.DensePolynomial.eval_sub, equal _ selected.2.1 selected.2.2]
+      ring0
   exact Extensionality.normalized_eq_of_sub_isZero leftNormalized rightNormalized
     differenceZero
 

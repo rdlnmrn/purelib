@@ -10,11 +10,7 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 public import Purelib.Polynomial.Dense.Gaussian.Coefficients.LeadingSplit
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Ring.Defs
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

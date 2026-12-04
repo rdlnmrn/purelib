@@ -15,7 +15,6 @@ public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.
 public import Purelib.Approximation.Gaussian.Sequence.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Fraction

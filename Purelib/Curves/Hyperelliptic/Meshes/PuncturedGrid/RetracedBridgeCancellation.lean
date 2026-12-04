@@ -244,7 +244,7 @@ theorem gridRetrace_not_standardB {genus : Nat} {curve : Basic.HyperellipticCurv
         (CellularHomology.intersection (basis.aTrace index) (basis.bTrace index) : Data.Gaussian.Basic.Canonical)) :
           False := by
   have unit : CellularHomology.intersection (basis.aTrace index) (basis.bTrace index) = 1 :=
-    (basis.a_b index index).trans (if_pos rfl)
+    (basis.a_b index index).trans (ite_eq_left rfl)
   rw [unit] at realizes
   exact RootEdgeBank.retrace_no_unit_pairing edges
     vertices reference pairing opposite (Walks.splitPath grid data.basePath onGrid) sheet realizes

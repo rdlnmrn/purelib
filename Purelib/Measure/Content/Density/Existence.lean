@@ -1,18 +1,14 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Density.Aligned
 import Purelib.Measure.Content.Equivalence
 public import Purelib.Measure.Content.Histogram
 import Purelib.Measure.Content.Integral
-import Purelib.Measure.Content.Operations
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Consolidation
 import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section

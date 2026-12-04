@@ -21,7 +21,6 @@ import Purelib.Topology.Surface.Sewing.SewnPathAreaRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Riemann.Branches.NewtonCutPrimitiveArea
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PairedSources
 import Purelib.Topology.Surface.Sewing.SewnPairedPathRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPathComparison
 import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
@@ -46,8 +45,6 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Topology.Surface.Sewing.SewnPrimitiveAccounting
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Topology.Surface.Sewing.SewnPathRequests

@@ -23,6 +23,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Progressive source integrals on an unchanged finite covered path
 
 Only the original source-model and observation accuracies change with stage.
@@ -323,7 +324,8 @@ theorem integralSample_eq_sumFin : {parents : List (CenteredEdge (Fibre.frameCur
               (sources covered remaining chain).cells channel)).integralSample :=
           congrArg (fun cells => (PathModel.mk cells).integralSample) lists
         _ = (head.preparation.cell.models.cell channel).integralSample +
-            (PathModel.mk ((sources covered remaining chain).cells channel)).integralSample := rfl
+            (PathModel.mk ((sources covered remaining chain).cells channel)).integralSample :=
+          PathModel.integralSample_cons _ _
         _ = (head.preparation.cell.models.cell channel).integralSample +
             sumFin (fun index =>
               ((entry (covered := covered) (targets := targets) remaining index).preparation.cell.models.cell
@@ -606,7 +608,7 @@ It introduces no alternative geometric or numerical owner.
         ∀ channel : Fin 6, whole.val.cells channel = (rows.map (fun row => row.get channel)).flatten}
 
 /-- Construct the retained global source acquisition once on the supplied original parent caches. -/
-def blockSources {sheet : Fin 2}
+@[expose] def blockSources {sheet : Fin 2}
     {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
     {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
     {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
@@ -648,12 +650,12 @@ floor; the empty segment family contains no source data.
     ∀ {start finish : Canonical}
       {path : ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
       {owner : Owner ((Fibre.frameCurve frame).polynomial.eval start)} {prepared : PreparedPath path owner}
-      (pieces : CoveredSegments prepared), ParentCaches basis sheet pieces → Type 1
-  | _, _, _, _, _, .nil _ _, _ => PUnit
-  | _, _, _, _, _, .cons _ tail, caches =>
-      PreparedParents caches.1.covered floor targets ×
-        OnSegments floor targets tail caches.2
-termination_by structural _ _ _ _ _ pieces _ => pieces
+      (pieces : CoveredSegments prepared), ParentCaches basis sheet pieces → Type 1 := by
+  intro start finish path owner prepared pieces
+  induction pieces with
+  | nil => exact fun _ => PUnit
+  | cons first tail retained =>
+      exact fun caches => PreparedParents caches.1.covered floor targets × retained caches.2
 
 /-- Cut one saved global source bank along its retained segment counts, without preparing a new source.
 
@@ -670,9 +672,16 @@ def segmentSources {sheet : Fin 2} :
       (same : cached = parents basis sheet pieces)
       (covered : CoveredParents 1 cached), PreparedParents covered floor targets →
       OnSegments (floor := floor) (targets := targets)
-        pieces (ParentCaches.build basis sheet pieces cached same covered)
-  | _, _, _, _, _, .nil _ _, _, _, _, _ => PUnit.unit
-  | _, _, _, _, _, .cons first tail, cached, same, covered, saved => by
+        pieces (ParentCaches.build basis sheet pieces cached same covered) :=
+  CoveredSegments.fold
+    (motive := fun {start finish path owner prepared} pieces =>
+      (cached : List (CenteredEdge (Fibre.frameCurve frame) basis)) →
+      (same : cached = parents basis sheet pieces) → (covered : CoveredParents 1 cached) →
+      PreparedParents covered floor targets →
+        OnSegments floor targets pieces (ParentCaches.build basis sheet pieces cached same covered))
+    (fun _ _ _ _ _ _ => PUnit.unit)
+    (fun {_start _middle _finish _head _pathTail _owner}
+      first {_rest} tail delayed cached same covered saved => by
       have split : cached = (CenteredPathChain.ofPreparedPath (Fibre.frameCurve frame) basis sheet
           first.path.traced.prepared).parents ++
             parents basis sheet tail := same
@@ -684,8 +693,7 @@ def segmentSources {sheet : Fin 2} :
       let divided := splitAt first.mesh.edgeCount covered saved
       let remainingParents := cached.drop first.mesh.edgeCount
       let remainingCover := PreparedPathParentCaches.CoveredParents.drop first.mesh.edgeCount covered
-      exact ⟨divided.1, segmentSources tail remainingParents tailEq remainingCover divided.2⟩
-termination_by structural _ _ _ _ _ pieces _ _ _ _ => pieces
+      exact ⟨divided.1, delayed () remainingParents tailEq remainingCover divided.2⟩)
 
 /-- Read complete cached physical cells from the original segment source products in occurrence order. -/
 @[expose] def segmentCells {sheet : Fin 2} :
@@ -693,11 +701,17 @@ termination_by structural _ _ _ _ _ pieces _ _ _ _ => pieces
       {path : ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
       {owner : Owner ((Fibre.frameCurve frame).polynomial.eval start)} {prepared : PreparedPath path owner}
       (pieces : CoveredSegments prepared) (caches : ParentCaches basis sheet pieces),
-      OnSegments (floor := floor) (targets := targets) pieces caches → Fin 6 → List (List CellModel)
-  | _, _, _, _, _, .nil _ _, _, _, _ => []
-  | _, _, _, _, _, .cons _ tail, caches, saved, channel =>
-      cells saved.1 channel :: segmentCells tail caches.2 saved.2 channel
-termination_by structural _ _ _ _ _ pieces _ _ _ => pieces
+      OnSegments (floor := floor) (targets := targets) pieces caches → Fin 6 → List (List CellModel) :=
+  CoveredSegments.fold
+    (motive := fun {_start _finish _path _owner _prepared} pieces =>
+      (caches : ParentCaches basis sheet pieces) →
+        OnSegments floor targets pieces caches → Fin 6 → List (List CellModel))
+    (fun _ _ _ _ _ => [])
+    (fun {_start _middle _finish _head _pathTail _owner}
+      first {_rest} tail delayed caches saved channel =>
+      cells saved.1 channel :: delayed ()
+        (ParentCaches.tail (curve := Fibre.frameCurve frame) (differential := basis) (sheet := sheet)
+          first tail caches) saved.2 channel)
 
 namespace OnSegments
 
@@ -712,11 +726,19 @@ def prepare (floor : Nat) (targets : CellEndpoints.Targets original stage) {shee
       {path : ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
       {owner : Owner ((Fibre.frameCurve frame).polynomial.eval start)} {prepared : PreparedPath path owner}
       (pieces : CoveredSegments prepared) (caches : ParentCaches basis sheet pieces),
-      OnSegments floor targets pieces caches
-  | _, _, _, _, _, .nil _ _, _ => PUnit.unit
-  | _, _, _, _, _, .cons _ tail, caches =>
-      ⟨prepareCovered caches.1.covered floor targets, prepare floor targets tail caches.2⟩
-termination_by structural _ _ _ _ _ pieces _ => pieces
+      OnSegments floor targets pieces caches :=
+  CoveredSegments.fold
+    (motive := fun {_start _finish _path _owner _prepared} pieces =>
+      (caches : ParentCaches basis sheet pieces) → OnSegments floor targets pieces caches)
+    (fun _ _ _ => PUnit.unit)
+    (fun {_start _middle _finish _head _pathTail _owner}
+      first {_rest} tail delayed caches =>
+      ⟨prepareCovered
+          (ParentCaches.head (curve := Fibre.frameCurve frame) (differential := basis) (sheet := sheet)
+            first tail caches).covered floor targets,
+        delayed ()
+          (ParentCaches.tail (curve := Fibre.frameCurve frame) (differential := basis) (sheet := sheet)
+            first tail caches)⟩)
 
 variable {sheet : Fin 2} {start finish : Canonical}
 variable {path : ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
@@ -763,15 +785,19 @@ theorem segmentSources_cells {sheet : Fin 2} :
       (same : cached = parents basis sheet pieces)
       (covered : CoveredParents 1 cached) (saved : PreparedParents covered floor targets) (channel : Fin 6),
       (segmentCells pieces (ParentCaches.build basis sheet pieces cached same covered)
-        (segmentSources pieces cached same covered saved) channel).flatten = cells saved channel
-  | _, _, _, _, _, .nil _ _, cached, same, covered, saved, channel => by
+        (segmentSources pieces cached same covered saved) channel).flatten = cells saved channel := by
+  intro start finish path owner prepared pieces
+  induction pieces with
+  | nil =>
+      intro cached same covered saved channel
       change cached = [] at same
       subst cached
       cases covered
       cases saved
       exact (cells_nil (frame := frame) (basis := basis) (count := 1)
         (floor := floor) (targets := targets) channel).symm
-  | _, _, _, _, _, .cons first tail, cached, same, covered, saved, channel => by
+  | cons first tail retained =>
+      intro cached same covered saved channel
       have split : cached = (CenteredPathChain.ofPreparedPath (Fibre.frameCurve frame) basis sheet
           first.path.traced.prepared).parents ++
             parents basis sheet tail := same
@@ -786,9 +812,8 @@ theorem segmentSources_cells {sheet : Fin 2} :
       change cells divided.1 channel ++
         (segmentCells tail (ParentCaches.build basis sheet tail remainingParents tailEq remainingCover)
           (segmentSources tail remainingParents tailEq remainingCover divided.2) channel).flatten = cells saved channel
-      rewrite [segmentSources_cells tail remainingParents tailEq remainingCover divided.2 channel]
+      rewrite [retained remainingParents tailEq remainingCover divided.2 channel]
       exact (cells_splitAt first.mesh.edgeCount covered saved channel).symm
-termination_by structural _ _ _ _ _ pieces _ _ _ _ _ => pieces
 
 end SegmentRows
 
@@ -811,7 +836,8 @@ theorem totalWeightedAllowance_eq : {parents : List (CenteredEdge (Fibre.frameCu
               (sources covered remaining chain).cells channel)).totalWeightedAllowance :=
           congrArg (fun cells => (PathModel.mk cells).totalWeightedAllowance) lists
         _ = (head.preparation.cell.models.cell channel).weightedAllowance +
-            (PathModel.mk ((sources covered remaining chain).cells channel)).totalWeightedAllowance := rfl
+            (PathModel.mk ((sources covered remaining chain).cells channel)).totalWeightedAllowance :=
+          PathModel.totalWeightedAllowance_cons _ _
         _ = PreparedParent.cost parent * targets.localBound + targets.localBound * displacementCost _ :=
           (congrArg (fun value => value +
             (PathModel.mk ((sources covered remaining chain).cells channel)).totalWeightedAllowance)
@@ -925,7 +951,7 @@ variable (precision : Nat → Nat)
 theorem modelAllowanceAtPrecision_le (precisionFloor : ∀ index, index ≤ precision index)
     (channel : Fin 6) (index : Nat) :
     (modelAtPrecision covered chain precision requested preparedAt channel index).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius (errorScale parents) index := by
+      quarterRadius (errorScale parents) index := by
   have exactAllowance := aggregateAllowance_eq covered (preparedAt index) chain channel
   have scaleBound := Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
     (cost_le_errorScale parents) (requested index).val.localBound_positive.le
@@ -933,9 +959,9 @@ theorem modelAllowanceAtPrecision_le (precisionFloor : ∀ index, index ≤ prec
     _ = (parents.length : Rational) * (requested index).val.localBound * displacementCost parents := exactAllowance
     _ = ((parents.length : Rational) * displacementCost parents) * (requested index).val.localBound := by ring1
     _ ≤ errorScale parents * (requested index).val.localBound := scaleBound
-    _ ≤ Geometric.Basic.quarterRadius (errorScale parents) (precision index) :=
+    _ ≤ quarterRadius (errorScale parents) (precision index) :=
       (requested index).val.mul_localBound_le_quarterRadius (errorScale parents) (errorScale_nonnegative parents)
-    _ ≤ _ := Geometric.Basic.quarterRadius_antitone (errorScale_nonnegative parents) (precisionFloor index)
+    _ ≤ _ := quarterRadius_antitone (errorScale_nonnegative parents) (precisionFloor index)
 
 /-- Two independent actual precisions pay the earlier programme index without a monotone precision selector.
 
@@ -948,7 +974,7 @@ theorem later_closeAtPrecision (precisionFloor : ∀ index, index ≤ precision 
     Norm.Basic.normSq
       ((modelAtPrecision covered chain precision requested preparedAt channel later).integralSample -
         (modelAtPrecision covered chain precision requested preparedAt channel earlier).integralSample) ≤
-      Geometric.Basic.quarterRadius (errorScale parents) earlier := by
+      quarterRadius (errorScale parents) earlier := by
   let originalTargets := CellEndpoints.Targets.build chain.path earlier
   let firstTargets := (requested earlier).val
   let lastTargets := (requested later).val
@@ -1001,7 +1027,7 @@ theorem sample_boundedAtPrecision (precisionFloor : ∀ index, index ≤ precisi
         centerBoundAtPrecision covered chain precision requested preparedAt channel := by
   have movement := (later_closeAtPrecision covered chain precision requested preparedAt precisionFloor channel
     (Nat.zero_le index)).trans
-      (Geometric.Basic.quarterRadius_le_scale (errorScale_nonnegative parents) 0)
+      (quarterRadius_le_scale (errorScale_nonnegative parents) 0)
   have decomposition : (modelAtPrecision covered chain precision requested preparedAt channel index).integralSample =
       ((modelAtPrecision covered chain precision requested preparedAt channel index).integralSample -
         (modelAtPrecision covered chain precision requested preparedAt channel 0).integralSample) +
@@ -1052,7 +1078,7 @@ end Precision
 /-- The actual retained source model's aggregate allowance obeys the original finite geometric schedule. -/
 theorem modelAllowance_le (channel : Fin 6) (index : Nat) :
     (model covered chain prepared channel index).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius (errorScale parents) index := by
+      quarterRadius (errorScale parents) index := by
   have exactAllowance := aggregateAllowance_eq covered (prepared index) chain channel
   change (model covered chain prepared channel index).aggregateAllowance = _ at exactAllowance
   have scaleBound := Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -1082,13 +1108,13 @@ theorem later_close {earlierFloor laterFloor earlier later : Nat}
     (channel : Fin 6) (order : earlier ≤ later) :
     Norm.Basic.normSq ((PathModel.mk ((sources covered last chain).cells channel)).integralSample -
       (PathModel.mk ((sources covered first chain).cells channel)).integralSample) ≤
-        Geometric.Basic.quarterRadius (errorScale parents) earlier := by
+        quarterRadius (errorScale parents) earlier := by
   let firstTargets := CellEndpoints.Targets.build firstPath earlier
   let lastTargets := CellEndpoints.Targets.build lastPath later
   have localOrder := lastTargets.localBound_le_quarterRadius.trans
-    (Geometric.Basic.quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 1) order)
+    (quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 1) order)
   have localSum : lastTargets.localBound + firstTargets.localBound ≤
-      2 * Geometric.Basic.quarterRadius 1 earlier :=
+      2 * quarterRadius 1 earlier :=
     (Order.Arithmetic.add_le_add_direct localOrder firstTargets.localBound_le_quarterRadius).trans_eq
       (by ring1)
   have geometryNonnegative : 0 ≤ (parents.length : Rational) * displacementCost parents :=
@@ -1108,11 +1134,11 @@ theorem later_close {earlierFloor laterFloor earlier later : Nat}
         (parents.length : Rational) * displacementCost parents := originalBound
     _ = (16 * (lastTargets.localBound + firstTargets.localBound)) *
         ((parents.length : Rational) * displacementCost parents) := by ring1
-    _ ≤ (16 * (2 * Geometric.Basic.quarterRadius 1 earlier)) *
+    _ ≤ (16 * (2 * quarterRadius 1 earlier)) *
         ((parents.length : Rational) * displacementCost parents) := scaled
-    _ = Geometric.Basic.quarterRadius (errorScale parents) earlier := by
+    _ = quarterRadius (errorScale parents) earlier := by
       unfold errorScale
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1
 
 /-- The original stage-zero sample and computed progressive scale determine a common sample-center bound. -/
@@ -1132,7 +1158,7 @@ theorem sample_bounded (channel : Fin 6) (index : Nat) :
     Norm.Basic.normSq (model covered chain prepared channel index).integralSample ≤
       centerBound covered chain prepared channel := by
   have movement := (later_close covered chain (prepared 0) (prepared index) channel (Nat.zero_le index)).trans
-    (Geometric.Basic.quarterRadius_le_scale (errorScale_nonnegative parents) 0)
+    (quarterRadius_le_scale (errorScale_nonnegative parents) 0)
   have decomposition : (model covered chain prepared channel index).integralSample =
       ((model covered chain prepared channel index).integralSample -
         (model covered chain prepared channel 0).integralSample) +
@@ -1155,7 +1181,7 @@ All schedule, comparison and sample-center bounds are derived internally from
 the original finite geometry, count-paid allocations and original queries.
 No desired period inequality or synthetic integral sample is an input.
 -/
-def program (channel : Fin 6) : RefinementProgram where
+@[expose] def program (channel : Fin 6) : RefinementProgram where
   model := model covered chain prepared channel
   errorScale := errorScale parents
   errorScale_nonneg := errorScale_nonnegative parents
@@ -1427,7 +1453,7 @@ private theorem append_model_difference_le
           whole wholeChain).cells channel)).integralSample -
         ((PathModel.mk ((sources firstCover earlier firstChain).cells channel)).integralSample +
           (PathModel.mk ((sources lastCover later lastChain).cells channel)).integralSample)) ≤
-      Geometric.Basic.quarterRadius (2 * (errorScale first + errorScale last)) stage := by
+      quarterRadius (2 * (errorScale first + errorScale last)) stage := by
   let divided := split firstCover lastCover whole
   have firstBound := later_close firstCover firstChain earlier divided.1 channel (Nat.le_refl stage)
   have lastBound := later_close lastCover lastChain later divided.2 channel (Nat.le_refl stage)
@@ -1446,8 +1472,8 @@ private theorem append_model_difference_le
   exact ((Norm.Bounds.normSq_add_le_two _ _).trans
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Order.Arithmetic.add_le_add_direct firstBound lastBound) (by decide +kernel))).trans_eq (by
-        rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1)
 
 /-- The original globally allocated source programme realizes the sum of its two original physical parent programmes.
@@ -1498,7 +1524,7 @@ def append_outputEquivalent
     (by decide +kernel : (0 : Rational) ≤ 2) sumNonnegative
   have samples (index : Nat) :
       Norm.Basic.normSq ((wholeProgramme.certifiedView.program.stage index).sample -
-        (combined.stage index).sample) ≤ Geometric.Basic.quarterRadius scale index := by
+        (combined.stage index).sample) ≤ quarterRadius scale index := by
     rewrite [Program.add_sample]
     have wholeSample := congrArg (fun actual : RefinementProgram => (actual.model index).integralSample) wholeFactory
     have firstSample := congrArg (fun actual : RefinementProgram => (actual.model index).integralSample) firstFactory

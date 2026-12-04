@@ -3,7 +3,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Approximation.Rational.Segment.Increment
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Norm.Coordinates
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring

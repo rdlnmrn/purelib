@@ -61,10 +61,9 @@ private theorem negStateAt
   induction index with
   | zero => rfl
   | succ index inductionHypothesis =>
-      rw [Process.Sampling.stateAt_succ,
-        Process.Sampling.stateAt_succ, inductionHypothesis]
-      change process.refine _ _ _ = process.refine _ _ _
-      rfl
+      exact congrArg (fun state : process.State =>
+        process.refine state (Process.Sampling.refinementTarget (index + 1))
+          (Process.Sampling.refinementTarget_pos (index + 1))) inductionHypothesis
 
 /-- The canonical sample of a negated name is the negative of the original sample at the same index. -/
 public theorem negSampling_sample (input :
@@ -208,16 +207,18 @@ def coherentAdd_swap_assoc (first second third : CoherentNamed) :
     (Congruence.coherentAdd_respects (CoherentNamed.add first second) (CoherentNamed.add second first)
       third third (Add.coherentAdd_comm first second) (NamedEquivalent.refl third.name))
 
-/-- An operational right inverse of an additive value is equal to its actual stateful negation. -/
-def equivalent_neg_of_add_zero (value candidate :
-  CoherentNamed)
+/-- An operational right inverse compares to the supplied actual negative channel.
+
+The original cancellation association is retained, including both coherent sum
+bridges, and every factor consumes the supplied negative channel. -/
+def equivalent_neg_of_add_zero_ofCaches (value candidate negative : CoherentNamed)
+    (negativeOriginal : negative = CoherentNamed.neg value)
     (cancel : NamedEquivalent
       (CoherentNamed.add value candidate).name
       (Coherence.exact 0).name) :
     NamedEquivalent candidate.name
-      (CoherentNamed.neg value).name := by
+      negative.name := by
   let zero := Coherence.exact 0
-  let negative := CoherentNamed.neg value
   let negativeValue :=
     CoherentNamed.add negative value
   have begin : NamedEquivalent candidate.name
@@ -231,11 +232,8 @@ def equivalent_neg_of_add_zero (value candidate :
     Congruence.coherentAdd_respects
       zero negativeValue candidate candidate
       (NamedEquivalent.symm (by
-        simpa only [zero, negative, negativeValue,
-          Coherence.exact,
-          CoherentNamed.neg,
-          CoherentNamed.add] using
-          Neg.coherentAdd_neg_left value))
+        simpa only [zero, negativeValue, Coherence.exact, CoherentNamed.add] using
+          Neg.coherentAdd_neg_left_ofCaches value negative negativeOriginal))
       (NamedEquivalent.refl candidate.name)
   have associate : NamedEquivalent
       (CoherentNamed.add
@@ -259,14 +257,23 @@ def equivalent_neg_of_add_zero (value candidate :
         (NamedEquivalent.trans replaceCancellation
           (Add.coherentAdd_zero_right negative))))
 
-/-- Stateful negation respects operational equivalence. -/
-def coherentNeg_respects (left right : CoherentNamed)
+/-- An operational right inverse of an additive value is equal to its actual stateful negation. -/
+def equivalent_neg_of_add_zero (value candidate : CoherentNamed)
+    (cancel : NamedEquivalent (CoherentNamed.add value candidate).name
+      (Coherence.exact 0).name) :
+    NamedEquivalent candidate.name (CoherentNamed.neg value).name :=
+  equivalent_neg_of_add_zero_ofCaches value candidate (CoherentNamed.neg value) rfl cancel
+
+/-- Operational negation respects equivalence through both supplied negative channels.
+
+The original cancellation controller is adopted with its exact association and
+chronological request splits; the supplied factory equations justify its indices. -/
+def coherentNeg_respects_ofCaches (left right negativeLeft negativeRight : CoherentNamed)
+    (negativeLeftOriginal : negativeLeft = CoherentNamed.neg left)
+    (negativeRightOriginal : negativeRight = CoherentNamed.neg right)
     (equivalent : NamedEquivalent left.name right.name) :
     NamedEquivalent
-      (CoherentNamed.neg left).name
-      (CoherentNamed.neg right).name := by
-  let negativeLeft := CoherentNamed.neg left
-  let negativeRight := CoherentNamed.neg right
+      negativeLeft.name negativeRight.name := by
   let zero := Coherence.exact 0
   have replaceInput : NamedEquivalent
       (CoherentNamed.add right negativeLeft).name
@@ -279,13 +286,31 @@ def coherentNeg_respects (left right : CoherentNamed)
       (CoherentNamed.add right negativeLeft).name
       zero.name :=
     NamedEquivalent.trans replaceInput (by
-      simpa only [negativeLeft, zero,
-        CoherentNamed.add,
-        CoherentNamed.neg,
-        Coherence.exact] using
-        Neg.coherentAdd_neg_right left)
-  simpa only [negativeLeft, negativeRight] using
-    equivalent_neg_of_add_zero right negativeLeft cancel
+      simpa only [zero, CoherentNamed.add, Coherence.exact] using
+        Neg.coherentAdd_neg_right_ofCaches left negativeLeft negativeLeftOriginal)
+  exact equivalent_neg_of_add_zero_ofCaches right negativeLeft negativeRight
+    negativeRightOriginal cancel
+
+/-- Stateful negation respects operational equivalence. -/
+def coherentNeg_respects (left right : CoherentNamed)
+    (equivalent : NamedEquivalent left.name right.name) :
+    NamedEquivalent (CoherentNamed.neg left).name (CoherentNamed.neg right).name :=
+  coherentNeg_respects_ofCaches left right (CoherentNamed.neg left)
+    (CoherentNamed.neg right) rfl rfl equivalent
+
+/-- Supplying the original negative channel preserves the complete right-inverse controller. -/
+theorem equivalent_neg_of_add_zero_ofCaches_original (value candidate : CoherentNamed)
+    (cancel : NamedEquivalent (CoherentNamed.add value candidate).name
+      (Coherence.exact 0).name) :
+    equivalent_neg_of_add_zero_ofCaches value candidate (CoherentNamed.neg value) rfl cancel =
+      equivalent_neg_of_add_zero value candidate cancel := by rfl
+
+/-- Supplying both original negative channels preserves the complete negation controller. -/
+theorem coherentNeg_respects_ofCaches_original (left right : CoherentNamed)
+    (equivalent : NamedEquivalent left.name right.name) :
+    coherentNeg_respects_ofCaches left right (CoherentNamed.neg left)
+      (CoherentNamed.neg right) rfl rfl equivalent =
+      coherentNeg_respects left right equivalent := by rfl
 
 /-- Stateful negation distributes over a finite operational sum. -/
 def coherentNeg_add (left right : CoherentNamed) :
@@ -416,3 +441,46 @@ def subtractName (left right : CoherentNamed) :
 end Purelib.Approximation.Gaussian.Coherent.Additive
 
 end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Coherent.Additive
+
+open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
+open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Approximation.Gaussian.Arithmetic
+open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
+
+/-- Actual adjacent operational endpoint differences cancel their retained common middle observation. -/
+private def subtractChain (first middle last : CoherentNamed) :
+    NamedEquivalent (CoherentNamed.add (subtractName middle first) (subtractName last middle)).name
+      (subtractName last first).name := by
+  let negativeFirst := CoherentNamed.neg first
+  let negativeMiddle := CoherentNamed.neg middle
+  let zero := CoherentNamed.Coherence.exact 0
+  have start : NamedEquivalent
+      (CoherentNamed.add (CoherentNamed.add middle negativeFirst) (CoherentNamed.add last negativeMiddle)).name
+      (CoherentNamed.add (CoherentNamed.add negativeFirst middle) (CoherentNamed.add last negativeMiddle)).name :=
+    Congruence.coherentAdd_respects _ _ _ _ (Add.coherentAdd_comm middle negativeFirst)
+      (NamedEquivalent.refl _)
+  have exchange := coherentAdd_interchange negativeFirst middle last negativeMiddle
+  have cancel : NamedEquivalent
+      (CoherentNamed.add (CoherentNamed.add negativeFirst last) (CoherentNamed.add middle negativeMiddle)).name
+      (CoherentNamed.add (CoherentNamed.add negativeFirst last) zero).name :=
+    Congruence.coherentAdd_respects _ _ _ _ (NamedEquivalent.refl _)
+      (Neg.coherentAdd_neg_right middle)
+  have finish := (Add.coherentAdd_zero_right (CoherentNamed.add negativeFirst last)).trans
+    (Add.coherentAdd_comm negativeFirst last)
+  exact start.trans (exchange.trans (cancel.trans finish))
+
+/-- Two adjacent saved endpoint differences compose to the same outer endpoint difference.
+
+The actual middle observation is retained on both sides of the join. Finite
+operational commutativity and additive cancellation derive the identity;
+no desired telescope, geometric winding or source integral is supplied.
+-/
+def coherentSub_add (first middle last : CoherentNamed) :
+    NamedEquivalent (CoherentNamed.add (subtractName middle first) (subtractName last middle)).name
+      (subtractName last first).name := subtractChain first middle last
+
+end Purelib.Approximation.Gaussian.Coherent.Additive

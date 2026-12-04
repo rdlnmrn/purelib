@@ -11,7 +11,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -53,7 +53,6 @@ public import Purelib.Riemann.Integration.CheckedDirectGeometry
 public import Purelib.Riemann.Paths.PreparedClearPathModels
 public import Purelib.Data.Task.Parallel
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Geometry.Rational.Box.Bounds
@@ -70,6 +69,8 @@ import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 
 open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
@@ -79,8 +80,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Curves.Hyperelliptic
 
 open Purelib.Integration.Polynomial.Gaussian
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -256,14 +255,14 @@ open Purelib.Algebra in
 open Purelib.Approximation.Rational in
 /-- Dividing the geometric radius scale by four equals increasing its index by one. -/
 public theorem quarterRadius_div_four (scale : Fraction.Rational) (index : Nat) :
-    Geometric.Basic.quarterRadius (scale / 4) index =
-      Geometric.Basic.quarterRadius scale (index + 1) := by
+    quarterRadius (scale / 4) index =
+      quarterRadius scale (index + 1) := by
   have scaleDiv : scale / 4 = scale * (1 / 4 : Fraction.Rational) := by
     rw [Field.ExplicitField.div_eq_mul_inv,
       Field.ExplicitField.div_eq_mul_inv,
       Fraction.Field.one_mul]
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
+  rw [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
   ring1
 
 open Purelib.Integration.Polynomial.Gaussian.Cell in
@@ -567,14 +566,14 @@ private theorem dyadicTargets_endpointMovementBound
     (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish) :
     forall (depth : Nat) (left right : Endpoint),
       EndpointMovementBound segment
-        (Geometric.Basic.quarterRadius
+        (quarterRadius
           (geometricMovement segment left.parameter right.parameter) depth)
         left
         (ClearSheetContinuation.Subdivision.dyadicTargets depth
           left right)
   | 0, left, right => by
       apply EndpointMovementBound.cons
-      · simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      · simpa only [quarterRadius_eq_mul_pow, pow_zero,
           Fraction.Field.mul_one_direct] using
             (le_refl (geometricMovement segment left.parameter
               right.parameter))
@@ -590,26 +589,26 @@ private theorem dyadicTargets_endpointMovementBound
       have second := dyadicTargets_endpointMovementBound segment depth middle
         right
       have firstScale :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (geometricMovement segment left.parameter middle.parameter)
                 depth =
-            Geometric.Basic.quarterRadius
+            quarterRadius
               (geometricMovement segment left.parameter right.parameter)
                 (depth + 1) := by
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
             (geometricMovement segment left.parameter
               (ClearSheetContinuation.midpoint left.parameter
                 right.parameter)) depth = _
         rw [geometricMovement_left_midpoint]
         exact quarterRadius_div_four _ _
       have secondScale :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (geometricMovement segment middle.parameter right.parameter)
                 depth =
-            Geometric.Basic.quarterRadius
+            quarterRadius
               (geometricMovement segment left.parameter right.parameter)
                 (depth + 1) := by
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
             (geometricMovement segment
               (ClearSheetContinuation.midpoint left.parameter
                 right.parameter) right.parameter) depth = _
@@ -685,7 +684,7 @@ private theorem dyadicRequests_targets
     (depth : Nat) (left right : Endpoint)
     (rootDiameter : Fraction.Rational) (rootDiameterPositive : 0 < rootDiameter) :
     RequestTargets segment
-      (Geometric.Basic.quarterRadius
+      (quarterRadius
         (geometricMovement segment left.parameter right.parameter) depth)
       rootDiameter left
       (PreparedSheetContinuation.Subdivision.dyadicRequests depth
@@ -713,7 +712,7 @@ separately from the root-diameter contribution. -/
     Fraction.Rational :=
   PreparedConstantModels.PreparedEdge.pointErrorCoefficient
       differential segment *
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (geometricMovement segment left right) depth +
     PreparedConstantModels.PreparedEdge.rootErrorCoefficient
       differential segment * rootDiameter
@@ -764,7 +763,7 @@ its fields expose the exact coefficient and error values. -/
   { pointCoefficient := pointCoefficient
     rootCoefficient := rootCoefficient
     error := pointCoefficient *
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (geometricMovement segment left right) depth +
       rootCoefficient * rootDiameter }
 
@@ -832,7 +831,7 @@ theorem localModelErrorBound_nonnegative {genus : Nat}
     (Arithmetic.mul_nonneg_direct
       (PreparedConstantModels.PreparedEdge.pointErrorCoefficient_nonnegative
         differential segment)
-      (Geometric.Basic.quarterRadius_nonneg
+      (quarterRadius_nonneg
         (Norm.Basic.normSq_nonneg _) depth))
     (Arithmetic.mul_nonneg_direct
       (PreparedConstantModels.PreparedEdge.rootErrorCoefficient_nonnegative
@@ -1418,7 +1417,7 @@ structure LocalBlock {genus : Nat}
       lifted
   /-- Each child movement is bounded by the retained depth's quarter-scale original interval movement. -/ movements :
     ChildMovementBound
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
       (geometricMovement parent.edge.segment left.parameter right.parameter)
       depth) children
   /-- Each child model error is bounded by the original segment's retained diameter-and-depth local bound. -/ errors :
@@ -1501,13 +1500,13 @@ prepared-root bound supply the separate local error estimate. -/
             geometricMovement parent.edge.segment left.parameter
               right.parameter :=
           movementEqual
-        _ = Geometric.Basic.quarterRadius
+        _ = quarterRadius
             (geometricMovement parent.edge.segment left.parameter
               right.parameter) 0 := by
-          rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+          rewrite [quarterRadius_eq_mul_pow, pow_zero,
             Fraction.Field.mul_one_direct]
           exact Eq.refl _
-        _ <= Geometric.Basic.quarterRadius
+        _ <= quarterRadius
             (geometricMovement parent.edge.segment left.parameter
               right.parameter) 0 := le_rfl
     · exact child.edge.preparedRootDiameter_lt_requested.le
@@ -1523,7 +1522,7 @@ prepared-root bound supply the separate local error estimate. -/
         (.nil _)
       movements := .cons (by
         rw [movementEqual]
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+        simpa only [quarterRadius_eq_mul_pow, pow_zero,
           Fraction.Field.mul_one_direct] using
             (le_refl
               (geometricMovement parent.edge.segment left.parameter
@@ -1552,14 +1551,14 @@ bounds, and telescopes the retained displacement equations. -/
     (second : LocalBlock parent (CheckedDirectGeometry.midpoint left right) right
       depth rootDiameter) : LocalBlock parent left right (depth + 1) rootDiameter := by
   have firstMovements : ChildMovementBound
-      (Geometric.Basic.quarterRadius
+      (quarterRadius
         (geometricMovement parent.edge.segment left.parameter
           right.parameter) (depth + 1)) first.children := by
     apply castChildMovementBound _ first.movements
     dsimp only [CheckedDirectGeometry.midpoint]
     rw [geometricMovement_left_midpoint, quarterRadius_div_four]
   have secondMovements : ChildMovementBound
-      (Geometric.Basic.quarterRadius
+      (quarterRadius
         (geometricMovement parent.edge.segment left.parameter
           right.parameter) (depth + 1)) second.children := by
     apply castChildMovementBound _ second.movements
@@ -1632,6 +1631,11 @@ private theorem checkedLocalBlock_children {genus : Nat} {curve : Basic.Hyperell
 
 section
 open Purelib.Approximation.Rational
+section
+
+-- Keep rational addition folded while elaborating the indexed mesh recursion.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
+
 /-- Construct the exact direct dyadic mesh when the retained quarter-radius variation lies below the uniform preparation
 floor.
 
@@ -1649,7 +1653,7 @@ original half intervals and retains strict endpoint order. -/
     right.parameter <= parent.edge.request.endpoint.parameter ->
     left.parameter <= right.parameter ->
     left.parameter < right.parameter ->
-    Geometric.Basic.quarterRadius
+    quarterRadius
         (ClearSheetContinuation.variationBound parent.edge.segment
           left.parameter right.parameter) depth <
       PreparedSheetContinuation.uniformPreparedClearanceFloor
@@ -1663,7 +1667,7 @@ original half intervals and retains strict endpoint order. -/
               left.parameter right.parameter <
             PreparedSheetContinuation.uniformPreparedClearanceFloor
               parent.edge.segment rootDiameter := by
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+        simpa only [quarterRadius_eq_mul_pow, pow_zero,
           Fraction.Field.mul_one_direct] using below
       let small := directChildSmall_of_variation_lt_uniform parent left right
         position rootDiameter rootDiameterPositive variationBelow
@@ -1693,12 +1697,12 @@ original half intervals and retains strict endpoint order. -/
       have rightProper : middle.parameter < right.parameter :=
         midpoint_lt_right localProper
       have leftBelow :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (ClearSheetContinuation.variationBound
                 parent.edge.segment left.parameter middle.parameter) depth <
             PreparedSheetContinuation.uniformPreparedClearanceFloor
               parent.edge.segment rootDiameter := by
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
             (ClearSheetContinuation.variationBound
               parent.edge.segment left.parameter
                 (ClearSheetContinuation.midpoint
@@ -1707,12 +1711,12 @@ original half intervals and retains strict endpoint order. -/
           quarterRadius_div_four]
         exact below
       have rightBelow :
-          Geometric.Basic.quarterRadius
+          quarterRadius
               (ClearSheetContinuation.variationBound
                 parent.edge.segment middle.parameter right.parameter) depth <
             PreparedSheetContinuation.uniformPreparedClearanceFloor
               parent.edge.segment rootDiameter := by
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
             (ClearSheetContinuation.variationBound
               parent.edge.segment
                 (ClearSheetContinuation.midpoint
@@ -1741,7 +1745,7 @@ original half intervals and retains strict endpoint order. -/
     right.parameter <= parent.edge.request.endpoint.parameter ->
     left.parameter <= right.parameter ->
     left.parameter < right.parameter ->
-    Geometric.Basic.quarterRadius
+    quarterRadius
         (ClearSheetContinuation.variationBound parent.edge.segment
           left.parameter right.parameter) depth <
       PreparedSheetContinuation.uniformPreparedClearanceFloor
@@ -1751,6 +1755,8 @@ original half intervals and retains strict endpoint order. -/
       checkedLocalBlock parent rootDiameter
         (uniformLocalMesh parent proper rootDiameter rootDiameterPositive depth left right
           lower upper ordered localProper below)
+
+end
 
 /-- Recasting the differential preserves the actual local dyadic children up to the corresponding centered-edge recast.
 -/
@@ -1768,7 +1774,7 @@ private theorem localDyadicBlock_children_recast {genus : Nat}
       (ordered : left.parameter <= right.parameter)
       (localProper : left.parameter < right.parameter)
       (below :
-        Geometric.Basic.quarterRadius
+        quarterRadius
             (ClearSheetContinuation.variationBound
               parent.edge.segment left.parameter right.parameter) depth <
           PreparedSheetContinuation.uniformPreparedClearanceFloor
@@ -1842,7 +1848,7 @@ structure DirectParentBlock {genus : Nat}
       lifted
   /-- Each child movement is bounded by the retained depth's quarter-scale original interval movement. -/ movements :
     ChildMovementBound
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
       (geometricMovement parent.edge.segment parent.edge.left.parameter
         parent.edge.request.endpoint.parameter) depth) children
   /-- Each child model error is bounded by the original segment's retained diameter-and-depth local bound. -/ errors :
@@ -2116,7 +2122,7 @@ private theorem totalWeightedAllowance_le_of_childBounds {genus : Nat}
           (movementBound * (16 * errorBound))
   | [], .nil, .nil => by
       simp only [List.map_nil,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, List.length_nil, Nat.cast_zero,
         Fraction.Field.zero_mul_direct]
       exact le_rfl
@@ -2143,8 +2149,9 @@ private theorem totalWeightedAllowance_le_of_childBounds {genus : Nat}
           scaledError scaledErrorNonnegative movementBoundNonnegative
       have tailBound := totalWeightedAllowance_le_of_childBounds
         movementBound errorBound children movementTail errorTail
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at tailBound
       simp only [List.map_cons,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons, List.length_cons, Nat.cast_succ]
       calc
         child.model.weightedAllowance +
@@ -2331,7 +2338,7 @@ unit interval. -/
     (segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish)
     (rootDiameter : Fraction.Rational) (depth : Nat) : Fraction.Rational :=
   ((2 ^ depth : Nat) : Fraction.Rational) *
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
         (geometricMovement segment
           PreparedClearPathModels.zeroEndpoint.parameter
           PreparedClearPathModels.oneEndpoint.parameter) depth *
@@ -2400,7 +2407,7 @@ theorem completeDyadicTotalWeightedBound_nonnegative {genus : Nat}
   exact Arithmetic.mul_nonneg_direct
     (acceptedCoordinateNatCast_nonnegative _)
     (Arithmetic.mul_nonneg_direct
-      (Geometric.Basic.quarterRadius_nonneg
+      (quarterRadius_nonneg
         (Norm.Basic.normSq_nonneg _) depth)
       (Arithmetic.mul_nonneg_direct (by decide)
         (localModelErrorBound_nonnegative differential segment
@@ -2460,7 +2467,7 @@ count and geometric movement factor. -/
       within owner)
     (depth : Nat) : Fraction.Rational :=
   ((2 ^ depth : Nat) : Fraction.Rational) *
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
         (geometricMovement segment
           PreparedClearPathModels.zeroEndpoint.parameter
           PreparedClearPathModels.oneEndpoint.parameter) depth *
@@ -2486,7 +2493,7 @@ theorem completePreparedDyadicTotalWeightedBound_nonnegative {genus : Nat}
   exact Arithmetic.mul_nonneg_direct
     (acceptedCoordinateNatCast_nonnegative _)
     (Arithmetic.mul_nonneg_direct
-      (Geometric.Basic.quarterRadius_nonneg
+      (quarterRadius_nonneg
         (Norm.Basic.normSq_nonneg _) depth)
       (Arithmetic.mul_nonneg_direct (by decide)
         (localModelErrorBound_nonnegative differential segment
@@ -2556,7 +2563,7 @@ corresponding local model error. -/
     (segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish)
     (rootDiameter : Fraction.Rational) (depth : Nat) : Fraction.Rational :=
   ((2 ^ depth : Nat) : Fraction.Rational) *
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
         (geometricMovement segment
           PreparedClearPathModels.zeroEndpoint.parameter
           PreparedClearPathModels.oneEndpoint.parameter) depth *
@@ -2577,7 +2584,7 @@ center-value expression. -/
     (segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish)
     (rootDiameter : Fraction.Rational) (depth : Nat) : Fraction.Rational :=
   ((2 ^ depth : Nat) : Fraction.Rational) *
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
         (geometricMovement segment
           PreparedClearPathModels.zeroEndpoint.parameter
           PreparedClearPathModels.oneEndpoint.parameter) depth *
@@ -2610,7 +2617,7 @@ theorem completeDyadicIntegralNormSqSumBound_le_residual {genus : Nat}
   · apply Arithmetic.mul_le_mul_of_nonneg_left_direct
       (PreparedConstantModels.PreparedEdge.centerValueNormSqBound_le_residual
         differential segment _)
-    exact Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth
   · exact acceptedCoordinateNatCast_nonnegative _
 
@@ -2633,7 +2640,7 @@ theorem completeDyadicIntegralNormSqResidualBound_nonnegative {genus : Nat}
   exact Arithmetic.mul_nonneg_direct
     (acceptedCoordinateNatCast_nonnegative _)
     (Arithmetic.mul_nonneg_direct
-      (Geometric.Basic.quarterRadius_nonneg
+      (quarterRadius_nonneg
         (Norm.Basic.normSq_nonneg _) depth)
       (PreparedConstantModels.PreparedEdge.centerValueNormSqResidualBound_nonnegative
         differential segment
@@ -2703,7 +2710,7 @@ movement. -/
       within owner)
     (depth : Nat) : Fraction.Rational :=
   ((2 ^ depth : Nat) : Fraction.Rational) *
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
         (geometricMovement segment
           PreparedClearPathModels.zeroEndpoint.parameter
           PreparedClearPathModels.oneEndpoint.parameter) depth *
@@ -2732,7 +2739,7 @@ theorem completePreparedDyadicIntegralNormSqSumBound_nonnegative
   exact Arithmetic.mul_nonneg_direct
     (acceptedCoordinateNatCast_nonnegative _)
     (Arithmetic.mul_nonneg_direct
-      (Geometric.Basic.quarterRadius_nonneg
+      (quarterRadius_nonneg
         (Norm.Basic.normSq_nonneg _) depth)
       (PreparedConstantModels.PreparedEdge.centerValueNormSqBound_nonnegative
         differential segment
@@ -2754,7 +2761,7 @@ theorem completePreparedDyadicIntegralNormSqSumBound_nonnegative
       within owner)
     (depth : Nat) : Fraction.Rational :=
   ((2 ^ depth : Nat) : Fraction.Rational) *
-    (Geometric.Basic.quarterRadius
+    (quarterRadius
         (geometricMovement segment
           PreparedClearPathModels.zeroEndpoint.parameter
           PreparedClearPathModels.oneEndpoint.parameter) depth *
@@ -2787,7 +2794,7 @@ theorem completePreparedDyadicIntegralNormSqSumBound_le_residual
   · apply Arithmetic.mul_le_mul_of_nonneg_left_direct
       (PreparedConstantModels.PreparedEdge.centerValueNormSqBound_le_residual
         differential segment _)
-    exact Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth
   · exact acceptedCoordinateNatCast_nonnegative _
 
@@ -2809,7 +2816,7 @@ theorem completePreparedDyadicIntegralNormSqResidualBound_nonnegative
   exact Arithmetic.mul_nonneg_direct
     (acceptedCoordinateNatCast_nonnegative _)
     (Arithmetic.mul_nonneg_direct
-      (Geometric.Basic.quarterRadius_nonneg
+      (quarterRadius_nonneg
         (Norm.Basic.normSq_nonneg _) depth)
       (PreparedConstantModels.PreparedEdge.centerValueNormSqResidualBound_nonnegative
         differential segment
@@ -2902,7 +2909,7 @@ on the fixed dyadic grid and the squared-integral residual estimate to a natural
       within owner)
     (depth : Nat) : PreparedSegmentPreflightBounds :=
   let count : Fraction.Rational := ((2 ^ depth : Nat) : Fraction.Rational)
-  let movement := Geometric.Basic.quarterRadius
+  let movement := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3014,7 +3021,7 @@ theorem completeSegmentOfTryDyadic_totalWeightedAllowance_le {genus : Nat}
         PreparedSubdivisionModelCore.CenteredEdge.model)).totalWeightedAllowance <=
       completeDyadicTotalWeightedBound differential segment rootDiameter
         depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3082,7 +3089,7 @@ theorem completeSegmentOfTryDyadic_preparedTotalWeightedAllowance_le
         PreparedSubdivisionModelCore.CenteredEdge.model)).totalWeightedAllowance <=
       completePreparedDyadicTotalWeightedBound differential segment within
         owner prepared depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3163,7 +3170,7 @@ theorem completeSegmentOfTryDyadic_integralNormSqSum_le
         fun child => child.model.integralSample) <=
       completeDyadicIntegralNormSqSumBound differential segment rootDiameter
         depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3187,7 +3194,7 @@ theorem completeSegmentOfTryDyadic_integralNormSqSum_le
             rootDiameterPositive)
       success centers
   have movementBoundNonnegative : 0 <= movementBound :=
-    Geometric.Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth
   change
     Norm.Sum.Basic.gaussianNormSqSum
@@ -3236,7 +3243,7 @@ theorem completeSegmentOfTryDyadic_preparedIntegralNormSqSum_le
         fun child => child.model.integralSample) <=
       completePreparedDyadicIntegralNormSqSumBound differential segment within
         owner prepared depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3264,7 +3271,7 @@ theorem completeSegmentOfTryDyadic_preparedIntegralNormSqSum_le
     centeredEdges_childModelErrorBound_at_actualMaximum curve differential
       segment within sheet movementBound subdivision centers requestBounds.1
   have movementBoundNonnegative : 0 <= movementBound :=
-    Geometric.Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth
   change
     Norm.Sum.Basic.gaussianNormSqSum
@@ -3318,7 +3325,7 @@ theorem completePreparedSegment_totalWeightedAllowance_le {genus : Nat}
         PreparedSubdivisionModelCore.CenteredEdge.model)).totalWeightedAllowance <=
       completeDyadicTotalWeightedBound differential segment rootDiameter
         depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3380,7 +3387,7 @@ theorem completePreparedSegment_preparedTotalWeightedAllowance_le
         PreparedSubdivisionModelCore.CenteredEdge.model)).totalWeightedAllowance <=
       completePreparedDyadicTotalWeightedBound differential segment within
         owner prepared depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3453,7 +3460,7 @@ theorem completePreparedSegment_integralNormSqSum_le {genus : Nat}
         fun child => child.model.integralSample) <=
       completeDyadicIntegralNormSqSumBound differential segment rootDiameter
         depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3473,7 +3480,7 @@ theorem completePreparedSegment_integralNormSqSum_le {genus : Nat}
   have requestBounds := subdivision_childBounds curve differential segment
     within sheet movementBound rootDiameter subdivision targets centers
   have movementBoundNonnegative : 0 <= movementBound :=
-    Geometric.Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth
   change
     Norm.Sum.Basic.gaussianNormSqSum
@@ -3517,7 +3524,7 @@ theorem completePreparedSegment_preparedIntegralNormSqSum_le {genus : Nat}
         fun child => child.model.integralSample) <=
       completePreparedDyadicIntegralNormSqSumBound differential segment within
         owner prepared depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3541,7 +3548,7 @@ theorem completePreparedSegment_preparedIntegralNormSqSum_le {genus : Nat}
     centeredEdges_childModelErrorBound_at_actualMaximum curve differential
       segment within sheet movementBound subdivision centers requestBounds.1
   have movementBoundNonnegative : 0 <= movementBound :=
-    Geometric.Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth
   change
     Norm.Sum.Basic.gaussianNormSqSum
@@ -3600,7 +3607,7 @@ theorem completeSegmentOfTryDyadic_aggregateAllowance_le {genus : Nat}
       ((prepared.centeredEdges curve differential sheet).map
         PreparedSubdivisionModelCore.CenteredEdge.model)).aggregateAllowance <=
       completeDyadicAggregateBound differential segment rootDiameter depth := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement segment
       PreparedClearPathModels.zeroEndpoint.parameter
       PreparedClearPathModels.oneEndpoint.parameter) depth
@@ -3681,7 +3688,7 @@ private theorem totalComparisonAllowance_le_of_childBounds {genus : Nat}
             (2 * (parent.model.localAllowance + 16 * errorBound)))
   | [], .nil, .nil => by
       simp only [List.map_nil,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, List.length_nil, Nat.cast_zero,
         Fraction.Field.zero_mul_direct]
       exact le_rfl
@@ -3691,8 +3698,9 @@ private theorem totalComparisonAllowance_le_of_childBounds {genus : Nat}
         parent child movementBound errorBound movementHead errorHead
       have tailBound := totalComparisonAllowance_le_of_childBounds
         parent movementBound errorBound children movementTail errorTail
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at tailBound
       simp only [List.map_cons,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons, List.length_cons, Nat.cast_succ]
       calc
         (Basic.PathModel.comparisonCell
@@ -3727,13 +3735,14 @@ theorem totalWeightedAllowance_append
   induction first with
   | nil =>
       simp only [List.nil_append,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil]
       rw [zero_add]
   | cons cell remaining inductionHypothesis =>
       simp only [List.cons_append,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons]
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at inductionHypothesis
       change
         (remaining ++ second).foldr
             (fun resourceModel total => resourceModel.weightedAllowance + total) 0 =
@@ -3816,7 +3825,7 @@ private theorem dyadicCountSquare_mul_quarterRadius
     (scale : Fraction.Rational) (depth : Nat) :
     ((2 ^ depth : Nat) : Fraction.Rational) *
         (((2 ^ depth : Nat) : Fraction.Rational) *
-          Geometric.Basic.quarterRadius scale depth) =
+          quarterRadius scale depth) =
       scale :=
   Geometric.DyadicCount.dyadic_count_cancel scale depth
 
@@ -3853,7 +3862,7 @@ private theorem totalConstantAllowance_le_of_movements {genus : Nat}
         (children.length : Fraction.Rational) * (movementBound * allowance)
   | [], .nil => by
       simp only [List.map_nil,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, List.length_nil, Nat.cast_zero,
         Fraction.Field.zero_mul_direct]
       exact le_rfl
@@ -3872,8 +3881,9 @@ private theorem totalConstantAllowance_le_of_movements {genus : Nat}
           allowanceNonnegative
       have tailBound := totalConstantAllowance_le_of_movements movementBound
         allowance allowanceNonnegative children tail
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at tailBound
       simp only [List.map_cons,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons, List.length_cons, Nat.cast_succ]
       calc
         (child.model.withAllowance allowance
@@ -3906,7 +3916,7 @@ theorem constantAllowanceCells_aggregateAllowance_le {genus : Nat}
         allowanceNonnegative)).aggregateAllowance <=
       geometricMovement parent.edge.segment parent.edge.left.parameter
         parent.edge.request.endpoint.parameter * allowance := by
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement parent.edge.segment parent.edge.left.parameter
       parent.edge.request.endpoint.parameter) block.depth
   have totalBound := totalConstantAllowance_le_of_movements movementBound
@@ -3921,6 +3931,7 @@ theorem constantAllowanceCells_aggregateAllowance_le {genus : Nat}
     Arithmetic.mul_le_mul_of_nonneg_left_direct totalBound
       countNonnegative
   rw [block.childCount] at scaled
+  simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at scaled ⊢
   calc
     ((2 ^ block.depth : Nat) : Fraction.Rational) *
         (block.children.map fun child =>
@@ -3948,7 +3959,7 @@ theorem aggregateAllowance_le {genus : Nat}
         PreparedSubdivisionModelCore.CenteredEdge.model)).aggregateAllowance <=
       ((2 ^ block.depth : Nat) : Fraction.Rational) *
         (((2 ^ block.depth : Nat) : Fraction.Rational) *
-          (Geometric.Basic.quarterRadius
+          (quarterRadius
             (geometricMovement parent.edge.segment parent.edge.left.parameter
               parent.edge.request.endpoint.parameter) block.depth *
             (16 * localModelErrorBound differential parent.edge.segment
@@ -3956,7 +3967,7 @@ theorem aggregateAllowance_le {genus : Nat}
                 parent.edge.request.endpoint.parameter))) := by
   unfold Basic.PathModel.aggregateAllowance
   rw [Map.length_map, block.childCount]
-  let movementBound := Geometric.Basic.quarterRadius
+  let movementBound := quarterRadius
     (geometricMovement parent.edge.segment parent.edge.left.parameter
       parent.edge.request.endpoint.parameter) block.depth
   let errorBound := localModelErrorBound differential parent.edge.segment
@@ -3994,7 +4005,7 @@ theorem aggregateAllowance_le_local {genus : Nat}
           PreparedSubdivisionModelCore.CenteredEdge.model)).aggregateAllowance <=
       ((2 ^ block.depth : Nat) : Fraction.Rational) *
         (((2 ^ block.depth : Nat) : Fraction.Rational) *
-          (Geometric.Basic.quarterRadius
+          (quarterRadius
             (geometricMovement parent.edge.segment parent.edge.left.parameter
               parent.edge.request.endpoint.parameter) block.depth *
             (16 * localModelErrorBound differential parent.edge.segment
@@ -4003,7 +4014,7 @@ theorem aggregateAllowance_le_local {genus : Nat}
       block.aggregateAllowance_le
     _ = (((2 ^ block.depth : Nat) : Fraction.Rational) *
           (((2 ^ block.depth : Nat) : Fraction.Rational) *
-            Geometric.Basic.quarterRadius
+            quarterRadius
               (geometricMovement parent.edge.segment parent.edge.left.parameter
                 parent.edge.request.endpoint.parameter) block.depth)) *
         (16 * localModelErrorBound differential parent.edge.segment
@@ -4429,7 +4440,7 @@ child model-error bound. -/
         Fraction.Rational
   | _, _, [], .nil => 0
   | depth, rootDiameter, parent :: _, .cons _ _ _ tail =>
-      Geometric.Basic.quarterRadius
+      quarterRadius
           (geometricMovement parent.edge.segment parent.edge.left.parameter
             parent.edge.request.endpoint.parameter) depth *
         (2 * (parent.model.localAllowance +
@@ -4489,16 +4500,16 @@ theorem baseComparisonSum_eq {genus : Nat}
           blocks.refinementErrorSum
   | _, _, [], .nil => by
       simp only [baseComparisonSum, refinementErrorSum, List.map_nil,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, Fraction.Field.mul_zero_direct]
       ring1
   | _, _, parent :: _, .cons _ _ _ tail => by
       simp only [baseComparisonSum, refinementErrorSum, List.map_cons,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons]
       rw [baseComparisonSum_eq tail,
         centeredEdge_weightedAllowance_eq_geometric]
-      unfold Basic.PathModel.totalWeightedAllowance
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr]
       ring1
 
 open Purelib.Approximation.Rational in
@@ -4523,7 +4534,7 @@ theorem scaledLeafComparisonSum_eq {genus : Nat}
       calc
         ((2 ^ depth : Nat) : Fraction.Rational) *
             (((2 ^ depth : Nat) : Fraction.Rational) *
-              (Geometric.Basic.quarterRadius
+              (quarterRadius
                     (geometricMovement parent.edge.segment
                       parent.edge.left.parameter
                       parent.edge.request.endpoint.parameter) depth *
@@ -4534,7 +4545,7 @@ theorem scaledLeafComparisonSum_eq {genus : Nat}
                 tail.leafComparisonSum)) =
           (((2 ^ depth : Nat) : Fraction.Rational) *
               (((2 ^ depth : Nat) : Fraction.Rational) *
-                Geometric.Basic.quarterRadius
+                quarterRadius
                   (geometricMovement parent.edge.segment
                     parent.edge.left.parameter
                     parent.edge.request.endpoint.parameter) depth)) *
@@ -4591,13 +4602,13 @@ theorem totalComparisonWeightedAllowance_le {genus : Nat}
         ((2 ^ depth : Nat) : Fraction.Rational) * blocks.leafComparisonSum
   | _, _, [], .nil => by
       simp only [comparisonCells, leafComparisonSum,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, Fraction.Field.mul_zero_direct]
       exact le_rfl
   | depth, rootDiameter, parent :: _,
       .cons block depth_eq rootDiameter_eq tail => by
       have headBound := totalComparisonAllowance_le_of_childBounds parent
-        (Geometric.Basic.quarterRadius
+        (quarterRadius
           (geometricMovement parent.edge.segment parent.edge.left.parameter
             parent.edge.request.endpoint.parameter) block.depth)
         (localModelErrorBound differential parent.edge.segment
@@ -4612,7 +4623,7 @@ theorem totalComparisonWeightedAllowance_le {genus : Nat}
                 parent.model ∘
                 PreparedSubdivisionModelCore.CenteredEdge.model))).totalWeightedAllowance <=
             ((2 ^ depth : Nat) : Fraction.Rational) *
-              (Geometric.Basic.quarterRadius
+              (quarterRadius
                 (geometricMovement parent.edge.segment
                   parent.edge.left.parameter
                   parent.edge.request.endpoint.parameter) depth *
@@ -4633,7 +4644,7 @@ theorem totalComparisonWeightedAllowance_le {genus : Nat}
             (Basic.PathModel.mk
               tail.comparisonCells).totalWeightedAllowance <=
           ((2 ^ depth : Nat) : Fraction.Rational) *
-                (Geometric.Basic.quarterRadius
+                (quarterRadius
                   (geometricMovement parent.edge.segment
                     parent.edge.left.parameter
                     parent.edge.request.endpoint.parameter) depth *
@@ -4644,7 +4655,7 @@ theorem totalComparisonWeightedAllowance_le {genus : Nat}
             ((2 ^ depth : Nat) : Fraction.Rational) * tail.leafComparisonSum :=
           add_le_add normalizedHead tailBound
         _ = ((2 ^ depth : Nat) : Fraction.Rational) *
-            (Geometric.Basic.quarterRadius
+            (quarterRadius
                 (geometricMovement parent.edge.segment
                   parent.edge.left.parameter
                   parent.edge.request.endpoint.parameter) depth *
@@ -4714,7 +4725,7 @@ Each contribution uses sixteen times the local model-error bound at the synchron
         Fraction.Rational
   | _, _, [], .nil => 0
   | depth, rootDiameter, parent :: _, .cons _ _ _ tail =>
-      Geometric.Basic.quarterRadius
+      quarterRadius
           (geometricMovement parent.edge.segment parent.edge.left.parameter
             parent.edge.request.endpoint.parameter) depth *
         (16 * localModelErrorBound differential parent.edge.segment
@@ -4761,7 +4772,7 @@ theorem scaledLeafChildAllowanceSum_eq {genus : Nat}
       calc
         ((2 ^ depth : Nat) : Fraction.Rational) *
             (((2 ^ depth : Nat) : Fraction.Rational) *
-              (Geometric.Basic.quarterRadius
+              (quarterRadius
                     (geometricMovement parent.edge.segment
                       parent.edge.left.parameter
                         parent.edge.request.endpoint.parameter) depth *
@@ -4771,7 +4782,7 @@ theorem scaledLeafChildAllowanceSum_eq {genus : Nat}
                 tail.leafChildAllowanceSum)) =
           (((2 ^ depth : Nat) : Fraction.Rational) *
               (((2 ^ depth : Nat) : Fraction.Rational) *
-                Geometric.Basic.quarterRadius
+                quarterRadius
                   (geometricMovement parent.edge.segment
                     parent.edge.left.parameter
                       parent.edge.request.endpoint.parameter) depth)) *
@@ -4816,13 +4827,13 @@ theorem totalModelWeightedAllowance_le {genus : Nat}
         ((2 ^ depth : Nat) : Fraction.Rational) * blocks.leafChildAllowanceSum
   | _, _, [], .nil => by
       simp only [models, leafChildAllowanceSum,
-        Basic.PathModel.totalWeightedAllowance,
+        Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, Fraction.Field.mul_zero_direct]
       exact le_rfl
   | depth, rootDiameter, parent :: _,
       .cons block depth_eq rootDiameter_eq tail => by
       have headBound := totalWeightedAllowance_le_of_childBounds
-        (Geometric.Basic.quarterRadius
+        (quarterRadius
           (geometricMovement parent.edge.segment parent.edge.left.parameter
             parent.edge.request.endpoint.parameter) block.depth)
         (localModelErrorBound differential parent.edge.segment
@@ -4840,7 +4851,7 @@ theorem totalModelWeightedAllowance_le {genus : Nat}
             (Basic.PathModel.mk
               tail.models).totalWeightedAllowance <=
           ((2 ^ depth : Nat) : Fraction.Rational) *
-                (Geometric.Basic.quarterRadius
+                (quarterRadius
                   (geometricMovement parent.edge.segment
                     parent.edge.left.parameter
                       parent.edge.request.endpoint.parameter) depth *
@@ -4851,7 +4862,7 @@ theorem totalModelWeightedAllowance_le {genus : Nat}
               tail.leafChildAllowanceSum :=
           add_le_add headBound tailBound
         _ = ((2 ^ depth : Nat) : Fraction.Rational) *
-            (Geometric.Basic.quarterRadius
+            (quarterRadius
                 (geometricMovement parent.edge.segment
                   parent.edge.left.parameter
                     parent.edge.request.endpoint.parameter) depth *
@@ -5219,7 +5230,7 @@ private theorem quarterRadius_le_accuracy_of_commonDepth {genus : Nat}
     (remaining : List (CenteredEdge curve differential))
     (depth : Nat)
     (enough : commonAccuracyDepth accuracy (parent :: remaining) <= depth) :
-    Geometric.Basic.quarterRadius
+    quarterRadius
         (geometricMovement parent.edge.segment parent.edge.left.parameter
           parent.edge.request.endpoint.parameter) depth <= accuracy := by
   let first := Geometric.Search.firstQuarterBelow
@@ -5239,6 +5250,11 @@ private theorem quarterRadius_le_accuracy_of_commonDepth {genus : Nat}
       parent.edge.request.endpoint.parameter)
     movementNonnegative 0 accuracy accuracyPositive
   exact (laterLe.trans_lt firstBelow).le
+
+section
+
+-- Keep rational addition folded while elaborating the indexed parent recursion.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
 
 /-- Build synchronized direct parent blocks at a supplied sufficient common depth.
 
@@ -5289,12 +5305,14 @@ theorem synchronizedDirectBlockRefinementAtDepth_children_recast
             (recastCenteredEdge target)
   | [], _proper, _sourceEnough, _targetEnough => rfl
   | parent :: remaining, proper, sourceEnough, targetEnough => by
-      simp only [synchronizedDirectBlockRefinementAtDepth,
-        SynchronizedDirectBlockRefinement.children, List.map,
-        Map.map_append]
-      rw [directParentBlockAtDepth_children_recast target]
+      simp only [synchronizedDirectBlockRefinementAtDepth, List.map]
+      change _ ++ _ = List.map (recastCenteredEdge target) (_ ++ _)
+      rewrite (config := {transparency := .default})
+        [Map.map_append, directParentBlockAtDepth_children_recast target]
       rw [synchronizedDirectBlockRefinementAtDepth_children_recast target
         rootDiameter rootDiameterPositive depth remaining]
+
+end
 
 /-- Build synchronized blocks for a target differential on the original recast parent list.
 
@@ -5359,7 +5377,7 @@ private theorem localModelErrorBound_le_accuracy {genus : Nat}
     (accuracy : Fraction.Rational)
     (depth : Nat) (left right : Fraction.Rational)
     (movementLe :
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (geometricMovement segment left right) depth <= accuracy) :
     localModelErrorBound differential segment accuracy depth left right <=
       (PreparedConstantModels.PreparedEdge.pointErrorCoefficient
@@ -5374,7 +5392,7 @@ private theorem localModelErrorBound_le_accuracy {genus : Nat}
     PreparedConstantModels.PreparedEdge.rootErrorCoefficient_nonnegative
       differential segment
   have accuracyNonnegative : 0 <= accuracy :=
-    (Geometric.Basic.quarterRadius_nonneg
+    (quarterRadius_nonneg
       (Norm.Basic.normSq_nonneg _) depth).trans
         movementLe
   have accuracyLeDouble : accuracy <= 2 * accuracy := by
@@ -5386,7 +5404,7 @@ private theorem localModelErrorBound_le_accuracy {genus : Nat}
   calc
     PreparedConstantModels.PreparedEdge.pointErrorCoefficient
           differential segment *
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (geometricMovement segment left right) depth +
         PreparedConstantModels.PreparedEdge.rootErrorCoefficient
           differential segment * accuracy <=
@@ -5801,6 +5819,11 @@ theorem attempt_success_eq_sequential
     split <;> rename_i _ found <;> exact (congrArg Except.toOption found).symm
   rw [erase, attemptRaw_eq_sequential]
 
+section
+
+-- Keep rational addition folded while elaborating the indexed mesh-list recursion.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
+
 /-- Construct checked meshes at a common depth already sufficient for every original proper parent. -/
 @[expose] def uniform {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     {differential : Basic.Differential genus} (depth : Nat) (rootDiameter : Fraction.Rational)
@@ -5815,6 +5838,8 @@ theorem attempt_success_eq_sequential
         ((headSufficientDepth_le_common parent remaining rootDiameter).trans enough))
         (uniform depth rootDiameter positive remaining proper.2
           ((tailSufficientDepth_le_common parent remaining rootDiameter).trans enough))
+
+end
 
 /-- Convert the retained checked meshes into synchronized direct blocks at their original shared indices. -/
 @[expose] def toBlocks {genus : Nat} {curve : Basic.HyperellipticCurve genus}
@@ -5837,6 +5862,11 @@ theorem toBlocks_cons_children {genus : Nat} {curve : Basic.HyperellipticCurve g
   change (checkedParentBlock parent mesh).children ++ tail.toBlocks.children = _
   rw [checkedParentBlock_children]
 
+section
+
+-- Keep rational addition folded while checking the indexed construction agreement.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
+
 /-- Converting uniformly constructed meshes gives exactly the synchronized construction at the supplied depth. -/
 theorem uniform_toBlocks {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     {differential : Basic.Differential genus} (depth : Nat) (rootDiameter : Fraction.Rational)
@@ -5851,6 +5881,8 @@ theorem uniform_toBlocks {genus : Nat} {curve : Basic.HyperellipticCurve genus}
       simp only [uniform, toBlocks, synchronizedDirectBlockRefinementAtDepth,
         directParentBlockAtDepth]
       rw [uniform_toBlocks depth rootDiameter positive remaining]
+
+end
 
 /-- Sum the weighted allowances already retained by the checked parent meshes. -/
 @[expose] def weightedAllowance {genus : Nat} {curve : Basic.HyperellipticCurve genus}
@@ -5871,9 +5903,11 @@ theorem weightedAllowance_eq {genus : Nat} {curve : Basic.HyperellipticCurve gen
   induction meshes with
   | nil => rfl
   | cons mesh tail ih =>
-      simp only [weightedAllowance, toBlocks, SynchronizedDirectBlockRefinement.models,
-        totalWeightedAllowance_append, checkedParentBlock_children]
-      rw [mesh.weightedAllowance_eq, ih]
+      change mesh.weightedAllowance + tail.weightedAllowance = _
+      rewrite (config := {transparency := .default})
+        [SynchronizedDirectBlockRefinement.models_eq_children_map, toBlocks_cons_children,
+          Map.map_append, totalWeightedAllowance_append, ← SynchronizedDirectBlockRefinement.models_eq_children_map]
+      exact congrArg₂ _ mesh.weightedAllowance_eq ih
 
 /-- Scale the retained mesh allowance sum by the exact original-parent count times the dyadic count. -/
 @[expose] def aggregateAllowance {genus : Nat} {curve : Basic.HyperellipticCurve genus}
@@ -6018,10 +6052,10 @@ private theorem comparison_total (parent : Basic.CellModel) (children : List Bas
       2 * inherited parent children + 2 * (Basic.PathModel.mk children).totalWeightedAllowance := by
   induction children with
   | nil =>
-      simp only [List.map_nil, inherited, Basic.PathModel.totalWeightedAllowance, List.foldr_nil]
+      simp only [List.map_nil, inherited, Basic.PathModel.totalWeightedAllowance_eq_foldr, List.foldr_nil]
       ring1
   | cons child rest ih =>
-      simp only [List.map_cons, inherited, Basic.PathModel.totalWeightedAllowance,
+      simp only [List.map_cons, inherited, Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons] at ih ⊢
       rw [comparison_weighted, ih]
       ring1
@@ -6070,7 +6104,7 @@ private theorem weighted_append (first second : List Basic.CellModel) :
       change _ = 0 + _
       exact (Fraction.Field.zero_add _).symm
   | cons cell rest ih =>
-      simp only [List.cons_append, Basic.PathModel.totalWeightedAllowance, List.foldr_cons] at ih ⊢
+      simp only [List.cons_append, Basic.PathModel.totalWeightedAllowance_eq_foldr, List.foldr_cons] at ih ⊢
       rw [ih]
       ring1
 
@@ -6089,7 +6123,7 @@ Both occurrences of the dyadic count use the displayed depth. The existing
 quarter-radius cancellation applies to the original scalar without a sign condition. -/
 private theorem count_square (scale : Q) (depth : Nat) :
     ((2 ^ depth : Nat) : Q) * (((2 ^ depth : Nat) : Q) *
-      Geometric.Basic.quarterRadius scale depth) = scale :=
+      quarterRadius scale depth) = scale :=
   Geometric.DyadicCount.dyadic_count_cancel scale depth
 
 /-- Sum the inherited parent-allowance contributions of the original synchronized child blocks. -/
@@ -6114,7 +6148,7 @@ private theorem block_comparison_total {genus : Nat} {curve : Basic.Hyperellipti
   | nil =>
       simp only [SynchronizedDirectBlockRefinement.comparisonCells,
         SynchronizedDirectBlockRefinement.models, inheritedBlocks,
-        Basic.PathModel.totalWeightedAllowance, List.foldr_nil]
+        Basic.PathModel.totalWeightedAllowance_eq_foldr, List.foldr_nil]
       ring1
   | @cons parent rest block depthEq diameterEq tail ih =>
       simp only [SynchronizedDirectBlockRefinement.comparisonCells,
@@ -6135,12 +6169,12 @@ private theorem inherited_scaled {genus : Nat} {curve : Basic.HyperellipticCurve
       (Basic.PathModel.mk (parents.map model)).totalWeightedAllowance := by
   induction blocks with
   | nil =>
-      simp only [inheritedBlocks, List.map_nil, Basic.PathModel.totalWeightedAllowance,
+      simp only [inheritedBlocks, List.map_nil, Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, mul_zero]
       exact le_rfl
   | @cons parent rest block depthEq diameterEq tail ih =>
       have movement : ∀ child ∈ block.children, child.edge.pointMovement ≤
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (geometricMovement parent.edge.segment parent.edge.left.parameter
               parent.edge.request.endpoint.parameter) block.depth := by
         have bounded := block.movements
@@ -6169,15 +6203,16 @@ private theorem inherited_scaled {genus : Nat} {curve : Basic.HyperellipticCurve
         apply scaled.trans_eq
         calc
           ((2 ^ depth : Nat) : Q) * (((2 ^ depth : Nat) : Q) *
-              (Geometric.Basic.quarterRadius
+              (quarterRadius
                 (geometricMovement parent.edge.segment parent.edge.left.parameter
                   parent.edge.request.endpoint.parameter) depth * parent.model.localAllowance)) =
             (((2 ^ depth : Nat) : Q) * (((2 ^ depth : Nat) : Q) *
-              Geometric.Basic.quarterRadius
+              quarterRadius
                 (geometricMovement parent.edge.segment parent.edge.left.parameter
                   parent.edge.request.endpoint.parameter) depth)) * parent.model.localAllowance := by ring1
           _ = _ := by rw [count_square]
-      simp only [inheritedBlocks, List.map_cons, Basic.PathModel.totalWeightedAllowance,
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at ih
+      simp only [inheritedBlocks, List.map_cons, Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_cons, mul_add]
       exact add_le_add headBound ih
 
@@ -6486,8 +6521,8 @@ exact meshes and allowance checks, while exhausted fuel returns no selection. -/
     Nat → Nat → Nat → Option (CheckedSelection parents targets target)
   | 0, _, _ => none
   | fuel + 1, depth, rootBits =>
-      let diameter := Geometric.Basic.quarterRadius 1 rootBits
-      have positive : 0 < diameter := Geometric.Basic.quarterRadius_pos (by decide) rootBits
+      let diameter := quarterRadius 1 rootBits
+      have positive : 0 < diameter := quarterRadius_pos (by decide) rootBits
       match CheckedDirectMeshes.attempt depth diameter positive parents proper with
       | .error _report => searchSelection parents proper targets target fuel (depth + 1) rootBits
       | .ok meshes =>
@@ -6682,6 +6717,7 @@ private theorem recastCenteredEdges_self_totalWeightedAllowance {genus : Nat}
   | parent :: remaining => by
       have tailEqual :=
         recastCenteredEdges_self_totalWeightedAllowance remaining
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr] at tailEqual
       change
         ((remaining.map
           (recastCenteredEdge
@@ -6691,7 +6727,7 @@ private theorem recastCenteredEdges_self_totalWeightedAllowance {genus : Nat}
           (remaining.map
             PreparedSubdivisionModelCore.CenteredEdge.model).foldr
               (fun cell total => cell.weightedAllowance + total) 0 at tailEqual
-      unfold Basic.PathModel.totalWeightedAllowance
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr]
       simp only [List.map, List.foldr_cons]
       rw [recastCenteredEdge_self_weightedAllowance,
         tailEqual]
@@ -6938,7 +6974,7 @@ open Purelib.Approximation.Rational
     {differential : Basic.Differential genus}
     (initial : DirectRefinementState curve differential)
     (index : Nat) : Fraction.Rational :=
-  Geometric.Basic.quarterRadius (directScheduleBase initial) (index + 1)
+  quarterRadius (directScheduleBase initial) (index + 1)
 
 /-- Every direct schedule target is strictly positive. -/
 theorem directScheduleTarget_positive {genus : Nat}
@@ -6947,7 +6983,7 @@ theorem directScheduleTarget_positive {genus : Nat}
     (initial : DirectRefinementState curve differential)
     (index : Nat) :
     0 < directScheduleTarget initial index :=
-  Geometric.Basic.quarterRadius_pos
+  quarterRadius_pos
     (directScheduleBase_positive initial) (index + 1)
 
 end
@@ -7087,11 +7123,11 @@ theorem directRefinementModel_allowance_le {genus : Nat}
     (initial : DirectRefinementState curve differential) :
     forall (index : Nat),
       (directRefinementModel initial index).aggregateAllowance <=
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (directScheduleBase initial) index
   | 0 => by
       unfold directRefinementModel directRefinementStates directScheduleBase
-      simp only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      simp only [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct]
       exact le_add_of_nonneg_right (by decide)
   | index + 1 => by
@@ -7110,7 +7146,7 @@ theorem directRefinementStep_comparisonAllowance_le {genus : Nat}
     (index : Nat) :
     (PathModel.CompatibleConstantPathRefinement.comparisonAllowance (directRefinementStep initial
       index)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * directScheduleBase initial) index := by
   have comparisonBound :=
     (directScheduledRefinement initial index).comparisonAllowanceChildren_le
@@ -7119,28 +7155,28 @@ theorem directRefinementStep_comparisonAllowance_le {genus : Nat}
     Arithmetic.mul_le_mul_of_nonneg_left_direct parentBound
       (show (0 : Fraction.Rational) <= 2 by decide)
   have targetLeParent : directScheduleTarget initial index <=
-      Geometric.Basic.quarterRadius (directScheduleBase initial) index :=
+      quarterRadius (directScheduleBase initial) index :=
     quarterRadius_antitone
       (directScheduleBase_positive initial).le (Nat.le_succ index)
   change
     (PathModel.CompatibleConstantPathRefinement.comparisonAllowance (directScheduledRefinement
       initial index).blocks.toCompatibleChildren) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * directScheduleBase initial) index
   calc
     (PathModel.CompatibleConstantPathRefinement.comparisonAllowance (directScheduledRefinement
       initial index).blocks.toCompatibleChildren) <=
         2 * (directRefinementModel initial index).aggregateAllowance +
           directScheduleTarget initial index := comparisonBound
-    _ <= 2 * Geometric.Basic.quarterRadius
+    _ <= 2 * quarterRadius
             (directScheduleBase initial) index +
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (directScheduleBase initial) index :=
       add_le_add doubledParent targetLeParent
-    _ = Geometric.Basic.quarterRadius
+    _ = quarterRadius
         (3 * directScheduleBase initial) index := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 end
@@ -7167,7 +7203,7 @@ allowance bounds. -/
     calc
       (directRefinementModel initial 0).aggregateAllowance <=
           directScheduleBase initial := by
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+        simpa only [quarterRadius_eq_mul_pow, pow_zero,
           Fraction.Field.mul_one_direct] using initialBound
       _ = 1 * directScheduleBase initial := by ring1
       _ <= 12 * directScheduleBase initial :=
@@ -7268,7 +7304,7 @@ open Purelib.Approximation.Rational
     {source : Basic.Differential genus}
     (initial : DirectRefinementState curve source)
     (targets : List (Basic.Differential genus)) (index : Nat) : Fraction.Rational :=
-  Geometric.Basic.quarterRadius
+  quarterRadius
     (differentialScheduleBase initial targets) (index + 1)
 
 /-- Every common target-family schedule budget is strictly positive. -/
@@ -7278,7 +7314,7 @@ theorem differentialScheduleTarget_positive {genus : Nat}
     (initial : DirectRefinementState curve source)
     (targets : List (Basic.Differential genus)) (index : Nat) :
     0 < differentialScheduleTarget initial targets index :=
-  Geometric.Basic.quarterRadius_pos
+  quarterRadius_pos
     (differentialScheduleBase_positive initial targets) (index + 1)
 
 end
@@ -7382,10 +7418,10 @@ theorem differentialRefinementModel_allowance_le {genus : Nat}
     (differential : Basic.Differential genus) (member : differential ∈ targets) :
     forall (index : Nat),
       (differentialRefinementModel initial targets differential index).aggregateAllowance <=
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (differentialScheduleBase initial targets) index
   | 0 => by
-      simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      simpa only [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct] using
           differentialInitialModelAllowance_le_base initial targets
             differential member
@@ -7410,7 +7446,7 @@ theorem differentialRefinementStep_comparisonAllowance_le {genus : Nat}
     (index : Nat) :
     (PathModel.CompatibleConstantPathRefinement.comparisonAllowance (differentialRefinementStep
       initial targets differential index)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * differentialScheduleBase initial targets) index := by
   let result := differentialScheduledRefinement initial targets index
   have comparisonBound := result.comparisonAllowance_le differential member
@@ -7421,7 +7457,7 @@ theorem differentialRefinementStep_comparisonAllowance_le {genus : Nat}
       (show (0 : Fraction.Rational) <= 2 by decide)
   have targetLeParent :
       differentialScheduleTarget initial targets index <=
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (differentialScheduleBase initial targets) index :=
     quarterRadius_antitone
       (differentialScheduleBase_positive initial targets).le
@@ -7429,7 +7465,7 @@ theorem differentialRefinementStep_comparisonAllowance_le {genus : Nat}
   change
     (PathModel.CompatibleConstantPathRefinement.comparisonAllowance (result.compatible
       differential)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (3 * differentialScheduleBase initial targets) index
   calc
     (PathModel.CompatibleConstantPathRefinement.comparisonAllowance (result.compatible
@@ -7438,15 +7474,15 @@ theorem differentialRefinementStep_comparisonAllowance_le {genus : Nat}
           index).aggregateAllowance +
             differentialScheduleTarget initial targets index :=
       comparisonBound
-    _ <= 2 * Geometric.Basic.quarterRadius
+    _ <= 2 * quarterRadius
             (differentialScheduleBase initial targets) index +
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (differentialScheduleBase initial targets) index :=
       add_le_add doubledParent targetLeParent
-    _ = Geometric.Basic.quarterRadius
+    _ = quarterRadius
         (3 * differentialScheduleBase initial targets) index := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 end
@@ -8431,10 +8467,10 @@ theorem ofPreparedPath_allParentsProper_of_tryDyadic {genus : Nat}
   | cons head tail inductionHypothesis =>
       intro within owner _prepared success
       rw [PreparedClearPathModels.PreparedPath.tryDyadic] at success
+      dsimp only at success
       split at success
       next => contradiction
       next subdivision headSuccess =>
-        simp only at success
         split at success
         next => contradiction
         next preparedTail tailSuccess =>

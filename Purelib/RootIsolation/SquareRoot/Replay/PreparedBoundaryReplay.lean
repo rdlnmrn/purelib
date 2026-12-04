@@ -14,13 +14,11 @@ public import Purelib.Polynomial.Clearance.Pair.Replay
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 public import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticCoefficientClearance
 import Purelib.Elab.Deriving.Repr
 import Purelib.Geometry.Rational.Box.Intervals
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -30,7 +28,6 @@ import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

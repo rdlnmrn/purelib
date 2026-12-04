@@ -5,7 +5,6 @@ public import Purelib.Approximation.Gaussian.Observation.Prefix.Continuation
 public import Purelib.Geometry.Rational.Box.Tree
 import Purelib.Data.List.Map
 import Purelib.Geometry.Projective.Line.Gaussian
-import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 
 /-!
 # Separated rational continuations of one canonical recording

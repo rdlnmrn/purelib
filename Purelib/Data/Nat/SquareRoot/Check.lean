@@ -82,9 +82,12 @@ constructive_injectivity Inspection
 /-- Decide natural squareness with one certified floor computation and one exact comparison. -/
 @[expose] def inspect (value : Nat) : Inspection value :=
   let floor := compute value
-  let decision := if same : floor.root ^ 2 = value then
-      Decision.square floor same
-    else .nonsquare floor same (floor.not_square same)
+  let decision : Decision value := if same : floor.root * floor.root = value then
+      .square floor ((Multiplication.pow_two floor.root).trans same)
+    else
+      have different : floor.root ^ 2 ≠ value :=
+        fun equal => same ((Multiplication.pow_two floor.root).symm.trans equal)
+      .nonsquare floor different (floor.not_square different)
   ⟨value, rfl, decision⟩
 
 end Purelib.Data.Nat.SquareRoot

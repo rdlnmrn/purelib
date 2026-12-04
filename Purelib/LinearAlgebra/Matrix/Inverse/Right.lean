@@ -3,8 +3,6 @@ module
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Vector.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -45,15 +43,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Denominator preparation survives fractional composition
-
-A preparation provider for all invertible integral matrices can be carried
-through a prepared fractional action. An outer denominator is represented as
-the quotient of the combined and inner denominators. Both are already apart;
-one retained base state supplies a uniform upper bound for the divisor.
--/
 
 namespace Purelib.LinearAlgebra.Matrix.Inverse.Right
 

@@ -15,7 +15,6 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Data.Gaussian.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

@@ -8,7 +8,6 @@ import Purelib.Data.List.Map
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
 public import Purelib.RootIsolation.Roots.CCL.Terminal.Build
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 
 open Purelib

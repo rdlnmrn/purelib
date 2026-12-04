@@ -1,6 +1,6 @@
 module
 public import Purelib.Integration.Program.Gaussian.Cached.Prefix.Program
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
@@ -34,7 +34,7 @@ open Purelib.Integration.Exponential (Selection)
 
 open Purelib.Integration
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 public section
 
@@ -55,7 +55,6 @@ namespace Purelib.Integration.Exponential.Program
 
 open Purelib
 open Purelib.Approximation.Gaussian
-open Purelib.Approximation.Rational
 open Purelib.Data.Nat
 open Purelib.Data.Rat
 open Purelib.Integration.Exponential
@@ -180,11 +179,11 @@ that prefix the model is built from the same selection returned to the caller.
   have model_eq : model = retained.program.stage index := by
     dsimp only [model]
     by_cases within : index < 64
-    · rw [dif_pos within]
+    · rw [dite_eq_left within]
       change (retained.models.get index within).get = retained.models.lookup index
       unfold Prefix.Cache.lookup
-      rw [dif_pos within]
-    · rw [dif_neg within]
+      rw [dite_eq_left within]
+    · rw [dite_eq_right within]
       exact (retained.stage_eq index).symm
   exact ⟨selected, rfl, model, model_eq⟩
 
@@ -194,7 +193,7 @@ theorem selectedStage_outside {policy : Policy} {schedule : PositiveStride} {ext
     (retained.selectedStage index).model = (retained.selectedStage index).selection.snapshot extraDepth := by
   unfold selectedStage
   dsimp only
-  rw [dif_neg outside]
+  rw [dite_eq_right outside]
 
 end Retained
 

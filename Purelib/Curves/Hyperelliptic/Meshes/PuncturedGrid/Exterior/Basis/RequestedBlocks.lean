@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -39,7 +38,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.BlockBudget
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
@@ -48,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -146,6 +143,11 @@ variable {faceIndex : Nat} {data : FragmentQueries.RowData occurrence
     height =>
     (occurrence.compared.entered.domain.geometry.box column height).diagonalSq)))
 
+section BlockRequestParameters
+
+-- Retain the affine-point operation while generated field comparisons use independent parent parameters.
+attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
+
 set_option genInjectivity false in
 /-- A retained local block budget and cell-query schedule paying a complete fragment-path target.
 
@@ -176,6 +178,8 @@ structure BlockRequest (occurrence :
     QuerySchedule occurrence queryTarget
 
 constructive_injectivity BlockRequest
+
+end BlockRequestParameters
 
 /-- Compute and retain the complete block budget, geometry maxima and original cell-query schedule. -/
 @[expose] def BlockRequest.build (occurrence :

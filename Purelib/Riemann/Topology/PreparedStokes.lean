@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Periods.Pairing
@@ -42,8 +42,8 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Vector.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Topology.BranchedCover.Double
 
 open Purelib.Integration
@@ -648,7 +648,7 @@ structure LocalFaceCertificate {genus : Nat}
         (triangleIntegral
           (fun vertex => (primitive vertex).sample index)
           (triangulation.faces face)) <=
-      Geometric.Basic.quarterRadius (faceScale face) index
+      quarterRadius (faceScale face) index
 
 constructive_injectivity LocalFaceCertificate
 
@@ -712,7 +712,7 @@ theorem residualSample_close_zero {genus : Nat}
     Norm.Basic.normSq
         ((Periods.Pairing.synchronizedPeriodPairingResidual
           data row column).sample index) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (sumBound certificate.faceScale) index := by
   rw [← certificate.triangleIntegralSum_eq_residualSample index]
   calc
@@ -722,11 +722,11 @@ theorem residualSample_close_zero {genus : Nat}
             (fun vertex => (certificate.primitive vertex).sample index)
             (certificate.triangulation.faces face)) <=
         sumBound (fun face =>
-          Geometric.Basic.quarterRadius
+          quarterRadius
             (certificate.faceScale face) index) :=
       normSq_sumFin_le_sumBound _ _
         (fun face => certificate.face_close face index)
-    _ = Geometric.Basic.quarterRadius
+    _ = quarterRadius
           (sumBound certificate.faceScale) index :=
       sumBound_quarterRadius
         certificate.faceScale index
@@ -973,7 +973,7 @@ structure RefiningLocalFaceCertificate {genus : Nat}
   /-- The exact face-budget sum bound meets the retained geometric radius at every stage. -/ summedBudget_close : forall
     index : Nat,
     sumBound (sample index).faceBudget <=
-      Geometric.Basic.quarterRadius scale index
+      quarterRadius scale index
 
 constructive_injectivity RefiningLocalFaceCertificate
 
@@ -990,7 +990,7 @@ def ofSamples {genus : Nat}
     (scale : Coordinate) (nonnegative : 0 <= scale)
     (summedBudget_close : forall index : Nat,
       sumBound (sample index).faceBudget <=
-        Geometric.Basic.quarterRadius scale index) :
+        quarterRadius scale index) :
     RefiningLocalFaceCertificate data row column where
   sample := sample
   scale := scale
@@ -1009,7 +1009,7 @@ theorem residualSample_close_zero {genus : Nat}
     Norm.Basic.normSq
         ((Periods.Pairing.synchronizedPeriodPairingResidual
           data row column).sample index) <=
-      Geometric.Basic.quarterRadius certificate.scale index :=
+      quarterRadius certificate.scale index :=
   (certificate.sample index).residualSample_le_sumBudget.trans
     (certificate.summedBudget_close index)
 
@@ -1112,7 +1112,7 @@ def ofSamples {genus : Nat}
     (scale : Coordinate) (nonnegative : 0 <= scale)
     (summedBudget_close : forall (row column : Fin genus) (index : Nat),
       sumBound (sample row column index).faceBudget <=
-        Geometric.Basic.quarterRadius scale index) :
+        quarterRadius scale index) :
     UpperRefiningLocalFaceReduction data where
   certificate := fun row column _ =>
     RefiningLocalFaceCertificate.ofSamples (fun index => sample row column index)
@@ -1260,8 +1260,8 @@ theorem handleTriangleSum_eq_pairingTerm {genus : Nat}
       (handleTriangleIntegral data row column cycle 1 index + 0) = _
   rw [Basic.add_zero]
   unfold handleTriangleIntegral
-  rw [if_pos (show (0 : Fin 2) = 0 from rfl),
-    if_neg (show (1 : Fin 2) ≠ 0 by decide)]
+  rw [ite_eq_left (show (0 : Fin 2) = 0 from rfl),
+    ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
   exact handleTriangleIntegral_add _ _
 
 open Purelib.Algebra in
@@ -1302,7 +1302,7 @@ structure HandleFaceCertificate {genus : Nat}
         (FiniteSum.Fin.sumFin fun cycle =>
           FiniteSum.Fin.sumFin fun face : Fin 2 =>
             handleTriangleIntegral data row column cycle face index) <=
-      Geometric.Basic.quarterRadius scale index
+      quarterRadius scale index
 
 constructive_injectivity HandleFaceCertificate
 
@@ -1319,7 +1319,7 @@ theorem residualSample_close_zero {genus : Nat}
     Norm.Basic.normSq
         ((Periods.Pairing.synchronizedPeriodPairingResidual
           data row column).sample index) <=
-      Geometric.Basic.quarterRadius certificate.scale index := by
+      quarterRadius certificate.scale index := by
   rw [<- handleTriangleSum_eq_residualSample data row column index]
   exact certificate.total_close index
 
@@ -1341,7 +1341,7 @@ def ofCycleBound {genus : Nat}
       Norm.Basic.normSq
           (FiniteSum.Fin.sumFin fun face : Fin 2 =>
             handleTriangleIntegral data row column cycle face index) <=
-        Geometric.Basic.quarterRadius perCycle index) :
+        quarterRadius perCycle index) :
     HandleFaceCertificate data row column where
   scale := scale
   scale_nonnegative := nonnegative
@@ -1351,20 +1351,20 @@ def ofCycleBound {genus : Nat}
       (fun cycle : Fin genus =>
         FiniteSum.Fin.sumFin fun face : Fin 2 =>
           handleTriangleIntegral data row column cycle face index)
-      (Geometric.Basic.quarterRadius perCycle index)
+      (quarterRadius perCycle index)
       (fun cycle => cycleClose cycle index)
     refine bound.trans ?_
     have powerNonnegative : 0 <= (1 / 4 : Coordinate) ^ index :=
       Fraction.Order.Arithmetic.pow_nonneg_direct (by decide) index
     calc
-      ((genus : Coordinate))^2 * Geometric.Basic.quarterRadius perCycle index
+      ((genus : Coordinate))^2 * quarterRadius perCycle index
           = ((genus : Coordinate) * ((genus : Coordinate) * perCycle)) * ((1 / 4 : Coordinate) ^ index) := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow]
         ring1
       _ <= scale * ((1 / 4 : Coordinate) ^ index) :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct count_paid powerNonnegative
-      _ = Geometric.Basic.quarterRadius scale index := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+      _ = quarterRadius scale index := by
+        rw [quarterRadius_eq_mul_pow]
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
@@ -1379,7 +1379,7 @@ def ofCycleMinor {genus : Nat}
       Norm.Basic.normSq
           (sampledMatrix data.aMatrix index row cycle * sampledMatrix data.bMatrix index column cycle -
             sampledMatrix data.bMatrix index row cycle * sampledMatrix data.aMatrix index column cycle) <=
-        Geometric.Basic.quarterRadius perCycle index) :
+        quarterRadius perCycle index) :
     HandleFaceCertificate data row column :=
   ofCycleBound scale perCycle nonnegative count_paid (fun cycle index => by
     rw [handleTriangleSum_eq_pairingTerm]
@@ -1526,7 +1526,7 @@ def ofCycleBounds {genus : Nat} {curve : Basic.HyperellipticCurve genus} (data :
       Norm.Basic.normSq
           (FiniteSum.Fin.sumFin fun face : Fin 2 =>
             handleTriangleIntegral data row column cycle face index) <=
-        Geometric.Basic.quarterRadius perCycle index) :
+        quarterRadius perCycle index) :
     UpperHandleFaceReduction data where
   certificate := fun row column _ =>
     HandleFaceCertificate.ofCycleBound scale perCycle nonnegative count_paid
@@ -1543,7 +1543,7 @@ def ofCycleMinors {genus : Nat} {curve : Basic.HyperellipticCurve genus} (data :
       Norm.Basic.normSq
           (sampledMatrix data.aMatrix index row cycle * sampledMatrix data.bMatrix index column cycle -
             sampledMatrix data.bMatrix index row cycle * sampledMatrix data.aMatrix index column cycle) <=
-        Geometric.Basic.quarterRadius perCycle index) :
+        quarterRadius perCycle index) :
     UpperHandleFaceReduction data where
   certificate := fun row column _ =>
     HandleFaceCertificate.ofCycleMinor scale perCycle nonnegative count_paid
@@ -1648,7 +1648,7 @@ def closePrimitive_of_cellularProgramComparison {genus : Nat}
             schedules.toPeriodData row column).model index).integralSample -
           ((cellularBoundaryProgram geometry pairs row column refinement).model
             index).integralSample) <=
-        Geometric.Basic.quarterRadius bridgeScale index) :
+        quarterRadius bridgeScale index) :
     NamedEquivalent
       (Periods.Pairing.periodPairingPrimitiveFinish
         schedules.toPeriodData row column).name
@@ -1721,7 +1721,7 @@ structure CellularProgramBoundaryReduction {genus : Nat}
           schedules.toPeriodData row column).model index).integralSample -
         ((cellularBoundaryProgram geometry (edgePairs row column) row column
           (refinement row column)).model index).integralSample) <=
-      Geometric.Basic.quarterRadius (bridgeScale row column) index
+      quarterRadius (bridgeScale row column) index
 
 constructive_injectivity CellularProgramBoundaryReduction
 
@@ -1755,7 +1755,7 @@ def ofSamplesEq {genus : Nat}
     rw [sample_eq row column index,
       Basic.sub_self,
       Norm.Basic.normSq_zero]
-    exact Geometric.Basic.quarterRadius_nonneg (by decide) index
+    exact quarterRadius_nonneg (by decide) index
 
 open Purelib in
 open Purelib.Approximation.Gaussian in
@@ -1850,7 +1850,7 @@ structure UpperCellularProgramBoundaryReduction {genus : Nat}
           schedules.toPeriodData row column).model index).integralSample -
         ((cellularBoundaryProgram geometry (edgePairs row column less)
           row column (refinement row column less)).model index).integralSample) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (bridgeScale row column less) index
 
 constructive_injectivity UpperCellularProgramBoundaryReduction
@@ -1910,7 +1910,7 @@ def genusTwo {curve : Basic.HyperellipticCurve 2}
             schedules.toPeriodData 0 1).model index).integralSample -
           ((cellularBoundaryProgram geometry pairs 0 1 refinement).model
             index).integralSample) <=
-        Geometric.Basic.quarterRadius bridgeScale index) :
+        quarterRadius bridgeScale index) :
     UpperCellularProgramBoundaryReduction schedules where
   refinement := by
     intro row column less

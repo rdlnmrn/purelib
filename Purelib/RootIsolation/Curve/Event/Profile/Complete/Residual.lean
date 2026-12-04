@@ -35,7 +35,6 @@ public import Purelib.RootIsolation.Curve.Event.Profile.Complete.Refinement
 import Purelib.Data.Rat.Interval.Width
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic

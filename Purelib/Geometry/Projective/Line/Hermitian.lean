@@ -4,7 +4,6 @@ public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Gaussian
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

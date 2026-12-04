@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
-import Purelib.Approximation.Gaussian.Name.Coherent.Division.SampleEquivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample
 import Purelib.Approximation.Gaussian.Name.Apart.Sampling
 public import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -18,7 +17,6 @@ import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Division
-import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Coherence
 import Purelib.Approximation.Gaussian.Sequence.Name
@@ -153,48 +151,58 @@ def reciprocal_mul_cancel (denominator :
     (NamedEquivalent.symm
       (Equivalence.named_toSamplingNamed one.name))
 
-/-- An apartness-certified operational quotient cancels when multiplied on the right by its exact denominator. This is
-the numerator-parametric form of `reciprocal_mul_cancel`; keeping it public avoids rebuilding the synchronized quotient
-comparison whenever a finite certificate prepares a ratio through a different but equivalent denominator presentation.
+end Purelib.Approximation.Gaussian.Division.Cancellation
+
+end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Division.Cancellation
+
+/-- Retain the actual quotient output and all three original equal-index comparison caches in finite cancellation.
+
+The literal output and sampling equations tie every supplied cache to the
+same original operands and apartness certificate. The finite product
+comparison reads that output and reuses those sampled banks.
 -/
-def coherentDiv_mul_cancel (numerator denominator :
+def coherentDiv_mul_cancel_ofCaches (numerator denominator :
   Coherent.CoherentNamed)
-    (apart : Named.Apart denominator.name) :
+    (apart : Named.Apart denominator.name) (output : CoherentNamed)
+    (output_eq : output = CoherentNamed.div numerator denominator apart)
+    (quotient numeratorSource denominatorSource : Gaussian.Sequence.ApproximationData)
+    (quotient_eq : quotient = Sample.sampledQuotientApproximation numerator denominator apart)
+    (numerator_eq : numeratorSource = Sampling.approximation numerator.name)
+    (denominator_eq : denominatorSource = Sampling.approximation denominator.name) :
     Gaussian.Equivalence.NamedEquivalent
       (CoherentNamed.mul
-        (CoherentNamed.div
-          numerator denominator apart)
+        output
         denominator).name
       numerator.name := by
-  let quotient := Sample.sampledQuotientApproximation numerator denominator apart
-  let numeratorSource :=
-    Sampling.approximation numerator.name
-  let denominatorSource :=
-    Sampling.approximation denominator.name
-  let actualQuotient := CoherentNamed.div
-    numerator denominator apart
   let sampledQuotient :=
     CoherentNamed.ofApproximation quotient
   let sampledDenominator :=
     CoherentNamed.ofApproximation denominatorSource
-  have quotientEquivalent : Gaussian.Equivalence.NamedEquivalent actualQuotient.name
+  have quotientEquivalent : Gaussian.Equivalence.NamedEquivalent output.name
       sampledQuotient.name := by
-    simpa only [actualQuotient, sampledQuotient,
-      CoherentNamed.div,
-      CoherentNamed.ofApproximation] using
-      Equivalence.coherentDiv_toSampled numerator denominator apart
+    have retained : Gaussian.Equivalence.NamedEquivalent
+        (Named.div numerator.name denominator.name apart) sampledQuotient.name := by
+      simpa only [sampledQuotient, CoherentNamed.ofApproximation] using
+        Equivalence.coherentDiv_toSampled_ofCache numerator denominator apart quotient quotient_eq
+    exact Eq.ndrec (motive := fun name => Gaussian.Equivalence.NamedEquivalent name sampledQuotient.name)
+      retained (congrArg (fun value : CoherentNamed => value.name) output_eq).symm
   have denominatorEquivalent : Gaussian.Equivalence.NamedEquivalent denominator.name
       sampledDenominator.name := by
+    cases denominator_eq
     simpa only [sampledDenominator,
       CoherentNamed.ofApproximation] using
       Equivalence.named_toSamplingNamed denominator.name
   have replaceOperands : Gaussian.Equivalence.NamedEquivalent
       (CoherentNamed.mul
-        actualQuotient denominator).name
+        output denominator).name
       (CoherentNamed.mul
         sampledQuotient sampledDenominator).name :=
     Congruence.coherentMul_respects
-      actualQuotient sampledQuotient denominator sampledDenominator
+      output sampledQuotient denominator sampledDenominator
       quotientEquivalent denominatorEquivalent
   apply NamedEquivalent.trans replaceOperands
   have pointwise : Gaussian.Equivalence.NamedEquivalent
@@ -207,16 +215,55 @@ def coherentDiv_mul_cancel (numerator denominator :
       Bridge.mulToNamed_equivalent_pointwise
         quotient denominatorSource numeratorSource (by
           intro index
+          rewrite [quotient_eq, numerator_eq, denominator_eq]
           rw [Sample.sampledQuotientApproximation_sample]
           exact (Algebra.Field.ExplicitField.div_mul_cancel _
             (Name.Apart.Sampling.sampled_nonzero denominator apart index)).symm)
-  exact NamedEquivalent.trans pointwise
-    (NamedEquivalent.symm
-      (Equivalence.named_toSamplingNamed numerator.name))
+  have final : Gaussian.Equivalence.NamedEquivalent numeratorSource.toNamed numerator.name := by
+    cases numerator_eq
+    exact (Equivalence.named_toSamplingNamed numerator.name).symm
+  exact NamedEquivalent.trans pointwise final
+
+/-- Cancel an actual supplied quotient output against its same original already apart denominator.
+
+The literal output equation retains the original quotient process and
+state. All equal-index comparison caches are computed once and passed to
+the shared finite branch; no quotient or denominator preparation is rebuilt.
+-/
+def coherentDiv_mul_cancel_ofOutput (numerator denominator : CoherentNamed)
+    (apart : Named.Apart denominator.name) (output : CoherentNamed)
+    (output_eq : output = CoherentNamed.div numerator denominator apart) :
+    Gaussian.Equivalence.NamedEquivalent (CoherentNamed.mul output denominator).name numerator.name :=
+  let quotient := Sample.sampledQuotientApproximation numerator denominator apart
+  let numeratorSource := Sampling.approximation numerator.name
+  let denominatorSource := Sampling.approximation denominator.name
+  coherentDiv_mul_cancel_ofCaches numerator denominator apart output output_eq
+    quotient numeratorSource denominatorSource rfl rfl rfl
+
+/-- Construct the original quotient once and delegate to the same retained finite cancellation branch. -/
+@[expose] def coherentDiv_mul_cancel (numerator denominator : CoherentNamed)
+    (apart : Named.Apart denominator.name) :
+    Gaussian.Equivalence.NamedEquivalent
+      (CoherentNamed.mul (CoherentNamed.div numerator denominator apart) denominator).name numerator.name :=
+  let quotient := Sample.sampledQuotientApproximation numerator denominator apart
+  let numeratorSource := Sampling.approximation numerator.name
+  let denominatorSource := Sampling.approximation denominator.name
+  let output := CoherentNamed.div numerator denominator apart
+  coherentDiv_mul_cancel_ofCaches numerator denominator apart output rfl
+    quotient numeratorSource denominatorSource rfl rfl rfl
+
+/-- Literal original output provenance preserves the complete retained cancellation comparison. -/
+theorem coherentDiv_mul_cancel_ofOutput_eq (numerator denominator : CoherentNamed)
+    (apart : Named.Apart denominator.name) (output : CoherentNamed)
+    (output_eq : output = CoherentNamed.div numerator denominator apart) :
+    HEq (coherentDiv_mul_cancel_ofOutput numerator denominator apart output output_eq)
+      (coherentDiv_mul_cancel numerator denominator apart) := by
+  cases output_eq
+  rfl
 
 /-- Multiplication by an apart coherent scalar is operationally cancellable. Only the displayed apartness witness is
 used; no completed nonzero value or choice of an inverse is introduced. -/
-def coherentMul_cancel_left (scalar left right :
+@[expose] def coherentMul_cancel_left (scalar left right :
   Coherent.CoherentNamed)
     (apart : Named.Apart scalar.name)
     (scaledEquivalent : Gaussian.Equivalence.NamedEquivalent

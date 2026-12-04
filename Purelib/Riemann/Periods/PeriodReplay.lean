@@ -1,8 +1,5 @@
 module
 public import Purelib.Data.List.GetD
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Name.Basic

@@ -1,6 +1,8 @@
 module
 
 import Purelib.Polynomial.Multivariate.Evaluation
+import Purelib.Polynomial.Multivariate.Sparse.Ring
+import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Basic
 
 /-!
@@ -52,5 +54,24 @@ example (environment : Fin 2 → Canonical) : Sparse.eval environment expanded =
   change Terms.eval environment expanded.terms = _
   rewrite [normalized]
   exact Sparse.eval_constant environment 1
+
+/-- Finite original canonical coefficients support symbolic polynomial rearrangement for every supplied bank. -/
+example (first second denominator : Sparse Canonical 2) :
+    Sparse.mul (Sparse.add (Sparse.mul first denominator) (Sparse.mul second denominator)) denominator =
+      Sparse.mul (Sparse.add first second) (Sparse.mul denominator denominator) := by
+  change (first * denominator + second * denominator) * denominator =
+    (first + second) * (denominator * denominator)
+  ring1
+
+/-- The same symbolic law identifies actual canonical coefficient lists at arbitrary finite arity. -/
+example {R : Type} [CommRing R] [DecidableEq R] {arity : Nat}
+    (first second third : Sparse R arity) :
+    ((first + second) * (third + 1)).terms =
+      (first * third + second * third + first + second).terms := by
+  have original : (first + second) * (third + 1) = first * third + second * third + first + second := by ring1
+  exact congrArg Sparse.terms original
+
+/-- The actual original first-coordinate monomial retains its exact coefficient reading. -/
+example : x.coefficient (.cons 1 (.cons 0 .nil)) = 1 := by decide
 
 end TestPurelib.Polynomial.MultivariateSparse

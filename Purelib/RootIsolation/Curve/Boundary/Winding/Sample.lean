@@ -14,10 +14,8 @@ import Purelib.RootIsolation.Curve.Boundary.Winding.Budget
 public import Purelib.RootIsolation.Curve.Boundary.Winding.Descendant
 import Purelib.RootIsolation.State.WindingOne.Family.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

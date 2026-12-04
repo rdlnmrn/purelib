@@ -8,7 +8,6 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.LogarithmS
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

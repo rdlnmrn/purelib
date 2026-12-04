@@ -288,6 +288,31 @@ theorem weight_conserved {α : Type}
   | trans innerMiddle middleOuter innerHypothesis middleHypothesis =>
       exact innerHypothesis.trans middleHypothesis
 
+/-- Append the same retained ordered suffix to a genuine finite frontier refinement. -/
+theorem append_right {α : Type} {inner outer : List (Integration.IntegrationCell α)}
+    (refines : IntegrationFrontierRefines inner outer) (suffix : List (Integration.IntegrationCell α)) :
+    IntegrationFrontierRefines (inner ++ suffix) (outer ++ suffix) := by
+  induction refines with
+  | refl frontier => exact .refl _
+  | split before after parent children =>
+      have result := IntegrationFrontierRefines.split before (after ++ suffix) parent children
+      rewrite [← Data.List.Append.append_assoc, ← Data.List.Append.append_assoc] at result
+      exact result
+  | trans first second firstHypothesis secondHypothesis =>
+      exact firstHypothesis.trans secondHypothesis
+
+/-- Append the same retained ordered prefix to a genuine finite frontier refinement. -/
+theorem append_left {α : Type} {inner outer : List (Integration.IntegrationCell α)}
+    (beforeList : List (Integration.IntegrationCell α)) (refines : IntegrationFrontierRefines inner outer) :
+    IntegrationFrontierRefines (beforeList ++ inner) (beforeList ++ outer) := by
+  induction refines with
+  | refl frontier => exact .refl _
+  | split before after parent children =>
+      have result := IntegrationFrontierRefines.split (beforeList ++ before) after parent children
+      simpa only [Data.List.Append.append_assoc] using result
+  | trans first second firstHypothesis secondHypothesis =>
+      exact firstHypothesis.trans secondHypothesis
+
 end IntegrationFrontierRefines
 end Purelib.Integration
 

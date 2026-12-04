@@ -4,7 +4,6 @@ public import Purelib.Geometry.Plane.Isometry.Basic
 public import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring

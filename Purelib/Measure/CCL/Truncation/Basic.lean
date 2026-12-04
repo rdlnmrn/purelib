@@ -8,7 +8,6 @@ public import Purelib.Measure.BinaryPrefix.Distribution.Basic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Kernel.Basic
 
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.RawParser.Truncation
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Weighted.Basic

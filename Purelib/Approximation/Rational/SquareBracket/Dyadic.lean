@@ -1,16 +1,13 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Contraction
+public import Purelib.Data.Rat.Geometric.Depth
 public import Purelib.Approximation.Rational.SquareBracket.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -18,6 +15,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric
 open Purelib.Data.Rat.Fraction (Rational)
 
 open Purelib
@@ -106,7 +104,7 @@ def search (target radius :
 /-- Coefficient-computed recursion fuel. The existing geometric-depth bound makes a dyadic power small enough before the
 recursion can run out. -/
 def bracketFuel (target : Fraction.Rational) : Nat :=
-  Contraction.geometricDepth 1 target
+  Depth.geometricDepth 1 target
 
 /-- Select the first dyadic square above a displayed target in `(0, 1)`. The construction performs only the bounded
 recursion `bracketFuel target`; it does not compute or postulate a square root. -/
@@ -117,7 +115,7 @@ def select (target : Fraction.Rational) (targetPositive : 0 <
   let halfPower := (1 / 2 : Fraction.Rational) ^ fuel
   have geometric : (2 / 3 : Fraction.Rational) ^ fuel <= target := by
     have bound :=
-      Contraction.geometricDepth_sufficient
+      Depth.geometricDepth_sufficient
         (width := (1 : Fraction.Rational)) (epsilon := target)
         (by decide) targetPositive
     simpa only [fuel, bracketFuel, mul_one] using bound

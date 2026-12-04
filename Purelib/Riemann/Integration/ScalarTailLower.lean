@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -9,6 +9,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Riemann.Periods.PeriodMatrix
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-! Compute canonical inverse clearance from a lower bound valid only beyond a retained threshold. -/
@@ -63,7 +64,7 @@ theorem tailAnchor_clearance_positive : 0 < scalarTailClearanceAt matrix certifi
   let anchor := certificate.tailAnchor
   have halfPositive : 0 < certificate.lowerSq / 2 := Rat.Fraction.Order.Field.div_pos_direct certificate.positive (by
     decide)
-  have radiusSmall : Rational.Geometric.Basic.quarterRadius scalar.errorScale anchor < certificate.lowerSq / 2 :=
+  have radiusSmall : quarterRadius scalar.errorScale anchor < certificate.lowerSq / 2 :=
     Rational.Geometric.Search.firstQuarterBelow_accurate scalar.errorScale scalar.errorScale_nonneg
       certificate.threshold (certificate.lowerSq / 2) halfPositive
   have lowerHalfLeSampleHalf : certificate.lowerSq / 2 ≤ Data.Gaussian.Norm.Basic.normSq (scalar.sample anchor) / 2

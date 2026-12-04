@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.Resource.Magnitude
-import Purelib.Approximation.Rational.Grid.CentralThird
-import Purelib.Approximation.Rational.Grid.Interior
+import Purelib.Data.Rat.Grid.CentralThird
+import Purelib.Data.Rat.Grid.Interior
 import Purelib.Data.Rat.Fraction.Resource.Model
 public import Purelib.Data.Rat.Interval.Candidates.Resource
 import Purelib.Polynomial.Dense.Rational.Basic
@@ -15,7 +15,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 
-open Purelib.Approximation.Rational.Grid
+open Purelib.Data.Rat.Grid
 
 /-!
 # Magnitude of a selected rational nonzero point

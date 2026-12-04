@@ -1,10 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Computation.Arithmetic.Cost.Basic
 public import Purelib.Computation.Arithmetic.Cost.Gaussian
-
-import Purelib.Tactic.QuotientFreeOmega
 
 section
 @[expose] public section
@@ -35,7 +32,8 @@ def powerWork (point : Basic.Canonical) : Nat → Work ×
     (Gaussian.Power.powerWork point exponent).2 = point ^ exponent
   | 0 => rfl
   | exponent + 1 => by
-      rw [Gaussian.Power.powerWork, Purelib.Computation.Arithmetic.Cost.Gaussian.Power.powerWork_value, pow_succ]
+      exact (congrArg (fun value : Basic.Canonical => value * point) (powerWork_value point exponent)).trans
+        (pow_succ point exponent).symm
 
 /-- Charge a candidate power followed by comparison with the supplied input.
 

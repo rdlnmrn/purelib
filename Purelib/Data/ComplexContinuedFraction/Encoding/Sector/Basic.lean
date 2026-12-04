@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -14,8 +13,6 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-section
-section
 @[expose] public section
 namespace Purelib.Data.ComplexContinuedFraction.Encoding
 
@@ -35,9 +32,6 @@ deriving DecidableEq
 derive_exposed_repr Sector
 
 end Purelib.Data.ComplexContinuedFraction.Encoding
-end
-end
-
 end
 
 open Purelib.Data.ComplexContinuedFraction.Encoding.Sector
@@ -343,28 +337,28 @@ theorem select_eq_of_holds {sector :
   cases sector with
   | east =>
       rcases holds with ⟨xHigh, yAbove, yBelow⟩
-      rw [select, if_pos xHigh, if_neg (not_le_of_gt yBelow),
-        if_neg (not_le_of_gt yAbove)]
+      rw [select, ite_eq_left xHigh, ite_eq_right (not_le_of_gt yBelow),
+        ite_eq_right (not_le_of_gt yAbove)]
   | northEast =>
       rcases holds with ⟨xHigh, yHigh⟩
-      rw [select, if_pos xHigh, if_pos yHigh]
+      rw [select, ite_eq_left xHigh, ite_eq_left yHigh]
   | north =>
       rcases holds with ⟨xAbove, xBelow, yHigh⟩
-      rw [select, if_neg (not_le_of_gt xBelow),
-        if_neg (not_le_of_gt xAbove), if_pos yHigh]
+      rw [select, ite_eq_right (not_le_of_gt xBelow),
+        ite_eq_right (not_le_of_gt xAbove), ite_eq_left yHigh]
   | northWest =>
       rcases holds with ⟨xLow, yHigh⟩
       have xNotHigh : ¬1 / 2 ≤ z.re := by
         intro xHigh
         exact (not_le_of_gt halfNegLtHalf) (xHigh.trans xLow)
-      rw [select, if_neg xNotHigh, if_pos xLow, if_pos yHigh]
+      rw [select, ite_eq_right xNotHigh, ite_eq_left xLow, ite_eq_left yHigh]
   | west =>
       rcases holds with ⟨xLow, yAbove, yBelow⟩
       have xNotHigh : ¬1 / 2 ≤ z.re := by
         intro xHigh
         exact (not_le_of_gt halfNegLtHalf) (xHigh.trans xLow)
-      rw [select, if_neg xNotHigh, if_pos xLow,
-        if_neg (not_le_of_gt yBelow), if_neg (not_le_of_gt yAbove)]
+      rw [select, ite_eq_right xNotHigh, ite_eq_left xLow,
+        ite_eq_right (not_le_of_gt yBelow), ite_eq_right (not_le_of_gt yAbove)]
   | southWest =>
       rcases holds with ⟨xLow, yLow⟩
       have xNotHigh : ¬1 / 2 ≤ z.re := by
@@ -373,21 +367,21 @@ theorem select_eq_of_holds {sector :
       have yNotHigh : ¬1 / 2 ≤ z.im := by
         intro yHigh
         exact (not_le_of_gt halfNegLtHalf) (yHigh.trans yLow)
-      rw [select, if_neg xNotHigh, if_pos xLow, if_neg yNotHigh,
-        if_pos yLow]
+      rw [select, ite_eq_right xNotHigh, ite_eq_left xLow, ite_eq_right yNotHigh,
+        ite_eq_left yLow]
   | south =>
       rcases holds with ⟨xAbove, xBelow, yLow⟩
       have yNotHigh : ¬1 / 2 ≤ z.im := by
         intro yHigh
         exact (not_le_of_gt halfNegLtHalf) (yHigh.trans yLow)
-      rw [select, if_neg (not_le_of_gt xBelow),
-        if_neg (not_le_of_gt xAbove), if_neg yNotHigh, if_pos yLow]
+      rw [select, ite_eq_right (not_le_of_gt xBelow),
+        ite_eq_right (not_le_of_gt xAbove), ite_eq_right yNotHigh, ite_eq_left yLow]
   | southEast =>
       rcases holds with ⟨xHigh, yLow⟩
       have yNotHigh : ¬1 / 2 ≤ z.im := by
         intro yHigh
         exact (not_le_of_gt halfNegLtHalf) (yHigh.trans yLow)
-      rw [select, if_pos xHigh, if_neg yNotHigh, if_pos yLow]
+      rw [select, ite_eq_left xHigh, ite_eq_right yNotHigh, ite_eq_left yLow]
 end Sector
 end Purelib.Data.ComplexContinuedFraction.Encoding.Sector
 end
@@ -432,37 +426,37 @@ theorem select_spec (z : Basic.Canonical)
       (select z) z := by
   unfold select
   by_cases xHigh : 1 / 2 ≤ z.re
-  · rw [if_pos xHigh]
+  · rw [ite_eq_left xHigh]
     by_cases yHigh : 1 / 2 ≤ z.im
-    · rw [if_pos yHigh]
+    · rw [ite_eq_left yHigh]
       exact ⟨xHigh, yHigh⟩
-    · rw [if_neg yHigh]
+    · rw [ite_eq_right yHigh]
       by_cases yLow : z.im ≤ -1 / 2
-      · rw [if_pos yLow]
+      · rw [ite_eq_left yLow]
         exact ⟨xHigh, yLow⟩
-      · rw [if_neg yLow]
+      · rw [ite_eq_right yLow]
         exact ⟨xHigh, lt_of_not_ge yLow, lt_of_not_ge yHigh⟩
-  · rw [if_neg xHigh]
+  · rw [ite_eq_right xHigh]
     by_cases xLow : z.re ≤ -1 / 2
-    · rw [if_pos xLow]
+    · rw [ite_eq_left xLow]
       by_cases yHigh : 1 / 2 ≤ z.im
-      · rw [if_pos yHigh]
+      · rw [ite_eq_left yHigh]
         exact ⟨xLow, yHigh⟩
-      · rw [if_neg yHigh]
+      · rw [ite_eq_right yHigh]
         by_cases yLow : z.im ≤ -1 / 2
-        · rw [if_pos yLow]
+        · rw [ite_eq_left yLow]
           exact ⟨xLow, yLow⟩
-        · rw [if_neg yLow]
+        · rw [ite_eq_right yLow]
           exact ⟨xLow, lt_of_not_ge yLow, lt_of_not_ge yHigh⟩
-    · rw [if_neg xLow]
+    · rw [ite_eq_right xLow]
       by_cases yHigh : 1 / 2 ≤ z.im
-      · rw [if_pos yHigh]
+      · rw [ite_eq_left yHigh]
         exact ⟨lt_of_not_ge xLow, lt_of_not_ge xHigh, yHigh⟩
-      · rw [if_neg yHigh]
+      · rw [ite_eq_right yHigh]
         by_cases yLow : z.im ≤ -1 / 2
-        · rw [if_pos yLow]
+        · rw [ite_eq_left yLow]
           exact ⟨lt_of_not_ge xLow, lt_of_not_ge xHigh, yLow⟩
-        · rw [if_neg yLow]
+        · rw [ite_eq_right yLow]
           have normUpper := norm_lt_one_of_central z
             (lt_of_not_ge xLow) (lt_of_not_ge xHigh)
             (lt_of_not_ge yLow) (lt_of_not_ge yHigh)
@@ -474,8 +468,6 @@ end
 
 end
 
-section
-section
 @[expose] public section
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
@@ -488,9 +480,6 @@ theorem rep_norm_lower (sector :
     (1 : Fraction.Rational) ≤ Basic.Canonical.normSq sector.rep := by
   cases sector <;> decide
 end Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
-end
-end
-
 end
 
 section
@@ -522,7 +511,6 @@ end Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
 end
 
-section
 public section
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector
 
@@ -538,5 +526,4 @@ theorem rep_band (sector : Sector) : Band sector.rep := by
 theorem select_rep (sector : Sector) : select sector.rep = sector := select_eq_of_holds (rep_holds sector)
 
 end Purelib.Data.ComplexContinuedFraction.Encoding.Sector
-end
 end

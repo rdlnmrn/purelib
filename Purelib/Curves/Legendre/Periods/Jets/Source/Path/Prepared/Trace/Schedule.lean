@@ -9,6 +9,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Computed requests for the SAME retained subdivision's complete telescope
 
 The exact original request count pays the finite full-block factor. One
@@ -24,7 +25,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)

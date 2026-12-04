@@ -22,16 +22,13 @@ public import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Riemann.RootContinuation.SquareRootContinuation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
-import Purelib.Riemann.RootContinuation.RootContinuationCongruence
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian

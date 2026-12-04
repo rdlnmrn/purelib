@@ -14,14 +14,12 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedCornerMagnitude
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -117,7 +115,7 @@ theorem normalized_horizontal_jump (left : TrianglePrimitiveReadings.TriangleRea
       -TriangleReadings.bilinearArea left right
         (mesh.triangleIndex position sheet true) := by
   rw [TriangleReadings.bilinearArea_eq_corners left right]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   unfold Numerics.cornerJump
     Numerics.cornerPair
   rw [cache.normalize_atDomain, cache.normalize_atDomain, cache.normalize_atDomain, cache.normalize_atDomain]
@@ -141,7 +139,7 @@ theorem normalized_vertical_jump (left : TrianglePrimitiveReadings.TriangleReadi
       TriangleReadings.bilinearArea left right
         (mesh.triangleIndex position sheet false) := by
   rw [TriangleReadings.bilinearArea_eq_corners left right]
-  rw [if_neg Bool.false_ne_true]
+  rw [ite_eq_right Bool.false_ne_true]
   unfold Numerics.cornerJump
     Numerics.cornerPair
   rw [cache.normalize_atDomain, cache.normalize_atDomain, cache.normalize_atDomain, cache.normalize_atDomain]

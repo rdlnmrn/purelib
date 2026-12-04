@@ -283,6 +283,18 @@ theorem algebraic_origin (prepared : Accelerated input track start) :
       .transport (.root (PolynomialRoot.Sidecar.ofIsolated prepared.root input.toPositive))
         prepared.comparison := rfl
 
+/-- The refinement prefix of the actual dyadic numerical track at the original initial owner. -/
+@[expose] def Initial.Prefix (input : FTA.Squarefree.Input polynomial) (track : WindingOneTrack polynomial ambient)
+    (elimination : Input.Elimination input) (last : Nat) : Type :=
+  RefinementPrefix (dyadicTrack input elimination.certificate track.initial) 0 last
+
+/-- Read the exact original numerical track with its supplied checked prefix. -/
+@[expose] def Initial.trackWithPrefix (input : FTA.Squarefree.Input polynomial)
+    (track : WindingOneTrack polynomial ambient) (elimination : Input.Elimination input)
+    {last : Nat} (loaded : Initial.Prefix input track elimination last) : WindingOneTrack polynomial ambient :=
+  Track.Observation.withRefinements
+    (dyadicTrack input elimination.certificate track.initial) loaded.entries
+
 set_option genInjectivity false in
 /-- A loaded dyadic root compared with the same original initial owner.
 
@@ -298,16 +310,19 @@ structure Initial (input : FTA.Squarefree.Input polynomial) (track : WindingOneT
   /-- The largest successor index loaded before numerical root consumers run. -/ last : Nat
   /-- The new positive state required by the comparison belongs to this loaded loaded. -/ first_covered : 1 ≤ last
   /-- The complete actual refinement loaded, with exact request coverage. -/
-  loaded : RefinementPrefix (dyadicTrack input elimination.certificate track.initial) 0 last
+  loaded : Initial.Prefix input track elimination last
   /-- The root cache uses the same initial owner and every retained checked refinement. -/
-  root : CertifiedName (Track.Observation.withRefinements
-    (dyadicTrack input elimination.certificate track.initial) loaded.entries)
+  root : CertifiedName (Initial.trackWithPrefix input track elimination loaded)
   /-- The computed comparison retains both the original and loaded numerical channels. -/
   comparison : Equivalence.NamedEquivalent original.value.name root.value.name
   /-- The same-initial comparison pays only the retained new numerical source. -/
   comparison_eq : comparison = original.equivalent_initial input root rfl
 
+section
+attribute [local irreducible] Initial.Prefix Initial.trackWithPrefix Equivalence.NamedEquivalent
+
 constructive_injectivity Initial
+end
 
 namespace Initial
 

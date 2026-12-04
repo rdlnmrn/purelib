@@ -10,8 +10,6 @@ import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Integration.Path.PairedBlockTotals
 import Purelib.Integration.Path.ConjugateBlockComparison
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

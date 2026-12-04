@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPar
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Geometry.Rectangle.SourceIntervals
@@ -30,7 +29,6 @@ import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryAxisInterval
 import Purelib.Riemann.Integration.PreparedParentAxisLocation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Init.Data.Bool
@@ -43,7 +41,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -57,7 +54,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -74,10 +70,8 @@ import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
@@ -651,35 +645,41 @@ and both search bounds. -/
     cases vertical : occurrence.sourceVertical with
     | false =>
       have presentX : physical ∈ mesh.partition.x.intervals := by
-        simpa only [SourceIntervals.axisIntervals, vertical, if_neg (show (false : Bool) ≠ true from Bool.noConfusion),
-          if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] using present
+        simpa only [SourceIntervals.axisIntervals, vertical,
+          ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
+          ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] using present
       have bound := mesh.partition.x.interval_bounds presentX
       cases forward : occurrence.sourceForward with
       | true =>
         simpa only [SurfaceOccurrence.sourceSpan, vertical, forward, SourceBlockParameters.signedInterval,
-          if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos (show (true : Bool) = true from rfl),
+          ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
+            ite_eq_left (show (true : Bool) = true from rfl),
           -eq_self, -iff_self] using bound
       | false =>
         have reversed := And.intro (Arithmetic.neg_le_neg_direct bound.2)
           (Arithmetic.neg_le_neg_direct bound.1)
-        simpa only [SurfaceOccurrence.sourceSpan, vertical, forward, SourceBlockParameters.signedInterval, if_neg (show
-          (false : Bool) ≠ true from Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self,
+        simpa only [SurfaceOccurrence.sourceSpan, vertical, forward, SourceBlockParameters.signedInterval,
+          ite_eq_right (show
+          (false : Bool) ≠ true from Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self,
           -iff_self] using reversed
     | true =>
       have presentY : physical ∈ mesh.partition.y.intervals := by
-        simpa only [SourceIntervals.axisIntervals, vertical, if_neg (show (false : Bool) ≠ true from Bool.noConfusion),
-          if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] using present
+        simpa only [SourceIntervals.axisIntervals, vertical,
+          ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
+          ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] using present
       have bound := mesh.partition.y.interval_bounds presentY
       cases forward : occurrence.sourceForward with
       | true =>
         simpa only [SurfaceOccurrence.sourceSpan, vertical, forward, SourceBlockParameters.signedInterval,
-          if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos (show (true : Bool) = true from rfl),
+          ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
+            ite_eq_left (show (true : Bool) = true from rfl),
           -eq_self, -iff_self] using bound
       | false =>
         have reversed := And.intro (Arithmetic.neg_le_neg_direct bound.2)
           (Arithmetic.neg_le_neg_direct bound.1)
-        simpa only [SurfaceOccurrence.sourceSpan, vertical, forward, SourceBlockParameters.signedInterval, if_neg (show
-          (false : Bool) ≠ true from Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self,
+        simpa only [SurfaceOccurrence.sourceSpan, vertical, forward, SourceBlockParameters.signedInterval,
+          ite_eq_right (show
+          (false : Bool) ≠ true from Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self,
           -iff_self] using reversed
   have midpoint := PreparedSegmentCuts.midpoint_bounds (SourceBlockParameters.signedInterval occurrence.sourceForward
     physical)
@@ -924,26 +924,26 @@ theorem locateSideInterval_order (comparison : prepared.ClosedBoundaryComparison
   | true =>
     have between : (SourceBlockParameters.signedInterval forward first).upper ≤ (SourceBlockParameters.signedInterval
       forward last).lower := by
-      simpa only [direction, SourceBlockParameters.signedInterval, if_neg (show (false : Bool) ≠ true from
-        Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] using ordered
+      simpa only [direction, SourceBlockParameters.signedInterval, ite_eq_right (show (false : Bool) ≠ true from
+        Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] using ordered
     have indices := BoundaryAxisLocation.locateSideInterval_mono
       comparison outer meshes first last firstPresent lastPresent
       (firstBounds.2.le.trans (between.trans lastBounds.1.le))
     simpa only [show (BoundaryAxisLocation.occurrenceAt
-      prepared.occurrences outer).sourceForward = true from direction, if_neg (show (false : Bool) ≠ true from
-      Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] using indices
+      prepared.occurrences outer).sourceForward = true from direction, ite_eq_right (show (false : Bool) ≠ true from
+      Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] using indices
   | false =>
     have between : (SourceBlockParameters.signedInterval forward last).upper ≤ (SourceBlockParameters.signedInterval
       forward first).lower := by
-      simpa only [direction, SourceBlockParameters.signedInterval, if_neg (show (false : Bool) ≠ true from
-        Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] using
+      simpa only [direction, SourceBlockParameters.signedInterval, ite_eq_right (show (false : Bool) ≠ true from
+        Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] using
         Arithmetic.neg_le_neg_direct ordered
     have indices := BoundaryAxisLocation.locateSideInterval_mono
       comparison outer meshes last first lastPresent firstPresent
       (lastBounds.2.le.trans (between.trans firstBounds.1.le))
     simpa only [show (BoundaryAxisLocation.occurrenceAt
-      prepared.occurrences outer).sourceForward = false from direction, if_neg (show (false : Bool) ≠ true from
-      Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] using indices
+      prepared.occurrences outer).sourceForward = false from direction, ite_eq_right (show (false : Bool) ≠ true from
+      Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] using indices
 
 end SurfacePreparation.ClosedBoundaryComparison
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram

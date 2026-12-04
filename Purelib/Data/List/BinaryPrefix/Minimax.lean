@@ -3,8 +3,6 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.BinaryPrefix.Basic
 public import Purelib.Data.List.BinaryPrefix.Gauge
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -130,7 +128,7 @@ theorem twoWitness_minimax (gauge : Gauge)
     have leftDistance :
         Gauge.distance gauge candidate (stem ++ false :: leftTail) =
           gauge.value common := by
-      rw [Gauge.distance, if_neg candidateDifferent,
+      rw [Gauge.distance, ite_eq_right candidateDifferent,
         Basic.lcp_append_right_of_not_prefix candidate stem
           (false :: leftTail) notPrefix]
     exact gaugeStrict.trans_le (leftDistance.ge.trans (Fraction.Order.Basic.le_max_left _ _))

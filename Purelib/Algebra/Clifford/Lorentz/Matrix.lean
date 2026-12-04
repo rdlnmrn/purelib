@@ -200,7 +200,7 @@ theorem basis_table (oneNonzero : (1 : K) ≠ 0) :
   all_goals try apply Vector3.ext
   all_goals try dsimp only [TernaryForm.cliffordCross]
   all_goals try simp only [TernaryForm.lorentz_adjugate, -eq_self, -iff_self]
-  all_goals try dsimp only
+  all_goals dsimp only
     [Vector3.add, Vector3.sub, Vector3.scale, Vector3.neg, Vector3.zero, Vector3.cross, Matrix3.rowMul]
   all_goals ring1
 

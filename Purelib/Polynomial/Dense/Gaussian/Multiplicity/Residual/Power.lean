@@ -10,7 +10,6 @@ import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Cofactor
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

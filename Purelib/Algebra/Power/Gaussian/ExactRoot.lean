@@ -3,7 +3,6 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 public import Purelib.Polynomial.Power.Gaussian
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic

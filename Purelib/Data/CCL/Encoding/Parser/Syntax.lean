@@ -3,7 +3,6 @@ module
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 import Purelib.Data.List.BinaryPrefix.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Elab.Deriving.Repr
 meta import Purelib.Elab.ConstructiveInjectivity
 

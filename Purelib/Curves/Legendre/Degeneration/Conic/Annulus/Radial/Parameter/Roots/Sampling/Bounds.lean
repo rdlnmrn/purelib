@@ -3,9 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Roots.Sampling
 import Purelib.Data.Gaussian.Norm.Separation.Product
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
 /-! # Geometric clearance of the retained full-cubic observations

@@ -1,0 +1,83 @@
+--- a/Lean/Expr.lean
++++ b/Lean/Expr.lean
+@@ -1740,12 +1740,41 @@
+   else
+     none
+ 
+-/-- Return `some e'` if `e` is of the form `autoParam _ e'` -/
++/-- Reserved elaborator metadata key for the original auto-parameter syntax helper. -/
++private def autoParamHintKey : Name := `Lean.autoParamTactic
++
++/-- Retain an auto-parameter producer hint without making its syntax a type argument.
++
++The original helper name identifies an existing zero-universe syntax declaration.
++Its availability is checked by the declaration's normal public/private interface.
++The kernel sees only `alpha`; produced arguments retain their ordinary proof terms.
++-/
++def mkAutoParamHint (alpha : Expr) (helper : Name) : Expr :=
++  .mdata (KVMap.empty.setName autoParamHintKey helper) alpha
++
++/-- Read a well-formed helper name at this metadata layer, without traversing its body. -/
++def getAutoParamHint? (e : Expr) : Option Name :=
++  match e with
++  | .mdata data _ =>
++    match data.find autoParamHintKey with
++    | some (.ofName helper) => some helper
++    | _ => none
++  | _ => none
++
++/-- Read an auto-parameter helper beneath unrelated metadata or from the legacy application.
++
++A malformed reserved metadata value is not an executable hint. Legacy arbitrary
++expressions remain observable so their consumers retain their original errors.
++-/
+ def getAutoParamTactic? (e : Expr) : Option Expr :=
+-  if e.isAppOfArity ``autoParam 2 then
+-    some e.appArg!
+-  else
+-    none
++  match e with
++  | .mdata data body =>
++    match data.find autoParamHintKey with
++    | some (.ofName helper) => some (.const helper [])
++    | some _ => none
++    | none => getAutoParamTactic? body
++  | _ =>
++    if e.isAppOfArity ``autoParam 2 then some e.appArg! else none
+ 
+ /-- Return `true` if `e` is of the form `outParam _` -/
+ def isOutParam (e : Expr) : Bool :=
+@@ -1759,13 +1788,15 @@
+ def isOptParam (e : Expr) : Bool :=
+   e.isAppOfArity ``optParam 2
+ 
+-/-- Return `true` if `e` is of the form `autoParam _ _` -/
++/-- Return `true` for an auto-parameter hint or a legacy `autoParam _ _` application. -/
+ def isAutoParam (e : Expr) : Bool :=
+-  e.isAppOfArity ``autoParam 2
++  e.getAutoParamTactic?.isSome
+ 
+ /-- Returns `true` if `e` is an application of one of the type annotation gadgets. This does not check that the application has the correct arity. -/
+ def isTypeAnnotation (e : Expr) : Bool :=
+-  if let .const c _ := e.getAppFn then
++  if e.isAutoParam then
++    true
++  else if let .const c _ := e.getAppFn then
+     c == ``outParam || c == ``semiOutParam || c == ``optParam || c == ``autoParam
+   else
+     false
+@@ -1780,6 +1811,14 @@
+ @[export lean_expr_consume_type_annotations]
+ partial def consumeTypeAnnotations (e : Expr) : Expr :=
+   match e with
++  | .mdata data body =>
++    match data.find autoParamHintKey with
++    | some (.ofName _) =>
++      let data := data.erase autoParamHintKey
++      let body := consumeTypeAnnotations body
++      if data.isEmpty then body else .mdata data body
++    | some _ => e
++    | none => .mdata data (consumeTypeAnnotations body)
+   | .app (.const c _) a =>
+     if c == ``outParam || c == ``semiOutParam then consumeTypeAnnotations a else e
+   | .app (.app (.const c _) a) _ =>

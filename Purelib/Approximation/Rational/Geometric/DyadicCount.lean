@@ -2,23 +2,21 @@ module
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat
 open Purelib.Algebra
 
-@[expose] public section
+public section
 
 /-!
 # Finite primitive comparison for actual path samples
@@ -35,8 +33,8 @@ namespace Purelib.Approximation.Rational.Geometric.DyadicCount
 zero. -/
 theorem dyadic_count_cancel (movement : Fraction.Rational) (depth : Nat) :
     ((2 ^ depth : Nat) : Fraction.Rational) *
-      (((2 ^ depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius movement depth) = movement := by
-  rw [Geometric.Basic.quarterRadius]
+      (((2 ^ depth : Nat) : Fraction.Rational) * quarterRadius movement depth) = movement := by
+  rw [quarterRadius]
   have castPower : ((2 ^ depth : Nat) : Fraction.Rational) = (2 : Fraction.Rational) ^ depth :=
     NatCast.pow 2 depth
   rw [castPower]

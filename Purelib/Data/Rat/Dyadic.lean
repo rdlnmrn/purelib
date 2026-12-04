@@ -13,7 +13,7 @@ open Purelib.Data.Gaussian.Basic
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
 # Affine semantics of constructive raw-parser states
@@ -82,19 +82,7 @@ end Purelib.Data.Rat.Dyadic
 end
 
 section
-@[expose] public section
-
-/-!
-# Finite coherence of progressive transcendental outputs
-
-The local exponential and logarithm algorithms first build limit-free
-`Approximation` sidechannels.  Their CCL processes are therefore coherent by
-construction.  This module propagates that certificate through global dyadic
-range reduction, repeated squaring, and the finite correction arithmetic.
-
-These are statements about every finite rational process branch.  They do not
-assert that a completed exponential or logarithm value has been selected.
--/
+public section
 
 namespace Purelib.Data.Rat.Dyadic
 
@@ -114,16 +102,7 @@ end Purelib.Data.Rat.Dyadic
 end
 
 section
-@[expose] public section
-
-/-!
-# Redundant signed-digit interval observations
-
-The positional representation here is genuinely redundant: digits are
-`-1`, `0`, and `1`, and distinct finite words can determine the same centre.
-Every observation is a closed rational square.  A finite greedy encoder keeps
-an explicit residual in `[-1,1]`; no stream or completed real is formed.
--/
+public section
 
 namespace Purelib.Data.Rat.Dyadic
 

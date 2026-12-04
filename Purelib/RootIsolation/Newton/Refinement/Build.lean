@@ -14,7 +14,6 @@ import Purelib.RootIsolation.State.Raw
 public import Purelib.RootIsolation.Subdivision.Raw.Request
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement

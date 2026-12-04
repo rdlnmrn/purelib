@@ -4,6 +4,9 @@ import Purelib.Data.List.Map
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
+public import Purelib.Topology.Chain.PathBoundary
+import Purelib.Polynomial.Geometry.Grid.CellBoundary
+import Purelib.Tactic.Ring
 import Purelib.Polynomial.Geometry.Grid.WindowAxes
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -231,5 +234,86 @@ theorem intervals_flatMap {coarseCuts : List Coordinate} (outer :
     (congrArg (fun intervals => intervals.flatMap (fun interval =>
       outer.intervals.filter (fun fine => decide (interval.lower ≤ fine.lower ∧ fine.upper ≤ interval.upper))))
       coarse.walk_edges)))
+
+open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_congr sumValues_flatMap)
+open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
+
+/-- Expand a contiguous crop path using the original fine increasing walks. -/
+private theorem pathWalk {Label : Type} {entry exit : Label → Coordinate}
+    (outer : AxisPartition lower upper cuts) {items : List Label} {start finish : Coordinate}
+    (path : PathEndpoints entry exit items start finish)
+    (retained : ∀ item ∈ items, entry item ∈ outer.coordinates ∧ exit item ∈ outer.coordinates)
+    (directed : ∀ item ∈ items, entry item ≤ exit item) :
+    ∃ walk : IncreasingWalk outer.intervals start finish,
+      walk.edges = items.flatMap (fun item => outer.intervals.filter
+        (fun fine => decide (entry item ≤ fine.lower ∧ fine.upper ≤ exit item))) := by
+  induction path with
+  | nil point => exact ⟨.nil point, rfl⟩
+  | @cons item tail finish remaining ih =>
+    let cropWalk := between outer (entry item) (exit item)
+      (retained item List.mem_cons_self).1 (retained item List.mem_cons_self).2
+      (directed item List.mem_cons_self)
+    obtain ⟨rest, hrest⟩ := ih (fun next hnext => retained next (List.mem_cons_of_mem _ hnext))
+      (fun next hnext => directed next (List.mem_cons_of_mem _ hnext))
+    exact ⟨appendWalk cropWalk rest, (appendWalk_edges cropWalk rest).trans
+      (congrArg₂ List.append (IncreasingWalk.edges_eq_filter outer.separated cropWalk) hrest)⟩
+
+/-- Group the actual fine intervals in the order of an original contiguous crop path.
+
+Both endpoints of every crop must be retained coordinates. A stationary
+crop keeps its position in the original path and contributes an empty
+interval list. The other groups keep the exact fine interval order.
+-/
+theorem intervals_flatMap_path {Label : Type} {entry exit : Label → Coordinate}
+    (outer : AxisPartition lower upper cuts) {items : List Label}
+    (path : PathEndpoints entry exit items lower upper)
+    (retained : ∀ item ∈ items, entry item ∈ outer.coordinates ∧ exit item ∈ outer.coordinates)
+    (directed : ∀ item ∈ items, entry item ≤ exit item) :
+    outer.intervals = items.flatMap (fun item => outer.intervals.filter
+      (fun fine => decide (entry item ≤ fine.lower ∧ fine.upper ≤ exit item))) := by
+  obtain ⟨refined, edges⟩ := pathWalk outer path retained directed
+  have same := (IncreasingWalk.edges_eq_filter outer.separated outer.walk).trans
+    (IncreasingWalk.edges_eq_filter outer.separated refined).symm
+  exact outer.walk_edges.symm.trans (same.trans edges)
+
+/-- An original crop word's fine increments telescope inside each retained crop.
+
+Each crop may use its own primitive. The input comparisons identify a fine
+value on the same retained interval whenever that interval lies within the
+crop. The conclusion combines those increments in the literal fine order.
+-/
+theorem sum_path_increments {Label : Type} {entry exit : Label → Coordinate}
+    (outer : AxisPartition lower upper cuts) {items : List Label}
+    (path : PathEndpoints entry exit items lower upper)
+    (retained : ∀ item ∈ items, entry item ∈ outer.coordinates ∧ exit item ∈ outer.coordinates)
+    (directed : ∀ item ∈ items, entry item ≤ exit item)
+    (fineValue : Interval → Data.Gaussian.Basic.Canonical)
+    (primitive : Label → Coordinate → Data.Gaussian.Basic.Canonical)
+    (agrees : ∀ item ∈ items, ∀ fine ∈ outer.intervals,
+      entry item ≤ fine.lower → fine.upper ≤ exit item →
+        fineValue fine = primitive item fine.upper - primitive item fine.lower) :
+    sumValues fineValue outer.intervals = sumValues
+      (fun item => primitive item (exit item) - primitive item (entry item)) items := by
+  let group := fun item => outer.intervals.filter
+    (fun fine : Interval => decide (entry item ≤ fine.lower ∧ fine.upper ≤ exit item))
+  calc
+    _ = sumValues fineValue (items.flatMap group) :=
+      congrArg (sumValues fineValue) (intervals_flatMap_path outer path retained directed)
+    _ = sumValues (fun item => sumValues fineValue (group item)) items :=
+      sumValues_flatMap fineValue group items
+    _ = _ := by
+      apply sumValues_congr
+      intro item member
+      let walk := between outer (entry item) (exit item)
+        (retained item member).1 (retained item member).2 (directed item member)
+      have edges := IncreasingWalk.edges_eq_filter outer.separated walk
+      change sumValues fineValue (group item) = _
+      rw [← (show walk.edges = group item from edges)]
+      have same := sumValues_congr fineValue
+        (fun fine => -primitive item fine.lower - -primitive item fine.upper)
+        walk.edges (fun fine included => by
+          have bounds := walk.edge_bounds fine included
+          exact (agrees item member fine (walk.edge_mem fine included) bounds.1 bounds.2).trans (by ring1))
+      exact same.trans ((IncreasingWalk.sum_differences (fun time => -primitive item time) walk).trans (by ring1))
 
 end Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitionRestriction

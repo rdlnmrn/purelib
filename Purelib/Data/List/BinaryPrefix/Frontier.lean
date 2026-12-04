@@ -5,7 +5,6 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten
 public import Purelib.Data.List.BinaryPrefix.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Tactic.Ring
 
@@ -85,11 +84,11 @@ theorem rawExtensions_word_length (stem : Word) :
       rcases Membership.mem_append.mp member with left | right
       · rw [rawExtensions_word_length (stem ++ [false]) depth word left,
           Append.length_append]
-        simp only [-eq_self, -iff_self, List.length_cons, List.length_nil]; try rfl
+        simp only [-eq_self, -iff_self, List.length_cons, List.length_nil]
         ring1
       · rw [rawExtensions_word_length (stem ++ [true]) depth word right,
           Append.length_append]
-        simp only [-eq_self, -iff_self, List.length_cons, List.length_nil]; try rfl
+        simp only [-eq_self, -iff_self, List.length_cons, List.length_nil]
         ring1
 
 /-- Every word enumerated below a finite stem retains that stem as a prefix. -/

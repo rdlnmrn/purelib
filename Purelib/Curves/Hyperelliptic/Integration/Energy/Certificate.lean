@@ -27,8 +27,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Rat.Fraction
 
@@ -395,7 +395,7 @@ theorem synchronizedScaledInverse_scalar_nonzero {genus : Nat}
     unfold PeriodMatrix.canonicalScaledInverse inverse
       synchronizedScaledInverse
     have samples :=
-      PivotedScaledInverse.completeApproximation_sample
+      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
         (PeriodMatrix.geometricMatrixOfNamed data.aMatrix) index
     rw [PeriodMatrix.sample_geometricMatrixOfNamed] at samples
     exact samples.1

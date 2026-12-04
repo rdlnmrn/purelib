@@ -408,16 +408,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Rational parameterizations of CCL comparison boundaries
-
-Coordinate lines and centered circles are transported through an invertible
-finite homography by its explicit adjugate.  The resulting rational curve is
-proved to lie on the corresponding Hermitian comparison boundary at every
-non-pole parameter.  This is the provenance-preserving bridge needed before
-the cleared gcd/Sturm classifier can inspect parser-formula boundaries.
--/
-
 namespace Purelib
 namespace Geometry.Projective.Hermitian.Parametrization
 

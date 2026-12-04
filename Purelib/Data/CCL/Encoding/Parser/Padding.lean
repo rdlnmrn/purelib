@@ -6,7 +6,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.CCL.Encoding.Parser.Semantics.State
 import Purelib.Data.CCL.Encoding.Parser.Syntax
 import Purelib.Data.Gaussian.Basic

@@ -14,7 +14,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalComponents
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleNeighborValues
 import Init.Prelude
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
@@ -82,7 +81,7 @@ private theorem neighbor_partition {face : RegularFace bank} {side : GridSide}
       (if keep = false then neighbor.holeValue v else 0) := by
   cases keep with
   | true =>
-    simp only [-eq_self, -iff_self, SelectedSides.value, if_neg (show (true : Bool) ≠ false by decide +kernel),
+    simp only [-eq_self, -iff_self, SelectedSides.value, ite_eq_right (show (true : Bool) ≠ false by decide +kernel),
       add_zero]
     exact neighbor.holeValue_components v
   | false =>
@@ -94,7 +93,8 @@ private theorem neighbor_partition {face : RegularFace bank} {side : GridSide}
         cases location with
         | regular _ _ => rfl
         | hole found _ => exact ite_self _
-    simp only [-eq_self, -iff_self, SelectedSides.value, if_neg (show (false : Bool) ≠ true by decide +kernel), if_pos
+    simp only [-eq_self, -iff_self, SelectedSides.value,
+      ite_eq_right (show (false : Bool) ≠ true by decide +kernel), ite_eq_left
       (rfl : (false : Bool) = false), FiniteSum.Fin.sumFin_congr zero, FiniteSum.Fin.sumFin_zero, zero_add]
     rfl
 

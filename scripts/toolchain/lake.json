@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "lean_version": "4.37.0-rc1",
+  "native_inputs": {
+    "bin/lake": "2242a9c340f63af2aab8b8475030e2fcffaa3f24a46ce6851747a797e9e6b429",
+    "lib/lean/libLake.a": "b9baf98b9f451f3f694fd3802ee0d7d3899c14d09109f9ea5f503993bfcafa38",
+    "lib/lean/libLake_shared.so": "e527caf9cf92951cf1c2e37ca69627e29e6dd2c59f93651ff2bbf6ba6506c458",
+    "lib/lean/libInit_shared.so": "f2dbc06a2e94152ecd3a327c5a7c5bb5b0cf28a9cb99b14fcc02e1199d83c6dd",
+    "lib/lean/libleanshared.so": "5ec16eaf15dec017177f8a5bb7e496588101fea78c45171729fee99d1a857fcd"
+  }
+}

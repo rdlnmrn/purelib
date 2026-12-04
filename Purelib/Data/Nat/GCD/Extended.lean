@@ -1,9 +1,7 @@
 module
 import Purelib.Tactic.Ring
 
-import Mathlib.Algebra.Order.Ring.Defs
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Divisibility
 import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.Subtraction

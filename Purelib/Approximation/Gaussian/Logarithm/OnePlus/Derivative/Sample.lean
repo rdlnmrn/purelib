@@ -2,9 +2,7 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Algebra.FiniteSum.Prefix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib

@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Spread
@@ -9,7 +8,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -25,7 +24,7 @@ open Purelib.Geometry.Plane.Line.Spread
 open Purelib.Geometry.Trigonometry.Spread
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 6: spread, cross, and twist

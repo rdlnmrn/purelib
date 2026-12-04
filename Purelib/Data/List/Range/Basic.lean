@@ -96,6 +96,42 @@ public theorem range_succ_eq_map : ∀ count : Nat,
         _ = 0 :: (List.range count ++ [count]).map Nat.succ := by rw [Map.map_append]; rfl
         _ = 0 :: (List.range (count + 1)).map Nat.succ := by rw [range_succ]
 
+/-- The original ordered natural range stores each bounded coordinate at that coordinate. -/
+private theorem getElem_range (count index : Nat) (bound : index < (List.range count).length) :
+    (List.range count)[index]'bound = index := by
+  induction count generalizing index with
+  | zero => cases bound
+  | succ count previous =>
+      have shape := range_succ_eq_map count
+      cases index with
+      | zero => exact getElem_congr shape rfl bound
+      | succ index =>
+          have consBound : index.succ < (0 :: (List.range count).map Nat.succ).length := shape ▸ bound
+          have mappedBound : index < ((List.range count).map Nat.succ).length :=
+            Nat.lt_of_succ_lt_succ consBound
+          have sourceBound : index < (List.range count).length :=
+            Map.length_map Nat.succ (List.range count) ▸ mappedBound
+          exact (getElem_congr shape rfl bound).trans
+            ((Map.getElem_map Nat.succ (List.range count) index sourceBound mappedBound).trans
+              (congrArg Nat.succ (previous index sourceBound)))
+
+/-- Materializing a mapped finite range in an array retains its original size. -/
+public theorem size_map_range {Value : Type u} (read : Nat → Value) (count : Nat) :
+    (Array.mk ((List.range count).map read)).size = count :=
+  (Map.length_map read (List.range count)).trans (length_range count)
+
+/-- A bounded array lookup in a mapped finite range reads the original mapped coordinate.
+
+The bound is on the materialized array. Transporting it to the same coordinate of the
+original range identifies the retained mapped value independently of the supplied function. -/
+public theorem getInternal_map_range {Value : Type u} (read : Nat → Value) (count index : Nat)
+    (bound : index < (Array.mk ((List.range count).map read)).size) :
+    (Array.mk ((List.range count).map read)).getInternal index bound = read index := by
+  change ((List.range count).map read)[index]'bound = read index
+  have sourceBound : index < (List.range count).length := Map.length_map read _ ▸ bound
+  exact (Map.getElem_map read (List.range count) index sourceBound bound).trans
+    (congrArg read (getElem_range count index sourceBound))
+
 /-- Increasing a unit-step range appends its original final natural coordinate.
 
 The retained starting coordinate and original range recursion preserve the

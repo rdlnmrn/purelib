@@ -4,7 +4,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Fin.Bijection.Basic
 public import Purelib.Topology.Knot.Braid.Word.Basic
 meta import Purelib.Elab.Deriving.Repr
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Topology.Knot.Braid.Basic
 
 open Purelib.Data.Fin

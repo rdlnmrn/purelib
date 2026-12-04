@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideBoundaryGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
@@ -35,7 +34,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 public import Purelib.Riemann.RootContinuation.NewtonRequestedBoundary
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters

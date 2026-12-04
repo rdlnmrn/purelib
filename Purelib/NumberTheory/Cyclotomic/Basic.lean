@@ -1,5 +1,6 @@
 module
 import Purelib.Data.Nat.Division
+import Purelib.Data.Nat.Induction
 import Purelib.Data.Nat.Divisibility
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
@@ -9,7 +10,7 @@ import Purelib.Data.Nat.FiniteSum
 import Purelib.Data.Nat.GCD.Extended
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.NumberTheory.Divisor
-public import Purelib.NumberTheory.Totient.Basic
+public import Purelib.NumberTheory.Totient
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Division.Basic
@@ -74,8 +75,8 @@ theorem cyclotomicAux_eq_of_enough_fuel : ∀ number : Nat,
       cyclotomicAux leftFuel number =
         cyclotomicAux rightFuel number := by
   intro number
-  induction number using Nat.strong_induction_on with
-  | h number inductionHypothesis =>
+  induction number using Induction.strong with
+  | step number inductionHypothesis =>
       intro leftFuel rightFuel leftEnough rightEnough
       cases leftFuel with
       | zero => exact False.elim ((Nat.not_lt_zero _) leftEnough)
@@ -94,14 +95,14 @@ theorem cyclotomicAux_eq_of_enough_fuel : ∀ number : Nat,
                   intro divisor
                   by_cases selected :
                       2 ≤ divisor.val ∧ divisor.val ∣ previous + 1
-                  · rw [dif_pos selected, dif_pos selected]
+                  · rw [dite_eq_left selected, dite_eq_left selected]
                     have quotientProper :
                         (previous + 1) / divisor.val < previous + 1 :=
                       Division.div_lt_self (by omega0) (by omega0)
                     apply inductionHypothesis _ quotientProper
                     · omega0
                     · omega0
-                  · rw [dif_neg selected, dif_neg selected]
+                  · rw [dite_eq_right selected, dite_eq_right selected]
 
 /-- Executable finite cyclotomic factor, evaluated with the least uniformly
 sufficient structural fuel. -/
@@ -139,11 +140,11 @@ theorem cyclotomic_succ (number : Nat) :
   apply Rational.FiniteProduct.productFin_congr
   intro divisor
   by_cases selected : 2 ≤ divisor.val ∧ divisor.val ∣ number + 1
-  · rw [dif_pos selected, dif_pos selected]
+  · rw [dite_eq_left selected, dite_eq_left selected]
     apply cyclotomicAux_eq_of_enough_fuel
     · exact Division.div_lt_self (by omega0) (by omega0)
     · omega0
-  · rw [dif_neg selected, dif_neg selected]
+  · rw [dite_eq_right selected, dite_eq_right selected]
 
 /-- Every earlier positive divisor factor occurs in the later stage's
 literal quotient-coordinate product. -/
@@ -163,7 +164,7 @@ theorem cyclotomic_evalDvd_properProduct
   have selected : properCyclotomicFactor number coordinate =
       cyclotomic divisor := by
     unfold properCyclotomicFactor
-    rw [dif_pos ⟨coordinateLarge, coordinateDivides⟩]
+    rw [dite_eq_left ⟨coordinateLarge, coordinateDivides⟩]
     congr 1
     exact Divisor.divide_by_divisorQuotient (by omega0) divides
   rw [properCyclotomicProduct]
@@ -213,11 +214,11 @@ theorem cyclotomic_stageSpec :
           (properCyclotomicFactor stage index).normalize =
             properCyclotomicFactor stage index := by
         by_cases selected : 2 ≤ index.val ∧ index.val ∣ stage
-        · rw [properCyclotomicFactor, dif_pos selected]
+        · rw [properCyclotomicFactor, dite_eq_left selected]
           have quotientLt := quotientProper stage stagePositive index selected
           exact (Basic.cyclotomic_stageSpec (stage / index.val)
             (quotientPositive stage stagePositive index selected)).normalized
-        · rw [properCyclotomicFactor, dif_neg selected]
+        · rw [properCyclotomicFactor, dite_eq_right selected]
           exact Basic.DensePolynomial.normalize_constant_of_ne
             Fraction.Field.zero_ne_one.symm
       have factorNonzero (stage : Nat) (stagePositive : 0 < stage)
@@ -225,11 +226,11 @@ theorem cyclotomic_stageSpec :
           (index : Fin (stage + 1)) :
           (properCyclotomicFactor stage index).isZero = false := by
         by_cases selected : 2 ≤ index.val ∧ index.val ∣ stage
-        · rw [properCyclotomicFactor, dif_pos selected]
+        · rw [properCyclotomicFactor, dite_eq_left selected]
           have quotientLt := quotientProper stage stagePositive index selected
           exact (Basic.cyclotomic_stageSpec (stage / index.val)
             (quotientPositive stage stagePositive index selected)).nonzero
-        · rw [properCyclotomicFactor, dif_neg selected]
+        · rw [properCyclotomicFactor, dite_eq_right selected]
           exact Basic.DensePolynomial.isZero_false_of_eval_ne (x := 0) (by
             rw [Basic.DensePolynomial.eval_constant]
             exact Fraction.Field.zero_ne_one.symm)
@@ -243,8 +244,8 @@ theorem cyclotomic_stageSpec :
             2 ≤ first.val ∧ first.val ∣ stage
         · by_cases secondSelected :
               2 ≤ second.val ∧ second.val ∣ stage
-          · rw [properCyclotomicFactor, dif_pos firstSelected,
-              properCyclotomicFactor, dif_pos secondSelected]
+          · rw [properCyclotomicFactor, dite_eq_left firstSelected,
+              properCyclotomicFactor, dite_eq_left secondSelected]
             have firstPositive := quotientPositive stage stagePositive
               first firstSelected
             have secondPositive := quotientPositive stage stagePositive
@@ -276,16 +277,16 @@ theorem cyclotomic_stageSpec :
                 ((Basic.cyclotomic_stageSpec (stage / first.val)
                   firstPositive).earlierCoprime (stage / second.val)
                     secondPositive reverse)
-          · rw [properCyclotomicFactor, dif_pos firstSelected,
-              properCyclotomicFactor, dif_neg secondSelected]
+          · rw [properCyclotomicFactor, dite_eq_left firstSelected,
+              properCyclotomicFactor, dite_eq_right secondSelected]
             exact Rational.Divisibility.evalCoprime_one_right _
         · by_cases secondSelected :
               2 ≤ second.val ∧ second.val ∣ stage
-          · rw [properCyclotomicFactor, dif_neg firstSelected,
-              properCyclotomicFactor, dif_pos secondSelected]
+          · rw [properCyclotomicFactor, dite_eq_right firstSelected,
+              properCyclotomicFactor, dite_eq_left secondSelected]
             exact Rational.Divisibility.evalCoprime_one_left _
-          · rw [properCyclotomicFactor, dif_neg firstSelected,
-              properCyclotomicFactor, dif_neg secondSelected]
+          · rw [properCyclotomicFactor, dite_eq_right firstSelected,
+              properCyclotomicFactor, dite_eq_right secondSelected]
             exact Rational.Divisibility.evalCoprime_one_left _
       have factorsDividePower : ∀ index : Fin (previous + 2),
           Rational.Divisibility.EvalDvd (properCyclotomicFactor (previous + 1) index)
@@ -293,7 +294,7 @@ theorem cyclotomic_stageSpec :
         intro index
         by_cases selected :
             2 ≤ index.val ∧ index.val ∣ previous + 1
-        · rw [properCyclotomicFactor, dif_pos selected]
+        · rw [properCyclotomicFactor, dite_eq_left selected]
           let quotient := (previous + 1) / index.val
           have quotientPos : 0 < quotient :=
             quotientPositive (previous + 1) positive index selected
@@ -305,7 +306,7 @@ theorem cyclotomic_stageSpec :
             (Rational.Divisibility.evalDvd_right_of_factorization
               (Basic.cyclotomic_stageSpec quotient quotientPos).factorization)
           exact Rational.PowerMinusOne.powerMinusOne_evalDvd_of_dvd quotientDvd
-        · rw [properCyclotomicFactor, dif_neg selected]
+        · rw [properCyclotomicFactor, dite_eq_right selected]
           exact Rational.Divisibility.evalDvd_one _
       have properDividesPower :
           Rational.Divisibility.EvalDvd (properCyclotomicProduct (previous + 1))
@@ -369,7 +370,7 @@ theorem cyclotomic_stageSpec :
         · intro index
           by_cases selected :
               2 ≤ index.val ∧ index.val ∣ divisor
-          · rw [properCyclotomicFactor, dif_pos selected]
+          · rw [properCyclotomicFactor, dite_eq_left selected]
             have quotientPos := quotientPositive divisor divisorPositive
               index selected
             have quotientDvdDivisor := quotientDivides divisor index selected
@@ -379,7 +380,7 @@ theorem cyclotomic_stageSpec :
               index selected
             exact cyclotomic_evalDvd_properProduct quotientPos
               quotientDvdCurrent (by omega0)
-          · rw [properCyclotomicFactor, dif_neg selected]
+          · rw [properCyclotomicFactor, dite_eq_right selected]
             exact Rational.Divisibility.evalDvd_one _
         · exact factorsPairwise divisor divisorPositive
             (Nat.le_of_lt divisorProper)
@@ -472,10 +473,10 @@ theorem properCyclotomicFactor_nonzero (number : Nat)
     (positive : 0 < number) (index : Fin (number + 1)) :
     (properCyclotomicFactor number index).isZero = false := by
   by_cases selected : 2 ≤ index.val ∧ index.val ∣ number
-  · rw [properCyclotomicFactor, dif_pos selected]
+  · rw [properCyclotomicFactor, dite_eq_left selected]
     exact (cyclotomic_stageSpec (number / index.val)
       (Divisor.divisorQuotient_positive positive selected.2)).nonzero
-  · rw [properCyclotomicFactor, dif_neg selected]
+  · rw [properCyclotomicFactor, dite_eq_right selected]
     exact Basic.DensePolynomial.isZero_false_of_eval_ne (x := 0) (by
       rw [Basic.DensePolynomial.eval_constant]
       exact Fraction.Field.zero_ne_one.symm)
@@ -508,14 +509,14 @@ theorem cyclotomic_natDegree : ∀ number : Nat, 0 < number →
           · have selected : 2 ≤ index.val ∧ index.val ∣ previous + 1 :=
               ⟨large, divides⟩
             have indexNotOne : index.val ≠ 1 := by omega0
-            rw [if_pos rfl, properCyclotomicFactor, dif_pos selected,
+            rw [ite_eq_left rfl, properCyclotomicFactor, dite_eq_left selected,
               Basic.cyclotomic_natDegree ((previous + 1) / index.val)
                 (Divisor.divisorQuotient_positive positive divides),
               show Decide.natEquals index.val 1 = false by
                 exact Bool.Decide.bool_eq_false_of_not_eq_true _ (fun equal =>
                   indexNotOne
                     ((Decide.natEquals_eq_true index.val 1).1 equal)),
-              if_neg (by decide), Nat.add_zero]
+              ite_eq_right (by decide), Nat.add_zero]
             omega0
           · have indexPositive : 0 < index.val := by
               by_contra notPositive
@@ -529,11 +530,11 @@ theorem cyclotomic_natDegree : ∀ number : Nat, 0 < number →
             have indexOne : index.val = 1 := by omega0
             have notSelected : ¬(2 ≤ index.val ∧
                 index.val ∣ previous + 1) := by omega0
-            rw [if_pos rfl, properCyclotomicFactor, dif_neg notSelected,
+            rw [ite_eq_left rfl, properCyclotomicFactor, dite_eq_right notSelected,
               indexOne, Division.div_one,
               show Decide.natEquals 1 1 = true by
                 exact (Decide.natEquals_eq_true 1 1).2 rfl,
-              if_pos rfl]
+              ite_eq_left rfl]
             rw [Rational.Divisibility.natDegree_constant_one, Nat.zero_add]
         · have notSelected : ¬(2 ≤ index.val ∧
               index.val ∣ previous + 1) := fun selected =>
@@ -546,12 +547,12 @@ theorem cyclotomic_natDegree : ∀ number : Nat, 0 < number →
           rw [show Decide.divisibilityTest index.val (previous + 1) = false by
                 exact Bool.Decide.bool_eq_false_of_not_eq_true _ (fun truth =>
                   divides ((Decide.divisibilityTest_eq_true _ _).1 truth)),
-            if_neg (by decide), properCyclotomicFactor, dif_neg notSelected,
+            ite_eq_right (by decide), properCyclotomicFactor, dite_eq_right notSelected,
             show Decide.natEquals index.val 1 = false by
                 exact Bool.Decide.bool_eq_false_of_not_eq_true _ (fun equal =>
                   indexNotOne
                     ((Decide.natEquals_eq_true index.val 1).1 equal)),
-            if_neg (by decide)]
+            ite_eq_right (by decide)]
           rw [Rational.Divisibility.natDegree_constant_one, Nat.zero_add]
       have divisorSumSplit :
           Totient.Basic.divisorQuotientTotientSum (previous + 1) =
@@ -606,7 +607,7 @@ theorem cyclotomic_natDegree : ∀ number : Nat, 0 < number →
       rw [divisorSumSplit] at divisorDegreeTotal
       omega0
 termination_by number => number
-decreasing_by all_goals
+decreasing_by
   exact Division.div_lt_self (by omega0) (by omega0)
 
 end Purelib.NumberTheory.Cyclotomic.Basic
@@ -615,22 +616,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# The finite Goh--Wildberger spread-cyclotomic factorization
-
-This file completes Exercise 8.13 without roots, completed fields, or an
-infinite polynomial family.  Ordinary cyclotomic factors are constructed by
-finite monic long division over the constructive rationals.  Their integer
-coefficients are reduced through the formal quadratic relation
-`a^2 = t*a - 1`, and the resulting norm is evaluated at `t = 2 - 4s`.
-
-The sole exceptional norm is `Phi_1`, whose norm is `4s`; this supplies the
-one global factor `4` in the spread--Lucas identity.  Cancellation is done
-only over the constructive rationals, after which the resulting integer
-coefficient identity is transported to every explicitly supplied field,
-including finite characteristic.
--/
 
 namespace Purelib.NumberTheory.Cyclotomic.Basic.ExerciseEightThirteen.IntegerPolynomial
 
@@ -660,7 +645,7 @@ theorem
       Rational.FiniteProduct.productFin_zero]
     simp only [-eq_self, -iff_self, properCyclotomicFactor,
       Fin.val_last, Fin.val_castSucc]
-    rw [dif_neg (by omega0), dif_neg (by omega0)]
+    rw [dite_eq_right (by omega0), dite_eq_right (by omega0)]
     simp only [-eq_self, -iff_self, Basic.DensePolynomial.eval_mul,
       Basic.DensePolynomial.eval_constant, one_mul]
     rfl

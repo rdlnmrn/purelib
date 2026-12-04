@@ -5,9 +5,6 @@ import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficients.Primitive
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
@@ -81,8 +78,11 @@ theorem principalValue_eq (cached : Coefficient differential prepared) (nonzero 
     principalValue (parameter := parameter) retained primitive = cached.numerator * coefficientCache.val := by
   have pointNonzero : Primitives.point curve parameter ≠ 0 :=
     ExplicitField.pow_ne_zero_of_ne_zero nonzero _
-  rewrite [principalValue, ← retained.nonlogarithmic_split primitive _ pointNonzero,
-    cached.numerator_padded nonzero bound polynomial, coefficientCache.property, retained.eval]
+  rewrite [principalValue]
+  dsimp only []
+  rewrite (config := {transparency := .default})
+    [← retained.nonlogarithmic_split primitive _ pointNonzero,
+      cached.numerator_padded nonzero bound polynomial, coefficientCache.property, retained.eval]
   simp only [ExplicitField.div_eq_mul_inv]
   ring1
 

@@ -2,6 +2,7 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.Nat.Order
+import Purelib.Data.Nat.Induction
 
 import Purelib.Algebra.Field.Resource.Magnitude
 import Purelib.Data.Rat.Fraction.Basic
@@ -13,7 +14,6 @@ import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Resource.Magnitude
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Polynomial.Dense.Resource
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
@@ -27,6 +27,7 @@ open Purelib.Polynomial.Dense.Rational (NormalizedPolynomial)
 open Purelib
 
 open Purelib.Data.Rat
+open Purelib.Data.Nat
 
 open Purelib.Polynomial
 
@@ -65,8 +66,8 @@ private theorem
       candidate.coeffs.length ≤ max p.coeffs.length q.coeffs.length := by
   intro p q
   generalize degreeEquation : q.degreeCount = degree
-  induction degree using Nat.strong_induction_on generalizing p q with
-  | h degree inductionHypothesis =>
+  induction degree using Induction.strong generalizing p q with
+  | step degree inductionHypothesis =>
       intro candidate member
       rw [Basic.Sturm.signedRemainderChainWF_eq] at member
       split at member
@@ -134,17 +135,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
-
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -159,17 +149,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
 
 namespace Purelib.RootIsolation.Sturm.Normalized
 open Purelib.Algebra.Polynomial.DensePolynomial
@@ -200,8 +179,8 @@ private theorem
         (Magnitude.grow Fraction.Resource.Model.rationalModel bound
           (chainRoundSteps degreeLimit * (q.degreeCount + 1))) := by
   generalize degreeEquation : q.degreeCount = degree
-  induction degree using Nat.strong_induction_on generalizing p q bound with
-  | h degree inductionHypothesis =>
+  induction degree using Induction.strong generalizing p q bound with
+  | step degree inductionHypothesis =>
       intro candidate member
       rw [Basic.Sturm.signedRemainderChainWF_eq] at member
       split at member
@@ -324,17 +303,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
-
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -352,17 +320,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
-
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -379,17 +336,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
-
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -404,17 +350,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
 
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
@@ -436,17 +371,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
-
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -467,17 +391,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
-
 namespace Purelib.RootIsolation.Sturm.Normalized
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -487,17 +400,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
 
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial
@@ -531,17 +433,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
 
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial

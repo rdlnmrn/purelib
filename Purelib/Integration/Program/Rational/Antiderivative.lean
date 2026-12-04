@@ -1,7 +1,5 @@
 module
 
-import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 public import Purelib.Integration.Polynomial.Rational.Antiderivative
 public import Purelib.Integration.Program.Rational.Basic

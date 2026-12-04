@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -33,7 +32,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
@@ -46,6 +44,8 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -53,8 +53,6 @@ open Purelib
 open Purelib.Algebra
 
 open Purelib.Algebra.FiniteSum.Rational
-
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveArea.BasisCommonInterval
 
@@ -121,8 +119,6 @@ variable {cover : Cover data} {interval :
   {polynomials : RegularBasisPolynomials cap
     index box}
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
-
 variable {sample :
   PrimitiveSample
   interval regular polynomials}
@@ -185,7 +181,7 @@ theorem Block.pullback_refinement_uniform (before : Block sample coefficients co
   have widthPower := (Arithmetic.pow_le_pow_direct (Arithmetic.sub_nonneg_direct
     interval.ordered) width 4).trans_eq (_root_.one_pow _)
   have nonnegative := Arithmetic.mul_nonneg_direct
-    (Geometric.Basic.quarterRadius_nonneg
+    (quarterRadius_nonneg
       (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Coordinate) ≤ 16)
         (Arithmetic.sq_nonneg_direct (BasisSourceCovers.primitiveSlope covers + 1))) coarse)
     (Arithmetic.sq_nonneg_direct (coefficientNormSq coefficients))

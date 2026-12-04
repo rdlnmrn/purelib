@@ -14,7 +14,6 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.List
 

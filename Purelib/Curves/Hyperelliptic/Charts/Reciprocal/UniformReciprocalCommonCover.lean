@@ -14,7 +14,6 @@ import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Init.Data.List.Lemmas
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Order.Basic
 

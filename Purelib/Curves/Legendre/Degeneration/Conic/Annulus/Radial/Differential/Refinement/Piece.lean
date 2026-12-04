@@ -2,14 +2,12 @@ module
 
 import Purelib.Data.Rat.Interval.Bisection
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Tangent
-import Purelib.Polynomial.Dense.Gaussian.Basic
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Split
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
-import Purelib.Data.List.Append
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity

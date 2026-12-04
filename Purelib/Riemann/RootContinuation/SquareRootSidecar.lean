@@ -205,9 +205,9 @@ open Purelib.Data in
     (isolated parameter sheet).2.parameter = parameter := by
   unfold isolated
   by_cases nonzero : parameter ≠ 0
-  · rw [dif_pos nonzero]
+  · rw [dite_eq_left nonzero]
     rfl
-  · rw [dif_neg nonzero]
+  · rw [dite_eq_right nonzero]
     exact (Decidable.of_not_not nonzero).symm
 
 open Purelib.Approximation in

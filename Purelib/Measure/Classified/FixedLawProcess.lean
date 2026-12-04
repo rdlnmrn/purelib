@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Bound.Schedule
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Bound.Process
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Classified.Distribution
@@ -139,7 +139,7 @@ open Purelib in
 def runRequests {α : Type} {distribution : Distribution α}
     {event : α → Bool}
     (process : Measure.ClassificationProcess distribution event)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) : process.State :=
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) : process.State :=
   process.toBoundProcess.runRequests state requests
 
 open Purelib in
@@ -148,7 +148,7 @@ open Purelib.Data.Rat in
 def runRequestsApproximation {α : Type}
     {distribution : Distribution α} {event : α → Bool}
     (process : Measure.ClassificationProcess distribution event)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) : Fraction.Rational :=
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) : Fraction.Rational :=
   process.toBoundProcess.runRequestsApproximation state requests
 
 open Purelib
@@ -156,8 +156,8 @@ open Purelib
 theorem runRequests_unresolved_probability_lt_of_mem {α : Type}
     {distribution : Distribution α} {event : α → Bool}
     (process : Measure.ClassificationProcess distribution event)
-    (state : process.State) (requests : List Approximation.AccuracyRequest)
-    (request : Approximation.AccuracyRequest) (member : request ∈ requests) :
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest)
+    (request : Data.Rat.AccuracyRequest) (member : request ∈ requests) :
     distribution.probability
         (unresolvedStatusEvent
           (process.status (process.runRequests state requests))) <
@@ -175,8 +175,8 @@ probability. -/
 theorem runRequests_probability_close_to_approximation_of_mem {α : Type}
     {distribution : Distribution α} {event : α → Bool}
     (process : Measure.ClassificationProcess distribution event)
-    (state : process.State) (requests : List Approximation.AccuracyRequest)
-    (request : Approximation.AccuracyRequest) (member : request ∈ requests) :
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest)
+    (request : Data.Rat.AccuracyRequest) (member : request ∈ requests) :
     distribution.probability event -
           process.runRequestsApproximation state requests <
         request.tolerance ∧

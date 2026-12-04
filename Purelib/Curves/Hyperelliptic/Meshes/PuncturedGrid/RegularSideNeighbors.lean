@@ -18,7 +18,6 @@ public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 public import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

@@ -8,7 +8,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
 import Purelib.LinearAlgebra.Matrix.Inverse.ExactPivotInverse
-import Purelib.LinearAlgebra.Matrix.Blocks
 
 open Purelib
 
@@ -76,9 +75,9 @@ theorem reverse_inverse {size
     column)]
   apply equal.trans
   by_cases same : row = column
-  · simp only [if_pos same, one_mul, -eq_self, -iff_self]
+  · simp only [ite_eq_left same, one_mul, -eq_self, -iff_self]
     rfl
-  · simp only [if_neg same, zero_mul, -eq_self, -iff_self]
+  · simp only [ite_eq_right same, zero_mul, -eq_self, -iff_self]
     rfl
 
 end Purelib.LinearAlgebra.Matrix.Inverse.SquareInverseCancellation

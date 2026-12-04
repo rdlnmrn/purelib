@@ -159,7 +159,7 @@ def observed := translatedRecipe.ball
 
 /-- The observed numerical ball is exactly center one with radius zero. -/
 theorem observed_value : (observed.run
-  program.stage).value = .ok ⟨1, 0⟩ := by decide +kernel
+  program.stage).value = .ok ⟨1, 0⟩ := rfl
 
 /-- The generated observation trace replays to the same exact ball. -/
 theorem replay_generated :

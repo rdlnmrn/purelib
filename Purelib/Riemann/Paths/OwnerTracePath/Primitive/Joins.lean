@@ -2,7 +2,7 @@ module
 
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Append
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
@@ -13,6 +13,7 @@ import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original moving observations with both actual endpoint joins
 
 One new observation at each outer Point Owner is attached to the exact
@@ -27,7 +28,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction

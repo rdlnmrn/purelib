@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Binomial
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.FiniteSum.Prefix
 
 import Purelib.Tactic.QuotientFreeOmega

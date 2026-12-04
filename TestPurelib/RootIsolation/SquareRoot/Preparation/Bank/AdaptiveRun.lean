@@ -2,12 +2,11 @@ module
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.System.IO
 import Purelib.Data.String.Basic
-public import Purelib.Data.List.ToString
+public import Init.Data.ToString.Extra
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -22,16 +21,11 @@ public import Purelib.Data.Task.Parallel
 import Init.Prelude
 import Init.System.IO
 import Init.System.IOError
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.GroupWithZero.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -43,7 +37,7 @@ import Purelib.Riemann.Paths.PreparedClearPathModels
 
 set_option backward.match.sparseCases false
 
-open scoped Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List
 
 open Purelib.Data.Gaussian
 
@@ -226,7 +220,9 @@ Every selected bank retains its original owner, requested diameter, minimum dept
     jobs.2.2.1.banks.head.prepared.stepCount, jobs.2.2.2.banks.head.prepared.stepCount]
   unless depths = [4, 5, 6, 7] ∧ cells = [16, 32, 64, 128] do
     throw (IO.userError "parallel bank selection changed ordered depths or meshes")
-  Purelib.System.IO.println s!"four independent banks: ordered depths={depths}; cells={cells}; passed"
+  let depthText := Purelib.Data.String.intercalate ", " (depths.map toString)
+  let cellText := Purelib.Data.String.intercalate ", " (cells.map toString)
+  Purelib.System.IO.println s!"four independent banks: ordered depths=[{depthText}]; cells=[{cellText}]; passed"
 
 end AdaptivePreparedBanksHarness
 

@@ -21,7 +21,6 @@ import Purelib.Riemann.Paths.PreparedSubdivisionTrace
 import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
 import Purelib.RootIsolation.State.Raw
 
-import Purelib.Riemann.RootContinuation.PreparedNewtonPairedSideRoots
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -29,7 +28,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Branches.ClearSheetContinuation
 
 @[expose] public section
@@ -82,7 +80,8 @@ theorem ownerPath_vertices (side :
   PairedBoundarySide request other segment within owner sheet) :
     side.ownerPath.vertices = PreparedSubdivisionTrace.PreparedTraceBudget.traceVertices segment firstEndpoint
       side.covered.subdivision.requests := by
-  rw [PreparedNewtonPairedSide.PairedBoundarySide.ownerPath, OwnerTracePath.OwnerPath.castEndpoints_vertices]
+  rw (config := {transparency := .default})
+    [PreparedNewtonPairedSide.PairedBoundarySide.ownerPath, OwnerTracePath.OwnerPath.castEndpoints_vertices]
   exact PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath_vertices side.traceBudget side.covered.subdivision
     side.traceFits
 

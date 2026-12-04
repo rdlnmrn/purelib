@@ -17,9 +17,7 @@ public import Purelib.Polynomial.Winding.Box.Region.Selection
 import Purelib.Polynomial.Winding.Box.Region.Sum
 public import Purelib.RootIsolation.Exact.Extraction
 public import Purelib.RootIsolation.Exact.State
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RootIsolation.Track.Separation.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic

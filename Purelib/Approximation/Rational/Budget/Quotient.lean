@@ -8,7 +8,6 @@ public import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -65,15 +64,6 @@ end Purelib.Approximation.Rational.Budget.Quotient
 end
 
 @[expose] public section
-
-/-!
-# Riemann compatibility facade for finite quotient variation
-
-The constructive Gaussian-rational estimates now live in the arithmetic core,
-where progressive division can use them without importing the Riemann layer.
-These declarations preserve the established Riemann names for downstream
-modules without duplicating their proof bodies.
--/
 
 namespace Purelib.Approximation.Rational.Budget.Quotient
 

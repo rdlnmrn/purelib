@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Append
 
@@ -12,7 +11,6 @@ import Purelib.Data.List.Map
 import Purelib.Polynomial.Dense.Gaussian.Split.Lattice
 public import Purelib.Topology.Knot.Braid.Polynomial.Exact.Elementary
 import Purelib.Topology.Knot.Braid.Polynomial.Exact.Vertices
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Tactic.QuotientFreeOmega
@@ -141,33 +139,102 @@ theorem wordOwnerTrack_nonempty {strands : Nat}
         inductionHypothesis]
       rfl
 
+/-- Every polynomial of the canonical word vertex excursion is monic of degree equal to the strand count. -/
+theorem wordVertices_monic {strands : Nat} (word : Braid.Word strands) :
+    ∀ polynomial ∈ (wordVertices word).map Vertex.polynomial,
+      polynomial.natDegree = strands ∧ polynomial.leadingCoeff = 1 := by
+  intro polynomial membership
+  have membership := Map.mem_map.mp membership
+  obtain ⟨vertex, _, rfl⟩ := membership
+  exact ⟨Vertex.polynomial_natDegree vertex, Vertex.polynomial_leadingCoeff vertex⟩
+
+/-- The canonical word coefficient excursion begins and ends at the same base polynomial. -/
+theorem wordVertices_closed {strands : Nat} (word : Braid.Word strands) :
+    ((wordVertices word).map Vertex.polynomial).head? =
+      ((wordVertices word).map Vertex.polynomial).getLast? := by
+  have lastCoefficient : ∀ (retained : Braid.Word strands), retained ≠ [] →
+      ((retained.flatMap excursionVertices).map Vertex.polynomial).getLast? =
+        some (Vertices.baseVertex strands).polynomial := by
+    intro retained nonempty
+    induction retained with
+    | nil => exact False.elim (nonempty rfl)
+    | cons generator remaining ih =>
+        change ((excursionVertices generator ++ remaining.flatMap excursionVertices).map
+          Vertex.polynomial).getLast? = _
+        rw [List.Map.map_append]
+        cases remaining with
+        | nil => rfl
+        | cons next tail =>
+            rw [List.Append.getLast_append_nonempty _ (by
+              change (_ :: _) ≠ []
+              intro impossible
+              cases impossible)]
+            exact ih (by intro impossible; cases impossible)
+  cases word with
+  | nil => rfl
+  | cons generator remaining =>
+      change some (Vertices.baseVertex strands).polynomial =
+        ([(Vertices.baseVertex strands).polynomial] ++
+          (((generator :: remaining).flatMap excursionVertices).map Vertex.polynomial)).getLast?
+      rw [List.Append.getLast_append_nonempty _ (by
+        change (_ :: _) ≠ []
+        intro impossible
+        cases impossible)]
+      exact (lastCoefficient _ (by intro impossible; cases impossible)).symm
+
 set_option genInjectivity false in
 /-- A completely explicit rational polynomial loop realizing a finite Artin word. Every coefficient row is computed from
 a pairwise-distinct root table, and the persistent owner transport is executable.
 
-The displayed word determines the original excursion order, coefficient list and endpoint permutation. Defaults retain
-those computed tables and persistent owner tracks rather than substituting another realization. -/
+The displayed word determines the original excursion order, coefficient list and endpoint permutation, together with
+monicity, closure, and root-track endpoint certificates. -/
 structure RealizedLoop {strands : Nat} (word : Braid.Word
   strands) where
-  /-- Retained exact lattice vertices, defaulting to the original computed word excursions. -/ vertices : List
-    (Lattice.Vertex strands) := wordVertices word
-  /-- Retained coefficient list, defaulting to the polynomial reading of those lattice vertices. -/ coefficientVertices
-    : List ExactPolynomialLoops.GaussianPolynomial :=
-    vertices.map Vertex.polynomial
-  /-- Retained executable owner transport, defaulting to the original word permutation. -/ ownerTransport :
-    Data.Fin.Bijection strands strands :=
-    word.permutation
-  /-- Retained persistent-owner lattice tracks, defaulting to the original computed word tracks. -/ ownerTracks : Fin
-    strands → List GaussianInt.LatticePoint := wordOwnerTrack
-    word
-  /-- Retained extracted signed word, defaulting to the original input word. -/ extractedWord : Braid.Word strands :=
-    word
+  /-- Retained exact lattice vertices. -/ vertices : List
+    (Lattice.Vertex strands)
+  /-- Retained coefficient list. -/ coefficientVertices
+    : List ExactPolynomialLoops.GaussianPolynomial
+  /-- Retained executable owner transport. -/ ownerTransport :
+    Data.Fin.Bijection strands strands
+  /-- Retained persistent-owner lattice tracks. -/ ownerTracks : Fin
+    strands → List GaussianInt.LatticePoint
+  /-- Retained extracted signed word. -/ extractedWord : Braid.Word strands
+  /-- The coefficient vertices are the exact split polynomials of the retained lattice vertices. -/
+    coefficients_eq : coefficientVertices = vertices.map Vertex.polynomial
+  /-- Every coefficient vertex is monic of degree equal to the strand count. -/
+    vertices_monic : ∀ polynomial ∈ coefficientVertices,
+      polynomial.natDegree = strands ∧ polynomial.leadingCoeff = 1
+  /-- The coefficient loop starts and ends at the same base polynomial. -/
+    closed : coefficientVertices.head? = coefficientVertices.getLast?
+  /-- The extracted word matches the requested word. -/
+    extractedWord_eq : extractedWord = word
+  /-- The owner transport matches the word's executable permutation. -/
+    ownerTransport_eq : ownerTransport = word.permutation
+  /-- Every persistent owner track starts at its original base root. -/
+    ownerTrack_start : ∀ startPosition : Fin strands,
+      (ownerTracks startPosition).head? = some (Vertices.baseRoot startPosition)
+  /-- Every persistent owner track ends at its transported base root. -/
+    ownerTrack_finish : ∀ startPosition : Fin strands,
+      (ownerTracks startPosition).getLast? =
+        some (Vertices.baseRoot (ownerTransport.forward startPosition))
 
 constructive_injectivity RealizedLoop
 
 /-- Build the canonical exact coefficient loop and owner tracks for the supplied original finite word. -/
 @[expose] def realizeWord {strands : Nat} (word : Braid.Word
-  strands) : RealizedLoop word := {}
+  strands) : RealizedLoop word where
+  vertices := wordVertices word
+  coefficientVertices := (wordVertices word).map Vertex.polynomial
+  ownerTransport := word.permutation
+  ownerTracks := wordOwnerTrack word
+  extractedWord := word
+  coefficients_eq := rfl
+  vertices_monic := wordVertices_monic word
+  closed := wordVertices_closed word
+  extractedWord_eq := rfl
+  ownerTransport_eq := rfl
+  ownerTrack_start := wordOwnerTrack_head word
+  ownerTrack_finish := wordOwnerTrack_finish word
 
 /-- The canonical realization retains the original computed vertex excursions. -/
 @[simp] theorem realizeWord_vertices {strands : Nat} (word :

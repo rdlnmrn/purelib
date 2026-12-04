@@ -8,7 +8,6 @@ import Purelib.Curves.Legendre.Paths
 import Purelib.Data.Gaussian.Coordinates.Rotation
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Fin.Bijection.Transposition
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Topology.Knot.Braid.Basic
 
 /-!
@@ -62,31 +61,31 @@ theorem generator_eq_of_positive_slopes {start finish : Gaussian} {segment : Axi
   unfold generator
   dsimp only
   by_cases leftHeight : 0 < (Rotation.rotate first (segment.pointAt left.val)).im + first * reading
-  · rewrite [if_pos leftHeight, if_pos (height.mp leftHeight)]
+  · rewrite [ite_eq_left leftHeight, ite_eq_left (height.mp leftHeight)]
     by_cases leftVelocity : 0 < segment.projectionVelocity first
-    · rewrite [if_pos leftVelocity, if_pos (velocity.mp leftVelocity)]
+    · rewrite [ite_eq_left leftVelocity, ite_eq_left (velocity.mp leftVelocity)]
       rfl
-    · rewrite [if_neg leftVelocity, if_neg (fun positive => leftVelocity (velocity.mpr positive))]
+    · rewrite [ite_eq_right leftVelocity, ite_eq_right (fun positive => leftVelocity (velocity.mpr positive))]
       rfl
-  · rewrite [if_neg leftHeight, if_neg (fun positive => leftHeight (height.mpr positive))]
+  · rewrite [ite_eq_right leftHeight, ite_eq_right (fun positive => leftHeight (height.mpr positive))]
     by_cases leftVelocity : 0 < segment.projectionVelocity first
-    · rewrite [if_pos leftVelocity, if_pos (velocity.mp leftVelocity)]
+    · rewrite [ite_eq_left leftVelocity, ite_eq_left (velocity.mp leftVelocity)]
       rfl
-    · rewrite [if_neg leftVelocity, if_neg (fun positive => leftVelocity (velocity.mpr positive))]
+    · rewrite [ite_eq_right leftVelocity, ite_eq_right (fun positive => leftVelocity (velocity.mpr positive))]
       rfl
 
 /-- A zero event computes the original lower adjacent generator index. -/
 theorem generator_index_zero {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
     (collision : ProjectionCollision segment slope 0) : collision.generator.index = 0 := by
   unfold generator
-  rewrite [if_pos rfl]
+  rewrite [ite_eq_left rfl]
   rfl
 
 /-- A one event computes the original upper adjacent generator index. -/
 theorem generator_index_one {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
     (collision : ProjectionCollision segment slope 1) : collision.generator.index = 1 := by
   unfold generator
-  rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)]
+  rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)]
   rfl
 
 /-- Positive projection velocity swaps the actual original endpoint branch orders at the identified fixed reading.
@@ -120,11 +119,11 @@ theorem crossingWindow_orders_of_velocity_pos {start finish : Gaussian} {segment
   dsimp only
   rcases fixed with zero | one
   · subst reading
-    rewrite [if_pos rfl]
+    rewrite [ite_eq_left rfl]
     exact ⟨branchOrder_of_negative _ _ before,
       branchOrder_of_between _ _ after (upper.2.trans_lt (by decide : (0 + 1 / 4 : Coordinate) < 1))⟩
   · subst reading
-    rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)]
+    rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)]
     exact ⟨branchOrder_of_between _ _ ((by decide : (0 : Coordinate) < 1 - 1 / 4).trans_le lower.1) before,
       branchOrder_of_above_one _ _ after⟩
 
@@ -158,11 +157,11 @@ theorem crossingWindow_orders_of_velocity_neg {start finish : Gaussian} {segment
   dsimp only
   rcases fixed with zero | one
   · subst reading
-    rewrite [if_pos rfl]
+    rewrite [ite_eq_left rfl]
     exact ⟨branchOrder_of_between _ _ before (lower.2.trans_lt (by decide : (0 + 1 / 4 : Coordinate) < 1)),
       branchOrder_of_negative _ _ after⟩
   · subst reading
-    rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)]
+    rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)]
     exact ⟨branchOrder_of_above_one _ _ before,
       branchOrder_of_between _ _ ((by decide : (0 : Coordinate) < 1 - 1 / 4).trans_le upper.1) after⟩
 
@@ -190,11 +189,11 @@ theorem crossingWindow_orders_permutation {start finish : Gaussian} {segment : A
     dsimp only at orders
     rcases fixed with atZero | atOne
     · subst reading
-      rewrite [if_pos rfl] at orders
+      rewrite [ite_eq_left rfl] at orders
       rewrite [orders.1, orders.2]
       rfl
     · subst reading
-      rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)] at orders
+      rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)] at orders
       rewrite [orders.1, orders.2]
       change position = Transposition.swapIndices 1 2 (Transposition.swapIndices 1 2 position)
       exact (Transposition.swapIndices_involutive _ _ _).symm
@@ -204,12 +203,12 @@ theorem crossingWindow_orders_permutation {start finish : Gaussian} {segment : A
     dsimp only at orders
     rcases fixed with atZero | atOne
     · subst reading
-      rewrite [if_pos rfl] at orders
+      rewrite [ite_eq_left rfl] at orders
       rewrite [orders.1, orders.2]
       change position = Transposition.swapIndices 0 1 (Transposition.swapIndices 0 1 position)
       exact (Transposition.swapIndices_involutive _ _ _).symm
     · subst reading
-      rewrite [if_neg (by decide : (1 : Coordinate) ≠ 0)] at orders
+      rewrite [ite_eq_right (by decide : (1 : Coordinate) ≠ 0)] at orders
       rewrite [orders.1, orders.2]
       rfl
 

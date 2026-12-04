@@ -6,7 +6,6 @@ import Purelib.Measure.Weighted.Basic
 public import Purelib.Measure.Weighted.Event
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -13,7 +13,6 @@ import Purelib.Measure.CCL.EncodedPrefix.Law
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Median.Basic
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Quantile.Stability
@@ -29,7 +28,6 @@ import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.CCL.Encoding.Cylinder.Projective (ProjectiveRealizes)
 open Purelib.Data.GaussianInt.Fraction.Basic (SourceEncodingEncoderFracAlias)
@@ -45,7 +43,7 @@ pushforward theorem at a displayed rational quantile level; no limiting law,
 infimum, or completed real value is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure.CCL.EncodedPrefix
 namespace PrefixFamilyProcess

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Polynomial.Multivariate.Evaluation
-import Mathlib.Algebra.Group.Defs
 
 /-!
 # Renaming finite polynomial variables

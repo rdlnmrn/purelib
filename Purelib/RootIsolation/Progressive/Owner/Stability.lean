@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.OfFn.Basic
 
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Stability
 public import Purelib.Data.Rat.List.Minimum
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table

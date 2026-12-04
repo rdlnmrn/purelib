@@ -16,10 +16,8 @@ import Purelib.RootIsolation.Curve.Event.Profile.Complete.Denominator
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Family.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.SignTest
 import Purelib.Data.Rat.SignTest.Equality
@@ -27,17 +25,14 @@ import Purelib.Geometry.Projective.Hermitian.Basic
 import Purelib.Geometry.Projective.Hermitian.Chart.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
-import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Boundary.Event.Basic
 import Purelib.RootIsolation.Curve.Boundary.Profile.Boundary
 import Purelib.RootIsolation.Curve.Chart.Analysis
-import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 

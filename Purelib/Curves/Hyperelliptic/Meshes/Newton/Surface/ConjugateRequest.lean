@@ -20,7 +20,6 @@ import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 public import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Topology.NewtonObservationSurfaceBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainConjugateClippedRequest
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -31,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

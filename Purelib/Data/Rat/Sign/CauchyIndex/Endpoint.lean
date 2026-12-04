@@ -39,16 +39,16 @@ public theorem sign_leftEndpointIndex2_ofCoordinate
       leftEndpointIndex2 P₀ Q₀ P₁ Q₁ := by
   by_cases QZero : Q₀ = 0
   · subst Q₀
-    rw [leftEndpointIndex2, if_pos rfl,
+    rw [leftEndpointIndex2, ite_eq_left rfl,
       FiniteSign.leftEndpointIndex2,
-      FiniteSign.ofCoordinate_zero, if_pos rfl,
+      FiniteSign.ofCoordinate_zero, ite_eq_left rfl,
       ← FiniteSign.ofCoordinate_mul, FiniteSign.value_ofCoordinate]
   · have signNonzero :
         FiniteSign.ofCoordinate Q₀ ≠ FiniteSign.zero := by
       intro equal
       exact QZero (FiniteSign.ofCoordinate_eq_zero_iff.mp equal)
-    rw [leftEndpointIndex2, if_neg QZero,
-      FiniteSign.leftEndpointIndex2, if_neg signNonzero]
+    rw [leftEndpointIndex2, ite_eq_right QZero,
+      FiniteSign.leftEndpointIndex2, ite_eq_right signNonzero]
 
 /-- The finite-sign product correction agrees with the rational sign jump from one to the triple product.
 

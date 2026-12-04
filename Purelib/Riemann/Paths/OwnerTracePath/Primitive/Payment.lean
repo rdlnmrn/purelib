@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # Count-paid stationary observations on the actual original owner path
@@ -25,7 +24,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerPath.Primitive
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Rational.Budget
 open Purelib.Data.Gaussian

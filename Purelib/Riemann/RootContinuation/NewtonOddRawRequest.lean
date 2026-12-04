@@ -28,12 +28,10 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.RootContinuation.NewtonHomogeneousAnnularRequest
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionBankCompatibility
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests

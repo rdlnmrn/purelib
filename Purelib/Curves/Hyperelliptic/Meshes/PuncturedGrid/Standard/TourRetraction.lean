@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
@@ -82,7 +81,7 @@ theorem originalEdge_on_cutPatch (lifted : Meshes.LiftedPuncturedGrid base)
   have coverage := SewingForest.originalEdges_coverage lifted.cutForest
   rewrite [lifted.cutPolygon.equation, Flatten.flatMap_cons] at coverage
   dsimp only [List.flatMap, List.map_nil, List.flatten] at coverage
-  rewrite [Append.append_nil] at coverage
+  rewrite (config := {transparency := .default}) [Append.append_nil] at coverage
   exact (Permutation.mem_iff coverage edge).mpr member
 
 /-- Build the canonical boundary retraction from the actual retained sewing patch. -/

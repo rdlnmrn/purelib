@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Binomial.Parity
 import Purelib.Algebra.NatCast
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Algebra.Quadratic.Pair.Basic
@@ -13,7 +12,6 @@ public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Chebyshev
 
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 import Purelib.Tactic.Ring

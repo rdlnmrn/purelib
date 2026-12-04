@@ -1,12 +1,6 @@
 module
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
-meta import Lean.Meta.Basic
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
-import Purelib.Measure.Content.Density.Witness
 public import Purelib.Measure.Content.Equivalence
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Operations
@@ -17,7 +11,6 @@ import Purelib.Measure.Weighted.Integral
 public import Purelib.Measure.Weighted.Payload
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section

@@ -17,7 +17,7 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
 public import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 
-@[expose] public section
+public section
 
 /-!
 # Exterior and branch-hole boundary of the actual two-sheet mesh

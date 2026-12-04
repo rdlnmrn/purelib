@@ -8,13 +8,11 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 public import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 public section
 
@@ -115,7 +113,10 @@ theorem dyadicIncrements_sub_constant (value : Fraction.Rational → Basic.Canon
   | zero =>
       change [(value last - constant) - (value first - constant)] = [value last - value first]
       rw [show (value last - constant) - (value first - constant) = value last - value first by ring1]
-  | succ depth ih => rw [DyadicPrimitivePaths.dyadicIncrements, DyadicPrimitivePaths.dyadicIncrements, ih, ih]
+  | succ depth ih =>
+      rw [DyadicPrimitivePaths.dyadicIncrements, DyadicPrimitivePaths.dyadicIncrements]
+      dsimp only
+      rw [ih, ih]
 
 /-- Tracing the dyadic increments from the original first value recovers their finite dyadic area. -/
 theorem traceArea_dyadicIncrements (value : Fraction.Rational → Basic.Canonical) (depth : Nat) (first last :

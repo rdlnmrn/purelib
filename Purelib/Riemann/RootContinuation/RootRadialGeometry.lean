@@ -16,7 +16,6 @@ import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Topology.Mesh.CoordinateTriangulation
 public import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Membership
 

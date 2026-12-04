@@ -32,17 +32,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 import Purelib.Polynomial.Geometry.Grid.Walks
+import Purelib.Polynomial.Geometry.Grid.Walks.Endpoints
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedSegmentSources
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexEdges
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.CompleteGroups
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -62,7 +61,6 @@ import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularExteriorBoundary
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -135,14 +133,6 @@ open Purelib.Riemann.Integration.RectangularSharedPrimitives renaming SharedPrim
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteEndpoints
 
-/-- The endpoints of every actual retained grid edge are distinct. -/
-private theorem edge_endpoints_ne {first last : Data.Gaussian.Basic.Canonical} (edge : Walks.Edge base.bank.grid first
-  last) : first ≠ last := by
-  induction edge with
-  | horizontal interval _ _ _ => exact fun equal => interval.ordered.ne (congrArg Data.Gaussian.Basic.re equal)
-  | vertical interval _ _ _ => exact fun equal => interval.ordered.ne (congrArg Data.Gaussian.Basic.im equal)
-  | reverse edge ih => exact Ne.symm ih
-
 /-- Equal points on a nondegenerate original segment have equal rational parameters. -/
 private theorem pointAt_parameter_eq {ambient : Rational.Box} {first last :
   Data.Gaussian.Basic.Canonical}
@@ -167,8 +157,7 @@ theorem routeForward_at_vertex (piece : RootedWords.LiftedFragment axes domains 
     (moving : piece.last ≠ piece.first) (atStart : Bool)
     (equal : piece.first = if atStart then piece.fragment.source.start else piece.fragment.source.finish) :
     (RouteWords.routeForward piece) = atStart := by
-  have distinct := edge_endpoints_ne
-    piece.fragment.source.edge
+  have distinct := piece.fragment.source.edge.endpoints_ne
   cases atStart with
   | true =>
       have parameter : piece.fragment.source.first.parameter = 0 :=

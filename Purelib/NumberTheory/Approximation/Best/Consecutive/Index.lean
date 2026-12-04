@@ -2,7 +2,6 @@ module
 import Purelib.Data.Nat.Order
 import Purelib.Data.GaussianInt.Norm.Bounds
 import Purelib.Algebra.NatCast
-import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.GaussianInt.Division.Nearest
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
@@ -24,9 +23,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.NumberTheory.Approximation.Best.Basic
 public import Purelib.NumberTheory.Approximation.Best.Consecutive.Basic
 import Purelib.NumberTheory.Approximation.Best.Error
-import Purelib.NumberTheory.Approximation.Best.Search
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Conjugate
 import Purelib.Tactic.Ring

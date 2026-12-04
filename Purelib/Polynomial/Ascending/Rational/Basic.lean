@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 
@@ -45,6 +44,9 @@ end
 @[expose] def indeterminate : CoefficientPolynomial := ⟨[0, 1]⟩
 /-- Represent a rational constant by its singleton coefficient list. -/
 @[expose] def constant (value : Fraction.Rational) : CoefficientPolynomial := ⟨[value]⟩
+
+/-- Retain an affine parameter polynomial with its original constant and linear coefficient entries. -/
+@[expose] def linear (origin slope : Fraction.Rational) : CoefficientPolynomial := ⟨[origin, slope]⟩
 
 /-- Add ascending coefficient lists, retaining any unmatched tail.
 

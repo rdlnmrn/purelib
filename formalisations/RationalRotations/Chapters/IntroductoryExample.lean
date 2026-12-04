@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.ExplicitOrder.Sign
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rotations.Spread
@@ -102,7 +101,7 @@ theorem halfSpread_value :
   change axis.quadrance / proportion.toProportion.norm = (7 : Fraction.Rational) / 9
   rw [axis_quadrance,
     proportion_norm]
-  decide
+  decide +kernel
 
 /-- The displayed rotation matrix has trace −1/9. -/
 theorem trace_value : Matrix3.trace displayed = (-1 :

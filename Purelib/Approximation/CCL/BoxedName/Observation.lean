@@ -2,7 +2,7 @@ module
 public import Purelib.Approximation.Rational.Budget.Square
 public import Purelib.Approximation.Observation.Schedule
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Observation.Basic
 import Purelib.Approximation.Observation.Process
 import Purelib.Data.CCL.Name.Boxed.Basic
@@ -97,14 +97,14 @@ def toObservation (name : Process.ProgressiveName) :
 state. -/
 def runAccuracyRequests (name : Process.ProgressiveName)
   (state : name.State)
-    (requests : List Approximation.AccuracyRequest) : name.State :=
+    (requests : List Data.Rat.AccuracyRequest) : name.State :=
   (toObservation name).runRequests state requests
 
 /-- Candidates at the end of a displayed finite CCL request batch meet every tolerance that occurred in that batch. -/
 theorem runAccuracyRequests_pairwise_lt_of_mem
     (name : Process.ProgressiveName) (state : name.State)
-    (requests : List Approximation.AccuracyRequest)
-    (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest)
+    (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) {left right : Canonical}
     (leftPossible :
       (name.certificate ((runAccuracyRequests name state
@@ -119,7 +119,7 @@ theorem runAccuracyRequests_pairwise_lt_of_mem
 /-- The explicit witness after a finite CCL request batch remains possible at the distinguished initial certificate. -/
 theorem runAccuracyRequests_witness_possible_initial
     (name : Process.ProgressiveName) (state : name.State)
-    (requests : List Approximation.AccuracyRequest) :
+    (requests : List Data.Rat.AccuracyRequest) :
     (name.certificate name.initial).Possible
       (name.certificate
         ((runAccuracyRequests name state requests))).witness := by

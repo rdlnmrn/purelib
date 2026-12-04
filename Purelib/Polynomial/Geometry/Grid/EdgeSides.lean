@@ -1,5 +1,4 @@
 module
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Gaussian.Basic

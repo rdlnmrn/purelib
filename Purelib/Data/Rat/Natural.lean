@@ -7,7 +7,7 @@ public import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite integration, an algebraic FTC, and polynomial ODE certificates

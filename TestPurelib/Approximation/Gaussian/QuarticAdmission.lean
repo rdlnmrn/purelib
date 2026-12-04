@@ -1,8 +1,9 @@
 module
+
+public import scripts.checkpoint.RootRefinement
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 
 import scripts.checkpoint.CoherentRootSamples
-import Purelib.Approximation.Gaussian.Sequence.SamplePrefix.Addition
 import Purelib.System.FilePath
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.Nat.Order
@@ -591,7 +592,8 @@ are retained. Original process trajectories compute the primitive sample
 indices. Saved state entries feed the production algebraic sum cache and the
 exact original named observations through checked execution views.
 -/
-public def checkCachedRequests (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
+public def checkCachedRequests (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (savedOnly interrupt : Bool) : IO Unit := do
   let first := agreement.compare 0 1 1 (by decide)
   let retry := agreement.compare 1 0 1 (by decide)
   let lastLeft := max first.leftIndex retry.leftIndex
@@ -605,7 +607,8 @@ public def checkCachedRequests (directory : System.FilePath) (savedOnly interrup
       afterSave := if interrupt then
         throw (IO.userError "interruption after original quartic-comparison root-column atomic save")
       else pure () }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
   let productionIndex := max pair.1 pair.2
   let firstLast := productionIndex
   let secondLast := productionIndex
@@ -1064,13 +1067,15 @@ prefix supplies state one for those comparisons, then only missing refinement
 suffixes are restored through the computed primitive sample indices. The
 original external starts, target, retry order and positive local boxes stay fixed.
 -/
-public def checkDyadicCachedRequests (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
+public def checkDyadicCachedRequests (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (savedOnly interrupt : Bool) : IO Unit := do
   let columns : ClearanceCheckpoint.Control IO :=
     { savedOnly := savedOnly
       afterSave := if interrupt then
         throw (IO.userError "interruption after compared dyadic quartic root-column atomic save")
       else pure () }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
   let rootDirectory := join directory "compared-dyadic-v1"
   IO.FS.createDirAll rootDirectory
   persistDyadic savedOnly (join rootDirectory "request.json") dyadicRequest

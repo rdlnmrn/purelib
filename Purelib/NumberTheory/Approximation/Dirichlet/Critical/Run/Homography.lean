@@ -5,7 +5,6 @@ public import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Adjacent.Hom
 public import Purelib.Data.GaussianInt.Fraction.Homography
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.List.OfFn.Pairwise
-import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # One shared homographic image of a finite critical run

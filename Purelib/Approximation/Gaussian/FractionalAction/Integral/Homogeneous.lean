@@ -11,9 +11,7 @@ import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Init.Data.Fin.Basic
-import Init.Data.Fin.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 

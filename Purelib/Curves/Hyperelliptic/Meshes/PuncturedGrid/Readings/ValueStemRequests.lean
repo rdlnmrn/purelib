@@ -13,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Fraction.Decide
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -42,23 +41,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.ValueWalkAreaRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.MixedChartAreaRequest
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.StemRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.StemAggregate
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchArea
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchRemainders
@@ -66,7 +61,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -74,7 +68,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Integration.Path.AreaComparison
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -84,8 +77,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Meshes.PuncturedFaceLookup
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Polygon.Stokes
@@ -795,6 +786,12 @@ theorem accurate (request : ValueStemAggregateRequest (owner := owner) prepared 
   rw [request.allowance_eq] at bound
   exact bound
 
+/-- Subtract the other signed area contributions to isolate the stem residual. -/
+private theorem isolate_stem_residual (holes stems ribbon exterior regular outer : Gaussian) :
+    (holes + stems + ribbon + exterior + regular - outer) -
+      (holes + ribbon + exterior + regular - outer) = stems := by
+  ring1
+
 /-- The mixed corrected surface residual loses all stems at a requested cost. Physical hole areas, their cross term,
 exterior terms, and regular face terms remain explicit and are not claimed small by this theorem. -/
 theorem surface_accurate (request : ValueStemAggregateRequest (owner := owner) prepared leftFixed rightFixed coefficient
@@ -814,10 +811,20 @@ theorem surface_accurate (request : ValueStemAggregateRequest (owner := owner) p
         AreaTerm.total value ordered.prepared.compiled.areaTerms -
         owner.lifted.edges.chainArea owner.lifted.vertices value owner.base.bank.exterior sheet)) < target := by
   intro value
-  rw [prepared.surfaceResidual_split]
-  convert request.accurate leftReadings rightReadings later using 1
-  congr 1
-  ring1
+  let holes := paired.rows.holeAreas value + paired.ending.holeAreas value
+  let stems := paired.rows.stemErrors value + paired.ending.stemErrors value
+  let ribbon := BoundaryRibbon.area (SewingRetraction.wordValue value paired.rows.word)
+    (-SewingRetraction.wordValue value (paired.reference.hole.liftedBoundary owner.lifted.vertices
+      owner.lifted.edges))
+  let exterior := paired.ending.exteriorArea value (SewingRetraction.wordValue value paired.rows.word)
+  let regular := AreaTerm.total value ordered.prepared.compiled.areaTerms
+  let outer := owner.lifted.edges.chainArea owner.lifted.vertices value owner.base.bank.exterior sheet
+  let other := holes + ribbon + exterior + regular - outer
+  have split : BilinearIdentity.surfaceResidual prepared value = holes + stems + ribbon + exterior + regular -
+      outer := prepared.surfaceResidual_split value
+  have residual := (congrArg (fun area : Gaussian => area - other) split).trans
+    (isolate_stem_residual holes stems ribbon exterior regular outer)
+  exact (congrArg normSq residual).trans_lt (request.accurate leftReadings rightReadings later)
 
 end ValueStemAggregateRequest
 end Ordered.Paired.Prepared

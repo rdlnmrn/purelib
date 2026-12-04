@@ -1,5 +1,4 @@
 module
-import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 public import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic

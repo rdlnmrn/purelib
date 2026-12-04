@@ -8,14 +8,10 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Basic
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 public import Purelib.Data.Rat.Bounds.Square
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State

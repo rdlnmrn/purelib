@@ -2,7 +2,7 @@ module
 
 public import Purelib.Riemann.Paths.OwnerTracePath
 public import Purelib.Riemann.Paths.OwnerTraceReadings.Observation
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -25,7 +25,6 @@ namespace Purelib.Riemann.Paths.OwnerTracePath.OwnerLink
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 open Purelib.Algebra.Quadratic.Pair.Polynomial.Expression (Denotation)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Data.Gaussian

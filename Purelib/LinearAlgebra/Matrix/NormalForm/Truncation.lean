@@ -58,8 +58,8 @@ theorem cast_rank {otherRows otherColumns : Nat} {matrix : Rectangular K size cu
     intro row column
     rw [Rectangular.takeRows_at, Multiplication.scaleIdentity_apply]
     by_cases same : row.val = column.val
-    · rw [if_pos (Fin.ext same), if_pos ⟨same, row.isLt⟩]
-    · rw [if_neg (fun equal => same (congrArg Fin.val equal)), if_neg (fun condition => same condition.1)]
+    · rw [ite_eq_left (Fin.ext same), ite_eq_left ⟨same, row.isLt⟩]
+    · rw [ite_eq_right (fun equal => same (congrArg Fin.val equal)), ite_eq_right (fun condition => same condition.1)]
 
 /-- Normalize the original initial columns using the same retained square inverse on the left. -/
 @[expose] def ofInitialColumns (bound : cut ≤ size) (inverse : ScaledInverse matrix)
@@ -83,8 +83,8 @@ theorem cast_rank {otherRows otherColumns : Nat} {matrix : Rectangular K size cu
     rw [Rectangular.takeColumns_at, Multiplication.scaleIdentity_apply]
     by_cases same : row.val = column.val
     · have inside : row.val < cut := same ▸ column.isLt
-      rw [if_pos (Fin.ext same), if_pos ⟨same, inside⟩]
-    · rw [if_neg (fun equal => same (congrArg Fin.val equal)), if_neg (fun condition => same condition.1)]
+      rw [ite_eq_left (Fin.ext same), ite_eq_left ⟨same, inside⟩]
+    · rw [ite_eq_right (fun equal => same (congrArg Fin.val equal)), ite_eq_right (fun condition => same condition.1)]
 
 /-- The initial-row constructor retains exactly its actual row count as the identity-block size. -/
 theorem ofInitialRows_rank (bound : cut ≤ size) (inverse : ScaledInverse matrix) (unit : inverse.scalar = 1) :

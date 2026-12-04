@@ -1,7 +1,6 @@
 module
 
 import Purelib.Algebra.Quadratic.Pair.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Companion.Execution
 
 /-!

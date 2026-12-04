@@ -5,7 +5,6 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.Unit
-import Mathlib.Algebra.Ring.Int.Defs
 
 open Purelib
 

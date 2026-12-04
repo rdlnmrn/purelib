@@ -1,0 +1,59 @@
+--- a/Lean/AddDecl.lean
++++ b/Lean/AddDecl.lean
+@@ -14,6 +14,8 @@
+ import Lean.Compiler.MetaAttr
+ import Lean.Util.RecDepth
+ import all Lean.OriginalConstKind  -- for accessing `privateConstKindsExt`
++import Lean.Util.ForEachExpr
++import Lean.ExtraModUses
+ 
+ public section
+ 
+@@ -113,6 +115,37 @@
+     Environment :=
+   privateConstKindsExt.insert env declName kind
+ 
++/-- Validate an exact syntax hint using the current original module interface. -/
++private def checkAutoParamHintExpr (e : Expr) : CoreM Unit :=
++  e.forEach fun sub => do
++    if let some helper := sub.getAutoParamHint? then
++      let some info := (← getEnv).find? helper
++        | throwError "Auto-parameter syntax helper `{helper}` is not available through this declaration's original module interface"
++      unless info.levelParams.isEmpty && info.type.isConstOf ``Syntax do
++        throwError "Auto-parameter syntax helper `{helper}` must retain its original zero-universe `Lean.Syntax` type"
++      recordExtraModUseFromDecl helper (isMeta := true)
++
++/-- Preserve helper existence and types in every original private input expression. -/
++private def checkAutoParamHintInputs (decl : Declaration) : CoreM Unit :=
++  withoutExporting <| decl.forExprM checkAutoParamHintExpr
++
++/-- Validate the actual exported infos, rather than predicting visibility from names.
++
++The synchronous inductive/mutual path and asynchronous definition path publish
++infos differently. Observe the normal public interface after declaration addition;
++check only the types and values actually retained there, including opaque values.
++-/
++private def checkAutoParamHintExports (decl : Declaration) : CoreM Unit :=
++  withExporting do
++    for name in decl.getNames do
++      if let some info := (← getEnv).find? name then
++        -- The synchronous inductive path also retains private constructors for the kernel.
++        -- Their elaborator-only defaults are resolved in the owner module.
++        withoutExporting (when := isPrivateName name && (info matches .ctorInfo _)) do
++          checkAutoParamHintExpr info.type
++        if let some value := info.value? (allowOpaque := true) then
++          checkAutoParamHintExpr value
++
+ private def addDeclCore (decl : Declaration) (forceExpose : Bool) : CoreM Unit :=
+   withTraceNode `addDecl (fun _ => return m!"adding declarations {decl.getNames}") do
+   -- register namespaces for newly added constants; this used to be done by the kernel itself
+@@ -244,7 +277,9 @@
+ independently of `Environment.isExporting` and even for theorems.
+ -/
+ def addDecl (decl : Declaration) (forceExpose := false) : CoreM Unit := do
++  checkAutoParamHintInputs decl
+   addDeclCore decl forceExpose
++  checkAutoParamHintExports decl
+   discard <| decl.getTopLevelNames.mapM snapshotEnvLinterOptions
+ 
+ def addAndCompile (decl : Declaration) (logCompileErrors : Bool := true)

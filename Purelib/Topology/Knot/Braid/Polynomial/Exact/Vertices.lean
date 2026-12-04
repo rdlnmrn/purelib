@@ -130,17 +130,17 @@ theorem crossingRoot_injective {strands : Nat}
   have firstRoot : crossingRoot generator generator.left =
       { x := 2 * generator.index.val + 1, y := -1 } := by
     unfold crossingRoot
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   have secondRoot : crossingRoot generator generator.right =
       { x := 2 * generator.index.val + 1, y := 1 } := by
     unfold crossingRoot
-    rw [if_neg generator.left_ne_right.symm, if_pos rfl]
+    rw [ite_eq_right generator.left_ne_right.symm, ite_eq_left rfl]
   have inactive (position : Fin strands) (notFirst : position ≠ generator.left)
       (notSecond : position ≠ generator.right) :
       crossingRoot generator position =
         baseRoot position := by
     unfold crossingRoot
-    rw [if_neg notFirst, if_neg notSecond]
+    rw [ite_eq_right notFirst, ite_eq_right notSecond]
   by_cases leftAtFirst : left = generator.left
   · subst left
     by_cases rightAtFirst : right = generator.left

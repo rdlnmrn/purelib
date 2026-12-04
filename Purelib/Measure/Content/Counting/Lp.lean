@@ -5,23 +5,11 @@ import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Measure.Content.Counting
 import Purelib.Measure.Sampling.Statistic
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Content.Lp.Natural
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Lp quantities of explicit empirical distributions

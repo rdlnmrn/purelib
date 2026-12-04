@@ -105,8 +105,20 @@ identity reindexes those same caches to the retained lifted mesh.
     (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied) → Type := by
   subst grid
-  exact fun
-    | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
+  exact fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        ContainsVertex base.bank.grid point) →
+      (cached : DetourWalkCache elimination clearances base.bank.grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances base.bank.grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) → Type) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
         Steps.Acquisition.DetourSpine.Faces (frame := frame) (base := base)
           (branches := branches) (higher := higher) (actual := leg.actual) (regular := leg.regular)
           (elimination := elimination) (clearances := clearances) lifted reference
@@ -114,8 +126,8 @@ identity reindexes those same caches to the retained lifted mesh.
           (Quarter.originalQuarter retained).steps _sourceOwner _agreement
           retained.receipt lines onGrid
           (cached.steps elimination clearances base.bank.grid retained lines onGrid) supplied prepared
-          (Quarter.targets_nonempty retained)
-    | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
+          (Quarter.targets_nonempty retained))
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
         LayerAcquisition.DetourSpine.Faces (frame := frame) (base := base)
           (branches := branches) (higher := higher) (actual := leg.actual) (regular := leg.regular)
           (elimination := elimination) (clearances := clearances) lifted reference
@@ -126,7 +138,7 @@ identity reindexes those same caches to the retained lifted mesh.
           (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
           retained.paid lines onGrid
           (cached.numerical elimination clearances base.bank.grid retained lines onGrid)
-          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
+          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared)
 
 /-- Construct the original ordered face assignment of this same actual signed quarter.
 
@@ -155,8 +167,22 @@ def faces
     Faces lifted elimination clearances grid sameGrid reference input sourceOwner agreement
       retained lines onGrid cached supplied prepared := by
   subst grid
-  exact fun
-    | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
+  exact fun input =>
+    Sum.casesOn (motive := fun (input : Input leg) =>
+      (sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint) →
+      (agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner) →
+      (retained : Realization input sourceOwner agreement) →
+      (lines : Lines retained elimination clearances) →
+      (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+        (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+        ContainsVertex base.bank.grid point) →
+      (cached : DetourWalkCache elimination clearances base.bank.grid retained lines onGrid) →
+      (supplied : Option (Block.Start sourceOwner)) →
+      (prepared : DetourSpine elimination clearances base.bank.grid reference input sourceOwner agreement
+        retained lines onGrid cached supplied) →
+      Faces lifted elimination clearances base.bank.grid rfl reference input sourceOwner agreement
+        retained lines onGrid cached supplied prepared) input
+      (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
         Steps.Acquisition.DetourSpine.faces (frame := frame) (base := base)
           (branches := branches) (higher := higher) (actual := leg.actual) (regular := leg.regular)
           (elimination := elimination) (clearances := clearances) lifted reference
@@ -164,8 +190,8 @@ def faces
           (Quarter.originalQuarter retained).steps _sourceOwner _agreement
           retained.receipt lines onGrid
           (cached.steps elimination clearances base.bank.grid retained lines onGrid) supplied prepared
-          (Quarter.targets_nonempty retained)
-    | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
+          (Quarter.targets_nonempty retained))
+      (fun fine _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
         LayerAcquisition.DetourSpine.faces (frame := frame) (base := base)
           (branches := branches) (higher := higher) (actual := leg.actual) (regular := leg.regular)
           (elimination := elimination) (clearances := clearances) lifted reference
@@ -176,7 +202,7 @@ def faces
           (fine.numerical.parts.startAgreement _sourceOwner fine.numerical.layer_eq fine.numerical.queried _agreement)
           retained.paid lines onGrid
           (cached.numerical elimination clearances base.bank.grid retained lines onGrid)
-          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
+          (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared)
 
 namespace Faces
 

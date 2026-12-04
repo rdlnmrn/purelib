@@ -2,9 +2,6 @@ module
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Nat.Choose
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Field
-import Purelib.Algebra.Binomial
 public import Purelib.Algebra.Binomial.Gaussian
 import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Approximation.Gaussian.Exponential.Taylor.Basic
@@ -16,7 +13,6 @@ import Purelib.Data.Nat.Factorial.Basic
 import Purelib.Data.Rat.Factorial
 import Purelib.Data.Rat.Fraction.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs

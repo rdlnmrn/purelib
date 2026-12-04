@@ -17,7 +17,6 @@ import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Budget.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Winding.Box.Newton.Prepare.Squarefree
 public import Purelib.Polynomial.Winding.Box.Newton.Square.Squarefree
@@ -31,7 +30,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

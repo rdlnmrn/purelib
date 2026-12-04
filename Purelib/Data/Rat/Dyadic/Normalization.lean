@@ -11,7 +11,6 @@ public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -48,19 +48,20 @@ private theorem left_delta (row column : Fin n) :
     (if Fin.castAdd n row = Fin.castAdd n column then (1 : Gaussian) else
       0) = if column = row then 1 else 0 := by
   by_cases same : column = row
-  · rw [if_pos same, if_pos (congrArg (Fin.castAdd n) same.symm)]
+  · rw [ite_eq_left same, ite_eq_left (congrArg (Fin.castAdd n) same.symm)]
   · have apart : Fin.castAdd n row ≠ Fin.castAdd n column := by
       intro equal
       exact same (Fin.ext (congrArg (fun index : Fin (n + n) => index.val) equal).symm)
-    rw [if_neg same, if_neg apart]
+    rw [ite_eq_right same, ite_eq_right apart]
 
 /-- The equality indicator for second-block indices equals the original coordinate indicator. -/
 private theorem right_delta (row column : Fin n) :
     (if Fin.natAdd n row = Fin.natAdd n column then (1 : Gaussian) else
       0) = if row = column then 1 else 0 := by
   by_cases same : row = column
-  · rw [if_pos same, if_pos (congrArg (Fin.natAdd n) same)]
-  · rw [if_neg same, if_neg (fun equal => same (Fin.ext (Data.Nat.Addition.add_left_cancel (congrArg Fin.val equal))))]
+  · rw [ite_eq_left same, ite_eq_left (congrArg (Fin.natAdd n) same)]
+  · rw [ite_eq_right same,
+    ite_eq_right (fun equal => same (Fin.ext (Data.Nat.Addition.add_left_cancel (congrArg Fin.val equal))))]
 
 /-- A coordinate in the first finite block differs from every coordinate in the second block. -/
 private theorem separate (row column : Fin n) : Fin.castAdd n row ≠ Fin.natAdd n column := by
@@ -95,14 +96,14 @@ theorem inverseBlock_mul : Multiplication.mul (inverseBlock
     rw [← FiniteSum.Fin.sumFin_add]
     exact (FiniteSum.Fin.sumFin_congr (fun index => by ring1)).trans (pq column row)
   · rw [Multiplication.mul_apply, FiniteSum.Fin.sumFin_split,
-      Multiplication.scaleIdentity_apply, if_neg
+      Multiplication.scaleIdentity_apply, ite_eq_right
       (separate row column)]
     simp only [inverseBlock, Blocks.block_ll,
       Blocks.block_lr, Blocks.block_rr, matrixOfFn_apply]
     rw [← FiniteSum.Fin.sumFin_add]
     exact (FiniteSum.Fin.sumFin_congr (fun index => by ring1)).trans (qq column row)
   · rw [Multiplication.mul_apply, FiniteSum.Fin.sumFin_split,
-      Multiplication.scaleIdentity_apply, if_neg (Ne.symm
+      Multiplication.scaleIdentity_apply, ite_eq_right (Ne.symm
       (separate column row))]
     simp only [inverseBlock, Blocks.block_rl,
       Blocks.block_rr, Blocks.block_ll, matrixOfFn_apply]
@@ -128,7 +129,7 @@ theorem first_row_wedges (row column : Fin n) :
   have equal := matrix_eq_at (mul_inverseBlock p q r s
     pp qq pq) (Fin.castAdd n row) (Fin.natAdd n column)
   rw [Multiplication.mul_apply, FiniteSum.Fin.sumFin_split,
-    Multiplication.scaleIdentity_apply, if_neg
+    Multiplication.scaleIdentity_apply, ite_eq_right
     (separate row column)] at equal
   simp only [inverseBlock, Blocks.block_ll,
     Blocks.block_lr, Blocks.block_rr, matrixOfFn_apply] at equal
@@ -145,7 +146,7 @@ theorem last_row_wedges (row column : Fin n) :
   have equal := matrix_eq_at (mul_inverseBlock p q r s
     pp qq pq) (Fin.natAdd n row) (Fin.castAdd n column)
   rw [Multiplication.mul_apply, FiniteSum.Fin.sumFin_split,
-    Multiplication.scaleIdentity_apply, if_neg (Ne.symm
+    Multiplication.scaleIdentity_apply, ite_eq_right (Ne.symm
     (separate column row))] at equal
   simp only [inverseBlock, Blocks.block_rl,
     Blocks.block_rr, Blocks.block_ll, matrixOfFn_apply] at equal
@@ -166,8 +167,8 @@ theorem mixed_row_wedges (row column : Fin n) :
   rw [← FiniteSum.Fin.sumFin_add] at equal
   apply (FiniteSum.Fin.sumFin_congr (fun index => by ring1)).trans (equal.trans ?_)
   by_cases same : row = column
-  · rw [if_pos same, if_pos same.symm]
-  · rw [if_neg same, if_neg (Ne.symm same)]
+  · rw [ite_eq_left same, ite_eq_left same.symm]
+  · rw [ite_eq_right same, ite_eq_right (Ne.symm same)]
 
 end Purelib.LinearAlgebra.Matrix.Inverse.SymplecticBlockIdentities
 

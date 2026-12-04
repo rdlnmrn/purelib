@@ -20,7 +20,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSewnBilinearReq
 import Purelib.Riemann.Periods.BilinearBoundaryReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSums
 
-@[expose] public section
+public section
 
 /-! The cached Newton annulus uses exactly the fine triangles selected
 inside its band, with its physical hole absent from the selection. -/

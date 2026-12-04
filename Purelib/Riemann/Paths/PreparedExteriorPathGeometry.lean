@@ -18,9 +18,7 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 public import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Data.List.Membership
 
 public section

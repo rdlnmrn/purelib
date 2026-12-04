@@ -9,7 +9,6 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Content
@@ -30,7 +29,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Readings.ProtectedObservationRegion
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -52,7 +50,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Topology.PreparedObservationSurface
 import Mathlib.Order.Basic
-import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Polynomial.Geometry.Grid.Rectangle

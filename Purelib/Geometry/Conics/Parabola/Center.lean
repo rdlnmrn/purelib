@@ -9,9 +9,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -24,7 +22,7 @@ open Purelib.Geometry
 open Purelib.Geometry.Plane
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §15.3: parabolas

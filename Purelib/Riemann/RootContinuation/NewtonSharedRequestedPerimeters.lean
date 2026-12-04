@@ -30,7 +30,6 @@ import Purelib.Integration.Polynomial.Rectangle.ClippedPerimeterTransport
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Integration.RectangularStitchedPerimeter
 import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
@@ -124,7 +123,7 @@ theorem request_mesh_eq (shared : SharedExteriorCuts partitions preparations)
     ((request.meshes.get position).entries.get piece) =
       (((surfaceMeshes partitions domains shared.surface sheet
         request.depth).get position).entries.get piece) := by
-  rw [SurfaceRequest.mesh_eq request position piece,
+  rewrite (config := {transparency := .default}) [SurfaceRequest.mesh_eq request position piece,
     Meshes.PuncturedGrid.DomainEnergyRequest.EnergyRequest.mesh_eq, request.depth_eq]
   dsimp only [surfaceMeshes]
   rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]

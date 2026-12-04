@@ -24,13 +24,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedCutBoundary
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -152,11 +150,11 @@ theorem all_side_remainder_eq_physical (readings : CutPairingRequest.Readings re
     have selected (area : Data.Gaussian.Basic.Canonical) :
         SelectedSides.value true area = area := by
       unfold SelectedSides.value
-      exact if_pos rfl
+      exact ite_eq_left rfl
     have omitted (area : Data.Gaussian.Basic.Canonical) :
         SelectedSides.value (true && !true) area = 0 := by
       change (if false = true then area else 0) = 0
-      exact if_neg Bool.noConfusion
+      exact ite_eq_right Bool.noConfusion
     unfold SelectedTrianglePartition.selectedBoundaryTriangleArea
     have interface (side : GridLiftedDualSteps.GridSide)
         (first : Fin base.faces.regulars.length) (area : Data.Gaussian.Basic.Canonical) :

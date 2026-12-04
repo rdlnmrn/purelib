@@ -203,7 +203,8 @@ theorem build_owner_mem (triangles : List (ModelTriangle geometry))
     (vertex : Fin (build triangles).mesh.vertices.length) :
     (build triangles).owners vertex ∈ ModelTriangle.ownedVertices triangles := by
   unfold build
-  rewrite [vectorOfFn_apply]
+  dsimp only
+  erw [vectorOfFn_apply]
   exact List.getElem_mem _
 
 /-- The original triangulation builder retains a uniform coarse cell at every vertex when its actual faces do. -/

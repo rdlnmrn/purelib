@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.NatCast
 import Purelib.Data.List.Membership
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event
 import Purelib.Measure.Weighted.Integral
@@ -11,9 +10,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Event
 public import Purelib.Data.List.Multiplicity
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Sampling.Statistic
-import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Measure.Weighted.Operations

@@ -1,10 +1,8 @@
 module
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction

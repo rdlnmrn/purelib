@@ -6,6 +6,7 @@ public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite rational polygon approximation to pi
 
@@ -73,11 +74,11 @@ The squared allowance is four times the quarter-power schedule. The bounded
 selector preserves the supplied stage floor and pays each positive request. -/
 @[expose] public def approximation : ApproximationData where
   sample := sample
-  radiusSq := Rational.Geometric.Basic.quarterRadius 4
-  radiusSq_nonneg := Rational.Geometric.Basic.quarterRadius_nonneg (by decide)
+  radiusSq := quarterRadius 4
+  radiusSq_nonneg := quarterRadius_nonneg (by decide)
   later_close := by
     intro earlier later ordered
-    rw [sample_eq_area, sample_eq_area, Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [sample_eq_area, sample_eq_area, quarterRadius_eq_mul_pow]
     exact Rational.Pi.Polygon.dyadic_area_normSq_difference_le_quarter ordered
   refineIndex current target _ := Rational.Geometric.Search.firstQuarterBelow 4 current target
   refineIndex_ge current target _ := Rational.Geometric.Search.firstQuarterBelow_ge 4 current target

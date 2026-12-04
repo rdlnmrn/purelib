@@ -28,7 +28,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedRemainin
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSewnBilinearRequest
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! One automatic global request pays the surviving local paired triangle
 sum against the actual cut word, retaining every correction term. -/

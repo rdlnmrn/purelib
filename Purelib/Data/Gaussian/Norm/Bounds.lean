@@ -5,22 +5,18 @@ import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Ring.Multiplication
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
-import Mathlib.Algebra.Ring.Commute
 import Purelib.Data.Rat.Bounds.Square
 
 open Purelib.Data.Rat.Fraction.Order
@@ -49,122 +45,19 @@ limit, compactness argument, or completed point.
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+section
 
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
+section
 
 section
 
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-section
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-section
-@[expose] public section
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -191,182 +84,28 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+section
 
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
+section
 
 section
 
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
 section
 
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-section
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-section
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-section
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-section
-@[expose] public section
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -395,164 +134,28 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+section
 
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
+section
 
 section
 
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
 section
 
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-section
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-section
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-section
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-section
-@[expose] public section
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -582,72 +185,12 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -660,233 +203,26 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+section
 
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
+section
 
 section
 
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-section
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-section
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-section
-@[expose] public section
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -963,81 +299,12 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -1055,152 +322,12 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -1228,120 +355,10 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -1399,178 +416,12 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -1598,184 +449,18 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-section
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-section
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -1808,122 +493,12 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -1968,142 +543,12 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-@[expose] public section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -2171,158 +616,12 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -2346,152 +645,12 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -2524,104 +683,8 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
-section
-@[expose] public section
-
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -2647,144 +710,8 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
-section
-@[expose] public section
-
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -2810,144 +737,8 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
-section
-@[expose] public section
-
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -2972,144 +763,8 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
-section
-@[expose] public section
-
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 
@@ -3134,192 +789,12 @@ end Purelib.Data.Gaussian.Norm.Bounds
 
 end
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -3346,152 +821,12 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -3519,152 +854,12 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -3685,152 +880,12 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
-
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-section
-@[expose] public section
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+public section
 
 namespace Purelib.Data
 namespace Gaussian
@@ -3916,162 +971,14 @@ end Purelib.Data
 
 end
 
-end
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
-section
-
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-section
-@[expose] public section
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
+public section
 
 namespace Purelib.Data.Gaussian
 
@@ -4116,160 +1023,16 @@ end Purelib.Data.Gaussian
 
 end
 
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
-section
-
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-section
-@[expose] public section
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
+public section
 
 namespace Purelib.Polynomial.Clearance.Box.Boundary.Basic
 namespace BoundaryClearance
@@ -4326,177 +1089,20 @@ end Purelib.Polynomial.Clearance.Box.Boundary.Basic
 
 end
 
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-section
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
+public section
 
 namespace Purelib.Riemann.Integration.LegendreGaussManin
 
@@ -4504,156 +1110,20 @@ end Purelib.Riemann.Integration.LegendreGaussManin
 
 end
 
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
-
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-section
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
+public section
 
 namespace Purelib.Riemann.Integration.LegendreGaussManin
 
@@ -4661,169 +1131,22 @@ end Purelib.Riemann.Integration.LegendreGaussManin
 
 end
 
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+section
 
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-section
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
+public section
 
 namespace Purelib.Riemann.Periods.Bilinear
 
@@ -4831,158 +1154,22 @@ end Purelib.Riemann.Periods.Bilinear
 
 end
 
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
 section
 
-/-!
-# Projective clearance from a strict rational box interior
-
-A displayed rational point strictly inside a rational box has a positive
-squared-chordal distance from every affine point outside that box.  The gap
-below is deliberately conservative but entirely rational and executable.
-It remains positive even when the outside point runs towards projective
-infinity, which is exactly what an ordinary affine distance estimate misses.
-
-This is a pointwise finite separation theorem.  It introduces no root,
-limit, compactness argument, or completed point.
--/
+section
 
 section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
+section
 
 section
 
-/-!
-# Decidable finite safety for anchored complex-log charts
-
-For a rational chart factor and one displayed rational input ball, this module
-computes conservative numerator and denominator balls for
-
-`factor * z - 1` and `factor * z + 1`.
-
-The denominator ball must pass the existing square-root-free centre-separation
-test.  Dividing the two finite balls by that certificate must then pass an
-indexed weighted norm bound strictly below `1/9`.  The weight increases along
-the intended refinement schedule: its centre coefficient approaches one while
-the shrinking enclosure error is still paid explicitly.  These exact rational
-checks imply the target-side fields of `SafeOverlapExtension` after rebasing
-the target process to the tested state.
-
-Failure is deliberately only failure of this sufficient finite test.  It is
-not evidence that no logarithm chart exists.
--/
-
-/-!
-# Gaussian rationals
-
-The public `Purelib.Data.Gaussian` family denotes the quotient-free structural
-pair from `Gaussian.Canonical`.  The operations below provide its default
-calculation API.
--/
+section
 
 section
 
-/-!
-# A nonconstant root-free CCL probe
-
-Squared chordal distance to the distinguished projective point `omega` is an
-exact rational observable on every valid homogeneous point.  Its output
-separation is not naturally linear in squared chordal distance, but its
-*squared* output separation is.  This supplies a concrete nonconstant probe
-for the root-free L2 prefix-stability interface.
--/
-
-section
-
-/-!
-# Quantitative clearance on constructive box boundaries
-
-Path certificates on horizontal and vertical lines are converted to geometric
-side certificates.  Four finite positive bounds combine by minimum into one
-box-boundary certificate.
--/
-
-section
-
-/-!
-# Finite reciprocal clearance at the existing outer radius
-
-The coefficient radius used by the original winding square also controls
-the reversed polynomial on the reciprocal disk. The explicit quarter-sized
-tail bound supplies a positive uniform radicand margin, including the chart
-origin. A separate coordinate factor accounts for an odd-degree branch.
-No ambient enlargement or limiting argument is used.
--/
-
-section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite boundary cancellation for the first Riemann bilinear relation
-
-Cutting the finite surface model produces finitely many oriented edge pairs.
-Each reverse edge carries its own persistent integral name and an operational
-orientation-reversal certificate.  The boundary sum below cancels these pairs
-constructively.  A finite Stokes certificate identifies the antisymmetric
-period numerator with that boundary, yielding symmetry without a completed
-surface, an infinite chain, or a global integration object.
--/
+public section
 
 namespace Purelib.Riemann.Periods.Bilinear
 
@@ -4990,48 +1177,8 @@ end Purelib.Riemann.Periods.Bilinear
 
 end
 
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
-
-/-!
-# Choice-free winding of a Newton affine factor
-
-The translated coordinate `Z-c` is represented by the exact two-coefficient
-list `[1,-c]`.  Its four Cauchy indices are computed directly on the positive
-square centered at `c`; multiplication by a nonzero constant slope is then
-handled by the finite product formula.
--/
-
-/-!
-# Choice-free global winding on a finite constructive square
-
-This module develops the coefficient-computed large-square theorem entirely
-over the explicit constructive fraction and Gaussian representations.  Its
-first layer computes the winding of the coordinate polynomial symbolically;
-later layers transfer that value to a general positive-degree polynomial.
--/
-
-end
-
 section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Bounds
 

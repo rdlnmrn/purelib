@@ -16,7 +16,7 @@ open Purelib.Geometry.Plane.Line
 
 open Purelib.Geometry.Plane.Point
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11: Stewart's theorem

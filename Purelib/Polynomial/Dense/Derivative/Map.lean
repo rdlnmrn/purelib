@@ -34,9 +34,9 @@ omit [DecidableEq L] in
 /-- The original translated two-coordinate generator reads its same scalar root. -/
 private theorem point_zero (cyclic : Cyclic (Shift.matrix L 2)) (root : L) :
     (Mode.shiftedRoot cyclic root).matrix (0 : Fin 2) (0 : Fin 2) = root := by
-  rw [Mode.shiftedRoot_apply, if_pos rfl]
+  rw [Mode.shiftedRoot_apply, ite_eq_left rfl]
   have different : (0 : Fin 2).val ≠ (0 : Fin 2).val + 1 := by decide
-  rw [if_neg different, add_zero]
+  rw [ite_eq_right different, add_zero]
 
 omit [DecidableEq L] in
 /-- The first translated nilpotent displacement is the same original unit. -/
@@ -45,7 +45,7 @@ private theorem point_one (cyclic : Cyclic (Shift.matrix L 2)) (root : L) :
   rw [Mode.shiftedRoot_apply]
   have different : (1 : Fin 2) ≠ (0 : Fin 2) := by decide
   have next : (1 : Fin 2).val = (0 : Fin 2).val + 1 := by decide
-  rw [if_neg different, if_pos next, zero_add]
+  rw [ite_eq_right different, ite_eq_left next, zero_add]
 
 /-- An interpreted original derivative-state scan retains the same two original Horner column entries. -/
 private theorem fold_readback (function : K → L) (mapZero : function 0 = 0)
@@ -76,7 +76,7 @@ private theorem fold_readback (function : K → L) (mapZero : function 0 = 0)
         have scalar : (Element.scalar cyclic (function coefficient)).matrix (0 : Fin 2) 0 =
             function coefficient := by
           change Multiplication.scaleIdentity (function coefficient) (0 : Fin 2) 0 = _
-          rw [Multiplication.scaleIdentity_apply, if_pos rfl]
+          rw [Multiplication.scaleIdentity_apply, ite_eq_left rfl]
         rw [Element.add_matrix, Arithmetic.add_apply, Element.shift_mul_zero, point_zero, scalar, zero]
         exact mapped.symm
       · have mapped : (Dense.Map.map function (Derivative.derivativeStep state coefficient).2).eval root =
@@ -87,7 +87,7 @@ private theorem fold_readback (function : K → L) (mapZero : function 0 = 0)
             DensePolynomial.eval_shift, pow_one]
         have scalar : (Element.scalar cyclic (function coefficient)).matrix (1 : Fin 2) 0 = 0 := by
           change Multiplication.scaleIdentity (function coefficient) (1 : Fin 2) 0 = _
-          rw [Multiplication.scaleIdentity_apply, if_neg (by decide : (1 : Fin 2) ≠ (0 : Fin 2))]
+          rw [Multiplication.scaleIdentity_apply, ite_eq_right (by decide : (1 : Fin 2) ≠ (0 : Fin 2))]
         rw [Element.add_matrix, Arithmetic.add_apply, Element.shift_mul_one,
           point_zero, point_one, scalar, mul_one, add_zero, zero, one]
         exact mapped.symm

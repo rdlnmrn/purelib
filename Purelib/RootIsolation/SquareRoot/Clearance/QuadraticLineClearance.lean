@@ -15,7 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.Track.Accelerated
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 public import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 import Purelib.Data.Rat.Fraction.Arithmetic

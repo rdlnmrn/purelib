@@ -1,12 +1,9 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Tangent
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Factorization
 public import Purelib.Data.Vector.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Original odd-power differential pullbacks on the regular parallel circle
@@ -98,6 +95,10 @@ between its original witnesses and this displayed reading.
       (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).ordinate⁻¹ ^
         (2 * differential.denominatorPairs)
 
+section BankFormation
+
+attribute [local irreducible] unitPolynomial
+
 set_option genInjectivity false in
 /-- A materialized differential bank on one original parallel lift, sharing its actual cofactor reciprocal.
 
@@ -123,6 +124,8 @@ structure Bank {count : Nat} (forms : Data.Vector (OddPowerDifferential radicand
     (Coherence.exact (coefficient site parameter quarter time (forms coordinate))).mul (powers coordinate)
 
 constructive_injectivity Bank
+
+end BankFormation
 
 namespace Bank
 

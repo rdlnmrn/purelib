@@ -33,6 +33,50 @@ open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {count : Nat} {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
 
+namespace ParameterRange
+
+/-- One retained range keeps its exact original parent occurrence and prepared-patch factory.
+
+The subtype stores the complete original range and its whole factory equality.
+The bounded list index selects the same covered patch and neighborhood count.
+-/
+@[expose] def Entry (covered : CoveredParents count parents) (index : Fin parents.length) : Type _ :=
+  { range : Variation.Point.Range ((covered.entry index).val.neighborhood count) //
+    range = Variation.Point.Range.ofPreparedPatch (frame := frame) (covered.entry index).val count }
+
+/-- The original ordered dependent product retains every complete range entry. -/
+@[expose] def Entries (covered : CoveredParents count parents) : Type _ :=
+  DependentProduct parents (Entry (frame := frame) covered)
+
+/-- The stored table is exactly the bound readback of the original retained entries.
+
+The equality uses every original bounded parent index and the same complete
+cached range. It does not construct a range or recompute its preparation.
+-/
+@[expose] def BoundsCache.Spec (covered : CoveredParents count parents)
+    (entries : Entries (frame := frame) covered) (values : List Rational) : Prop :=
+  values = List.ofFn (fun index : Fin parents.length =>
+    (DependentProduct.get parents (family := Entry (frame := frame) covered) entries index).val.bound)
+
+/-- The retained bound table reads the same stored range at every original list index.
+
+Its equality identifies the entire original List.ofFn table. No range factory
+or parent preparation is executed by this type.
+-/
+@[expose] def BoundsCache (covered : CoveredParents count parents)
+    (entries : Entries (frame := frame) covered) : Type _ :=
+  { values : List Rational // BoundsCache.Spec (frame := frame) covered entries values }
+
+/-- The stored bound is positive and equals the original minimum of the retained table. -/
+@[expose] def BoundCache.Spec (bounds : List Rational) (bound : Rational) : Prop :=
+  bound = Rat.List.Minimum.positiveMinimum bounds ∧ 0 < bound
+
+/-- The retained positive bound is the original minimum of this exact stored table. -/
+@[expose] def BoundCache (bounds : List Rational) : Type _ :=
+  { bound : Rational // BoundCache.Spec bounds bound }
+
+end ParameterRange
+
 set_option genInjectivity false in
 /-- Actual range caches, their bound table and the positive minimum on the identical covered-parent family.
 
@@ -46,15 +90,15 @@ structure ParameterRange
     {count : Nat} {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
     (covered : CoveredParents count parents) : Type _ where
   /-- The same ordered original range caches and their complete prepared-patch factory identities. -/
-  entries : DependentProduct parents (fun index =>
-    { range : Variation.Point.Range ((covered.entry index).val.neighborhood count) //
-      range = Variation.Point.Range.ofPreparedPatch (frame := frame) (covered.entry index).val count })
+  entries : ParameterRange.Entries (frame := frame) covered
   /-- The same one cached bound list reads only the retained original range entries. -/
-  boundsCache : { values : List Rational // values = List.ofFn (fun index : Fin parents.length =>
-    (DependentProduct.get parents entries index).val.bound) }
+  boundsCache : ParameterRange.BoundsCache (frame := frame) covered entries
   /-- The same computed positive minimum retains its exact original list and positivity certificate. -/
-  boundCache : { bound : Rational // bound = Rat.List.Minimum.positiveMinimum boundsCache.val ∧ 0 < bound }
+  boundCache : ParameterRange.BoundCache boundsCache.val
 
+-- Keep the original predicates folded while their cache subtype shells expose projections.
+attribute [local irreducible] ParameterRange.Entries ParameterRange.BoundsCache.Spec
+  ParameterRange.BoundCache.Spec in
 constructive_injectivity ParameterRange
 
 namespace ParameterRange
@@ -63,30 +107,30 @@ variable {covered : CoveredParents count parents}
 
 /-- Construct and cache every actual range once, then cache its finite bound table and original positive minimum. -/
 def build (covered : CoveredParents count parents) : ParameterRange covered := by
-  let entries := DependentProduct.ofFn parents (fun index =>
-    let patch := (covered.entry index).val
-    let range := Variation.Point.Range.ofPreparedPatch (frame := frame) patch count
-    (⟨range, rfl⟩ : { range : Variation.Point.Range (patch.neighborhood count) //
-      range = Variation.Point.Range.ofPreparedPatch (frame := frame) patch count }))
+  let entries : Entries (frame := frame) covered :=
+    DependentProduct.ofFn parents (family := Entry (frame := frame) covered) (fun index =>
+      let patch := (covered.entry index).val
+      let range := Variation.Point.Range.ofPreparedPatch (frame := frame) patch count
+      (⟨range, rfl⟩ : Entry (frame := frame) covered index))
   let bounds := List.ofFn (fun index : Fin parents.length =>
-    (DependentProduct.get parents entries index).val.bound)
+    (DependentProduct.get parents (family := Entry (frame := frame) covered) entries index).val.bound)
   let bound := Rat.List.Minimum.positiveMinimum bounds
   have positive : 0 < bound := Rat.List.Minimum.positiveMinimum_pos bounds (by
     intro value member
     rcases Data.List.OfFn.Basic.mem_ofFn.mp member with ⟨index, equal⟩
     rewrite [← equal]
-    exact (DependentProduct.get parents entries index).val.bound_positive)
+    exact (DependentProduct.get parents (family := Entry (frame := frame) covered) entries index).val.bound_positive)
   exact ⟨entries, ⟨bounds, rfl⟩, ⟨bound, rfl, positive⟩⟩
 
 /-- Read the same retained range at its original bounded parent occurrence without running its factory again. -/
 @[expose] def entry (ranges : ParameterRange covered) (index : Fin parents.length) :
     Variation.Point.Range ((covered.entry index).val.neighborhood count) :=
-  (DependentProduct.get parents ranges.entries index).val
+  (DependentProduct.get parents (family := Entry (frame := frame) covered) ranges.entries index).val
 
 /-- The complete retained entry is the original prepared-patch range factory at that exact occurrence. -/
 theorem entry_eq (ranges : ParameterRange covered) (index : Fin parents.length) :
     ranges.entry index = Variation.Point.Range.ofPreparedPatch (frame := frame) (covered.entry index).val count :=
-  (DependentProduct.get parents ranges.entries index).property
+  (DependentProduct.get parents (family := Entry (frame := frame) covered) ranges.entries index).property
 
 /-- Read the one cached table of bounds on the original occurrence spine. -/
 @[expose] def bounds (ranges : ParameterRange covered) : List Rational := ranges.boundsCache.val

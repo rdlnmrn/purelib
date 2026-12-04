@@ -10,7 +10,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quadratic.Ternary.Basic
 

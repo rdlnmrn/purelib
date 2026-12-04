@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedRadialRibbon
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -38,9 +37,7 @@ import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedBoundaryEndpoints
-import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
 import Init.Data.Fin.Basic
-import Init.Data.List.Lemmas
 import Init.Data.Nat.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -49,8 +46,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRequestedBoundary
@@ -210,9 +205,9 @@ endpoint owners. -/
     (leftParent i)
     (rightParent i)
   · dsimp only [ChartParent, leftParent, rightParent]
-    convert same using 1 <;> rfl
+    convert same using 1
   · dsimp only [ChartParent, leftParent, rightParent]
-    convert link using 1 <;> rfl
+    convert link using 1
 
 /-- The dependent vector of original sheet-aware endpoint joins for every actual adjacent parent pair. -/
 @[expose] def InternalJoins := DependentVector (fun i => EndpointJoin request

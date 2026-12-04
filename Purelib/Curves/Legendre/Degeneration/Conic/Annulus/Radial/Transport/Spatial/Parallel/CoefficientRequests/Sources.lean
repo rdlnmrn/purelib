@@ -2,53 +2,31 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Comparison
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.Ring
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Periods.Jets.Source
-import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Data.Rat.Bounds.Quarter
-import Purelib.Integration.Program.Gaussian.Approximation
-import Purelib.Integration.Program.Gaussian.Name
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
-import Purelib.Data.List.OfFn.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Partition
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.Nat.List.Maximum
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
-import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
 
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-
-import Purelib.Riemann.Readings.UniformPreparedRequests
-
 import Purelib.Polynomial.Dense.Arithmetic
 
 import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
-
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 
 /-! # Shared original coefficient requests along retained parallel moves
 
@@ -253,6 +231,22 @@ def numericalInputs
       bounds forms trace bank scalar edge)
     (fun _ primitivePiece cache _ _ => (primitivePiece, cache))
 
+/-- Read the original paired primitive, scalar piece and parent cache as one retained row. -/
+private theorem numericalInputs_get
+    (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
+    (bank : OwnerMoves.Entries trace.moves)
+    (retained : OwnerMoves.Entries.Primitives bounds bank count)
+    (scalar : Layer initial trace.budget.fine.selection.stage) (factory : bank = OwnerMoves.entries trace.moves)
+    (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks)
+    (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length) :
+    let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
+    let paired := primitivePieces bounds trace bank retained scalar
+    let cacheEntries := OwnerMoves.parentCacheEntries ⟨bank, factory⟩ frame basis sheet caches
+    DependentProduct.get times (numericalInputs bounds forms trace bank retained scalar factory caches) edge =
+      (DependentProduct.get times paired.val edge, DependentProduct.get times cacheEntries edge) := by
+  intro times paired cacheEntries
+  exact DependentProduct.get_zipWith times paired.val cacheEntries _ _ edge
+
 /-- The complete numerical input forwards the identical original parent-cache view at its bounded occurrence. -/
 theorem numericalInputs_cache
     (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
@@ -264,9 +258,7 @@ theorem numericalInputs_cache
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
     (DependentProduct.get times (numericalInputs bounds forms trace bank retained scalar factory caches) edge).2 =
       DependentProduct.get times (OwnerMoves.parentCacheEntries ⟨bank, factory⟩ frame basis sheet caches) edge := by
-  dsimp only [numericalInputs]
-  rewrite [DependentProduct.get_zipWith]
-  rfl
+  exact congrArg Prod.snd (numericalInputs_get bounds forms trace bank retained scalar factory caches edge)
 
 /-- The bounded numerical input retains its original scalar Piece at the same physical occurrence. -/
 theorem numericalInputs_piece
@@ -280,9 +272,9 @@ theorem numericalInputs_piece
     (DependentProduct.get times (numericalInputs bounds forms trace bank retained scalar factory caches) edge).1.2 =
       scalar.pieces[edge.val]'((scalar.count.trans
         (DyadicSteps.tail_length trace.budget.fine.selection.stage 0 1).symm).symm ▸ edge.isLt) := by
-  dsimp only [numericalInputs]
-  rewrite [DependentProduct.get_zipWith]
-  exact congrArg Prod.snd ((primitivePieces bounds trace bank retained scalar).property edge)
+  exact (congrArg (fun entry => entry.1.2)
+    (numericalInputs_get bounds forms trace bank retained scalar factory caches edge)).trans
+      (congrArg Prod.snd ((primitivePieces bounds trace bank retained scalar).property edge))
 
 /-- The original ordered product of actual row preparations on their same stored input tuples.
 
@@ -484,13 +476,10 @@ theorem numericalInputs_endpoints :
   let times := DyadicTrace.tail depth (0 : Fraction.Rational) 1
   have same : scalar.pieces.length = times.length :=
     scalar.count.trans (DyadicSteps.tail_length depth 0 1).symm
-  let paired := primitivePieces bounds trace bank retained scalar
   have pieceEq : (DependentProduct.get times
       (numericalInputs bounds forms trace bank retained scalar factory caches) edge).1.2 =
         scalar.pieces[edge.val]'(same.symm ▸ edge.isLt) := by
-    dsimp only [numericalInputs]
-    rewrite [DependentProduct.get_zipWith]
-    exact congrArg (fun entry => entry.2) (paired.property edge)
+    exact numericalInputs_piece bounds forms trace bank retained scalar factory caches edge
   have endpoints := initial.layerAt_endpoints depth
   rewrite [unitSpan.1, unitSpan.2] at endpoints
   have starts := congrArg (fun piece : Piece (forms.get 0) leg.actual scalar.accuracy => piece.span.lower) pieceEq

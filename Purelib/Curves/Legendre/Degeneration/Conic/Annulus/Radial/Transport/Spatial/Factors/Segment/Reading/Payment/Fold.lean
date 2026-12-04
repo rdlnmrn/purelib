@@ -110,11 +110,16 @@ their derived original-terminal comparison.
       (first : Reading completed current.parameter current.inside)
       (_samples : RequestedSamples (anchor := anchor) first)
       (_agreement : SourceAgreement (owner := owner) first)
-      (_fits : TraceFits trace subdivision) (_widths : Widths (anchor := anchor) subdivision), Type 1
-  | _, _, .stop current owner, _first, _samples, _agreement, _fits, _widths =>
-      Terminal (current := current) (owner := owner) (completed := completed) (.stop current owner)
-  | _, _, .next current owner request cached _ordered small remaining,
-      first, samples, agreement, fits, widths =>
+      (_fits : TraceFits trace subdivision) (_widths : Widths (anchor := anchor) subdivision), Type 1 :=
+  Subdivision.fold
+    (motive := fun {current owner} subdivision =>
+      (first : Reading completed current.parameter current.inside) →
+      (_samples : RequestedSamples (anchor := anchor) first) →
+      (_agreement : SourceAgreement (owner := owner) first) →
+      (_fits : TraceFits trace subdivision) → (_widths : Widths (anchor := anchor) subdivision) → Type 1)
+    (fun current owner _first _samples _agreement _fits _widths =>
+      Terminal (current := current) (owner := owner) (completed := completed) (.stop current owner))
+    (fun current owner request cached _ordered small _remaining delayed first samples agreement fits widths =>
       Σ step : Step (current := current) (owner := owner) (request := request) (cached := cached)
         first samples agreement small trace (trace_head trace fits) (width_head widths),
         let last := Step.last (current := current) (owner := owner) (request := request) (cached := cached)
@@ -126,7 +131,7 @@ their derived original-terminal comparison.
         let nextAgreement := Step.nextAgreement (current := current) (owner := owner) (request := request)
           (cached := cached) (first := first) (firstSamples := samples) (sourceAgreement := agreement)
           (small := small) (trace := trace) (requestFit := trace_head trace fits) (width := width_head widths) step
-        Cache trace remaining last lastSamples nextAgreement (trace_tail trace fits) (width_tail widths)
+        delayed () last lastSamples nextAgreement (trace_tail trace fits) (width_tail widths))
 
 namespace Cache
 
@@ -210,17 +215,22 @@ def build (trace : PreparedTraceBudget segment left right) :
       (first : Reading completed current.parameter current.inside) (samples : RequestedSamples (anchor := anchor) first)
       (agreement : SourceAgreement (owner := owner) first)
       (fits : TraceFits trace subdivision) (widths : Widths (anchor := anchor) subdivision),
-      Cache trace subdivision first samples agreement fits widths
-  | _, _, .stop _current _owner, first, samples, agreement, fits, widths =>
-      nil trace first samples agreement fits widths
-  | _, _, .next current owner request cached _ordered small remaining,
-      first, samples, agreement, fits, widths =>
+      Cache trace subdivision first samples agreement fits widths :=
+  Subdivision.fold
+    (motive := fun {current owner} subdivision =>
+      (first : Reading completed current.parameter current.inside) →
+      (samples : RequestedSamples (anchor := anchor) first) →
+      (agreement : SourceAgreement (owner := owner) first) →
+      (fits : TraceFits trace subdivision) → (widths : Widths (anchor := anchor) subdivision) →
+      Cache trace subdivision first samples agreement fits widths)
+    (fun _current _owner first samples agreement fits widths =>
+      nil trace first samples agreement fits widths)
+    (fun current owner request cached ordered small _remaining delayed first samples agreement fits widths =>
       let step := Step.build (current := current) (owner := owner) (request := request) (cached := cached)
         first samples agreement small trace (trace_head trace fits) (width_head widths)
-      let tail := build trace remaining step.last step.lastSamples step.nextAgreement (trace_tail trace fits)
+      let tail := delayed () step.last step.lastSamples step.nextAgreement (trace_tail trace fits)
         (width_tail widths)
-      cons (ordered := _ordered) (fits := fits) (widths := widths) trace step tail
-termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
+      cons (ordered := ordered) (fits := fits) (widths := widths) trace step tail)
 
 /-- Read the terminal cache by following the same retained Step spine, without querying or sampling again. -/
 @[expose] def terminal (trace : PreparedTraceBudget segment left right) :
@@ -229,11 +239,23 @@ termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
       {first : Reading completed current.parameter current.inside} {samples : RequestedSamples (anchor := anchor) first}
       {agreement : SourceAgreement (owner := owner) first} {fits : TraceFits trace subdivision}
       {widths : Widths (anchor := anchor) subdivision},
-      Cache trace subdivision first samples agreement fits widths → Terminal (completed := completed) subdivision
-  | _, _, .stop _current _owner, _, _, _, _, _, cache => cache
-  | _, _, .next _current _owner _request _cached _ordered _small _remaining, _, _, _, _, _, cache =>
-      terminal trace (subdivision := _remaining) cache.2
-termination_by structural _ _ subdivision _ _ _ _ _ _ => subdivision
+      Cache trace subdivision first samples agreement fits widths → Terminal (completed := completed) subdivision :=
+  fun {_current _owner subdivision} =>
+    Subdivision.fold
+      (motive := fun {current owner} subdivision =>
+        {first : Reading completed current.parameter current.inside} →
+        {samples : RequestedSamples (anchor := anchor) first} →
+        {agreement : SourceAgreement (owner := owner) first} →
+        {fits : TraceFits trace subdivision} → {widths : Widths (anchor := anchor) subdivision} →
+        Cache trace subdivision first samples agreement fits widths → Terminal (completed := completed) subdivision)
+      (fun _current _owner {_first _samples _agreement _fits _widths} cache => by
+        dsimp only [Cache, Subdivision.fold] at cache
+        exact cache)
+      (fun _current _owner _request _cached _ordered _small _remaining delayed
+          {_first _samples _agreement _fits _widths} cache => by
+        dsimp only [Cache, Subdivision.fold] at cache
+        exact delayed () cache.2)
+      subdivision
 
 variable {subdivision : Subdivision segment within current owner}
 variable {first : Reading completed current.parameter current.inside}

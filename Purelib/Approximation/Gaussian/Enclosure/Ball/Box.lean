@@ -4,7 +4,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Geometry.Rational.Box.Sample
 public import Purelib.Geometry.Rational.Box.Bounds
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

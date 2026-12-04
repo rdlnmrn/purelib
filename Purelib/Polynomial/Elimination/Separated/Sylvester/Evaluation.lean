@@ -112,7 +112,7 @@ theorem separatedLeftColumnPowerSum (p : Dense.Gaussian.Basic.CanonicalCoefficie
           by_cases inside :
               (column : Nat) ≤ (row : Nat) ∧
                 (row : Nat) ≤ (column : Nat) + p.natDegree
-          · rw [if_pos inside, if_pos ⟨inside.1, upperIdentity.mp inside.2⟩,
+          · rw [ite_eq_left inside, ite_eq_left ⟨inside.1, upperIdentity.mp inside.2⟩,
               Reflection.Shape.outerCoeff_reflected]
           · have outside :
                 ¬((column : Nat) ≤ (row : Nat) ∧
@@ -121,7 +121,7 @@ theorem separatedLeftColumnPowerSum (p : Dense.Gaussian.Basic.CanonicalCoefficie
                       p).length) := by
               intro candidate
               exact inside ⟨candidate.1, upperIdentity.mpr candidate.2⟩
-            rw [if_neg inside, if_neg outside, Dense.Basic.DensePolynomial.eval_zero, zero_mul]
+            rw [ite_eq_right inside, ite_eq_right outside, Dense.Basic.DensePolynomial.eval_zero, zero_mul]
   rw [summandsEqual]
   change _ = outer ^ (column : Nat) *
     Ascending.evalLow
@@ -188,7 +188,7 @@ theorem separatedRightColumnPowerSum (p : Dense.Gaussian.Basic.CanonicalCoeffici
           by_cases inside :
               (column : Nat) ≤ (row : Nat) ∧
                 (row : Nat) ≤ (column : Nat) + p.natDegree
-          · rw [if_pos inside, if_pos ⟨inside.1, upperIdentity.mp inside.2⟩,
+          · rw [ite_eq_left inside, ite_eq_left ⟨inside.1, upperIdentity.mp inside.2⟩,
               Lift.outerCoeff_lifted]
           · have outside :
                 ¬((column : Nat) ≤ (row : Nat) ∧
@@ -197,7 +197,7 @@ theorem separatedRightColumnPowerSum (p : Dense.Gaussian.Basic.CanonicalCoeffici
                       by
               intro candidate
               exact inside ⟨candidate.1, upperIdentity.mpr candidate.2⟩
-            rw [if_neg inside, if_neg outside, Dense.Basic.DensePolynomial.eval_zero, zero_mul]
+            rw [ite_eq_right inside, ite_eq_right outside, Dense.Basic.DensePolynomial.eval_zero, zero_mul]
   rw [summandsEqual]
   change _ = outer ^ (column : Nat) *
     Ascending.evalLow (Lift.SeparatedVariables.liftedCoefficients p)

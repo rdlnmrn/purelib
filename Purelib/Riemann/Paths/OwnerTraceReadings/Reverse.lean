@@ -5,7 +5,6 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Polynomial.Dense.Gaussian.Basic
 
 /-! # Reversing a retained stationary owner comparison
 

@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 import Purelib.Approximation.Gaussian.Exponential.Horner.Taylor
 import Purelib.Approximation.Gaussian.Exponential.Taylor.Cauchy.Bounds
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Multiplication
 import Purelib.Data.Gaussian.Norm.Basic
@@ -13,17 +13,16 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 section
@@ -99,13 +98,13 @@ theorem expProductSample_later_close {x y : Basic.Canonical}
     Norm.Basic.normSq
       (expProductSample x y later -
       expProductSample x y earlier) ≤
-      Basic.quarterRadius
+      quarterRadius
         expProductErrorScale earlier := by
   rw [expProductSample,
     expProductSample,
     Multiplication.product_difference_identity]
   let radius :=
-    Basic.quarterRadius 10 earlier
+    quarterRadius 10 earlier
   have xClose := Sample.sample_later_close x xUnit order
   have yClose := Sample.sample_later_close y yUnit order
   have yLaterBound := Sample.sample_bounded y yUnit later
@@ -117,7 +116,7 @@ theorem expProductSample_later_close {x y : Basic.Canonical}
             Sample.sample y later) ≤ radius * 10 := by
     rw [Norm.Basic.normSq_mul]
     exact Arithmetic.mul_le_mul_direct xClose yLaterBound
-      (Norm.Basic.normSq_nonneg _) (Basic.quarterRadius_nonneg
+      (Norm.Basic.normSq_nonneg _) (quarterRadius_nonneg
         (by decide) _)
   have secondBound :
       Norm.Basic.normSq
@@ -140,11 +139,11 @@ theorem expProductSample_later_close {x y : Basic.Canonical}
         exact (Norm.Bounds.normSq_add_le_two _ _).trans
           (Arithmetic.mul_le_mul_of_nonneg_left_direct
             (add_le_add firstBound secondBound) (by decide))
-    _ = Basic.quarterRadius
+    _ = quarterRadius
         expProductErrorScale earlier := by
       dsimp only [radius]
-      rw [Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       dsimp only [expProductErrorScale]
       ring1
 
@@ -153,10 +152,10 @@ theorem expProductSample_later_close {x y : Basic.Canonical}
     (xUnit : Norm.Basic.normSq x ≤ 1) (yUnit : Norm.Basic.normSq y ≤ 1) :
       ApproximationData where
   sample := expProductSample x y
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     expProductErrorScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       expProductErrorScale_nonneg
   later_close := expProductSample_later_close xUnit yUnit
   refineIndex current target _ :=
@@ -183,7 +182,7 @@ theorem expProductSample_addition_error_odd {x y : Basic.Canonical}
     Norm.Basic.normSq
         (expProductSample x y (2 * index + 1) -
           Sample.sample (x + y) (2 * index + 1)) ≤
-      Basic.quarterRadius 16 index := by
+      quarterRadius 16 index := by
   rw [expProductSample,
     Taylor.sample_eq_truncatedExp, Taylor.sample_eq_truncatedExp,
     Taylor.sample_eq_truncatedExp]

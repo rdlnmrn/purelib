@@ -1,11 +1,12 @@
 module
 
 public import Purelib.Polynomial.Geometry.ClearPath
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Computed parameter widths paying an original physical segment request
 
 The same actual affine segment supplies its exact displacement. A positive
@@ -73,7 +74,7 @@ theorem widthMinimum_eq (segment : ClearSegment polynomial box start finish) (ph
 /-- A parameter cell at that internally computed sufficient depth pays its SAME original segment's physical request. -/
 theorem distance_le_of_depth (segment : ClearSegment polynomial box start finish) (physical : AccuracyRequest)
     {first last : Fraction.Rational}
-    (paid : (first - last) ^ 2 ≤ Geometric.Basic.quarterRadius 1 (segment.widthMinimum physical)) :
+    (paid : (first - last) ^ 2 ≤ quarterRadius 1 (segment.widthMinimum physical)) :
     Norm.Basic.normSq (segment.pointAt first - segment.pointAt last) ≤ physical.tolerance :=
   segment.distance_le_of_width physical
     (paid.trans (Geometric.Search.firstQuarterBelow_accurate 1

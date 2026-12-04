@@ -19,7 +19,6 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Power.Gaussian

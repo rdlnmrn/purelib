@@ -1,6 +1,5 @@
 module
 public import Purelib.Integration.Cell.Process
-import Mathlib.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

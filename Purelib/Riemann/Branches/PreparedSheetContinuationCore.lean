@@ -19,13 +19,11 @@ public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticCoefficientClearance
-import Purelib.Riemann.Branches.ReconditionedClearSheetContinuation
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
 public import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Newton.Restart.Separated.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Data.Rat.Fraction.Field
@@ -44,7 +42,6 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -234,7 +231,7 @@ public theorem retainedAtReserve_eq_self {parameter : Gaussian}
     (enough : reserve ≤ owner.track.initial.clearance.bound) :
     retainedAtReserve owner reserve = owner := by
   unfold retainedAtReserve
-  rw [if_pos enough]
+  rw [ite_eq_left enough]
 
 open Purelib.RootIsolation.SquareRoot.Clearance in
 /-- When only coefficient strengthening meets the reserve, return that exact strengthened owner. -/
@@ -245,8 +242,8 @@ public theorem retainedAtReserve_eq_coefficientStrengthening {parameter : Gaussi
       (QuadraticCoefficientClearance.strengthen owner).track.initial.clearance.bound) :
     retainedAtReserve owner reserve = QuadraticCoefficientClearance.strengthen owner := by
   unfold retainedAtReserve
-  rw [if_neg notEnough]
-  exact if_pos refreshedEnough
+  rw [ite_eq_right notEnough]
+  exact ite_eq_left refreshedEnough
 
 section
 open Purelib.Data.Gaussian
@@ -268,7 +265,7 @@ public theorem retainedReservedTransport_heq_self_of_eq
       owner := by
   cases same
   rw [reservedTransport]
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
   rw [retainedAtReserve_eq_self _ _ enough]
 
 /-- Equal source owners produce equal reserved transports followed by reserve retention. -/
@@ -304,9 +301,9 @@ open Purelib.Riemann.RootContinuation in
         owner.parameterNonzero (retainedAtReserve owner reserve)) := by
   unfold retainedAtReserve
   by_cases enough : reserve <= owner.track.initial.clearance.bound
-  · rw [if_pos enough]
+  · rw [ite_eq_left enough]
     exact Equivalence.NamedEquivalent.refl _
-  · rw [if_neg enough]
+  · rw [ite_eq_right enough]
     dsimp only
     split
     · exact coefficientStrengtheningRootEquivalent owner
@@ -364,14 +361,14 @@ public theorem parameterAt_eq_affine (left : Endpoint) (request : StepRequest)
 public theorem parameterAt_zero (left : Endpoint) (request : StepRequest) :
     parameterAt left request 0 = left.parameter := by
   unfold parameterAt
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- Fraction one selects the request's target parameter exactly. -/
 @[simp]
 public theorem parameterAt_one (left : Endpoint) (request : StepRequest) :
     parameterAt left request 1 = request.endpoint.parameter := by
   unfold parameterAt
-  rw [if_neg (show (1 : Coordinate) ≠ 0 by decide), if_pos rfl]
+  rw [ite_eq_right (show (1 : Coordinate) ≠ 0 by decide), ite_eq_left rfl]
 
 /-- Interpolation by a unit-interval fraction lies between the ordered original endpoints. -/
 public theorem parameterAt_between (left : Endpoint) (request : StepRequest)
@@ -472,6 +469,53 @@ public instance alreadyPreparedDecidable
 
 section
 open Purelib.Polynomial
+
+set_option genInjectivity false in
+/-- The original clearance floor and root box, shared by every readiness decision at one segment and diameter. -/
+public structure ReadinessThresholds {p : GaussianPolynomial} {ambient : Box} {a b : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment p ambient a b mode) (diameter : Coordinate) where
+  /-- The actual predicted clearance of this segment and diameter. -/
+  clearance : Thunk Coordinate
+  /-- The cached clearance equals the original prediction. -/
+  clearance_eq : clearance.get = UniformSquareRootPreparation.predictedClearance segment diameter
+  /-- The actual uniform root box of this segment. -/
+  rootBox : Thunk Box
+  /-- The cached box equals the original root ambient. -/
+  rootBox_eq : rootBox.get = UniformSquareRootPreparation.rootAmbient segment
+
+namespace ReadinessThresholds
+
+variable {p : GaussianPolynomial} {ambient : Box} {a b : Gaussian}
+  {segment : Geometry.ClearPath.ClearSegment p ambient a b mode} {current : Endpoint} {request : StepRequest}
+
+/-- Retain the segment's original readiness thresholds before making owner-specific checks. -/
+@[expose] public def build (segment : Geometry.ClearPath.ClearSegment p ambient a b mode) (diameter : Coordinate) :
+    ReadinessThresholds segment diameter :=
+  ⟨⟨fun _ => UniformSquareRootPreparation.predictedClearance segment diameter⟩, rfl,
+    ⟨fun _ => UniformSquareRootPreparation.rootAmbient segment⟩, rfl⟩
+
+/-- Decide the original readiness condition using the two retained thresholds. -/
+@[expose] public def check (cache : ReadinessThresholds segment request.rootDiameter)
+    (owner : Owner (p.eval (segment.pointAt current.parameter))) :
+    Decidable (AlreadyPrepared segment current owner request) := by
+  have inputEq :
+      (owner.track.initial.box.diagonalSq < request.rootDiameter ∧
+        cache.clearance.get ≤ owner.track.initial.clearance.bound ∧ owner.track.initial.box.Refines cache.rootBox.get) =
+      AlreadyPrepared segment current owner request := by
+    rw [cache.clearance_eq, cache.rootBox_eq, AlreadyPrepared]
+  let decision : Decidable (owner.track.initial.box.diagonalSq < request.rootDiameter ∧
+      cache.clearance.get ≤ owner.track.initial.clearance.bound ∧
+      owner.track.initial.box.Refines cache.rootBox.get) := by
+    unfold Purelib.Geometry.Rational.Box.Refines
+    infer_instance
+  exact inputEq ▸ decision
+
+end ReadinessThresholds
+
+end
+
+section
+open Purelib.Polynomial
 open Purelib.Riemann.RootContinuation
 open Purelib.RootIsolation.SquareRoot.Clearance
 /-- Strengthen the coefficients of the uniformly prepared owner for the exact segment point and positive diameter
@@ -562,10 +606,85 @@ open Purelib.RootIsolation.SquareRoot.Clearance in
         segment current.parameter current.inside owner request.rootDiameterPositive)
   exact Equivalence.NamedEquivalent.trans oldToCommon newToCommon.symm
 
+open Purelib.RootIsolation.SquareRoot.Clearance in
+set_option genInjectivity false in
+/-- The original strengthening and recentering candidates of a retained preparation owner.
+
+The thunks compute candidates only when a guard asks for them. The cached values retain their exact original owner
+identities for the carrying tests in successive retries. -/
+public structure OwnerCandidates {parameter : Gaussian} (owner : Owner parameter) where
+  /-- The exact original resultant-based strengthening. -/
+  direct : Thunk {value // value = ExactQuadraticOwnerClearance.strengthenQuadraticOwner owner}
+  /-- The exact original coefficient-based strengthening. -/
+  coefficient : Thunk {value // value = QuadraticCoefficientClearance.strengthen owner}
+  /-- The exact original recentered owner. -/
+  moved : Thunk {value // value = recentered owner}
+
+namespace OwnerCandidates
+
+open Purelib.RootIsolation.SquareRoot.Clearance in
+/-- Suspend the original candidate computations of this exact owner. -/
+@[expose] public def build {parameter : Gaussian} (owner : Owner parameter) : OwnerCandidates owner :=
+  ⟨⟨fun _ => ⟨ExactQuadraticOwnerClearance.strengthenQuadraticOwner owner, rfl⟩⟩,
+   ⟨fun _ => ⟨QuadraticCoefficientClearance.strengthen owner, rfl⟩⟩,
+   ⟨fun _ => ⟨recentered owner, rfl⟩⟩⟩
+
+/-- Reading the moved value of the canonical cache returns the original recentered owner. -/
+public theorem build_moved_val {parameter : Gaussian} (owner : Owner parameter) :
+    (build owner).moved.get.val = recentered owner := rfl
+
+end OwnerCandidates
+
 -- The retry driver shares this lazy fallback with its later uniform-window
 -- check.  In particular, a rejected Newton proposal must not reconstruct the
 -- identical uniform owner again when that baseline does not carry the edge.
 -- Default callers retain the same canonical specification definitionally.
+open Purelib.Polynomial in
+open Purelib.Riemann.Branches in
+open Purelib.RootIsolation.SquareRoot.Clearance in
+/-- Choose a ready owner or its exact quadratic strengthening, otherwise a checked candidate or the cached uniform
+fallback.
+
+The supplied thresholds and thunk retain readiness tests and uniform preparation. A ready owner is strengthened only
+when its inherited clearance cannot carry the requested move. -/
+@[expose] public def baselinePreparedWithCandidates
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter) (candidates : OwnerCandidates owner)
+    (uniformCache : Thunk (Owner (polynomial.eval (segment.pointAt current.parameter)))) :
+    Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  letI := readiness.check (current := current) (request := request) owner
+  if AlreadyPrepared segment current owner request then
+    if ClearSheetContinuation.variationBound segment
+        current.parameter request.endpoint.parameter <
+          owner.track.initial.clearance.bound then
+      owner
+    else
+      candidates.direct.get.val
+  else
+    match (CheckedSquareRootPreparation.attempt segment current.parameter owner
+        request.rootDiameter).value with
+    | some accepted => accepted.value
+    | none => uniformCache.get
+
+open Purelib.Polynomial in
+/-- Choose the original baseline using the supplied readiness thresholds. -/
+@[expose] public def baselinePreparedWithThresholds
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (uniformCache : Thunk (Owner (polynomial.eval (segment.pointAt current.parameter)))) :
+    Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  baselinePreparedWithCandidates segment current owner request readiness (OwnerCandidates.build owner) uniformCache
+
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
 open Purelib.RootIsolation.SquareRoot.Clearance in
@@ -584,18 +703,28 @@ cannot carry the requested move. -/
     (uniformCache : Thunk (Owner (polynomial.eval (segment.pointAt current.parameter))) :=
       Thunk.mk fun _ => uniformPrepared segment current owner request) :
     Owner (polynomial.eval (segment.pointAt current.parameter)) :=
-  if AlreadyPrepared segment current owner request then
-    if ClearSheetContinuation.variationBound segment
-        current.parameter request.endpoint.parameter <
-          owner.track.initial.clearance.bound then
-      owner
-    else
-      strengthenQuadraticOwner owner
-  else
-    match (CheckedSquareRootPreparation.attempt segment current.parameter owner
-        request.rootDiameter).value with
-    | some accepted => accepted.value
-    | none => uniformCache.get
+  baselinePreparedWithThresholds segment current owner request
+    (ReadinessThresholds.build segment request.rootDiameter) uniformCache
+
+open Purelib.Polynomial in
+open Purelib.RootIsolation.SquareRoot.Clearance in
+/-- The canonical baseline follows the original readiness, direct strengthening and checked fallback branches. -/
+public theorem baselinePrepared_eq
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint) (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest) (uniformCache : Thunk (Owner (polynomial.eval (segment.pointAt current.parameter)))) :
+    baselinePrepared segment current owner request uniformCache =
+      (let readiness := ReadinessThresholds.build segment request.rootDiameter
+       letI := readiness.check (current := current) (request := request) owner
+       if AlreadyPrepared segment current owner request then
+         if ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+              owner.track.initial.clearance.bound then owner else strengthenQuadraticOwner owner
+       else
+         match (CheckedSquareRootPreparation.attempt segment current.parameter owner request.rootDiameter).value with
+         | some accepted => accepted.value
+         | none => uniformCache.get) := by
+  rfl
 
 /-- The fixed allowance of thirty-three recentering retries in canonical preparation. -/
 @[expose] public def preparationRetryCount : Nat := 33
@@ -644,6 +773,59 @@ section
 open Purelib.Polynomial
 section
 open Purelib.RootIsolation.SquareRoot.Clearance
+/-- Select the original coefficient proposal using readiness thresholds retained for this request. -/
+@[expose] public def coefficientProposalWithCandidates?
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode) (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (moved : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (source : OwnerCandidates owner) (target : OwnerCandidates moved)
+    (ready : AlreadyPrepared segment current owner request) :
+    Option (CoefficientRetry segment current owner request moved) :=
+  letI := readiness.check (current := current) (request := request) moved
+  let coefficient := source.coefficient.get
+  if carries : ClearSheetContinuation.variationBound segment current.parameter
+      request.endpoint.parameter < coefficient.val.track.initial.clearance.bound then
+    some
+      { value := coefficient.val
+        origin := .coefficient coefficient.property
+        ready := by
+          rw [coefficient.property]
+          exact ⟨by rw [QuadraticCoefficientClearance.strengthen_box]; exact ready.1,
+            ready.2.1.trans (QuadraticCoefficientClearance.strengthen_clearance_le owner),
+            by rw [QuadraticCoefficientClearance.strengthen_box]; exact ready.2.2⟩
+        carries := carries }
+  else if movedReady : AlreadyPrepared segment current moved request then
+    let movedCoefficient := target.coefficient.get
+    if movedCarries : ClearSheetContinuation.variationBound segment current.parameter
+        request.endpoint.parameter < movedCoefficient.val.track.initial.clearance.bound then
+      some
+        { value := movedCoefficient.val
+          origin := .movedCoefficient movedCoefficient.property
+          ready := by
+            rw [movedCoefficient.property]
+            exact ⟨by rw [QuadraticCoefficientClearance.strengthen_box]; exact movedReady.1,
+              movedReady.2.1.trans (QuadraticCoefficientClearance.strengthen_clearance_le moved),
+              by rw [QuadraticCoefficientClearance.strengthen_box]; exact movedReady.2.2⟩
+          carries := movedCarries }
+    else none
+  else none
+
+/-- Select the original coefficient proposal at the retained readiness thresholds. -/
+@[expose] public def coefficientProposalWith?
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode) (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (moved : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (ready : AlreadyPrepared segment current owner request) :
+    Option (CoefficientRetry segment current owner request moved) :=
+  coefficientProposalWithCandidates? segment current owner request moved readiness
+    (OwnerCandidates.build owner) (OwnerCandidates.build moved) ready
+
 /-- Try coefficient strengthening of the original ready owner, then of the moved owner when it is ready.
 
 Success retains the exact selected strengthened owner together with readiness and a strict clearance bound for the move.
@@ -656,30 +838,70 @@ Failure certifies no global impossibility. -/
     (moved : Owner (polynomial.eval (segment.pointAt current.parameter)))
     (ready : AlreadyPrepared segment current owner request) :
     Option (CoefficientRetry segment current owner request moved) :=
-  let coefficient := QuadraticCoefficientClearance.strengthen owner
-  if carries : ClearSheetContinuation.variationBound segment current.parameter
-      request.endpoint.parameter < coefficient.track.initial.clearance.bound then
-    some
-      { value := coefficient
-        origin := .coefficient rfl
-        ready := ⟨by rw [QuadraticCoefficientClearance.strengthen_box]; exact ready.1,
-          ready.2.1.trans (QuadraticCoefficientClearance.strengthen_clearance_le owner),
-          by rw [QuadraticCoefficientClearance.strengthen_box]; exact ready.2.2⟩
-        carries := carries }
-  else if movedReady : AlreadyPrepared segment current moved request then
-    let movedCoefficient := QuadraticCoefficientClearance.strengthen moved
-    if movedCarries : ClearSheetContinuation.variationBound segment current.parameter
-        request.endpoint.parameter < movedCoefficient.track.initial.clearance.bound then
-      some
-        { value := movedCoefficient
-          origin := .movedCoefficient rfl
-          ready := ⟨by rw [QuadraticCoefficientClearance.strengthen_box]; exact movedReady.1,
-            movedReady.2.1.trans (QuadraticCoefficientClearance.strengthen_clearance_le moved),
-            by rw [QuadraticCoefficientClearance.strengthen_box]; exact movedReady.2.2⟩
-          carries := movedCarries }
-    else none
+  coefficientProposalWith? segment current owner request moved
+    (ReadinessThresholds.build segment request.rootDiameter) ready
+
+set_option cleanup.letToHave false in
+/-- Try the retained moved baseline, second recentering, or coefficient proposals for a ready original owner.
+
+If the moved owner is already ready and carries the move, return no proposal so the retry driver follows that original
+moved owner directly. -/
+@[expose] public def coefficientRetryWithCandidates?
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode) (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (moved : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (source : OwnerCandidates owner) (target : OwnerCandidates moved) :
+    Option (CoefficientRetry segment current owner request moved) :=
+  letI := readiness.check (current := current) (request := request) owner
+  letI := readiness.check (current := current) (request := request) moved
+  if ready : AlreadyPrepared segment current owner request then
+    if movedReady : AlreadyPrepared segment current moved request then
+      if movedCarries : ClearSheetContinuation.variationBound segment current.parameter
+          request.endpoint.parameter < moved.track.initial.clearance.bound then none
+      else
+        let strengthened := target.direct.get
+        if carries : ClearSheetContinuation.variationBound segment current.parameter
+            request.endpoint.parameter < strengthened.val.track.initial.clearance.bound then
+          some
+            { value := strengthened.val
+              origin := .movedBaseline (by
+                rw [strengthened.property]
+                rw [baselinePrepared_eq]
+                rw [ite_eq_left movedReady, ite_eq_right movedCarries])
+              ready := by
+                rw [strengthened.property]
+                exact ⟨by rw [strengthenQuadraticOwner_initial_box]; exact movedReady.1,
+                  movedReady.2.1.trans (strengthenQuadraticOwner_clearance_le moved),
+                  by rw [strengthenQuadraticOwner_initial_box]; exact movedReady.2.2⟩
+              carries := carries }
+        else
+          let second := target.moved.get
+          letI := readiness.check (current := current) (request := request) second.val
+          if secondCarries : AlreadyPrepared segment current second.val request ∧
+              ClearSheetContinuation.variationBound segment current.parameter
+                request.endpoint.parameter < second.val.track.initial.clearance.bound then
+            some { value := second.val, origin := .secondReset second.property
+                   ready := secondCarries.1, carries := secondCarries.2 }
+          else coefficientProposalWithCandidates? segment current owner request moved readiness source target ready
+    else coefficientProposalWithCandidates? segment current owner request moved readiness source target ready
   else none
 
+/-- Select the original retry using the supplied readiness thresholds. -/
+@[expose] public def coefficientRetryWithThresholds?
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode) (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (moved : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (readiness : ReadinessThresholds segment request.rootDiameter) :
+    Option (CoefficientRetry segment current owner request moved) :=
+  coefficientRetryWithCandidates? segment current owner request moved readiness
+    (OwnerCandidates.build owner) (OwnerCandidates.build moved)
+
+set_option cleanup.letToHave false in
 /-- Try the retained moved baseline, second recentering, or coefficient proposals for a ready original owner.
 
 If the moved owner is already ready and carries the move, return no proposal so the retry driver follows that original
@@ -691,33 +913,8 @@ moved owner directly. -/
     (request : StepRequest)
     (moved : Owner (polynomial.eval (segment.pointAt current.parameter))) :
     Option (CoefficientRetry segment current owner request moved) :=
-  if ready : AlreadyPrepared segment current owner request then
-    if movedReady : AlreadyPrepared segment current moved request then
-      if movedCarries : ClearSheetContinuation.variationBound segment current.parameter
-          request.endpoint.parameter < moved.track.initial.clearance.bound then none
-      else
-        let strengthened := strengthenQuadraticOwner moved
-        if carries : ClearSheetContinuation.variationBound segment current.parameter
-            request.endpoint.parameter < strengthened.track.initial.clearance.bound then
-          some
-            { value := strengthened
-              origin := .movedBaseline (by
-                unfold baselinePrepared
-                rw [if_pos movedReady, if_neg movedCarries])
-              ready := ⟨by rw [strengthenQuadraticOwner_initial_box]; exact movedReady.1,
-                movedReady.2.1.trans (strengthenQuadraticOwner_clearance_le moved),
-                by rw [strengthenQuadraticOwner_initial_box]; exact movedReady.2.2⟩
-              carries := carries }
-        else
-          let second := recentered moved
-          if secondCarries : AlreadyPrepared segment current second request ∧
-              ClearSheetContinuation.variationBound segment current.parameter
-                request.endpoint.parameter < second.track.initial.clearance.bound then
-            some { value := second, origin := .secondReset rfl
-                   ready := secondCarries.1, carries := secondCarries.2 }
-          else coefficientProposal? segment current owner request moved ready
-    else coefficientProposal? segment current owner request moved ready
-  else none
+  coefficientRetryWithThresholds? segment current owner request moved
+    (ReadinessThresholds.build segment request.rootDiameter)
 
 end
 
@@ -732,16 +929,76 @@ private theorem coefficientRetry_eq_none_of_moved_carries
     (carries : ClearSheetContinuation.variationBound segment current.parameter
       request.endpoint.parameter < moved.track.initial.clearance.bound) :
     coefficientRetry? segment current owner request moved = none := by
-  unfold coefficientRetry?
-  split
-  · rfl
-  · rfl
+  by_cases ownerReady : AlreadyPrepared segment current owner request
+  · rw [coefficientRetry?, coefficientRetryWithThresholds?, coefficientRetryWithCandidates?,
+      dite_eq_left ownerReady, dite_eq_left ready, dite_eq_left carries]
+  · rw [coefficientRetry?, coefficientRetryWithThresholds?, coefficientRetryWithCandidates?, dite_eq_right ownerReady]
 
 open Purelib.Riemann.Branches in
 /-- Prepare a root owner with a bounded sequence of recentering and coefficient retries.
 
 Each stage shares one thunk for uniform preparation. Successful carrying candidates are retained; exhaustion returns the
 uniform fallback, preserving readiness without claiming that every requested move is small enough. -/
+@[expose] public def preparedWithCandidates
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter) :
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) → OwnerCandidates owner → Nat →
+      Owner (polynomial.eval (segment.pointAt current.parameter))
+  | owner, source, 0 =>
+      let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+      let baseline := baselinePreparedWithCandidates segment current owner request readiness source uniformCache
+      if ClearSheetContinuation.variationBound segment
+          current.parameter request.endpoint.parameter <
+            baseline.track.initial.clearance.bound then
+        baseline
+      else uniformCache.get
+  | owner, source, retries + 1 =>
+      let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+      let baseline := baselinePreparedWithCandidates segment current owner request readiness source uniformCache
+      if ClearSheetContinuation.variationBound segment
+          current.parameter request.endpoint.parameter <
+            baseline.track.initial.clearance.bound then
+        baseline
+      else
+        letI := readiness.check (current := current) (request := request) owner
+        if retries + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request then
+          let uniform := uniformCache.get
+          if ClearSheetContinuation.variationBound segment
+              current.parameter request.endpoint.parameter <
+                uniform.track.initial.clearance.bound then
+            uniform
+          else
+            let moved := source.moved.get.val
+            preparedWithCandidates segment current request readiness moved (OwnerCandidates.build moved) retries
+        else
+          let moved := source.moved.get.val
+          let target := OwnerCandidates.build moved
+          match coefficientRetryWithCandidates? segment current owner request moved readiness source target with
+          | some coefficient => coefficient.value
+          | none => preparedWithCandidates segment current request readiness moved target retries
+
+open Purelib.Riemann.Branches in
+/-- Prepare with the supplied readiness thresholds and the original finite retry allowance. -/
+@[expose] public def preparedWithThresholds
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter) : Nat →
+      Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  preparedWithCandidates segment current request readiness owner (OwnerCandidates.build owner)
+
+open Purelib.Riemann.Branches in
+/-- Prepare a root owner with a bounded sequence of recentering and coefficient retries.
+
+The request shares one pair of readiness thresholds. Each retry retains its uniform preparation thunk and any successful
+carrying candidate. Exhaustion returns the uniform fallback, preserving readiness. -/
 @[expose] public def preparedWithRetries
     {polynomial : GaussianPolynomial} {ambient : Box}
     {start finish : Gaussian}
@@ -749,35 +1006,141 @@ uniform fallback, preserving readiness without claiming that every requested mov
     (current : Endpoint)
     (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
     (request : StepRequest) : Nat ->
-      Owner (polynomial.eval (segment.pointAt current.parameter))
-  | 0 =>
-      let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
-      let baseline := baselinePrepared segment current owner request uniformCache
-      if ClearSheetContinuation.variationBound segment
-          current.parameter request.endpoint.parameter <
-            baseline.track.initial.clearance.bound then
-        baseline
-      else uniformCache.get
-  | retries + 1 =>
-      let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
-      let baseline := baselinePrepared segment current owner request uniformCache
-      if ClearSheetContinuation.variationBound segment
-          current.parameter request.endpoint.parameter <
-            baseline.track.initial.clearance.bound then
-        baseline
-      else
-        if retries + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request then
-          let uniform := uniformCache.get
-          if ClearSheetContinuation.variationBound segment
-              current.parameter request.endpoint.parameter <
-                uniform.track.initial.clearance.bound then
-            uniform
-          else preparedWithRetries segment current (recentered owner) request retries
-        else
-          let moved := recentered owner
-          match coefficientRetry? segment current owner request moved with
-          | some coefficient => coefficient.value
-          | none => preparedWithRetries segment current moved request retries
+      Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  preparedWithThresholds segment current owner request (ReadinessThresholds.build segment request.rootDiameter)
+
+section
+
+open Purelib.Polynomial
+
+variable {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+  (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode) (current : Endpoint)
+  (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) (request : StepRequest)
+  (readiness : ReadinessThresholds segment request.rootDiameter)
+
+/-- A retained readiness check makes the original decision on its indexed owner. -/
+private theorem readiness_check_eq :
+    readiness.check owner = alreadyPreparedDecidable segment current owner request :=
+  Subsingleton.elim _ _
+
+/-- The baseline using retained readiness chooses the public baseline's exact owner. -/
+private theorem baselinePreparedWithCandidates_eq
+    (uniformCache : Thunk (Owner (polynomial.eval (segment.pointAt current.parameter)))) :
+    baselinePreparedWithCandidates segment current owner request readiness (OwnerCandidates.build owner)
+        uniformCache =
+      baselinePrepared segment current owner request uniformCache := by
+  rw [baselinePrepared_eq]
+  unfold baselinePreparedWithCandidates
+  dsimp only
+  by_cases ready : AlreadyPrepared segment current owner request
+  · rw [ite_eq_left ready, ite_eq_left ready]
+    rfl
+  · rw [ite_eq_right ready, ite_eq_right ready]
+
+open Purelib.RootIsolation.SquareRoot.Clearance in
+/-- The coefficient retry returns the same full candidate with any retained readiness data. -/
+private theorem coefficientRetryWithCandidates_eq
+    (moved : Owner (polynomial.eval (segment.pointAt current.parameter))) :
+    coefficientRetryWithCandidates? segment current owner request moved readiness
+        (OwnerCandidates.build owner) (OwnerCandidates.build moved) =
+      coefficientRetry? segment current owner request moved := by
+  let canonical := ReadinessThresholds.build segment request.rootDiameter
+  have proposal (ready : AlreadyPrepared segment current owner request) :
+      coefficientProposalWithCandidates? segment current owner request moved readiness
+          (OwnerCandidates.build owner) (OwnerCandidates.build moved) ready =
+        coefficientProposalWithCandidates? segment current owner request moved canonical
+          (OwnerCandidates.build owner) (OwnerCandidates.build moved) ready := by
+    unfold coefficientProposalWithCandidates?
+    dsimp only [OwnerCandidates.build, Thunk.get]
+    by_cases carries : ClearSheetContinuation.variationBound segment current.parameter
+        request.endpoint.parameter < (QuadraticCoefficientClearance.strengthen owner).track.initial.clearance.bound
+    · rw [dite_eq_left carries, dite_eq_left carries]
+    · rewrite [dite_eq_right carries, dite_eq_right carries]
+      by_cases movedReady : AlreadyPrepared segment current moved request
+      · rw [dite_eq_left movedReady, dite_eq_left movedReady]
+      · rw [dite_eq_right movedReady, dite_eq_right movedReady]
+  unfold coefficientRetry? coefficientRetryWithThresholds? coefficientRetryWithCandidates?
+  dsimp only [OwnerCandidates.build, Thunk.get]
+  by_cases ready : AlreadyPrepared segment current owner request
+  · rewrite [dite_eq_left ready, dite_eq_left ready]
+    by_cases movedReady : AlreadyPrepared segment current moved request
+    · rewrite [dite_eq_left movedReady, dite_eq_left movedReady]
+      by_cases movedCarries : ClearSheetContinuation.variationBound segment current.parameter
+          request.endpoint.parameter < moved.track.initial.clearance.bound
+      · rw [dite_eq_left movedCarries, dite_eq_left movedCarries]
+      · rewrite [dite_eq_right movedCarries, dite_eq_right movedCarries]
+        by_cases carries : ClearSheetContinuation.variationBound segment current.parameter
+            request.endpoint.parameter < (strengthenQuadraticOwner moved).track.initial.clearance.bound
+        · rw [dite_eq_left carries, dite_eq_left carries]
+        · rewrite [dite_eq_right carries, dite_eq_right carries]
+          by_cases secondCarries : AlreadyPrepared segment current (recentered moved) request ∧
+              ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+                (recentered moved).track.initial.clearance.bound
+          · rw [dite_eq_left secondCarries, dite_eq_left secondCarries]
+          · rw [dite_eq_right secondCarries, dite_eq_right secondCarries]
+            exact proposal ready
+    · rw [dite_eq_right movedReady, dite_eq_right movedReady]
+      exact proposal ready
+  · rw [dite_eq_right ready, dite_eq_right ready]
+
+/-- With zero retries the original carrying baseline is selected, with its own uniform fallback. -/
+public theorem preparedWithRetries_zero :
+    preparedWithRetries segment current owner request 0 =
+      (let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+       let baseline := baselinePrepared segment current owner request uniformCache
+       if ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+           baseline.track.initial.clearance.bound then
+         baseline
+       else uniformCache.get) := by
+  unfold preparedWithRetries preparedWithThresholds
+  rewrite [preparedWithCandidates]
+  dsimp only
+  rw [baselinePreparedWithCandidates_eq]
+
+/-- A successor stage follows the original ordered baseline, uniform, and coefficient branches. -/
+public theorem preparedWithRetries_succ (retries : Nat) :
+    preparedWithRetries segment current owner request (retries + 1) =
+      (let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+       let baseline := baselinePrepared segment current owner request uniformCache
+       if ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+           baseline.track.initial.clearance.bound then
+         baseline
+       else if retries + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request then
+         let uniform := uniformCache.get
+         if ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+             uniform.track.initial.clearance.bound then
+           uniform
+         else preparedWithRetries segment current (recentered owner) request retries
+       else
+         let moved := recentered owner
+         match coefficientRetry? segment current owner request moved with
+         | some coefficient => coefficient.value
+         | none => preparedWithRetries segment current moved request retries) := by
+  let canonical := ReadinessThresholds.build segment request.rootDiameter
+  conv_lhs => unfold preparedWithRetries preparedWithThresholds
+  rewrite [preparedWithCandidates.eq_2 segment current request canonical owner (OwnerCandidates.build owner) retries]
+  dsimp only
+  rewrite [baselinePreparedWithCandidates_eq, readiness_check_eq]
+  let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+  by_cases carries : ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+      (baselinePrepared segment current owner request uniformCache).track.initial.clearance.bound
+  · rw [ite_eq_left carries, ite_eq_left carries]
+  · rewrite [ite_eq_right carries, ite_eq_right carries, OwnerCandidates.build_moved_val]
+    by_cases quick : retries + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request
+    · rewrite [ite_eq_left quick, ite_eq_left quick]
+      by_cases uniformCarries : ClearSheetContinuation.variationBound segment current.parameter
+          request.endpoint.parameter < uniformCache.get.track.initial.clearance.bound
+      · rw [ite_eq_left uniformCarries, ite_eq_left uniformCarries]
+      · rewrite [ite_eq_right uniformCarries, ite_eq_right uniformCarries]
+        rfl
+    · rewrite [ite_eq_right quick, ite_eq_right quick]
+      rewrite [coefficientRetryWithCandidates_eq]
+      cases coefficientRetry? segment current owner request (recentered owner) with
+      | some _ => rfl
+      | none =>
+        rfl
+
+end
 
 /-- Prepare the exact source owner using the fixed thirty-three-retry procedure.
 
@@ -809,18 +1172,18 @@ public theorem prepared_eq_self_of_ready
         owner.track.initial.clearance.bound) :
     prepared segment current owner request = owner := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq :
       baselinePrepared segment current owner request = owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_pos carries]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_left carries]
   have baselineCarries :
       ClearSheetContinuation.variationBound segment
           current.parameter request.endpoint.parameter <
         (baselinePrepared segment current owner request).track.initial.clearance.bound := by
     rw [baselineEq]
     exact carries
-  rw [if_pos baselineCarries, baselineEq]
+  rw [ite_eq_left baselineCarries, baselineEq]
 
 /-- An unready source uses the exact accepted checked candidate when that candidate carries the move. -/
 public theorem prepared_eq_checked_of_not_ready
@@ -840,11 +1203,12 @@ public theorem prepared_eq_checked_of_not_ready
         accepted.value.track.initial.clearance.bound) :
     prepared segment current owner request = accepted.value := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq : baselinePrepared segment current owner request = accepted.value := by
-    unfold baselinePrepared
-    rw [if_neg notReady, found]
-  rw [baselineEq, if_pos carries]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_right notReady, found]
+  dsimp only
+  rw [baselineEq, ite_eq_left carries]
 
 end
 
@@ -875,18 +1239,17 @@ public theorem prepared_eq_uniform_of_not_ready_of_checked_miss
         (UniformSquareRootPreparation.prepared segment current.parameter current.inside owner
           request.rootDiameter request.rootDiameterPositive) := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq : baselinePrepared segment current owner request = accepted.value := by
-    unfold baselinePrepared
-    rw [if_neg notReady, found]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_right notReady, found]
   have quick : 32 + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request :=
     ⟨rfl, notReady⟩
   have carries : ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
       (uniformPrepared segment current owner request).track.initial.clearance.bound := uniformCarries
-  rw [baselineEq, if_neg misses, if_pos quick]
-  simp only [Thunk.get]
-  rw [if_pos carries]
-  rfl
+  dsimp only
+  rw [baselineEq, ite_eq_right misses, ite_eq_left quick]
+  exact ite_eq_left carries
 
 section
 open Purelib.Riemann.Branches
@@ -910,19 +1273,19 @@ public theorem prepared_eq_strengthenQuadraticOwner_of_ready
         (strengthenQuadraticOwner owner).track.initial.clearance.bound) :
     prepared segment current owner request = strengthenQuadraticOwner owner := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq :
       baselinePrepared segment current owner request =
         strengthenQuadraticOwner owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_neg notCarries]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_right notCarries]
   have baselineCarries :
       ClearSheetContinuation.variationBound segment
           current.parameter request.endpoint.parameter <
         (baselinePrepared segment current owner request).track.initial.clearance.bound := by
     rw [baselineEq]
     exact strengthenedCarries
-  rw [if_pos baselineCarries, baselineEq]
+  rw [ite_eq_left baselineCarries, baselineEq]
 
 /-- Preparation of a ready owner carries the move whenever its exact quadratic strengthening does. -/
 public theorem variation_lt_prepared_of_ready_of_strengthenedCarries
@@ -1083,27 +1446,27 @@ public theorem prepared_eq_recentered_of_ready
         (recentered owner).track.initial.clearance.bound) :
     prepared segment current owner request = recentered owner := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have firstBaselineEq :
       baselinePrepared segment current owner request =
         strengthenQuadraticOwner owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_neg notCarries]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_right notCarries]
   have firstBaselineNotCarries :
       ¬ ClearSheetContinuation.variationBound segment
           current.parameter request.endpoint.parameter <
         (baselinePrepared segment current owner request).track.initial.clearance.bound := by
     rw [firstBaselineEq]
     exact strengthenedNotCarries
-  rw [if_neg firstBaselineNotCarries]
-  rw [if_neg (fun failed : 33 = preparationRetryCount ∧
+  rw [ite_eq_right firstBaselineNotCarries]
+  rw [ite_eq_right (fun failed : 33 = preparationRetryCount ∧
     ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
   dsimp only
   have secondBaselineEq :
       baselinePrepared segment current (recentered owner) request =
         recentered owner := by
-    unfold baselinePrepared
-    rw [if_pos recenteredReady, if_pos recenteredCarries]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left recenteredReady, ite_eq_left recenteredCarries]
   have secondBaselineCarries :
       ClearSheetContinuation.variationBound segment
           current.parameter request.endpoint.parameter <
@@ -1111,8 +1474,8 @@ public theorem prepared_eq_recentered_of_ready
           request).track.initial.clearance.bound := by
     rw [secondBaselineEq]
     exact recenteredCarries
-  rw [show 32 = 31 + 1 by rfl, preparedWithRetries,
-    if_pos secondBaselineCarries, secondBaselineEq]
+  rw [show 32 = 31 + 1 by rfl, preparedWithRetries_succ,
+    ite_eq_left secondBaselineCarries, secondBaselineEq]
   rw [coefficientRetry_eq_none_of_moved_carries segment current owner request
     (recentered owner) recenteredReady recenteredCarries]
 
@@ -1151,25 +1514,26 @@ public theorem prepared_eq_recentered_twice_of_ready
     prepared segment current owner request =
       recentered (recentered owner) := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have firstBaselineEq :
       baselinePrepared segment current owner request =
         strengthenQuadraticOwner owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_neg notCarries]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_right notCarries]
   have firstBaselineNotCarries :
       ¬ ClearSheetContinuation.variationBound segment
           current.parameter request.endpoint.parameter <
         (baselinePrepared segment current owner request).track.initial.clearance.bound := by
     rw [firstBaselineEq]
     exact strengthenedNotCarries
-  rw [if_neg firstBaselineNotCarries]
-  rw [if_neg (fun failed : 33 = preparationRetryCount ∧
+  rw [ite_eq_right firstBaselineNotCarries]
+  rw [ite_eq_right (fun failed : 33 = preparationRetryCount ∧
     ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
   dsimp only
-  unfold coefficientRetry?
-  rw [dif_pos ready, dif_pos firstReady, dif_neg firstNotCarries,
-    dif_neg firstStrengthenedNotCarries, dif_pos ⟨secondReady, secondCarries⟩]
+  unfold coefficientRetry? coefficientRetryWithThresholds? coefficientRetryWithCandidates?
+  dsimp only [OwnerCandidates.build, Thunk.get]
+  rw [dite_eq_left ready, dite_eq_left firstReady, dite_eq_right firstNotCarries,
+    dite_eq_right firstStrengthenedNotCarries, dite_eq_left ⟨secondReady, secondCarries⟩]
 
 end
 
@@ -1196,17 +1560,18 @@ public theorem prepared_eq_strengthened_recentered_of_ready
     prepared segment current owner request = strengthenQuadraticOwner (recentered owner) :=
       by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq : baselinePrepared segment current owner request =
     strengthenQuadraticOwner owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_neg inheritedMiss]
-  rw [baselineEq, if_neg directMiss]
-  rw [if_neg (fun failed : 33 = preparationRetryCount ∧
-    ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_right inheritedMiss]
   dsimp only
-  unfold coefficientRetry?
-  rw [dif_pos ready, dif_pos movedReady, dif_neg movedMiss, dif_pos carries]
+  rw [baselineEq, ite_eq_right directMiss]
+  rw [ite_eq_right (fun failed : 33 = preparationRetryCount ∧
+    ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
+  unfold coefficientRetry? coefficientRetryWithThresholds? coefficientRetryWithCandidates?
+  dsimp only [OwnerCandidates.build, Thunk.get]
+  rw [dite_eq_left ready, dite_eq_left movedReady, dite_eq_right movedMiss, dite_eq_left carries]
 
 /-- Preparation selects the original owner's coefficient strengthening when earlier moved candidates fail and this
 proposal carries the move. -/
@@ -1235,22 +1600,28 @@ public theorem prepared_eq_coefficient_of_ready
       (QuadraticCoefficientClearance.strengthen owner).track.initial.clearance.bound) :
     prepared segment current owner request = QuadraticCoefficientClearance.strengthen owner := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq : baselinePrepared segment current owner request =
     strengthenQuadraticOwner owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_neg inheritedMiss]
-  rw [baselineEq, if_neg directMiss]
-  rw [if_neg (fun failed : 33 = preparationRetryCount ∧
-    ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_right inheritedMiss]
   dsimp only
-  unfold coefficientRetry?
-  rw [dif_pos ready]
+  rw [baselineEq, ite_eq_right directMiss]
+  rw [ite_eq_right (fun failed : 33 = preparationRetryCount ∧
+    ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
+  unfold coefficientRetry? coefficientRetryWithThresholds? coefficientRetryWithCandidates?
+  dsimp only [OwnerCandidates.build, Thunk.get]
+  rw [dite_eq_left ready]
   by_cases movedReady : AlreadyPrepared segment current (recentered owner) request
-  · rw [dif_pos movedReady, dif_neg (fun carrying => movingMiss ⟨movedReady, carrying⟩),
-      dif_neg (movedStrengthenedMiss movedReady), dif_neg (secondMiss movedReady)]
-    rw [coefficientProposal?, dif_pos carries]
-  · rw [dif_neg movedReady, coefficientProposal?, dif_pos carries]
+  · rw [dite_eq_left movedReady, dite_eq_right (fun carrying => movingMiss ⟨movedReady, carrying⟩),
+      dite_eq_right (movedStrengthenedMiss movedReady), dite_eq_right (secondMiss movedReady)]
+    unfold coefficientProposalWithCandidates?
+    dsimp only [OwnerCandidates.build, Thunk.get]
+    rw [dite_eq_left carries]
+  · rw [dite_eq_right movedReady]
+    unfold coefficientProposalWithCandidates?
+    dsimp only [OwnerCandidates.build, Thunk.get]
+    rw [dite_eq_left carries]
 
 /-- Preparation selects coefficient strengthening of the moved owner when all earlier candidates fail and this proposal
 carries the move. -/
@@ -1281,19 +1652,22 @@ public theorem prepared_eq_moved_coefficient_of_ready
     prepared segment current owner request =
       QuadraticCoefficientClearance.strengthen (recentered owner) := by
   unfold prepared
-  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries]
+  rw [show preparationRetryCount = 33 by rfl, preparedWithRetries_succ]
   have baselineEq : baselinePrepared segment current owner request =
     strengthenQuadraticOwner owner := by
-    unfold baselinePrepared
-    rw [if_pos ready, if_neg inheritedMiss]
-  rw [baselineEq, if_neg directMiss]
-  rw [if_neg (fun failed : 33 = preparationRetryCount ∧
-    ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
+    rw [baselinePrepared_eq]
+    rw [ite_eq_left ready, ite_eq_right inheritedMiss]
   dsimp only
-  unfold coefficientRetry?
-  rw [dif_pos ready, dif_pos movedReady, dif_neg movingMiss,
-    dif_neg movedStrengthenedMiss, dif_neg secondMiss]
-  rw [coefficientProposal?, dif_neg coefficientMiss, dif_pos movedReady, dif_pos carries]
+  rw [baselineEq, ite_eq_right directMiss]
+  rw [ite_eq_right (fun failed : 33 = preparationRetryCount ∧
+    ¬ AlreadyPrepared segment current owner request => failed.2 ready)]
+  unfold coefficientRetry? coefficientRetryWithThresholds? coefficientRetryWithCandidates?
+  dsimp only [OwnerCandidates.build, Thunk.get]
+  rw [dite_eq_left ready, dite_eq_left movedReady, dite_eq_right movingMiss,
+    dite_eq_right movedStrengthenedMiss, dite_eq_right secondMiss]
+  unfold coefficientProposalWithCandidates?
+  dsimp only [OwnerCandidates.build, Thunk.get]
+  rw [dite_eq_right coefficientMiss, dite_eq_left movedReady, dite_eq_left carries]
 
 end
 
@@ -1514,18 +1888,18 @@ private theorem baselinePrepared_initial_box_refines_rootAmbient
     (request : StepRequest) :
     (baselinePrepared segment current owner request).track.initial.box.Refines
       (UniformSquareRootPreparation.rootAmbient segment) := by
-  unfold baselinePrepared
+  rw [baselinePrepared_eq]
   by_cases ready : AlreadyPrepared segment current owner request
-  · rw [if_pos ready]
+  · rw [ite_eq_left ready]
     by_cases carries :
         ClearSheetContinuation.variationBound segment
             current.parameter request.endpoint.parameter <
           owner.track.initial.clearance.bound
-    · rw [if_pos carries]
+    · rw [ite_eq_left carries]
       exact ready.2.2
-    · rw [if_neg carries, strengthenQuadraticOwner_initial_box]
+    · rw [ite_eq_right carries, strengthenQuadraticOwner_initial_box]
       exact ready.2.2
-  · rw [if_neg ready]
+  · rw [ite_eq_right ready]
     cases found : (CheckedSquareRootPreparation.attempt segment current.parameter
         owner request.rootDiameter).value with
     | some accepted => exact accepted.within
@@ -1553,37 +1927,39 @@ public theorem prepared_initial_box_refines_rootAmbient
     induction retries with
     | zero =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        rewrite [preparedWithRetries_zero segment current candidate request]
+        dsimp only [Thunk.get]
         by_cases carries : ClearSheetContinuation.variationBound segment
             current.parameter request.endpoint.parameter <
               (baselinePrepared segment current candidate request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselinePrepared_initial_box_refines_rootAmbient segment current candidate request
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           exact uniformPrepared_within segment current candidate request
     | succ retries inductionHypothesis =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        rewrite [preparedWithRetries_succ segment current candidate request]
+        dsimp only [Thunk.get]
         by_cases carries :
             ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
               (baselinePrepared segment current candidate
                 request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselinePrepared_initial_box_refines_rootAmbient segment current
             candidate request
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           by_cases quick : retries + 1 = preparationRetryCount ∧
               ¬ AlreadyPrepared segment current candidate request
-          · rw [if_pos quick]
+          · rw [ite_eq_left quick]
             by_cases uniformCarries : ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
                   (uniformPrepared segment current candidate request).track.initial.clearance.bound
-            · rw [if_pos uniformCarries]
+            · rw [ite_eq_left uniformCarries]
               exact uniformPrepared_within segment current candidate request
-            · rw [if_neg uniformCarries]
+            · rw [ite_eq_right uniformCarries]
               exact inductionHypothesis (recentered candidate)
-          · rw [if_neg quick]
+          · rw [ite_eq_right quick]
             cases coefficientRetry? segment current candidate request (recentered candidate) with
             | none => exact inductionHypothesis (recentered candidate)
             | some coefficient => exact coefficient.ready.2.2
@@ -1664,18 +2040,18 @@ public theorem preparedClearanceLower_le
       preparedClearanceLower segment current request ≤
         (baselinePrepared segment current candidate request).track.initial.clearance.bound := by
     intro candidate
-    unfold baselinePrepared
+    rw [baselinePrepared_eq]
     by_cases ready : AlreadyPrepared segment current candidate request
-    · rw [if_pos ready]
+    · rw [ite_eq_left ready]
       by_cases carries :
           ClearSheetContinuation.variationBound segment
               current.parameter request.endpoint.parameter <
             candidate.track.initial.clearance.bound
-      · rw [if_pos carries]
+      · rw [ite_eq_left carries]
         exact ready.2.1
-      · rw [if_neg carries]
+      · rw [ite_eq_right carries]
         exact ready.2.1.trans (strengthenQuadraticOwner_clearance_le candidate)
-    · rw [if_neg ready]
+    · rw [ite_eq_right ready]
       cases found : (CheckedSquareRootPreparation.attempt segment current.parameter
           candidate request.rootDiameter).value with
       | some accepted => exact accepted.clearance
@@ -1691,36 +2067,38 @@ public theorem preparedClearanceLower_le
     induction retries with
     | zero =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        rewrite [preparedWithRetries_zero segment current candidate request]
+        dsimp only [Thunk.get]
         by_cases carries : ClearSheetContinuation.variationBound segment
             current.parameter request.endpoint.parameter <
               (baselinePrepared segment current candidate request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselineLower candidate
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           exact uniformPrepared_clearance segment current candidate request
     | succ retries inductionHypothesis =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        rewrite [preparedWithRetries_succ segment current candidate request]
+        dsimp only [Thunk.get]
         by_cases carries :
             ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
               (baselinePrepared segment current candidate
                 request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselineLower candidate
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           by_cases quick : retries + 1 = preparationRetryCount ∧
               ¬ AlreadyPrepared segment current candidate request
-          · rw [if_pos quick]
+          · rw [ite_eq_left quick]
             by_cases uniformCarries : ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
                   (uniformPrepared segment current candidate request).track.initial.clearance.bound
-            · rw [if_pos uniformCarries]
+            · rw [ite_eq_left uniformCarries]
               exact uniformPrepared_clearance segment current candidate request
-            · rw [if_neg uniformCarries]
+            · rw [ite_eq_right uniformCarries]
               exact inductionHypothesis (recentered candidate)
-          · rw [if_neg quick]
+          · rw [ite_eq_right quick]
             cases coefficientRetry? segment current candidate request (recentered candidate) with
             | none => exact inductionHypothesis (recentered candidate)
             | some coefficient => exact coefficient.ready.2.1
@@ -1781,18 +2159,18 @@ public theorem prepared_diagonal_lt
       (baselinePrepared segment current candidate request).track.initial.box.diagonalSq <
         request.rootDiameter := by
     intro candidate
-    unfold baselinePrepared
+    rw [baselinePrepared_eq]
     by_cases ready : AlreadyPrepared segment current candidate request
-    · rw [if_pos ready]
+    · rw [ite_eq_left ready]
       by_cases carries :
           ClearSheetContinuation.variationBound segment
               current.parameter request.endpoint.parameter <
             candidate.track.initial.clearance.bound
-      · rw [if_pos carries]
+      · rw [ite_eq_left carries]
         exact ready.1
-      · rw [if_neg carries, strengthenQuadraticOwner_initial_box]
+      · rw [ite_eq_right carries, strengthenQuadraticOwner_initial_box]
         exact ready.1
-    · rw [if_neg ready]
+    · rw [ite_eq_right ready]
       cases found : (CheckedSquareRootPreparation.attempt segment current.parameter
           candidate request.rootDiameter).value with
       | some accepted => exact accepted.diameter
@@ -1807,36 +2185,38 @@ public theorem prepared_diagonal_lt
     induction retries with
     | zero =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        rewrite [preparedWithRetries_zero segment current candidate request]
+        dsimp only [Thunk.get]
         by_cases carries : ClearSheetContinuation.variationBound segment
             current.parameter request.endpoint.parameter <
               (baselinePrepared segment current candidate request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselineSmall candidate
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           exact uniformPrepared_diameter segment current candidate request
     | succ retries inductionHypothesis =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        rewrite [preparedWithRetries_succ segment current candidate request]
+        dsimp only [Thunk.get]
         by_cases carries :
             ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
               (baselinePrepared segment current candidate
                 request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselineSmall candidate
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           by_cases quick : retries + 1 = preparationRetryCount ∧
               ¬ AlreadyPrepared segment current candidate request
-          · rw [if_pos quick]
+          · rw [ite_eq_left quick]
             by_cases uniformCarries : ClearSheetContinuation.variationBound segment
                 current.parameter request.endpoint.parameter <
                   (uniformPrepared segment current candidate request).track.initial.clearance.bound
-            · rw [if_pos uniformCarries]
+            · rw [ite_eq_left uniformCarries]
               exact uniformPrepared_diameter segment current candidate request
-            · rw [if_neg uniformCarries]
+            · rw [ite_eq_right uniformCarries]
               exact inductionHypothesis (recentered candidate)
-          · rw [if_neg quick]
+          · rw [ite_eq_right quick]
             cases coefficientRetry? segment current candidate request (recentered candidate) with
             | none => exact inductionHypothesis (recentered candidate)
             | some coefficient => exact coefficient.ready.1
@@ -2303,11 +2683,11 @@ public theorem transportedAt_eq_directAdvance
   by_cases atStart : fraction = 0
   · subst fraction
     rfl
-  · rw [dif_neg atStart]
+  · rw [dite_eq_right atStart]
     by_cases atFinish : fraction = 1
     · subst fraction
       rfl
-    · rw [dif_neg atFinish]
+    · rw [dite_eq_right atFinish]
       rfl
 
 open Purelib.Polynomial in
@@ -2482,6 +2862,54 @@ public theorem advanceCached_eq_reservedTransport_of_quadraticCache
     (UniformSquareRootPreparation.predictedClearance_le_transportFloor
       segment request.rootDiameter request.rootDiameterPositive
         derivativeMarginLe).trans transportCache.clearanceFloor
+
+open Purelib.Data.Gaussian in
+open Purelib.RootIsolation.SquareRoot.Clearance in
+/-- A requested clearance floor identifies the actual cached advance with its zero-reserve transport.
+
+The retained prepared owner supplies the original box and ambient. A positive residual floor, four side-majorant
+bounds and their tradeoff pay the requested clearance and preserve ambient dominance at the advanced owner. -/
+public theorem requestedFloorQuadraticAdvance
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (within : segment.WithinAmbient) (left : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt left.parameter)))
+    (request : StepRequest)
+    (cached : CachedSource segment left owner request)
+    (cachedSmall : ClearSheetContinuation.variationBound segment
+      left.parameter request.endpoint.parameter < cached.preparedOwner.track.initial.clearance.bound)
+    (different : polynomial.eval (segment.pointAt left.parameter) ≠
+      polynomial.eval (segment.pointAt request.endpoint.parameter))
+    (dominance : AmbientClearanceDominance cached.preparedOwner)
+    (residualFloor sideUpper : Coordinate)
+    (residualFloorPositive : 0 < residualFloor)
+    (marginLower : residualFloor ≤ cached.preparedOwner.track.initial.clearance.bound -
+      Norm.Basic.normSq (polynomial.eval (segment.pointAt left.parameter) -
+        polynomial.eval (segment.pointAt request.endpoint.parameter)))
+    (sideBounds : QuadraticAmbientSideMajorantBounds cached.preparedOwner sideUpper)
+    (tradeoff : preparedClearanceLower segment left request ≤ residualFloor ^ 2 / (4 * sideUpper)) :
+    let next := advanceCached segment within left owner request cached cachedSmall
+    let transported := reservedTransport cached.preparedOwner
+      (segment.pointAt_eval_ne_zero request.endpoint.parameter request.endpoint.inside)
+      ((ClearSheetContinuation.evaluation_variation_le segment within left.parameter
+        request.endpoint.parameter left.inside request.endpoint.inside).trans_lt cachedSmall) 0
+    next = transported ∧ next.track.initial.box = cached.preparedOwner.track.initial.box ∧
+      next.ambient = cached.preparedOwner.ambient ∧
+      preparedClearanceLower segment left request ≤ next.track.initial.clearance.bound ∧
+      AmbientClearanceDominance next := by
+  let targetNonzero := segment.pointAt_eval_ne_zero request.endpoint.parameter request.endpoint.inside
+  let moveSmall := (ClearSheetContinuation.evaluation_variation_le segment within left.parameter
+    request.endpoint.parameter left.inside request.endpoint.inside).trans_lt cachedSmall
+  have transport := requestedFloorQuadraticAmbientTransport cached.preparedOwner targetNonzero moveSmall
+    different dominance (preparedClearanceLower segment left request) residualFloor sideUpper
+      residualFloorPositive marginLower sideBounds tradeoff
+  have same : advanceCached segment within left owner request cached cachedSmall =
+      reservedTransport cached.preparedOwner targetNonzero moveSmall 0 := by
+    unfold advanceCached transportReserve
+    apply retainedAtReserve_eq_self
+    exact transport.2.2.1
+  exact ⟨same, same.symm ▸ transport⟩
 
 open Purelib.RootIsolation.SquareRoot.Clearance in
 /-- Exact box and clearance readings of cached advancement, with ambient dominance and the retained quadratic budget.
@@ -4718,17 +5146,17 @@ recentering comparison. -/
         SquareRootTrackEquivalence.rootEquivalent_of_initial_strict
           (segment.pointAt_eval_ne_zero left.parameter left.inside)
           (baselinePrepared segment left candidate request).track common (by
-            unfold baselinePrepared
-            rw [if_pos ready]
+            rw [baselinePrepared_eq]
+            rw [ite_eq_left ready]
             by_cases carries :
                 ClearSheetContinuation.variationBound segment
                     left.parameter request.endpoint.parameter <
                   candidate.track.initial.clearance.bound
-            · rw [if_pos carries]
+            · rw [ite_eq_left carries]
               exact
                 UniformSquareRootPreparation.bridgeTrack_initial_strict_owner
                   segment left.parameter left.inside candidate request.rootDiameterPositive
-            · rw [if_neg carries, strengthenQuadraticOwner_initial_box]
+            · rw [ite_eq_right carries, strengthenQuadraticOwner_initial_box]
               exact
                 UniformSquareRootPreparation.bridgeTrack_initial_strict_owner
                   segment left.parameter left.inside candidate request.rootDiameterPositive)
@@ -4738,15 +5166,15 @@ recentering comparison. -/
           candidate request.rootDiameter).value with
       | some accepted =>
           have selected : baselinePrepared segment left candidate request = accepted.value := by
-            unfold baselinePrepared
-            rw [if_neg ready, found]
+            rw [baselinePrepared_eq]
+            rw [ite_eq_right ready, found]
           rw [selected]
           exact SquareRootTrackEquivalence.rootEquivalent_of_initial_strict
             (segment.pointAt_eval_ne_zero left.parameter left.inside)
             candidate.track accepted.value.track accepted.strict
       | none =>
-          unfold baselinePrepared
-          rw [if_neg ready, found]
+          rw [baselinePrepared_eq]
+          rw [ite_eq_right ready, found]
           exact uniformPreparedRootEquivalent segment left candidate request
   have retryEquivalent : forall (retries : Nat)
       (candidate : Owner
@@ -4761,21 +5189,21 @@ recentering comparison. -/
     induction retries with
     | zero =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        simp only [preparedWithRetries_zero, Thunk.get]
         split
         · exact baselineEquivalent candidate
         · exact uniformPreparedRootEquivalent segment left candidate request
     | succ retries inductionHypothesis =>
         intro candidate
-        simp only [preparedWithRetries, Thunk.get]
+        simp only [preparedWithRetries_succ, Thunk.get]
         by_cases carries :
             ClearSheetContinuation.variationBound segment
                 left.parameter request.endpoint.parameter <
               (baselinePrepared segment left candidate
                 request).track.initial.clearance.bound
-        · rw [if_pos carries]
+        · rw [ite_eq_left carries]
           exact baselineEquivalent candidate
-        · rw [if_neg carries]
+        · rw [ite_eq_right carries]
           have reset : NamedEquivalent
               (candidate.certificate
                 (segment.pointAt_eval_ne_zero left.parameter
@@ -4789,9 +5217,13 @@ recentering comparison. -/
           have fallback := Equivalence.NamedEquivalent.trans reset
             (inductionHypothesis (recentered candidate))
           split
-          · split
-            · exact uniformPreparedRootEquivalent segment left candidate request
-            · exact fallback
+          · by_cases uniformCarries :
+                ClearSheetContinuation.variationBound segment left.parameter request.endpoint.parameter <
+                  (uniformPrepared segment left candidate request).track.initial.clearance.bound
+            · rewrite (config := {transparency := .default}) [ite_eq_left uniformCarries]
+              exact uniformPreparedRootEquivalent segment left candidate request
+            · rewrite (config := {transparency := .default}) [ite_eq_right uniformCarries]
+              exact fallback
           · cases coefficientRetry? segment left candidate request (recentered candidate) with
             | none => exact fallback
             | some coefficient =>
@@ -4860,7 +5292,8 @@ public theorem startPrepared_heq (cached : Start segment owner request) :
 public theorem startPrepared_diagonal (cached : Start segment owner request) :
     (startPrepared (segment := segment)
         (owner := owner) (request := request) cached).track.initial.box.diagonalSq < request.rootDiameter := by
-  rewrite [startPrepared, castOwnerParameter_initial_box, cached.preparedOwner_eq]
+  rewrite (config := {transparency := .default})
+    [startPrepared, castOwnerParameter_initial_box, cached.preparedOwner_eq]
   exact prepared_diagonal_lt segment Subdivision.Endpoint.first _ request
 
 /-- The original owner-independent predicted floor pays this actual cached prepared source's clearance. -/
@@ -4868,7 +5301,8 @@ public theorem startPrepared_clearance (cached : Start segment owner request) :
     UniformSquareRootPreparation.predictedClearance segment request.rootDiameter ≤
       (startPrepared (segment := segment)
         (owner := owner) (request := request) cached).track.initial.clearance.bound := by
-  rewrite [startPrepared, castOwnerParameter_clearance_bound, cached.preparedOwner_eq]
+  rewrite (config := {transparency := .default})
+    [startPrepared, castOwnerParameter_clearance_bound, cached.preparedOwner_eq]
   exact preparedClearanceLower_le segment Subdivision.Endpoint.first _ request
 
 /-- The genuine retained original source agrees with this exact cached prepared source before any target is created. -/

@@ -4,7 +4,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.JoinedTraceIncrements
 import Purelib.Integration.Path.PairedIncrementArea
@@ -42,11 +41,8 @@ import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ChartSourceReferences
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapJoins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartTrace
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Logic.Nonempty
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -58,7 +54,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPrimitiveRibbon
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -72,7 +67,6 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
@@ -90,16 +84,15 @@ import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartTrace.BoundaryBankRequest
 
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -196,7 +189,7 @@ The original program supplies its own root return, including both odd laps. -/
     (requested / 128) localPositive
   let closed := PairedClosedBoundary.ClosedRequest.build request (requested / 128)
     localPositive
-    (Nonempty.map (fun chain => chain.toDirectPathChain) program.cache.chain)
+    (match program.cache.chain with | ⟨chain⟩ => ⟨chain.toDirectPathChain⟩)
     (RootContinuation.PreparedCachedParentRoots.ParentCache.rootChain program.cache) rfl (by
       change Gaussian.Equivalence.NamedEquivalent
         (Paths.OwnerTraceReadings.ownerName
@@ -443,7 +436,7 @@ theorem OddClosedBoundaryComparison.path_bounded {other : Differentials.Basic.Di
         (PairedParentCharts.ChartParent comparison.original i).common.depth)
     rw [← pow_mul, Nat.mul_comm depth 2, pow_mul,
       show (1 / 2 : InverseRootPolynomial.Coordinate)^2 = 1 / 4 by decide, ←
-        Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+        quarterRadius_eq_mul_pow]
     exact decreasing.trans planned.source_accurate.le
   exact ⟨comparison.request.index, entry.samples.source, entry.samples.otherSource,
     controlled.first, controlled.second, controlled.first_eq, controlled.second_eq, depth, planned.allowance, rate⟩

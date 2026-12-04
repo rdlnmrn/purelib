@@ -3,9 +3,8 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot
 import Purelib.Approximation.Gaussian.Process.Sampling
+public import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Data.Rat.Fraction.Square.Check
-import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # Paid parameter variation from two retained original root owners
@@ -58,11 +57,17 @@ private def tolerance : Fraction.Rational := 1 / Fraction.Cast.fromInt 4096
   change SquareRootContinuationChain.Owner ((Degeneration.unitPolynomial 1).eval 1)
   exact Degeneration.UnitRoot.owner 1 1 (by decide +kernel)
 
+/-- The original target cofactor value is exactly the same retained cubic radicand. -/
+public theorem target_radicand :
+    (Degeneration.unitPolynomial 1).eval (⟨3 / 4, 0⟩ : Canonical) =
+      Polynomials.curveValue (parameter + increment) 2 := by
+  decide +kernel
+
 /-- Construct the positive original track of the nonsquare target radicand in the same signed window. -/
 @[expose] public def targetOwner :
-    SquareRootContinuationChain.Owner (Polynomials.curveValue (parameter + increment) 2) := by
-  change SquareRootContinuationChain.Owner ((Degeneration.unitPolynomial 1).eval (⟨3 / 4, 0⟩ : Canonical))
-  exact Degeneration.UnitRoot.owner 1 ⟨3 / 4, 0⟩ (by decide +kernel)
+    SquareRootContinuationChain.Owner (Polynomials.curveValue (parameter + increment) 2) :=
+  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter target_radicand
+    (Degeneration.UnitRoot.owner 1 ⟨3 / 4, 0⟩ (by decide +kernel))
 
 /-- Cache the certificate of the exact retained source owner. -/
 @[expose] public def source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter 2) :=
@@ -77,8 +82,11 @@ private theorem source_box : sourceOwner.track.initial.box = window :=
   Degeneration.UnitRoot.owner_initial_box 1 1 (by decide +kernel)
 
 /-- The actual target track retains that same signed box. -/
-private theorem target_box : targetOwner.track.initial.box = window :=
-  Degeneration.UnitRoot.owner_initial_box 1 ⟨3 / 4, 0⟩ (by decide +kernel)
+private theorem target_box : targetOwner.track.initial.box = window := by
+  unfold targetOwner
+  exact (RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_initial_box target_radicand
+    (Degeneration.UnitRoot.owner 1 ⟨3 / 4, 0⟩ (by decide +kernel))).trans
+    (Degeneration.UnitRoot.owner_initial_box 1 ⟨3 / 4, 0⟩ (by decide +kernel))
 
 /-- The finite increment remains inside the original unit-quadrance Taylor range. -/
 public theorem increment_unit : Norm.Basic.normSq increment ≤ 1 := by decide +kernel

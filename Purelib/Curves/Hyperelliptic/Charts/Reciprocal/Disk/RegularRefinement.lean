@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -35,9 +35,10 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Nat.Subtraction
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Integration.Path.Dyadic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 open Purelib.Data.Nat
 
 open Purelib.Approximation
@@ -106,7 +107,7 @@ structure UnsignedRefinement (evaluated : RegularRequests.RegularRequest.Evaluat
       capSample.primitive.value.eval ((parent.edge.point 0)⁻¹)) commonDepth 0 1
   /-- The refined area differs from the original retained cap by at most its original quarter-radius charge. -/
     area_error : Gaussian.Norm.Basic.normSq (summary.area - evaluated.cap.area) ≤
-    Rational.Geometric.Basic.quarterRadius (Cap.RefinementArea.areaScale bounds) depth
+    quarterRadius (Cap.RefinementArea.areaScale bounds) depth
 
 constructive_injectivity UnsignedRefinement
 

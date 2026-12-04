@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Fin
 import Purelib.Data.List.Membership
-import Purelib.Data.Nat.Order
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
 

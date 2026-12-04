@@ -28,7 +28,7 @@ original conditional construction returns its supplied pivot. -/
 @[simp] theorem swapZero_zero {size : Nat} (pivot : Fin (size + 1)) :
     swapZero pivot 0 = pivot := by
   unfold swapZero
-  rewrite [if_pos (Eq.refl (0 : Fin (size + 1)))]
+  rewrite [ite_eq_left (Eq.refl (0 : Fin (size + 1)))]
   exact Eq.refl _
 
 /-- The transposition sends its retained pivot to the leading coordinate.
@@ -39,9 +39,9 @@ theorem swapZero_pivot {size : Nat} (pivot : Fin (size + 1)) :
     swapZero pivot pivot = 0 := by
   unfold swapZero
   by_cases pivotZero : pivot = 0
-  · rewrite [if_pos pivotZero]
+  · rewrite [ite_eq_left pivotZero]
     exact pivotZero
-  · rewrite [if_neg pivotZero, if_pos (Eq.refl pivot)]
+  · rewrite [ite_eq_right pivotZero, ite_eq_left (Eq.refl pivot)]
     exact Eq.refl _
 
 /-- The transposition fixes coordinates distinct from zero and its pivot.
@@ -52,7 +52,7 @@ theorem swapZero_of_ne {size : Nat} {pivot index : Fin (size + 1)}
     (indexZero : index ≠ 0) (indexPivot : index ≠ pivot) :
     swapZero pivot index = index := by
   unfold swapZero
-  rewrite [if_neg indexZero, if_neg indexPivot]
+  rewrite [ite_eq_right indexZero, ite_eq_right indexPivot]
   exact Eq.refl _
 
 /-- Applying the transposition twice restores the original coordinate.
@@ -116,17 +116,17 @@ theorem sumFin_swapZero {K : Type*} [CommRing K] {size : Nat}
       · subst index
         rewrite [swapZero_zero]
         dsimp only [correctionZero, correctionPivot]
-        rewrite [if_pos (Eq.refl (0 : Fin (size + 1))), if_neg (Ne.symm pivotZero)]
+        rewrite [ite_eq_left (Eq.refl (0 : Fin (size + 1))), ite_eq_right (Ne.symm pivotZero)]
         ring1
       · by_cases indexPivot : index = pivot
         · subst index
           rewrite [swapZero_pivot]
           dsimp only [correctionZero, correctionPivot]
-          rewrite [if_neg pivotZero, if_pos (Eq.refl pivot)]
+          rewrite [ite_eq_right pivotZero, ite_eq_left (Eq.refl pivot)]
           ring1
         · rw [swapZero_of_ne indexZero indexPivot]
           dsimp only [correctionZero, correctionPivot]
-          rewrite [if_neg indexZero, if_neg indexPivot]
+          rewrite [ite_eq_right indexZero, ite_eq_right indexPivot]
           ring1
     rw [FiniteSum.Fin.sumFin_congr pointwise]
     rw [FiniteSum.Fin.sumFin_add,

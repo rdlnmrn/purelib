@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Integration.Path.PairedIncrementArea
@@ -46,7 +45,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonTotalReq
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControlledRequests
 import Init.Core
 import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
@@ -54,40 +52,17 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Approximation.Gaussian.Name.Apart
-import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Power
-import Purelib.Approximation.Gaussian.Process.Apart
-import Purelib.Approximation.Gaussian.Process.Apart.Possible
-import Purelib.Approximation.Gaussian.Process.Apart.Preparation
-import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Process.Division
-import Purelib.Approximation.Gaussian.Request.Basic
-import Purelib.Approximation.Gaussian.Request.Division
-import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Approximation.Rational.Request.Common
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonBlockArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPrimitiveRibbon
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
-import Purelib.Curves.Hyperelliptic.Sheets.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
@@ -97,11 +72,6 @@ import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -217,17 +187,28 @@ requests. -/
     ParentCovers (parents.map (recastCenteredEdge other)) → List
       (Plan regular differential other allowance
       minimum)
-  | [], .nil, .nil => []
-  | _ :: _, .cons patch data left tail, .cons otherPatch otherData right otherTail =>
-      let common := CommonCover.build left right
-      let request := CommonRibbonRequest.build regular common allowance positive minimum
-      let prepared := AreaRequest.build request positive
-      ⟨_, patch, otherPatch, data, otherData, left, right, common, request,
-        prepared, TotalRequest.build prepared allowance positive,
-        CoupledLocalPlan.build data allowance allowance allowance positive positive positive minimum,
-        CoupledLocalPlan.build otherData allowance allowance allowance positive positive positive minimum⟩ ::
-        build regular other allowance
-          positive minimum tail otherTail
+  | [], .nil, _ => []
+  | parent :: remaining, .cons patch data left tail, otherCovers =>
+      otherCovers.withCons
+        (parent := recastCenteredEdge other parent)
+        (remaining := remaining.map (recastCenteredEdge other))
+        (Result := List (Plan regular differential other allowance minimum))
+        (fun otherPatch otherData right otherTail =>
+          let assemble (common : CommonCover left right)
+              (request : CommonRibbonRequest regular common allowance minimum)
+              (prepared : AreaRequest request) : Plan regular differential other allowance minimum :=
+            ⟨parent, patch, otherPatch, data, otherData, left, right, common, request,
+              prepared, TotalRequest.build prepared allowance positive,
+              CoupledLocalPlan.build data allowance allowance allowance positive positive positive minimum,
+              CoupledLocalPlan.build otherData allowance allowance allowance positive positive positive minimum⟩
+          let common : CommonCover left right := CommonCover.build left right
+          let request : CommonRibbonRequest regular common allowance minimum :=
+            CommonRibbonRequest.build regular common allowance positive minimum
+          let prepared : AreaRequest request := AreaRequest.build request positive
+          assemble common request prepared ::
+            build regular other allowance
+              positive minimum tail otherTail)
+termination_by structural _ leftBank _ => leftBank
 
 /-- Constructing actual paired plans preserves the exact original parent list and order. -/
 theorem build_parents (regular : RegularBounds.Data cap) (other : Differential genus)

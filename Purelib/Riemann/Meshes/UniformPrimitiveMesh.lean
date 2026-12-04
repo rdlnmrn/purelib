@@ -2,10 +2,11 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -18,13 +19,13 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Automatic finite meshes for primitive neighborhoods
 
@@ -90,8 +91,8 @@ private theorem midpoint_differences (left right : Fraction.Rational) :
 Scalar multiplication distributes the displayed square over the exact inverse of two. The retained power recurrence then
 identifies the next original schedule value. -/
 private theorem quarterRadius_half_square (value : Fraction.Rational) (depth : Nat) :
-    Geometric.Basic.quarterRadius ((value / 2) ^ 2) depth = Geometric.Basic.quarterRadius (value ^ 2) (depth + 1) := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
+    quarterRadius ((value / 2) ^ 2) depth = quarterRadius (value ^ 2) (depth + 1) := by
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
     Fraction.Field.div_eq_mul_inv_direct value 2]
   have inverseSquare : ((2 : Fraction.Rational)⁻¹) ^ 2 = 1 / 4 := by decide
   have distributed : (value * (2 : Fraction.Rational)⁻¹) ^ 2 =
@@ -106,12 +107,12 @@ recurrence preserve both original endpoint parameters. -/
 theorem dyadicEdges_width (depth : Nat) (left right : Endpoint)
     (edge : ParameterEdge) (member : edge ∈ dyadicEdges depth left right) :
     (edge.right.parameter - edge.left.parameter) ^ 2 =
-      Geometric.Basic.quarterRadius ((right.parameter - left.parameter) ^ 2) depth := by
+      quarterRadius ((right.parameter - left.parameter) ^ 2) depth := by
   induction depth generalizing left right with
   | zero =>
       have same : edge = { left := left, right := right } := Membership.mem_singleton.mp member
       subst edge
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
+      rw [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
   | succ depth ih =>
       rcases Membership.mem_append.mp member with member | member
       · rw [ih _ _ member, (midpoint_differences left.parameter right.parameter).1]
@@ -163,7 +164,7 @@ structure Mesh {segment : Geometry.ClearPath.ClearSegment polynomial ambient sta
   /-- The cached number of edges at the retained depth. -/ edgeCount : Nat
   /-- The original edge count equals two raised to the retained depth. -/ edgeCount_eq : edgeCount = 2 ^ depth
   /-- The original segment's squared length at the retained quarter-radius depth is strictly below the squared common
-    radius. -/ small : Geometric.Basic.quarterRadius (normSq (finish - start)) depth < bounds.radius ^ 2
+    radius. -/ small : quarterRadius (normSq (finish - start)) depth < bounds.radius ^ 2
 
 constructive_injectivity Purelib.Riemann.Meshes.UniformPrimitiveMesh.Mesh
 
@@ -177,8 +178,8 @@ radius. -/
 @[expose] def build (bounds : Bounds segment) : Mesh bounds :=
   let depth := Geometric.Search.firstQuarterBelow (normSq (finish - start)) 0 (bounds.radius ^ 2)
   { depth := depth
-    edgeCount := 2 ^ depth
-    edgeCount_eq := rfl
+    edgeCount := Nat.Multiplication.twoPow depth
+    edgeCount_eq := Nat.Multiplication.twoPow_eq depth
     small := Geometric.Search.firstQuarterBelow_accurate _ (Basic.Canonical.normSq_nonneg (finish - start)) 0 _
       (Fraction.Order.Arithmetic.pow_pos_direct bounds.radius_positive 2) }
 
@@ -200,16 +201,16 @@ radius. -/
 theorem edge_distance (mesh : Mesh bounds) {edge : ParameterEdge} (member : edge ∈ mesh.edges) :
     normSq (segment.pointAt edge.right.parameter - segment.pointAt edge.left.parameter) < bounds.radius ^ 2 := by
   have width := dyadicEdges_width mesh.depth firstEndpoint lastEndpoint edge member
-  change (edge.right.parameter - edge.left.parameter) ^ 2 = Geometric.Basic.quarterRadius ((1 - 0 : Fraction.Rational) ^
+  change (edge.right.parameter - edge.left.parameter) ^ 2 = quarterRadius ((1 - 0 : Fraction.Rational) ^
     2) mesh.depth at width
   have scalar := segment.normSq_pointAt_sub_pointAt edge.right.parameter edge.left.parameter
   rw [Norm.Basic.normSq_eq_canonical
       (segment.pointAt edge.right.parameter - segment.pointAt edge.left.parameter),
     Norm.Basic.normSq_eq_canonical (finish - start)] at scalar
   rw [scalar, width]
-  have identity : Geometric.Basic.quarterRadius ((1 - 0 : Fraction.Rational) ^ 2) mesh.depth * normSq (finish - start) =
-      Geometric.Basic.quarterRadius (normSq (finish - start)) mesh.depth := by
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+  have identity : quarterRadius ((1 - 0 : Fraction.Rational) ^ 2) mesh.depth * normSq (finish - start) =
+      quarterRadius (normSq (finish - start)) mesh.depth := by
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1
   rw [identity]
   exact mesh.small

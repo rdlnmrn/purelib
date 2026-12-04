@@ -15,7 +15,6 @@ import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.Data.Fin
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Vector.Dependent
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 

@@ -7,7 +7,6 @@ public import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Division
 
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coher
 public import Purelib.Approximation.Gaussian.Expression.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Name.Coherent
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation
 

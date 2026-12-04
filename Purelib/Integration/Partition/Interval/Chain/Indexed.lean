@@ -21,11 +21,6 @@ open Purelib.Algebra
 open Purelib.Data.List
 open Purelib.Data.Rat.Fraction (Rational)
 
-/-- Removing the actual first interval leaves the same retained tail starting at its exact finish. -/
-theorem tail {start finish : Rational} {first : Interval} {remaining : List Interval} :
-    Chain start finish (first :: remaining) → Chain first.finish finish remaining
-  | .cons rest => rest
-
 /-- The original finite table's oriented widths sum to the retained outer endpoint difference.
 
 Exact chain incidence supplies telescoping. Orientation and nonnegativity

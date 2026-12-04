@@ -3,7 +3,6 @@ public import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
 open Purelib.Geometry.Rational

@@ -6,12 +6,11 @@ public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
 import Purelib.RootIsolation.FTA.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.Squarefree.Observation.Track
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite constructive rational-function argument principle

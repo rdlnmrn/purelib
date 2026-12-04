@@ -6,7 +6,6 @@ public import Purelib.Algebra.Quadratic.Ternary.Basic
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib

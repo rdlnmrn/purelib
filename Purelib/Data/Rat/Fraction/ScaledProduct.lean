@@ -10,7 +10,7 @@ open Purelib.Algebra
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Redundant safe regions for constructive CCL output

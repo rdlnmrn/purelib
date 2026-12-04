@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.PairedAreaReversal
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring

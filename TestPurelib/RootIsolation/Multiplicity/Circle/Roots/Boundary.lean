@@ -15,6 +15,10 @@ Both construction chains keep the original prepared bank and owner selection.
 
 namespace TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Boundary
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side (PositiveSideInput)

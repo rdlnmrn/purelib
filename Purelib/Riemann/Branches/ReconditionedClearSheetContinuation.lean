@@ -9,13 +9,11 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 public import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic

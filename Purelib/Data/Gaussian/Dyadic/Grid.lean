@@ -1,7 +1,6 @@
 module
 public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 open Purelib.Data
@@ -9,7 +8,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction
 
 section
-@[expose] public section
+public section
 
 /-!
 # Aggregate horizontal quartic sample certificates

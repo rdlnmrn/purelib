@@ -3,6 +3,7 @@ module
 import Purelib.System.IO
 import Purelib.System.FilePath
 import Purelib.Data.String.Parsing
+import Init.Data.String.Defs
 import Purelib.Data.ByteArray.Basic
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Basic
@@ -26,14 +27,14 @@ open WindingCheckpoint
 example : Data.Task.Parallel.mapExcept (fun value : Nat => (Except.ok (value + 1) : Except Nat Nat))
     [1, 2, 1] = .ok [2, 3, 2] := by
   rewrite [Data.Task.Parallel.mapExcept_eq]
-  decide +kernel
+  rfl
 
 /-- An earlier failed occurrence remains the first typed error across the retained halves. -/
 example : Data.Task.Parallel.mapExcept (fun value : Nat =>
     if value = 2 then (Except.error value : Except Nat Nat) else if value = 3 then
       .error value else .ok value) [1, 2, 3, 4] = .error 2 := by
   rewrite [Data.Task.Parallel.mapExcept_eq]
-  decide +kernel
+  rfl
 
 set_option genInjectivity false in
 /-- Cache the actual parsed signed numerator and positive denominator before normalization. -/
@@ -55,15 +56,15 @@ structure Parsed where
 @[noinline] def normalize (data : Parsed) : IO Fraction.Rational :=
   pure (Fraction.Cast.fromInt data.numerator / Fraction.Cast.fromInt data.denominator)
 
-/-- Retain the original signed constructor branches and natural renderer for payload comparison. -/
-def originalFractionData (value : Fraction.Rational) : FractionData :=
+/-- Retain the original native renderer as an independent host payload diagnostic baseline. -/
+unsafe def originalFractionData (value : Fraction.Rational) : FractionData :=
   let numerator := match value.num with
     | .ofNat magnitude => Nat.repr magnitude
-    | .negSucc magnitude => Data.String.append "-" (Nat.repr (magnitude + 1))
+    | .negSucc magnitude => _root_.String.append "-" (Nat.repr (magnitude + 1))
   ⟨numerator, Nat.repr value.den⟩
 
-/-- Render the complete original JSON payload on the same retained numerical operands and witness. -/
-@[noinline] def originalPayload (p q : CoordinatePolynomial)
+/-- Render the host diagnostic baseline on the same retained numerical operands and witness. -/
+@[noinline] unsafe def originalPayload (p q : CoordinatePolynomial)
     (witness : Purelib.Polynomial.Dense.Rational.Division.Replay.Witness) : IO _root_.String :=
   let raw : RawStep := ⟨p.coeffs.map originalFractionData, q.coeffs.map originalFractionData,
     witness.quotient.coeffs.map originalFractionData, witness.remainder.coeffs.map originalFractionData⟩
@@ -82,7 +83,7 @@ original root-state ownership is checked separately by the saved-only replay.
 Disable `compareOriginalRendering` to isolate these phases without timing the
 old decimal renderer. Both current payloads still undergo their full byte checks.
 -/
-public def profile (path : System.FilePath) (compareOriginalRendering : Bool := true) : IO Unit := do
+public unsafe def profile (path : System.FilePath) (compareOriginalRendering : Bool := true) : IO Unit := do
   let begin ← IO.monoMsNow
   let bytes ← Purelib.System.IO.FS.readFile path
   let loaded ← IO.monoMsNow
@@ -159,8 +160,8 @@ public def profile (path : System.FilePath) (compareOriginalRendering : Bool := 
         original {reverseEnd-reverseFirstEnd} ms; all complete original payload bytes agree"
   else throw (IO.userError "retained original divisor is zero")
 
-/-- Force the original natural renderer on one retained magnitude for timing. -/
-@[noinline] def originalRender (value : Nat) : IO _root_.String := pure (Nat.repr value)
+/-- Force the original native host diagnostic renderer on one retained magnitude for timing. -/
+@[noinline] unsafe def originalRender (value : Nat) : IO _root_.String := pure (Nat.repr value)
 
 /-- Prototype the same original digit recursion with a displayed binary-width counter.
 
@@ -180,8 +181,8 @@ The original, shorter-fuel prototype and actual production path all return the
 same complete original bytes. The reverse-order round keeps those same parsed
 magnitudes and distinguishes producer cost from codec and normalization work.
 -/
-public def profileRendering (path : System.FilePath) : IO Unit :=
-  letI : DecidableEq _root_.ByteArray := Data.ByteArray.decEq
+public unsafe def profileRendering (path : System.FilePath) : IO Unit :=
+  letI : DecidableEq _root_.ByteArray := _root_.ByteArray.decEq
   do
     let raw : RawStep ← loadJson path
     let parsed ← (raw.dividend ++ raw.divisor ++ raw.quotient ++ raw.remainder).mapM parse
@@ -215,18 +216,18 @@ public def profileRendering (path : System.FilePath) : IO Unit :=
 /-- Decode the same ordered scalars through the bounded joined-task procedure. -/
 @[noinline] private def parallelDecode (data : List FractionData) :
     IO (Except InvalidData (List Fraction.Rational)) :=
-  pure (decodeFractions data)
+  pure (decodeFractionsParallel data)
 
 /-- Compare complete successful scalar lists or their original first invalidity diagnostics. -/
 private def sameDecode {Value : Type} [DecidableEq Value]
     (first second : Except InvalidData (List Value)) : Bool :=
   match first, second with
   | .ok left, .ok right => decide (left = right)
-  | .error left, .error right => left.message == right.message
+  | .error left, .error right => @decide _ (_root_.String.decEq left.message right.message)
   | _, _ => false
 
 /-- Check ordered scalar values and first failures for the two-half decoding diagnostic. -/
-private def checkParallelDecoding : IO Unit := do
+public def checkParallelDecoding : IO Unit := do
   for data in ([[], [⟨"1", "2"⟩], [⟨"3", "6"⟩, ⟨"-1", "2"⟩, ⟨"0", "7"⟩],
       [⟨"bad", "1"⟩, ⟨"1", "0"⟩], [⟨"1", "0"⟩, ⟨"bad", "2"⟩],
       [⟨"1", "2"⟩, ⟨"1", "bad"⟩, ⟨"bad", "3"⟩],
@@ -239,7 +240,7 @@ private def checkParallelDecoding : IO Unit := do
       [⟨⟨"bad", "1"⟩, ⟨"1", "2"⟩⟩, ⟨⟨"1", "0"⟩, ⟨"1", "2"⟩⟩],
       [⟨⟨"1", "2"⟩, ⟨"1", "bad"⟩⟩, ⟨⟨"bad", "1"⟩, ⟨"1", "2"⟩⟩]] :
       List (List GaussianData)) do
-    unless sameDecode (data.mapM decodeGaussian) (decodeGaussians data) do
+    unless sameDecode (data.mapM decodeGaussian) (decodeGaussiansParallel data) do
       throw (IO.userError "joined Gaussian decoding changed an original coordinate or first failure")
 
 /-- Compare both scalar-decoding orders on the actual entries of a saved clearance column.
@@ -247,10 +248,10 @@ private def checkParallelDecoding : IO Unit := do
 The original JSON and complete real/imaginary encodings are retained. Timings
 cover scalar parsing and normalization after file and JSON loading; complete
 successful values and first-failure diagnostics are compared outside them.
-The production path uses the same owned scalar decoder and joined-task
+The parallel diagnostic uses the same owned scalar decoder and joined-task
 procedure; no mathematical request or scalar encoding is changed.
 -/
-public def profileDecoding (path : System.FilePath) : IO Unit := do
+public unsafe def profileDecoding (path : System.FilePath) : IO Unit := do
   checkParallelDecoding
   let raw : ClearanceCheckpoint.RawColumn ← loadJson path
   let data := raw.values.flatMap fun value => [value.real, value.imaginary]

@@ -3,9 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Counting
 import Purelib.Measure.Content.Counting.EssentialMaximum
 import Purelib.Measure.Content.Operations
@@ -14,25 +12,12 @@ import Purelib.Measure.Distribution.Empirical.Basic
 public import Purelib.Measure.Distribution.Empirical.Histogram
 import Purelib.Measure.Distribution.EssentialMaximum.Equivalence
 public import Purelib.Measure.Sampling.Maximum
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Content.EssentialMaximum.Operations
 public import Purelib.Measure.Distribution.EssentialMaximum.Basic
-import Purelib.Measure.Distribution.Equivalence
-import Purelib.Measure.EventAlgebra.Basic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Lp quantities of explicit empirical distributions

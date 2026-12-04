@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadin
 import Purelib.Topology.Surface.Sewing.SewnEnergyCombination
 public import Purelib.Topology.Surface.Sewing.SewnSelectedEnergy
 public import Purelib.Riemann.Periods.NewtonRawPeriodSchedule
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.RawComparison
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Topology.Polygon.Stokes
@@ -26,7 +25,6 @@ import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests

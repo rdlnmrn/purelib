@@ -32,7 +32,7 @@ open Purelib
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
 /-! Splitting on the same grid preserves the actual lifted walk, its sheet,
 and its full increment polygon. This permits reuse of the resplit compiler. -/

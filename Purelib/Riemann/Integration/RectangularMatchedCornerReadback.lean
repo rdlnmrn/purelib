@@ -74,10 +74,10 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
       values owner.column owner.row owner.point := by
   cases high <;> cases above
   all_goals
-    try rewrite [if_pos (Eq.refl true)] at equal
-    try rewrite [if_neg (by decide : false ≠ true)] at equal
+    try rewrite [ite_eq_left (Eq.refl true)] at equal
+    try rewrite [ite_eq_right (by decide : false ≠ true)] at equal
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -85,7 +85,7 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
       PreparedRectangleCuts.intervalBox]
     exact congrArg (values _ _) (Gaussian.Basic.ext rfl left.y_first.symm)
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -93,7 +93,7 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
       PreparedRectangleCuts.intervalBox]
     exact congrArg (values _ _) (Gaussian.Basic.ext rfl left.y_last.symm)
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -101,7 +101,7 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
       PreparedRectangleCuts.intervalBox]
     exact congrArg (values _ _) (Gaussian.Basic.ext rfl left.y_first.symm)
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -136,10 +136,10 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
   rw [lastIndex] at lastInterval
   cases high <;> cases above
   all_goals
-    try rewrite [if_pos (Eq.refl true)] at equal
-    try rewrite [if_neg (by decide : false ≠ true)] at equal
+    try rewrite [ite_eq_left (Eq.refl true)] at equal
+    try rewrite [ite_eq_right (by decide : false ≠ true)] at equal
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [firstIndex]
@@ -150,7 +150,7 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
         firstInterval).symm
       (equal.trans right.y_first.symm))
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [firstIndex]
@@ -161,7 +161,7 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
         firstInterval).symm
       (equal.trans right.y_last.symm))
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [lastIndex]
@@ -172,7 +172,7 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
         lastInterval).symm
       (equal.trans right.y_first.symm))
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
     rw [lastIndex]
@@ -206,10 +206,10 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
       values owner.column owner.row owner.point := by
   cases high <;> cases rightward
   all_goals
-    try rewrite [if_pos (Eq.refl true)] at equal
-    try rewrite [if_neg (by decide : false ≠ true)] at equal
+    try rewrite [ite_eq_left (Eq.refl true)] at equal
+    try rewrite [ite_eq_right (by decide : false ≠ true)] at equal
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -217,7 +217,7 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
       PreparedRectangleCuts.intervalBox]
     exact congrArg (values _ _) (Gaussian.Basic.ext left.x_first.symm rfl)
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -225,7 +225,7 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
       PreparedRectangleCuts.intervalBox]
     exact congrArg (values _ _) (Gaussian.Basic.ext left.x_last.symm rfl)
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -233,7 +233,7 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
       PreparedRectangleCuts.intervalBox]
     exact congrArg (values _ _) (Gaussian.Basic.ext left.x_first.symm rfl)
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [equal]
@@ -267,10 +267,10 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
   rw [lastIndex] at lastInterval
   cases high <;> cases rightward
   all_goals
-    try rewrite [if_pos (Eq.refl true)] at equal
-    try rewrite [if_neg (by decide : false ≠ true)] at equal
+    try rewrite [ite_eq_left (Eq.refl true)] at equal
+    try rewrite [ite_eq_right (by decide : false ≠ true)] at equal
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [firstIndex]
@@ -280,7 +280,7 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
       (congrArg (fun interval : PreparedAxisPartitions.Interval => interval.lower)
         firstInterval).symm)
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_neg (by decide : false ≠ true))).trans ?_
+      (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [firstIndex]
@@ -290,7 +290,7 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
       (congrArg (fun interval : PreparedAxisPartitions.Interval => interval.lower)
         firstInterval).symm)
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [lastIndex]
@@ -300,7 +300,7 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
       (congrArg (fun interval : PreparedAxisPartitions.Interval => interval.upper)
         lastInterval).symm)
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
-      (if_pos (Eq.refl true))).trans ?_
+      (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
     dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
     rw [lastIndex]

@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Geometry.Projective.Hermitian.Atom
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.Curve.Boundary.Analysis
@@ -8,7 +7,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.State.WindingOne.Family.Basic
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 
 open Purelib

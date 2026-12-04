@@ -15,6 +15,7 @@ import Purelib.Integration.Polynomial.Rectangle.ClippedBoundaryCombination
 open Purelib.Data.Gaussian.Basic (conj)
 
 open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Riemann.Periods.BilinearCombination (sumFin_pair_add sumFin_pair_sub sumFin_pair_zero)
 
 public section
 
@@ -98,12 +99,11 @@ theorem edgeListArea_energy_combination {count vertices : Nat} (coefficients : F
         j *
         Stokes.edgeListArea (fun vertex => ⟨conj (values i vertex), values j vertex⟩) word)) := by
   induction word with
-  | nil =>
-      conv_lhs => simp only [Stokes.edgeListArea, mul_zero, FiniteSum.Fin.sumFin_zero]
-      conv_rhs => simp only [Stokes.edgeListArea, mul_zero, FiniteSum.Fin.sumFin_zero]
+  | nil => exact (sumFin_pair_zero (fun row => conj (coefficients row)) coefficients).symm
   | cons edge word ih =>
-      simp only [Stokes.edgeListArea, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [edgeArea_energy_combination, ih]
+      conv_lhs => unfold Stokes.edgeListArea
+      rewrite [edgeArea_energy_combination, ih]
+      exact (sumFin_pair_add (fun row => conj (coefficients row)) coefficients _ _).symm
 
 end Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination.PolygonStokes
 
@@ -139,8 +139,9 @@ theorem horizontalBoundary_energy_combination (depth : Nat) (lower upper fixed :
   induction depth generalizing lower upper with
   | zero => exact Rectangle.ClippedEnergyCombination.PolygonStokes.edgeArea_energy_combination coefficients _ _
   | succ depth ih =>
-      simp only [PreparedBoxBoundary.horizontalBoundary, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [ih, ih]
+      conv_lhs => unfold PreparedBoxBoundary.horizontalBoundary
+      rewrite [ih, ih]
+      exact (sumFin_pair_add (fun row => conj (coefficients row)) coefficients _ _).symm
 
 /-- The dyadic vertical energy boundary distributes over the original coefficient family and its conjugate.
 
@@ -158,8 +159,9 @@ theorem verticalBoundary_energy_combination (depth : Nat) (lower upper fixed : I
   induction depth generalizing lower upper with
   | zero => exact Rectangle.ClippedEnergyCombination.PolygonStokes.edgeArea_energy_combination coefficients _ _
   | succ depth ih =>
-      simp only [PreparedBoxBoundary.verticalBoundary, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [ih, ih]
+      conv_lhs => unfold PreparedBoxBoundary.verticalBoundary
+      rewrite [ih, ih]
+      exact (sumFin_pair_add (fun row => conj (coefficients row)) coefficients _ _).symm
 
 /-- The rectangular energy boundary distributes into conjugate-left times right coefficient pair boundaries.
 
@@ -172,12 +174,13 @@ theorem rectangleBoundary_energy_combination (depth : Nat) (box : InverseRootPol
         coefficients
         j *
         PreparedBoxBoundary.rectangleBoundary (fun point => ⟨conj (values i point), values j point⟩) depth box)) := by
-  simp only [PreparedBoxBoundary.rectangleBoundary, mul_add, mul_sub, FiniteSum.Fin.sumFin_add,
-    FiniteSum.Fin.sumFin_sub]
-  rw [horizontalBoundary_energy_combination,
-    verticalBoundary_energy_combination,
-    horizontalBoundary_energy_combination,
-      verticalBoundary_energy_combination]
+  conv_lhs => unfold PreparedBoxBoundary.rectangleBoundary
+  rewrite [horizontalBoundary_energy_combination, verticalBoundary_energy_combination,
+    horizontalBoundary_energy_combination, verticalBoundary_energy_combination]
+  let left := fun row => conj (coefficients row)
+  rewrite [← sumFin_pair_add left coefficients, ← sumFin_pair_sub left coefficients,
+    ← sumFin_pair_sub left coefficients]
+  rfl
 
 end
 
@@ -211,14 +214,11 @@ theorem localBoundary_energy_combination {boxes : List InverseRootPolynomial.Box
         pieces.localBoundary (fun column row point => ⟨conj (values i column row point), values j column row point⟩)
           depth)) := by
   induction pieces with
-  | nil =>
-      conv_lhs => simp only [RectangularObservationMesh.ObservationPieces.localBoundary, mul_zero,
-        FiniteSum.Fin.sumFin_zero]
-      conv_rhs => simp only [RectangularObservationMesh.ObservationPieces.localBoundary, mul_zero,
-        FiniteSum.Fin.sumFin_zero]
+  | nil => exact (sumFin_pair_zero (fun row => conj (coefficients row)) coefficients).symm
   | cons column row refines tail ih =>
-      simp only [RectangularObservationMesh.ObservationPieces.localBoundary, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [Rectangle.ClippedEnergyCombination.PreparedBoxPartitions.rectangleBoundary_energy_combination, ih]
+      conv_lhs => unfold RectangularObservationMesh.ObservationPieces.localBoundary
+      rewrite [Rectangle.ClippedEnergyCombination.PreparedBoxPartitions.rectangleBoundary_energy_combination, ih]
+      exact (sumFin_pair_add (fun row => conj (coefficients row)) coefficients _ _).symm
 
 end Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination.ObservationPieces
 

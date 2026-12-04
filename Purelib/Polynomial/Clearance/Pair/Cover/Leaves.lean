@@ -44,7 +44,7 @@ public theorem allPositive_of_unresolved_nil
   | leaf data =>
       by_cases positive : 0 < data.normFloor
       · exact positive
-      · simp only [unresolved, dif_neg positive] at empty
+      · simp only [unresolved, dite_eq_right positive] at empty
         cases empty
   | split baseline left right leftPositive rightPositive =>
       have leftEmpty : left.unresolved = [] := by

@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.RootCandidates
 public import Purelib.Polynomial.Power.Gaussian.Candidates
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.GroupWithZero.Nat
 import Purelib.Algebra.Power.Gaussian.ExactRoot
 

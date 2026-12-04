@@ -3,13 +3,7 @@ module
 public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Name.Coherent.Based
 import Purelib.Approximation.Gaussian.Name.Coherent.State.Comparison
-import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Gaussian.Process.Based
-import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive

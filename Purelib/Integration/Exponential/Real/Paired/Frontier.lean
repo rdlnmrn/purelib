@@ -48,9 +48,11 @@ constructive_injectivity Saved
     let paired : Coordinate.Paired (process (tag point unit)) (0 : Nat) := same ▸ saved.state.paired
     let origin : Coordinate.Observation.Response (process (tag point unit)) (.ball (0 : Nat)) :=
       same ▸ saved.state.originBall
-    if realEq : paired.real = Horner.Real.originalState point.point unit point.state then
-      some ⟨origin, paired, realEq⟩
-    else none
+    let original : Coordinate.State (process (tag point unit)) (0 : Nat) Basic.Canonical.re :=
+      Horner.Real.originalState point.point unit point.state
+    let sameReal := @Coordinate.instDecidableEqStateOfState (process (tag point unit))
+      (processStateDecidableEq (tag point unit)) (0 : Nat) Basic.Canonical.re paired.real original
+    @dite _ (paired.real = original) sameReal (fun realEq => some ⟨origin, paired, realEq⟩) (fun _ => none)
   else none
 
 /-- Find the first retained pair at the exact rational tag and original real state. -/
@@ -88,7 +90,7 @@ abbrev AttemptFailure (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ 
 /-- Continue a saved pair and retain it if its imaginary operation fails. -/
 @[expose] def requestSaved (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
     (saved : PointState point unit) (request : AccuracyRequest) :
-    Program Query Reply (Except (AttemptFailure point unit) (PointState point unit)) :=
+    Protocol Query Reply (Except (AttemptFailure point unit) (PointState point unit)) :=
   (requestImaginary point unit saved request).map fun result => match result with
     | .error invalid => .error (invalid, some saved)
     | .ok next => .ok next
@@ -97,20 +99,32 @@ abbrev AttemptFailure (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ 
 
 Both supplied actions operate on the exact point owner. A failed continuation
 returns its already attached pair, including the original cached origin ball. -/
-@[expose] def observeWith {Question Reply Error : Type}
+@[expose] def observeUsing {Action : Type → Type} {Error : Type}
+    (pure : {Value : Type} → Value → Action Value)
+    (bind : {Value Result : Type} → Action Value → (Value → Action Result) → Action Result)
     (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
-    (bank : List Saved) (attachPoint : Program Question Reply (Except Error (PointState point unit)))
+    (bank : List Saved) (attachPoint : Action (Except Error (PointState point unit)))
     (advance : PointState point unit →
-      Program Question Reply (Except (Error × Option (PointState point unit)) (PointState point unit))) :
-    Program Question Reply (Except (Error × Option (PointState point unit)) (PointState point unit)) :=
+      Action (Except (Error × Option (PointState point unit)) (PointState point unit))) :
+    Action (Except (Error × Option (PointState point unit)) (PointState point unit)) :=
   match findState point unit bank with
   | some saved => advance saved
   | none => match findOrigin point unit bank with
     | some origin => advance (fromOrigin point unit origin)
-    | none => attachPoint.bind fun result =>
+    | none => bind attachPoint fun result =>
         match result with
-        | .error invalid => .pure (.error (invalid, none))
+        | .error invalid => pure (.error (invalid, none))
         | .ok saved => advance saved
+
+/-- Choose the same original saved pair, origin or attachment through finite protocols. -/
+@[expose] def observeProtocolWith {Question Reply Error : Type}
+    (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
+    (bank : List Saved) (attachPoint : Protocol Question Reply (Except Error (PointState point unit)))
+    (advance : PointState point unit →
+      Protocol Question Reply (Except (Error × Option (PointState point unit)) (PointState point unit))) :
+    Protocol Question Reply (Except (Error × Option (PointState point unit)) (PointState point unit)) :=
+  observeUsing (fun value => Protocol.pure value) (fun first next => Protocol.bind first next)
+    point unit bank attachPoint advance
 
 /-- Pair the actual numerical point and meet an imaginary request using its retained bank.
 
@@ -120,25 +134,25 @@ origin ball. If the imaginary operation fails after attachment, the returned
 failure retains the attached pair and its observed origin ball. -/
 @[expose] def observe (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
     (bank : List Saved) (request : AccuracyRequest) :
-    Program Query Reply (Except (AttemptFailure point unit) (PointState point unit)) :=
-  observeWith point unit bank (attach point unit) (fun saved => requestSaved point unit saved request)
+    Protocol Query Reply (Except (AttemptFailure point unit) (PointState point unit)) :=
+  observeProtocolWith point unit bank (attach point unit) (fun saved => requestSaved point unit saved request)
 
 /-- An adequate matching paired-bank entry makes no Gaussian request. -/
 theorem observe_reused (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
     (bank : List Saved) (saved : PointState point unit) (request : AccuracyRequest)
     (found : findState point unit bank = some saved)
     (adequate : saved.paired.imaginary.interval.width < request.tolerance) (oracle : Query → Reply) :
-    ((observe point unit bank request).protocol.run oracle).value = .ok saved ∧
-      ((observe point unit bank request).protocol.run oracle).trace = [] := by
-  unfold observe observeWith
+    ((observe point unit bank request).run oracle).value = .ok saved ∧
+      ((observe point unit bank request).run oracle).trace = [] := by
+  unfold observe observeProtocolWith observeUsing
   rw [found]
-  change ((requestSaved point unit saved request).protocol.run oracle).value = .ok saved ∧
-    ((requestSaved point unit saved request).protocol.run oracle).trace = []
+  change ((requestSaved point unit saved request).run oracle).value = .ok saved ∧
+    ((requestSaved point unit saved request).run oracle).trace = []
   have reused := requestImaginary_reused point unit saved request adequate oracle
   unfold requestSaved
   constructor
-  · rw [Program.map_execution, Protocol.map_run_value, reused.1]
-  · rw [Program.map_execution, Protocol.map_run_trace, reused.2]
+  · rw [Protocol.map_run_value, reused.1]
+  · rw [Protocol.map_run_trace, reused.2]
 
 /-- Every retained frontier cell has its actual numerical point in the unit interval. -/
 theorem pointUnit (frontier : NumericalFrontier Horner.Real.source)
@@ -175,50 +189,68 @@ structure Completed (frontier : NumericalFrontier Horner.Real.source) where
 constructive_injectivity Completed
 
 set_option genInjectivity false in
-/-- The retained progress of a finite paired frontier observation. -/
-structure Progress (frontier : NumericalFrontier Horner.Real.source) where
+/-- Retained progress of a finite paired observation batch. -/
+structure BatchProgress (Completed Occurrence Saved Failure : Type) where
   /-- Completed original occurrences in their original order. -/
-  completed : List (Completed frontier)
+  completed : List Completed
   /-- Original occurrences not yet observed, including the point at a failure. -/
-  pending : List (Occurrence frontier)
+  pending : List Occurrence
   /-- The exact retained paired bank after completed observations. -/
   bank : List Saved
-  /-- A wrong source point or Gaussian operation, if observation stopped early. -/
+  /-- A failure recorded if observation stopped early. -/
   failure : Option Failure
 
-constructive_injectivity Progress
+constructive_injectivity BatchProgress
+
+/-- The retained progress of a finite paired frontier observation. -/
+abbrev Progress (frontier : NumericalFrontier Horner.Real.source) :=
+  BatchProgress (Completed frontier) (Occurrence frontier) Saved Failure
 
 /-- Visit the actual ordered frontier occurrences with the supplied paired-point action.
 
 A failure keeps every prior pair and any pair attached at the failed occurrence;
 the caller's two constructors choose how to represent completion and failure. -/
-@[expose] def visitWith {Question Reply Error Outcome : Type}
+@[expose] def visitUsing {Action : Type → Type} {Error Outcome : Type}
+    (pure : {Value : Type} → Value → Action Value)
+    (bind : {Value Result : Type} → Action Value → (Value → Action Result) → Action Result)
     (frontier : NumericalFrontier Horner.Real.source)
     (observePoint : (point : NumericalPoint Horner.Real.source) →
       (unit : 0 ≤ point.point ∧ point.point ≤ 1) → List Saved →
-        Program Question Reply (Except (Error × Option (PointState point unit)) (PointState point unit)))
+        Action (Except (Error × Option (PointState point unit)) (PointState point unit)))
     (finish : List (Completed frontier) → List Saved → Outcome)
     (failure : List (Completed frontier) → List (Occurrence frontier) → List Saved → Error → Outcome) :
-    List (Occurrence frontier) → List (Completed frontier) → List Saved → Program Question Reply Outcome
-  | [], completed, bank => .pure (finish completed.reverse bank)
+    List (Occurrence frontier) → List (Completed frontier) → List Saved → Action Outcome
+  | [], completed, bank => pure (finish completed.reverse bank)
   | occurrence :: rest, completed, bank =>
       let point := occurrence.val.item
       let unit := pointUnit frontier occurrence.val occurrence.property
-      (observePoint point unit bank).bind fun result =>
+      bind (observePoint point unit bank) fun result =>
         match result with
         | .error (invalid, acquired) =>
             let retained := match acquired with
               | none => bank
               | some state => ⟨point, unit, state⟩ :: bank
-            .pure (failure completed.reverse (occurrence :: rest) retained invalid)
-        | .ok state => visitWith frontier observePoint finish failure rest
+            pure (failure completed.reverse (occurrence :: rest) retained invalid)
+        | .ok state => visitUsing pure bind frontier observePoint finish failure rest
             (⟨occurrence, state⟩ :: completed) (⟨point, unit, state⟩ :: bank)
+
+/-- Visit the same original frontier occurrences through finite protocols. -/
+@[expose] def visitProtocolWith {Question Reply Error Outcome : Type}
+    (frontier : NumericalFrontier Horner.Real.source)
+    (observePoint : (point : NumericalPoint Horner.Real.source) →
+      (unit : 0 ≤ point.point ∧ point.point ≤ 1) → List Saved →
+        Protocol Question Reply (Except (Error × Option (PointState point unit)) (PointState point unit)))
+    (finish : List (Completed frontier) → List Saved → Outcome)
+    (failure : List (Completed frontier) → List (Occurrence frontier) → List Saved → Error → Outcome) :
+    List (Occurrence frontier) → List (Completed frontier) → List Saved → Protocol Question Reply Outcome :=
+  visitUsing (fun value => Protocol.pure value) (fun first next => Protocol.bind first next)
+    frontier observePoint finish failure
 
 /-- Visit original frontier occurrences in order, retaining completed pairs and the stopping point. -/
 @[expose] def visit (frontier : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
     (remaining : List (Occurrence frontier)) (completed : List (Completed frontier)) (bank : List Saved) :
-    Program Query Reply (Progress frontier) :=
-  visitWith frontier (fun point unit bank => observe point unit bank request)
+    Protocol Query Reply (Progress frontier) :=
+  visitProtocolWith frontier (fun point unit bank => observe point unit bank request)
     (fun completed bank => ⟨completed, [], bank, none⟩)
     (fun completed pending bank invalid => ⟨completed, pending, bank, some invalid⟩)
     remaining completed bank
@@ -229,64 +261,64 @@ theorem visit_cons_value_of_ok (frontier : NumericalFrontier Horner.Real.source)
     (completed : List (Completed frontier)) (bank : List Saved) (oracle : Query → Reply)
     (next : PointState occurrence.val.item (pointUnit frontier occurrence.val occurrence.property))
     (returned : ((observe occurrence.val.item (pointUnit frontier occurrence.val occurrence.property) bank
-      request).protocol.run oracle).value = .ok next) :
-    ((visit frontier request (occurrence :: rest) completed bank).protocol.run oracle).value =
+      request).run oracle).value = .ok next) :
+    ((visit frontier request (occurrence :: rest) completed bank).run oracle).value =
       ((visit frontier request rest (⟨occurrence, next⟩ :: completed)
-        (⟨occurrence.val.item, pointUnit frontier occurrence.val occurrence.property, next⟩ :: bank)).protocol.run
+        (⟨occurrence.val.item, pointUnit frontier occurrence.val occurrence.property, next⟩ :: bank)).run
           oracle).value := by
   unfold visit
-  rw [visitWith, Program.bind_execution, Protocol.bind_run_value, returned]
+  rw [visitProtocolWith, visitUsing, Protocol.bind_run_value, returned]
 
 /-- Observe the actual ordered cells of a retained numerical frontier. -/
 @[expose] def observeFrontier (frontier : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
-    (bank : List Saved) : Program Query Reply (Progress frontier) :=
+    (bank : List Saved) : Protocol Query Reply (Progress frontier) :=
   visit frontier request (occurrences frontier) [] bank
 
 /-- Exact replay returns the same completed pairs, saved bank, pending cells and typed failure. -/
 theorem observeFrontier_replay (frontier : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
     (bank : List Saved) (oracle : Query → Reply) :
     let program := observeFrontier frontier request bank
-    program.protocol.replayExact (program.protocol.run oracle).trace = .ok (program.protocol.run oracle).value := by
-  exact (observeFrontier frontier request bank).protocol.replayExact_run oracle
+    program.replayExact (program.run oracle).trace = .ok (program.run oracle).value := by
+  exact (observeFrontier frontier request bank).replayExact_run oracle
 
 /-- Original replies continue a saved pair and satisfy the requested imaginary width. -/
 theorem requestSaved_original_accurate (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) (saved : PointState point unit) (request : AccuracyRequest) :
-    ∃ next, ((requestSaved point unit saved request).protocol.run original).value = .ok next ∧
+    ∃ next, ((requestSaved point unit saved request).run original).value = .ok next ∧
       next.paired.imaginary.interval.width < request.tolerance := by
   obtain ⟨next, returned, accurate⟩ := requestImaginary_original_accurate point unit saved request
   refine ⟨next, ?_, accurate⟩
   unfold requestSaved
-  rw [Program.map_execution, Protocol.map_run_value, returned]
+  rw [Protocol.map_run_value, returned]
 
 /-- Original replies successfully pair the actual point and satisfy the imaginary request. -/
 theorem observe_original_accurate (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) (bank : List Saved) (request : AccuracyRequest) :
-    ∃ next, ((observe point unit bank request).protocol.run original).value = .ok next ∧
+    ∃ next, ((observe point unit bank request).run original).value = .ok next ∧
       next.paired.imaginary.interval.width < request.tolerance := by
   cases stateFound : findState point unit bank with
   | some saved =>
-      unfold observe observeWith
+      unfold observe observeProtocolWith observeUsing
       rw [stateFound]
       exact requestSaved_original_accurate point unit saved request
   | none =>
       cases originFound : findOrigin point unit bank with
       | some origin =>
-          unfold observe observeWith
+          unfold observe observeProtocolWith observeUsing
           rw [stateFound, originFound]
           exact requestSaved_original_accurate point unit (fromOrigin point unit origin) request
       | none =>
           obtain ⟨next, returned, accurate⟩ :=
             requestSaved_original_accurate point unit (originalAttached point unit) request
           refine ⟨next, ?_, accurate⟩
-          unfold observe observeWith
-          rw [stateFound, originFound, Program.bind_execution, Protocol.bind_run_value, attach_original]
+          unfold observe observeProtocolWith observeUsing
+          rw [stateFound, originFound, Protocol.bind_run_value, attach_original]
           exact returned
 
 /-- Original replies finish the retained finite visit without a paired-source failure. -/
 theorem visit_original_finished (frontier : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
     (remaining : List (Occurrence frontier)) (completed : List (Completed frontier)) (bank : List Saved) :
-    let progress := ((visit frontier request remaining completed bank).protocol.run original).value
+    let progress := ((visit frontier request remaining completed bank).run original).value
     progress.pending = [] ∧ progress.failure = none := by
   induction remaining generalizing completed bank with
   | nil => exact ⟨rfl, rfl⟩
@@ -300,14 +332,14 @@ theorem visit_original_finished (frontier : NumericalFrontier Horner.Real.source
 /-- Original Gaussian replies complete all actual frontier occurrences. -/
 theorem observeFrontier_original_finished (frontier : NumericalFrontier Horner.Real.source)
     (request : AccuracyRequest) (bank : List Saved) :
-    let progress := ((observeFrontier frontier request bank).protocol.run original).value
+    let progress := ((observeFrontier frontier request bank).run original).value
     progress.pending = [] ∧ progress.failure = none :=
   visit_original_finished frontier request (occurrences frontier) [] bank
 
 /-- Original replies preserve every frontier occurrence in its original order. -/
 theorem visit_original_order (frontier : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
     (remaining : List (Occurrence frontier)) (completed : List (Completed frontier)) (bank : List Saved) :
-    let progress := ((visit frontier request remaining completed bank).protocol.run original).value
+    let progress := ((visit frontier request remaining completed bank).run original).value
     progress.completed.map (fun entry => entry.occurrence) =
       completed.reverse.map (fun entry => entry.occurrence) ++ remaining := by
   induction remaining generalizing completed bank with
@@ -329,7 +361,7 @@ theorem visit_original_order (frontier : NumericalFrontier Horner.Real.source) (
 /-- Original paired observation returns the original ordered frontier-cell occurrences. -/
 theorem observeFrontier_original_order (frontier : NumericalFrontier Horner.Real.source)
     (request : AccuracyRequest) (bank : List Saved) :
-    let progress := ((observeFrontier frontier request bank).protocol.run original).value
+    let progress := ((observeFrontier frontier request bank).run original).value
     progress.completed.map (fun entry => entry.occurrence) = occurrences frontier := by
   exact visit_original_order frontier request (occurrences frontier) [] bank
 
@@ -337,7 +369,7 @@ theorem observeFrontier_original_order (frontier : NumericalFrontier Horner.Real
 theorem visit_original_accurate (frontier : NumericalFrontier Horner.Real.source) (request : AccuracyRequest)
     (remaining : List (Occurrence frontier)) (completed : List (Completed frontier)) (bank : List Saved)
     (prior : ∀ entry ∈ completed, entry.state.paired.imaginary.interval.width < request.tolerance) :
-    let progress := ((visit frontier request remaining completed bank).protocol.run original).value
+    let progress := ((visit frontier request remaining completed bank).run original).value
     ∀ entry ∈ progress.completed, entry.state.paired.imaginary.interval.width < request.tolerance := by
   induction remaining generalizing completed bank with
   | nil =>
@@ -362,7 +394,7 @@ theorem visit_original_accurate (frontier : NumericalFrontier Horner.Real.source
 /-- Every paired observation of an original frontier meets the positive imaginary request. -/
 theorem observeFrontier_original_accurate (frontier : NumericalFrontier Horner.Real.source)
     (request : AccuracyRequest) (bank : List Saved) :
-    let progress := ((observeFrontier frontier request bank).protocol.run original).value
+    let progress := ((observeFrontier frontier request bank).run original).value
     ∀ entry ∈ progress.completed, entry.state.paired.imaginary.interval.width < request.tolerance := by
   apply visit_original_accurate frontier request (occurrences frontier) [] bank
   intro entry impossible

@@ -25,7 +25,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.PhysicalCorrection
-import Purelib.Riemann.Topology.NewtonBandSewnHoleRequest
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
@@ -34,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
@@ -151,12 +149,16 @@ theorem band_physicalHoleArea (entry : Excision.AnnularEntry grid current)
       left right := by
   intro value polygon
   apply congrArg₂ (· + ·)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
-        (NewtonBandWindowHole.fineHole entry.annulus (current := current)).hole_index 0)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
-        (NewtonBandWindowHole.fineHole entry.annulus (current := current)).hole_index 1)
+  · have boundary := PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
+        (first := (NewtonBandWindowHole.fineHole entry.annulus (current := current)).hole) (last := entry.hole)
+        (NewtonBandWindowHole.fineHole entry.annulus (current := current)).hole_index 0
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
+  · have boundary := PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
+        (first := (NewtonBandWindowHole.fineHole entry.annulus (current := current)).hole) (last := entry.hole)
+        (NewtonBandWindowHole.fineHole entry.annulus (current := current)).hole_index 1
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
 
 end AnnularEntry
 
@@ -191,12 +193,16 @@ theorem physicalHoleArea_eq (request : PairedBranchRegion.PairedBranchRequest ba
   let value := fun edge => (⟨edgeValuation current.mesh left.values edge,
     CanonicalEdgeValues.edgeValuation current.mesh right.values edge⟩ : PrimitivePoint)
   apply congrArg₂ (· + ·)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
-        (WindowHole.fineHole request.outer (current := current)).hole_index 0)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
-        (WindowHole.fineHole request.outer (current := current)).hole_index 1)
+  · have boundary := PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
+        (first := (WindowHole.fineHole request.outer (current := current)).hole) (last := entry.hole)
+        (WindowHole.fineHole request.outer (current := current)).hole_index 0
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
+  · have boundary := PhysicalHoleReadback.positive_boundary_eq current.edges current.vertices
+        (first := (WindowHole.fineHole request.outer (current := current)).hole) (last := entry.hole)
+        (WindowHole.fineHole request.outer (current := current)).hole_index 1
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
 
 end PairedBranchRequest
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.PhysicalHoleReadback

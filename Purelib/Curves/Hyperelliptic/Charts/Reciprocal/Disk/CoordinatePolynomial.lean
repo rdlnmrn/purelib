@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -16,7 +16,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
@@ -27,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -35,13 +33,10 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointComparison
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ComparisonBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
@@ -53,13 +48,12 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -295,12 +289,12 @@ theorem derivative_bound (bounds : CoordinateBounds
       comparison.disk.preparation.reciprocal.bound := by
     have estimate := sample.pullback.reciprocal_differential_bound (cell.contains parameter between)
     rw [sample.inverse_eq] at estimate
-    exact estimate.trans (Geometric.Basic.quarterRadius_le_scale
+    exact estimate.trans (quarterRadius_le_scale
       comparison.disk.preparation.reciprocal.bound_nonnegative index)
   have regularError : Norm.Basic.normSq (differentialResidual
     cap.polynomial capSample.inverse.value point) ≤ regular.differentialUpper := by
     rw [capSample.inverse_eq]
-    exact (regular.differential_bound index inside).trans (Geometric.Basic.quarterRadius_le_scale
+    exact (regular.differential_bound index inside).trans (quarterRadius_le_scale
       regular.differentialUpper_nonnegative index)
   have firstTerm := Arithmetic.mul_le_mul_direct
     (Arithmetic.mul_le_mul_direct radicand first (Norm.Basic.normSq_nonneg _)

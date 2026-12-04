@@ -1,11 +1,11 @@
 module
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Distribution.EventFamily
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Event.Family
 public import Purelib.Measure.Event.FirstCrossing
 import Purelib.Measure.Weighted.Event
@@ -220,6 +220,84 @@ theorem crossingTransferFrom_two_of_first {α : Type}
   constructor
   · exact le_rfl
   · trivial
+
+/-- For mutually disjoint events on retained atoms, the sum of event integrals equals the integral over their union. -/
+theorem eventIntegrals_sum_eq_eventIntegral_unionEvents_of_disjoint
+    {α : Type} (distribution : Distribution α)
+    (events : List (α → Bool)) (value : α → Fraction.Rational)
+    (disjoint : MutuallyDisjointOn distribution.atoms events) :
+    (events.map fun event => distribution.eventIntegral event value).sum =
+      distribution.eventIntegral (unionEvents events) value := by
+  calc
+    (events.map fun event => distribution.eventIntegral event value).sum =
+        distribution.expectation (fun item =>
+          sumIndicators events item * value item) :=
+      distribution.eventIntegrals_sum value events
+    _ = distribution.expectation (fun item =>
+          indicator (unionEvents events) item * value item) := by
+      apply distribution.expectation_congr_off_zero
+      intro atom member
+      apply Or.inr
+      change sumIndicators events atom.item * value atom.item =
+        indicator (unionEvents events) atom.item * value atom.item
+      rw [sumIndicators_eq_indicator_unionEvents_of_disjoint
+        distribution.atoms disjoint atom member]
+
+/-- Under retained first-crossing integral transfer, the threshold times crossing probability is bounded by the
+terminal integral restricted to the crossing event. -/
+theorem firstCrossing_restricted_l1 {α : Type}
+    (distribution : Distribution α) (threshold : Fraction.Rational)
+    (values : List (α → Fraction.Rational))
+    (terminal : α → Fraction.Rational)
+    (transfer : distribution.CrossingTransferFrom (fun _ => true)
+      threshold terminal values) :
+    threshold * distribution.probability
+        (unionEvents (values.map (Measure.atLeastEvent threshold))) ≤
+      distribution.eventIntegral
+        (unionEvents (values.map (Measure.atLeastEvent threshold)))
+        terminal := by
+  let crossings := firstCrossingEvents threshold values
+  have disjoint :=
+    firstCrossingEvents_mutuallyDisjointOn distribution.atoms threshold values
+  have unionProbabilitySame :
+      distribution.probability (unionEvents crossings) =
+        distribution.probability
+          (unionEvents (values.map (Measure.atLeastEvent threshold))) :=
+    distribution.probability_congr _ _ (fun item =>
+      unionEvents_firstCrossingEvents threshold values item)
+  have unionProbabilitySum :
+      distribution.probability (unionEvents crossings) =
+        (crossings.map distribution.probability).sum :=
+    distribution.probability_unionEvents_of_disjoint disjoint
+  have crossingLower :=
+    distribution.threshold_mul_crossingProbabilitySum_le threshold values
+      (fun _ => true)
+  have transferred :=
+    distribution.crossingValueIntegralSum_le_terminal threshold terminal
+      values (fun _ => true) transfer
+  have terminalSum :=
+    distribution.crossingTerminalIntegralSumFrom_eq threshold terminal
+      values (fun _ => true)
+  have unionIntegralSum :
+      (crossings.map fun event => distribution.eventIntegral event terminal).sum =
+        distribution.eventIntegral (unionEvents crossings) terminal :=
+    distribution.eventIntegrals_sum_eq_eventIntegral_unionEvents_of_disjoint
+      crossings terminal disjoint
+  have unionIntegralSame :
+      distribution.eventIntegral (unionEvents crossings) terminal =
+        distribution.eventIntegral
+          (unionEvents (values.map (Measure.atLeastEvent threshold)))
+          terminal := by
+    unfold eventIntegral
+    exact distribution.expectation_congr _ _ (fun item => by
+      dsimp only [crossings]
+      unfold indicator
+      rw [unionEvents_firstCrossingEvents threshold values item])
+  rw [← unionProbabilitySame, unionProbabilitySum, ← unionIntegralSame,
+    ← unionIntegralSum]
+  dsimp only [crossings, firstCrossingEvents]
+  rw [← terminalSum]
+  exact crossingLower.trans transferred
 
 /-- A positive threshold times any-stage crossing probability is bounded by terminal expectation under retained integral
 transfer and terminal nonnegativity. -/

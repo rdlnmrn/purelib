@@ -48,6 +48,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 /-- The complete original scale-two source conic point on the retained unit direction. -/
@@ -117,6 +118,10 @@ theorem radicand_eq (site : Fin 2) (parameter : Canonical) (original : UnitVerte
 variable {site : Fin 2} {parameter : Canonical} {original : UnitVertex}
 variable {unit : Owner ((unitPolynomial site).eval (sourcePoint site parameter original).base)}
 
+section
+
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
+
 set_option genInjectivity false in
 /-- An original parallel cubic lift with its actual known-normalized-root seed and intrinsic source admission. -/
 structure Anchor (source : Lift (sourcePoint site parameter original) unit) where
@@ -127,6 +132,8 @@ structure Anchor (source : Lift (sourcePoint site parameter original) unit) wher
   seed : Exact.Seed (sourcePoint site parameter original).ordinate
 
 constructive_injectivity Anchor
+
+end
 
 namespace Anchor
 
@@ -153,21 +160,25 @@ theorem clearance_lower (anchor : Anchor source) :
   have ordinateBound := parallel_ordinate_lower site parameter original
   have squared := Arithmetic.pow_le_pow_direct
     (Arithmetic.mul_nonneg_direct (by decide +kernel) (Norm.Basic.normSq_nonneg _)) ordinateBound 2
-  calc
-    _ = ((9 / 64) * (9 / 16) ^ 2) * Norm.Basic.normSq (halfGap site parameter) ^ 2 :=
-      congrArg (fun factor => factor * Norm.Basic.normSq (halfGap site parameter) ^ 2)
-        (show ((9 / 64) * (9 / 16) ^ 2 : Fraction.Rational) = 729 / 16384 from by
-          change (((9 : Nat) : Fraction.Rational) / ((64 : Nat) : Fraction.Rational)) *
-              (((9 : Nat) : Fraction.Rational) / ((16 : Nat) : Fraction.Rational)) ^ 2 =
-            ((729 : Nat) : Fraction.Rational) / ((16384 : Nat) : Fraction.Rational)
-          rewrite [Fraction.Cast.natCast_eq_fromInt 9, Fraction.Cast.natCast_eq_fromInt 64,
-            Fraction.Cast.natCast_eq_fromInt 16, Fraction.Cast.natCast_eq_fromInt 729,
-            Fraction.Cast.natCast_eq_fromInt 16384]
-          decide +kernel).symm
-    _ = (9 / 64) * ((9 / 16) * Norm.Basic.normSq (halfGap site parameter)) ^ 2 := by ring1
-    _ ≤ (9 / 64) * Norm.Basic.normSq (sourcePoint site parameter original).ordinate ^ 2 :=
-      Arithmetic.mul_le_mul_of_nonneg_left_direct squared (by decide +kernel)
-    _ ≤ _ := anchor.seed.clearance_lower
+  have coefficient : ((9 / 64) * (9 / 16) ^ 2 : Fraction.Rational) = 729 / 16384 := by
+    change (((9 : Nat) : Fraction.Rational) / ((64 : Nat) : Fraction.Rational)) *
+        (((9 : Nat) : Fraction.Rational) / ((16 : Nat) : Fraction.Rational)) ^ 2 =
+      ((729 : Nat) : Fraction.Rational) / ((16384 : Nat) : Fraction.Rational)
+    rewrite [Fraction.Cast.natCast_eq_fromInt 9, Fraction.Cast.natCast_eq_fromInt 64,
+      Fraction.Cast.natCast_eq_fromInt 16, Fraction.Cast.natCast_eq_fromInt 729,
+      Fraction.Cast.natCast_eq_fromInt 16384]
+    decide +kernel
+  have regroup (first second third : Fraction.Rational) :
+      (first * second ^ 2) * third ^ 2 = first * (second * third) ^ 2 := by
+    ring1
+  have exactFactor :=
+    (congrArg (fun factor : Fraction.Rational =>
+      factor * Norm.Basic.normSq (halfGap site parameter) ^ 2) coefficient.symm).trans
+      (regroup (9 / 64) (9 / 16) (Norm.Basic.normSq (halfGap site parameter)))
+  have paid := (Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (c := (9 / 64 : Fraction.Rational)) squared (by decide +kernel)).trans
+    anchor.seed.clearance_lower
+  exact exactFactor.trans_le paid
 
 /-- The original fixed-source radicand movement is paid by the same uniform increment and branch-factor budgets. -/
 theorem movement_le (_anchor : Anchor source) (increment : Canonical)
@@ -269,8 +280,9 @@ private def cubicSquare (source : Lift (sourcePoint site parameter original) uni
   let product := (first.mul second).mul (first.mul second)
   let factored := (first.mul first).mul (second.mul second)
   have forms : product.form.terms = factored.form.terms := by
-    dsimp only [product, factored, first, second]
-    simp only [Normalized.mul_form, Normalized.atom_form, -eq_self, -iff_self]
+    let a : Sparse Canonical 2 := Sparse.atom 0
+    let b : Sparse Canonical 2 := Sparse.atom 1
+    change ((a.mul b).mul (a.mul b)).terms = ((a.mul a).mul (b.mul b)).terms
     decide +kernel
   have factorization := product.compare factored forms
   have roots := Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects
@@ -285,6 +297,10 @@ private def cubicSquare (source : Lift (sourcePoint site parameter original) uni
     exact Basic.mul_comm _ _
   exact factorization.trans (roots.trans (NamedEquivalent.transport rfl (congrArg Named.exact scalar)
     (Name.Coherent.Exact.Arithmetic.exact_mul _ _)))
+
+section
+
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
 
 set_option genInjectivity false in
 /-- One actual normalized-root move on the fixed source point with the unchanged original cofactor and cubic channels.
@@ -319,6 +335,8 @@ structure Step {source : Lift (sourcePoint site parameter original) unit} (ancho
   channels_unitRoot : channels.unitRoot = source.unitRoot
 
 constructive_injectivity Step
+
+end
 
 namespace Step
 

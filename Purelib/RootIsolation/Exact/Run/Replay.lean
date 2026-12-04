@@ -13,7 +13,6 @@ import Purelib.RootIsolation.Exact.Step
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Track.Basic

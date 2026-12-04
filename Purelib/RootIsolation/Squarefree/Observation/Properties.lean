@@ -6,9 +6,7 @@ import Purelib.RootIsolation.Exact.Ownership.Basic
 public import Purelib.RootIsolation.Squarefree.Observation.Basic
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic

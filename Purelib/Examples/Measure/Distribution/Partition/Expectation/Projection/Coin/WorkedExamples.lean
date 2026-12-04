@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Examples.Measure.Distribution.Coin.Basic
-import Purelib.Examples.Measure.Distribution.Partition.Expectation.Coin.Basic
-public import Purelib.Examples.Measure.Distribution.Partition.Positive.Coin.Basic
+import Purelib.Examples.Measure.Distribution.Partition.Expectation.Coin
+public import Purelib.Examples.Measure.Distribution.Partition.Positive.Coin
 import Purelib.Examples.Measure.Distribution.Partition.Refinement.Coin.WorkedExamples
 import Purelib.Examples.Measure.Filtration.Coin.WorkedExamples
 

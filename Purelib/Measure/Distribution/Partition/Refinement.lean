@@ -1,10 +1,7 @@
 module
 
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Conditioning.Mean
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Moments.Basic
 public import Purelib.Measure.Distribution.Partition.ConditionalExpectation
 import Purelib.Measure.Distribution.Partition.Moments

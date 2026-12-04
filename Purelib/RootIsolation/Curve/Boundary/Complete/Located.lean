@@ -12,7 +12,6 @@ import Purelib.RootIsolation.Curve.Boundary.Analysis
 public import Purelib.RootIsolation.Curve.Boundary.Complete.Basic
 public import Purelib.RootIsolation.Curve.Boundary.Profile.Located
 public import Purelib.RootIsolation.Curve.Event.Profile.Complete.Located
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -31,7 +30,6 @@ import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Boundary.Event.Basic
 import Purelib.RootIsolation.Curve.Boundary.Profile.Boundary
-import Purelib.RootIsolation.Curve.Boundary.Profile.Family
 import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
@@ -104,6 +102,9 @@ structure LocatedBoundaryCompleteRequestZero
 
 constructive_injectivity LocatedBoundaryCompleteRequestZero
 
+set_option cleanup.letToHave false in
+attribute [local irreducible] Curve.Boundary.Profile.Located.locateBoundaryProfileRoot
+  Curve.Event.Profile.Complete.Located.locateCompleteRequestZero in
 /-- Safe pointwise completeness after full requested subdivision: start from
 one supplied Gaussian-rational polynomial root and locate its retained child.
 No nonzero child count is used to manufacture a root. -/
@@ -120,11 +121,13 @@ def locateBoundaryCompleteRequestZero
       Data.Gaussian.Norm.Basic.normSq
         (Geometry.Projective.Homography.Basic.denominator reference value)) :
     LocatedBoundaryCompleteRequestZero boundary epsilon value := by
-  let located :=
+  let located : Curve.Boundary.Profile.Located.LocatedBoundaryProfileEvent boundary value :=
     Curve.Boundary.Profile.Located.locateBoundaryProfileRoot
       degreePositive boundary value inside onBoundary root denominatorLower
-  let childLocated := Curve.Event.Profile.Complete.Located.locateCompleteRequestZero located.entry.event.2 epsilon
-    located.parameter located.parameterInside located.profileZero
+  let childLocated : Curve.Event.Profile.Complete.Located.LocatedCompleteRequestZero
+      (analysis := located.entry.event.1) located.entry.event.2 epsilon located.parameter :=
+    Curve.Event.Profile.Complete.Located.locateCompleteRequestZero located.entry.event.2 epsilon
+      located.parameter located.parameterInside located.profileZero
   let entry : Curve.Boundary.Complete.Basic.BoundaryCompleteRequestEntry boundary epsilon :=
     { parent := located.entry
       parentMember := located.member

@@ -22,7 +22,7 @@ import Purelib.Approximation.Gaussian.Process.Normalization.Decision
 import Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact projective semantics of progressive arithmetic cursors

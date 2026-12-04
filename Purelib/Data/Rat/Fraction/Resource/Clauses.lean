@@ -12,8 +12,6 @@ public import Purelib.Data.Rat.SignedFraction.Arithmetic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 
-section
-section
 @[expose] public section
 
 /-!
@@ -46,29 +44,6 @@ def addGcdClauses (left right : Basic.ReducedFraction) : Nat
       (Arithmetic.additionCommon left right)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data
@@ -88,58 +63,12 @@ theorem addGcdClauses_le (left right : Basic.ReducedFraction)
   simpa only [addGcdClauses, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using total
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 /-- Compute the addition step envelope as the sum of the input magnitude bounds plus ten. -/
 def addStepEnvelope (left right : Nat) : Nat :=
   left + right + 10
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -153,29 +82,6 @@ theorem addStepEnvelope_mono
   Nat.add_le_add_right (Nat.add_le_add leftLe rightLe) 10
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 /-! ## Arithmetic-step envelopes -/
@@ -185,29 +91,6 @@ open Purelib.Data.Rat in
 def addSteps (left right : Basic.ReducedFraction) : Nat :=
   addGcdClauses left right + 8
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -227,57 +110,11 @@ theorem addSteps_le_envelope (left right :
   simpa only [addSteps, addStepEnvelope, Nat.add_assoc] using total
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 /-- Return the constant two-step envelope for reduced-fraction inversion. -/
 def invStepEnvelope (_source : Nat) : Nat := 2
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -289,58 +126,12 @@ theorem invStepEnvelope_mono {source bound : Nat} (_sourceLe : source
   Nat.le_refl 2
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
 /-- Count two scalar steps for inversion of a reduced fraction. -/
 def invSteps (_source : Basic.ReducedFraction) : Nat := 2
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -352,29 +143,6 @@ theorem invSteps_le_envelope (source : Basic.ReducedFraction)
       (Components.NormalizedFraction.componentMagnitude source) :=
   Nat.le_refl 2
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -390,29 +158,6 @@ def mulGcdClauses (left right : Basic.ReducedFraction) : Nat
     GCD.Resource.Clauses.gcdClauses right.num.natAbs left.den
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Nat in
@@ -426,58 +171,12 @@ theorem mulGcdClauses_le (left right : Basic.ReducedFraction)
   simpa only [mulGcdClauses, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using total
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 /-- Compute the multiplication step envelope as the sum of the input magnitude bounds plus ten. -/
 def mulStepEnvelope (left right : Nat) : Nat :=
   left + right + 10
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -486,29 +185,6 @@ open Purelib.Data.Rat in
 def divStepEnvelope (left right : Nat) : Nat :=
   invStepEnvelope right + mulStepEnvelope left right
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -521,29 +197,6 @@ theorem mulStepEnvelope_mono
       rightBound :=
   Nat.add_le_add_right (Nat.add_le_add leftLe rightLe) 10
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -559,29 +212,6 @@ theorem divStepEnvelope_mono
     (mulStepEnvelope_mono leftLe rightLe)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -589,29 +219,6 @@ open Purelib.Data.Rat in
 def mulSteps (left right : Basic.ReducedFraction) : Nat :=
   mulGcdClauses left right + 8
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -623,29 +230,6 @@ transports the inverse component bound without replacing the counted inputs. -/
 def divSteps (left right : Basic.ReducedFraction) : Nat :=
   invSteps right + mulSteps left (Arithmetic.inv right)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -665,29 +249,6 @@ theorem mulSteps_le_envelope (left right :
     ((mulGcdClauses_le left right).trans (Nat.add_le_add_right components 2)) 8
   simpa only [mulSteps, mulStepEnvelope, Nat.add_assoc] using total
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -711,57 +272,11 @@ theorem divSteps_le_envelope (left right :
   exact Nat.add_le_add invBound (mulBound.trans mulEnvelopeBound)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 /-- Return the constant one-step envelope for reduced-fraction negation. -/
 def negStepEnvelope (_source : Nat) : Nat := 1
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -773,58 +288,12 @@ theorem negStepEnvelope_mono {source bound : Nat} (_sourceLe : source
   Nat.le_refl 1
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
 /-- Count one scalar step for negation of a reduced fraction. -/
 def negSteps (_source : Basic.ReducedFraction) : Nat := 1
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -837,29 +306,6 @@ theorem negSteps_le_envelope (source : Basic.ReducedFraction)
   Nat.le_refl 1
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -867,29 +313,6 @@ open Purelib.Data.Rat in
 def subStepEnvelope (left right : Nat) : Nat :=
   negStepEnvelope right + addStepEnvelope left right
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -905,29 +328,6 @@ theorem subStepEnvelope_mono
     (addStepEnvelope_mono leftLe rightLe)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -938,29 +338,6 @@ corresponding component-magnitude bound. -/
 def subSteps (left right : Basic.ReducedFraction) : Nat :=
   negSteps right + addSteps left (Arithmetic.neg right)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -984,23 +361,6 @@ theorem subSteps_le_envelope (left right :
   exact Nat.add_le_add negBound (addBound.trans addEnvelopeBound)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -1010,21 +370,6 @@ def normalizedAddGcdClauses (left right : Rational) : Nat :=
     (Basic.ofRational left)
     (Basic.ofRational right)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1037,21 +382,6 @@ def normalizedAddStepBudget (left right : Rational) : Nat :=
     (Components.NormalizedFraction.componentMagnitude
       (Basic.ofRational right))
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1066,21 +396,6 @@ theorem normalizedAdd_steps_le_budget (left right : Rational)
   addSteps_le_envelope _ _
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -1092,21 +407,6 @@ def normalizedDivStepBudget (left right : Rational) : Nat :=
     (Components.NormalizedFraction.componentMagnitude
       (Basic.ofRational right))
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1121,21 +421,6 @@ theorem normalizedDiv_steps_le_budget (left right : Rational)
   divSteps_le_envelope _ _
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -1145,21 +430,6 @@ def normalizedInvStepBudget (source : Rational) : Nat :=
     (Components.NormalizedFraction.componentMagnitude
       (Basic.ofRational source))
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1172,21 +442,6 @@ theorem normalizedInv_steps_le_budget (source : Rational) :
   invSteps_le_envelope _
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -1196,21 +451,6 @@ def normalizedMulGcdClauses (left right : Rational) : Nat :=
     (Basic.ofRational left)
     (Basic.ofRational right)
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1223,21 +463,6 @@ def normalizedMulStepBudget (left right : Rational) : Nat :=
     (Components.NormalizedFraction.componentMagnitude
       (Basic.ofRational right))
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1252,21 +477,6 @@ theorem normalizedMul_steps_le_budget (left right : Rational)
   mulSteps_le_envelope _ _
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -1276,21 +486,6 @@ def normalizedNegStepBudget (source : Rational) : Nat :=
     (Components.NormalizedFraction.componentMagnitude
       (Basic.ofRational source))
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
@@ -1303,21 +498,6 @@ theorem normalizedNeg_steps_le_budget (source : Rational) :
   negSteps_le_envelope _
 end Purelib.Data.Rat.Fraction.Resource.Clauses
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 
 open Purelib.Data.Rat in
@@ -1329,21 +509,6 @@ def normalizedSubStepBudget (left right : Rational) : Nat :=
     (Components.NormalizedFraction.componentMagnitude
       (Basic.ofRational right))
 end Purelib.Data.Rat.Fraction.Resource.Clauses
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
 
 namespace Purelib.Data.Rat.Fraction.Resource.Clauses
 

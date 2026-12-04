@@ -2,7 +2,7 @@ module
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.DetourSpine.Faces
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition.DetourSpine.Faces
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Preparation
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Preparation
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
 
 import Purelib.Curves.Legendre.Periods.Fibre
@@ -19,6 +19,7 @@ import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Approximation.Gaussian.Equivalence
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Quantified signed-word agreement on retained detours
 
 The import-all Preparation owner supplies the unexposed cache-transport
@@ -57,7 +58,7 @@ variable {regular : parameter ≠ criticalValue site} {current target : Endpoint
 variable {reading : ReadingAt actual current}
 variable {queried : {retained : ReadingAt actual target // QueryCache actual target retained}}
 variable {payment : (target.parameter - current.parameter) ^ 2 ≤
-  Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+  quarterRadius 1 7}
 variable {geometry : Geometry reading queried.val regular payment}
 variable {root : OwnerAt site parameter unitQuarter radiusPositive current}
 variable {agreed : InitialAgreement current reading root}
@@ -135,7 +136,7 @@ variable (cached : Block.DetourCache block source targetLines reference walk sup
 variable {nextTarget : Endpoint}
 variable {nextQueried : {retained : ReadingAt actual nextTarget // QueryCache actual nextTarget retained}}
 variable {nextPayment : (nextTarget.parameter - target.parameter) ^ 2 ≤
-  Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+  quarterRadius 1 7}
 variable {nextGeometry : Geometry queried.val nextQueried.val regular nextPayment}
 variable (nextBlock : Block nextQueried nextGeometry block.finishOwner block.nextAgreement)
 variable {nextAmbient : (Geometry.neighborhood site parameter regular
@@ -312,6 +313,7 @@ section FormerOriginal
 attribute [local irreducible] Block Geometry coordinate
 attribute [local irreducible] Block.DetourCache DetourWalkCache
 
+attribute [local irreducible] Paths.polynomial in
 /-- The complete historical original-Steps final-Owner fold for whole-value verification. -/
 private def formerOriginalFinishOwner
     (reference : ∀ point, Grid.FromStates.ContainsVertex grid point →
@@ -490,9 +492,7 @@ namespace Spatial.Acquisition.DetourSpine
 open Transport.Spatial.Parallel.Steps.Acquisition.DetourSpine (LastReturn)
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
 open Purelib.Data.Rat
@@ -535,6 +535,7 @@ section FormerValue
 attribute [local irreducible] Acquisition Block Parallel.Geometry Transport.Spatial.coordinate
 attribute [local irreducible] StepBlock.DetourCache DetourWalkCache
 
+attribute [local irreducible] Paths.polynomial in
 /-- The complete former moved-coordinate Owner readback, retained only for quantified preservation verification. -/
 private def formerMiddleSource
     (reference : ∀ point, Grid.FromStates.ContainsVertex grid point →
@@ -599,6 +600,7 @@ section FormerFinish
 attribute [local irreducible] Block Parallel.Geometry Transport.Spatial.coordinate
 attribute [local irreducible] StepBlock.DetourCache DetourWalkCache
 
+attribute [local irreducible] Paths.polynomial in
 /-- The complete historical final-Owner fold, retained only for whole-value preservation. -/
 private def formerFinishOwner
     (reference : ∀ point, Grid.FromStates.ContainsVertex grid point →
@@ -817,8 +819,8 @@ private def retainedQuarter_returnCache
 section FormerQuarter
 
 attribute [local irreducible] coordinate
-attribute [local irreducible] DetourWalkCache.steps DetourWalkCache.numerical
 
+attribute [local irreducible] Paths.polynomial in
 /-- The complete historical mixed-quarter first-middle operation, retained only for whole-value verification. -/
 private def formerQuarterMiddleSource
     (reference : ∀ point, Grid.FromStates.ContainsVertex grid point →

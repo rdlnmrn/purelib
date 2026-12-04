@@ -11,7 +11,7 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -29,11 +29,9 @@ import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBank
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Integration.PreparedModelAccuracy
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.Integration.UniformPreparedPrimitives
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
@@ -63,7 +61,7 @@ open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Paths.PreparedPrimitivePaths
 open Purelib.Riemann.Integration.PreparedModelAccuracy (Profile Request)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
@@ -87,10 +85,10 @@ theorem primitive_error_le (request : Request profile target) (patch : PreparedP
     Data.Gaussian.Norm.Basic.normSq (model.primitive.value.eval (parent.edge.point 1) - model.primitive.value.eval
       (parent.edge.point 0) -
       (Basic.PathModel.mk (request.block.children.map CenteredEdge.model)).integralSample) ≤
-        2 * model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius (movement parent)
+        2 * model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
           request.block.depth +
           (4 * Bounds.Box.denseEvalNormBound (differentialNumerator differential) (patch.neighborhood count).box *
-            Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 * target) * movement
+            quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 * target) * movement
               parent := by
   have starts := PreparedPrimitivePaths.block_starts_inside request.block (patch.neighborhood count).box
     (patch.start_inside count) finishInside
@@ -98,13 +96,13 @@ theorem primitive_error_le (request : Request profile target) (patch : PreparedP
     (patch.start_inside count) finishInside
   have bounded := UniformPreparedPrimitives.children_bounded patch model request.block.roots
     (Bounds.Box.denseEvalNormBound (differentialNumerator differential) (patch.neighborhood count).box)
-    target (Geometric.Basic.quarterRadius (movement parent) request.block.depth)
+    target (quarterRadius (movement parent) request.block.depth)
   have estimate := Primitive.Dyadic.dyadic_integral_error_le model.primitive.value.eval
     (Basic.PathModel.mk (request.block.children.map CenteredEdge.model))
     (PreparedPrimitivePaths.incrementSum_eq _ request.block.chain) request.block.depth
     (by rw [Data.List.Map.length_map, request.block.childCount]) (movement parent) (2 * model.primitive.remainderBound)
     (4 * Bounds.Box.denseEvalNormBound (differentialNumerator differential) (patch.neighborhood count).box *
-      Geometric.Basic.quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 * target)
+      quarterRadius (patch.neighborhood count).inverseErrorScale index + 40 * target)
     (by
       intro cell member
       obtain ⟨child, inChildren, rfl⟩ := Map.mem_map.mp member
@@ -131,7 +129,7 @@ open Purelib.Riemann.Integration.PreparedModelAccuracy (Profile Request)
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
@@ -179,10 +177,10 @@ integral and quantitative error formula. -/
   IncrementComparison
     (model.primitive.value.eval (parent.edge.point 1) - model.primitive.value.eval (parent.edge.point 0))
     (Basic.PathModel.mk (request.block.children.map CenteredEdge.model)).integralSample
-    (2 * model.primitive.remainderBound * movement parent * Geometric.Basic.quarterRadius (movement parent)
+    (2 * model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
       request.block.depth +
       (4 * Bounds.Box.denseEvalNormBound (differentialNumerator differential) (coverage.patch.neighborhood count).box *
-        Geometric.Basic.quarterRadius (coverage.patch.neighborhood count).inverseErrorScale index + 40 * target) *
+        quarterRadius (coverage.patch.neighborhood count).inverseErrorScale index + 40 * target) *
           movement parent)
 
 open Purelib.Riemann.RootContinuation in

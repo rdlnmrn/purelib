@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original-channel comparisons from computed even-quartic box gaps -/
 
 public section
@@ -93,7 +94,7 @@ theorem scale_nonnegative (certificate : Certificate first second) : 0 ≤ certi
 /-- Every same-index pair in the retained tails meets the allowance computed from its actual polynomial residuals. -/
 theorem bound (certificate : Certificate first second) (index : Nat) (order : certificate.floor ≤ index) :
     normSq (certificate.first.source.sample index - certificate.second.source.sample index) ≤
-      Basic.quarterRadius certificate.scale index := by
+      quarterRadius certificate.scale index := by
   have positive : 0 < (Gaussian.EvenQuartic.factorBounds a certificate.firstBox certificate.secondBox).lower := by
     rewrite [← certificate.factorBounds_eq]
     exact certificate.positive
@@ -111,7 +112,7 @@ theorem bound (certificate : Certificate first second) (index : Nat) (order : ce
       (Arithmetic.sq_nonneg_direct certificate.factorBounds.lower))
   apply separated.trans (total.trans_eq _)
   unfold scale
-  rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+  rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   ring1
 
 /-- Compare both original channels with independent starts and an allowance computed from their retained tails.
@@ -138,7 +139,7 @@ def equivalent (certificate : Certificate first second) : NamedEquivalent firstC
     have floorOrder := (Purelib.Data.Nat.Order.le_max_right _ _).trans (indexGe.trans secondOrder)
     have moved := movement.close firstOrder originalSecondOrder
     have differentPrograms := (certificate.bound secondLater floorOrder).trans_lt
-      ((Basic.quarterRadius_antitone certificate.scale_nonnegative secondOrder).trans_lt
+      ((quarterRadius_antitone certificate.scale_nonnegative secondOrder).trans_lt
         (Search.firstQuarterBelow_accurate certificate.scale certificate.scale_nonnegative
           start quarter quarterPositive))
     have via := Purelib.Data.Gaussian.Norm.Bounds.normSq_sub_le_via

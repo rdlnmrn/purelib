@@ -17,14 +17,12 @@ import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.RootIsolation.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSides
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBank
 public import Purelib.Riemann.Paths.TracedCoveredSegment
 public import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -36,6 +34,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data
 
 public section
@@ -171,7 +170,7 @@ theorem area_density_bound (side : PairedBoundarySide request other segment with
     Basic.Canonical.normSq_nonneg _
   have movements : ∀ parent ∈ side.covered.parents,
       PreparedPrimitiveRequests.movement parent ≤
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (normSq (finish - start)) side.covered.mesh.depth := by
     intro parent member
     exact (UniformPreparedBoundarySegments.CoveredSegment.parent_movement side.covered member).le

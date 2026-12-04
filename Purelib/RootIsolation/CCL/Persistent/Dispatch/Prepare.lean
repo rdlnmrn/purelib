@@ -5,14 +5,12 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.CCL.Persistent.Dispatch.Basic
 public import Purelib.RootIsolation.CCL.Persistent.Dispatch.Finite
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 import Purelib.RootIsolation.CCL.Persistent.Terminal.Prepare
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Exclusion.Homography
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Data.Rat.Fraction

@@ -77,73 +77,93 @@ constructive_injectivity Failure
   | .inl question => .inl (Continuation.originalReplyAll (realPreparation source realRequest) question)
   | .inr question => .inr (Continuation.originalReplyAll (imaginaryPreparation source imaginaryRequest) question)
 
+/-- Check the original coordinate owner of a reply to a real-source request. -/
+@[expose] def checkRealReply (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest)
+    (question : Continuation.Query (realPreparation source realRequest)) (reply : Reply source) :
+    Except (Failure source realRequest imaginaryRequest) (SourcePoint (projected source).eval) :=
+  match reply with
+  | .inl point => .ok point
+  | .inr _ => .error (.owner (.inl question))
+
+/-- Check the original coordinate owner of a reply to an imaginary-source request. -/
+@[expose] def checkImaginaryReply (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest)
+    (question : Continuation.Query (imaginaryPreparation source imaginaryRequest)) (reply : Reply source) :
+    Except (Failure source realRequest imaginaryRequest) (SourcePoint (projectedIm source).eval) :=
+  match reply with
+  | .inl _ => .error (.owner (.inr question))
+  | .inr point => .ok point
+
 /-- Display one original real-coordinate source request and reject a reply from the other owner. -/
 @[expose] def realHandler (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest)
     (question : Continuation.Query (realPreparation source realRequest)) :
-    Program (Query source realRequest imaginaryRequest) (Reply source)
+    Protocol (Query source realRequest imaginaryRequest) (Reply source)
       (Except (Failure source realRequest imaginaryRequest) (SourcePoint (projected source).eval)) :=
-  .request (.inl question) fun reply =>
-    match reply with
-    | .inl point => .pure (.ok point)
-    | .inr _ => .pure (.error (.owner (.inl question)))
+  (Protocol.query (.inl question)).map (checkRealReply source realRequest imaginaryRequest question)
 
 /-- Display one original imaginary-coordinate source request and reject a reply from the other owner. -/
 @[expose] def imaginaryHandler (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest)
     (question : Continuation.Query (imaginaryPreparation source imaginaryRequest)) :
-    Program (Query source realRequest imaginaryRequest) (Reply source)
+    Protocol (Query source realRequest imaginaryRequest) (Reply source)
       (Except (Failure source realRequest imaginaryRequest) (SourcePoint (projectedIm source).eval)) :=
-  .request (.inr question) fun reply =>
-    match reply with
-    | .inl _ => .pure (.error (.owner (.inr question)))
-    | .inr point => .pure (.ok point)
+  (Protocol.query (.inr question)).map (checkImaginaryReply source realRequest imaginaryRequest question)
 
 /-- Original execution of a real source handler returns the same original rational point. -/
 theorem realHandler_original (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest)
     (question : Continuation.Query (realPreparation source realRequest)) :
-    ((realHandler source realRequest imaginaryRequest question).protocol.run
+    ((realHandler source realRequest imaginaryRequest question).run
       (originalReply source realRequest imaginaryRequest)).value =
       .ok (Continuation.originalReplyAll (realPreparation source realRequest) question) := rfl
 
 /-- Original execution of an imaginary source handler returns the same original rational point. -/
 theorem imaginaryHandler_original (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest)
     (question : Continuation.Query (imaginaryPreparation source imaginaryRequest)) :
-    ((imaginaryHandler source realRequest imaginaryRequest question).protocol.run
+    ((imaginaryHandler source realRequest imaginaryRequest question).run
       (originalReply source realRequest imaginaryRequest)).value =
       .ok (Continuation.originalReplyAll (imaginaryPreparation source imaginaryRequest) question) := rfl
 
 /-- Expand the original saved real-coordinate request through its actual rational source questions. -/
 @[expose] def realConstruction (source : PolynomialSegment) (state : RealState source)
     (realRequest imaginaryRequest : AccuracyRequest) :=
-  (Continuation.historyComputation (realModulus source) state realRequest).substituteChecked
+  Continuation.historyComputationWith (realModulus source) state realRequest
     (realHandler source realRequest imaginaryRequest)
 
 /-- Expand the original saved imaginary-coordinate request through its actual rational source questions. -/
 @[expose] def imaginaryConstruction (source : PolynomialSegment) (state : ImaginaryState source)
     (realRequest imaginaryRequest : AccuracyRequest) :=
-  (Continuation.historyComputation (imaginaryModulus source) state imaginaryRequest).substituteChecked
+  Continuation.historyComputationWith (imaginaryModulus source) state imaginaryRequest
     (imaginaryHandler source realRequest imaginaryRequest)
 
 /-- Original expanded real execution retains its complete original result and ordered outer questions. -/
 theorem realConstruction_original (source : PolynomialSegment) (state : RealState source)
     (realRequest imaginaryRequest : AccuracyRequest) :
-    ((realConstruction source state realRequest imaginaryRequest).protocol.run
+    ((realConstruction source state realRequest imaginaryRequest).run
       (originalReply source realRequest imaginaryRequest)).value =
-      .ok ((Continuation.historyComputation (realModulus source) state realRequest).protocol.run
+      .ok ((Continuation.historyComputation (realModulus source) state realRequest).run
         (Continuation.originalReplyAll (realPreparation source realRequest))) := by
-  unfold realConstruction
-  apply Program.substituteChecked_value
-  exact realHandler_original source realRequest imaginaryRequest
+  change ((Continuation.historyComputationWith (realModulus source) state realRequest
+    (realHandler source realRequest imaginaryRequest)).run
+      (originalReply source realRequest imaginaryRequest)).value = _
+  exact Continuation.historyComputationWith_run (realModulus source) state realRequest
+    (realHandler source realRequest imaginaryRequest)
+    (originalReply source realRequest imaginaryRequest)
+    (Continuation.originalReplyAll (realPreparation source realRequest))
+    (realHandler_original source realRequest imaginaryRequest)
 
 /-- Original expanded imaginary execution retains its complete original result and ordered outer questions. -/
 theorem imaginaryConstruction_original (source : PolynomialSegment) (state : ImaginaryState source)
     (realRequest imaginaryRequest : AccuracyRequest) :
-    ((imaginaryConstruction source state realRequest imaginaryRequest).protocol.run
+    ((imaginaryConstruction source state realRequest imaginaryRequest).run
       (originalReply source realRequest imaginaryRequest)).value =
-      .ok ((Continuation.historyComputation (imaginaryModulus source) state imaginaryRequest).protocol.run
+      .ok ((Continuation.historyComputation (imaginaryModulus source) state imaginaryRequest).run
         (Continuation.originalReplyAll (imaginaryPreparation source imaginaryRequest))) := by
-  unfold imaginaryConstruction
-  apply Program.substituteChecked_value
-  exact imaginaryHandler_original source realRequest imaginaryRequest
+  change ((Continuation.historyComputationWith (imaginaryModulus source) state imaginaryRequest
+    (imaginaryHandler source realRequest imaginaryRequest)).run
+      (originalReply source realRequest imaginaryRequest)).value = _
+  exact Continuation.historyComputationWith_run (imaginaryModulus source) state imaginaryRequest
+    (imaginaryHandler source realRequest imaginaryRequest)
+    (originalReply source realRequest imaginaryRequest)
+    (Continuation.originalReplyAll (imaginaryPreparation source imaginaryRequest))
+    (imaginaryHandler_original source realRequest imaginaryRequest)
 
 /-- Observe both original coordinate requests in order from their retained integration states.
 
@@ -152,48 +172,49 @@ request begins. A wrong owner or an invalid tag stops the construction with
 the actual finite obstruction and no later source request. -/
 @[expose] def computation (source : PolynomialSegment) (real : RealState source) (imaginary : ImaginaryState source)
     (realRequest imaginaryRequest : AccuracyRequest) :
-    Program (Query source realRequest imaginaryRequest) (Reply source)
+    Protocol (Query source realRequest imaginaryRequest) (Reply source)
       (Except (Failure source realRequest imaginaryRequest) (RealState source × ImaginaryState source)) :=
-  (realConstruction source real realRequest imaginaryRequest).bind fun first =>
+  Protocol.bind (realConstruction source real realRequest imaginaryRequest) fun first =>
     match first with
     | .error invalid => .pure (.error invalid)
     | .ok execution =>
         match execution.value with
         | .error invalid => .pure (.error (.real invalid))
         | .ok realState =>
-            (imaginaryConstruction source imaginary realRequest imaginaryRequest).map fun second =>
+            Protocol.map (fun second =>
               match second with
               | .error invalid => .error invalid
               | .ok execution =>
                   match execution.value with
                   | .error invalid => .error (.imaginary invalid)
-                  | .ok imaginaryState => .ok (realState, imaginaryState)
+                  | .ok imaginaryState => .ok (realState, imaginaryState))
+              (imaginaryConstruction source imaginary realRequest imaginaryRequest)
 
 /-- Original execution returns the exact two original continued integration states. -/
 theorem computation_original (source : PolynomialSegment) (real : RealState source) (imaginary : ImaginaryState source)
     (realRequest imaginaryRequest : AccuracyRequest) :
-    ((computation source real imaginary realRequest imaginaryRequest).protocol.run
+    ((computation source real imaginary realRequest imaginaryRequest).run
       (originalReply source realRequest imaginaryRequest)).value =
       .ok ((Rational.Continuous.integrationProcess (projected source)).request
           real realRequest.tolerance realRequest.positive,
         (Rational.Continuous.integrationProcess (projectedIm source)).request
           imaginary imaginaryRequest.tolerance imaginaryRequest.positive) := by
-  have realValue : ((Continuation.historyComputation (realModulus source) real realRequest).protocol.run
+  have realValue : ((Continuation.historyComputation (realModulus source) real realRequest).run
       (Continuation.originalReplyAll (realPreparation source realRequest))).value =
       .ok ((Rational.Continuous.integrationProcess (projected source)).request
         real realRequest.tolerance realRequest.positive) :=
     Continuation.historyComputation_original (realModulus source) real realRequest
   have imaginaryValue : ((Continuation.historyComputation
-      (imaginaryModulus source) imaginary imaginaryRequest).protocol.run
+      (imaginaryModulus source) imaginary imaginaryRequest).run
       (Continuation.originalReplyAll (imaginaryPreparation source imaginaryRequest))).value =
       .ok ((Rational.Continuous.integrationProcess (projectedIm source)).request
         imaginary imaginaryRequest.tolerance imaginaryRequest.positive) :=
     Continuation.historyComputation_original (imaginaryModulus source) imaginary imaginaryRequest
   unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value, realConstruction_original]
+  rw [Protocol.bind_run_value, realConstruction_original]
   dsimp only
   rw [realValue]
-  rw [Program.map_execution, Protocol.map_run_value, imaginaryConstruction_original]
+  rw [Protocol.map_run_value, imaginaryConstruction_original]
   dsimp only
   rw [imaginaryValue]
 
@@ -202,15 +223,15 @@ theorem computation_replay (source : PolynomialSegment) (real : RealState source
     (realRequest imaginaryRequest : AccuracyRequest) :
     let program := computation source real imaginary realRequest imaginaryRequest
     let oracle := originalReply source realRequest imaginaryRequest
-    program.protocol.replayExact (program.protocol.run oracle).trace =
+    program.replayExact (program.run oracle).trace =
       .ok (.ok ((Rational.Continuous.integrationProcess (projected source)).request
           real realRequest.tolerance realRequest.positive,
         (Rational.Continuous.integrationProcess (projectedIm source)).request
           imaginary imaginaryRequest.tolerance imaginaryRequest.positive)) := by
   let program := computation source real imaginary realRequest imaginaryRequest
   let oracle := originalReply source realRequest imaginaryRequest
-  change program.protocol.replayExact (program.protocol.run oracle).trace = _
-  rw [program.protocol.replayExact_run, computation_original]
+  change program.replayExact (program.run oracle).trace = _
+  rw [program.replayExact_run, computation_original]
 
 /-- Changes outside the actual coordinate-source trace preserve both returned states and the complete ordered trace. -/
 theorem payload_erasure (source : PolynomialSegment) (real : RealState source) (imaginary : ImaginaryState source)
@@ -218,9 +239,9 @@ theorem payload_erasure (source : PolynomialSegment) (real : RealState source) (
     (outside : Payload → Query source realRequest imaginaryRequest → Reply source) :
     let program := computation source real imaginary realRequest imaginaryRequest
     let oracle := originalReply source realRequest imaginaryRequest
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle :=
-  (computation source real imaginary realRequest imaginaryRequest).protocol.annotation_erasure
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle :=
+  (computation source real imaginary realRequest imaginaryRequest).annotation_erasure
     (originalReply source realRequest imaginaryRequest) payload outside
 
 /-- Pair the actual real and imaginary midpoint readings of one original polynomial segment. -/

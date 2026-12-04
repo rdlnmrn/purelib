@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Contraction
+public import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.RootIsolation.Sturm.Track.Basic
 public import Purelib.RootIsolation.Sturm.Track.Refinement
@@ -47,7 +47,7 @@ namespace Purelib.RootIsolation.Sturm.Track.Request
 /-- Explicit finite depth sufficient for a requested positive width. -/
 def requestDepth (current : State polynomial)
   (epsilon : Fraction.Rational) : Nat :=
-  Approximation.Rational.Contraction.geometricDepth
+  Data.Rat.Geometric.Depth.geometricDepth
     (Bounds.width current.cell.interval) epsilon
 
 /-- Total finite nonzero-event width request. -/
@@ -75,7 +75,7 @@ theorem request_width_le
       epsilon := by
   exact (Sturm.Track.Refinement.refineN_width_le polynomial polynomialNonzero current
     (requestDepth current epsilon)).trans
-      (Approximation.Rational.Contraction.geometricDepth_sufficient
+      (Data.Rat.Geometric.Depth.geometricDepth_sufficient
         (Bounds.width_nonneg current.cell.interval) positive)
 
 end Purelib.RootIsolation.Sturm.Track.Request

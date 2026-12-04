@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -20,6 +20,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -47,12 +48,12 @@ open Purelib.Approximation.Gaussian.Division
 
 /-- The positive quarter-geometric squared-radius schedule starting from one. -/
 def radius (index : Nat) :
-  Rational := Geometric.Basic.quarterRadius 1 index
+  Rational := quarterRadius 1 index
 
 /-- Every finite radius in the padded-zero schedule is positive. -/
 theorem radius_positive (index : Nat) :
   0 < radius index :=
-  Geometric.Basic.quarterRadius_pos (by decide) index
+  quarterRadius_pos (by decide) index
 
 /-- A Gaussian zero process whose certified balls remain nonexact.
 

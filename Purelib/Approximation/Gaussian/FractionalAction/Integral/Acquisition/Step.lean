@@ -2,7 +2,6 @@ module
 public import Purelib.Control.FiniteRunner.Progress
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Approximation.Gaussian.Division.Partial.Preparation
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.FromSearch
 import Purelib.Approximation.Gaussian.Name.Coherent

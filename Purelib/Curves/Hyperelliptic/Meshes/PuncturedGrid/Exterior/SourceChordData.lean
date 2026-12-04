@@ -16,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.SourceIntervals
 import Purelib.Integration.Path.CenteredPathIncrements
@@ -28,7 +27,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryTraceParameters
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Init.Data.List.OfFn
@@ -36,7 +34,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -44,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryFragmentArea
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -60,7 +56,6 @@ import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -309,7 +304,8 @@ theorem cross_parent_endpoints {comparison : prepared.ClosedBoundaryComparison o
   rw [beforeForward, afterForward] at joint ⊢
   cases forward with
   | true =>
-    simp only [beforeForward, afterForward, SourceBlockParameters.signedAxis, if_pos (show (true : Bool) = true from
+    simp only [beforeForward, afterForward, SourceBlockParameters.signedAxis,
+      ite_eq_left (show (true : Bool) = true from
       rfl), -eq_self, -iff_self] at left right separated
     have endpoints := And.intro
       (le_antisymm left.2 ((separated.trans right.1).trans_eq joint))
@@ -317,7 +313,8 @@ theorem cross_parent_endpoints {comparison : prepared.ClosedBoundaryComparison o
     exact ⟨parent_parameter_eq before.ordered endpoints.1, BoundaryTraceParameters.parent_parameter_eq after.ordered
       endpoints.2⟩
   | false =>
-    simp only [beforeForward, afterForward, SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true from
+    simp only [beforeForward, afterForward, SourceBlockParameters.signedAxis,
+      ite_eq_right (show (false : Bool) ≠ true from
       Bool.noConfusion), -eq_self, -iff_self] at left right separated
     have leftOrder := (Arithmetic.neg_le_neg_iff_direct _ _).mp left.1
     have gapOrder := (Arithmetic.neg_le_neg_iff_direct _ _).mp separated

@@ -4,7 +4,6 @@ import Purelib.Data.CCL.Transducer.Machine.Transition
 import Purelib.Data.CCL.Progressive.Cursor.Refinement
 import Purelib.Data.CCL.Transducer.Mode.Semantics
 import Purelib.Data.CCL.Transducer.Machine.Grammar.Step
-import Purelib.Data.Rat.Fraction.Cast
 
 /-! # Cached chronological cursor transport boundaries -/
 

@@ -23,7 +23,7 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -33,6 +33,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Riemann.Normalization.InverseModelRootSamples
 public import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -46,7 +48,6 @@ open Purelib.Riemann.Normalization.InverseModelRootSamples (RootSamples)
 open Purelib.Riemann.RootContinuation.SquareRootChannelOwnership (parameter_nonzero)
 
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Equivalent)
 open Purelib.Riemann.RootContinuation.SquareRootProvenance (SquareIdentity)
@@ -78,7 +79,7 @@ def squareApproximation (data : RootSamples model point) (inside : box.Contains 
     Gaussian.Sequence.ApproximationData where
   sample := fun index => let root := data.sample index; root * root
   radiusSq := quarterRadius (4 * data.residualScale)
-  radiusSq_nonneg := Basic.quarterRadius_nonneg
+  radiusSq_nonneg := quarterRadius_nonneg
     (Arithmetic.mul_nonneg_direct (by decide) data.residualScale_nonnegative)
   later_close := by
     intro earlier later order
@@ -99,8 +100,8 @@ def squareApproximation (data : RootSamples model point) (inside : box.Contains 
             ((data.residual_bound inside later).trans
               (quarterRadius_antitone data.residualScale_nonnegative order))
             (data.residual_bound inside earlier)) (by decide)
-      _ = _ := by rw [Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]; ring1
+      _ = _ := by rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]; ring1
   refineIndex := fun current target _ => Search.firstQuarterBelow (4 * data.residualScale) current
     target
   refineIndex_ge := fun current target _ => Search.firstQuarterBelow_ge _ current target

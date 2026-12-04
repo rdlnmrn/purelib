@@ -25,7 +25,6 @@ import Purelib.Data.GaussianInt.Embedding
 import Purelib.NumberTheory.Approximation.Best.Consecutive.NormalForm
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Index
-import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

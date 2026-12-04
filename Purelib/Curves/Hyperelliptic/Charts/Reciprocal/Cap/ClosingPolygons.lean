@@ -1,8 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic

@@ -14,7 +14,6 @@ import Purelib.Riemann.RootContinuation.SquareRootReconditioning
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Riemann.Paths.PreparedPathClosure
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.QuotientFreeOmega

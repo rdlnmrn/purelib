@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Membership
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Integration.Path.IncrementArea
@@ -49,11 +48,11 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Integration.Path.Dyadic
 
 open Purelib.Approximation.Rational.Geometric
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -126,7 +125,7 @@ theorem refinement_bound (prepared : Preparation regular cover)
       sample.primitive.value common) -
       Path.IncrementArea.pathArea
         (RegularSidePrimitive.Preparation.regularPrimitivePath prepared
-        sample.primitive.value fine)) ≤ Basic.quarterRadius
+        sample.primitive.value fine)) ≤ quarterRadius
         (Cap.RefinementArea.areaScale bounds) fine := by
   change Gaussian.Norm.Basic.normSq (Path.IncrementArea.pathArea
     (uniformPrimitivePath prepared
@@ -227,7 +226,7 @@ private theorem refinementPairs_bounds (prepared : ParentJoins.SideBank regular
     ∀ pair ∈ refinementPairs sample.primitive.value fine
       common prepared,
       Gaussian.Norm.Basic.normSq (Path.IncrementArea.pathArea pair.1 - Path.IncrementArea.pathArea pair.2) ≤
-        Basic.quarterRadius (Cap.RefinementArea.areaScale bounds)
+        quarterRadius (Cap.RefinementArea.areaScale bounds)
         fine ∧
       Gaussian.Norm.Basic.normSq (Gaussian.Norm.Sum.Basic.gaussianSum pair.1 -
         Gaussian.Norm.Sum.Basic.gaussianSum pair.2) ≤ 0 ∧
@@ -271,7 +270,7 @@ theorem uniform_area_bound (prepared : ParentJoins.SideBank regular covers) (bou
       Path.IncrementArea.pathArea
         (RegularSidePrimitive.SideBank.regularPrimitivePaths sample.primitive.value
         fine prepared).flatten) ≤
-        Basic.quarterRadius (2 * (parents.length : Coordinate) ^
+        quarterRadius (2 * (parents.length : Coordinate) ^
           2 * (Cap.RefinementArea.areaScale bounds)) fine := by
   have estimates := refinementPairs_bounds prepared bounds
     fine common later
@@ -288,7 +287,7 @@ theorem uniform_area_bound (prepared : ParentJoins.SideBank regular covers) (bou
       fine common).2,
     refinementPairs_length prepared] at bound
   exact bound.trans_eq (by
-      simp only [Basic.quarterRadius, Fraction.Field.div_eq_mul_inv_direct, -eq_self, -iff_self];
+      simp only [quarterRadius, Fraction.Field.div_eq_mul_inv_direct, -eq_self, -iff_self];
       ring1)
 
 end SideBank
@@ -323,7 +322,7 @@ structure UniformAreaRequest (prepared : Preparation regular parents)
   /-- The retained fine depth respects the original minimum. -/ minimum_le : minimum ≤ depth
   /-- The cached whole-path quarter-radius error. -/ error : Coordinate
   /-- The cached error is exactly the original retained scale times the selected quarter radius. -/ error_eq : error =
-    Basic.quarterRadius scale depth
+    quarterRadius scale depth
   /-- The retained whole-path error fits the requested target. -/ accurate : error < target
 
 constructive_injectivity UniformAreaRequest
@@ -345,7 +344,7 @@ certificate. -/
       (Cap.RefinementArea.areaScale_nonnegative bounds)
   let depth := Search.firstQuarterBelow scale minimum target
   exact ⟨bounds, count, rfl, coarseDepth, rfl, scale, rfl, nonnegative, depth, rfl,
-    Search.firstQuarterBelow_ge scale minimum target, Basic.quarterRadius scale
+    Search.firstQuarterBelow_ge scale minimum target, quarterRadius scale
       depth, rfl,
     Search.firstQuarterBelow_accurate scale nonnegative minimum target positive⟩
 

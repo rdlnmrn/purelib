@@ -3,9 +3,8 @@ module
 -- The exposed search retains the original entry-membership certificate.
 public import Purelib.Data.List.Membership
 
-import Purelib.Data.Vector.Boolean.Basic
+import Purelib.Data.Vector.Boolean
 public import Purelib.LinearAlgebra.Span.Boolean.Basic
-import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public section

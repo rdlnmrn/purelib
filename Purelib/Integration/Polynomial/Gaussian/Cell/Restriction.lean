@@ -1,6 +1,9 @@
 module
 
-public import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
+public import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
+public import Purelib.Polynomial.Ascending.Gaussian.Restriction.Integral
+import Purelib.Polynomial.Ascending.Gaussian.Evaluation
+import Purelib.Data.Gaussian.RationalEmbedding
 public import Purelib.Polynomial.Ascending.Gaussian.Restriction.Cached
 public import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Scale
@@ -9,15 +12,129 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Polynomial.Ascending
+/-!
+# Original polynomial cells on retained affine subintervals
 
-/-! # Original polynomial cells on retained parameter subintervals
-
-The original cell and an existing affine-restriction cache determine a new
-physical child cell. Its polynomial consumes the cached table and its local
-allowance is unchanged. Exact point and integral readbacks concern those
-same data, including repeated or reversed parameter endpoints.
+The source cell remains the original parent. An actual restricted polynomial
+cache changes its local coordinate while its physical endpoints follow the
+same affine source segment. The original allowance is retained and the new
+observation list is empty; all original observations stay with the source.
 -/
+
+public section
+
+namespace Purelib.Integration.Polynomial.Gaussian.Cell.Basic.CellModel
+
+open Purelib.Data
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Gaussian
+open Purelib.Polynomial.Ascending.Gaussian
+
+/-- Adopt the actual original polynomial restriction on a displayed affine subinterval of the same source cell. -/
+@[expose] def restrictParameterWith (cell : CellModel) (first last : Rational) (polynomial : CoefficientPolynomial)
+    (_original : polynomial = Restriction.Basic.restrict cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩) : CellModel :=
+  let displacement := cell.displacement
+  let start := cell.start + (⟨first, 0⟩ : Canonical) * displacement
+  let finish := cell.start + (⟨last, 0⟩ : Canonical) * displacement
+  { start := start
+    finish := finish
+    polynomial := polynomial
+    localAllowance := cell.localAllowance
+    localAllowance_nonneg := cell.localAllowance_nonneg
+    observations := [] }
+
+/-- Compute the actual restricted polynomial once before adopting it with the same original source endpoints. -/
+@[expose] def restrictParameter (cell : CellModel) (first last : Rational) : CellModel :=
+  let polynomial := Restriction.Basic.restrict cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩
+  cell.restrictParameterWith first last polynomial rfl
+
+/-- The same original subcell displacement is its parameter width times the original physical displacement. -/
+theorem restrictParameterWith_displacement (cell : CellModel) (first last : Rational)
+    (polynomial : CoefficientPolynomial)
+    (original : polynomial = Restriction.Basic.restrict cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩) :
+    (cell.restrictParameterWith first last polynomial original).displacement =
+      (⟨last - first, 0⟩ : Canonical) * cell.displacement := by
+  dsimp only [restrictParameterWith, displacement]
+  apply Gaussian.Basic.ext <;>
+    dsimp only [Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
+      Gaussian.Basic.mul_re, Gaussian.Basic.mul_im] <;> ring1
+
+/-- The adopted original polynomial and its affine parameter law give the same actual displaced subcell coefficient. -/
+theorem restrictParameterWith_coefficient (cell : CellModel) (first last : Rational)
+    (polynomial : CoefficientPolynomial)
+    (original : polynomial = Restriction.Basic.restrict cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩) (time : Rational) :
+    (cell.restrictParameterWith first last polynomial original).displacement *
+        Evaluation.eval (cell.restrictParameterWith first last polynomial original).polynomial ⟨time, 0⟩ =
+      (cell.displacement * Evaluation.eval cell.polynomial ⟨first + (last - first) * time, 0⟩) *
+        (⟨last - first, 0⟩ : Canonical) := by
+  rewrite [restrictParameterWith_displacement]
+  change ((⟨last - first, 0⟩ : Canonical) * cell.displacement) * Evaluation.eval polynomial ⟨time, 0⟩ = _
+  rewrite [original, Restriction.Basic.eval_restrict]
+  have parameter : (⟨first, 0⟩ : Canonical) + (⟨last, 0⟩ - ⟨first, 0⟩) * ⟨time, 0⟩ =
+      ⟨first + (last - first) * time, 0⟩ := by
+    apply Gaussian.Basic.ext <;>
+      dsimp only [Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
+        Gaussian.Basic.mul_re, Gaussian.Basic.mul_im] <;> ring1
+  rewrite [parameter]
+  ring1
+
+/-- The actual retained subcell polynomial has its same original source polynomial's finite interval integral. -/
+theorem restrictParameterWith_integralSample (cell : CellModel) (first last : Rational)
+    (polynomial : CoefficientPolynomial)
+    (original : polynomial = Restriction.Basic.restrict cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩) :
+    (cell.restrictParameterWith first last polynomial original).integralSample =
+      cell.displacement * Integral.definiteIntegral cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩ := by
+  dsimp only [integralSample]
+  rewrite [restrictParameterWith_displacement]
+  change ((⟨last - first, 0⟩ : Canonical) * cell.displacement) * Integral.definiteIntegral polynomial 0 1 = _
+  have width : (⟨last - first, 0⟩ : Canonical) = ⟨last, 0⟩ - ⟨first, 0⟩ := by
+    apply Gaussian.Basic.ext
+    · rfl
+    · change 0 = 0 - 0
+      ring1
+  rewrite [width, original]
+  calc
+    _ = cell.displacement * ((⟨last, 0⟩ - ⟨first, 0⟩) *
+        Integral.definiteIntegral (Restriction.Basic.restrict cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩) 0 1) := by ring1
+    _ = _ := congrArg (cell.displacement * ·) (Restriction.Integral.definiteIntegral_restrict _ _ _)
+
+/-- The computing original subcell reads the same source polynomial integral on its actual retained endpoints. -/
+theorem restrictParameter_integralSample (cell : CellModel) (first last : Rational) :
+    (cell.restrictParameter first last).integralSample =
+      cell.displacement * Integral.definiteIntegral cell.polynomial ⟨first, 0⟩ ⟨last, 0⟩ :=
+  restrictParameterWith_integralSample cell first last _ rfl
+
+/-- A zero-width original parameter restriction has zero sample, at any retained endpoint. -/
+theorem restrictParameter_sample_self (cell : CellModel) (point : Rational) :
+    (cell.restrictParameter point point).integralSample = 0 := by
+  rewrite [restrictParameter_integralSample]
+  dsimp only [Integral.definiteIntegral]
+  ring1
+
+/-- Three retained original endpoints give exact sample concatenation without an ordering assumption. -/
+theorem restrictParameter_sample_concat (cell : CellModel) (first middle last : Rational) :
+    (cell.restrictParameter first last).integralSample =
+      (cell.restrictParameter first middle).integralSample +
+        (cell.restrictParameter middle last).integralSample := by
+  rewrite [restrictParameter_integralSample, restrictParameter_integralSample, restrictParameter_integralSample,
+    Integral.definiteIntegral_concat cell.polynomial ⟨first, 0⟩ ⟨middle, 0⟩ ⟨last, 0⟩]
+  ring1
+
+/-- Two actual adjacent original subcells telescope to their original parent sample, including degenerate cuts. -/
+theorem restrictParameter_sample_split (cell : CellModel) (cut : Rational) :
+    (cell.restrictParameter 0 cut).integralSample + (cell.restrictParameter cut 1).integralSample =
+      cell.integralSample := by
+  rewrite [restrictParameter_integralSample, restrictParameter_integralSample]
+  calc
+    _ = cell.displacement *
+        (Integral.definiteIntegral cell.polynomial (⟨0, 0⟩ : Canonical) ⟨cut, 0⟩ +
+          Integral.definiteIntegral cell.polynomial ⟨cut, 0⟩ ⟨1, 0⟩) := by ring1
+    _ = _ := congrArg (cell.displacement * ·) (Integral.definiteIntegral_concat cell.polynomial _ _ _).symm
+
+end Purelib.Integration.Polynomial.Gaussian.Cell.Basic.CellModel
+
+open Purelib.Polynomial.Ascending
 
 public section
 
@@ -190,7 +307,8 @@ theorem split_integralSample (cell : CellModel) (cut : Rational)
     (left : Gaussian.Restriction.Cached cell.polynomial 0 (Cast.Path.ofCoordinate cut))
     (right : Gaussian.Restriction.Cached cell.polynomial (Cast.Path.ofCoordinate cut) 1) :
     (model cell left).integralSample + (model cell right).integralSample = cell.integralSample := by
-  rewrite [integralSample_eq, integralSample_eq]
+  refine (congrArg₂ (· + ·) (integralSample_eq (first := 0) (last := cut) cell left)
+    (integralSample_eq (first := cut) (last := 1) cell right)).trans ?_
   change cell.displacement * Integral.definiteIntegral cell.polynomial 0 (Cast.Path.ofCoordinate cut) +
     cell.displacement * Integral.definiteIntegral cell.polynomial (Cast.Path.ofCoordinate cut) 1 = _
   calc

@@ -1,8 +1,6 @@
 module
 import Purelib.Data.List.Append
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Partition.ConditionalExpectation
@@ -12,7 +10,6 @@ import Purelib.Data.Rat.Fraction
 
 public import Purelib.Measure.Filtration.Basic
 
-section
 section
 @[expose] public section
 
@@ -162,23 +159,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite martingale differences
-
-Every step of a displayed finite martingale has a rational difference whose
-conditional expectation on the preceding partition is zero.  Consequently
-the difference is orthogonal to every explicitly cellwise observable.  A
-finite induction then gives exact second-moment and variance growth formulas.
-
-There is no unbounded time index, limiting process, or stopping theorem here:
-the expected quadratic variation below is a finite rational sum carried by
-the inductive martingale itself.
--/
 
 namespace Purelib.Measure
 
@@ -201,21 +183,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Predictable transforms and finite optional sampling
-
-A predictable strategy attaches one rational stake to each displayed
-martingale step.  The stake is explicitly cellwise on the preceding positive
-partition.  Its gain is therefore a finite sum of martingale differences
-multiplied by preceding-stage observables, so exact orthogonality makes the
-expected total gain zero.
-
-Zero-or-one stakes which decrease pointwise form an explicit finite stopping
-strategy.  Its stopped value is the initial value plus the active increments,
-and the same finite calculation gives optional sampling.  There is no
-unbounded stopping time, convergence theorem, or integrability side condition.
--/
 
 namespace Purelib.Measure
 

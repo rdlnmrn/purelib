@@ -4,7 +4,6 @@ import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Integration.Cell.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Weighted.Integral
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction

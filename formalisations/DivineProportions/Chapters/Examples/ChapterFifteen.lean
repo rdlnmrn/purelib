@@ -3,9 +3,7 @@ module
 import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Conics.Parabola.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Curves.Plane.Conic.Center
@@ -20,8 +18,6 @@ import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 public import Purelib.Algebra.Field.Finite.Eleven
-import Purelib.Data.Rat.Fraction.Compatibility
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -849,7 +845,8 @@ theorem example_15_6 (point : Point Finite.Eleven.Element) :
       Conics.Quadrola.Contains firstFocus secondFocus 1 point ↔
         quadrolaConic.Contains point := by
     unfold Conics.Quadrola.Contains Curves.Plane.Conic.Contains quadrolaConic
-    rw [Conics.Quadrola.conic_evaluate]
+    have read := Conics.Quadrola.conic_evaluate firstFocus secondFocus _ associated_nonzero eight_nonzero point
+    exact ⟨fun zero => read.trans zero, fun zero => read.symm.trans zero⟩
   rcases coefficient_scale with ⟨dScale, eScale, fScale, aScale, bScale,
     cScale⟩
   have sameLocus := Conics.CoefficientScale.Locus.conic_contains_iff_of_coefficient_scale
@@ -1308,7 +1305,8 @@ theorem same_locus (point : Point Finite.Eleven.Element) :
       Conics.Quadrola.Contains firstFocus secondFocus 8 point ↔
         quadrolaConic.Contains point := by
     unfold Conics.Quadrola.Contains Curves.Plane.Conic.Contains quadrolaConic
-    rw [Conics.Quadrola.conic_evaluate]
+    have read := Conics.Quadrola.conic_evaluate firstFocus secondFocus _ associated_nonzero eight_nonzero point
+    exact ⟨fun zero => read.trans zero, fun zero => read.symm.trans zero⟩
   have coefficientLocus := Conics.CoefficientScale.Locus.conic_contains_iff_of_coefficient_scale
     quadrolaConic ExampleFifteenNine.printedConic 5 (by decide)
       coefficientScale.d coefficientScale.e coefficientScale.f

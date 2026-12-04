@@ -19,7 +19,6 @@ public import Purelib.Riemann.Readings.UniformPreparedRequests
 
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 public import Purelib.Riemann.Paths.PreparedSegmentParentBanks
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.List.Map
@@ -201,6 +200,34 @@ Each nonempty segment keeps its own cache and the exact remaining path family; t
 namespace ParentCaches
 
 variable {differential : Differential genus} {sheet : Fin 2}
+
+/-- Read the identical original head parent cache from a nonempty covered-segment cache.
+
+The returned value retains its actual parent list, path provenance and
+covering spine. No path, parent or preparation is reconstructed.
+-/
+@[expose] def head {start middle finish : Gaussian}
+    {head : ClearPath.ClearSegment curve.polynomial ambient start middle}
+    {tail : ClearPath curve.polynomial ambient middle finish}
+    {owner : Owner (curve.polynomial.eval start)}
+    (first : PreparedPathDecomposition.CoveredSegment head owner)
+    {rest : PreparedPath tail first.traced.finishOwner} (remaining : CoveredSegments rest)
+    (cached : ParentCaches (curve := curve) differential sheet (.cons first remaining)) :
+    ParentCache (curve := curve) first.path differential sheet := cached.1
+
+/-- Read the identical original remaining cache from a nonempty covered-segment cache.
+
+The result keeps the actual retained tail and its original prepared-path
+index. Reading it neither rebuilds the cache nor traverses the suffix.
+-/
+@[expose] def tail {start middle finish : Gaussian}
+    {head : ClearPath.ClearSegment curve.polynomial ambient start middle}
+    {tail : ClearPath curve.polynomial ambient middle finish}
+    {owner : Owner (curve.polynomial.eval start)}
+    (first : PreparedPathDecomposition.CoveredSegment head owner)
+    {rest : PreparedPath tail first.traced.finishOwner} (remaining : CoveredSegments rest)
+    (cached : ParentCaches (curve := curve) differential sheet (.cons first remaining)) :
+    ParentCaches (curve := curve) differential sheet remaining := cached.2
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Curves.Hyperelliptic.Integration in
@@ -402,7 +429,7 @@ its exact prefix and suffix at the cached parent boundary. A moving block
 passes its complete ParentCache to the reader; a stationary handoff passes
 the unchanged suffix onward. No parent, patch or numerical request is built.
 -/
-@[specialize] def mapBanks {Value : Type u}
+@[specialize, expose] def mapBanks {Value : Type u}
     (family : (parents : List (CenteredEdge curve differential)) → CoveredParents genus parents → Type v)
     (divide : ∀ {first last : List (CenteredEdge curve differential)}
       (firstCover : CoveredParents genus first) (lastCover : CoveredParents genus last),
@@ -520,7 +547,7 @@ one supplied global ordered bank. The literal dependent suffix is passed to
 the original tail cache; stationary handoffs forward it unchanged. No
 aggregate, primitive, model, block, source or observation is constructed.
 -/
-def mapRequests {Value : Type u}
+@[expose] def mapRequests {Value : Type u}
     (read : ∀ {start finish : Canonical} {ambient : Geometry.Rational.Box}
       {path : Polynomial.Geometry.ClearPath curve.polynomial ambient start finish}
       {source : Owner (curve.polynomial.eval start)} (covered : CoveredTracedPath path source)

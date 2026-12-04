@@ -186,9 +186,9 @@ theorem projectionSlope_separates (lambda : Gaussian) (nonzero : lambda ≠ 0) (
       intro imaginaryZero
       exact nonzero (Data.Gaussian.Basic.ext realZero imaginaryZero)
     by_cases imaginaryOne : lambda.im = 1
-    · rewrite [projectionSlope, if_pos realZero, if_pos imaginaryOne, realZero, imaginaryOne]
+    · rewrite [projectionSlope, ite_eq_left realZero, ite_eq_left imaginaryOne, realZero, imaginaryOne]
       constructor <;> decide
-    · rewrite [projectionSlope, if_pos realZero, if_neg imaginaryOne, realZero,
+    · rewrite [projectionSlope, ite_eq_left realZero, ite_eq_right imaginaryOne, realZero,
         Fraction.Field.one_mul, Fraction.Field.zero_add]
       exact ⟨imaginaryNonzero, imaginaryOne⟩
   · by_cases realOne : lambda.re = 1
@@ -196,10 +196,10 @@ theorem projectionSlope_separates (lambda : Gaussian) (nonzero : lambda ≠ 0) (
         intro imaginaryZero
         exact notOne (Data.Gaussian.Basic.ext realOne imaginaryZero)
       by_cases imaginaryNegativeOne : lambda.im = -1
-      · rewrite [projectionSlope, if_neg realZero, if_pos realOne, if_pos imaginaryNegativeOne,
+      · rewrite [projectionSlope, ite_eq_right realZero, ite_eq_left realOne, ite_eq_left imaginaryNegativeOne,
           realOne, imaginaryNegativeOne]
         constructor <;> decide
-      · rewrite [projectionSlope, if_neg realZero, if_pos realOne, if_neg imaginaryNegativeOne,
+      · rewrite [projectionSlope, ite_eq_right realZero, ite_eq_left realOne, ite_eq_right imaginaryNegativeOne,
           realOne, Fraction.Field.one_mul]
         constructor
         · intro zero
@@ -214,7 +214,7 @@ theorem projectionSlope_separates (lambda : Gaussian) (nonzero : lambda ≠ 0) (
             lambda.im = (1 + lambda.im) - 1 := by ring1
             _ = 1 - 1 := congrArg (fun value : Coordinate => value - 1) one
             _ = 0 := by ring1
-    · rewrite [projectionSlope, if_neg realZero, if_neg realOne, Fraction.Field.zero_mul_direct,
+    · rewrite [projectionSlope, ite_eq_right realZero, ite_eq_right realOne, Fraction.Field.zero_mul_direct,
         show lambda.re + 0 = lambda.re by ring1]
       exact ⟨realZero, realOne⟩
 
@@ -1296,21 +1296,9 @@ theorem ownerTransport_agrees {start finish : Gaussian}
           (head.projection.chamberOverlap.matching.forward
             (pathLeft.projected.ownerIndex position)) = _
       rw [head.projection.matching_order position]
-      calc
-        remaining.ownerTransport.forward
-            (pathCenter.projected.ownerIndex
-              (head.projection.event.permutation.forward position)) =
-            pathRight.projected.ownerIndex
-              (remaining.word.permutation.forward
-                (head.projection.event.permutation.forward position)) :=
-          inductionHypothesis
-            (head.projection.event.permutation.forward position)
-        _ = pathRight.projected.ownerIndex
-              ((head.crossings ++ remaining.word).permutation.forward
-                position) :=
-          congrArg pathRight.projected.ownerIndex
-            (Word.permutation_append
-              head.crossings remaining.word position).symm
+      exact (inductionHypothesis (head.projection.event.permutation.forward position)).trans
+        (congrArg pathRight.projected.ownerIndex
+          (Word.permutation_append head.crossings remaining.word position).symm)
 
 /-- Concatenate certified paths while retaining their exact common intermediate frame. -/
 @[expose] def append {first middle last : Gaussian}

@@ -14,7 +14,6 @@ import Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
 public import Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
 import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement

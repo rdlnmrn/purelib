@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Fin
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 

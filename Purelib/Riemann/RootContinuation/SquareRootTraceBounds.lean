@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Cast
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic

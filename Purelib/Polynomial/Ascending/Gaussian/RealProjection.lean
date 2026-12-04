@@ -2,7 +2,6 @@ module
 public import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 public import Purelib.Polynomial.Dense.Rational.Evaluation.Ascending
 public import Purelib.Data.Gaussian.RationalEmbedding
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-!

@@ -4,8 +4,6 @@ public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Data.Nat.Order
 
 /-! # Original names and genuine finite geometric tails
 

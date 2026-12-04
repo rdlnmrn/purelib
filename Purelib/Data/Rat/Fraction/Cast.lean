@@ -2,7 +2,6 @@ module
 import Purelib.Data.Int.Arithmetic
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.Group.Negation
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Basic
@@ -17,7 +16,6 @@ open Purelib.Data.Rat
 open Purelib.Algebra.Group in
 attribute [local instance high] Negation.subNegZeroMonoid
 
-section
 @[expose] public section
 
 /-!
@@ -92,24 +90,7 @@ end Purelib.Data.Rat.Fraction
 
 end
 
-end
-
-section
 @[expose] public section
-
-/-!
-# Compatibility surface for canonical fractions
-
-This module provides the compatibility operations now owned by
-`Purelib.Data.Rat.Fraction.Compatibility` over the quotient-free rational carrier.  All operations use the canonical
-structural rational carrier.
-
-The signed-denominator `SignedFraction` record remains available as input syntax.
-Its positivity proof makes conversion to the canonical natural-denominator
-display total and executable.  Semantic rationals themselves are reduced
-structural records; `representative` therefore exposes data already present
-in the value rather than selecting a member of a quotient.
--/
 
 namespace Purelib.Data.Rat.Fraction.Cast
 
@@ -186,21 +167,8 @@ end Purelib.Data.Rat.Fraction.Cast
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite candidates for constructive rational roots
-
-This file implements the finite part of the rational-root theorem for the
-project's explicit dense polynomials.  It clears the finitely many displayed
-coefficient denominators, obtains numerator and denominator bounds from the
-first and last nonzero integer coefficients, and enumerates only the bounded
-canonical fractions.  It never forms a carrier-wide collection of rational
-numbers.
--/
 
 namespace Purelib.Data.Rat.Fraction.Cast
 
@@ -237,21 +205,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
-
 namespace Purelib.Data.Rat.Fraction.Cast
 
 /-- Build the canonical denominator-one record for a natural number. -/
@@ -268,13 +221,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 7 worked examples
-
-This module records the exact rational calculation of Example 7.2 and the
-fully executable finite-field calculation of Example 7.3.
--/
 
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterSeven
 
@@ -295,16 +241,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 17 worked examples
-
-This module records the complete finite-field arithmetic printed in Examples
-17.1, 17.2, and 17.4, together with the exact constructive-rational data of
-Example 17.3.  All finite-field coordinates are literal elements of the
-executable eleven-element field; no enumeration of all field elements or
-roots is used.
--/
 
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterSeventeen
 
@@ -329,14 +265,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Chapter 6 worked examples
-
-The numerical examples use the project's executable constructive rational
-field.  Every equality below reduces to finite integer arithmetic; no decimal
-or completed-real interpretation is involved.
--/
-
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterSix
 
 namespace ChapterSixExamples
@@ -349,13 +277,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 10 rational examples
-
-The two examples below retain the source's literal rational coordinates.  All
-side matches and spread matches are explicit finite permutation witnesses.
--/
 
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterTen
 

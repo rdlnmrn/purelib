@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Paramete
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Stages
 import Purelib.Data.Gaussian.Norm.Separation.Product
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Sum
-import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -13,6 +12,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid observations of the original fixed-point cubic roots
 
 The original source comparison pays the discrepancy between its factored
@@ -108,6 +108,10 @@ theorem comparisonTolerance_positive (anchor : Anchor source) : 0 < comparisonTo
   Fraction.Order.Field.div_pos_direct (sumFloor_positive anchor)
     (Fraction.Cast.Order.natCast_pos_direct (n := 64) (by decide +kernel))
 
+section
+
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
+
 set_option genInjectivity false in
 /-- Two actual full-root residual observations and their retained original source-comparison cache.
 
@@ -143,6 +147,8 @@ structure Pair (roots : Roots step sourcePrepared) (sourceAccuracy targetAccurac
   target_stage : targetMinimum roots ≤ target.comparison.leftIndex
 
 constructive_injectivity Pair
+
+end
 
 /-- Request the two original full-root observations using internally computed comparison and semantic stages. -/
 def request (roots : Roots step sourcePrepared) (sourceAccuracy targetAccuracy : AccuracyRequest) :
@@ -202,7 +208,7 @@ theorem source_spread_lt (pair : Pair roots sourceAccuracy targetAccuracy) :
     (sumFloor anchor / 256) radiusPositive
   have radius := (Process.Sampling.stateAt_accurate roots.sourceRoot.value.name.process
     roots.sourceRoot.value.name.state pair.source.comparison.leftIndex).trans_le
-      (Geometric.Basic.quarterRadius_antitone (by decide +kernel : (0 : Fraction.Rational) ≤ 1) after)
+      (quarterRadius_antitone (by decide +kernel : (0 : Fraction.Rational) ≤ 1) after)
       |>.trans minimum
   rewrite [pair.source.observation_eq, pair.source.state_eq]
   change 4 * _ < comparisonTolerance anchor

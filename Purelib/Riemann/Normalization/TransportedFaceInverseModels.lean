@@ -9,7 +9,7 @@ import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.Normalization.InverseRootComparison
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Basic
@@ -22,7 +22,6 @@ public import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -37,6 +36,7 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -55,6 +55,8 @@ separate obligations, not consequences of residual smallness alone.
 -/
 
 namespace Purelib.Riemann.Normalization.TransportedFaceInverseModels
+
+open ContinuedInverseRoot.ContinuedNeighborhood.Point (maximum_mismatch_le_cap)
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial
 open Purelib.Riemann.Normalization.InverseModelOverlapCocycle.InverseRootPolynomial (OverlapReady)
@@ -98,7 +100,7 @@ open Purelib.Data in
 The retained model's smallness proves the refined bound is at most one divided by 256 throughout the same cell. -/
 @[expose] def overlapReady (cell : TransportedCell bounds source inner) : OverlapReady polynomial inner :=
   ⟨cell.model.refine 2, by
-    rw [Model.refine_bound, Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [Model.refine_bound, quarterRadius_eq_mul_pow]
     exact (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct cell.model.bound_small
       (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans
       (by decide +kernel : (1 / 16 : Coordinate) * (1 / 4) ^ 2 ≤ 1 / 256)⟩
@@ -145,7 +147,7 @@ theorem refine_anchor_mismatch (cell : TransportedCell bounds source inner)
       normSq (polynomial.eval inner.anchor))
     (index : Nat) :
     normSq (1 - root * (cell.model.refine index).value.eval inner.anchor) ≤
-      Geometric.Basic.quarterRadius (1 / 256) index + 16 * rootError := by
+      quarterRadius (1 / 256) index + 16 * rootError := by
   apply InverseRootComparison.Model.refine_mismatch_bound
     (initialBound := (1 / 256 : Fraction.Rational)) cell.model inner.anchor inner.contains_anchor root nonnegative
       residual
@@ -154,7 +156,7 @@ theorem refine_anchor_mismatch (cell : TransportedCell bounds source inner)
     simpa only [Norm.Basic.normSq_eq_canonical] using scalar
   · exact (add_le_add le_rfl
       (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct small (by decide))).trans
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) ≤ 1 / 64)
+        maximum_mismatch_le_cap
 
 set_option genInjectivity false in
 /-- A refined model request retaining its exact refinement index and strict target accuracy.

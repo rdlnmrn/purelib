@@ -17,7 +17,6 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 

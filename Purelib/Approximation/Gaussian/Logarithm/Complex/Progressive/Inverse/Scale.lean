@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Constant
 public import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -16,12 +16,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inverse.Scale
@@ -67,11 +67,11 @@ theorem scaledDynamicLocalExpLogChartErrorScale_nonneg (factor : Data.Gaussian.B
     (disk : Domain.Disk input)
     (factor : Data.Gaussian.Basic.Canonical) : ApproximationData where
   sample depth := Reconstruction.dynamicLocalExpLogChartSample input depth * factor
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     (scaledDynamicLocalExpLogChartErrorScale
       factor)
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (scaledDynamicLocalExpLogChartErrorScale_nonneg
         factor)
   later_close := by
@@ -87,9 +87,9 @@ theorem scaledDynamicLocalExpLogChartErrorScale_nonneg (factor : Data.Gaussian.B
       change Basic.normSq
           (Reconstruction.dynamicLocalExpLogChartSample input later -
             Reconstruction.dynamicLocalExpLogChartSample input earlier) ≤
-        Basic.quarterRadius
+        quarterRadius
           Reconstruction.dynamicLocalExpLogChartApproximationScale earlier at movement
-      simpa only [Basic.quarterRadius_eq_mul_pow]
+      simpa only [quarterRadius_eq_mul_pow]
         using movement
     have identity :
         Reconstruction.dynamicLocalExpLogChartSample input later * factor -
@@ -102,12 +102,12 @@ theorem scaledDynamicLocalExpLogChartErrorScale_nonneg (factor : Data.Gaussian.B
     change Basic.normSq
         (Reconstruction.dynamicLocalExpLogChartSample input later * factor -
           Reconstruction.dynamicLocalExpLogChartSample input earlier * factor) ≤
-      Basic.quarterRadius
+      quarterRadius
 
           (scaledDynamicLocalExpLogChartErrorScale
           factor) earlier
     rw [identity, Basic.normSq_mul,
-      Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow]
     unfold
       scaledDynamicLocalExpLogChartErrorScale
     calc

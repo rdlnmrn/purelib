@@ -18,7 +18,6 @@ import Purelib.Polynomial.Dense.Gaussian.Evaluation.Norm
 import Purelib.Polynomial.Dense.Gaussian.Evaluation.Norm.Weighted
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -107,58 +106,47 @@ public theorem normSq_leadingMonomial_eval_lower
       radialNonnegative normLower p.natDegree)
     (Gaussian.Norm.Basic.normSq_nonneg p.leadingCoeff)
 
+/-- The original large-square radius pays both the lower weight and one leading quadrance. -/
+private theorem weight_add_leading_le_radiusSq
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (leadingPositive : 0 < Gaussian.Norm.Basic.normSq p.leadingCoeff) :
+    RootRadius.denseLowerCoefficientWeight p + Gaussian.Norm.Basic.normSq p.leadingCoeff ≤
+      Gaussian.Norm.Basic.normSq p.leadingCoeff * RootRadius.denseLargeSquareRadius p ^ 2 := by
+  let weight := RootRadius.denseLowerCoefficientWeight p
+  let leadingNorm := Gaussian.Norm.Basic.normSq p.leadingCoeff
+  let radius := RootRadius.denseLargeSquareRadius p
+  have quotientBelow : weight / leadingNorm + 1 ≤ radius := Basic.le_max_right _ _
+  have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct quotientBelow leadingPositive.le
+  have weightBelowLinear : weight + leadingNorm ≤ leadingNorm * radius := by
+    calc
+      weight + leadingNorm = (weight / leadingNorm + 1) * leadingNorm := by
+        rewrite [add_mul, Fraction.Field.div_mul_cancel_of_ne _ _ leadingPositive.ne', one_mul]
+        rfl
+      _ ≤ radius * leadingNorm := scaled
+      _ = leadingNorm * radius := Fraction.Field.mul_comm _ _
+  have radiusLeSquare : radius ≤ radius ^ 2 := by
+    rewrite [pow_two]
+    calc
+      radius = 1 * radius := by ring1
+      _ ≤ radius * radius := Arithmetic.mul_le_mul_of_nonneg_right_direct
+        (RootRadius.one_le_denseLargeSquareRadius p) (RootRadius.denseLargeSquareRadius_pos p).le
+  exact weightBelowLinear.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct radiusLeSquare leadingPositive.le)
+
 /-- The explicit coefficient weight is strictly smaller than the leading
 coefficient norm times the squared computed radius.
 
 Positive degree supplies a positive leading-coefficient quadrance.
-The computed radius exceeds the weight divided by that quadrance and is
-at least one, giving the strict squared-radius comparison. -/
+The computed radius also pays one copy of that leading quadrance.
+-/
 public theorem denseLowerCoefficientWeight_lt_leading_radiusSq
     {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree) :
     RootRadius.denseLowerCoefficientWeight p <
-      Gaussian.Norm.Basic.normSq p.leadingCoeff * RootRadius.denseLargeSquareRadius p ^ 2
-        := by
-  have polynomialNonzero := Degree.Global.isZero_false_of_natDegree_pos degreePositive
-  have leadingNonzero := Basic.DensePolynomial.leadingCoeff_ne_zero polynomialNonzero
-  have leadingPositive := Gaussian.Norm.Basic.normSq_pos leadingNonzero
-  let weight := RootRadius.denseLowerCoefficientWeight p
-  let leadingNorm := Gaussian.Norm.Basic.normSq p.leadingCoeff
-  let radius := RootRadius.denseLargeSquareRadius p
-  have strictStep : weight / leadingNorm < weight / leadingNorm + 1 := by
-    have added := Arithmetic.add_lt_add_left_direct
-      (by decide : (0 : Fraction.Rational) < 1) (weight / leadingNorm)
-    calc
-      weight / leadingNorm = weight / leadingNorm + 0 := by ring1
-      _ < weight / leadingNorm + 1 := added
-  have quotientBelow : weight / leadingNorm < radius :=
-    strictStep.trans_le (by
-      dsimp only [radius, RootRadius.denseLargeSquareRadius]
-      exact Basic.le_max_right _ _)
-  have scaled := Arithmetic.mul_lt_mul_of_pos_right_direct
-    quotientBelow leadingPositive
-  have weightBelowLinear : weight < leadingNorm * radius := by
-    change weight / leadingNorm * leadingNorm < radius * leadingNorm at scaled
-    have cancel : weight / leadingNorm * leadingNorm = weight :=
-      Fraction.Field.div_mul_cancel_of_ne weight leadingNorm
-        leadingPositive.ne'
-    rw [cancel, Fraction.Field.mul_comm radius leadingNorm] at scaled
-    exact scaled
-  have oneLeRadius : (1 : Fraction.Rational) ≤ radius := by
-    dsimp only [radius]
-    exact RootRadius.one_le_denseLargeSquareRadius p
-  have radiusNonnegative : 0 ≤ radius :=
-    (by decide : (0 : Fraction.Rational) ≤ 1).trans oneLeRadius
-  have radiusLeSquare : radius ≤ radius ^ 2 := by
-    rw [pow_two]
-    calc
-      radius = radius * 1 := by ring1
-      _ ≤ radius * radius :=
-        Arithmetic.mul_le_mul_of_nonneg_left_direct
-          oneLeRadius radiusNonnegative
-  have scaledRadius : leadingNorm * radius ≤ leadingNorm * radius ^ 2 :=
-    Arithmetic.mul_le_mul_of_nonneg_left_direct radiusLeSquare
-      (Gaussian.Norm.Basic.normSq_nonneg p.leadingCoeff)
-  exact weightBelowLinear.trans_le scaledRadius
+      Gaussian.Norm.Basic.normSq p.leadingCoeff * RootRadius.denseLargeSquareRadius p ^ 2 := by
+  have leadingPositive := Gaussian.Norm.Basic.normSq_pos (Basic.DensePolynomial.leadingCoeff_ne_zero
+    (Degree.Global.isZero_false_of_natDegree_pos degreePositive))
+  have increased := Arithmetic.add_lt_add_left_direct leadingPositive (RootRadius.denseLowerCoefficientWeight p)
+  rewrite [add_zero] at increased
+  exact increased.trans_le (weight_add_leading_le_radiusSq leadingPositive)
 
 /-- Strict leading-term dominance at every point whose squared norm lies
 between the displayed radial square and twice that square.
@@ -236,6 +224,38 @@ leading coefficient as the radial dominance estimate. -/
       RootRadius.denseLowerCoefficientWeight p) *
     (RootRadius.denseLargeSquareRadius p ^ 2) ^ (p.natDegree - 1)
 
+/-- The original positive leading coefficient quadrance is a floor for the computed large-square dominance margin.
+
+The radius pays the lower coefficient weight and one leading quadrance.
+The remaining radial power in the original margin is at least one.
+-/
+public theorem leadingNorm_le_largeSquareDominanceMargin
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (leadingPositive : 0 < Gaussian.Norm.Basic.normSq p.leadingCoeff) :
+    Gaussian.Norm.Basic.normSq p.leadingCoeff ≤ largeSquareDominanceMargin p := by
+  let weight := RootRadius.denseLowerCoefficientWeight p
+  let leadingNorm := Gaussian.Norm.Basic.normSq p.leadingCoeff
+  let radius := RootRadius.denseLargeSquareRadius p
+  have gap : leadingNorm ≤ leadingNorm * radius ^ 2 - weight := by
+    have whole := Arithmetic.sub_le_sub_right_direct
+      (weight_add_leading_le_radiusSq leadingPositive) weight
+    rw [show weight + leadingNorm - weight = leadingNorm by ring1] at whole
+    exact whole
+  have oneLePower : 1 ≤ (radius ^ 2) ^ (p.natDegree - 1) := by
+    have squareAtLeastOne : 1 ≤ radius ^ 2 := by
+      have bound := Arithmetic.pow_le_pow_direct (show (0 : Fraction.Rational) ≤ 1 by decide +kernel)
+        (RootRadius.one_le_denseLargeSquareRadius p) 2
+      rw [show (1 : Fraction.Rational) ^ 2 = 1 by decide +kernel] at bound
+      exact bound
+    have power := Arithmetic.pow_le_pow_direct (show (0 : Fraction.Rational) ≤ 1 by decide +kernel)
+      squareAtLeastOne (p.natDegree - 1)
+    rw [one_pow] at power
+    exact power
+  have scaled := Arithmetic.mul_le_mul_direct gap oneLePower (show (0 : Fraction.Rational) ≤ 1 by decide +kernel)
+    (leadingPositive.le.trans gap)
+  rw [mul_one] at scaled
+  exact scaled
+
 /-- The computed leading-term dominance margin is positive for a positive-degree polynomial.
 
 Positive degree makes the coefficient-weight gap strictly positive.
@@ -243,14 +263,9 @@ The computed positive radius also makes its retained natural power positive. -/
 public theorem largeSquareDominanceMargin_pos
     {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree) :
     0 < largeSquareDominanceMargin p := by
-  apply Arithmetic.mul_pos_direct
-  · exact Arithmetic.sub_pos_direct
-      (denseLowerCoefficientWeight_lt_leading_radiusSq degreePositive)
-  · exact Arithmetic.pow_pos_direct (by
-      rw [pow_two]
-      exact Arithmetic.mul_pos_direct
-        (RootRadius.denseLargeSquareRadius_pos p)
-          (RootRadius.denseLargeSquareRadius_pos p)) _
+  have leadingPositive := Gaussian.Norm.Basic.normSq_pos (Basic.DensePolynomial.leadingCoeff_ne_zero
+    (Degree.Global.isZero_false_of_natDegree_pos degreePositive))
+  exact leadingPositive.trans_le (leadingNorm_le_largeSquareDominanceMargin leadingPositive)
 
 /-- Quantitative form of radial dominance, retaining the same finite margin
 at every point of the large-square annulus.

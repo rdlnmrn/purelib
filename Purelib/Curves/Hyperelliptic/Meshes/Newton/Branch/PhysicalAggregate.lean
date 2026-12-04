@@ -27,7 +27,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.PhysicalHoleReadback
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedBranchAggregate
 import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
@@ -39,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalPairedCutBalance
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedBranchRegion
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

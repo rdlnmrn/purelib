@@ -1,5 +1,4 @@
 module
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.RootContinuation.SquareRootTrace
@@ -25,7 +24,6 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootTraceHomotopy
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
@@ -151,7 +149,7 @@ public def reindexTail {first last : Basic.Canonical} (equal : first = last) {ow
   exact tail
 
 /-- Parameter transport preserves the original retained tail's first stage. -/
-private theorem reindexTail_first {first last : Basic.Canonical} (equal : first = last) {owner : Owner first}
+public theorem reindexTail_first {first last : Basic.Canonical} (equal : first = last) {owner : Owner first}
     (tail : OwnerTail owner) : (reindexTail equal tail).first = tail.first := by
   cases equal
   rfl
@@ -198,26 +196,44 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
   {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
 
 open Purelib.Polynomial.Dense.Gaussian
+
+/-- Realize the same original owner-link edge using the readings of the reindexed tails. -/
+public def realizeValueImage (link : OwnerLink polynomial start finish left right)
+    (first : OwnerTail.Reading (reindexTail
+      (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval start)).symm link.leftTail))
+    (last : OwnerTail.Reading (reindexTail
+      (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval finish)).symm link.rightTail))
+    (firstLater : link.leftIndex ≤ first.index) (lastLater : link.rightIndex ≤ last.index) :
+    Edge Monomial.Coordinate.coordinatePolynomial first.value last.value (polynomial.eval start)
+      (polynomial.eval finish) := by
+  let firstEq := (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval start)).symm
+  let lastEq := (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval finish)).symm
+  let originalFirst := originalReading firstEq first
+  let originalLast := originalReading lastEq last
+  have firstStage : originalFirst.index = first.index := originalReading_index firstEq first
+  have lastStage : originalLast.index = last.index := originalReading_index lastEq last
+  have firstReady : link.leftIndex ≤ originalFirst.index := firstLater.trans_eq firstStage.symm
+  have lastReady : link.rightIndex ≤ originalLast.index := lastLater.trans_eq lastStage.symm
+  have firstValue : originalFirst.value = first.value := originalReading_value firstEq first
+  have lastValue : originalLast.value = last.value := originalReading_value lastEq last
+  let edge := Edge.valueImage (link.realize originalFirst originalLast firstReady lastReady)
+  exact firstValue ▸ lastValue ▸ edge
+
 /-- Transport the exact original owner link to its polynomial-value endpoint image.
 
 The original retained tails, readiness indices and realized checked edge are reindexed only by coordinate-polynomial
 evaluation equality; no root or tail is selected again. -/
 def valueImage (link : OwnerLink polynomial start finish left right) :
     OwnerLink Monomial.Coordinate.coordinatePolynomial (polynomial.eval start) (polynomial.eval finish) (valueOwner
-      left) (valueOwner right) := by
+      left) (valueOwner right) :=
   let firstEq := (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval start)).symm
   let lastEq := (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval finish)).symm
-  refine ⟨reindexTail firstEq link.leftTail, reindexTail lastEq link.rightTail, link.leftIndex,
-    link.rightIndex,
-    (by rw [reindexTail_first]; exact link.left_ge), (by rw [reindexTail_first]; exact link.right_ge), ?_⟩
-  intro first last firstLater lastLater
-  let originalFirst := originalReading firstEq first
-  let originalLast := originalReading lastEq last
-  have firstReady : link.leftIndex ≤ originalFirst.index := by rw [originalReading_index]; exact firstLater
-  have lastReady : link.rightIndex ≤ originalLast.index := by rw [originalReading_index]; exact lastLater
-  have edge := Edge.valueImage (link.realize originalFirst originalLast firstReady lastReady)
-  rw [originalReading_value, originalReading_value] at edge
-  exact edge
+  have firstBound : (reindexTail firstEq link.leftTail).first ≤ link.leftIndex :=
+    (reindexTail_first firstEq link.leftTail).trans_le link.left_ge
+  have lastBound : (reindexTail lastEq link.rightTail).first ≤ link.rightIndex :=
+    (reindexTail_first lastEq link.rightTail).trans_le link.right_ge
+  ⟨reindexTail firstEq link.leftTail, reindexTail lastEq link.rightTail, link.leftIndex,
+    link.rightIndex, firstBound, lastBound, realizeValueImage link⟩
 
 /-- The original retained owner link and its polynomial-value image have the same doubled winding. -/
 theorem valueImage_winding (link : OwnerLink polynomial start finish left right) :

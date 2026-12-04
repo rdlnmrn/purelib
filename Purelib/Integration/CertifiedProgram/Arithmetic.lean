@@ -3,11 +3,11 @@ module
 public import Purelib.Integration.CertifiedProgram.Comparison
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Arithmetic.Sampling
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Data.Gaussian.Norm.Bounds
+public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Arithmetic of original retained certified-program caches -/
 
 public section
@@ -104,12 +104,12 @@ def add (first : Program firstOperations) (last : Program lastOperations) :
       intro index
       rewrite [CachedModel.add_allowance]
       change 2 * ((first.stage index).allowance + (last.stage index).allowance) ≤
-        Basic.quarterRadius (2 * (first.errorScale + last.errorScale)) index
+        quarterRadius (2 * (first.errorScale + last.errorScale)) index
       apply (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
         (Fraction.Order.Arithmetic.add_le_add_direct (first.modelAllowance_le index)
           (last.modelAllowance_le index)) (by decide : (0 : Fraction.Rational) ≤ 2)).trans_eq
-      rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
     later_close := by
       intro earlier later order
@@ -169,7 +169,7 @@ The source order is first, second, third, fourth. Each of the three binary
 sum programmes is computed once, then passed to its own original output
 comparison. Every resulting stage retains all four original whole caches.
 -/
-def addFour (first : Program firstOperations) (second : Program lastOperations)
+@[expose] def addFour (first : Program firstOperations) (second : Program lastOperations)
     (third : Program thirdOperations) (fourth : Program fourthOperations) :
     (produced : Program ((firstOperations.add lastOperations).add (thirdOperations.add fourthOperations))) ×
       NamedEquivalent ((first.output.add second.output).add (third.output.add fourth.output)).name

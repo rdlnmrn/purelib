@@ -6,7 +6,6 @@ import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Chebyshev
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Recurrence.Chebyshev.First.RationalBounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
@@ -22,7 +21,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: constructive rational spread bounds

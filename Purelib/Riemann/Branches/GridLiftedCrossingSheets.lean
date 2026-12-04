@@ -22,9 +22,7 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 public section
 

@@ -1,7 +1,6 @@
 module
 
 import Purelib.Polynomial.Laurent.Normalization.Product
-import Purelib.Polynomial.Laurent.Secant
 
 /-!
 # Original Laurent preparation clients

@@ -16,16 +16,14 @@ import Purelib.Geometry.Projective.Homography.Semantics
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.CCL.Encoding.Block.Homogeneous
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact semantics of redundant progressive CCL blocks

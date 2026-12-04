@@ -5,7 +5,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Antiderivative
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -20,7 +19,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite antiderivatives of dense Gaussian polynomials

@@ -28,12 +28,12 @@ theorem countEvent_atomEvent {α : Type} [DecidableEq α]
   | cons item remaining inductionHypothesis =>
       by_cases equal : item = target
       · simp only [-eq_self, -iff_self, Data.List.countEvent, atomEvent,
-          Data.List.countItem, decide_eq_true equal, if_pos equal,
-          if_pos rfl, inductionHypothesis]
+          Data.List.countItem, decide_eq_true equal, ite_eq_left equal,
+          ite_eq_left rfl, inductionHypothesis]
         rfl
       · simp only [-eq_self, -iff_self, Data.List.countEvent, atomEvent,
-          Data.List.countItem, decide_eq_false equal, if_neg equal,
-          if_neg (by decide : ¬ false = true), inductionHypothesis]
+          Data.List.countItem, decide_eq_false equal, ite_eq_right equal,
+          ite_eq_right (by decide : ¬ false = true), inductionHypothesis]
         rfl
 end Purelib.Measure
 

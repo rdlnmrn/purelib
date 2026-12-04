@@ -11,11 +11,9 @@ public import Purelib.Geometry.Projective.Chordal.Probe.Omega
 public import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
 import Purelib.Geometry.Projective.Line.Hermitian
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
 
@@ -34,7 +32,7 @@ open Purelib.Geometry.Projective.Chordal
 open Purelib.Geometry.Projective.Line.Hermitian
 
 section
-@[expose] public section
+public section
 
 /-!
 # A nonconstant root-free CCL probe

@@ -9,8 +9,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Sign.Typed
-import Purelib.Data.Sign.Basic
-import Purelib.Data.Sign.ComplexProduct
 import Purelib.Data.Sign.ComplexProduct.Center.Basic
 import Purelib.Data.Sign.Stability
 import Purelib.Polynomial.Dense.Evaluation
@@ -147,12 +145,12 @@ public theorem localEventData?_isSome
           unfold localEventData?
           rw [leftEquation, rightEquation, productEquation, centerEquation]
           dsimp only
-          rw [dif_pos admissible, dif_pos leftImagLower,
-            dif_pos rightImagLower, dif_pos productImagLower,
-            dif_pos leftImagUpper, dif_pos rightImagUpper,
-            dif_pos productImagUpper, dif_pos productRealLowerEq,
-            dif_pos productImagLowerEq, dif_pos productRealUpperEq,
-            dif_pos productImagUpperEq]
+          rw [dite_eq_left admissible, dite_eq_left leftImagLower,
+            dite_eq_left rightImagLower, dite_eq_left productImagLower,
+            dite_eq_left leftImagUpper, dite_eq_left rightImagUpper,
+            dite_eq_left productImagUpper, dite_eq_left productRealLowerEq,
+            dite_eq_left productImagLowerEq, dite_eq_left productRealUpperEq,
+            dite_eq_left productImagUpperEq]
           rfl
 
 /-- Test whether the finite local product-event classifier returns certified event data.

@@ -1,0 +1,35 @@
+--- a/Lean/ConstTrie.lean
++++ b/Lean/ConstTrie.lean
+@@ -399,6 +399,14 @@
+       Nat.lt_add_one, List.mem_toArray, List.mem_cons, List.not_mem_nil, or_false,
+       forall_eq, hx, and_self]
+ 
++/-- Accumulate a child in the group for its key, retaining the group invariant. -/
++private def pushChildGroup {cands : Array (Nat × ConstTrie α)}
++    (groups : Array (Array (Nat × ConstTrie α))) (hgroups : GroupsOk cands groups)
++    (i : Nat) (c : {c // IsCandChild cands c}) : {gs // GroupsOk cands gs} :=
++  match groups.findIdx? fun g => lastPartEq g[0]!.2.key c.1.key with
++  | some gi => ⟨groups.modify gi (·.push (i, c.1)), hgroups.modify gi (i, c.1) c.2⟩
++  | none => ⟨groups.push #[(i, c.1)], hgroups.push (i, c.1) c.2⟩
++
+ /--
+ Folds over the children of `cands`, the nodes of several modules for one name prefix, grouped by
+ key in key hash order. `single` receives a child whose key occurs in only one of the modules,
+@@ -446,13 +454,10 @@
+       {r : Array (Array (Nat × ConstTrie α)) × Nat // GroupsOk cands r.1 ∧ idx ≤ r.2} :=
+     if h : idx < sorted.size then
+       if sorted[idx].1 == hash₀ then
+-        let (_, i, c) := sorted[idx]
+-        let ⟨groups, hgroups⟩ : {gs // GroupsOk cands gs} :=
+-          match groups.findIdx? fun g => lastPartEq g[0]!.2.key c.1.key with
+-          | some gi => ⟨groups.modify gi (·.push (i, c.1)), hgroups.modify gi (i, c.1) c.2⟩
+-          | none    => ⟨groups.push #[(i, c.1)], hgroups.push (i, c.1) c.2⟩
+-        let ⟨r, hr, hidx⟩ := gather sorted hash₀ (idx + 1) groups hgroups
+-        ⟨r, hr, by omega⟩
++        let child := sorted[idx]
++        let updated := pushChildGroup groups hgroups child.2.1 child.2.2
++        let result := gather sorted hash₀ (idx + 1) updated.1 updated.2
++        ⟨result.1, result.2.1, Nat.le_trans (Nat.le_succ idx) result.2.2⟩
+       else
+         ⟨(groups, idx), hgroups, Nat.le_refl _⟩
+     else

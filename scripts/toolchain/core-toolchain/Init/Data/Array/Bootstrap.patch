@@ -26,7 +26,7 @@
 +      · rw [List.drop_of_length_le (Nat.le_of_not_gt ‹¬j < xs.size›)]
 +        rfl
 +  unfold foldl foldlM
-+  rw [dif_pos (Nat.le_refl _)]
++  rw [dite_eq_left (Nat.le_refl _)]
 +  exact (aux (i := xs.size) (j := 0) (Nat.le_refl _) init).symm
  
  theorem foldrM_eq_reverse_foldlM_toList.aux [Monad m]

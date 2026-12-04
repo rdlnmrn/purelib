@@ -5,7 +5,7 @@ import Purelib.Riemann.Integration.PreparedPrimitiveEquivalence
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Algebra.FiniteSum.Rational.Squares
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -17,7 +17,6 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Primitive
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 
-import Purelib.Riemann.RootContinuation.PreparedNestedRootRefinements
 public import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -37,11 +36,11 @@ import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -101,7 +100,7 @@ def childCharge (localRequest : LocalRequest parent count target) (child : Cente
   Fraction.Rational :=
   2 * localRequest.request.model.primitive.remainderBound * child.edge.pointMovement ^ 2 +
     (4 * normSq ((PreparedPrimitiveSamples.differentialNumerator differential).eval (child.edge.point 0)) *
-      Geometric.Basic.quarterRadius localRequest.neighborhood.inverseErrorScale localRequest.request.index +
+      quarterRadius localRequest.neighborhood.inverseErrorScale localRequest.request.index +
         40 * child.edge.modelErrorAllowance) * child.edge.pointMovement
 
 open Purelib.Data.Rat in

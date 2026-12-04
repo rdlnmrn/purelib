@@ -3,7 +3,7 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 public import Purelib.Data.List.Map
 public import Purelib.Data.List.Nodup
-import Purelib.Data.Vector.Boolean.Basic
+import Purelib.Data.Vector.Boolean
 import Purelib.LinearAlgebra.Span.Boolean.Basic
 public import Purelib.LinearAlgebra.Span.Boolean.Search
 

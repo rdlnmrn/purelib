@@ -19,13 +19,11 @@ import Purelib.Polynomial.Geometry.Grid.VertexStar
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonOriginalAnnularFaces
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.WindowConnectors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitCells
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularNeighborUniqueness
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -144,14 +142,14 @@ private theorem cellValue_index (value : Fin grid.faces.regulars.length → Gaus
   intro index
   by_cases equal : index = position
   · cases equal
-    rw [if_pos rfl, if_pos rfl]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
   · have different : (grid.faces.regulars[index.val]'index.isLt).cell.box.anchor ≠
         (grid.faces.regulars[position.val]'position.isLt).cell.box.anchor := by
       intro same
       exact equal (grid.faces.position_eq_of_cell index position
         (ClearGrid.cell_eq_of_anchor (grid.faces.regulars[index.val]'index.isLt).member
           (grid.faces.regulars[position.val]'position.isLt).member same))
-    rw [if_neg different, if_neg equal]
+    rw [ite_eq_right different, ite_eq_right equal]
 
 /-- A filtered list value sum equals the finite indexed sum with the same Boolean membership test. -/
 private theorem filtered_sum {Item : Type} (items : List Item) (keep : Item → Bool)
@@ -169,7 +167,7 @@ private theorem filtered_sum {Item : Type} (items : List Item) (keep : Item → 
       rewrite [← ih]
       cases equal : keep head <;>
         simp only [-eq_self, -iff_self, List.Filter.filter_cons, equal,
-          if_neg (show (false : Bool) ≠ true by decide +kernel), if_pos (rfl : (true : Bool) = true),
+          ite_eq_right (show (false : Bool) ≠ true by decide +kernel), ite_eq_left (rfl : (true : Bool) = true),
           CellBoundary.sumValues, Gaussian.Basic.zero_add] <;> rfl
 
 /-- Position-dependent triangle data can be summed over the entire
@@ -198,8 +196,8 @@ theorem fineCompiler_position_sum (region : RootContinuation.NewtonOriginalAnnul
   apply FiniteSum.Fin.sumFin_congr
   intro position
   by_cases accepted : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (original.cell index).box
-  · rw [if_pos (decide_eq_true accepted), if_pos accepted]
+  · rw [ite_eq_left (decide_eq_true accepted), ite_eq_left accepted]
     exact cellValue_index value position
-  · rw [if_neg (fun found => accepted (of_decide_eq_true found)), if_neg accepted]
+  · rw [ite_eq_right (fun found => accepted (of_decide_eq_true found)), ite_eq_right accepted]
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.WindowCells

@@ -17,10 +17,8 @@ import Purelib.RootIsolation.Exact.Run
 import Purelib.RootIsolation.Exact.State
 import Purelib.RootIsolation.Exact.Step
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.RootIsolation.Track.Newton.Canonical
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Tactic.Ring

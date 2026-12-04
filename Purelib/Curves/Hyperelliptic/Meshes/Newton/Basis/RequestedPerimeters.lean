@@ -40,7 +40,6 @@ import Purelib.Riemann.RootContinuation.NewtonSharedRequestedPerimeters
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisSourceCuts
@@ -49,10 +48,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -63,10 +60,6 @@ import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.RectangularObservationMesh
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.PerimeterReadback
 
@@ -168,9 +161,10 @@ theorem common_mesh_eq_build (sameDepth : wholeRequest.depth = request.depth) :
     ((wholeRequest.entries.get occurrence.sideOccurrence.sheet).meshes.entries.get occurrence.sideOccurrence.position) =
       ((RegularMeshes.build domains shared.source.cuts occurrence.sideOccurrence.sheet request.depth).entries.get
         occurrence.sideOccurrence.position) := by
-  rw [RegularMeshes.Request.mesh_eq, EnergyRequest.mesh_eq, wholeRequest.depth_eq, sameDepth]
-  simp only [RegularMeshes.build, DependentVector.ofFn_get, -eq_self, -iff_self]
-
+  rw (config := {transparency := .default})
+    [RegularMeshes.Request.mesh_eq, EnergyRequest.mesh_eq, wholeRequest.depth_eq, sameDepth]
+  dsimp only [RegularMeshes.build]
+  rewrite (config := {transparency := .default}) [DependentVector.ofFn_get, DependentVector.ofFn_get]
   rfl
 
 variable (sameDepth : wholeRequest.depth = request.depth)

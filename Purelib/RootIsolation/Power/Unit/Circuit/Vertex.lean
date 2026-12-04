@@ -1,10 +1,8 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 public import Purelib.Geometry.Gaussian.UnitCircle.Basic
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Circuit.Point
 
 open Purelib

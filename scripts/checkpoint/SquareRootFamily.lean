@@ -53,7 +53,6 @@ open Purelib.Riemann.RootContinuation.RootOwnerFrames
 open Purelib.RootIsolation.SquareRoot.Grid
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String
 open Purelib.Data.Json (toJson)
 
 public section

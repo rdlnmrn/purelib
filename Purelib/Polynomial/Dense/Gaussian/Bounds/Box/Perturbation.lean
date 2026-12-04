@@ -2,9 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Bounds
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.List.Proximity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -24,7 +21,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Progressive-coefficient polynomial roots

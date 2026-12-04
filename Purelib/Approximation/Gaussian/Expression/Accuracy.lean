@@ -2,14 +2,12 @@ module
 
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Expression.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation
 

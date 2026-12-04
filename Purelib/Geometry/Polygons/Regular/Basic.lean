@@ -8,9 +8,8 @@ import Purelib.Geometry.Plane.Reflection.Iteration.Point
 public import Purelib.Geometry.Polygons.Regular.Construction
 import Purelib.Geometry.Stars.Regular.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Geometry.Plane.Line.Basic
 
 open Purelib

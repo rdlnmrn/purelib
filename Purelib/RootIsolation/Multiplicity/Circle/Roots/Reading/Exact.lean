@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Dense.Roots.Tower.Reading.Sampled
 import Purelib.Polynomial.Dense.Roots.Tower.Reading.Realization.Roots
 -- The exposed exact constructor retains the original singleton transport proof.
 public import Purelib.Data.List.Membership
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -76,8 +75,8 @@ private theorem current_root (leading : Leading (.step adjunction decreases rema
   rewrite [currentEq, zero, zero_mul, neg_zero] at error
   have vanished : (if 1 = polynomial.natDegree then (0 : Canonical) else 0) = 0 := by
     by_cases degree : 1 = polynomial.natDegree
-    · rewrite [if_pos degree]; rfl
-    · rewrite [if_neg degree]; rfl
+    · rewrite [ite_eq_left degree]; rfl
+    · rewrite [ite_eq_right degree]; rfl
   rewrite [vanished] at error
   rewrite [Cyclic.Element.Reading.Observation.read_apply]
   change Cyclic.Element.evaluate reading.read point adjunction.root = point

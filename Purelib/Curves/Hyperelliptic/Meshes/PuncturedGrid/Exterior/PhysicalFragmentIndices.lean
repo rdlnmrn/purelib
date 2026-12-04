@@ -26,7 +26,6 @@ import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
 import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IndexedFragmentFamily
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
@@ -42,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -187,11 +185,11 @@ theorem buildHorizontal_parent_owners
   constructor
   · intro i
     dsimp only [JoinedFragmentFamily.buildHorizontal, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     rfl
   · intro i
     dsimp only [JoinedFragmentFamily.buildHorizontal, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     rfl
 
 /-- The vertical family retains the selected original source-parent index on every cached physical piece and its
@@ -226,11 +224,11 @@ theorem buildVertical_parent_owners
   constructor
   · intro i
     dsimp only [JoinedFragmentFamily.buildVertical, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     rfl
   · intro i
     dsimp only [JoinedFragmentFamily.buildVertical, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     rfl
 
 end MatchedSides

@@ -24,11 +24,9 @@ import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSewnExcision
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.ContactEnergy
 public import Purelib.Riemann.RootContinuation.NewtonGlobalTriangleEnergyReadback
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -127,7 +125,7 @@ theorem remaining_cornerBoundary_cached {assemblies :
       (OuterCorners.value face true false)
     (OuterCorners.value face true true)
       (OuterCorners.value face false true) = _
-  rw [OuterCorners.value_eq_cached,
+  rw (config := {transparency := .default}) [OuterCorners.value_eq_cached,
     OuterCorners.value_eq_cached,
     OuterCorners.value_eq_cached,
     OuterCorners.value_eq_cached]

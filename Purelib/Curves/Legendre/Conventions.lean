@@ -147,7 +147,7 @@ theorem standard_intersection_sign :
         (CellularHomology.aCycle (0 : Fin 1))
         (CellularHomology.bCycle (0 : Fin 1)) = 1 := by
   have sign := CellularHomology.intersection_a_b (0 : Fin 1) (0 : Fin 1)
-  rw [if_pos rfl] at sign
+  rw [ite_eq_left rfl] at sign
   exact sign
 
 /-- The reverse ordered intersection is consequently negative. -/
@@ -156,7 +156,7 @@ theorem standard_reverse_intersection_sign :
         (CellularHomology.bCycle (0 : Fin 1))
         (CellularHomology.aCycle (0 : Fin 1)) = -1 := by
   have sign := CellularHomology.intersection_b_a (0 : Fin 1) (0 : Fin 1)
-  rw [if_pos rfl] at sign
+  rw [ite_eq_left rfl] at sign
   exact sign
 
 end Purelib.Curves.Legendre.Conventions

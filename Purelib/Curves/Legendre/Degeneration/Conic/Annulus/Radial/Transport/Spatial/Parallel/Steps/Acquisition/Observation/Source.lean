@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Requests
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
@@ -15,6 +15,7 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original full-block source errors across the same actual paid quarter
 
 The original paid target list and whole old Block views drive every index.
@@ -31,7 +32,6 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Sp
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Legendre.Periods.Jets.Source (Row)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell

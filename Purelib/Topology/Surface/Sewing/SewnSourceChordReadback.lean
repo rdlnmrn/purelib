@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -21,7 +20,6 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Surface.Cut.Patch

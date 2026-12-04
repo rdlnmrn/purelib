@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.Exponential.Cell.Allowance
 public import Purelib.Integration.Exponential.Cell.Observation
@@ -19,6 +19,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Retained finite exponential selection and observations
 
@@ -29,7 +30,6 @@ remain attached to their cached values and exact scalar readback certificates.
 public section
 namespace Purelib.Integration.Exponential.Path
 
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Integration.Partition
@@ -75,6 +75,10 @@ theorem cells_integralSample {depth : Nat} (extraDepth : Nat) :
         Gaussian.Partition.Child.childSum children
   | [], _ => rfl
   | child :: tail, valid => by
+      change (Gaussian.Path.Basic.PathModel.mk
+        (Cell.Observation.cell child (valid child List.mem_cons_self) extraDepth ::
+          cells extraDepth tail _)).integralSample = _
+      rewrite [Gaussian.Path.Basic.PathModel.integralSample_cons]
       change (Cell.Observation.cell child (valid child List.mem_cons_self) extraDepth).integralSample +
         (⟨cells extraDepth tail _⟩ : Gaussian.Path.Basic.PathModel).integralSample = child.sample +
           Gaussian.Partition.Child.childSum tail
@@ -90,16 +94,20 @@ theorem cells_totalAllowance {depth : Nat} (extraDepth : Nat) :
       child.interval.Valid),
       (⟨cells extraDepth children valid⟩ : Gaussian.Path.Basic.PathModel).totalWeightedAllowance =
         QuadraticWeight.weightSum (children.map Gaussian.Partition.Child.interval) *
-          Geometric.Basic.quarterRadius
+          quarterRadius
           10 depth
   | [], _ => by
-      change 0 = 0 * Geometric.Basic.quarterRadius 10 depth
+      change 0 = 0 * quarterRadius 10 depth
       rw [Fraction.Field.zero_mul_direct]
   | child :: tail, valid => by
+      change (Gaussian.Path.Basic.PathModel.mk
+        (Cell.Observation.cell child (valid child List.mem_cons_self) extraDepth ::
+          cells extraDepth tail _)).totalWeightedAllowance = _
+      rewrite [Gaussian.Path.Basic.PathModel.totalWeightedAllowance_cons]
       change (Cell.Observation.cell child (valid child List.mem_cons_self) extraDepth).weightedAllowance +
         (⟨cells extraDepth tail _⟩ : Gaussian.Path.Basic.PathModel).totalWeightedAllowance =
           (QuadraticWeight.intervalWeight child.interval + QuadraticWeight.weightSum (tail.map
-            Gaussian.Partition.Child.interval)) * Geometric.Basic.quarterRadius 10 depth
+            Gaussian.Partition.Child.interval)) * quarterRadius 10 depth
       rw [Cell.Allowance.cell_weightedAllowance, Path.cells_totalAllowance extraDepth
         tail]
       ring1
@@ -146,7 +154,7 @@ multiplies that retained factor. -/
 theorem path_allowance {depth : Nat} (compiled : Gaussian.Partition.Segment.CompiledSegment (Polynomial.Source.source
   depth)) (extraDepth : Nat) :
     (path compiled extraDepth).aggregateAllowance = QuadraticWeight.amplification compiled.partition *
-      Geometric.Basic.quarterRadius 10 depth := by
+      quarterRadius 10 depth := by
   change ((cells extraDepth compiled.children compiled.children_valid).length : Fraction.Rational) *
     (path compiled extraDepth).totalWeightedAllowance = _
   rw [cells_length]

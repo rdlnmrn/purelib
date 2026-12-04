@@ -8,7 +8,6 @@ import Purelib.Geometry.Projective.Hermitian.Formula.Basic
 public import Purelib.Geometry.Projective.Hermitian.Formula.Box.Override
 import Purelib.Geometry.Projective.Hermitian.Formula.Box.Stability
 import Purelib.Geometry.Rational.Box.Basic
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Geometry.Rational.Box.Refinement
 

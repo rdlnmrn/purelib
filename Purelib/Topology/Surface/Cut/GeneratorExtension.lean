@@ -16,7 +16,6 @@ public import Purelib.Topology.Surface.Cut.PotentialClosed
 public import Purelib.Topology.Surface.Word.GeneratorValuations
 public import Purelib.Riemann.Periods.CutPeriodCompleteness
 import Purelib.Topology.Surface.Cut.GeneratorBounds
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

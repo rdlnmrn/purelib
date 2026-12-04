@@ -15,9 +15,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -38,7 +36,7 @@ open Purelib.Geometry.Plane.Reflection
 open Purelib.Geometry.Plane.Reflection.Point
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §15.4 and Exercise 19.3: quadrolas

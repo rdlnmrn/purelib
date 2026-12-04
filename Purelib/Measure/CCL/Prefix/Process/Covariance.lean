@@ -13,10 +13,8 @@ import Purelib.Data.CCL.Encoding.Cylinder.Process
 public import Purelib.Data.Function.Rat.Algebra
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.CCL.Prefix.Process.Variance.Data
 public import Purelib.Measure.Distribution.Moments.Covariance
-import Purelib.Approximation.OneSided.BoundProcess
 import Purelib.Measure.CCL.Prefix.Process.Variance.Centered
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

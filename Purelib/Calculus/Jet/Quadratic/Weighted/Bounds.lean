@@ -8,6 +8,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Uniform remainder ceilings for original finite weighted Taylor banks
 
 The actual finite weights and cached entry factors retain their existing
@@ -52,15 +53,15 @@ theorem weightedFactor_le (weights : Data.Vector Canonical count)
 theorem dyadic_weightedFactor_le (weights : Data.Vector Canonical count)
     (entries : Data.Vector (Certificate increment) count) (depth : Nat) (count_eq : count = 2 ^ depth)
     (weightScale factorCeiling : Fraction.Rational) (factorNonnegative : 0 ≤ factorCeiling)
-    (weightBound : ∀ index, Norm.Basic.normSq (weights index) ≤ Geometric.Basic.quarterRadius weightScale depth)
+    (weightBound : ∀ index, Norm.Basic.normSq (weights index) ≤ quarterRadius weightScale depth)
     (factorBound : ∀ index, (entries index).factor ≤ factorCeiling) :
     weightedFactor weights entries ≤ weightScale * factorCeiling := by
-  have bound := weightedFactor_le weights entries (Geometric.Basic.quarterRadius weightScale depth)
+  have bound := weightedFactor_le weights entries (quarterRadius weightScale depth)
     factorCeiling factorNonnegative weightBound factorBound
   apply bound.trans_eq
   calc
     _ = ((count : Fraction.Rational) *
-        ((count : Fraction.Rational) * Geometric.Basic.quarterRadius weightScale depth)) * factorCeiling := by ring1
+        ((count : Fraction.Rational) * quarterRadius weightScale depth)) * factorCeiling := by ring1
     _ = _ := by
       rewrite [count_eq, Geometric.DyadicCount.dyadic_count_cancel]
       rfl
@@ -69,7 +70,7 @@ theorem dyadic_weightedFactor_le (weights : Data.Vector Canonical count)
 theorem dyadic_weighted_remainder_le (weights : Data.Vector Canonical count)
     (entries : Data.Vector (Certificate increment) count) (depth : Nat) (count_eq : count = 2 ^ depth)
     (weightScale factorCeiling : Fraction.Rational) (factorNonnegative : 0 ≤ factorCeiling)
-    (weightBound : ∀ index, Norm.Basic.normSq (weights index) ≤ Geometric.Basic.quarterRadius weightScale depth)
+    (weightBound : ∀ index, Norm.Basic.normSq (weights index) ≤ quarterRadius weightScale depth)
     (factorBound : ∀ index, (entries index).factor ≤ factorCeiling) :
     Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun index => weights index * (entries index).remainder)) ≤
       weightScale * factorCeiling * Norm.Basic.normSq increment ^ 2 :=

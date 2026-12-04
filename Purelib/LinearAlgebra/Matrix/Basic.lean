@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Data.Vector.Basic
-import Mathlib.Tactic.Linter.Lint
 import Mathlib.Tactic.TypeStar
 
 open Purelib
@@ -95,15 +94,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Integral unit-pivot changes of basis
-
-The rows are executable finite data. A two-column shear has an explicit
-inverse, and its congruence is computed by a quadratic entry formula rather
-than by repeated matrix multiplication. No nondegeneracy is assumed for the
-remaining matrix.
--/
-
 namespace Purelib.LinearAlgebra.Matrix
 
 variable {n : Nat}
@@ -119,14 +109,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite bivariate coordinate polynomials and determinants
-
-Both variables are represented by finite high-to-low coefficient lists.  The
-determinant is an explicit Laplace recursion over `Fin n`; it does not use a
-sparse polynomial, a generic matrix determinant, or any infinite carrier.
--/
-
 namespace Purelib.LinearAlgebra.Matrix.Bivariate
 open _root_.Purelib.LinearAlgebra renaming Matrix -> SquareMatrix in
 /-- A square structural matrix over the supplied coefficient type. -/
@@ -140,15 +122,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite genus-one Picard--Lefschetz action
-
-This module evaluates the two adjacent three-strand Artin generators as
-explicit integral maps on the displayed genus-one cellular homology.  The
-action is folded in the path order locked by `LegendreConventions`; no braid
-quotient or remembered analytic monodromy matrix is used.
--/
-
 namespace Purelib.LinearAlgebra.Matrix.Basic
 
 open _root_.Purelib.LinearAlgebra renaming Matrix -> SquareMatrix in
@@ -159,20 +132,7 @@ end Purelib.LinearAlgebra.Matrix.Basic
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite-word Legendre fractional transport
-
-This module folds convention-locked integral matrices and their precisely
-indexed denominator preparations.  It keeps the unconditional homogeneous
-matrix product separate from stepwise productive division, then proves that a
-fully prepared fold agrees with one prepared quotient by the folded matrix.
-For period transport it also reverses the generator list while transposing
-each homology matrix, and proves that this finite fold is exactly the dual
-`periodMatrix` action.
--/
 
 namespace Purelib.Riemann.Integration.LegendreFractionalWords
 
@@ -182,19 +142,8 @@ end Purelib.Riemann.Integration.LegendreFractionalWords
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Retryable acquisition of Legendre fractional denominators
-
-The generic division preflight is reused at the exact transformed denominator.
-A successful retained-state search is converted to the generalized modular
-preparation by carrying its based denominator, whole-ball apartness, and
-operational equivalence to the original process.
--/
 
 namespace Purelib.Riemann.Integration.LegendreDenominatorAcquisition
 
@@ -205,15 +154,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Composition laws for finite Legendre fractional actions
-
-The normalized Legendre action is first compared homogeneously, without any
-division.  Productive composition is introduced only after the inner, outer,
-and combined denominators have each been prepared at their exact dependent
-names.
--/
-
 namespace Purelib.Riemann.Integration.LegendreFractionalAction
 
 end Purelib.Riemann.Integration.LegendreFractionalAction
@@ -222,17 +162,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
 
 namespace Purelib.Riemann.Integration.LegendreGaussManin
 

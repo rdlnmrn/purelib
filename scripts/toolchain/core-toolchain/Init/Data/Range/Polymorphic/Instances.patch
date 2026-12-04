@@ -48,20 +48,20 @@
 -      rw [succMany?_add_one_eq_succ?_bind_succMany?]
 -      match hs : succ? lo with
 -      | none => simp
-+      rewrite [succMany?_zero]; change ¬ lo ≤ hi; intro hle
-+      cases hs : succ? lo with | none => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_one_of_succ?_eq_none lo hi hle hs)) | some a => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_succ_of_succ?_eq_some lo hi a hle hs))
-+
-+    | succ n ih =>
-+      rewrite [succMany?_add_one_eq_succ?_bind_succMany?]
-+      cases hs : succ? lo with
-+      | none => exact True.intro
-       | some a =>
+-      | some a =>
 -        simp only [Option.bind_some]
 -        apply ih
 -        have : lo ≤ hi := size_pos_iff_le.mp (by omega)
 -        rw [LawfulHasSize.size_eq_succ_of_succ?_eq_some (h := this) (h' := hs)] at hn
 -        omega
--
++      rewrite [succMany?_zero]; change ¬ lo ≤ hi; intro hle
++      cases hs : succ? lo with | none => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_one_of_succ?_eq_none lo hi hle hs)) | some a => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_succ_of_succ?_eq_some lo hi a hle hs))
+ 
++    | succ n ih =>
++      rewrite [succMany?_add_one_eq_succ?_bind_succMany?]
++      cases hs : succ? lo with
++      | none => exact True.intro
++      | some a =>
 +        change (succMany? n a).elim True (fun b => ¬ b ≤ hi); cases he : succMany? n a with
 +        | none => exact True.intro
 +        | some b =>
@@ -153,20 +153,20 @@
 -      rw [succMany?_add_one_eq_succ?_bind_succMany?]
 -      match hs : succ? lo with
 -      | none => simp
-+      rewrite [succMany?_zero]; change ¬ lo < hi; intro hle
-+      cases hs : succ? lo with | none => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_one_of_succ?_eq_none lo hi hle hs)) | some a => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_succ_of_succ?_eq_some lo hi a hle hs))
-+
-+    | succ n ih =>
-+      rewrite [succMany?_add_one_eq_succ?_bind_succMany?]
-+      cases hs : succ? lo with
-+      | none => exact True.intro
-       | some a =>
+-      | some a =>
 -        simp only [Option.bind_some]
 -        apply ih
 -        have : lo < hi := size_pos_iff_lt.mp (by omega)
 -        rw [LawfulHasSize.size_eq_succ_of_succ?_eq_some (h := this) (h' := hs)] at hn
 -        omega
--
++      rewrite [succMany?_zero]; change ¬ lo < hi; intro hle
++      cases hs : succ? lo with | none => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_one_of_succ?_eq_none lo hi hle hs)) | some a => exact Nat.noConfusion (hn.symm.trans (LawfulHasSize.size_eq_succ_of_succ?_eq_some lo hi a hle hs))
+ 
++    | succ n ih =>
++      rewrite [succMany?_add_one_eq_succ?_bind_succMany?]
++      cases hs : succ? lo with
++      | none => exact True.intro
++      | some a =>
 +        change (succMany? n a).elim True (fun b => ¬ b < hi); cases he : succMany? n a with
 +        | none => exact True.intro
 +        | some b =>

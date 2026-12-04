@@ -20,7 +20,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Polynomial
 import Purelib.Polynomial.Dense.GaussianInt.Evaluation
 public import Purelib.Polynomial.Dense.GaussianInt.Evaluation.Homogeneous.NaturalDenominator
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

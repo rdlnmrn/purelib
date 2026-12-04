@@ -4,17 +4,18 @@
  public section
  
  @[simp]
--theorem List.utf8Encode_nil : List.utf8Encode [] = ByteArray.empty := by simp [utf8Encode]
+-theorem List.utf8Encode_nil : List.utf8Encode [] = ByteArray.empty := by simp [utf8Encode_eq_toByteArray]
 +theorem List.utf8Encode_nil : List.utf8Encode [] = ByteArray.empty := rfl
  
  theorem List.utf8Encode_singleton {c : Char} : [c].utf8Encode = (String.utf8EncodeChar c).toByteArray := by
--  simp [utf8Encode]
+-  simp [utf8Encode_eq_toByteArray]
++  rewrite [List.utf8Encode_eq_toByteArray]
 +  exact congrArg List.toByteArray (List.append_nil (String.utf8EncodeChar c))
  
  @[simp]
  theorem List.utf8Encode_append {l l' : List Char} :
      (l ++ l').utf8Encode = l.utf8Encode ++ l'.utf8Encode := by
--  simp [utf8Encode]
+-  simp [utf8Encode_eq_toByteArray]
 +  have flatMap_append_direct (a b : List Char) :
 +      (a ++ b).flatMap String.utf8EncodeChar =
 +        a.flatMap String.utf8EncodeChar ++ b.flatMap String.utf8EncodeChar := by
@@ -26,8 +27,7 @@
 +          b.flatMap String.utf8EncodeChar
 +      exact (congrArg (fun bytes => String.utf8EncodeChar c ++ bytes) ih).trans
 +        (List.append_assoc _ _ _).symm
-+  exact (congrArg List.toByteArray (flatMap_append_direct l l')).trans
-+    List.toByteArray_append
++  exact congrArg (fun bytes : List UInt8 => (⟨⟨bytes⟩⟩ : ByteArray)) (flatMap_append_direct l l')
  
  theorem List.utf8Encode_cons {c : Char} {l : List Char} : (c :: l).utf8Encode = [c].utf8Encode ++ l.utf8Encode := by
    rw [← singleton_append, List.utf8Encode_append]
@@ -52,9 +52,9 @@
  
  /--
  Decodes an array of bytes that encode a string as [UTF-8](https://en.wikipedia.org/wiki/UTF-8) into
-@@ -108,8 +120,7 @@
-   subst h
-   rfl
+@@ -135,8 +147,7 @@
+ 
+ @[simp, grind =] theorem String.propagateMark_eq {s t : String} : s.propagateMark t = t := rfl
  
 -@[simp] theorem String.toByteArray_ofList {l : List Char} : (String.ofList l).toByteArray = l.utf8Encode := by
 -  simp [String.ofList]
@@ -62,7 +62,7 @@
  
  @[deprecated String.toByteArray_ofList (since := "2025-10-30")]
  theorem List.toByteArray_asString {l : List Char} : (String.ofList l).toByteArray = l.utf8Encode :=
-@@ -118,7 +129,7 @@
+@@ -145,7 +156,7 @@
  theorem String.exists_eq_ofList (s : String) :
      ∃ l : List Char, s = String.ofList l := by
    rcases s with ⟨_, ⟨l, rfl⟩⟩
@@ -71,7 +71,7 @@
  
  @[deprecated String.exists_eq_ofList (since := "2025-10-30")]
  theorem String.exists_eq_asString (s : String) :
-@@ -321,13 +332,13 @@
+@@ -348,13 +359,13 @@
  
  @[simp]
  theorem Pos.Raw.isValid_zero {s : String} : (0 : Pos.Raw).IsValid s where
@@ -89,7 +89,7 @@
  
  theorem Pos.Raw.isValid_of_eq_rawEndPos {s : String} {p : Pos.Raw} (h : p = s.rawEndPos) :
      p.IsValid s := by
-@@ -360,7 +371,7 @@
+@@ -387,7 +398,7 @@
  @[inline, expose]
  def startPos (s : String) : s.Pos where
    offset := 0
@@ -98,7 +98,7 @@
  
  @[simp]
  theorem offset_startPos {s : String} : s.startPos.offset = 0 := (rfl)
-@@ -372,7 +383,7 @@
+@@ -399,7 +410,7 @@
  @[inline, expose]
  def endPos (s : String) : s.Pos where
    offset := s.rawEndPos
@@ -107,7 +107,7 @@
  
  @[simp]
  theorem offset_endPos {s : String} : s.endPos.offset = s.rawEndPos := (rfl)
-@@ -417,7 +428,7 @@
+@@ -444,7 +455,7 @@
    startInclusive_le_endExclusive : startInclusive ≤ endExclusive
  
  instance : Inhabited Slice where
@@ -116,7 +116,7 @@
  
  /--
  Returns a slice that contains the entire string.
-@@ -427,7 +438,7 @@
+@@ -454,7 +465,7 @@
    str := s
    startInclusive := s.startPos
    endExclusive := s.endPos
@@ -125,7 +125,7 @@
  
  instance : Coe String String.Slice where
    coe := String.toSlice
-@@ -527,7 +538,12 @@
+@@ -554,7 +565,12 @@
  @[inline, expose]
  def Slice.startPos (s : Slice) : s.Pos where
    offset := 0
@@ -139,7 +139,7 @@
  
  @[simp]
  theorem Slice.offset_startPos {s : Slice} : s.startPos.offset = 0 := (rfl)
-@@ -563,8 +579,12 @@
+@@ -590,8 +606,12 @@
  
  @[simp]
  theorem Pos.Raw.isValidForSlice_rawEndPos {s : Slice} : (s.rawEndPos).IsValidForSlice s where

@@ -3,7 +3,6 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 public import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Data.Vector.Basic

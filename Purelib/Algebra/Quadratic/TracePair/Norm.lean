@@ -3,7 +3,6 @@ public import Purelib.Data.Nat.Order
 
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Quadratic.TracePair.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field

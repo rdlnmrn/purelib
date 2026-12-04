@@ -11,7 +11,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedIncrements
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction
@@ -73,7 +73,7 @@ open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 open Purelib.Curves.Hyperelliptic in
 set_option genInjectivity false in

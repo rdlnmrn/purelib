@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Fraction.NaturalDenominator.Norm
 public import Purelib.Data.Gaussian.Fraction.NaturalDenominator.Resource
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Resource
 import Purelib.Data.Nat.BitWidth
@@ -21,14 +20,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Resource.Clauses
 public import Purelib.Data.Rat.Fraction.Resource.Width
 import Purelib.Data.Rat.Rounding.Floor
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Fraction.NaturalDenominator
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

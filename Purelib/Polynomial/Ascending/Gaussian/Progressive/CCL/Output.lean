@@ -17,7 +17,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Progressive finite Taylor and multivariable CCL tables

@@ -33,12 +33,10 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisSourceCuts
 

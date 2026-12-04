@@ -8,7 +8,6 @@ import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 import Purelib.Polynomial.Ascending.Rational.Convolution
 public import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -46,6 +45,12 @@ Discard the constant term and multiply the remaining coefficients by their posit
   match polynomial.coefficients with
   | [] => Basic.zero
   | _ :: remaining => ⟨derivativeFrom 1 remaining⟩
+
+/-- The original affine coefficient table has its actual supplied constant slope as its formal derivative. -/
+theorem linear (origin slope : Fraction.Rational) : derivative (Basic.linear origin slope) = Basic.constant slope := by
+  change (⟨[(1 : Fraction.Rational) * slope]⟩ : Basic.CoefficientPolynomial) = ⟨[slope]⟩
+  rewrite [Fraction.one_mul]
+  rfl
 
 /-- Degree-weighted table readback retains the starting factor plus degree.
 
@@ -163,7 +168,7 @@ theorem derivative_constant (value : Fraction.Rational) :
   intro degree
   rw [coefficient_derivative, Coefficientwise.coefficient_zero,
     Coefficientwise.coefficient_constant]
-  rw [if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same)),
+  rw [ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same)),
     Fraction.Field.mul_zero_direct]
 
 /-- Differentiation preserves addition coefficientwise. -/
@@ -196,8 +201,8 @@ theorem derivative_monomial_succ (degree : Nat) (value : Fraction.Rational) :
     Monomial.coefficient_monomial]
   by_cases equal : outputDegree = degree
   · subst outputDegree
-    rw [if_pos rfl, if_pos rfl]
-  · rw [if_neg equal, if_neg ((fun same => equal (Nat.succ.inj same))),
+    rw [ite_eq_left rfl, ite_eq_left rfl]
+  · rw [ite_eq_right equal, ite_eq_right ((fun same => equal (Nat.succ.inj same))),
       Fraction.Field.mul_zero_direct]
 
 end Purelib.Polynomial.Ascending.Rational.Derivative

@@ -8,7 +8,6 @@ import Purelib.LinearAlgebra.Coordinates3.Vector
 public import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Algebra.Group.Negation
 import Purelib.Data.Nat.Order
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -248,15 +247,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Rational rotations, section 7: recovering the anchor
-
-The paper's boxed antisymmetric formula is the executable definition of a
-rotation's anchor.  An explicit adjugate inverse for `I + ρ` ties that cached
-value to the big Cayley transform; downstream proofs use the cached formula
-rather than recomputing the inverse.
--/
 
 namespace Purelib.LinearAlgebra.Coordinates3.Antisymmetric
 

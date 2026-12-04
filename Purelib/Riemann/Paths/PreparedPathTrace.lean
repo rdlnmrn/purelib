@@ -22,7 +22,6 @@ public import Purelib.Riemann.Paths.PreparedPathGluing
 public import Purelib.RootIsolation.SquareRoot.Preparation.Terminal
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -227,15 +226,15 @@ open Purelib.Approximation.Rational in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
 open Purelib.RootIsolation in
-/-- Acquire a traced prepared segment using its original budget, movement depth and certified fallback depth.
+/-- Acquire a traced prepared segment using its supplied budget, movement depth and certified fallback depth.
 
 The selected dyadic result retains its exact request list and terminal owner, and the two possible chosen depths each
 establish the original request-fit certificate. -/
-@[expose] def build {polynomial : GaussianPolynomial} {ambient : Geometry.Rational.Box} {start finish :
+@[expose] def ofBudget {polynomial : GaussianPolynomial} {ambient : Geometry.Rational.Box} {start finish :
   Gaussian}
     (segment : ClearSegment polynomial ambient start finish) (within : segment.WithinAmbient)
-    (owner : Owner (polynomial.eval start)) : TracedSegment segment within owner :=
-  let budget := PreparedTraceBudget.build segment zeroEndpoint oneEndpoint
+    (owner : Owner (polynomial.eval start))
+    (budget : PreparedTraceBudget segment zeroEndpoint oneEndpoint) : TracedSegment segment within owner :=
   let depth := Geometric.Search.firstQuarterBelow budget.variation 0 budget.movementBudget
   let acquired := AcquiredDyadic.acquire segment within owner budget.rootDiameter
     budget.rootDiameter_positive
@@ -256,6 +255,30 @@ establish the original request-fit certificate. -/
       exact budget.dyadicRequests_fit (by decide)
   ofPrepared budget acquired.val.prepared fits acquired.val.requests acquired.val.requests_eq
     acquired.val.finishOwner acquired.val.finishOwner_eq
+
+/-- Acquire a traced prepared segment using its original computed trace budget.
+
+The budget is built once and the actual acquired preparation, request list and terminal owner are retained. -/
+@[expose] def build {polynomial : GaussianPolynomial} {ambient : Geometry.Rational.Box} {start finish :
+  Gaussian}
+    (segment : ClearSegment polynomial ambient start finish) (within : segment.WithinAmbient)
+    (owner : Owner (polynomial.eval start)) : TracedSegment segment within owner :=
+  ofBudget segment within owner (PreparedTraceBudget.build segment zeroEndpoint oneEndpoint)
+
+
+/-- The original built trace stays in any box containing its two literal segment endpoints.
+
+Membership is checked on the exact deferred trace of the selected prepared
+subdivision. The cached moving and stationary vertices are retained.
+-/
+theorem build_inBox {polynomial : GaussianPolynomial} {ambient : Geometry.Rational.Box}
+    {start finish : Gaussian} {segment : ClearSegment polynomial ambient start finish}
+    {within : segment.WithinAmbient} {owner : Owner (polynomial.eval start)}
+    (enclosure : Geometry.Rational.Box) (first : enclosure.Contains start) (last : enclosure.Contains finish)
+    (point : Gaussian) (member : point ∈ (build segment within owner).trace.get.vertices) :
+    enclosure.Contains point :=
+  ofPrepared_inBox _ _ _ _ (AcquiredDyadic.requests_eq _) _ (AcquiredDyadic.finishOwner_eq _)
+    enclosure first last point member
 
 end TracedSegment
 
@@ -327,6 +350,50 @@ inductive TraceLineage {polynomial : GaussianPolynomial} {ambient : Geometry.Rat
         TraceLineage (.cons head tail owner within first (castOwner finishOwner_eq rest))
 
 constructive_injectivity TraceLineage
+
+namespace TraceLineage
+
+section Fold
+
+open Purelib.Polynomial
+
+universe u
+
+variable {polynomial : GaussianPolynomial} {ambient : Geometry.Rational.Box}
+variable {motive : ∀ {start finish : Gaussian} {path : ClearPath polynomial ambient start finish}
+    {owner : Owner (polynomial.eval start)} {prepared : PreparedPath path owner},
+    TraceLineage prepared → Type u}
+
+/-- Fold one original prepared-path lineage with its exact delayed remaining lineage.
+
+Each step receives the original complete segment, budget, request-fit
+certificate and finish-Owner equality. Its tail worker consumes the literal
+original rest only when requested, before that rest's starting-Owner transport.
+-/
+@[expose] def fold
+    (empty : ∀ (point : Gaussian) (owner : Owner (polynomial.eval point)),
+      motive (.nil point owner))
+    (step : ∀ {start middle finish : Gaussian} {head : ClearSegment polynomial ambient start middle}
+      {tail : ClearPath polynomial ambient middle finish} {owner : Owner (polynomial.eval start)}
+      {within : head.WithinAmbient} {first : CompleteSegment head within owner}
+      {finishOwner : Owner (polynomial.eval middle)} {rest : PreparedPath tail finishOwner}
+      (budget : PreparedTraceBudget head zeroEndpoint oneEndpoint)
+      (fits : budget.RequestsFit zeroEndpoint first.subdivision.requests)
+      (finishOwnerEq : finishOwner = first.finishOwner) (remaining : TraceLineage rest),
+      (Unit → motive remaining) →
+        motive (.cons (first := first) (rest := rest) budget fits finishOwnerEq remaining)) :
+    ∀ {start finish : Gaussian} {path : ClearPath polynomial ambient start finish}
+      {owner : Owner (polynomial.eval start)} {prepared : PreparedPath path owner}
+      (lineage : TraceLineage prepared), motive lineage
+  | _, _, _, _, _, .nil point owner => empty point owner
+  | _, _, _, _, _, .cons (first := first) (rest := rest) budget fits finishOwnerEq remaining =>
+      step (first := first) (rest := rest) budget fits finishOwnerEq remaining
+        (fun _ => fold empty step remaining)
+termination_by structural _ _ _ _ _ lineage => lineage
+
+end Fold
+
+end TraceLineage
 
 end PreparedPath
 

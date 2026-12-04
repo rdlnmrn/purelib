@@ -4,6 +4,7 @@ import Purelib.Riemann.RootContinuation.CoherentRoot.Arithmetic.Localization
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Polynomial.Approximation.Gaussian.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Original arithmetic-root channel equations and independent requests
 
@@ -40,7 +41,7 @@ example (operation : Operation) (first : CoherentRoot.CertifiedName firstTrack)
     Data.Gaussian.Norm.Basic.normSq
       ((CoherentRoot.Arithmetic.ofRoots operation first second).polynomial.eval
         ((CoherentRoot.Arithmetic.ofRoots operation first second).result.sample index)) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius
+      quarterRadius
         (CoherentRoot.Arithmetic.ofRoots operation first second).residualScale index :=
   (CoherentRoot.Arithmetic.ofRoots operation first second).sample_residual index
 

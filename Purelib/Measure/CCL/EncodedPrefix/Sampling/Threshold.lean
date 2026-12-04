@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Approximation.Rational.Budget.Dyadic
@@ -25,7 +24,7 @@ import Purelib.Measure.Weighted.Basic
 import Purelib.Data.GaussianInt.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite frequency estimation of CCL threshold events

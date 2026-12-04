@@ -11,7 +11,7 @@
  
  grind_pattern getElem_mem => xs[i] ∈ xs
  
-@@ -760,7 +760,7 @@
+@@ -792,7 +792,7 @@
          map (i+1) (bs.push (← f as[i]))
        else
          pure bs
@@ -19,8 +19,8 @@
 +  decreasing_by simp_wf; exact Nat.pred_lt (Nat.ne_zero_of_lt (Nat.sub_pos_of_lt hlt))
    map 0 (emptyWithCapacity as.size)
  
- /--
-@@ -1538,7 +1538,7 @@
+ /-- See comment at `forIn'Unsafe`. This mirrors `mapMUnsafe`, threading the index `i`
+@@ -1592,7 +1592,7 @@
    loop (as : Array α) (i : Nat) (j : Fin as.size) :=
      if h : i < j then
        have := termination h

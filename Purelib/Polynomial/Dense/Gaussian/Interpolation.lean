@@ -145,24 +145,24 @@ public theorem next_samples_le {polynomial : CoefficientPolynomial} {node : Cano
       Arithmetic.mul_le_mul_of_nonneg_right_direct distance (Norm.Basic.normSq_nonneg _)
     _ ≤ 4 * residual := productBound
 
-/-- Separated sample residuals control evaluation on the complete rational unit disk.
+/-- Separated sample residuals control evaluation when the query and the nodes share the displayed bound.
 
 The source has at most as many retained coefficient slots as interpolation
-nodes. Every node stays in the same quadrance bound; every ordered distinct
-node pair has the same positive squared-distance floor. The estimate uses
+nodes. The sum of each node quadrance and the query quadrance is at most
+one plus the displayed radius. Every distinct node pair has the same
+positive squared-distance floor. The estimate uses
 only the actual divisions retained by this expansion.
 -/
-public theorem normSq_eval_le {polynomial : CoefficientPolynomial}
+public theorem normSq_eval_le_of_combinedBound {polynomial : CoefficientPolynomial}
     {nodes : List Canonical} (expansion : Expansion polynomial nodes)
     {radius separation residual : Rational}
     (radiusNonnegative : 0 ≤ radius) (separationPositive : 0 < separation)
     (residualNonnegative : 0 ≤ residual)
     (lengthBound : polynomial.coeffs.length ≤ nodes.length)
-    (nodeBounds : ∀ node ∈ nodes, Norm.Basic.normSq node ≤ radius)
     (separated : nodes.Pairwise (fun left right =>
       separation ≤ Norm.Basic.normSq (left - right)))
     (samples : ∀ node ∈ nodes, Norm.Basic.normSq (polynomial.eval node) ≤ residual)
-    {point : Canonical} (unitDisk : Norm.Basic.normSq point ≤ 1) :
+    {point : Canonical} (combined : ∀ node ∈ nodes, Norm.Basic.normSq point + Norm.Basic.normSq node ≤ 1 + radius) :
     Norm.Basic.normSq (polynomial.eval point) ≤
       residual * amplification radius separation nodes.length := by
   induction expansion generalizing radius separation residual with
@@ -181,7 +181,7 @@ public theorem normSq_eval_le {polynomial : CoefficientPolynomial}
   | @cons polynomial node remaining division divisionEq tail inductionHypothesis =>
       have pairwise := List.pairwise_cons.mp separated
       have rootSample := samples node List.mem_cons_self
-      have rootBound := nodeBounds node List.mem_cons_self
+      have rootBound := combined node List.mem_cons_self
       let nextResidual := 4 * residual / separation
       have nextNonnegative : 0 ≤ nextResidual := Field.div_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by decide) residualNonnegative) separationPositive.le
@@ -193,12 +193,12 @@ public theorem normSq_eval_le {polynomial : CoefficientPolynomial}
           Norm.Basic.normSq (division.quotient.eval other) ≤ nextResidual :=
         (Expansion.cons division divisionEq tail).next_samples_le separationPositive separated samples
       have quotientBound := inductionHypothesis radiusNonnegative separationPositive nextNonnegative
-        quotientLength (fun other member => nodeBounds other (List.mem_cons_of_mem node member))
-        pairwise.2 quotientSamples
+        quotientLength pairwise.2 quotientSamples
+        (fun other member => combined other (List.mem_cons_of_mem node member))
       have differenceBound : Norm.Basic.normSq (point - node) ≤ 2 * (1 + radius) :=
         (Norm.Bounds.normSq_sub_le_two point node).trans
           (Arithmetic.mul_le_mul_of_nonneg_left_direct
-            (Arithmetic.add_le_add_direct unitDisk rootBound) (by decide))
+            rootBound (by decide))
       rw [division.eval_eq point, division.remainder_eval]
       calc
         _ ≤ 2 * (Norm.Basic.normSq ((point - node) * division.quotient.eval point) +
@@ -222,6 +222,29 @@ public theorem normSq_eval_le {polynomial : CoefficientPolynomial}
           dsimp only [nextResidual]
           rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
           ring1
+
+/-- Separated sample residuals control evaluation on the complete rational unit disk.
+
+The source has at most as many retained coefficient slots as interpolation
+nodes. Every node stays in the same quadrance bound; every ordered distinct
+node pair has the same positive squared-distance floor. The estimate uses
+only the actual divisions retained by this expansion.
+-/
+public theorem normSq_eval_le {polynomial : CoefficientPolynomial}
+    {nodes : List Canonical} (expansion : Expansion polynomial nodes)
+    {radius separation residual : Rational}
+    (radiusNonnegative : 0 ≤ radius) (separationPositive : 0 < separation)
+    (residualNonnegative : 0 ≤ residual)
+    (lengthBound : polynomial.coeffs.length ≤ nodes.length)
+    (nodeBounds : ∀ node ∈ nodes, Norm.Basic.normSq node ≤ radius)
+    (separated : nodes.Pairwise (fun left right =>
+      separation ≤ Norm.Basic.normSq (left - right)))
+    (samples : ∀ node ∈ nodes, Norm.Basic.normSq (polynomial.eval node) ≤ residual)
+    {point : Canonical} (unitDisk : Norm.Basic.normSq point ≤ 1) :
+    Norm.Basic.normSq (polynomial.eval point) ≤
+      residual * amplification radius separation nodes.length :=
+  expansion.normSq_eval_le_of_combinedBound radiusNonnegative separationPositive residualNonnegative
+    lengthBound separated samples (fun node member => Arithmetic.add_le_add_direct unitDisk (nodeBounds node member))
 
 end Expansion
 end Purelib.Polynomial.Dense.Gaussian.Interpolation

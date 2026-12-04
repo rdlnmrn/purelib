@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
 public import Purelib.Geometry.Rational.Polygon.Chain
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Chain.Basic
 import Purelib.RootIsolation.Power.Unit.Move.Budget
 

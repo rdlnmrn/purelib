@@ -13,7 +13,6 @@ public import Purelib.RootIsolation.FTA.Squarefree.Approximation
 public import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive

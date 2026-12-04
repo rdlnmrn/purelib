@@ -4,7 +4,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Multiplication
 
 public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Data.Gaussian.Field
@@ -24,6 +23,8 @@ over an infinite carrier or any coefficient extensionality principle.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Substitution.Composition
 
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+
 open Purelib.Data
 open Purelib.Polynomial
 
@@ -39,7 +40,7 @@ open Purelib.Data.Gaussian.Basic.Canonical
 /-- One polynomial Horner step using the retained substitution polynomial. -/
 private def step (substitution accumulator : CoefficientPolynomial) (coefficient :
   CanonicalScalar) : CoefficientPolynomial :=
-  accumulator * substitution + Basic.DensePolynomial.constant coefficient
+  accumulator * substitution + DensePolynomial.constant coefficient
 
 /-- Compose two Gaussian polynomials by a finite Horner fold.
 
@@ -47,17 +48,21 @@ The original coefficient table is traversed in descending order, multiplying by 
 constant coefficient. -/
 @[expose] def compose (polynomial substitution : CoefficientPolynomial) : CoefficientPolynomial :=
   polynomial.coeffs.foldl
-    (fun accumulator coefficient => accumulator * substitution + Basic.DensePolynomial.constant coefficient) 0
+    (fun accumulator coefficient => accumulator * substitution + DensePolynomial.constant coefficient) 0
 
 /-- A constant polynomial has zero derivative at every Gaussian point. -/
-private theorem derivative_constant (coefficient point : CanonicalScalar) :
-    (Derivative.derivative (Basic.DensePolynomial.constant coefficient)).eval point = 0 := by
-  rw [Derivative.eval_derivative]
+theorem derivative_constant (coefficient point : CanonicalScalar) :
+    (Dense.Derivative.derivative (DensePolynomial.constant coefficient)).eval point = 0 := by
+  rw [Dense.Derivative.eval_derivative]
   change 0 * point + 0 = 0
   rw [Gaussian.Basic.zero_mul, Gaussian.Basic.add_zero]
 
-/-- Advance a composition value and derivative using the substitution value and slope. -/
-private def jetStep (value slope : CanonicalScalar) (state :
+/-- Advance a composition value and derivative using the substitution value and slope.
+
+The original coefficient advances both components of the same finite jet.
+The retained substitution value and slope remain outside the coefficient scan.
+-/
+@[expose] def jetStep (value slope : CanonicalScalar) (state :
   CanonicalScalar × CanonicalScalar) (coefficient :
   CanonicalScalar) : CanonicalScalar × CanonicalScalar :=
   (state.1 * value + coefficient, state.2 * value + state.1 * slope)
@@ -70,34 +75,39 @@ private theorem fold_jet (substitution : CoefficientPolynomial) (point :
   CanonicalScalar) (coefficients : List
   CanonicalScalar) (initial : CoefficientPolynomial) :
     ((coefficients.foldl (step substitution) initial).eval point,
-      (Derivative.derivative (coefficients.foldl (step substitution)
+      (Dense.Derivative.derivative (coefficients.foldl (step substitution)
         initial)).eval point) =
     coefficients.foldl (jetStep (substitution.eval point)
-      ((Derivative.derivative substitution).eval point))
-      (initial.eval point, (Derivative.derivative initial).eval point) := by
+      ((Dense.Derivative.derivative substitution).eval point))
+      (initial.eval point, (Dense.Derivative.derivative initial).eval point) := by
   induction coefficients generalizing initial with
   | nil => rfl
   | cons coefficient remaining previous =>
       rw [List.foldl_cons, previous, List.foldl_cons]
       apply congrArg (fun state => remaining.foldl
         (jetStep (substitution.eval point)
-          ((Derivative.derivative substitution).eval point)) state)
+          ((Dense.Derivative.derivative substitution).eval point)) state)
       apply Prod.ext
       · dsimp only [step,
           jetStep]
-        rw [Basic.DensePolynomial.eval_add, Basic.DensePolynomial.eval_mul,
-          Basic.DensePolynomial.eval_constant]
+        rw [DensePolynomial.eval_add, DensePolynomial.eval_mul,
+          DensePolynomial.eval_constant]
       · dsimp only [step,
           jetStep]
-        rw [Derivative.eval_derivative_add, Derivative.eval_derivative_mul,
+        rw [Dense.Derivative.eval_derivative_add, Dense.Derivative.eval_derivative_mul,
           derivative_constant, Gaussian.Basic.add_zero]
 
-/-- Factor the substitution slope out of the derivative component of the finite jet fold. -/
-private theorem chain_fold (value slope : CanonicalScalar) (coefficients : List
+/-- Factor the substitution slope out of the derivative component of the finite jet fold.
+
+The original coefficient spine and starting value remain unchanged. The
+starting tangent is multiplied by the same supplied slope; the law also
+holds at zero slope and uses no division or inverse.
+-/
+theorem chain_fold (value slope : CanonicalScalar) (coefficients : List
   CanonicalScalar) (initial tangent : CanonicalScalar)
   :
     coefficients.foldl (jetStep value slope) (initial, tangent * slope) =
-      let result := coefficients.foldl (Derivative.evalDerivativeStep value) (initial, tangent)
+      let result := coefficients.foldl (Dense.Derivative.evalDerivativeStep value) (initial, tangent)
       (result.1, result.2 * slope) := by
   induction coefficients generalizing initial tangent with
   | nil => rfl
@@ -116,21 +126,21 @@ private theorem chain_fold (value slope : CanonicalScalar) (coefficients : List
 /-- Composition evaluation and its derivative satisfy the finite chain rule together. -/
 private theorem composition_jet (polynomial substitution : CoefficientPolynomial) (point :
   CanonicalScalar) :
-    ((compose polynomial substitution).eval point, (Derivative.derivative
+    ((compose polynomial substitution).eval point, (Dense.Derivative.derivative
       (compose polynomial substitution)).eval point) =
       (polynomial.eval (substitution.eval point),
         (Derivative.derivative polynomial).eval (substitution.eval point) * (Derivative.derivative
           substitution).eval point) := by
   have result := fold_jet substitution point polynomial.coeffs 0
-  have zeroDerivative : (Derivative.derivative (0 : CoefficientPolynomial)).eval point = 0
+  have zeroDerivative : (Dense.Derivative.derivative (0 : CoefficientPolynomial)).eval point = 0
     := rfl
-  rw [Basic.DensePolynomial.eval_zero, zeroDerivative] at result
+  rw [DensePolynomial.eval_zero, zeroDerivative] at result
   have chain := chain_fold (substitution.eval point)
-    ((Derivative.derivative substitution).eval point) polynomial.coeffs 0 0
+    ((Dense.Derivative.derivative substitution).eval point) polynomial.coeffs 0 0
   rw [Gaussian.Basic.zero_mul] at chain
   rw [chain] at result
   change ((compose polynomial substitution).eval point,
-    (Derivative.derivative (compose polynomial substitution)).eval point)
+    (Dense.Derivative.derivative (compose polynomial substitution)).eval point)
     =
     ((Derivative.evalDerivativeCoeffs (substitution.eval point) polynomial.coeffs).1,
       (Derivative.evalDerivativeCoeffs (substitution.eval point) polynomial.coeffs).2 *
@@ -148,8 +158,8 @@ theorem eval_compose (polynomial substitution : CoefficientPolynomial) (point :
 /-- The derivative of composition evaluates by the polynomial chain rule. -/
 theorem derivative_compose (polynomial substitution : CoefficientPolynomial) (point :
   CanonicalScalar) :
-    (Derivative.derivative (compose polynomial substitution)).eval point =
-      (Derivative.derivative polynomial).eval (substitution.eval point) * (Derivative.derivative
+    (Dense.Derivative.derivative (compose polynomial substitution)).eval point =
+      (Dense.Derivative.derivative polynomial).eval (substitution.eval point) * (Dense.Derivative.derivative
         substitution).eval point :=
   congrArg Prod.snd (composition_jet polynomial substitution point)
 

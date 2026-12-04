@@ -25,10 +25,8 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveRequest
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -135,7 +133,10 @@ private theorem increments_congr {firstValue lastValue : Coordinate →
       depth first last := by
   induction depth generalizing first last with
   | zero => change [firstValue last - firstValue first] = [lastValue last - lastValue first]; rw [equal, equal]
-  | succ depth ih => rw [dyadicIncrements, dyadicIncrements, ih, ih]
+  | succ depth ih =>
+      rw [dyadicIncrements, dyadicIncrements]
+      dsimp only []
+      rw [ih, ih]
 
 namespace CommonPrimitivePlans.Blocks
 

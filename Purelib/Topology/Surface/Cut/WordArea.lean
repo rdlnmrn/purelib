@@ -12,7 +12,6 @@ import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Word.SignedWord
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

@@ -26,7 +26,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Mathlib.Order.Basic
 
 /-!
 # Choice-free completed-block chordal contraction
@@ -37,7 +36,7 @@ fractions; no square root, limit, supremum, or inherited ordered-field
 division theorem is used.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Data.CCL.Encoding.Block.Contraction
 
@@ -153,16 +152,7 @@ end Purelib.Data.CCL.Encoding.Block.Contraction
 
 end
 
-/-!
-# Finite completed-block cylinders
-
-A cylinder is represented by a finite list of completed raw CCL blocks and a
-finite realization trace.  No collection of all compatible points is formed.
-The main theorem compares any two supplied realization traces and obtains the
-explicit `2⁻ⁿ` squared-chordal bound.
--/
-
-@[expose] public section
+public section
 
 namespace Purelib.Data.CCL.Encoding.Block
 section Block

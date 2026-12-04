@@ -8,11 +8,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import all Purelib.Data.Rat.Fraction.Power.Order
+import Purelib.Data.Rat.Fraction.Power.Order
 
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Clearance.Pair.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 public import Purelib.RootIsolation.Power.Unit.Box

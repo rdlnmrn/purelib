@@ -2,14 +2,11 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Data.Gaussian.Scale
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

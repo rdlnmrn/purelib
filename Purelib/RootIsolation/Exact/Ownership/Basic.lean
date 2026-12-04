@@ -8,9 +8,10 @@ public import Purelib.RootIsolation.Refinement.Basic
 public import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Geometry.Rational.Box.Separation
 import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.Geometry.Rational
@@ -95,6 +96,34 @@ public theorem cast_refined (selection : OwnerSelection output track) (sameOutpu
 
 /-- Reflexive parent transports retain the complete supplied selection literally. -/
 public theorem cast_self (selection : OwnerSelection output track) : selection.cast rfl rfl = selection := (rfl)
+
+/-- Every track admits at most one owner in an exact isolation partition.
+
+Distinct partition owners have positively separated initial boxes, whereas both
+selections place the same assignment-radius refinement strictly inside their
+selected owner boxes. -/
+public theorem owner_unique (first second : OwnerSelection output track) :
+    first.owner = second.owner := by
+  by_cases same : first.owner = second.owner
+  · exact same
+  · exfalso
+    have separated := output.tracks_get_separated first.owner second.owner same
+    let radius := Exact.Ownership.Radius.assignmentRadius p ambient output
+    let refined := track.refine track.initial radius
+      (Exact.Ownership.Radius.assignmentRadius_pos p ambient output)
+    have hFirst : refined.box.StrictInterior (output.tracks.get first.owner).initial.box :=
+      first.strict
+    have hSecond : refined.box.StrictInterior (output.tracks.get second.owner).initial.box :=
+      second.strict
+    rcases separated with leftOf | rightOf | below | above
+    · exact not_lt_of_ge refined.box.x_valid
+        (lt_trans hFirst.right (lt_trans leftOf hSecond.left))
+    · exact not_lt_of_ge refined.box.x_valid
+        (lt_trans hSecond.right (lt_trans rightOf hFirst.left))
+    · exact not_lt_of_ge refined.box.y_valid
+        (lt_trans hFirst.top (lt_trans below hSecond.bottom))
+    · exact not_lt_of_ge refined.box.y_valid
+        (lt_trans hSecond.top (lt_trans above hFirst.bottom))
 
 end OwnerSelection
 

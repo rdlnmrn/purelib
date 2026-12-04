@@ -17,6 +17,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual four-quarter total-form and retained principal programme comparisons -/
 
 public section
@@ -86,21 +87,21 @@ theorem realized_indices (index : Fin Integral.quarters.length) (depth : Nat) :
 
 /-- The combined quarter estimate separates its scalar tail and original geometric observation term. -/
 private theorem quarter_bound_eq (quadrance tail : Fraction.Rational) (depth : Nat) :
-    2 * (2 * ((4 * quadrance) * (16 * (Basic.quarterRadius 1 depth + Basic.quarterRadius 1 depth) +
-      4 * Basic.quarterRadius 1 depth) + (4 * quadrance) * tail) +
-      (4 * quadrance) * (32 * (Basic.quarterRadius 1 depth + Basic.quarterRadius 1 depth) +
-        4 * Basic.quarterRadius 1 depth)) =
-    16 * quadrance * tail + Basic.quarterRadius (1120 * quadrance) depth := by
-  rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+    2 * (2 * ((4 * quadrance) * (16 * (quarterRadius 1 depth + quarterRadius 1 depth) +
+      4 * quarterRadius 1 depth) + (4 * quadrance) * tail) +
+      (4 * quadrance) * (32 * (quarterRadius 1 depth + quarterRadius 1 depth) +
+        4 * quarterRadius 1 depth)) =
+    16 * quadrance * tail + quarterRadius (1120 * quadrance) depth := by
+  rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   ring1
 
 /-- Balanced addition of the four same-mesh quarter estimates retains their common weighted tail offset. -/
 private theorem loop_bound_eq (quadrance tail : Fraction.Rational) (depth : Nat) :
-    let bound := 16 * quadrance * tail + Basic.quarterRadius (1120 * quadrance) depth
+    let bound := 16 * quadrance * tail + quarterRadius (1120 * quadrance) depth
     2 * (2 * (bound + bound) + 2 * (bound + bound)) =
-      256 * quadrance * tail + Basic.quarterRadius (17920 * quadrance) depth := by
+      256 * quadrance * tail + quarterRadius (17920 * quadrance) depth := by
   dsimp only
-  rewrite [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+  rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   ring1
 
 /-- The three paid output legs keep the radius-weighted tail explicit in their final squared tolerance. -/
@@ -151,23 +152,23 @@ theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet 
     (parameterCached : ParameterPrimitives retained circuit) (index : Fin Integral.quarters.length) (depth : Nat)
     (reciprocal : Equivalence.Observation.Request
       (div (Coherence.exact 1) origin.certificate.value origin.certificate.apart)
-      (Readings.Jets.principalTarget cached jetBounds (Basic.quarterRadius 1 depth))) :
+      (Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 depth))) :
     Norm.Basic.normSq (((stored.val.get index).2.2.stage depth).sample -
       reciprocal.reading.value * (Integral.Dyadic.model
         (Integral.quarterBase base (Integral.quarters[index.val]'index.isLt)) (circuit.1.get index).1
         (ParameterPrimitives.Program.coefficient parameterCached) depth start finish).integralSample) ≤
       16 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
-        Basic.quarterRadius (1120 * Norm.Basic.normSq base) depth := by
+        quarterRadius (1120 * Norm.Basic.normSq base) depth := by
   let quarter := Integral.quarters[index.val]'index.isLt
   let source := (stored.val.get index).2.2
   let actual := (expanded.val.get index).1.stage depth
   let original := actual.model.2.1
-  let precision := Basic.quarterRadius 1 original.val.model.1
+  let precision := quarterRadius 1 original.val.model.1
   let allowance : { value : Fraction.Rational // 0 ≤ value } := ⟨0, Fraction.Order.Basic.le_refl _⟩
   let sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value } :=
     some ⟨(stored.val.get index).2.1.val.val * precision,
       Arithmetic.mul_nonneg_direct (stored.val.get index).2.1.val.property
-        (Basic.quarterRadius_nonneg (by decide) original.val.model.1)⟩
+        (quarterRadius_nonneg (by decide) original.val.model.1)⟩
   have indices := realized_indices circuit cached pairs degreeBound bounds edges stored jetBounds anchor setup
     prepared near expanded index depth
   have whole : original.val = source.stage depth := original.property.trans (congrArg source.stage indices.1)
@@ -178,10 +179,10 @@ theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet 
       (original.val.model.2.1.model sourceAllowance).integralSample :=
     (congrArg (fun value => value.sample) whole).symm.trans pathSample
   have sameTarget := ((Readings.Jets.principalTarget_onQuarter cached jetBounds quarter precision).trans
-    (congrArg (fun value => Readings.Jets.principalTarget cached jetBounds (Basic.quarterRadius 1 value))
+    (congrArg (fun value => Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 value))
       indices.2)).symm
   let request := reciprocal.transportTarget sameTarget
-  have precisionPositive : 0 < precision := Basic.quarterRadius_pos (by decide) original.val.model.1
+  have precisionPositive : 0 < precision := quarterRadius_pos (by decide) original.val.model.1
   have close := Readings.Jets.ErrorBounds.model_parameter_distance_le (cached.onQuarter quarter) jetBounds
     (Integral.quarterBase_ne_zero base nonzero quarter) degreeBound errorBounds actual.model.2.2 parameterCached
     precisionPositive precisionPositive precisionPositive
@@ -194,7 +195,7 @@ theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet 
   have productValue := congrArg₂ (fun first last : Canonical => first * last) requestValue pathValue
   have quantity := congrArg₂ (fun first last : Canonical => Norm.Basic.normSq (first - last))
     sourceSample productValue.symm
-  have upper := errorBounds.readingUpper_mono (Basic.quarterRadius_le_scale
+  have upper := errorBounds.readingUpper_mono (quarterRadius_le_scale
     (by decide : (0 : Fraction.Rational) ≤ 1) original.val.model.1)
   have factorNonnegative : 0 ≤ 4 * Norm.Basic.normSq (Integral.quarterBase base quarter) :=
     Arithmetic.mul_nonneg_direct (by decide) (Norm.Basic.normSq_nonneg _)
@@ -212,7 +213,7 @@ theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet 
   have grouped := quarter_bound_eq (Norm.Basic.normSq (Integral.quarterBase base quarter))
     (errorBounds.readingUpper 1) original.val.model.1
   have unchanged := congrArg₂ (fun value current => 16 * value * errorBounds.readingUpper 1 +
-    Basic.quarterRadius (1120 * value) current) (Integral.quarterBase_normSq base quarter) indices.2
+    quarterRadius (1120 * value) current) (Integral.quarterBase_normSq base quarter) indices.2
   exact (quantity.trans_le close).trans (last.trans_eq (grouped.trans unchanged))
 
 /-- The actual closed total-form programme obeys the same four-quarter weighted principal estimate.
@@ -229,18 +230,18 @@ theorem loop_distance_le
     (parameterCached : ParameterPrimitives retained circuit) (depth : Nat)
     (reciprocal : Equivalence.Observation.Request
       (div (Coherence.exact 1) origin.certificate.value origin.certificate.apart)
-      (Readings.Jets.principalTarget cached jetBounds (Basic.quarterRadius 1 depth))) :
+      (Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 depth))) :
     Norm.Basic.normSq ((supplied.val.1.stage depth).sample - reciprocal.reading.value *
       (circuit.1.dyadicModel (ParameterPrimitives.Program.coefficient parameterCached) depth).integralSample) ≤
       256 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
-        Basic.quarterRadius (17920 * Norm.Basic.normSq base) depth := by
+        quarterRadius (17920 * Norm.Basic.normSq base) depth := by
   let sample (index : Fin Integral.quarters.length) := ((stored.val.get index).2.2.stage depth).sample
   let reference (index : Fin Integral.quarters.length) := reciprocal.reading.value *
     (Integral.Dyadic.model (Integral.quarterBase base (Integral.quarters[index.val]'index.isLt))
       (circuit.1.get index).1 (ParameterPrimitives.Program.coefficient parameterCached)
       depth start finish).integralSample
   let bound := 16 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
-    Basic.quarterRadius (1120 * Norm.Basic.normSq base) depth
+    quarterRadius (1120 * Norm.Basic.normSq base) depth
   have quarters (index : Fin Integral.quarters.length) : Norm.Basic.normSq (sample index - reference index) ≤ bound :=
     quarter_distance_le circuit cached pairs degreeBound bounds edges stored jetBounds anchor setup prepared near
       expanded errorBounds nearError parameterCached index depth reciprocal
@@ -314,27 +315,27 @@ theorem selected_weighted_distance_le (errorBounds : Readings.Jets.ErrorBounds o
     (nearError : Norm.Basic.normSq base ≤ errorBounds.1.1.val ^ 2) (index : Nat) :
     Norm.Basic.normSq ((selected.val.1.stage index).sample - (weighted.val.1.stage index).sample) ≤
       256 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
-        Basic.quarterRadius (17920 * Norm.Basic.normSq base) index := by
+        quarterRadius (17920 * Norm.Basic.normSq base) index := by
   let actual := weighted.val.1.stage index
-  let original := actual.model.2.1
-  have outer : actual.model.1 = index :=
-    (congrArg (fun value => (value.1.stage index).model.1) weighted.property).trans
-      (congrArg (fun value => value.model.1)
+  let original := actual.model.cached
+  have outer : actual.model.index = index :=
+    (congrArg (fun value => (value.1.stage index).model.index) weighted.property).trans
+      (congrArg (fun value => value.model.index)
         (Principal.build_stage logarithmic parameterCached polar regular principalSource
           (origin := origin) cached jetBounds index))
   have logCache := Principal.source_logarithmic logarithmic parameterCached polar regular principalSource
-    actual.model.1 original
+    actual.model.index original
   have actualDepth := (congrArg (fun value : CertifiedProgram.CachedModel (Integral.Logarithmic.operations circuit) =>
     value.model.1) logCache).trans
       ((congrArg (fun value => (logarithmic.val.1.stage value).model.1) outer).trans
         (ParameterPrimitives.Program.depth_stage logarithmic index))
   have target := (Principal.targets_value logarithmic parameterCached polar regular principalSource
-    cached jetBounds actual.model.1 original).trans
-      (congrArg (fun value => Readings.Jets.principalTarget cached jetBounds (Basic.quarterRadius 1 value)) actualDepth)
-  let reciprocal := actual.model.2.2.transportTarget target
-  have requestValue := congrArg (fun value => value.value) (actual.model.2.2.transportTarget_reading target)
+    cached jetBounds actual.model.index original).trans
+      (congrArg (fun value => Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 value)) actualDepth)
+  let reciprocal := actual.model.request.transportTarget target
+  have requestValue := congrArg (fun value => value.value) (actual.model.request.transportTarget_reading target)
   have scalarSample := (Principal.source_sample logarithmic parameterCached polar regular principalSource
-    actual.model.1 original).trans
+    actual.model.index original).trans
       (congrArg (fun value => (circuit.1.dyadicModel
         (ParameterPrimitives.Program.coefficient parameterCached) value).integralSample) actualDepth)
   have actualSample := actual.sample_eq.trans
@@ -353,7 +354,7 @@ theorem selected_weighted_distance_le (errorBounds : Readings.Jets.ErrorBounds o
     Arithmetic.mul_nonneg_direct
       (Fraction.Cast.Order.natCast_pos_direct (n := 17920) (by decide)).le (Norm.Basic.normSq_nonneg base)
   exact (quantity.trans_le close).trans (Arithmetic.add_le_add_direct
-    (Fraction.Order.Basic.le_refl _) (Basic.quarterRadius_antitone scaleNonnegative
+    (Fraction.Order.Basic.le_refl _) (quarterRadius_antitone scaleNonnegative
       (ParameterPrimitives.Program.depth_ge logarithmic index)))
 
 /-- Pay an actual bounded output comparison from the supplied whole total-form loop to its weighted principal programme.

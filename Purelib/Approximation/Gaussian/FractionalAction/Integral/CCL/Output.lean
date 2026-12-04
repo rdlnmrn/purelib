@@ -1,6 +1,5 @@
 module
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.CCL.Transducer.Machine.Advance

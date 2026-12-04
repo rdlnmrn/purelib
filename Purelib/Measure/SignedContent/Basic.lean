@@ -232,7 +232,7 @@ end
   | cons atom remaining inductionHypothesis =>
       change (if false = true then atom.weight else 0) +
         signedEventWeight remaining (fun _ => false) = 0
-      rw [if_neg (fun equal => Bool.noConfusion equal), zero_add, inductionHypothesis]
+      rw [ite_eq_right (fun equal => Bool.noConfusion equal), zero_add, inductionHypothesis]
 
 /-- The universal event has signed mass equal to the retained signed total. -/
 @[simp] theorem measure_univ {α : Type} (content : SignedContent α) :
@@ -243,7 +243,7 @@ end
   | cons atom remaining inductionHypothesis =>
       change (if true = true then atom.weight else 0) +
         signedEventWeight remaining (fun _ => true) = atom.weight + signedTotalWeight remaining
-      rw [if_pos rfl, inductionHypothesis]
+      rw [ite_eq_left rfl, inductionHypothesis]
 
 open Purelib in
 /-- Every signed event reading is its exact positive-part content reading minus its negative-part reading. -/
@@ -263,12 +263,12 @@ theorem measure_eq_positive_sub_negative {α : Type}
       · simp only [-eq_self, -iff_self, signedEventWeight, selected, zero_add, List.map_cons, eventWeight,
           positivePartAtom_item, negativePartAtom_item,
           inductionHypothesis]
-        rw [if_neg (fun equal => Bool.noConfusion equal), zero_add]
+        rw [ite_eq_right (fun equal => Bool.noConfusion equal), zero_add]
       · simp only [-eq_self, -iff_self, signedEventWeight, selected, List.map_cons,
           eventWeight, positivePartAtom_item, positivePartAtom_weight,
           negativePartAtom_item, negativePartAtom_weight,
           inductionHypothesis]
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         have head : atom.weight =
             Data.Rat.positiveWeight atom.weight - Data.Rat.negativeWeight atom.weight :=
           (Data.Rat.positiveWeight_sub_negativeWeight atom.weight).symm
@@ -389,11 +389,11 @@ theorem integral_indicator {α : Type} (content : SignedContent α)
           simp only [-eq_self, -iff_self, signedIntegralWeight, signedEventWeight,
             Distribution.indicator, selected, mul_zero,
             zero_add, inductionHypothesis]
-          rw [if_neg (fun equal => Bool.noConfusion equal), zero_add]
+          rw [ite_eq_right (fun equal => Bool.noConfusion equal), zero_add]
       | true =>
           simp only [-eq_self, -iff_self, signedIntegralWeight, signedEventWeight,
             Distribution.indicator, selected, mul_one, inductionHypothesis]
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
 
 /-- Signed event readings satisfy the finite union-intersection valuation identity. -/
 theorem valuation {α : Type} (content : SignedContent α)

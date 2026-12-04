@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Geometry.Circles.Chord.Basic
@@ -18,11 +17,9 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 open Purelib.Geometry.Plane (Line)
@@ -375,21 +372,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 110: cyclic quadrilateral spreads
-
-The six subtended spreads are finite field scalars.  Their four triangle
-views are stored as explicit `SpreadTriple` certificates; Theorem 110 is then
-exactly two applications of the Two spread triples theorem.
-
-For an actual displayed cyclic quadrilateral on a non-null circle,
-`normalizedCyclicSubtendedSpreads` constructs those six scalars as
-`Q(A_i,A_j)/(4*K)` and derives every triple certificate from the finite
-Subtended spread theorem.  The nonzero circle quadrance is visible because
-over a general finite field a null circle can have null chords, for which the
-book's spread quotients are not defined.
--/
 
 namespace Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
 

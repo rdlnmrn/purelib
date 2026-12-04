@@ -35,8 +35,8 @@ variable {K : Type*} [CommRing K]
     change (if row.val = 0 + index.val then (1 : K) else 0) = if row = index then 1 else 0
     rw [Nat.zero_add]
     by_cases same : row = index
-    · rw [if_pos (congrArg Fin.val same), if_pos same]
-    · rw [if_neg (fun equal => same (Fin.ext equal)), if_neg same]
+    · rw [ite_eq_left (congrArg Fin.val same), ite_eq_left same]
+    · rw [ite_eq_right (fun equal => same (Fin.ext equal)), ite_eq_right same]
 
 namespace Element
 
@@ -56,7 +56,7 @@ theorem shift_first_row {dimension : Nat} {cyclic : Cyclic (Shift.matrix K (dime
         change (0 : Nat) ≠ (column.val + 1) + index.val
         intro equal
         omega0
-      rw [if_neg impossible, mul_zero]
+      rw [ite_eq_right impossible, mul_zero]
     _ = 0 := sumFin_zero
 
 /-- Shifting both original coordinates preserves the same nilpotent cyclic matrix entry. -/
@@ -73,12 +73,12 @@ theorem shift_diagonal {dimension : Nat} {cyclic : Cyclic (Shift.matrix K (dimen
       change row.val = column.val + index.val at same
       change row.val + 1 = (column.val + 1) + index.val
       omega0
-    rw [if_pos same, if_pos shifted]
+    rw [ite_eq_left same, ite_eq_left shifted]
   · have different : row.succ.val ≠ column.succ.val + index.val := by
       change row.val ≠ column.val + index.val at same
       change row.val + 1 ≠ (column.val + 1) + index.val
       omega0
-    rw [if_neg same, if_neg different]
+    rw [ite_eq_right same, ite_eq_right different]
 
 /-- The zero-order distinguished entry of a two-coordinate product is its original scalar product. -/
 theorem shift_mul_zero {cyclic : Cyclic (Shift.matrix K 2)} (left right : Element cyclic) :

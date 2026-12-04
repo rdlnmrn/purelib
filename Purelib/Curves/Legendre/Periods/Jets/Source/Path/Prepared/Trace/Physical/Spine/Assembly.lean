@@ -14,6 +14,7 @@ import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Approximation.Gaussian.Equivalence
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Ordered assembly of the same acquired physical source parents
 
 The original nested Sources supplies every actual Parents, center family,
@@ -28,7 +29,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
@@ -91,6 +91,7 @@ namespace Assembled
 Only ordered list and path constructors execute. Both original source
 products keep all selected requests, centers, six models and endpoint caches.
 No geometric or operational owner is chosen from a point-key equality.
+The joined cover uses the same intrinsic append as the preparation product.
 -/
 def append {start middle finish : Canonical}
     (first : Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
@@ -102,7 +103,7 @@ def append {start middle finish : Canonical}
   let geometry : PreparedPathCenteredData (Fibre.frameCurve frame) basis sheet start finish :=
     { parents := first.geometry.parents ++ last.geometry.parents
       chain := first.geometry.chain.append last.geometry.chain }
-  let covered := PreparedCoveredParentLists.CoveredParents.append first.covered last.covered
+  let covered := CoveredParents.append first.covered last.covered
   let prepared := PreparedParents.append first.covered last.covered first.prepared last.prepared
   ⟨geometry, covered, prepared⟩
 
@@ -160,22 +161,31 @@ covering patches, source preparations, root owners or observations are rebuilt.
 -/
 def assemble
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) : {start finish : Canonical} →
-    (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
       (targets := targets) width path within owner retained →
     Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
-      (sheet := sheet) (targets := targets) start finish
-  | _, _, .nil point, _, _, _, _ => ⟨⟨[], .nil ⟨point, sheet⟩⟩, .nil, PUnit.unit⟩
-  | _, _, .cons _ tail, within, _, retained, sources =>
+      (sheet := sheet) (targets := targets) start finish :=
+  ClearPath.casesOn
+    (motive := fun start finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained →
+      Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (targets := targets) start finish)
+    path
+    (fun point _within _owner _retained _sources => ⟨⟨[], .nil ⟨point, sheet⟩⟩, .nil, PUnit.unit⟩)
+    (fun {_start _middle _finish} _head tail within _owner retained sources =>
       let first : Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
           (sheet := sheet) (targets := targets) _ _ :=
         ⟨⟨sources.1.covered.parents, sources.1.covered.chain⟩, sources.1.coveredParents, sources.2.1⟩
       let following := assemble width tail within.tail retained.1.traced.finishOwner retained.2 sources.2.2
-      first.append following
-termination_by structural _ _ path _ _ _ _ => path
+      first.append following)
+termination_by structural path
 
 /-- Derive the signed root chain on the exact assembled original paid parent list.
 
@@ -186,8 +196,8 @@ finishing Owner as the next physical acquisition's source.
 -/
 def rootChain
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) : {start finish : Canonical} →
-    (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     (kept : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
@@ -196,13 +206,25 @@ def rootChain
       (ownerRootName owner.parameterNonzero owner)
       (ownerRootName (Acquisition.Spine.assemble width path within owner retained).traced.finishOwner.parameterNonzero
         (Acquisition.Spine.assemble width path within owner retained).traced.finishOwner)
-  | _, _, .nil _, _, owner, _, _ => .nil (Approximation.Gaussian.Equivalence.NamedEquivalent.refl
-      (ownerRootName owner.parameterNonzero owner))
-  | _, _, .cons _ tail, within, _owner, retained, kept =>
+  := ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      (kept : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained) →
+      RootChain (assemble width path within owner retained kept).geometry.parents
+        (ownerRootName owner.parameterNonzero owner)
+        (ownerRootName (Acquisition.Spine.assemble width path within owner retained).traced.finishOwner.parameterNonzero
+          (Acquisition.Spine.assemble width path within owner retained).traced.finishOwner))
+    path
+    (fun _point _within owner _retained _kept =>
+      .nil (Approximation.Gaussian.Equivalence.NamedEquivalent.refl
+        (ownerRootName owner.parameterNonzero owner)))
+    (fun {_start _middle _finish} _head tail within _owner retained kept =>
       let first := kept.1.rootChain
       let following := rootChain width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2
-      first.append following
-termination_by structural _ _ path _ _ _ _ => path
+      first.append following)
+termination_by structural path
 
 /-- Close the same assembled signed roots with the actual retained original finishing-to-source OwnerJoin.
 
@@ -227,17 +249,26 @@ def closedRootChain
 /-- Read only the actual original segment parent lists in their retained physical path order. -/
 @[expose] def parentWords
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) : {start finish : Canonical} →
-    (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
-      (targets := targets) width path within owner retained → List (List (CenteredEdge (Fibre.frameCurve frame) basis))
-  | _, _, .nil _, _, _, _, _ => []
-  | _, _, .cons _ tail, within, _, retained, sources =>
+      (targets := targets) width path within owner retained →
+      List (List (CenteredEdge (Fibre.frameCurve frame) basis)) :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained →
+      List (List (CenteredEdge (Fibre.frameCurve frame) basis)))
+    path
+    (fun _point _within _owner _retained _sources => [])
+    (fun {_start _middle _finish} _head tail within _owner retained sources =>
       sources.1.covered.parents ::
-        parentWords width tail within.tail retained.1.traced.finishOwner retained.2 sources.2.2
-termination_by structural _ _ path _ _ _ _ => path
+        parentWords width tail within.tail retained.1.traced.finishOwner retained.2 sources.2.2)
+termination_by structural path
 
 /-- The assembled parent list is the literal flattening of the same retained original per-segment lists. -/
 theorem assemble_parents
@@ -250,32 +281,45 @@ theorem assemble_parents
       (targets := targets) width path within owner retained) →
     (assemble width path within owner retained kept).geometry.parents =
       (parentWords width path within owner retained kept).flatten
-  | _, _, .nil _, _, _, _, _ => rfl
-  | _, _, .cons _ tail, within, _, retained, kept => by
+  := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _kept
+      rfl
+  | @cons _start _middle _finish _head _tail ih =>
+      intro within _owner retained kept
       change kept.1.covered.parents ++
-        (assemble width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2).geometry.parents =
+        (assemble width _tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2).geometry.parents =
           kept.1.covered.parents ++
-            (parentWords width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2).flatten
+            (parentWords width _tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2).flatten
       exact congrArg (List.append kept.1.covered.parents)
-        (assemble_parents width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2)
-termination_by structural _ _ path _ _ _ _ => path
+        (ih within.tail retained.1.traced.finishOwner retained.2 kept.2.2)
 
 /-- Read one selected actual cell list per original Segment without requesting any model or observation.
 -/
 @[expose] def cellWords
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) (channel : Fin 6) : {start finish : Canonical} →
-    (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest) (channel : Fin 6)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
       (targets := targets) width path within owner retained →
-      List (List Integration.Polynomial.Gaussian.Cell.Basic.CellModel)
-  | _, _, .nil _, _, _, _, _ => []
-  | _, _, .cons _ tail, within, _, retained, kept =>
+      List (List Integration.Polynomial.Gaussian.Cell.Basic.CellModel) :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained →
+        List (List Integration.Polynomial.Gaussian.Cell.Basic.CellModel))
+    path
+    (fun _point _within _owner _retained _kept => [])
+    (fun {_start _middle _finish} _head tail within _owner retained kept =>
       (PreparedParents.sources kept.1.coveredParents kept.2.1 kept.1.covered.chain).cells channel ::
-        cellWords width channel tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2
-termination_by structural _ _ path _ _ _ _ => path
+        cellWords width channel tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2)
+termination_by structural path
 
 /-- All six assembled lists are the exact original Segment/child flattening on the same stored cells. -/
 theorem assemble_cells
@@ -290,10 +334,15 @@ theorem assemble_cells
       (assemble width path within owner retained kept).prepared
       (assemble width path within owner retained kept).geometry.chain).cells channel =
         (cellWords width channel path within owner retained kept).flatten
-  | _, _, .nil point, _, _, _, _ => by
+  := by
+  intro start finish path
+  induction path with
+  | nil point =>
+      intro _within _owner _retained _kept
       change (Path.nil (parameter := parameter) ⟨point, sheet⟩).cells channel = []
       exact Path.cells_nil ⟨point, sheet⟩ channel
-  | _, _, .cons _head tail, within, _owner, retained, kept => by
+  | @cons _start _middle _finish _head tail ih =>
+      intro within _owner retained kept
       let first : Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
           (sheet := sheet) (targets := targets) _ _ :=
         ⟨⟨kept.1.covered.parents, kept.1.covered.chain⟩, kept.1.coveredParents, kept.2.1⟩
@@ -301,13 +350,12 @@ theorem assemble_cells
       change (PreparedParents.sources (first.append following).covered (first.append following).prepared
         (first.append following).geometry.chain).cells channel = _
       rewrite [Assembled.append_cells]
-      have following_eq := assemble_cells width channel tail within.tail
+      have following_eq := ih within.tail
         retained.1.traced.finishOwner retained.2 kept.2.2
       change (PreparedParents.sources first.covered first.prepared first.geometry.chain).cells channel ++
         (PreparedParents.sources following.covered following.prepared following.geometry.chain).cells channel = _
       rewrite [following_eq]
       rfl
-termination_by structural _ _ path _ _ _ _ => path
 
 section Occurrences
 
@@ -377,20 +425,30 @@ previous finish Owner. No source factory or mathematical comparison runs.
 -/
 @[expose] def segmentAt
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) : {start finish : Canonical} →
-    (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     (kept : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
       (targets := targets) width path within owner retained) →
     Fin (parentWords width path within owner retained kept).length →
     SegmentSources (frame := frame) (basis := basis) (count := count) (floor := floor)
-      (sheet := sheet) (targets := targets) width
-  | _, _, .nil _, _, _, _, _, index => Fin.elim0 index
-  | start, _, .cons (middle := middle) head tail, within, owner, retained, kept, index =>
+      (sheet := sheet) (targets := targets) width :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      (kept : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained) →
+      Fin (parentWords width path within owner retained kept).length →
+      SegmentSources (frame := frame) (basis := basis) (count := count) (floor := floor)
+        (sheet := sheet) (targets := targets) width)
+    path
+    (fun _point _within _owner _retained _kept index => Fin.elim0 index)
+    (fun {start middle _finish} head tail within owner retained kept index =>
       Fin.cases ⟨(start, middle), ⟨head, within.head⟩, owner, retained.1, kept.1, kept.2.1⟩
-        (fun next => segmentAt width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2 next) index
-termination_by structural _ _ path _ _ _ _ _ => path
+        (fun next => segmentAt width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2 next) index)
+termination_by structural path
 
 /-- The selected source tuple contains exactly the original word at its SAME outer occurrence. -/
 theorem segmentAt_parents_eq
@@ -404,12 +462,16 @@ theorem segmentAt_parents_eq
     (index : Fin (parentWords width path within owner retained kept).length) →
     (segmentAt width path within owner retained kept index).parents.covered.parents =
       (parentWords width path within owner retained kept)[index.val]'index.isLt
-  | _, _, .nil _, _, _, _, _, index => Fin.elim0 index
-  | _, _, .cons _head tail, within, _owner, retained, kept, index =>
-      Fin.cases rfl
-        (fun next => segmentAt_parents_eq width tail within.tail retained.1.traced.finishOwner retained.2
-          kept.2.2 next) index
-termination_by structural _ _ path _ _ _ _ _ => path
+  := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _kept index
+      exact Fin.elim0 index
+  | @cons _start _middle _finish _head _tail ih =>
+      intro within _owner retained kept index
+      exact Fin.cases rfl
+        (fun next => ih within.tail retained.1.traced.finishOwner retained.2 kept.2.2 next) index
 
 variable {width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
   AccuracyRequest}
@@ -444,8 +506,14 @@ theorem cellWords_eq_ofFn
     cellWords width channel path within owner retained kept =
       List.ofFn (fun index : Fin (parentWords width path within owner retained kept).length =>
         (segmentAt width path within owner retained kept index).cells channel)
-  | _, _, .nil _, _, _, _, _ => rfl
-  | _, _, .cons head tail, within, owner, retained, kept => by
+  := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _kept
+      rfl
+  | @cons _start _middle _finish head tail ih =>
+      intro within owner retained kept
       let read := fun selected : SegmentSources (frame := frame) (basis := basis) (count := count)
           (floor := floor) (sheet := sheet) (targets := targets) width =>
         selected.cells channel
@@ -461,9 +529,8 @@ theorem cellWords_eq_ofFn
         (congrArg₂ List.cons first following)
       exact (congrArg
         (List.cons ((PreparedParents.sources kept.1.coveredParents kept.2.1 kept.1.covered.chain).cells channel))
-        (cellWords_eq_ofFn width channel tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2)).trans
+        (ih within.tail retained.1.traced.finishOwner retained.2 kept.2.2)).trans
           ordered.symm
-termination_by structural _ _ path _ _ _ _ => path
 
 /-- Exact ordered offsets identify the same complete original PreparedParent in the assembled source product.
 

@@ -4,9 +4,7 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 

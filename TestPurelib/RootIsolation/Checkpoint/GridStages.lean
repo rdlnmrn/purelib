@@ -5,11 +5,11 @@ import Purelib.Data.List.Control
 import Purelib.System.FilePath
 
 import Purelib.System.IO
+import Init.Control.Except
 
 import Purelib.Data.Json.Codec
 import Purelib.Data.String.Basic
 import scripts.checkpoint.InitialExtraction
-import scripts.checkpoint.RawSubdivision
 import scripts.checkpoint.RootRefinement
 import scripts.checkpoint.RootState
 import scripts.checkpoint.SquareRootFamily
@@ -37,11 +37,9 @@ import Init.System.IOError
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -76,12 +74,20 @@ open Purelib.RootIsolation.Subdivision.Raw.Iteration
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List
 open Purelib.Data.Json (toJson)
 
 public section
 
 namespace CanonicalIsolationCheckpointHarness
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the actual exit codes by exact fixed-width equality. -/
+local instance (priority := high) : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
 
 open IntegrationCheckpoint
 
@@ -134,14 +140,15 @@ open Purelib.Polynomial.Geometry.Grid.ClearGrid
 /-- Calibrate or restore the exact four-entry grid frame cache.
 
 Retain equality to the original constructor and verify that cold replay generates no completed proposals. -/
-@[expose] def child (directory : System.FilePath) (mode : String) : IO Unit := do
+@[expose] def child (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit := do
   let action : RootRefinementCheckpoint.Execution Unit := do
     IO.FS.createDirAll directory
     if mode == "calibrate" then
       saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("grid-canonical.json")))) (snapshot
         (canonicalFrames grid))
       return
-    let control ← RootRefinementCheckpoint.Control.create (mode == "replay")
+    let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay")
       (if mode == "crash" then some 1 else none)
     let restored ← SquareRootFamilyCheckpoint.GridFrames.restore control directory grid
     let linked : {frames // frames = canonicalFrames grid} := ⟨restored.val, by with_unfolding_all exact
@@ -158,7 +165,7 @@ Retain equality to the original constructor and verify that cold replay generate
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"counts-{mode}.json")))) counts
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"grid-{mode}.json")))) actual
   let (result, _) ← RootRefinementCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 end FrameGrid
 
@@ -251,7 +258,7 @@ The retained result carries exact source equality and cold replay must reuse bot
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"counts-{mode}.json")))) counts
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"state-{mode}.json")))) actual
   let (result, _) ← PolynomialInverseCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Report the original coefficient-derived Newton extraction depth. -/
 @[expose] def newtonDepth : IO Unit := do

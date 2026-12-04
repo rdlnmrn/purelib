@@ -13,11 +13,9 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

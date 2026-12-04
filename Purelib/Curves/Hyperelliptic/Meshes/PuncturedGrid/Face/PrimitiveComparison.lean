@@ -6,15 +6,12 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
@@ -32,17 +29,13 @@ import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RootComparison
 public import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -52,7 +45,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Normalization.AlignedInverseRootSeed
@@ -60,7 +52,6 @@ import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 
 open Purelib.Data.Gaussian.Norm
 

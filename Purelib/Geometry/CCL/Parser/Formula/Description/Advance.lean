@@ -22,11 +22,9 @@ import Purelib.Geometry.Projective.Hermitian.Formula.Pullback
 import Purelib.Geometry.Projective.Hermitian.Pullback
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.CCL.Encoding.Parser.Constraint
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

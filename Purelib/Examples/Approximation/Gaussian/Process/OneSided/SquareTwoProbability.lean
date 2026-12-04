@@ -1,11 +1,9 @@
 module
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Process.OneSided
-import Purelib.Data.Gaussian.Field
 
 import Purelib.Approximation.OneSided.Located
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Examples.Measure.Probability.Classification.SquareTwo.WorkedExamples
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

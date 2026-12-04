@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchRemainders
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -200,16 +199,16 @@ private theorem sum_unique {Alpha : Type} {count : Nat} (key : Alpha → Fin cou
   | [], _, found => by obtain ⟨_, member, _⟩ := found; cases member
   | head :: tail, unique, found => by
       by_cases same : key head = index
-      · rw [CellBoundary.sumValues, if_pos same]
+      · rw [CellBoundary.sumValues, ite_eq_left same]
         have tailZero : CellBoundary.sumValues (fun entry => if key entry = index then value else 0) tail
           = 0 := by
           rw [CellBoundary.sumValues_congr _ (fun _ => 0) tail (by
             intro entry member
             have different : key entry ≠ index := fun equal =>
               (List.pairwise_cons.mp unique).1 entry member (same.trans equal.symm)
-            rw [if_neg different]), CellBoundary.sumValues_zero]
+            rw [ite_eq_right different]), CellBoundary.sumValues_zero]
         rw [tailZero, add_zero]
-      · rw [CellBoundary.sumValues, if_neg same, zero_add]
+      · rw [CellBoundary.sumValues, ite_eq_right same, zero_add]
         apply HoleRequestBank.sum_unique key index
           value tail (List.pairwise_cons.mp unique).2
         obtain ⟨entry, member, equal⟩ := found
@@ -244,8 +243,8 @@ theorem physical_sum (requests : HoleRequestBank fixed target) (value
     intro branch _
     by_cases same : branch = hole.index
     · cases same
-      rw [if_pos rfl]
-    · rw [if_neg same, if_neg (Ne.symm same)]
+      rw [ite_eq_left rfl]
+    · rw [ite_eq_right same, ite_eq_right (Ne.symm same)]
   rw [scalar, HoleRequestBank.sum_unique (fun branch => branch)
     hole.index _ ordered.prepared.labels ordered.prepared.unique
     ⟨hole.index, ordered.complete hole.index, rfl⟩]

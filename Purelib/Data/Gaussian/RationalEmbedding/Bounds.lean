@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -10,7 +9,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact integration and finite reading bounds for exponential polynomials

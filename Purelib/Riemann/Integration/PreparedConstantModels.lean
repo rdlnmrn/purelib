@@ -14,7 +14,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Request.Division
 import Purelib.Approximation.Rational.Budget.Quotient
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -85,7 +85,7 @@ open Purelib.Curves.Hyperelliptic
 
 open Purelib.Integration.Polynomial.Gaussian
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 @[expose] public section
 
@@ -167,13 +167,13 @@ private theorem intervalSqLower_le_sq {lower value upper : Coordinate}
     intervalSqLower lower upper <= value ^ 2 := by
   unfold intervalSqLower
   by_cases lowerPositive : 0 < lower
-  · rw [if_pos lowerPositive]
+  · rw [ite_eq_left lowerPositive]
     rw [pow_two, pow_two]
     exact Arithmetic.mul_le_mul_direct lowerLe lowerLe
       lowerPositive.le (lowerPositive.le.trans lowerLe)
-  · rw [if_neg lowerPositive]
+  · rw [ite_eq_right lowerPositive]
     by_cases upperNegative : upper < 0
-    · rw [if_pos upperNegative]
+    · rw [ite_eq_left upperNegative]
       have negOrder : -upper <= -value :=
         Arithmetic.neg_le_neg_direct valueLe
       have negUpperNonnegative : 0 <= -upper := by
@@ -190,7 +190,7 @@ private theorem intervalSqLower_le_sq {lower value upper : Coordinate}
           Arithmetic.mul_le_mul_direct negOrder negOrder
             negUpperNonnegative negValueNonnegative
         _ = value * value := by ring1
-    · rw [if_neg upperNegative]
+    · rw [ite_eq_right upperNegative]
       exact Arithmetic.sq_nonneg_direct value
 
 end
@@ -830,7 +830,7 @@ theorem xLower_sq_le_cachedGeometricDenominatorLower {genus : Nat}
       prepared.cachedGeometricDenominatorLower := by
   unfold cachedGeometricDenominatorLower PreparedConstantModels.boxNormSqLower
   unfold intervalSqLower
-  rw [if_pos positive]
+  rw [ite_eq_left positive]
   exact le_add_of_nonneg_right
     (intervalSqLower_nonnegative
       prepared.cached.preparedOwner.track.initial.box.yLower
@@ -854,7 +854,7 @@ theorem xUpper_sq_le_cachedGeometricDenominatorLower {genus : Nat}
         prepared.cached.preparedOwner.track.initial.box.x_valid
     exact (not_lt_of_ge negative.le) upperPositive
   unfold cachedGeometricDenominatorLower PreparedConstantModels.boxNormSqLower intervalSqLower
-  rw [if_neg lowerNotPositive, if_pos negative]
+  rw [ite_eq_right lowerNotPositive, ite_eq_left negative]
   exact le_add_of_nonneg_right
     (intervalSqLower_nonnegative
       prepared.cached.preparedOwner.track.initial.box.yLower
@@ -876,7 +876,7 @@ theorem two_xLower_sq_le_cachedRootSumLower {genus : Nat}
       0 < 2 * prepared.cached.preparedOwner.track.initial.box.xLower :=
     Arithmetic.mul_pos_direct (by decide) positive
   unfold cachedRootSumLower boxSumNormSqLower intervalSqLower
-  rw [if_pos doubledPositive]
+  rw [ite_eq_left doubledPositive]
   exact le_add_of_nonneg_right
     (intervalSqLower_nonnegative
       (2 * prepared.cached.preparedOwner.track.initial.box.yLower)
@@ -904,8 +904,8 @@ theorem two_xUpper_sq_le_cachedRootSumLower {genus : Nat}
     Arithmetic.mul_neg_of_pos_of_neg_direct
       (by decide) negative
   unfold cachedRootSumLower boxSumNormSqLower intervalSqLower
-  rw [if_neg (not_lt_of_ge doubledLowerNegative.le),
-    if_pos doubledUpperNegative]
+  rw [ite_eq_right (not_lt_of_ge doubledLowerNegative.le),
+    ite_eq_left doubledUpperNegative]
   exact le_add_of_nonneg_right
     (intervalSqLower_nonnegative
       (2 * prepared.cached.preparedOwner.track.initial.box.yLower)
@@ -930,7 +930,7 @@ theorem yLower_sq_le_cachedGeometricDenominatorLower {genus : Nat}
           prepared.cached.preparedOwner.track.initial.box.yUpper =
         prepared.cached.preparedOwner.track.initial.box.yLower ^ 2 := by
     unfold intervalSqLower
-    rw [if_pos positive]
+    rw [ite_eq_left positive]
   rw [imaginaryLower]
   exact le_add_of_nonneg_left
     (intervalSqLower_nonnegative
@@ -962,7 +962,7 @@ theorem yUpper_sq_le_cachedGeometricDenominatorLower {genus : Nat}
           prepared.cached.preparedOwner.track.initial.box.yUpper =
         prepared.cached.preparedOwner.track.initial.box.yUpper ^ 2 := by
     unfold intervalSqLower
-    rw [if_neg lowerNotPositive, if_pos negative]
+    rw [ite_eq_right lowerNotPositive, ite_eq_left negative]
   rw [imaginaryLower]
   exact le_add_of_nonneg_left
     (intervalSqLower_nonnegative
@@ -991,7 +991,7 @@ theorem two_yLower_sq_le_cachedRootSumLower {genus : Nat}
           (2 * prepared.cached.preparedOwner.track.initial.box.yUpper) =
         (2 * prepared.cached.preparedOwner.track.initial.box.yLower) ^ 2 := by
     unfold intervalSqLower
-    rw [if_pos doubledPositive]
+    rw [ite_eq_left doubledPositive]
   rw [imaginaryLower]
   exact le_add_of_nonneg_left
     (intervalSqLower_nonnegative
@@ -1026,8 +1026,8 @@ theorem two_yUpper_sq_le_cachedRootSumLower {genus : Nat}
           (2 * prepared.cached.preparedOwner.track.initial.box.yUpper) =
         (2 * prepared.cached.preparedOwner.track.initial.box.yUpper) ^ 2 := by
     unfold intervalSqLower
-    rw [if_neg (not_lt_of_ge doubledLowerNegative.le),
-      if_pos doubledUpperNegative]
+    rw [ite_eq_right (not_lt_of_ge doubledLowerNegative.le),
+      ite_eq_left doubledUpperNegative]
   rw [imaginaryLower]
   exact le_add_of_nonneg_left
     (intervalSqLower_nonnegative
@@ -2590,6 +2590,29 @@ def baseEquivalent {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     (prepared.coefficient 0 prepared.baseInside)
       (prepared.readingState 0 prepared.baseInside)
 
+open Purelib.Approximation.Gaussian in
+open Purelib.Approximation.Rational in
+/-- Retain the base coefficient sample at an index beyond the canonical reading threshold. -/
+def ofSample {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential)
+    (index : Nat) (later : canonicalIndex prepared ≤ index) : CenterState prepared := by
+  have indexOrder : Process.Sampling.refinementTarget index ≤
+      Process.Sampling.refinementTarget (canonicalIndex prepared) := by
+    unfold Process.Sampling.refinementTarget
+    exact quarterRadius_antitone (by decide) later
+  exact atIndex prepared index (indexOrder.trans_lt
+    (Geometric.Search.firstQuarterBelow_accurate 1 (by decide) 0 prepared.readingTarget
+      prepared.readingTarget_positive))
+
+open Purelib.Approximation.Gaussian in
+/-- The retained sampled coefficient is the witness of the original base name at the same index. -/
+theorem value_ofSample {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential)
+    (index : Nat) (later : canonicalIndex prepared ≤ index) :
+    (ofSample prepared index later).value =
+      (Name.Sampling.approximation (baseNamed prepared)).sample index :=
+  (rfl)
+
 end CenterState
 
 /-! ## Finite box projection bounds -/
@@ -2607,10 +2630,10 @@ theorem signedCoordinateLower_le (coefficient lower value upper : Coordinate)
     (lowerLe : lower <= value) (valueLe : value <= upper) :
     signedCoordinateLower coefficient lower upper <= coefficient * value := by
   by_cases nonnegative : 0 <= coefficient
-  · rw [signedCoordinateLower, if_pos nonnegative]
+  · rw [signedCoordinateLower, ite_eq_left nonnegative]
     exact Arithmetic.mul_le_mul_of_nonneg_left_direct
       lowerLe nonnegative
-  · rw [signedCoordinateLower, if_neg nonnegative]
+  · rw [signedCoordinateLower, ite_eq_right nonnegative]
     have nonpositive : coefficient <= 0 := le_of_not_ge nonnegative
     have negNonnegative : 0 <= -coefficient := by
       have reversed := Arithmetic.neg_le_neg_direct nonpositive
@@ -2658,10 +2681,10 @@ theorem signedQuotientLower_le (numerator denominatorLower denominator
     signedQuotientLower numerator denominatorLower denominatorUpper <=
       numerator / denominator := by
   by_cases numeratorNonnegative : 0 <= numerator
-  · rw [signedQuotientLower, if_pos numeratorNonnegative]
+  · rw [signedQuotientLower, ite_eq_left numeratorNonnegative]
     exact Field.div_le_div_of_nonneg_left_direct
       numeratorNonnegative (denominatorLowerPositive.trans_le lowerLe) upperLe
-  · rw [signedQuotientLower, if_neg numeratorNonnegative]
+  · rw [signedQuotientLower, ite_eq_right numeratorNonnegative]
     have numeratorNonpositive : numerator <= 0 := le_of_not_ge numeratorNonnegative
     have negNumeratorNonnegative : 0 <= -numerator :=
       by
@@ -3093,68 +3116,20 @@ def alignRight {genus : Nat}
         (CenterState.baseEquivalent child))
   let childStart := CenterState.canonicalIndex child
   let comparison := alignedEquivalent.compare 0 childStart target positive
-  let childState := Process.Sampling.stateAt
-    (child.coefficient 0 child.baseInside).name.process
-      (child.readingState 0 child.baseInside) comparison.rightIndex
-  let childCenter : CenterState child :=
-    CenterState.ofState child childState
-      (by
-        intro value possible
-        exact Process.Sampling.stateAt_possible_at_start
-          (child.coefficient 0 child.baseInside).name.process
-            (child.readingState 0 child.baseInside)
-              comparison.rightIndex possible)
-      (by
-        have indexOrder : Process.Sampling.refinementTarget
-            comparison.rightIndex <=
-          Process.Sampling.refinementTarget childStart := by
-          unfold Process.Sampling.refinementTarget
-          exact quarterRadius_antitone
-            (by decide) comparison.right_ge
-        exact
-          ((Process.Sampling.stateAt_accurate
-            (child.coefficient 0 child.baseInside).name.process
-              (child.readingState 0 child.baseInside)
-                comparison.rightIndex).trans_le indexOrder).trans
-            (Geometric.Search.firstQuarterBelow_accurate
-              1 (by decide) 0 child.readingTarget
-                child.readingTarget_positive))
+  let childCenter := CenterState.ofSample child comparison.rightIndex comparison.right_ge
+  let parentLater := parentCenter.laterValue comparison.leftIndex
+  have childRead := CenterState.value_ofSample child comparison.rightIndex comparison.right_ge
+  have readback := congrArg (fun sample : Gaussian => Norm.Basic.normSq (parentLater - sample)) childRead
+  have alignedClose := readback.trans_lt
+    (comparison.close (leftLater := comparison.leftIndex) (rightLater := comparison.rightIndex)
+      (Nat.le_refl _) (Nat.le_refl _))
+  have reverseBound := (Norm.Bounds.normSq_sub_symm childCenter.value parentLater).trans_lt alignedClose
+  have parentTail := parentCenter.laterValue_sub_value_lt comparison.leftIndex
   exact
     { childCenter := childCenter
-      close := by
-        let parentLater := parentCenter.laterValue comparison.leftIndex
-        have alignedClose := comparison.close
-          (Nat.le_refl comparison.leftIndex)
-          (Nat.le_refl comparison.rightIndex)
-        have alignedCloseReverse :
-            Norm.Basic.normSq
-                (childCenter.value - parentLater) < target := by
-          have reverse : childCenter.value - parentLater =
-              -(parentLater - childCenter.value) := by
-            apply Basic.ext <;>
-              simp only [Basic.sub_re,
-                Basic.sub_im,
-                Basic.neg_re,
-                Basic.neg_im] <;> ring1
-          rw [reverse, Norm.Basic.normSq_neg]
-          exact alignedClose
-        have parentTail :=
-          parentCenter.laterValue_sub_value_lt comparison.leftIndex
-        have identity : childCenter.value - parentCenter.value =
-            (childCenter.value - parentLater) +
-              (parentLater - parentCenter.value) := by
-          apply Basic.ext <;>
-            simp only [Basic.sub_re,
-              Basic.sub_im,
-              Basic.add_re,
-              Basic.add_im] <;> ring1
-        rw [identity]
-        exact
-          (Norm.Bounds.normSq_add_le_two _ _).trans_lt
-            (Arithmetic.mul_lt_mul_of_pos_left_direct
-              (by decide)
-              (Arithmetic.add_lt_add_direct
-                alignedCloseReverse parentTail)) }
+      close := (Norm.Bounds.normSq_sub_le_via childCenter.value parentLater parentCenter.value).trans_lt
+        (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
+          (Arithmetic.add_lt_add_direct reverseBound parentTail)) }
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -4286,6 +4261,12 @@ constructive_injectivity TargetedQueryState
 
 namespace TargetedQueryState
 
+section
+
+-- Keep the exact sampled state folded while checking its retained certificates.
+attribute [local irreducible] Purelib.Approximation.Gaussian.Process.Sampling.stateAt
+
+set_option cleanup.letToHave false in
 open Purelib.Approximation.Gaussian in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
@@ -4324,6 +4305,8 @@ def atTarget {genus : Nat} {curve : Basic.HyperellipticCurve genus}
                 (prepared.readingState fraction inside) index possible
           radius_lt := stateAccurate.trans_le (Basic.min_le_right _ _) }
       radius_lt_target := stateAccurate.trans_le (Basic.min_le_left _ _) }
+
+end
 
 end TargetedQueryState
 
@@ -4579,103 +4562,27 @@ def alignQueryRight {genus : Nat}
         (CenterState.baseEquivalent child))
   let childStart := CenterState.canonicalIndex child
   let comparison := alignedEquivalent.compare 0 childStart target positive
-  let childState := Process.Sampling.stateAt
-    (child.coefficient 0 child.baseInside).name.process
-      (child.readingState 0 child.baseInside) comparison.rightIndex
-  let childCenter : CenterState child :=
-    CenterState.ofState child childState
-      (by
-        intro value possible
-        exact Process.Sampling.stateAt_possible_at_start
-          (child.coefficient 0 child.baseInside).name.process
-            (child.readingState 0 child.baseInside)
-              comparison.rightIndex possible)
-      (by
-        have indexOrder : Process.Sampling.refinementTarget
-            comparison.rightIndex <=
-          Process.Sampling.refinementTarget childStart := by
-          unfold Process.Sampling.refinementTarget
-          exact quarterRadius_antitone
-            (by decide) comparison.right_ge
-        exact
-          ((Process.Sampling.stateAt_accurate
-            (child.coefficient 0 child.baseInside).name.process
-              (child.readingState 0 child.baseInside)
-                comparison.rightIndex).trans_le indexOrder).trans
-            (Geometric.Search.firstQuarterBelow_accurate
-              1 (by decide) 0 child.readingTarget
-                child.readingTarget_positive))
+  let childCenter := CenterState.ofSample child comparison.rightIndex comparison.right_ge
+  let queryLater := query.laterValue comparison.leftIndex
+  have childRead := CenterState.value_ofSample child comparison.rightIndex comparison.right_ge
+  have readback := congrArg (fun sample : Gaussian => Norm.Basic.normSq (queryLater - sample)) childRead
+  have alignedClose := readback.trans_lt
+    (comparison.close (leftLater := comparison.leftIndex) (rightLater := comparison.rightIndex)
+      (Nat.le_refl _) (Nat.le_refl _))
+  have reverseBound := (Norm.Bounds.normSq_sub_symm childCenter.value queryLater).trans_lt alignedClose
+  have through := Norm.Bounds.normSq_sub_le_via childCenter.value queryLater query.value
+  have queryRadius := query.laterValue_sub_value_le_radius comparison.leftIndex
+  have queryTail := query.laterValue_sub_value_lt comparison.leftIndex
   exact
     { childCenter := childCenter
-      close_radius := by
-        let queryLater := query.laterValue comparison.leftIndex
-        have alignedClose := comparison.close
-          (Nat.le_refl comparison.leftIndex)
-          (Nat.le_refl comparison.rightIndex)
-        have alignedCloseReverse :
-            Norm.Basic.normSq
-                (childCenter.value - queryLater) < target := by
-          have reverse : childCenter.value - queryLater =
-              -(queryLater - childCenter.value) := by
-            apply Basic.ext <;>
-              simp only [Basic.sub_re,
-                Basic.sub_im,
-                Basic.neg_re,
-                Basic.neg_im] <;> ring1
-          rw [reverse, Norm.Basic.normSq_neg]
-          exact alignedClose
-        have queryTail := query.laterValue_sub_value_le_radius
-          comparison.leftIndex
-        have identity : childCenter.value - query.value =
-            (childCenter.value - queryLater) +
-              (queryLater - query.value) := by
-          apply Basic.ext <;>
-            simp only [Basic.sub_re,
-              Basic.sub_im,
-              Basic.add_re,
-              Basic.add_im] <;> ring1
-        rw [identity]
-        exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt
-          (Arithmetic.mul_lt_mul_of_pos_left_direct
-            (by decide)
-            ((Arithmetic.add_lt_add_right_direct
-              alignedCloseReverse
-                (Norm.Basic.normSq
-                  (queryLater - query.value))).trans_le
-              (add_le_add le_rfl queryTail)))
-      close := by
-        let queryLater := query.laterValue comparison.leftIndex
-        have alignedClose := comparison.close
-          (Nat.le_refl comparison.leftIndex)
-          (Nat.le_refl comparison.rightIndex)
-        have alignedCloseReverse :
-            Norm.Basic.normSq
-                (childCenter.value - queryLater) < target := by
-          have reverse : childCenter.value - queryLater =
-              -(queryLater - childCenter.value) := by
-            apply Basic.ext <;>
-              simp only [Basic.sub_re,
-                Basic.sub_im,
-                Basic.neg_re,
-                Basic.neg_im] <;> ring1
-          rw [reverse, Norm.Basic.normSq_neg]
-          exact alignedClose
-        have queryTail := query.laterValue_sub_value_lt comparison.leftIndex
-        have identity : childCenter.value - query.value =
-            (childCenter.value - queryLater) +
-              (queryLater - query.value) := by
-          apply Basic.ext <;>
-            simp only [Basic.sub_re,
-              Basic.sub_im,
-              Basic.add_re,
-              Basic.add_im] <;> ring1
-        rw [identity]
-        exact
-          (Norm.Bounds.normSq_add_le_two _ _).trans_lt
-            (Arithmetic.mul_lt_mul_of_pos_left_direct
-              (by decide)
-              (Arithmetic.add_lt_add_direct
-                alignedCloseReverse queryTail)) }
+      close_radius := through.trans_lt
+        (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
+          ((Arithmetic.add_lt_add_right_direct reverseBound
+            (Norm.Basic.normSq (queryLater - query.value))).trans_le
+              (add_le_add le_rfl queryRadius)))
+      close := through.trans_lt
+        (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
+          (Arithmetic.add_lt_add_direct reverseBound queryTail)) }
 
 open Purelib.Approximation.Gaussian in
 /-- Select the child center aligned to the retained query using the parent's model allowance as tolerance. -/
@@ -4987,15 +4894,6 @@ def centeredBallIntegralRealDyadicLower
   centeredBallIntegralProjectionDyadicLower center
     prepared.integralDisplacement
 
-/-- Read the center-specific dyadic lower bound on the negated original displacement. -/
-def centeredBallNegatedIntegralRealDyadicLower
-    {genus : Nat} {curve : Basic.HyperellipticCurve genus}
-    {differential : Basic.Differential genus}
-    {prepared : PreparedEdge curve differential}
-    (center : CenterState prepared) : Coordinate :=
-  centeredBallIntegralProjectionDyadicLower center
-    (-prepared.integralDisplacement)
-
 /-- Read the center-specific dyadic lower bound on the displacement projected in a supplied Gaussian direction. -/
 def centeredBallDirectionalIntegralDyadicLower
     {genus : Nat} {curve : Basic.HyperellipticCurve genus}
@@ -5102,31 +5000,6 @@ theorem centeredBallIntegralRealDyadicLower_le
     center exponentZero, CenterState.mul_one_div_re]
   exact centeredBallIntegralProjectionDyadicLower_le_quotient center
     prepared.integralDisplacement
-
-open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
-/-- For exponent zero, the center-specific negative-displacement bound is below the negative real integral sample. -/
-theorem centeredBallNegatedIntegralRealDyadicLower_le
-    {genus : Nat} {curve : Basic.HyperellipticCurve genus}
-    {differential : Basic.Differential genus}
-    {prepared : PreparedEdge curve differential}
-    (center : CenterState prepared) (exponentZero : differential.exponent = 0) :
-    centeredBallNegatedIntegralRealDyadicLower center <=
-      -(prepared.centeredModel center).integralSample.re := by
-  rw [centeredModel_integralSample_eq_mul_one_div_denominator_of_exponent_zero
-    center exponentZero, CenterState.mul_one_div_re]
-  change centeredBallNegatedIntegralRealDyadicLower center <=
-    -((prepared.integralDisplacement.re * center.denominator.re +
-      prepared.integralDisplacement.im * center.denominator.im) /
-        Norm.Basic.normSq center.denominator)
-  have bound := centeredBallIntegralProjectionDyadicLower_le_quotient
-    center (-prepared.integralDisplacement)
-  convert bound using 1
-  · rfl
-  · simp only [Basic.neg_re,
-      Basic.neg_im,
-      Fraction.Field.div_eq_mul_inv_direct]
-    ring1
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
@@ -5955,8 +5828,9 @@ theorem displacementSum_comparison {genus : Nat}
           child.model.displacement +
             Basic.PathModel.displacementSum
               (remaining.map model)
-      rw [displacementSum_comparison remaining]
-      rfl
+      exact congrArg₂ (fun left right : Gaussian => left + right)
+        (Basic.PathModel.comparisonCell_displacement _ _)
+        (displacementSum_comparison remaining)
 
 /-- Certify the original child block against its retained parent using exact total-displacement equality.
 

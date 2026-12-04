@@ -19,7 +19,6 @@ public import Purelib.Topology.Mesh.CornerWalks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
 import Purelib.Riemann.Meshes.GridLiftedTriangleStars
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
 import Purelib.Polynomial.Geometry.Grid.Axis.Full
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -34,10 +33,8 @@ import Init.Data.List.OfFn
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Topology.Polygon.Stokes
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 

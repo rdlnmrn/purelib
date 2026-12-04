@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 
 public import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

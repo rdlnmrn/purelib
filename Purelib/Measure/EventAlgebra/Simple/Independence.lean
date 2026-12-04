@@ -11,7 +11,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Measure.Distribution.Moments.Covariance
 import Purelib.Data.Rat.Fraction.Arithmetic
 
-@[expose] public section
+public section
 
 /-!
 # Independent finite simple observables

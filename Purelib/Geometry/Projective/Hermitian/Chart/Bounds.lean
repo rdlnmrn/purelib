@@ -22,10 +22,8 @@ import Purelib.RationalFunctions.Curve.Projective.Basic
 import Purelib.RationalFunctions.Curve.Projective.Bounds
 public import Purelib.RationalFunctions.Curve.Projective.Clearance
 public import Purelib.RationalFunctions.Curve.Substitution
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic

@@ -81,7 +81,7 @@ theorem example_25_1_direct_reading_certificates :
         (⟨4, 5⟩ : Purelib.Geometry.Plane.Point K) ⟨1, 1⟩ ⟨3, -1⟩ 196 925 ∧
       Cleared.MatchesSectorSpread
         (⟨4, 5⟩ : Purelib.Geometry.Plane.Point K) ⟨1, 1⟩ ⟨5, 2⟩ 169 250 := by
-  letI : SubNegZeroMonoid K := Group.Negation.subNegZeroMonoid
+  let : SubNegZeroMonoid K := Group.Negation.subNegZeroMonoid
   unfold Cleared.MatchesSectorSpread Cleared.sectorSpreadNumerator Quadrance.quadrance
   constructor
   · ring1

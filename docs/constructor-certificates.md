@@ -63,11 +63,10 @@ regressions cover dependent and indexed claims, private and rooted owners,
 opacity, universe scopes, dictionaries, named arguments, original field domains,
 polymorphic functions, empty APIs and failed-family rollback. Lean kernel checks
 and the normal authoritative axiom audit establish the generated mathematical
-proofs and their complete transitive dependencies. Full build, axiom and nanoda
+proofs and their complete transitive dependencies. Full build, axiom and independent proof
 checks verify the complete project and configured script owners.
 
 The generator is an untrusted producer. Its independent internal helpers need
 not be axiom-free or satisfy the mathematical construction policy. The emitted
 certificates, their intended types and their complete retained proof dependencies
-must satisfy that policy. `--all-helpers` remains available as an optional
-diagnostic; producer axiom-freedom is not an acceptance requirement.
+must satisfy that policy.

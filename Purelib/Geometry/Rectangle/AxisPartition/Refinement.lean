@@ -2,7 +2,6 @@ module
 
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitionRestriction
-import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 

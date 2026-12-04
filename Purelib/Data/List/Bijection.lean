@@ -2,6 +2,7 @@ module
 
 import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup
+import Purelib.Data.List.Permutation
 -- Retain the existing field API re-export for list-bijection clients.
 public import Purelib.Algebra.Field.ExplicitField
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -69,6 +70,30 @@ private theorem nodup_map_of_injective_on
           exact injectiveOn left (List.mem_cons_of_mem head leftMember)
             right (List.mem_cons_of_mem head rightMember) equal
         · exact (List.pairwise_cons.mp valuesNodup).2
+
+/-- A retained bijection permutes the mapped original occurrence list onto its actual target list.
+
+Both occurrence lists are duplicate-free. The original inverse and
+membership laws identify their displayed members and exclude repeated
+images, preserving each nominal source occurrence through the same map.
+-/
+theorem map_forward_perm {Alpha Beta : Type*} {source : List Alpha} {target : List Beta}
+    (bijection : ListBijection source target) (sourceNodup : source.Nodup) (targetNodup : target.Nodup) :
+    List.Perm (source.map bijection.forward) target := by
+  apply Permutation.of_nodup_mem_iff
+    (nodup_map_of_injective_on bijection.forward (by
+      intro first firstMember last lastMember equal
+      exact (bijection.backward_forward first firstMember).symm.trans
+        ((congrArg bijection.backward equal).trans (bijection.backward_forward last lastMember))) sourceNodup)
+    targetNodup
+  intro value
+  constructor
+  · intro member
+    obtain ⟨original, originalMember, equal⟩ := Map.mem_map.mp member
+    exact equal ▸ bijection.forward_mem original originalMember
+  · intro member
+    exact Map.mem_map.mpr ⟨bijection.backward value, bijection.backward_mem value member,
+      bijection.forward_backward value member⟩
 
 /-- A retained bijection between two duplicate-free lists identifies their lengths.
 

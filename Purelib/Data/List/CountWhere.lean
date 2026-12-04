@@ -5,7 +5,6 @@ import Purelib.Data.List.Filter
 import Purelib.Data.List.FilterMap
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Fold
-import Mathlib.Algebra.Group.Nat.Defs
 
 /-! Boolean occurrence counts and their structural finite-list certificates. -/
 
@@ -152,12 +151,12 @@ public theorem listCountWhere_eq_foldr_indicators {Alpha : Type*}
       rw [Filter.filter_cons, List.map_cons, List.foldr_cons]
       cases accepted : predicate head with
       | false =>
-          rw [if_neg (by decide : ¬ (false = true)),
-            if_neg (by decide : ¬ (false = true))]
+          rw [ite_eq_right (by decide : ¬ (false = true)),
+            ite_eq_right (by decide : ¬ (false = true))]
           exact inductionHypothesis.trans
             (Nat.zero_add _).symm
       | true =>
-          rw [if_pos rfl, if_pos rfl, List.length_cons]
+          rw [ite_eq_left rfl, ite_eq_left rfl, List.length_cons]
           calc
             (tail.filter predicate).length + 1 =
                 1 + (tail.filter predicate).length := Nat.add_comm _ _
@@ -178,10 +177,10 @@ private theorem listCountWhere_cons {Alpha : Type*}
   rw [Filter.filter_cons]
   cases predicate head with
   | false =>
-      rw [if_neg (by decide : ¬ (false = true)),
-        if_neg (by decide : ¬ (false = true)), Nat.zero_add]
+      rw [ite_eq_right (by decide : ¬ (false = true)),
+        ite_eq_right (by decide : ¬ (false = true)), Nat.zero_add]
   | true =>
-      rw [if_pos rfl, if_pos rfl, List.length_cons]
+      rw [ite_eq_left rfl, ite_eq_left rfl, List.length_cons]
       exact Nat.add_comm _ _
 
 /-- Interchange the two finite counting orders for a Boolean predicate on a Cartesian
@@ -242,7 +241,7 @@ public theorem listCountWhere_eq_one_of_eq_target {Alpha : Type*}
     (valuesNodup : values.Nodup) (target : Alpha) (targetMember : target ∈ values) :
     (letI : DecidableEq Alpha := eqDecidable
      listCountWhere values fun value => decide (value = target)) = 1 := by
-  letI : DecidableEq Alpha := eqDecidable
+  let : DecidableEq Alpha := eqDecidable
   induction values with
   | nil => nomatch targetMember
   | cons head tail inductionHypothesis =>
@@ -253,7 +252,7 @@ public theorem listCountWhere_eq_one_of_eq_target {Alpha : Type*}
             apply (List.pairwise_cons.mp valuesNodup).1 target member
             exact equal
           rw [listCountWhere_cons]
-          rw [decide_eq_true equal, if_pos rfl]
+          rw [decide_eq_true equal, ite_eq_left rfl]
           have tailZero := listCountWhere_eq_zero_of_reject tail
             (fun value => decide (value = target)) (by
               intro value member
@@ -264,7 +263,7 @@ public theorem listCountWhere_eq_one_of_eq_target {Alpha : Type*}
       | isFalse different =>
           rw [listCountWhere_cons]
           rw [decide_eq_false different]
-          rw [if_neg (by intro impossible; nomatch impossible), Nat.zero_add]
+          rw [ite_eq_right (by intro impossible; nomatch impossible), Nat.zero_add]
           apply inductionHypothesis (List.pairwise_cons.mp valuesNodup).2
           cases targetMember with
           | head => exact False.elim (different rfl)

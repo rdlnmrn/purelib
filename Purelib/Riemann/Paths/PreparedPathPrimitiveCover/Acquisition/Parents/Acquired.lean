@@ -2,8 +2,8 @@ module
 
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
 public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore.CenterStates
-import Purelib.Data.List.Membership
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual retained paid centers at the identical acquired-subdivision index
 
 The original Parents cache owns its selected centers above the stored trace.
@@ -19,7 +19,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

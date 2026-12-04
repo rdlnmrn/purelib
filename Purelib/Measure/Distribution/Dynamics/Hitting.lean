@@ -2,9 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Dynamics.Invariant
 import Purelib.Measure.Event.Family
 import Purelib.Measure.Event.Orbit
@@ -26,7 +24,7 @@ supplied natural numbers; no infinite orbit, limiting average, recurrence
 principle, or completed measurable space is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 namespace Distribution

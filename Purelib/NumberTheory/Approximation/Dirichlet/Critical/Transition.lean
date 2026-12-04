@@ -13,7 +13,6 @@ import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Parameter
 import Purelib.NumberTheory.Pell.FiniteBranch
 
 import Purelib.Data.GaussianInt.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

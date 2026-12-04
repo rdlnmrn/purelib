@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Fraction.Field
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -99,6 +98,72 @@ theorem square_lt_target_of_gap_lt {value target : Fraction.Rational}
   exact firstStep.trans_lt
     (secondStep.trans (by
       simpa only [pow_two] using gapTarget_sq_lt_target targetPositive))
+
+/-- A positive floor and finite nonnegative weight choose one rational budget for each of two errors.
+
+Both errors may come from independent finite requests. Their normalized
+sum has weighted square below the original target; no square-root value,
+completed limit or physical-width request is used by this construction.
+-/
+def pairTarget (floor weight target : Fraction.Rational) : Fraction.Rational :=
+  (floor / 2) * gapTarget (target / (weight + 1))
+
+/-- The paired budget retains its exact original scalar construction. -/
+theorem pairTarget_original (floor weight target : Fraction.Rational) :
+    pairTarget floor weight target = (floor / 2) * gapTarget (target / (weight + 1)) := by
+  rfl
+
+/-- Genuine positive floor/target and nonnegative weight give a positive request for each error. -/
+theorem pairTarget_pos {floor weight target : Fraction.Rational}
+    (floorPositive : 0 < floor) (weightNonnegative : 0 ≤ weight) (targetPositive : 0 < target) :
+    0 < pairTarget floor weight target :=
+  Arithmetic.mul_pos_direct (Field.div_pos_direct floorPositive (by decide))
+    (gapTarget_pos (Field.div_pos_direct targetPositive
+      (Arithmetic.add_pos_of_nonneg_of_pos_direct weightNonnegative (by decide))))
+
+/-- The two actual nonnegative errors pay their normalized weighted square at the genuine requested tolerance.
+
+Each separate error is bounded by the same explicit rational request.
+The exact gap-square law and the retained positive floor derive the
+payment even when the weight is zero; no desired coefficient or output
+comparison is an input.
+-/
+theorem pairTarget_paid {floor weight target first last : Fraction.Rational}
+    (floorPositive : 0 < floor) (weightNonnegative : 0 ≤ weight) (targetPositive : 0 < target)
+    (firstNonnegative : 0 ≤ first) (lastNonnegative : 0 ≤ last)
+    (firstPaid : first ≤ pairTarget floor weight target) (lastPaid : last ≤ pairTarget floor weight target) :
+    ((first + last) / floor) ^ 2 * weight < target := by
+  let allocated := target / (weight + 1)
+  have denominatorPositive : 0 < weight + 1 :=
+    Arithmetic.add_pos_of_nonneg_of_pos_direct weightNonnegative (by decide)
+  have allocatedPositive : 0 < allocated := Field.div_pos_direct targetPositive denominatorPositive
+  have limitReading : pairTarget floor weight target + pairTarget floor weight target =
+      gapTarget allocated * floor := by
+    have half : floor / 2 + floor / 2 = floor := by
+      calc
+        _ = (floor / 2) * 2 := by ring1
+        _ = floor := Fraction.Field.div_mul_cancel_of_ne floor 2 (by decide)
+    change (floor / 2) * gapTarget allocated + (floor / 2) * gapTarget allocated = gapTarget allocated * floor
+    calc
+      _ = (floor / 2 + floor / 2) * gapTarget allocated := by ring1
+      _ = floor * gapTarget allocated := congrArg (fun value => value * gapTarget allocated) half
+      _ = _ := Fraction.mul_comm _ _
+  have sumPaid := (Arithmetic.add_le_add_direct firstPaid lastPaid).trans_eq limitReading
+  have ratioPaid : (first + last) / floor ≤ gapTarget allocated := (Field.div_le_iff_pos floorPositive).mpr sumPaid
+  have sumNonnegative : 0 ≤ first + last :=
+    (show (0 : Fraction.Rational) = 0 + 0 by ring1).trans_le
+      (Arithmetic.add_le_add_direct firstNonnegative lastNonnegative)
+  have ratioNonnegative := Field.div_nonneg_direct sumNonnegative floorPositive.le
+  have squarePaid := (Arithmetic.pow_le_pow_direct ratioNonnegative ratioPaid 2).trans
+    (gapTarget_sq_lt_target allocatedPositive).le
+  have weighted := Arithmetic.mul_le_mul_of_nonneg_right_direct squarePaid weightNonnegative
+  have margin : weight < weight + 1 :=
+    (show weight = weight + 0 by ring1).trans_lt
+      (Arithmetic.add_lt_add_left_direct (by decide : (0 : Fraction.Rational) < 1) weight)
+  have terminal := Arithmetic.mul_lt_mul_of_pos_left_direct allocatedPositive margin
+  have reading : allocated * (weight + 1) = target :=
+    Fraction.Field.div_mul_cancel_of_ne target (weight + 1) denominatorPositive.ne'
+  exact weighted.trans_lt (terminal.trans_eq reading)
 
 end Purelib.Approximation.Rational.Request.Square
 

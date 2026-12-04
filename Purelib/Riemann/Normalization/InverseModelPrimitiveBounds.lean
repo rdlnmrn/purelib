@@ -8,7 +8,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Riemann.Normalization.InverseModelDerivativeBounds

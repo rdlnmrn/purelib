@@ -441,57 +441,211 @@ theorem boostVelocity_add (left right : K)
       _ = _ := by rw [leftCancel, rightCancel]; unfold denominator leftDenominator rightDenominator; ring1
   exact ExplicitField.eq_of_mul_eq_mul_right commonNonzero (leftReading.trans rightReading.symm)
 
-/-- The original Lorentz anchor product is associative when both groupings and all three input caps exist.
+/-- Homogeneous scalar part of the Lorentz anchor product `(s₁, v₁) * (s₂, v₂)`. -/
+private def homogeneousAnchorProductScalar (leftScalar : K) (leftVector : Vector3 K)
+    (rightScalar : K) (rightVector : Vector3 K) : K :=
+  leftScalar * rightScalar - (Form.lorentz oneNonzero).bilinear leftVector rightVector
 
-The four product certificates retain both intermediate anchors and both
-outer domains. Each grouping reads back the same ordered composition of
-the three original cap rotations, whose anchor is unique.
+/-- Homogeneous vector part of the Lorentz anchor product `(s₁, v₁) * (s₂, v₂)`. -/
+private def homogeneousAnchorProductVector (leftScalar : K) (leftVector : Vector3 K)
+    (rightScalar : K) (rightVector : Vector3 K) : Vector3 K :=
+  Vector3.sub (Vector3.add (Vector3.scale rightScalar leftVector) (Vector3.scale leftScalar rightVector))
+    (Lorentz.cross oneNonzero leftVector rightVector)
+
+/-- Scaling the left homogeneous pair scales the Lorentz product scalar by the same factor. -/
+private theorem homogeneousAnchorProductScalar_scale_left (factor : K)
+    (leftScalar : K) (leftVector : Vector3 K) (rightScalar : K) (rightVector : Vector3 K) :
+    homogeneousAnchorProductScalar oneNonzero (factor * leftScalar) (Vector3.scale factor leftVector)
+        rightScalar rightVector =
+      factor * homogeneousAnchorProductScalar oneNonzero leftScalar leftVector rightScalar rightVector := by
+  unfold homogeneousAnchorProductScalar
+  rw [Form.bilinear_scale_left]
+  ring1
+
+/-- Scaling the right homogeneous pair scales the Lorentz product scalar by the same factor. -/
+private theorem homogeneousAnchorProductScalar_scale_right (factor : K)
+    (leftScalar : K) (leftVector : Vector3 K) (rightScalar : K) (rightVector : Vector3 K) :
+    homogeneousAnchorProductScalar oneNonzero leftScalar leftVector
+        (factor * rightScalar) (Vector3.scale factor rightVector) =
+      factor * homogeneousAnchorProductScalar oneNonzero leftScalar leftVector rightScalar rightVector := by
+  unfold homogeneousAnchorProductScalar
+  rw [Form.bilinear_scale_right]
+  ring1
+
+/-- Scaling the left homogeneous pair scales the Lorentz product vector by the same factor. -/
+private theorem homogeneousAnchorProductVector_scale_left (factor : K)
+    (leftScalar : K) (leftVector : Vector3 K) (rightScalar : K) (rightVector : Vector3 K) :
+    homogeneousAnchorProductVector oneNonzero (factor * leftScalar) (Vector3.scale factor leftVector)
+        rightScalar rightVector =
+      Vector3.scale factor
+        (homogeneousAnchorProductVector oneNonzero leftScalar leftVector rightScalar rightVector) := by
+  unfold homogeneousAnchorProductVector
+  rw [Lorentz.cross_coordinates, Lorentz.cross_coordinates]
+  ext <;> unfold Vector3.sub Vector3.add Vector3.scale <;> ring1
+
+/-- Scaling the right homogeneous pair scales the Lorentz product vector by the same factor. -/
+private theorem homogeneousAnchorProductVector_scale_right (factor : K)
+    (leftScalar : K) (leftVector : Vector3 K) (rightScalar : K) (rightVector : Vector3 K) :
+    homogeneousAnchorProductVector oneNonzero leftScalar leftVector
+        (factor * rightScalar) (Vector3.scale factor rightVector) =
+      Vector3.scale factor
+        (homogeneousAnchorProductVector oneNonzero leftScalar leftVector rightScalar rightVector) := by
+  unfold homogeneousAnchorProductVector
+  rw [Lorentz.cross_coordinates, Lorentz.cross_coordinates]
+  ext <;> unfold Vector3.sub Vector3.add Vector3.scale <;> ring1
+
+/-- Left-nested affine Lorentz product expressed directly in homogeneous coordinates. -/
+private theorem nestedAnchorProduct_left_normalized (first second third : Vector3 K)
+    (firstSecondDefined : anchorProductDenominator oneNonzero first second ≠ 0)
+    (leftDefined : anchorProductDenominator oneNonzero
+      (anchorProduct oneNonzero first second firstSecondDefined) third ≠ 0) :
+    anchorProduct oneNonzero (anchorProduct oneNonzero first second firstSecondDefined) third leftDefined =
+      Vector3.scale
+        (homogeneousAnchorProductScalar oneNonzero
+          (anchorProductDenominator oneNonzero first second)
+          (anchorProductNumerator oneNonzero first second) 1 third)⁻¹
+        (homogeneousAnchorProductVector oneNonzero
+          (anchorProductDenominator oneNonzero first second)
+          (anchorProductNumerator oneNonzero first second) 1 third) := by
+  let denom := anchorProductDenominator oneNonzero first second
+  let numer := anchorProductNumerator oneNonzero first second
+  have hDenom : anchorProductDenominator oneNonzero (Vector3.scale denom⁻¹ numer) third =
+      denom⁻¹ * homogeneousAnchorProductScalar oneNonzero denom numer 1 third := by
+    have h1 := homogeneousAnchorProductScalar_scale_left oneNonzero denom⁻¹ denom numer 1 third
+    rw [mul_comm denom⁻¹ denom, ExplicitField.mul_inv_cancel denom firstSecondDefined] at h1
+    simpa [anchorProductDenominator, homogeneousAnchorProductScalar] using h1
+  have hNumer : anchorProductNumerator oneNonzero (Vector3.scale denom⁻¹ numer) third =
+      Vector3.scale denom⁻¹ (homogeneousAnchorProductVector oneNonzero denom numer 1 third) := by
+    have h1 := homogeneousAnchorProductVector_scale_left oneNonzero denom⁻¹ denom numer 1 third
+    rw [mul_comm denom⁻¹ denom, ExplicitField.mul_inv_cancel denom firstSecondDefined] at h1
+    have h1' : anchorProductNumerator oneNonzero (Vector3.scale denom⁻¹ numer) third =
+        homogeneousAnchorProductVector oneNonzero 1 (Vector3.scale denom⁻¹ numer) 1 third := by
+      unfold anchorProductNumerator homogeneousAnchorProductVector
+      ext <;> unfold Vector3.sub Vector3.add Vector3.scale <;> ring1
+    exact h1'.trans h1
+  have hHomNonzero : homogeneousAnchorProductScalar oneNonzero denom numer 1 third ≠ 0 := by
+    intro hZero
+    apply leftDefined
+    change anchorProductDenominator oneNonzero (Vector3.scale denom⁻¹ numer) third = 0
+    rw [hDenom, hZero, mul_zero]
+  unfold anchorProduct
+  change Vector3.scale (anchorProductDenominator oneNonzero (Vector3.scale denom⁻¹ numer) third)⁻¹
+      (anchorProductNumerator oneNonzero (Vector3.scale denom⁻¹ numer) third) = _
+  rw [hDenom, hNumer]
+  have hInv : (denom⁻¹ * homogeneousAnchorProductScalar oneNonzero denom numer 1 third)⁻¹ * denom⁻¹ =
+      (homogeneousAnchorProductScalar oneNonzero denom numer 1 third)⁻¹ := by
+    let s := homogeneousAnchorProductScalar oneNonzero denom numer 1 third
+    have hProdNe : denom⁻¹ * s ≠ 0 :=
+      ExplicitField.mul_ne_zero (ExplicitField.inv_ne_zero firstSecondDefined) hHomNonzero
+    have hFactorNe : denom * (denom⁻¹ * s) ≠ 0 :=
+      ExplicitField.mul_ne_zero firstSecondDefined hProdNe
+    apply ExplicitField.eq_of_mul_eq_mul_right hFactorNe
+    calc
+      ((denom⁻¹ * s)⁻¹ * denom⁻¹) * (denom * (denom⁻¹ * s))
+          = ((denom⁻¹ * s) * (denom⁻¹ * s)⁻¹) * (denom * denom⁻¹) := by ring1
+      _ = 1 * 1 := by
+          rw [ExplicitField.mul_inv_cancel _ hProdNe, ExplicitField.mul_inv_cancel _ firstSecondDefined]
+      _ = (s * s⁻¹) * (denom * denom⁻¹) := by
+          rw [ExplicitField.mul_inv_cancel _ hHomNonzero, ExplicitField.mul_inv_cancel _ firstSecondDefined]
+      _ = s⁻¹ * (denom * (denom⁻¹ * s)) := by ring1
+  ext <;> unfold Vector3.scale <;> dsimp only <;> rw [← mul_assoc, hInv]
+
+/-- Right-nested affine Lorentz product expressed directly in homogeneous coordinates. -/
+private theorem nestedAnchorProduct_right_normalized (first second third : Vector3 K)
+    (secondThirdDefined : anchorProductDenominator oneNonzero second third ≠ 0)
+    (rightDefined : anchorProductDenominator oneNonzero first
+      (anchorProduct oneNonzero second third secondThirdDefined) ≠ 0) :
+    anchorProduct oneNonzero first (anchorProduct oneNonzero second third secondThirdDefined) rightDefined =
+      Vector3.scale
+        (homogeneousAnchorProductScalar oneNonzero 1 first
+          (anchorProductDenominator oneNonzero second third)
+          (anchorProductNumerator oneNonzero second third))⁻¹
+        (homogeneousAnchorProductVector oneNonzero 1 first
+          (anchorProductDenominator oneNonzero second third)
+          (anchorProductNumerator oneNonzero second third)) := by
+  let denom := anchorProductDenominator oneNonzero second third
+  let numer := anchorProductNumerator oneNonzero second third
+  have hDenom : anchorProductDenominator oneNonzero first (Vector3.scale denom⁻¹ numer) =
+      denom⁻¹ * homogeneousAnchorProductScalar oneNonzero 1 first denom numer := by
+    have h1 := homogeneousAnchorProductScalar_scale_right oneNonzero denom⁻¹ 1 first denom numer
+    rw [mul_comm denom⁻¹ denom, ExplicitField.mul_inv_cancel denom secondThirdDefined] at h1
+    simpa [anchorProductDenominator, homogeneousAnchorProductScalar] using h1
+  have hNumer : anchorProductNumerator oneNonzero first (Vector3.scale denom⁻¹ numer) =
+      Vector3.scale denom⁻¹ (homogeneousAnchorProductVector oneNonzero 1 first denom numer) := by
+    have h1 := homogeneousAnchorProductVector_scale_right oneNonzero denom⁻¹ 1 first denom numer
+    rw [mul_comm denom⁻¹ denom, ExplicitField.mul_inv_cancel denom secondThirdDefined] at h1
+    have h1' : anchorProductNumerator oneNonzero first (Vector3.scale denom⁻¹ numer) =
+        homogeneousAnchorProductVector oneNonzero 1 first 1 (Vector3.scale denom⁻¹ numer) := by
+      unfold anchorProductNumerator homogeneousAnchorProductVector
+      ext <;> unfold Vector3.sub Vector3.add Vector3.scale <;> ring1
+    exact h1'.trans h1
+  have hHomNonzero : homogeneousAnchorProductScalar oneNonzero 1 first denom numer ≠ 0 := by
+    intro hZero
+    apply rightDefined
+    change anchorProductDenominator oneNonzero first (Vector3.scale denom⁻¹ numer) = 0
+    rw [hDenom, hZero, mul_zero]
+  unfold anchorProduct
+  change Vector3.scale (anchorProductDenominator oneNonzero first (Vector3.scale denom⁻¹ numer))⁻¹
+      (anchorProductNumerator oneNonzero first (Vector3.scale denom⁻¹ numer)) = _
+  rw [hDenom, hNumer]
+  have hInv : (denom⁻¹ * homogeneousAnchorProductScalar oneNonzero 1 first denom numer)⁻¹ * denom⁻¹ =
+      (homogeneousAnchorProductScalar oneNonzero 1 first denom numer)⁻¹ := by
+    let s := homogeneousAnchorProductScalar oneNonzero 1 first denom numer
+    have hProdNe : denom⁻¹ * s ≠ 0 :=
+      ExplicitField.mul_ne_zero (ExplicitField.inv_ne_zero secondThirdDefined) hHomNonzero
+    have hFactorNe : denom * (denom⁻¹ * s) ≠ 0 :=
+      ExplicitField.mul_ne_zero secondThirdDefined hProdNe
+    apply ExplicitField.eq_of_mul_eq_mul_right hFactorNe
+    calc
+      ((denom⁻¹ * s)⁻¹ * denom⁻¹) * (denom * (denom⁻¹ * s))
+          = ((denom⁻¹ * s) * (denom⁻¹ * s)⁻¹) * (denom * denom⁻¹) := by ring1
+      _ = 1 * 1 := by
+          rw [ExplicitField.mul_inv_cancel _ hProdNe, ExplicitField.mul_inv_cancel _ secondThirdDefined]
+      _ = (s * s⁻¹) * (denom * denom⁻¹) := by
+          rw [ExplicitField.mul_inv_cancel _ hHomNonzero, ExplicitField.mul_inv_cancel _ secondThirdDefined]
+      _ = s⁻¹ * (denom * (denom⁻¹ * s)) := by ring1
+  ext <;> unfold Vector3.scale <;> dsimp only <;> rw [← mul_assoc, hInv]
+
+/-- The original Lorentz anchor product is associative wherever both nested products are defined.
+
+The four product certificates cover the two intermediate products and their two
+outer products. No cap-chart condition on the three inputs, no characteristic-two
+exclusion, and no decidable equality are required.
 -/
-theorem anchorProduct_associative [DecidableEq K] (first second third : Vector3 K)
-    (firstDefined : capDenominator oneNonzero first ≠ 0)
-    (secondDefined : capDenominator oneNonzero second ≠ 0)
-    (thirdDefined : capDenominator oneNonzero third ≠ 0)
+theorem anchorProduct_associative (first second third : Vector3 K)
     (firstSecondDefined : anchorProductDenominator oneNonzero first second ≠ 0)
     (secondThirdDefined : anchorProductDenominator oneNonzero second third ≠ 0)
     (leftDefined : anchorProductDenominator oneNonzero
       (anchorProduct oneNonzero first second firstSecondDefined) third ≠ 0)
     (rightDefined : anchorProductDenominator oneNonzero first
-      (anchorProduct oneNonzero second third secondThirdDefined) ≠ 0)
-    (twoNonzero : (2 : K) ≠ 0) :
+      (anchorProduct oneNonzero second third secondThirdDefined) ≠ 0) :
     anchorProduct oneNonzero (anchorProduct oneNonzero first second firstSecondDefined) third leftDefined =
       anchorProduct oneNonzero first (anchorProduct oneNonzero second third secondThirdDefined) rightDefined := by
-  let firstSecond := anchorProduct oneNonzero first second firstSecondDefined
-  let secondThird := anchorProduct oneNonzero second third secondThirdDefined
-  let firstSecondCap := capDenominator_anchorProduct_ne_zero oneNonzero first second
-    firstDefined secondDefined firstSecondDefined
-  let secondThirdCap := capDenominator_anchorProduct_ne_zero oneNonzero second third
-    secondDefined thirdDefined secondThirdDefined
-  let leftCap := capDenominator_anchorProduct_ne_zero oneNonzero firstSecond third
-    firstSecondCap thirdDefined leftDefined
-  let rightCap := capDenominator_anchorProduct_ne_zero oneNonzero first secondThird
-    firstDefined secondThirdCap rightDefined
-  have rotationsEqual : capRotation oneNonzero
-      (anchorProduct oneNonzero firstSecond third leftDefined) leftCap =
-      capRotation oneNonzero (anchorProduct oneNonzero first secondThird rightDefined) rightCap := by
-    calc
-      _ = SpecialOrthogonal.mul
-          (capRotation oneNonzero firstSecond firstSecondCap) (capRotation oneNonzero third thirdDefined) :=
-        (capRotation_mul oneNonzero firstSecond third firstSecondCap thirdDefined leftDefined).symm
-      _ = SpecialOrthogonal.mul
-          (SpecialOrthogonal.mul (capRotation oneNonzero first firstDefined)
-            (capRotation oneNonzero second secondDefined)) (capRotation oneNonzero third thirdDefined) :=
-        congrArg (fun rotation => SpecialOrthogonal.mul rotation
-          (capRotation oneNonzero third thirdDefined))
-          (capRotation_mul oneNonzero first second firstDefined secondDefined firstSecondDefined).symm
-      _ = SpecialOrthogonal.mul (capRotation oneNonzero first firstDefined)
-          (SpecialOrthogonal.mul (capRotation oneNonzero second secondDefined)
-            (capRotation oneNonzero third thirdDefined)) := SpecialOrthogonal.mul_assoc _ _ _
-      _ = SpecialOrthogonal.mul (capRotation oneNonzero first firstDefined)
-          (capRotation oneNonzero secondThird secondThirdCap) :=
-        congrArg (SpecialOrthogonal.mul (capRotation oneNonzero first firstDefined))
-          (capRotation_mul oneNonzero second third secondDefined thirdDefined secondThirdDefined)
-      _ = _ := capRotation_mul oneNonzero first secondThird firstDefined secondThirdCap rightDefined
-  exact cap_injective oneNonzero _ _ leftCap rightCap twoNonzero
-    (congrArg (fun rotation : (Form.lorentz oneNonzero).SpecialOrthogonal => rotation.matrix) rotationsEqual)
+  rw [nestedAnchorProduct_left_normalized oneNonzero first second third firstSecondDefined leftDefined,
+    nestedAnchorProduct_right_normalized oneNonzero first second third secondThirdDefined rightDefined]
+  have scalarAssociative :
+      homogeneousAnchorProductScalar oneNonzero
+          (anchorProductDenominator oneNonzero first second)
+          (anchorProductNumerator oneNonzero first second) 1 third =
+        homogeneousAnchorProductScalar oneNonzero 1 first
+          (anchorProductDenominator oneNonzero second third)
+          (anchorProductNumerator oneNonzero second third) := by
+    unfold homogeneousAnchorProductScalar anchorProductDenominator anchorProductNumerator
+    rw [Lorentz.cross_coordinates, Lorentz.cross_coordinates, Form.bilinear_lorentz,
+      Form.bilinear_lorentz, Form.bilinear_lorentz, Form.bilinear_lorentz]
+    unfold Vector3.sub Vector3.add
+    ring1
+  have vectorAssociative :
+      homogeneousAnchorProductVector oneNonzero
+          (anchorProductDenominator oneNonzero first second)
+          (anchorProductNumerator oneNonzero first second) 1 third =
+        homogeneousAnchorProductVector oneNonzero 1 first
+          (anchorProductDenominator oneNonzero second third)
+          (anchorProductNumerator oneNonzero second third) := by
+    unfold homogeneousAnchorProductVector anchorProductDenominator anchorProductNumerator
+    rw [Lorentz.cross_coordinates, Lorentz.cross_coordinates, Lorentz.cross_coordinates,
+      Lorentz.cross_coordinates, Form.bilinear_lorentz, Form.bilinear_lorentz]
+    ext <;> unfold Vector3.sub Vector3.add Vector3.scale <;> ring1
+  exact congrArg₂ Vector3.scale (congrArg Inv.inv scalarAssociative) vectorAssociative
 
 end Purelib.Geometry.Rotations.Ternary.Lorentz

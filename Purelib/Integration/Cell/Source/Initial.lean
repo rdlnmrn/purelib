@@ -39,8 +39,8 @@ the original cached reading with the target source at that tag. -/
   reading := if tag.interval.start ≤ endpoint then SourcePoint.readCached target cached tag.point else tag.reading
   reading_eq := by
     by_cases marked : tag.interval.start ≤ endpoint
-    · rw [if_pos marked, SourcePoint.readCached_eq]
-    · rw [if_neg marked, tag.reading_eq]
+    · rw [ite_eq_left marked, SourcePoint.readCached_eq]
+    · rw [ite_eq_right marked, tag.reading_eq]
       exact (agreement tag.point ((Fraction.Order.Arithmetic.lt_of_not_ge_direct marked).trans_le tag.start_le)).symm
 
 /-- Retain a source tag without an additional bank of target readings. -/
@@ -71,9 +71,9 @@ theorem pointCached_eq {original target : Fraction.Rational → Fraction.Rationa
   upper := if retained.item.interval.start ≤ endpoint then global.upper else retained.upper
   range_valid := by
     by_cases marked : retained.item.interval.start ≤ endpoint
-    · rw [if_pos marked, if_pos marked]
+    · rw [ite_eq_left marked, ite_eq_left marked]
       exact global.valid
-    · rw [if_neg marked, if_neg marked]
+    · rw [ite_eq_right marked, ite_eq_right marked]
       exact retained.range_valid
 
 /-- Replace an original cell without an additional bank of target readings. -/
@@ -100,7 +100,7 @@ theorem cell_reading_of_above {original target : Fraction.Rational → Fraction.
     (retained : IntegrationCell (SourcePoint original)) (above : endpoint < retained.item.interval.start) :
     (cell endpoint global agreement retained).item.reading = retained.item.reading := by
   change (if retained.item.interval.start ≤ endpoint then target retained.item.point else retained.item.reading) = _
-  rw [if_neg above.2]
+  rw [ite_eq_right above.2]
 
 /-- Transport an original source frontier through equality above an initial region.
 
@@ -133,11 +133,11 @@ outside the initial region the original source ranges are retained. -/
     by_cases marked : originalCell.item.interval.start ≤ endpoint
     · change (if originalCell.item.interval.start ≤ endpoint then global.lower else originalCell.lower) ≤ target query ∧
         target query ≤ (if originalCell.item.interval.start ≤ endpoint then global.upper else originalCell.upper)
-      rw [if_pos marked, if_pos marked]
+      rw [ite_eq_left marked, ite_eq_left marked]
       exact bounded query (valid.1.trans lower) (upper.trans valid.2.2)
     · change (if originalCell.item.interval.start ≤ endpoint then global.lower else originalCell.lower) ≤ target query ∧
         target query ≤ (if originalCell.item.interval.start ≤ endpoint then global.upper else originalCell.upper)
-      rw [if_neg marked, if_neg marked]
+      rw [ite_eq_right marked, ite_eq_right marked]
       have above := (Fraction.Order.Arithmetic.lt_of_not_ge_direct marked).trans_le lower
       rw [agreement query above]
       exact retained.source_range originalCell originalMember query lower upper
@@ -175,13 +175,13 @@ private theorem cell_oscillation_le {original target : Fraction.Rational → Fra
   by_cases marked : retained.item.interval.start ≤ endpoint
   · change (if retained.item.interval.start ≤ endpoint then global.upper else retained.upper) -
       (if retained.item.interval.start ≤ endpoint then global.lower else retained.lower) ≤ _
-    rw [if_pos marked, if_pos marked, if_pos marked]
+    rw [ite_eq_left marked, ite_eq_left marked, ite_eq_left marked]
     have shifted := Fraction.Order.Arithmetic.add_le_add_right_direct retained.oscillation_nonneg global.width
     rw [Fraction.Field.zero_add] at shifted
     exact shifted
   · change (if retained.item.interval.start ≤ endpoint then global.upper else retained.upper) -
       (if retained.item.interval.start ≤ endpoint then global.lower else retained.lower) ≤ _
-    rw [if_neg marked, if_neg marked, if_neg marked]
+    rw [ite_eq_right marked, ite_eq_right marked, ite_eq_right marked]
     have identity : retained.oscillation + 0 = retained.oscillation := by ring1
     rw [identity]
     exact Fraction.Order.Basic.le_refl _
@@ -230,18 +230,18 @@ theorem replace_oscillation_le {original target : Fraction.Rational → Fraction
     cases marked : decide (retainedCell.item.interval.start ≤ endpoint) with
     | false =>
         have notMarked : ¬ retainedCell.item.interval.start ≤ endpoint := of_decide_eq_false marked
-        rw [if_neg notMarked] at scaled
+        rw [ite_eq_right notMarked] at scaled
         dsimp only [markedWeight]
-        rw [if_neg notMarked]
+        rw [ite_eq_right notMarked]
         have identity : retainedCell.weight * (retainedCell.oscillation + 0) =
             retainedCell.weight * retainedCell.oscillation + 0 * global.width := by ring1
         rw [identity] at scaled
         exact scaled
     | true =>
         have isMarked : retainedCell.item.interval.start ≤ endpoint := of_decide_eq_true marked
-        rw [if_pos isMarked] at scaled
+        rw [ite_eq_left isMarked] at scaled
         dsimp only [markedWeight]
-        rw [if_pos isMarked]
+        rw [ite_eq_left isMarked]
         have identity : retainedCell.weight * (retainedCell.oscillation + global.width) =
             retainedCell.weight * retainedCell.oscillation + retainedCell.weight * global.width := by ring1
         rw [identity] at scaled

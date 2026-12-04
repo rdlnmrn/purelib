@@ -3,10 +3,8 @@ import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 public import Purelib.LinearAlgebra.Alternating.Handle.Basic
-import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Vector.IntCast
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 
 section
 public section
@@ -47,8 +45,8 @@ theorem cast_unitVector (index : Fin n) : IntCast.castVector (Unit.unitVector (K
   apply Data.Vector.Basic.vector_ext; intro position
   rw [IntCast.castVector_apply, Unit.unitVector_apply, Unit.unitVector_apply]
   by_cases same : position = index
-  · rw [if_pos same, if_pos same, Int.cast_one]
-  · rw [if_neg same, if_neg same, Purelib.Algebra.Ring.IntCast.cast_zero]
+  · rw [ite_eq_left same, ite_eq_left same, Int.cast_one]
+  · rw [ite_eq_right same, ite_eq_right same, Purelib.Algebra.Ring.IntCast.cast_zero]
 end Purelib.LinearAlgebra.Vector.Unit
 
 end
@@ -86,15 +84,6 @@ end
 section
 public section
 
-/-!
-# Constructive integral row spanning from a retained unit normal form
-
-Only the finitely many unused-coordinate kernel tests are required.
-Transform the requested row, solve each disjoint unit handle, and apply
-the retained transpose changes backwards. All coefficients are integers;
-there is no field division, search, quotient, or choice of a preimage.
--/
-
 namespace Purelib.LinearAlgebra.Vector.Unit
 
 open Purelib
@@ -114,8 +103,8 @@ theorem weighted_right_unit {K : Type*} [CommRing K] (weights : Fin n → K) (in
       intro position
       rw [Unit.unitVector_apply]
       by_cases same : position = index
-      · rw [if_pos same, if_pos same, mul_one]
-      · rw [if_neg same, if_neg same, mul_zero]
+      · rw [ite_eq_left same, ite_eq_left same, mul_one]
+      · rw [ite_eq_right same, ite_eq_right same, mul_zero]
     _ = _ := FiniteSum.Fin.sumFin_ite_eq index _
 end Purelib.LinearAlgebra.Vector.Unit
 

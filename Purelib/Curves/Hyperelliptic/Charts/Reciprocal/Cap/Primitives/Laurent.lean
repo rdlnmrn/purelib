@@ -5,7 +5,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficient
 import Purelib.Curves.Hyperelliptic.Charts.Infinity
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Tactic.Ring
 
 /-! # The retained principal polynomial in the actual cap parameter -/
 

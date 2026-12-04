@@ -7,7 +7,6 @@ import Purelib.Approximation.Gaussian.Division.Acquisition.State
 import Purelib.Approximation.Gaussian.Division.Acquisition.Report
 import Purelib.Approximation.Gaussian.Division.Acquisition.Dispatch
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.System.IO
 

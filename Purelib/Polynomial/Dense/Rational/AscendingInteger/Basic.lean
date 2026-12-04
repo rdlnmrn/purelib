@@ -10,8 +10,6 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Extensionality
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -94,7 +92,7 @@ have the same rational evaluations. Their original normalized coefficients
 therefore coincide. -/
 public theorem ofAscending_neg (coefficients : List Int) :
     ofAscending (Ascending.Integer.Basic.neg coefficients) = -ofAscending coefficients := by
-  letI : SubNegZeroMonoid Fraction.Rational := Negation.subNegZeroMonoid
+  let : SubNegZeroMonoid Fraction.Rational := Negation.subNegZeroMonoid
   apply Extensionality.rational_normalized_eq_of_eval_eq
     (ofAscending_normalized _) (Basic.DensePolynomial.normalize_neg _)
   intro point

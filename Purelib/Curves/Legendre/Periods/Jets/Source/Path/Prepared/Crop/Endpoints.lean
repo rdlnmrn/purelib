@@ -4,7 +4,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Query.Ro
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Row.Queries
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Comparison.Reading
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Fibre
@@ -13,13 +13,13 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Integration.Path.Primitive
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedConstantModels.Query
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.OwnerTraceReadings
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual fractional row comparisons on the same retained rooted query
 
 The original source bundle's retained shared reading constructs one actual
@@ -34,7 +34,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent.Crop
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian

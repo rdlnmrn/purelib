@@ -4,7 +4,6 @@ public import Purelib.RootIsolation.SquareRoot.Newton.Basic
 
 public import Purelib.Data.Gaussian.Inverse.Check
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Approximation.Gaussian.Grid.Replay
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction

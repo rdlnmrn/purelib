@@ -119,6 +119,20 @@ theorem matrixVector_le {size : Nat} (coefficients : Matrix Canonical size) (val
       (sumFin_congr (fun row => by ring1)).trans (sumFin_mul_left _ _)
     _ = _ := by rewrite [sumFin_mul_right]; unfold matrix; ring1
 
+/-- The sum of squared Gaussian norms (`re * re + im * im`) of a finite structural vector. -/
+@[expose] def coefficientNormSq {count : Nat} (coefficients : Vec Canonical count) : Rational :=
+  sumFin fun row => Canonical.normSq (coefficients row)
+
+/-- `coefficientNormSq` equals `vector` (converting `re * re + im * im` to `re ^ 2 + im ^ 2`). -/
+theorem coefficientNormSq_eq_vector {count : Nat} (coefficients : Vec Canonical count) :
+    coefficientNormSq coefficients = vector coefficients :=
+  sumFin_congr fun row => (Basic.normSq_eq_canonical (coefficients row)).symm
+
+/-- Every finite Gaussian vector has nonnegative `coefficientNormSq`. -/
+theorem coefficientNormSq_nonnegative {count : Nat} (coefficients : Vec Canonical count) :
+    0 ≤ coefficientNormSq coefficients :=
+  (vector_nonnegative coefficients).trans_eq (coefficientNormSq_eq_vector coefficients).symm
+
 end Purelib.LinearAlgebra.Gaussian.Norm
 
 end

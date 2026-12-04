@@ -10,7 +10,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Data.List.DependentProduct
 public import Purelib.Integration.Path.Dyadic.DyadicSteps
 import Purelib.Integration.Path.Dyadic.DyadicTrace
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
@@ -26,6 +25,7 @@ import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Polynomial.Bounds.Horner
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual parallel spatial covers with retained owner handoffs
 
 Original start and target quarter Reading caches accompany the exact
@@ -83,13 +83,13 @@ theorem source_inside (regular : parameter ≠ criticalValue site) :
 
 /-- The constant original depth-seven payment puts the actual target coordinate in the same sharp source square. -/
 theorem target_inside (regular : parameter ≠ criticalValue site)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     (box site parameter quarter first regular).Contains (coordinate site parameter 2 quarter positive last) :=
   Radial.Clearance.quarter_target_inside site parameter quarter regular first last payment
 
 /-- Every actual curved-quarter point between two paid chart endpoints lies in that same sharp source square. -/
 theorem interval_inside (regular : parameter ≠ criticalValue site)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7)
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7)
     (time : Fraction.Rational) (between : first ≤ time ∧ time ≤ last) :
     (box site parameter quarter first regular).Contains (coordinate site parameter 2 quarter positive time) :=
   target_inside (last := time) regular
@@ -115,7 +115,7 @@ this geometry construction, so later covered blocks accept genuine handoffs.
 -/
 @[expose] def Geometry (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
     (regular : parameter ≠ criticalValue site)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) : Type 1 :=
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7) : Type 1 :=
   { retained : Reading actual first firstInside × Reading actual last lastInside //
       retained.1 = reading ∧ retained.2 = targetReading } ×
     Σ clearance : { retained : ClearanceType (quarter := quarter) (first := first) regular //
@@ -131,7 +131,7 @@ namespace Geometry
 
 variable {reading : Reading actual first firstInside} {targetReading : Reading actual last lastInside}
 variable {regular : parameter ≠ criticalValue site}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- Retain completed sharp geometry with the identical original reading caches and factory equations. -/
 @[expose] def ofCompleted (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
@@ -148,7 +148,7 @@ variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
 /-- Compute the factor-paid clearance and actual spatial Route once, retaining both supplied Reading caches. -/
 def build (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
     (regular : parameter ≠ criticalValue site)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7)
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7)
     (retainedClearance : {retained : ClearanceType (quarter := quarter) (first := first) regular //
         retained = Radial.Clearance.clearance site parameter (Waist.direction quarter first) regular actual.data.bound}
       := ⟨Radial.Clearance.clearance site parameter (Waist.direction quarter first) regular actual.data.bound, rfl⟩) :
@@ -285,7 +285,7 @@ end Geometry
 
 variable {reading : Reading actual first firstInside} {targetReading : Reading actual last lastInside}
 variable {regular : parameter ≠ criticalValue site}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- The exact existing CoveredTracedPath type on this retained spatial Route and supplied genuine source Owner. -/
 @[expose] def CoveredType (geometry : Geometry reading targetReading regular payment)
@@ -398,7 +398,7 @@ theorem start_owner (source : Source reading prepared) (geometry : Geometry read
 
 variable {finish : Fraction.Rational} {finishInside : FixedRootBoxPath.Inside finish}
 variable {finishReading : Reading actual finish finishInside}
-variable {nextPayment : (finish - last) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {nextPayment : (finish - last) ^ 2 ≤ quarterRadius 1 7}
 variable {nextGeometry : Geometry targetReading finishReading regular nextPayment}
 
 /-- Concatenate two original covered spatial blocks at the identical middle Reading and actual retained finish Owner.
@@ -436,7 +436,7 @@ and whole stored polynomial fold as its original affine trace budget.
 theorem trace_movement (leg : Leg site parameter quarter) {accuracy : Leg.TraceAccuracy leg}
     (budget : Leg.TraceBudget leg accuracy)
     {sourceReading : Reading leg.actual first firstInside} {finishReading : Reading leg.actual last lastInside}
-    {stepPaid : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {stepPaid : (last - first) ^ 2 ≤ quarterRadius 1 7}
     {retainedGeometry : Geometry sourceReading finishReading leg.regular stepPaid}
     {retainedSource : Owner ((Paths.polynomial parameter).eval
       (coordinate site parameter 2 quarter (by decide +kernel) first))}
@@ -652,7 +652,7 @@ theorem ofLeg_movement (leg : Leg site parameter quarter) {budgetAccuracy : Leg.
       (DyadicTrace.indexed 0 (DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1) edge.castSucc -
         DyadicTrace.indexed 0 (DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1) edge.succ) ^ 2 := by
   unfold ofLeg get
-  rewrite [DependentProduct.get_ofFn]
+  rewrite (config := {transparency := .default}) [DependentProduct.get_ofFn]
   rfl
 
 end Edges
@@ -802,7 +802,7 @@ is derived from the same retained step certificate for every bounded edge.
     {inside : Inside (first :: times)} (readings : Readings actual (first :: times) inside)
     (regular : parameter ≠ criticalValue site) (step : Fraction.Rational)
     (steps : DyadicSteps.Steps first times step)
-    (payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) : Type 1 :=
+    (payment : step ^ 2 ≤ quarterRadius 1 7) : Type 1 :=
   DependentProduct times (fun edge => Geometry (readings.get edge.castSucc) (readings.get edge.succ) regular (by
     change (DyadicTrace.indexed first times edge.succ - DyadicTrace.indexed first times edge.castSucc) ^ 2 ≤ _
     rewrite [steps.indexed edge]
@@ -814,7 +814,7 @@ namespace Geometries
 @[expose] def get {first : Fraction.Rational} {times : List Fraction.Rational} {inside : Inside (first :: times)}
     {readings : Readings actual (first :: times) inside} {regular : parameter ≠ criticalValue site}
     {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : step ^ 2 ≤ quarterRadius 1 7}
     (geometries : Geometries readings regular step steps payment) (edge : Fin times.length) :
     Geometry (readings.get edge.castSucc) (readings.get edge.succ) regular (by
       change (DyadicTrace.indexed first times edge.succ - DyadicTrace.indexed first times edge.castSucc) ^ 2 ≤ _
@@ -825,7 +825,7 @@ namespace Geometries
 def build {first : Fraction.Rational} {times : List Fraction.Rational} {inside : Inside (first :: times)}
     (readings : Readings actual (first :: times) inside) (regular : parameter ≠ criticalValue site)
     (step : Fraction.Rational) (steps : DyadicSteps.Steps first times step)
-    (payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7)
+    (payment : step ^ 2 ≤ quarterRadius 1 7)
     (clearanceAt : (time : Fraction.Rational) →
         {retained : ClearanceType (quarter := quarter) (first := time) regular //
           retained = Radial.Clearance.clearance site parameter (Waist.direction quarter time)
@@ -865,7 +865,7 @@ no new reading, source attachment, clearance or Route.
     (inside : Inside (first :: times)) → (readings : Readings actual (first :: times) inside) →
     (regular : parameter ≠ criticalValue site) → (step : Fraction.Rational) →
     (steps : DyadicSteps.Steps first times step) →
-    (payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) →
+    (payment : step ^ 2 ≤ quarterRadius 1 7) →
     Geometries readings regular step steps payment →
     (source : Owner ((Paths.polynomial parameter).eval (coordinate site parameter 2 quarter positive first))) →
     Chain (quarter := quarter) (positive := positive) first times source :=
@@ -878,7 +878,7 @@ no new reading, source attachment, clearance or Route.
       let remaining := cover next times (fun time member => inside time (List.Mem.tail first member))
         readings.tail regular step steps.2 payment remainingGeometries covered.finishOwner
       ⟨remaining.1, ⟨.cons covered.block remaining.2.val, by
-        rewrite [CoveredTracedPath.Blocks.length_cons]
+        rewrite (config := {transparency := .default}) [CoveredTracedPath.Blocks.length_cons]
         exact congrArg Nat.succ remaining.2.property⟩⟩
 termination_by structural times
 
@@ -901,7 +901,7 @@ theorem times_steps : DyadicSteps.Steps 0 times ((1 - 0) * (1 / 2) ^ 7) := by
 
 /-- The internally fixed depth-seven chart mesh pays the original sharp-clearance bound. -/
 theorem times_payment : (((1 : Fraction.Rational) - 0) * (1 / 2) ^ 7) ^ 2 ≤
-    Geometric.Basic.quarterRadius 1 7 := by
+    quarterRadius 1 7 := by
   rewrite [Radial.Clearance.quarterRadius_seven]
   decide +kernel
 
@@ -1138,7 +1138,7 @@ def locate (coverage : Coverage original) (time : Fraction.Rational) (inside : F
     rewrite [times_terminal]
     exact inside.2)
   have payment : (DyadicTrace.indexed 0 times selected.val.succ -
-      DyadicTrace.indexed 0 times selected.val.castSucc) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 := by
+      DyadicTrace.indexed 0 times selected.val.castSucc) ^ 2 ≤ quarterRadius 1 7 := by
     rewrite [times_steps.indexed selected.val]
     exact times_payment
   ⟨selected.val, interval_inside coverage.leg.regular payment time selected.property⟩
@@ -1192,7 +1192,7 @@ without extending clear grid lines or replacing its signed root owners. -/
 theorem Geometry.route_inAmbient
     {reading : Reading actual first firstInside} {targetReading : Reading actual last lastInside}
     {regular : parameter ≠ criticalValue site}
-    {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
     (geometry : Geometry reading targetReading regular payment) :
     Polynomial.Geometry.ClearPath.InBox (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))
       geometry.route.path := by
@@ -1218,7 +1218,7 @@ open Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalLine)
 open Purelib.Polynomial.Geometry.Grid
 
 /-- The same uniform small square about a physical point, independent of its source occurrence. -/
-def neighborhood (site : Fin 2) (parameter : Canonical)
+@[expose] def neighborhood (site : Fin 2) (parameter : Canonical)
     (regular : parameter ≠ criticalValue site) (value : Canonical) : Box :=
   Centered.Affine.centeredSquare value (Radial.Clearance.radius site parameter / 32)
     (Fraction.Order.Field.div_pos_direct (Radial.Clearance.radius_positive site parameter regular)
@@ -1353,7 +1353,7 @@ theorem point_in_target
     (lines : Lines elimination clearances regular
       (coordinate site parameter 2 quarter positive last) inside)
     (first : Fraction.Rational)
-    (payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) :
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     (box site parameter quarter first regular).Contains lines.point := by
   exact (StrictInterior.refines (Radial.Clearance.quarter_target_neighborhood_strictInterior
     site parameter quarter regular first last payment)).contains lines.point_inside
@@ -1420,7 +1420,7 @@ def build (elimination : AxisEliminationCertificate (Paths.polynomial parameter)
 theorem points_eq (bank : Bank elimination clearances regular bound items location contained) :
     bank.points = items.map (fun item => move elimination regular (location item)) := by
   unfold points pairs
-  rewrite [DependentProduct.map_mapToList]
+  rewrite (config := {transparency := .default}) [DependentProduct.map_mapToList]
   exact (DependentProduct.mapToList_congr items bank _ _ (fun _index retained => retained.point_eq)).trans
     (DependentProduct.mapToList_items items bank (fun item => move elimination regular (location item)))
 
@@ -1448,7 +1448,7 @@ Both inclusions follow from the original chart payment and same radius,
 including stationary and coordinate-degenerate routes. No root or signed
 sheet is identified merely because these numeric endpoints agree.
 -/
-def detour {degreeBound : Nat} {ambient : Box}
+@[expose] def detour {degreeBound : Nat} {ambient : Box}
     (geometry : Geometry reading targetReading regular payment)
     (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
     (clearances : AxisClearances elimination)

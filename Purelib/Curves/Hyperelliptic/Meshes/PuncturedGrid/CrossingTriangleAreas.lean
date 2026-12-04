@@ -40,7 +40,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.LiftedSides
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -159,7 +158,7 @@ theorem HorizontalOutcome.triangleArea_eq_if (outcome :
           (mesh.triangleIndex firstPosition firstSheet true) else 0 := by
   cases outcome with
   | matched joined =>
-    rw [if_pos (NeighborCrossingAgreement.HorizontalCrossing.physical_match joined)];
+    rw [ite_eq_left (NeighborCrossingAgreement.HorizontalCrossing.physical_match joined)];
       rfl
   | separated obstruction =>
       have different : ¬ Meshes.GridLiftedDualSteps.GridSide.Matches .top faces.regulars[firstPosition.val].cell.box
@@ -169,7 +168,7 @@ theorem HorizontalOutcome.triangleArea_eq_if (outcome :
         | lower different => exact different matching.1
         | upper different => exact different matching.2.1
         | boundary different => exact different matching.2.2
-      rw [if_neg different]
+      rw [ite_eq_right different]
       rfl
 
 /-- The vertical outcome selects exactly the original lower triangle when its two face boxes match. -/
@@ -184,7 +183,7 @@ theorem VerticalOutcome.triangleArea_eq_if (outcome :
           (mesh.triangleIndex firstPosition firstSheet false) else 0 := by
   cases outcome with
   | matched joined =>
-    rw [if_pos (NeighborCrossingAgreement.VerticalCrossing.physical_match joined)];
+    rw [ite_eq_left (NeighborCrossingAgreement.VerticalCrossing.physical_match joined)];
       rfl
   | separated obstruction =>
       have different : ¬ Meshes.GridLiftedDualSteps.GridSide.Matches .right faces.regulars[firstPosition.val].cell.box
@@ -194,7 +193,7 @@ theorem VerticalOutcome.triangleArea_eq_if (outcome :
         | lower different => exact different matching.1
         | upper different => exact different matching.2.1
         | boundary different => exact different matching.2.2
-      rw [if_neg different]
+      rw [ite_eq_right different]
       rfl
 
 /-- Actual source triangle occurrences selected by retained regular crossings. -/

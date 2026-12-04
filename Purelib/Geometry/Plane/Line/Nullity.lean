@@ -2,7 +2,6 @@ module
 
 import Purelib.Algebra.Field.Squares
 import Purelib.Geometry.Plane.Line.Relations
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Basic
 import Mathlib.Algebra.GroupWithZero.Defs
@@ -18,7 +17,7 @@ open Purelib.Geometry.Plane
 open Purelib.Geometry.Plane.Line
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 14 examples

@@ -5,7 +5,7 @@ import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 

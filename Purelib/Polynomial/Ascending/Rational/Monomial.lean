@@ -44,10 +44,10 @@ theorem coefficient_shift (count : Nat) (polynomial : Basic.CoefficientPolynomia
     Basic.coefficient (Basic.shift count polynomial) degree =
       if degree < count then 0 else Basic.coefficient polynomial (degree - count) := by
   by_cases below : degree < count
-  · rw [if_pos below]
+  · rw [ite_eq_left below]
     exact Basic.coefficientCoefficients_replicate_zero_append_below
       count polynomial.coefficients degree below
-  · rw [if_neg below]
+  · rw [ite_eq_right below]
     have order : count ≤ degree := Nat.le_of_not_gt below
     rw [show degree = count + (degree - count) by
       exact (Subtraction.add_sub_of_le order).symm]
@@ -71,15 +71,15 @@ zero at every positive translated degree. No coefficient table is normalized. -/
   rw [monomial, coefficient_shift]
   by_cases equal : degree = monomialDegree
   · subst degree
-    rw [if_neg (Nat.not_lt_of_ge (Nat.le_refl _)), Nat.sub_self,
-      Coefficientwise.coefficient_constant, if_pos rfl, if_pos rfl]
+    rw [ite_eq_right (Nat.not_lt_of_ge (Nat.le_refl _)), Nat.sub_self,
+      Coefficientwise.coefficient_constant, ite_eq_left rfl, ite_eq_left rfl]
   · by_cases below : degree < monomialDegree
-    · rw [if_pos below, if_neg equal]
+    · rw [ite_eq_left below, ite_eq_right equal]
     · have above : monomialDegree < degree := Nat.lt_of_le_of_ne
           (Nat.le_of_not_gt below) (Ne.symm equal)
       have positive : 0 < degree - monomialDegree := by omega0
-      rw [if_neg below, if_neg equal, Coefficientwise.coefficient_constant,
-        if_neg (Nat.ne_of_gt positive)]
+      rw [ite_eq_right below, ite_eq_right equal, Coefficientwise.coefficient_constant,
+        ite_eq_right (Nat.ne_of_gt positive)]
 
 /-- The product of two monomials has summed degree and multiplied coefficient.
 
@@ -93,7 +93,7 @@ theorem coefficientwise_monomial_mul (leftDegree rightDegree : Nat)
   rw [Convolution.coefficient_mul, coefficient_monomial]
   by_cases total : degree = leftDegree + rightDegree
   · subst degree
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have pointwise : ∀ index, index < leftDegree + rightDegree + 1 →
         Basic.coefficient (monomial leftDegree left) index *
             Basic.coefficient (monomial rightDegree right)
@@ -103,15 +103,15 @@ theorem coefficientwise_monomial_mul (leftDegree rightDegree : Nat)
       rw [coefficient_monomial, coefficient_monomial]
       by_cases atLeft : index = leftDegree
       · subst index
-        rw [if_pos rfl, if_pos (Subtraction.add_sub_cancel_left leftDegree rightDegree),
-          if_pos rfl]
-      · rw [if_neg atLeft, if_neg atLeft,
+        rw [ite_eq_left rfl, ite_eq_left (Subtraction.add_sub_cancel_left leftDegree rightDegree),
+          ite_eq_left rfl]
+      · rw [ite_eq_right atLeft, ite_eq_right atLeft,
           Fraction.Field.zero_mul_direct]
     rw [FiniteSum.Prefix.coordinateSum_congr_lt _ pointwise,
       FiniteSum.Prefix.coordinateSum_single (left * right) leftDegree
         (leftDegree + rightDegree + 1)
           (Nat.lt_succ_of_le (Nat.le_add_right leftDegree rightDegree))]
-  · rw [if_neg total]
+  · rw [ite_eq_right total]
     have pointwise : ∀ index, index < degree + 1 →
         Basic.coefficient (monomial leftDegree left) index *
             Basic.coefficient (monomial rightDegree right) (degree - index) = 0 := by
@@ -128,9 +128,9 @@ theorem coefficientwise_monomial_mul (leftDegree rightDegree : Nat)
               (Subtraction.add_sub_of_le leftLe).symm
             _ = leftDegree + rightDegree :=
               congrArg (leftDegree + ·) remainderEqual
-        rw [if_pos rfl, if_neg differentRemainder,
+        rw [ite_eq_left rfl, ite_eq_right differentRemainder,
           Fraction.Field.mul_zero_direct]
-      · rw [if_neg atLeft, Fraction.Field.zero_mul_direct]
+      · rw [ite_eq_right atLeft, Fraction.Field.zero_mul_direct]
     rw [FiniteSum.Prefix.coordinateSum_congr_lt _ pointwise]
     exact FiniteSum.Prefix.coordinateSum_all_zero (fun _ => (0 : Fraction.Rational))
       (fun _ => rfl) (degree + 1)
@@ -147,18 +147,18 @@ theorem coefficient_monomial_mul (monomialDegree : Nat)
         by
   rw [Convolution.coefficient_mul]
   by_cases below : degree < monomialDegree
-  · rw [if_pos below]
+  · rw [ite_eq_left below]
     rw [FiniteSum.Prefix.coordinateSum_congr_lt (degree + 1) (by
       intro index inSum
       have different : index ≠ monomialDegree := by
         intro equal
         subst index
         exact (Nat.not_lt_of_ge (Nat.succ_le_of_lt below)) inSum
-      rw [coefficient_monomial, if_neg different,
+      rw [coefficient_monomial, ite_eq_right different,
         Fraction.Field.zero_mul_direct])]
     exact FiniteSum.Prefix.coordinateSum_all_zero (fun _ => (0 : Fraction.Rational))
       (fun _ => rfl) (degree + 1)
-  · rw [if_neg below]
+  · rw [ite_eq_right below]
     have inSum : monomialDegree < degree + 1 :=
       Nat.lt_succ_of_le (Nat.le_of_not_gt below)
     have pointwise : ∀ index, index < degree + 1 →
@@ -171,9 +171,9 @@ theorem coefficient_monomial_mul (monomialDegree : Nat)
       rw [coefficient_monomial]
       by_cases equal : index = monomialDegree
       · subst index
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg equal,
-          Fraction.Field.zero_mul_direct, if_neg equal]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right equal,
+          Fraction.Field.zero_mul_direct, ite_eq_right equal]
     rw [FiniteSum.Prefix.coordinateSum_congr_lt (degree + 1) pointwise]
     exact FiniteSum.Prefix.coordinateSum_single
       (value * Basic.coefficient polynomial (degree - monomialDegree))
@@ -203,9 +203,9 @@ theorem coefficientwise_monomial_cancel (degree : Nat)
   rw [Basic.coefficient_add, coefficient_monomial, coefficient_monomial,
     Coefficientwise.coefficient_zero]
   by_cases equal : outputDegree = degree
-  · rw [if_pos equal, if_pos equal]
+  · rw [ite_eq_left equal, ite_eq_left equal]
     ring1
-  · rw [if_neg equal, if_neg equal]
+  · rw [ite_eq_right equal, ite_eq_right equal]
     ring1
 
 end Purelib.Polynomial.Ascending.Rational.Monomial

@@ -153,9 +153,8 @@ theorem
           source (upper :: rest))
 termination_by pairs.length
 decreasing_by
-  all_goals
-    simp only [-eq_self, -iff_self, List.length_cons]
-    omega0
+  simp only [-eq_self, -iff_self, List.length_cons]
+  omega0
 
 /-- Along a finite chain of consecutive best levels, the sum of the
 coefficient indices obeys the exact alternating-pattern inequality.  The
@@ -225,9 +224,8 @@ theorem
           ring1
 termination_by pairs.length
 decreasing_by
-  all_goals
-    simp only [-eq_self, -iff_self, List.length_cons]
-    omega0
+  simp only [-eq_self, -iff_self, List.length_cons]
+  omega0
 
 /-- Parity-free consequence of the exact alternating-pattern bound. -/
 theorem two_mul_coefficientIndexQuadrances_sum_le
@@ -298,9 +296,8 @@ theorem
           addedBounds
 termination_by pairs.length
 decreasing_by
-  all_goals
-    simp only [-eq_self, -iff_self, List.length_cons]
-    omega0
+  simp only [-eq_self, -iff_self, List.length_cons]
+  omega0
 
 /-- Division-free finite-chain window certificate.  If a displayed rational
 threshold passes the quadratic test, twice that threshold times the sum of

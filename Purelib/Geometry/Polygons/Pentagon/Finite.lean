@@ -3,10 +3,8 @@ public import Purelib.Data.Fin
 
 public import Purelib.Algebra.Field.Finite.Nineteen
 public import Purelib.Geometry.Plane.Point.Basic
-import Purelib.Tactic.QuotientFreeOmega
 public import Init.Data.Fin.Lemmas
 import Init.Prelude
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

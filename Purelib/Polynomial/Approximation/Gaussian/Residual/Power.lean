@@ -117,7 +117,7 @@ def scalar? (residual : Residual polynomial channel) :
 theorem scalar?_of_degree_ne_one (residual : Residual polynomial channel) (degree : polynomial.natDegree ≠ 1) :
     residual.scalar? = none := by
   unfold scalar?
-  rewrite [dif_neg degree]
+  rewrite [dite_eq_right degree]
   rfl
 
 end Purelib.Polynomial.Approximation.Gaussian.Residual

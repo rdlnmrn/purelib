@@ -9,11 +9,9 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Winding.Box.Grid.Central.Basic
 public import Purelib.Polynomial.Winding.Box.Region.Sum
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Clearance.Box.Grid.Central.Separation
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients

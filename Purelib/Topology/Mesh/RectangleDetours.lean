@@ -136,38 +136,38 @@ theorem RectangleDetours.detour_area (quad : IndexedQuadrilateral count) (primit
        else 0) := by
   cases kind with
   | bottom =>
-    rw [if_neg (by intro same; cases same), if_neg (by intro same; cases same)]
+    rw [ite_eq_right (by intro same; cases same), ite_eq_right (by intro same; cases same)]
     dsimp only [IndexedQuadrilateral.detour, CutPath.reverse, List.reverse,
       List.reverseAux, List.map, List.append, IndexedQuadrilateral.edge,
       OrientedEdge.reverse, Stokes.edgeListArea, Stokes.edgeArea,
       Stokes.triangleWedgeArea]
   | right =>
-    rw [if_neg (by intro same; cases same), if_neg (by intro same; cases same)]
+    rw [ite_eq_right (by intro same; cases same), ite_eq_right (by intro same; cases same)]
     dsimp only [IndexedQuadrilateral.detour, CutPath.reverse, List.reverse,
       List.reverseAux, List.map, List.append, IndexedQuadrilateral.edge,
       OrientedEdge.reverse, Stokes.edgeListArea, Stokes.edgeArea,
       Stokes.triangleWedgeArea]
   | top =>
-    rw [if_neg (by intro same; cases same), if_neg (by intro same; cases same)]
+    rw [ite_eq_right (by intro same; cases same), ite_eq_right (by intro same; cases same)]
     dsimp only [IndexedQuadrilateral.detour, CutPath.reverse, List.reverse,
       List.reverseAux, List.map, List.append, IndexedQuadrilateral.edge,
       OrientedEdge.reverse, Stokes.edgeListArea, Stokes.edgeArea,
       Stokes.triangleWedgeArea]
   | left =>
-    rw [if_neg (by intro same; cases same), if_neg (by intro same; cases same)]
+    rw [ite_eq_right (by intro same; cases same), ite_eq_right (by intro same; cases same)]
     dsimp only [IndexedQuadrilateral.detour, CutPath.reverse, List.reverse,
       List.reverseAux, List.map, List.append, IndexedQuadrilateral.edge,
       OrientedEdge.reverse, Stokes.edgeListArea, Stokes.edgeArea,
       Stokes.triangleWedgeArea]
   | upDiagonal =>
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     dsimp only [IndexedQuadrilateral.detour, CutPath.reverse, List.reverse,
       List.reverseAux, List.map, List.append, IndexedQuadrilateral.edge,
       OrientedEdge.reverse, Stokes.edgeListArea, Stokes.edgeArea,
       Stokes.triangleWedgeArea]
     ring1
   | downDiagonal =>
-    rw [if_neg (by intro same; cases same), if_pos rfl]
+    rw [ite_eq_right (by intro same; cases same), ite_eq_left rfl]
     dsimp only [IndexedQuadrilateral.detour, CutPath.reverse, List.reverse,
       List.reverseAux, List.map, List.append, IndexedQuadrilateral.edge,
       OrientedEdge.reverse, Stokes.edgeListArea, Stokes.edgeArea,

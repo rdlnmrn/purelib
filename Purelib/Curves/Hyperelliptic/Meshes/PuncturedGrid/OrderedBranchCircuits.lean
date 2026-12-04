@@ -36,23 +36,19 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
 public import Purelib.Riemann.Meshes.PuncturedFaceLookup
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowBranchWinding
-import Purelib.Data.List.Permutation
 import Purelib.Data.Gaussian.Components.Basic
 import Init.Data.List.Basic
 import Init.Data.List.Sublist
 import Init.Data.List.Pairwise
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Nat
 import Mathlib.Data.Int.Cast.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Tactic.NormNum.Result
 import Mathlib.Tactic.Ring.Basic
 import Mathlib.Tactic.Ring.Common
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic

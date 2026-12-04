@@ -15,7 +15,6 @@ public import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
 public import Purelib.Data.Vector.Dependent
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

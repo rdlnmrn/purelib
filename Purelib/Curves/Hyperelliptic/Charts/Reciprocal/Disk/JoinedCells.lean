@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -34,16 +33,13 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedReadings
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CorrectedCells
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Order.Monoid.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Nat
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Tactic.NormNum.Basic
@@ -69,8 +65,8 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib.Data.Rat.Fraction.Order
@@ -78,7 +74,6 @@ open Purelib.Data.Rat.Fraction.Order
 public section
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CorrectedCells
@@ -142,9 +137,9 @@ theorem cap_uniform_bound {edge : ParameterEdge} {cell :
     simpa only [pow_two, Fraction.Field.mul_one_direct, -eq_self, -iff_self] using
       Arithmetic.mul_le_mul_direct widthLe widthLe widthNonnegative (by
           decide : (0 : Coordinate) ≤ 1)
-  have scaleLe := Geometric.Basic.quarterRadius_le_scale budget.nonnegative index
+  have scaleLe := quarterRadius_le_scale budget.nonnegative index
   calc
-    _ ≤ 2 * (budget.slope + Geometric.Basic.quarterRadius budget.scale index) *
+    _ ≤ 2 * (budget.slope + quarterRadius budget.scale index) *
         (edge.right.parameter - edge.left.parameter) ^ 2 := ComparedCell.cap_bound compared budget bounded
     _ ≤ 2 * (budget.slope + budget.scale) * 1 := Arithmetic.mul_le_mul_direct
       (Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add le_rfl scaleLe) (by decide))

@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Entry
 public import Purelib.RootIsolation.SquareRoot.Preparation.Terminal.Width.Acquisition
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
 
 /-! # Initial attachment and paid actual full-cubic subdivision agreement
 

@@ -5,7 +5,6 @@ public import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Vector.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 

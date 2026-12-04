@@ -2,47 +2,18 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace.Move
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Geometry.Rational.Box.Hull
-import Purelib.Geometry.Rational.Box.Point
-import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
 import Purelib.Curves.Legendre.Periods.Fibre
-import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Riemann.Paths.PreparedPathParentContainment
 import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Primitive
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
-import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.List.Membership
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
@@ -51,6 +22,7 @@ import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid original owner traces on retained parallel chart banks
 
 One common numerical preparation frame and one original finite search pay
@@ -137,7 +109,7 @@ itself remains the original dependent OwnerPath.
     (inside : Inside (first :: times)) → (readings : Readings leg.actual (first :: times) inside) →
     (samples : Readings.Samples readings (leg.source.traceRequest leg.regular)) → (edges : Readings.Edges samples) →
     (step : Fraction.Rational) → (steps : DyadicSteps.Steps first times step) →
-    (payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) →
+    (payment : step ^ 2 ≤ quarterRadius 1 7) →
     (geometries : Geometries readings leg.regular step steps payment) →
     (paid : OwnerBudget.TimePaid budget first times) → (dataPaid : OwnerBudget.DataPaid first times edges) →
     (source : Owner ((Paths.polynomial parameter).eval
@@ -167,7 +139,7 @@ retained original banks. No source, owner, path or preparation is replaced.
     {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
     {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : step ^ 2 ≤ quarterRadius 1 7}
     {geometries : Geometries readings leg.regular step steps payment}
     {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
     {source : Owner ((Paths.polynomial parameter).eval
@@ -192,7 +164,7 @@ nominal owner, comparison, trace or parent family.
     {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
     {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : step ^ 2 ≤ quarterRadius 1 7}
     {geometries : Geometries readings leg.regular step steps payment}
     {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
     {source : Owner ((Paths.polynomial parameter).eval
@@ -214,7 +186,7 @@ def entries {first : Fraction.Rational} {times : List Fraction.Rational} :
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -235,7 +207,7 @@ variable {first : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
 variable {source : Owner ((Paths.polynomial parameter).eval
@@ -262,7 +234,7 @@ variable {first next : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: next :: times)} {readings : Readings leg.actual (first :: next :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first (next :: times) step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first (next :: times)}
 variable {dataPaid : OwnerBudget.DataPaid first (next :: times) edges}
@@ -294,7 +266,7 @@ variable {first : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
 variable {source : Owner ((Paths.polynomial parameter).eval
@@ -379,8 +351,7 @@ theorem primitives_get (bank : Entries moves) (count : Nat) (edge : Fin times.le
     (primitives bounds bank count).get bounds edge =
       OwnerMove.PrimitiveTarget.anchor bounds (bank.get edge).2.2 count := by
   unfold Primitives.get primitives
-  rewrite [DependentProduct.get_zipWith]
-  rfl
+  exact DependentProduct.get_zipWith times bank geometries _ _ edge
 
 end Entries
 
@@ -398,7 +369,7 @@ target comparison or OwnerPath is an input.
     (inside : Inside (first :: times)) → (readings : Readings leg.actual (first :: times) inside) →
     (samples : Readings.Samples readings (leg.source.traceRequest leg.regular)) → (edges : Readings.Edges samples) →
     (step : Fraction.Rational) → (steps : DyadicSteps.Steps first times step) →
-    (payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) →
+    (payment : step ^ 2 ≤ quarterRadius 1 7) →
     (geometries : Geometries readings leg.regular step steps payment) →
     (paid : OwnerBudget.TimePaid budget first times) → (dataPaid : OwnerBudget.DataPaid first times edges) →
     (source : Owner ((Paths.polynomial parameter).eval
@@ -422,7 +393,7 @@ target comparison or OwnerPath is an input.
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -448,7 +419,7 @@ producer. Stationary preparation joins remain explicit original path links.
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -476,7 +447,7 @@ reading bank, source attachment or affine movement is constructed again.
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -498,7 +469,7 @@ theorem spatialBlocks_length {first : Fraction.Rational} {times : List Fraction.
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -526,7 +497,7 @@ variable {first : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
 variable {source : Owner ((Paths.polynomial parameter).eval
@@ -555,7 +526,7 @@ private def cacheEntries {first : Fraction.Rational} {times : List Fraction.Rati
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -604,7 +575,7 @@ variable {first next : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: next :: times)} {readings : Readings leg.actual (first :: next :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first (next :: times) step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first (next :: times)}
 variable {dataPaid : OwnerBudget.DataPaid first (next :: times) edges}
@@ -676,7 +647,7 @@ variable {first : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
 variable {source : Owner ((Paths.polynomial parameter).eval
@@ -744,7 +715,7 @@ theorem mappedRows
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -907,7 +878,7 @@ variable {first : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
 variable {source : Owner ((Paths.polynomial parameter).eval
@@ -989,8 +960,8 @@ theorem parentPoints_get (retained : Primitives bounds bank count) (factory : ba
         (DependentProduct.get times (parentPoints bounds retained factory frame differential sheet caches).1.val edge)
         ⟨(retained.get bounds edge).reference, (retained.get bounds edge).reference_eq⟩ := by
   unfold parentPoints
-  rewrite [DependentProduct.get_zipWith]
-  rfl
+  exact DependentProduct.get_zipWith times retained
+    (parentCacheEntries ⟨bank, factory⟩ frame differential sheet caches) _ _ edge
 
 end Entries.Primitives
 
@@ -1006,7 +977,7 @@ no owner, preparation, residual observation or comparison is produced here.
     {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
     {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
     {geometries : Geometries readings leg.regular step steps payment} →
     {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
     {source : Owner ((Paths.polynomial parameter).eval
@@ -1040,16 +1011,16 @@ theorem steps (budget : OwnerBudget leg coarse limit) :
 
 /-- The actual stronger selection also pays every original sharp chart region. -/
 theorem step_paid (budget : OwnerBudget leg coarse limit) :
-    budget.step ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 := by
+    budget.step ^ 2 ≤ quarterRadius 1 7 := by
   let edge : Fin (DyadicTrace.tail budget.fine.selection.stage (0 : Fraction.Rational) 1).length :=
     ⟨0, by rewrite [DyadicSteps.tail_length]; exact Nat.pow_pos (by decide +kernel)⟩
   have width := budget.steps.width_square edge
   rewrite [budget.steps.indexed edge] at width
   calc
-    _ = Geometric.Basic.quarterRadius 1 budget.fine.selection.stage * ((1 : Fraction.Rational) - 0) ^ 2 :=
+    _ = quarterRadius 1 budget.fine.selection.stage * ((1 : Fraction.Rational) - 0) ^ 2 :=
       width
-    _ = Geometric.Basic.quarterRadius 1 budget.fine.selection.stage := by ring1
-    _ ≤ _ := Geometric.Basic.quarterRadius_antitone (by decide +kernel) budget.fine.selection.lower
+    _ = quarterRadius 1 budget.fine.selection.stage := by ring1
+    _ ≤ _ := quarterRadius_antitone (by decide +kernel) budget.fine.selection.lower
 
 /-- Every original fine-mesh edge has the actual strict allowance consumed by sequential owner construction. -/
 theorem time_paid (budget : OwnerBudget leg coarse limit) :
@@ -1085,7 +1056,7 @@ theorem data_paid (budget : OwnerBudget leg coarse limit) (trace : RootTrace leg
 /-- The first actual chord uses the identical complete source-clearance cache retained by the common frame. -/
 theorem clearanceAt_zero (budget : OwnerBudget leg coarse limit) : budget.clearanceAt 0 = budget.clearance := by
   unfold clearanceAt
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- Materialize the actual sharp spatial geometry bank on the same retained fine Reading entries.
@@ -1163,8 +1134,8 @@ variable {originalSource : Source leg.source leg.sourcePrepared}
 /-- The omitted cap retains the complete original owner-trace factory and all ordered preparation/move caches. -/
 theorem build_default (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
     (source : Source leg.source leg.sourcePrepared) :
-    build leg coarse source none = (
-    let budget := OwnerBudget.build leg coarse
+    build leg coarse source none = (fun (cap : Option AccuracyRequest) => (
+    let budget := OwnerBudget.build leg coarse cap
     let trace := RootTrace.build leg budget.fine
     let geometries := budget.geometries trace
     let moves := OwnerMoves.build budget 0 (DyadicTrace.tail budget.fine.selection.stage (0 : Fraction.Rational) 1)
@@ -1172,7 +1143,7 @@ theorem build_default (leg : Leg site parameter quarter) (coarse : Leg.TraceBudg
       budget.step budget.steps budget.step_paid geometries budget.time_paid (budget.data_paid trace)
       source.attached.owner (budget.initialAgreement trace source)
     ⟨⟨source, rfl⟩, ⟨budget, rfl⟩, ⟨trace, rfl⟩, ⟨geometries, rfl⟩, ⟨moves, rfl⟩⟩
-      : OwnerTrace leg coarse source) := rfl
+      : OwnerTrace leg coarse source cap)) none := rfl
 
 /-- Read the complete original source attachment retained as actual runtime ownership data. -/
 @[expose] def source (trace : OwnerTrace leg coarse originalSource limit) : Source leg.source leg.sourcePrepared :=
@@ -1427,8 +1398,7 @@ def primitivePieces
     (fun _ primitive piece _ _ => (primitive, piece))
   refine ⟨rows, ?_⟩
   intro edge
-  dsimp only [rows]
-  rewrite [DependentProduct.get_zipWith]
+  refine (DependentProduct.get_zipWith times retained pieces _ _ edge).trans ?_
   exact congrArg (fun piece => (retained.get bounds edge, piece))
     (DependentProduct.get_ofList times scalar.pieces same edge)
 

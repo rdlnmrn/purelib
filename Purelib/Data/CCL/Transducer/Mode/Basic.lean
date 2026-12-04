@@ -5,7 +5,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 public import Purelib.Data.CCL.Encoding.Padding.Residual
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic

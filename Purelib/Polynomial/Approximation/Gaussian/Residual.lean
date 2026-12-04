@@ -7,12 +7,12 @@ import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Gaussian.Sequence.Constant
 public import Purelib.Polynomial.Dense.Gaussian.LinearFactor
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Ring.Normalization
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Quantitative polynomial residual certificates on original numerical channels
 
@@ -58,7 +58,7 @@ structure Residual (polynomial : CoefficientPolynomial) (channel : CoherentNamed
   scale_nonnegative : 0 ≤ scale
   /-- Every sample of the same retained program obeys the displayed polynomial's geometric residual bound. -/
   bound : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-    Purelib.Approximation.Rational.Geometric.Basic.quarterRadius scale index
+    quarterRadius scale index
 
 constructive_injectivity Residual
 
@@ -70,7 +70,7 @@ namespace Residual
     (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
     (scale : Rational) (scaleNonnegative : 0 ≤ scale)
     (bound : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius scale index) : Residual polynomial channel :=
+      quarterRadius scale index) : Residual polynomial channel :=
   ⟨degreePositive, source, equivalent, scale, scaleNonnegative, bound⟩
 
 /-- Transport the same actual residual program and bound to an explicitly compared original coherent channel. -/
@@ -100,7 +100,7 @@ def equation {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     NamedEquivalent (Horner.polynomialEval polynomial channel).name (CoherentNamed.Coherence.exact 0).name := by
   let evaluated := Evaluation.evaluate polynomial residual.source
   have bound : ∀ index, normSq (evaluated.toApproximation.sample index - 0) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius residual.scale index := by
+      quarterRadius residual.scale index := by
     intro index
     change normSq (polynomial.eval (residual.source.sample index) - 0) ≤ _
     rewrite [Normalization.sub_zero]
@@ -124,10 +124,10 @@ def equation {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
   refine ⟨degreePositive, source, equivalent, 0, by decide, ?_⟩
   intro index
   change normSq ((Dense.Gaussian.LinearFactor.linearFactor point).eval point) ≤
-    Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 0 index
+    quarterRadius 0 index
   rewrite [Dense.Gaussian.LinearFactor.linearFactor_eval, Purelib.Data.Gaussian.Basic.sub_self,
     Purelib.Data.Gaussian.Norm.Basic.normSq_zero]
-  exact Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide) index
+  exact quarterRadius_nonneg (by decide) index
 
 /-- The exact residual constructor reads its retained exact point at every original finite index. -/
 theorem exact_sample (point : Canonical) (index : Nat) : (exact point).source.sample index = point := rfl

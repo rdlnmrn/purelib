@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Factors
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Data.Bool.Decide
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -4,8 +4,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Pair
 public import Purelib.Polynomial.Winding.Edge.Product
-import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 
 open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)

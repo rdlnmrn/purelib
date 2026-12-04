@@ -10,7 +10,7 @@ open Purelib.Data.Gaussian.Basic
 open Purelib.Data.Rat.Fraction
 
 section
-@[expose] public section
+public section
 
 /-!
 # Nonzero Gaussian points

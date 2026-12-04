@@ -11,8 +11,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
@@ -29,10 +28,7 @@ import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 public import Purelib.Integration.Path.IncrementAreaComparison
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.CommonReadings
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathRequests
-import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
@@ -40,8 +36,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
@@ -325,7 +319,7 @@ discrepancies. -/
     child.edge.point 1) := by
     rw [Samples.vertices_points charts nonempty base.block.chain, parent.edge.point_zero]
   have source : pairs.map Prod.snd = (ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.fst := by
-    rw [pairsEq, Samples.rows_source]
+    rw (config := {transparency := .default}) [pairsEq, Samples.rows_source]
     rewrite [ReciprocalCapPreparedPrimitives.Sample.areaPairs, Map.map_map, retained.block_eq]
     exact Eq.refl _
   have countEq : pairs.length = base.block.children.length := pairsEq ▸ charts.rows_length

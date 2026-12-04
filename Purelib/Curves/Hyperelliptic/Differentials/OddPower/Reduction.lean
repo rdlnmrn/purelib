@@ -11,13 +11,10 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Power
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
-import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
-import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Algebra.Field.ExplicitField

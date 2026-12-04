@@ -5,7 +5,6 @@ import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Weighted.Consolidation
 import Purelib.Measure.Weighted.Basic
-import Purelib.Measure.EventAlgebra.Simple.Basic
 import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 

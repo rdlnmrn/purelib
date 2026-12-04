@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Bound.Operational
 public import Purelib.Approximation.Bound.Process
 import Purelib.Approximation.RationalGap.Basic
@@ -36,16 +36,16 @@ def exactOneProcess : Approximation.BoundProcess :=
   Approximation.BoundProcess.exact 1
 
 /-- A positive accuracy request with tolerance one half. -/
-def halfRequest : Approximation.AccuracyRequest := ⟨1
+def halfRequest : Data.Rat.AccuracyRequest := ⟨1
   / 2, by decide⟩
 
 /-- A positive accuracy request with tolerance one eighth. -/
-def eighthRequest : Approximation.AccuracyRequest :=
+def eighthRequest : Data.Rat.AccuracyRequest :=
   ⟨1 / 8, by decide⟩
 
 /-- The ordered half- and eighth-tolerance request list. -/
 def twoAccuracyRequests : List
-  Approximation.AccuracyRequest :=
+  Data.Rat.AccuracyRequest :=
   [halfRequest, eighthRequest]
 
 /-- Running the retained request list attains the half-tolerance bound. -/
@@ -86,9 +86,9 @@ example : Approximation.OperationallyEquivalent exactOneProcess
 Retains the actual input state, candidate/request lists and their membership witnesses in the resulting inspection
 bound. -/
 example (gap : Approximation.RationalGapProcess) (state : gap.process.State)
-    (candidates : List Rational) (requests : List Approximation.AccuracyRequest)
+    (candidates : List Rational) (requests : List Data.Rat.AccuracyRequest)
     (candidate : Rational) (candidateMember : candidate ∈ candidates)
-    (request : Approximation.AccuracyRequest) (requestMember : request ∈ requests) :
+    (request : Data.Rat.AccuracyRequest) (requestMember : request ∈ requests) :
     (gap.process.bound (gap.inspect state candidates requests)).Excludes candidate ∧
       (gap.process.bound (gap.inspect state candidates requests)).width <
         request.tolerance :=

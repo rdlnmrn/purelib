@@ -2,6 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 -- The exposed cached children certificate retains structural map composition.
 public import Purelib.Data.List.Map
+import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 -- The exposed cached children certificate retains structural attachment readback.
@@ -12,18 +13,6 @@ import Purelib.Integration.Partition.Ownership
 import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Integration.Partition.Unit.Normalize
 import Purelib.Integration.Partition.Length
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
-import Purelib.Measure.EventAlgebra.Basic
 public import Purelib.Integration.Partition.Unit.Ownership
 
 /-!
@@ -43,18 +32,22 @@ open Purelib.Integration.Partition
 public section
 /-- Normalize the concatenated original cut lists into a common unit partition. -/
 @[expose] def common (left right : Normalized) : Normalized := ofRequest
-  (left.cuts ++ right.cuts)
+  (left.cuts.appendTR right.cuts)
 
 /-- Every retained left cut occurs in the common partition. -/
 theorem mem_common_left (left right : Normalized) {cut : Fraction.Rational}
-    (member : cut ∈ left.cuts) : cut ∈ (common left right).cuts :=
-  (Unit.Normalize.mem_normalize cut (left.cuts ++ right.cuts)).mpr
+    (member : cut ∈ left.cuts) : cut ∈ (common left right).cuts := by
+  unfold common
+  rw [Append.appendTR_eq_append]
+  exact (Unit.Normalize.mem_normalize cut (left.cuts ++ right.cuts)).mpr
     ⟨Membership.mem_append.mpr (Or.inl member), left.inside cut member⟩
 
 /-- Every retained right cut occurs in the common partition. -/
 theorem mem_common_right (left right : Normalized) {cut : Fraction.Rational}
-    (member : cut ∈ right.cuts) : cut ∈ (common left right).cuts :=
-  (Unit.Normalize.mem_normalize cut (left.cuts ++ right.cuts)).mpr
+    (member : cut ∈ right.cuts) : cut ∈ (common left right).cuts := by
+  unfold common
+  rw [Append.appendTR_eq_append]
+  exact (Unit.Normalize.mem_normalize cut (left.cuts ++ right.cuts)).mpr
     ⟨Membership.mem_append.mpr (Or.inr member), right.inside cut member⟩
 
 end
@@ -159,14 +152,14 @@ independently supplied parent partitions. -/
 @[expose] def CommonRefinement.ofPartition (left right partition : Normalized)
     (leftIncluded : ∀ cut ∈ left.cuts, cut ∈ partition.cuts)
     (rightIncluded : ∀ cut ∈ right.cuts, cut ∈ partition.cuts) : CommonRefinement left right := by
-  let entries : List (CommonEntry left right) := partition.intervals.attach.map fun child =>
+  let entries : List (CommonEntry left right) := partition.intervals.attach.mapTR fun child =>
     { child := child.val
       leftOwner := left.intervalOwner partition leftIncluded child.val child.property
       rightOwner := right.intervalOwner partition rightIncluded child.val child.property }
   exact
     { partition := partition, entries := entries, children_eq := by
-        change (partition.intervals.attach.map _).map CommonEntry.child = partition.intervals
-        rw [Map.map_map]
+        change (partition.intervals.attach.mapTR _).map CommonEntry.child = partition.intervals
+        rw [Map.mapTR_eq_map, Map.map_map]
         change partition.intervals.attach.map Subtype.val = partition.intervals
         exact Data.List.attach_map_subtype_val _ }
 
@@ -204,7 +197,8 @@ theorem CommonRefinement.ofPartition_left_indices (left right partition : Normal
     (rightIncluded : ∀ cut ∈ right.cuts, cut ∈ partition.cuts) :
     (CommonRefinement.ofPartition left right partition leftIncluded rightIncluded).entries.Pairwise
       (fun first second => first.leftOwner.index ≤ second.leftOwner.index) := by
-  change (partition.intervals.attach.map _).Pairwise _
+  change (partition.intervals.attach.mapTR _).Pairwise _
+  rw [Map.mapTR_eq_map]
   apply Data.List.Pairwise.pairwise_map.mpr
   exact attached_owner_pairwise left partition leftIncluded
 
@@ -214,7 +208,8 @@ theorem CommonRefinement.ofPartition_right_indices (left right partition : Norma
     (rightIncluded : ∀ cut ∈ right.cuts, cut ∈ partition.cuts) :
     (CommonRefinement.ofPartition left right partition leftIncluded rightIncluded).entries.Pairwise
       (fun first second => first.rightOwner.index ≤ second.rightOwner.index) := by
-  change (partition.intervals.attach.map _).Pairwise _
+  change (partition.intervals.attach.mapTR _).Pairwise _
+  rw [Map.mapTR_eq_map]
   apply Data.List.Pairwise.pairwise_map.mpr
   exact attached_owner_pairwise right partition rightIncluded
 
@@ -227,3 +222,33 @@ theorem CommonRefinement.ofPartition_right_indices (left right partition : Norma
 end
 
 end Purelib.Integration.Partition.Unit.Common
+
+public section
+
+namespace Purelib.Integration.Partition.Unit.Normalized
+
+open Purelib.Data.List
+
+/-- The same retained fine interval cache splits into the exact contiguous blocks of the original coarse parents.
+
+Actual inclusion of the two retained cut lists and their original
+sortedness/bounds derive the complete ordered identity. Each block
+filters the same fine cuts by its original parent endpoints; neither
+partition nor either original cut request is reconstructed.
+-/
+theorem refinement_blocks (coarse fine : Normalized)
+    (included : ∀ value ∈ coarse.cuts, value ∈ fine.cuts) :
+    fine.intervals = coarse.intervals.flatMap
+      (fun parent => Interval.intervalsBetween parent.start parent.finish
+        (fine.cuts.filter (fun value => decide (parent.start < value ∧ value < parent.finish)))) :=
+  fine.intervals_eq.trans
+    ((Interval.intervalsBetween_refine 0 1 coarse.cuts fine.cuts coarse.sorted coarse.inside
+      fine.sorted fine.inside included).trans
+      (congrArg (fun intervals => intervals.flatMap
+        (fun parent => Interval.intervalsBetween parent.start parent.finish
+          (fine.cuts.filter (fun value => decide (parent.start < value ∧ value < parent.finish)))))
+        coarse.intervals_eq.symm))
+
+end Purelib.Integration.Partition.Unit.Normalized
+
+end

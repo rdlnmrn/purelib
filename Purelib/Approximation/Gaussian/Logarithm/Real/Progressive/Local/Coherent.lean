@@ -5,8 +5,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 public import Purelib.Approximation.Gaussian.Sequence.Coherence
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Approximation
 
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local

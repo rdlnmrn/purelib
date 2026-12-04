@@ -3,8 +3,9 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure
 public import Purelib.Riemann.Paths.OwnerTraceReadings.Observation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerPath
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Primitive observations on the actual paid circuit's closing join
 
 The stored Closure.Result supplies its literal original OwnerJoin. Two old
@@ -24,7 +25,6 @@ namespace Steps.Acquisition.Quarter.Circuit
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 open Purelib.Algebra.Quadratic.Pair.Polynomial.Expression (Denotation)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)

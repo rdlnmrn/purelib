@@ -78,12 +78,12 @@ theorem coordinate_point_mem (split : SegmentSplit cuts first last) {parameter :
   rw [← equal] at equalPoint
   cases high : endpoint.high with
   | false =>
-    rewrite [high, if_neg (show ¬(false = true) from by decide)] at equalPoint
+    rewrite [high, ite_eq_right (show ¬(false = true) from by decide)] at equalPoint
     have found := (split.points_mem inPieces).1
     rw [piece.first_eq, equalPoint] at found
     exact found
   | true =>
-    rewrite [high, if_pos (Eq.refl true)] at equalPoint
+    rewrite [high, ite_eq_left (Eq.refl true)] at equalPoint
     have found := (split.points_mem inPieces).2
     rw [piece.last_eq, equalPoint] at found
     exact found

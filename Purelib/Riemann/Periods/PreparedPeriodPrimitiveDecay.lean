@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -27,6 +27,8 @@ import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -59,7 +61,6 @@ open Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 open Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms.RootClosedState
   (flatModel flatAllowance_le)
 open Purelib.Riemann.Integration.PreparedRefinementMovement (movementMass movementMass_nonnegative movementMass_recast)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg quarterRadius_antitone)
 
 open Purelib.Data.Rat in
 /-- The rational coordinate carrier of the retained primitive decay budget. -/
@@ -210,7 +211,7 @@ theorem period_error_le {source : Differential genus} {root : Named}
   exact (bound.trans paid).trans_eq (by
     rw [budget.polynomialFloor_eq, budget.spatialScale_eq]
     dsimp only [radius]
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1)
 
 open Purelib.Curves.Hyperelliptic in

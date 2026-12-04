@@ -5,7 +5,6 @@ import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Approximation.Bound.Process
 import Purelib.Approximation.OneSided.BoundProcess
 public import Purelib.Approximation.Tail.Basic
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs

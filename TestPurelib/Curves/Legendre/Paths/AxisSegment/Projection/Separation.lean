@@ -1,5 +1,12 @@
 module
 
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast.Order
+
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Separation
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Stationary
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection
@@ -10,6 +17,8 @@ import Purelib.Curves.Legendre.Paths
 namespace TestPurelib.Curves.Legendre.Paths.AxisSegment.Projection.Separation
 
 open Purelib.Curves.Legendre.Paths
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
 
 /-- The original horizontal parameter stays in the middle projection chamber. -/
 def original : AxisSegment (gaussian (1 / 4) 1) (gaussian (3 / 4) 1) := .horizontal (1 / 4) (3 / 4) 1
@@ -53,7 +62,40 @@ example (parameter : Coordinate) (bounds : 0 ≤ parameter ∧ parameter ≤ 1) 
 example : separation.radiusFloor.val = 1 / 48 := by decide +kernel
 
 /-- The actual original velocity turns that same radius floor into parameter allocation one over 2880. -/
-example : separation.parameterAllocation.val = 1 / 2880 := by decide +kernel
+example : separation.parameterAllocation.val = 1 / 2880 := by
+  have radius : separation.radiusFloor.val = 1 / 48 := by decide +kernel
+  have velocity : Norm.Basic.normSq (gaussian (3 / 4) 1 - gaussian (1 / 4) 1) + 1 = (5 / 4 : Coordinate) :=
+    by decide +kernel
+  change min 1 (separation.radiusFloor.val ^ 2 /
+    (Norm.Basic.normSq (gaussian (3 / 4) 1 - gaussian (1 / 4) 1) + 1)) = _
+  rw [radius, velocity]
+  have fiveQuartersPositive : (0 : Coordinate) < 5 / 4 :=
+    Fraction.Order.Field.div_pos_direct (by decide) (by decide)
+  have castProduct (first second result : Nat) (product : first * second = result) :
+      (first : Coordinate) * (second : Coordinate) = (result : Coordinate) :=
+    (Fraction.Cast.natCast_mul_direct first second).symm.trans
+      (congrArg (fun value : Nat => (value : Coordinate)) product)
+  have quotient : ((1 / 48 : Coordinate) ^ 2) / (5 / 4) = 1 / 2880 := by
+    apply Fraction.Field.mul_right_cancel_of_ne fiveQuartersPositive.ne'
+    rw [Fraction.Field.div_mul_cancel_of_ne _ _ fiveQuartersPositive.ne', pow_two]
+    calc
+      (1 / 48 : Coordinate) * (1 / 48) = (1 * 1 : Coordinate) / (48 * 48) :=
+        Fraction.Field.div_mul_div_direct 1 48 1 48
+      _ = 1 / 2304 := congrArg₂ (fun numerator denominator : Coordinate => numerator / denominator)
+        (Fraction.Field.one_mul _) (castProduct 48 48 2304 rfl)
+      _ = (5 * 1 : Coordinate) / (5 * 2304) :=
+        (Fraction.Field.mul_div_mul_left_direct 5 1 2304 (by decide)).symm
+      _ = (1 * 5 : Coordinate) / (2880 * 4) :=
+        congrArg₂ (fun numerator denominator : Coordinate => numerator / denominator)
+          ((Fraction.Field.mul_one_direct _).trans (Fraction.Field.one_mul _).symm)
+          ((castProduct 5 2304 11520 rfl).trans (castProduct 2880 4 11520 rfl).symm)
+      _ = (1 / 2880 : Coordinate) * (5 / 4) :=
+        (Fraction.Field.div_mul_div_direct 1 2880 5 4).symm
+  rw [quotient]
+  apply Fraction.Order.Basic.min_eq_right
+  apply (Fraction.Order.Field.div_le_iff_pos (Fraction.Cast.Order.natCast_lt_direct (Nat.zero_lt_succ 2879))).2
+  rewrite [Fraction.Field.one_mul _]
+  exact Fraction.Cast.Order.natCast_le_direct (m := 1) (n := 2880) (Nat.succ_le_succ (Nat.zero_le 2879))
 
 /-- The exact existing grid procedure computes a finite count with half-mesh below that same allocation. -/
 example : separation.subdivisionCount = 1441 := by decide +kernel

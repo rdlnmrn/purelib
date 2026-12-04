@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.Rat.Fraction.Order.Square
 import Purelib.Data.List.Membership
 import Purelib.Data.Int.Order
 import Purelib.Algebra.Ring.IntCast
@@ -1337,7 +1336,7 @@ private theorem one_le_normFive_form_of_lower_negative
     1 ≤ 5 + 6 * x + 2 * x ^ 2 - 2 * y + 2 * y ^ 2 := by
   have bound := one_le_normFive_form_of_lower x (-y) lower
   convert bound using 1
-  all_goals ring1
+  ring1
 
 /-- The norm-five form with negative first-coordinate linear term is at least one when the first coordinate is at most
 3/4. -/
@@ -1348,7 +1347,7 @@ private theorem one_le_normFive_form_of_upper
     Arithmetic.neg_le_neg_direct upper
   have bound := one_le_normFive_form_of_lower (-x) y reflectedLower
   convert bound using 1
-  all_goals ring1
+  ring1
 
 /-- The norm-five form with both linear terms negative is at least one when the first coordinate is at most 3/4. -/
 private theorem one_le_normFive_form_of_upper_negative
@@ -1356,7 +1355,7 @@ private theorem one_le_normFive_form_of_upper_negative
     1 ≤ 5 - 6 * x + 2 * x ^ 2 - 2 * y + 2 * y ^ 2 := by
   have bound := one_le_normFive_form_of_upper x (-y) upper
   convert bound using 1
-  all_goals ring1
+  ring1
 
 /-- The quadrance-five/diagonal combination is exterior whenever the
 normalised preceding denominator lies in the coordinate box
@@ -1546,11 +1545,11 @@ private theorem generated_of_mem_stagesFromFuel {source : GaussianInt.Fraction}
       exact stageGenerated
   | succ fuel inductionHypothesis =>
       by_cases terminal : Nearest.remainder stage.quotient = 0
-      · simp only [Trace.stagesFromFuel, dif_pos terminal] at member
+      · simp only [Trace.stagesFromFuel, dite_eq_left terminal] at member
         have equal := Data.List.Membership.mem_singleton.mp member
         rw [equal]
         exact stageGenerated
-      · simp only [Trace.stagesFromFuel, dif_neg terminal] at member
+      · simp only [Trace.stagesFromFuel, dite_eq_right terminal] at member
         rcases Data.List.Membership.mem_cons.mp member with current | later
         · rw [current]
           exact stageGenerated
@@ -1613,7 +1612,7 @@ theorem advanceStage_completeDenominator {source : GaussianInt.Fraction}
     Nearest.residual_ne_zero nextNonterminal
   have reciprocal : nextValue * Nearest.residual nextFraction = 1 := by
     dsimp only [nextValue]
-    rw [Step.next_value, Gaussian.Field.inv_eq,
+    rw [Step.next_value nextFraction nextNonterminal, Gaussian.Field.inv_eq,
       Gaussian.Field.inv_mul _ residualNonzero]
   have decomposition :
       (Step.next stage.quotient nonterminal).value =
@@ -2101,7 +2100,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.toGaussian, Algebra.Ring.IntCast.cast_zero, Int.cast_one, ←
               Fraction.Cast.intCast_eq_fromInt] at verticalExterior
           convert verticalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2112,7 +2111,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.one_im,
             Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt] at horizontalExterior
           convert horizontalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           rw [decomposition] at normalizedComplete
           simp only [Gaussian.Norm.Basic.normSq,
@@ -2143,7 +2142,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
         reflectedImaginaryLower
         (by
           convert ratioCoordinates using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2155,7 +2154,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.neg_im,
             Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt] at verticalExterior
           convert verticalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2166,7 +2165,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.one_im,
             Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt] at horizontalExterior
           convert horizontalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           rw [decomposition] at normalizedComplete
           simp only [Gaussian.Norm.Basic.normSq,
@@ -2174,12 +2173,12 @@ theorem diagonal_combination_norm_le_of_complete_failure
             Gaussian.Basic.add_im, GaussianInt.toGaussian,
             Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt] at normalizedComplete
           convert normalizedComplete using 1
-          all_goals ring1)
+          ring1)
       simp only [Gaussian.Norm.Basic.normSq, Gaussian.Basic.add_re,
         Gaussian.Basic.add_im, GaussianInt.toGaussian,
         Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt]
       convert lune using 1
-      all_goals ring1
+      ring1
     · rw [digitCase] at decomposition ⊢
       have reflectedRealLower :
           -(1 / 2 : Fraction.Rational) ≤ -rho.re := by
@@ -2198,7 +2197,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
         rhoSquare.2.2.1
         (by
           convert ratioCoordinates using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2208,7 +2207,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.toGaussian, Algebra.Ring.IntCast.cast_zero, Int.cast_one, ←
               Fraction.Cast.intCast_eq_fromInt] at verticalExterior
           convert verticalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2221,7 +2220,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.one_im,
             Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt] at horizontalExterior
           convert horizontalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           rw [decomposition] at normalizedComplete
           simp only [Gaussian.Norm.Basic.normSq,
@@ -2229,12 +2228,12 @@ theorem diagonal_combination_norm_le_of_complete_failure
             Gaussian.Basic.add_im, GaussianInt.toGaussian,
             Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt] at normalizedComplete
           convert normalizedComplete using 1
-          all_goals ring1)
+          ring1)
       simp only [Gaussian.Norm.Basic.normSq, Gaussian.Basic.add_re,
         Gaussian.Basic.add_im, GaussianInt.toGaussian,
         Int.cast_one, ← Fraction.Cast.intCast_eq_fromInt]
       convert lune using 1
-      all_goals ring1
+      ring1
     · rw [digitCase] at decomposition ⊢
       have reflectedRealLower :
           -(1 / 2 : Fraction.Rational) ≤ -rho.re := by
@@ -2258,7 +2257,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
         reflectedImaginaryLower
         (by
           convert ratioCoordinates using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2269,7 +2268,7 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.neg_re,
             GaussianInt.neg_im, ← Fraction.Cast.intCast_eq_fromInt] at verticalExterior
           convert verticalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
@@ -2281,18 +2280,18 @@ theorem diagonal_combination_norm_le_of_complete_failure
             GaussianInt.one_re,
             GaussianInt.one_im, ← Fraction.Cast.intCast_eq_fromInt] at horizontalExterior
           convert horizontalExterior using 1
-          all_goals ring1)
+          ring1)
         (by
           rw [decomposition] at normalizedComplete
           simp only [Gaussian.Norm.Basic.normSq,
             Gaussian.Basic.add_re,
             Gaussian.Basic.add_im, GaussianInt.toGaussian, ← Fraction.Cast.intCast_eq_fromInt] at normalizedComplete
           convert normalizedComplete using 1
-          all_goals ring1)
+          ring1)
       simp only [Gaussian.Norm.Basic.normSq, Gaussian.Basic.add_re,
         Gaussian.Basic.add_im, GaussianInt.toGaussian, ← Fraction.Cast.intCast_eq_fromInt]
       convert lune using 1
-      all_goals ring1
+      ring1
   change GaussianInt.normNat (nextDigit * current + previous) ≤ GaussianInt.normNat current
   apply (Fraction.Cast.Order.natCast_le_iff_direct).1
   have combinationIdentity :

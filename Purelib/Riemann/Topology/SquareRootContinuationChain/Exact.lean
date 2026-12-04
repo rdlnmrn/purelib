@@ -13,8 +13,6 @@ import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.List.DropWhile.Basic
-import Purelib.Approximation.Gaussian.Sequence.Name.Exact
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -72,7 +70,10 @@ private theorem polynomial_eq (root : Canonical) (nonzero : root ≠ 0) :
       rewrite [factorNormalized]
       rfl
     unfold DensePolynomial.shift
-    rewrite [if_neg (by intro zero; have impossible : false = true := factorNonzero.symm.trans zero; cases impossible),
+    rewrite [ite_eq_right (by
+      intro zero
+      have impossible : false = true := factorNonzero.symm.trans zero
+      cases impossible),
       factorNormalized]
     rfl
   have product : Dense.Gaussian.Linear.Translated.translatedCoordinate root *

@@ -2,6 +2,7 @@ module
 
 -- Exposed checkpoint paths retain the same lexical FilePath operation owner.
 public import Purelib.System.FilePath
+public import Purelib.Data.ByteArray.Basic
 
 meta import Purelib.Elab.ConstructiveInjectivity
 meta import Purelib.Elab.Deriving.Json
@@ -21,7 +22,7 @@ public import Purelib.System.IO
 -- Exposed profile reads retain this original list coordinate owner.
 public import Purelib.Data.List.GetD
 -- Exposed diagnostics retain their original finite list rendering grammar.
-public import Purelib.Data.List.ToString
+public import Init.Data.ToString.Extra
 -- Exposed loops retain the original list and natural-range iterator owners.
 public import Purelib.Data.List.Control
 public import Purelib.Data.Range
@@ -86,7 +87,7 @@ open Purelib.Polynomial.Ascending.Gaussian
 
 open Purelib.Data (Json)
 open Purelib.System.IO
-open scoped Purelib.Data.String Purelib.Data.List Purelib.Data.Range
+open scoped Purelib.Data.List Purelib.Data.Range
 open scoped Purelib.Data.Int.Decimal
 open Purelib.Data.Json (toJson fromJson?)
 
@@ -105,6 +106,9 @@ parser/printer and record deriving handler.
 -/
 
 namespace IntegrationCheckpoint
+
+-- Compare complete retained UTF-8 through the original native String decision.
+local notation "sameText" => (fun left right : String => @decide (left = right) (String.decEq left right))
 
 open Purelib.Data.Task
 
@@ -217,14 +221,15 @@ inductive InvalidData where
 constructive_injectivity InvalidData
 
 /-- Render an exact rational with its retained numerator and denominator. -/
-@[expose] def fractionText (value : Coordinate) : String := s!"{value.num}/{value.den}"
+@[expose] def fractionText (value : Coordinate) : String :=
+  s!"{value.num}/{Data.Nat.Decimal.repr value.den}"
 /-- Render the two exact rational coordinates of a Gaussian value. -/
 @[expose] def gaussianText (value : Gaussian) : String := s!"({fractionText value.re},{fractionText value.im})"
 
 /-- Describe the retained invalidity using the exact failed numerical operands. -/
 @[expose] def InvalidData.message : InvalidData → String
   | .syntax description => description
-  | .denominator value _ => s!"nonpositive denominator {value}"
+  | .denominator value _ => s!"nonpositive denominator {Data.Nat.Decimal.repr value}"
   | .negative label value _ => s!"{label}: negative value {fractionText value}"
   | .gaussianMismatch label actual expected _ =>
       s!"{label}: {gaussianText actual} differs from {gaussianText expected}"
@@ -239,7 +244,7 @@ constructive_injectivity InvalidData
 
 /-- The encoded denominator retains the complete original natural decimal string. -/
 theorem fractionData_denominator (value : Coordinate) :
-    (fractionData value).denominator = Nat.repr value.den :=
+    (fractionData value).denominator = _root_.String.ofList (Nat.toDigits 10 value.den) :=
   Data.Nat.Decimal.repr_eq value.den
 /-- Serialize both exact rational coordinates of a Gaussian value. -/
 @[expose] def gaussianData (value : Gaussian) : GaussianData := ⟨fractionData value.re, fractionData value.im⟩
@@ -285,15 +290,15 @@ theorem decodeFraction_expected_eq_default (data : FractionData) (expected : Opt
       | some denominator =>
           dsimp only
           by_cases positive : 0 < denominator
-          · rewrite [dif_pos positive, dif_pos positive]
+          · rewrite [dite_eq_left positive, dite_eq_left positive]
             cases expected with
             | none => rfl
             | some value =>
                 dsimp only
                 by_cases numeratorEqual : numerator = value.num
-                · rewrite [if_pos numeratorEqual]
+                · rewrite [ite_eq_left numeratorEqual]
                   by_cases denominatorEqual : denominator = value.den
-                  · rewrite [if_pos denominatorEqual]
+                  · rewrite [ite_eq_left denominatorEqual]
                     dsimp only
                     rewrite [numeratorEqual, denominatorEqual]
                     apply congrArg Except.ok
@@ -301,11 +306,11 @@ theorem decodeFraction_expected_eq_default (data : FractionData) (expected : Opt
                     change value = (value.num : Coordinate) / (value.den : Coordinate) at equal
                     rewrite [Fraction.Cast.intCast_eq_fromInt, Fraction.Cast.natCast_eq_fromInt] at equal
                     exact equal
-                  · rewrite [if_neg denominatorEqual]
+                  · rewrite [ite_eq_right denominatorEqual]
                     rfl
-                · rewrite [if_neg numeratorEqual]
+                · rewrite [ite_eq_right numeratorEqual]
                   rfl
-          · rewrite [dif_neg positive, dif_neg positive]
+          · rewrite [dite_eq_right positive, dite_eq_right positive]
             rfl
 
 /-- Execute an ordered rational-list decode with one joined pair of scalar tasks. -/
@@ -313,7 +318,7 @@ def decodeFractionsParallel (data : List FractionData) : Except InvalidData (Lis
   Parallel.mapExcept decodeFraction data
 
 /-- Decode every original rational encoding in order, retaining its first typed scalar failure. -/
-@[expose, implemented_by decodeFractionsParallel] def decodeFractions (data : List FractionData) :
+@[expose] def decodeFractions (data : List FractionData) :
     Except InvalidData (List Coordinate) := data.mapM decodeFraction
 
 /-- Parallel rational-list decoding preserves the complete original ordered values or first invalidity. -/
@@ -330,7 +335,7 @@ def decodeGaussiansParallel (data : List GaussianData) : Except InvalidData (Lis
   Parallel.mapExcept decodeGaussian data
 
 /-- Decode the original Gaussian list in order, retaining its first exact coordinate failure. -/
-@[expose, implemented_by decodeGaussiansParallel] def decodeGaussians (data : List GaussianData) :
+@[expose] def decodeGaussians (data : List GaussianData) :
     Except InvalidData (List Gaussian) := data.mapM decodeGaussian
 
 /-- Parallel Gaussian-list decoding preserves complete coordinates and the original first typed failure. -/
@@ -441,7 +446,7 @@ independent of the existing object. -/
 @[expose] def sameBytes (path : System.FilePath) (bytes : ByteArray) : IO Bool := do
   if !(← path.pathExists) then return false
   let metadata ← path.symlinkMetadata
-  if metadata.type != .file || metadata.byteSize != bytes.size.toUInt64 then return false
+  if metadata.type != .file || !Nat.beq metadata.byteSize.toNat bytes.size.toUInt64.toNat then return false
   return (← IO.FS.readBinFile path) == bytes
 
 /-- Remove an existing interrupted temporary path before writing or linking. -/
@@ -555,7 +560,8 @@ the retained profile record. Owned splitting and prefix comparison preserve thei
 @[expose] def profile (directory : System.FilePath) (phase : String) : IO Unit := do
   let now ← IO.monoMsNow
   let stat ← FS.readFile "/proc/self/stat"
-  let fields := Data.String.splitOn ((Data.String.splitOn stat ")").getLast!) " " |>.filter (· != "")
+  let fields :=
+    (Data.String.splitOn ((Data.String.splitOn stat ")").getLast!) " ").filter (fun field => !field.isEmpty)
   let status ← FS.readFile "/proc/self/status"
   let memory := (Data.String.splitOn status "\n").filter fun line =>
     Data.String.startsWith line "VmRSS:" || Data.String.startsWith line "VmHWM:"
@@ -566,7 +572,7 @@ the retained profile record. Owned splitting and prefix comparison preserve thei
     handle.flush
   println
     s!"PROFILE {phase}; monotonic_ms={now}; user_ticks={value.cpuUserTicks}; system_ticks={value.cpuSystemTicks}; \
-      {memory}"
+      [{Data.String.intercalate ", " memory}]"
   (← IO.getStdout).flush
 
 /-- Preserve the first counter snapshot and append this execution's counters to its profile journal.
@@ -593,7 +599,7 @@ silently accepting a different execution's diagnostic.
   let mut latest : Option Json := none
   if ← journal.pathExists then
     for line in Data.String.splitOn (← FS.readFile journal) "\n" do
-      unless line == "" do
+      unless line.isEmpty do
         let entry : Profile ← parseJson journal.toString line
         match Json.parse entry.phase with
         | .error _ => pure ()
@@ -601,7 +607,7 @@ silently accepting a different execution's diagnostic.
             match value.getObjValAs? String "countsPath" with
             | .error _ => pure ()
             | .ok recorded =>
-                if recorded == path.toString then
+                if sameText recorded path.toString then
                   match value.getObjVal? "counts" with
                   | .ok counts => latest := some counts
                   | .error message => throw (IO.userError s!"{journal}: {message}")
@@ -625,7 +631,7 @@ completed-work recovery and the original numerical verification boundary. -/
     for cell in model.cells do
       FS.Handle.putStrLn handle (jsonText (cellData cell))
       written := written + 1
-      if written % 4096 == 0 then
+      if @decide _ (instDecidableEqNat (written % 4096) 0) then
         handle.flush
         profile directory s!"model {index}: saved {written}/{count} cells"
     handle.flush
@@ -641,7 +647,7 @@ ordered cells are decoded and checked; a nonempty following line is rejected. -/
 @[expose] def loadModel (directory : System.FilePath) (index : Nat) : IO PathModel := do
   let path := (Purelib.System.FilePath.join directory (System.FilePath.mk (s!"model-{index}.cells.jsonl")))
   IO.FS.withFile path .read fun handle => do
-    unless Data.String.trimAscii (← handle.getLine) == "ccl-integration-cells-v1" do
+    unless sameText (Data.String.trimAscii (← handle.getLine)) "ccl-integration-cells-v1" do
       throw (IO.userError s!"{path}: wrong model format")
     let countText := Data.String.trimAscii (← handle.getLine)
     let some count := Data.String.toNat? countText
@@ -988,9 +994,17 @@ structure Manifest where
   /-- The exact checkpoint-format identifier. -/ format : String
   /-- The fingerprint of the executable opening this store. -/ binarySha256 : String
   /-- The exact caller-supplied original input identity. -/ sourceIdentity : String
-deriving Json.ToJson, Json.FromJson, BEq
+deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity Manifest
+
+/-- Compare the three original manifest fields in order using their full UTF-8 encodings. -/
+def instBEqManifest.beq (left right : Manifest) : Bool :=
+  sameText left.format right.format &&
+    (sameText left.binarySha256 right.binarySha256 && sameText left.sourceIdentity right.sourceIdentity)
+
+/-- Manifest equality compares the exact format, binary digest and input identity. -/
+instance instBEqManifest : BEq Manifest := ⟨instBEqManifest.beq⟩
 
 set_option genInjectivity false in
 /-- The retained finite observation result and its explicit source-verification status.
@@ -1036,7 +1050,7 @@ leaves completed work intact, and a new store saves those exact fields. -/
 @[expose] def openStore (directory : System.FilePath) (sourceIdentity : String) : IO Unit := do
   IO.FS.createDirAll directory
   let hashed ← Process.output { cmd := "sha256sum", args := #[(← IO.appPath).toString] }
-  unless hashed.exitCode == 0 do throw (IO.userError "could not fingerprint the generator executable")
+  unless Nat.beq hashed.exitCode.toNat 0 do throw (IO.userError "could not fingerprint the generator executable")
   let digest := (Data.String.splitOn hashed.stdout " ").head!
   let expected : Manifest := ⟨"ccl-integration-checkpoint-v1", digest, sourceIdentity⟩
   let path := (Purelib.System.FilePath.join directory (System.FilePath.mk ("manifest.json")))
@@ -1124,7 +1138,7 @@ Historical numerical receipts remain unchanged; fresh source certification recei
   let receiptPath := (Purelib.System.FilePath.join directory (System.FilePath.mk (s!"receipt-{count}.json")))
   if ← receiptPath.pathExists then
     let previous : ReceiptData ← loadJson receiptPath
-    unless jsonText (receiptData count trace observation previous.freshSourceVerified) == jsonText previous do
+    unless sameText (jsonText (receiptData count trace observation previous.freshSourceVerified)) (jsonText previous) do
       throw (IO.userError "new replay differs from the completed saved receipt; refusing to overwrite it")
   else
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"trace-{count}.json")))) (trace.map
@@ -1136,8 +1150,10 @@ Historical numerical receipts remain unchanged; fresh source certification recei
   if fresh then
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"source-verified-receipt-{count}.json"))))
       (receiptData count trace observation true)
+  let word := Data.String.intercalate ", " (observation.word.map toString)
+  let queries := Data.String.intercalate ", " (trace.map fun entry => toString entry.query)
   profile directory
-    s!"COMPLETE {count} bits; word={observation.word}; queries={trace.map (·.query)}; fresh_source_verified={fresh}"
+    s!"COMPLETE {count} bits; word=[{word}]; queries=[{queries}]; fresh_source_verified={fresh}"
 
 set_option backward.match.sparseCases false in
 /-- Follow the actual replay protocol; never guess which source model the prefix needs. The diagnostic bound reports its
@@ -1264,7 +1280,7 @@ equations are used by the complete-runner comparison without replaying the origi
 provenance metadata, not a curve theorem. -/
 @[expose] def replayOnly (directory : System.FilePath) (count : Nat) : IO Unit := do
   let manifest : Manifest ← loadJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("manifest.json"))))
-  unless manifest.format == "ccl-integration-checkpoint-v1" do
+  unless sameText manifest.format "ccl-integration-checkpoint-v1" do
     throw (IO.userError "unsupported checkpoint format")
   let rawControl : ControlData ← loadJson ((Purelib.System.FilePath.join directory (System.FilePath.mk
     ("control.json"))))
@@ -1294,13 +1310,14 @@ provenance metadata, not a curve theorem. -/
   | .error _ => throw (IO.userError "saved complete transcript failed replay")
   | .ok observation =>
       let actual := receiptData count trace observation expected.freshSourceVerified
-      unless jsonText actual == jsonText expected do
+      unless sameText (jsonText actual) (jsonText expected) do
         throw (IO.userError "saved receipt differs from replayed numerical fields")
       unless observation.word.length == count && observation.selected.ball.radiusSq < request.target &&
           observation.selected.allowance < request.target do
         throw (IO.userError "saved replay failed accuracy or prefix checks")
+      let word := Data.String.intercalate ", " (observation.word.map toString)
       profile directory
-        s!"PASS source-free checked disk replay; word={observation.word}; generator={manifest.binarySha256}"
+        s!"PASS source-free checked disk replay; word=[{word}]; generator={manifest.binarySha256}"
       println
         "Numerical replay checked without source access; manifest provenance is not a newly reconstructed \
           curve-ownership proof."

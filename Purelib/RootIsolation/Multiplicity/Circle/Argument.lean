@@ -8,8 +8,6 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Polynomial.Dense.Gaussian.Roots.Linear
 import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -81,10 +79,10 @@ private theorem inside_count {polynomial : CoefficientPolynomial} {clearance : C
     cases side : (locations.refinementAt (request.trackIndex index)).side with
     | negative _ =>
         rw [side] at radial
-        rw [if_pos radial]
+        rw [ite_eq_left radial]
     | positive _ =>
         rw [side] at radial
-        rw [if_neg (not_lt_of_ge radial.le)]
+        rw [ite_eq_right (not_lt_of_ge radial.le)]
   have sameIndices : List.ofFn (fun index : Fin request.regions.length => counts (request.trackIndex index)) =
       List.ofFn counts := by
     calc
@@ -124,10 +122,10 @@ private theorem point_reading (point : Canonical) (apart : point.normSq ≠ 1)
     (paths : Boundary.Substitutions (LinearFactor.linearFactor point)) :
     Winding.Circle.raw paths = 4 * ((if point.normSq < 1 then 1 else 0 : Nat) : Int) := by
   if inside : point.normSq < 1 then
-    rw [if_pos inside]
+    rw [ite_eq_left inside]
     exact Winding.Circle.raw_linearInside point inside paths
   else
-    rw [if_neg inside]
+    rw [ite_eq_right inside]
     exact Winding.Circle.raw_linearOutside point (lt_of_le_of_ne (le_of_not_gt inside) (Ne.symm apart)) paths
 
 /-- The retained automatic higher-factor approximation proves the full independent argument principle.

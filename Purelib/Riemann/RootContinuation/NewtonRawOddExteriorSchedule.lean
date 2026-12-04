@@ -22,10 +22,8 @@ import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnEnergyRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 import Purelib.Riemann.RootContinuation.NewtonRawEnergyGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Mathlib.Order.Basic

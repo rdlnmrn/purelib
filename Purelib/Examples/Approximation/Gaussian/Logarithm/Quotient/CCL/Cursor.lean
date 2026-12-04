@@ -9,7 +9,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 
-@[expose] public section
+public section
 
 /-!
 # Executable schedules for `log(1 + z) / z`

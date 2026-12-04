@@ -3,8 +3,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Data
@@ -12,7 +10,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive signed multiplicity sites

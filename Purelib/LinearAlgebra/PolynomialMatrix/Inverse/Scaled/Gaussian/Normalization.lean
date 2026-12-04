@@ -1,13 +1,10 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Dense.Resource
-import Purelib.Data.Gaussian.Field
+public import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Compute
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Multiplication
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Matrix.Basic
@@ -20,7 +17,7 @@ open Purelib.LinearAlgebra
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Normalized separated-Sylvester eliminants
@@ -34,13 +31,12 @@ execution is canonical while the paper-facing algebraic API remains stable.
 namespace Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Gaussian.Normalization
 
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
-open Purelib.Polynomial.Dense.Resource
 
 section
 /-- The scalar returned by the Gaussian polynomial inverse recursion is normalized.
 
 The empty case is the unit polynomial and every positive-dimensional scalar is a normalized product. -/
-private theorem
+theorem
   scaledInverseScalar_normalized
   :
     ∀ (count : Nat) (matrix :

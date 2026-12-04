@@ -7,12 +7,9 @@ import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 import Purelib.Polynomial.Dense.Gaussian.Power
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Multiplicity.Site.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive

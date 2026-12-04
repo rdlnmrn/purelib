@@ -18,13 +18,11 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements

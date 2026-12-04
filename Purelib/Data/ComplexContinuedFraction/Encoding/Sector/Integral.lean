@@ -3,7 +3,6 @@ public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.GaussianInt.Basic
 
 public import Purelib.Data.GaussianInt.Embedding
-import Mathlib.Order.Basic
 
 @[expose] public section
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Integral

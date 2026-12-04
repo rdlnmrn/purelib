@@ -11,7 +11,6 @@ import Purelib.Geometry.Rational.Affine
 
 public import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Bounds
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

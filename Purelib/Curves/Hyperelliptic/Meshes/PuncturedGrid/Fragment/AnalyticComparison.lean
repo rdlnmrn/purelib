@@ -2,9 +2,8 @@ module
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -15,11 +14,9 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
@@ -35,12 +32,10 @@ import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Pieces
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitSigns
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.PrimitiveComparison
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -48,7 +43,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -90,7 +84,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.AnalyticCom
 open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveComparison
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment
@@ -124,7 +117,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces (Re
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries.RegularPrimitiveFragment (SheetEntry)
 open Purelib.Riemann.Normalization.InverseModelEdgeTransition (EdgeTransition line_one line_zero)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -171,9 +164,9 @@ approximation. -/
     (bounds : FragmentBounds assigned.domain.patch source)
     (piece : SegmentPiece assigned.domain.geometry fragment.located.first
       fragment.located.last) (index : Nat) : Fraction.Rational :=
-  12 * (Geometric.Basic.quarterRadius (assigned.domain.patch.transported.cell piece.column piece.row).model.bound (index
+  12 * (quarterRadius (assigned.domain.patch.transported.cell piece.column piece.row).model.bound (index
     + 2) +
-    Geometric.Basic.quarterRadius request.neighborhood.base.model.bound request.request.index) *
+    quarterRadius request.neighborhood.base.model.bound request.request.index) *
       (bounds.numerator piece.column piece.row * bounds.inverse) * Basic.normSq
         (piece.lastPoint - piece.firstPoint)
 

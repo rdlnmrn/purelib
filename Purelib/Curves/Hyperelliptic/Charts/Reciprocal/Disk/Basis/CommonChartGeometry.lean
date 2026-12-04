@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -19,13 +19,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -60,7 +57,7 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartGeometry.BasisIntervalChartRequest.Plan
 
@@ -132,11 +129,11 @@ Every actual path segment carries containment, step and local sheet sign. -/
 /-- The original quarter-radius coordinate step bound is monotone in its retained slope bound. -/
 private theorem step_mono {first last tolerance : Normalization.InverseRootPolynomial.Coordinate} (less : first ≤ last)
   (depth : Nat) :
-    2 * (Basic.quarterRadius first depth + 4 * tolerance) ≤ 2 *
-      (Basic.quarterRadius last depth + 4 * tolerance) := open Purelib.Data.Rat in by
-  have scaled : Basic.quarterRadius first depth ≤ Basic.quarterRadius last depth
+    2 * (quarterRadius first depth + 4 * tolerance) ≤ 2 *
+      (quarterRadius last depth + 4 * tolerance) := open Purelib.Data.Rat in by
+  have scaled : quarterRadius first depth ≤ quarterRadius last depth
     := by
-    rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct less (Fraction.Order.Arithmetic.pow_nonneg_direct
       (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 1 / 4) depth)
   exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (Fraction.Order.Arithmetic.add_le_add_direct scaled
@@ -159,7 +156,7 @@ theorem geometry (branch : HyperellipticReciprocal.originOrder curve = 1)
       anchorBank bank stage requests plans) →
     (bounds : CommonCoordinateRequest.BasisCommonCoordinateBounds regular
       intervals) →
-    2 * (Basic.quarterRadius bounds.maximum depth + 4 * target) ≤ collar.coordinateBound / 20 →
+    2 * (quarterRadius bounds.maximum depth + 4 * target) ≤ collar.coordinateBound / 20 →
     Geometry requests plans readings
   | _, .nil, _, _, .nil, _ => True.intro
   | _, .cons _ tail, plans, readings, .cons head remaining, paid => by

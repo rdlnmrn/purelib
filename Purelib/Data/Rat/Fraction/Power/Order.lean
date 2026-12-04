@@ -6,7 +6,6 @@ public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -27,7 +26,7 @@ namespace Purelib.Data.Rat.Fraction.Power.Order
 
 The retained positive exponent reconstructs its predecessor by bounded natural subtraction, and scalar power comparison
 preserves the stated eighth bound. -/
-private theorem one_eighth_le_power_predecessor
+public theorem one_eighth_le_power_predecessor
     {value : Rational} {exponent : Nat}
     (exponentPositive : 0 < exponent)
     (quarterLePower : (1 / 4 : Rational) ≤ value ^ exponent)
@@ -63,7 +62,7 @@ private theorem one_eighth_le_power_predecessor
 
 /-- The bound one at most twice the sum of a rational and one quarter forces that rational to be at least one quarter.
 -/
-private theorem one_fourth_le_of_unit_triangle
+public theorem one_fourth_le_of_unit_triangle
     {powerNorm : Rational}
     (bounded : (1 : Rational) ≤
       2 * (powerNorm + (1 / 4 : Rational))) :
@@ -100,7 +99,7 @@ public theorem pow_le_self_of_nonnegative_le_one
 
 The positive exponent retains its predecessor; the unit comparison then bounds the same rational by its displayed power.
 -/
-private theorem value_le_five_halves_of_power_le
+public theorem value_le_five_halves_of_power_le
     {value : Rational} {exponent : Nat}
     (exponentPositive : 0 < exponent) (nonnegative : 0 ≤ value)
     (powerUpper : value ^ exponent ≤ (5 / 2 : Rational)) :

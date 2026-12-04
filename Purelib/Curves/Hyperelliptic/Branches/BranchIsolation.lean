@@ -21,15 +21,12 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.RootIsolation.Track.Newton.Refinement
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.RootContinuation.CoherentRoot
 import Init.Data.Fin.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 public import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

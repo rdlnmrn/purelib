@@ -3,11 +3,6 @@ module
 public import Purelib.Algebra.Quadratic.Pair.Gaussian
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Gaussian.Name.Arithmetic
-import Purelib.Approximation.Gaussian.Process.Addition
-import Purelib.Approximation.Gaussian.Process.Multiplication
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Add
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Mul
 import Purelib.Data.Rat.Fraction.Field
 
 /-!

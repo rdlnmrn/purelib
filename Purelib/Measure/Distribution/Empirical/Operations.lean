@@ -6,9 +6,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.List.Event
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Counting
 import Purelib.Measure.Content.Integral

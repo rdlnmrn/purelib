@@ -12,7 +12,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 public import Purelib.Geometry.Projective.SectorBlock.Tail
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Constants.Inverse
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Tactic.Ring
@@ -27,7 +26,7 @@ The main theorem compares any two supplied realization traces and obtains the
 explicit `2⁻ⁿ` squared-chordal bound.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Data.CCL.Encoding.Block.Semantics
 
@@ -133,17 +132,7 @@ end
 end
 
 section
-@[expose] public section
-
-/-!
-# Constructive one-bit raw-parser semantics
-
-This module reduces semantic possibility of one more raw CCL bit to an
-explicit predicate at the current affine tail.  The only nontrivial case is
-the third sector bit: completing that bit subtracts the selected sector
-representative and changes to a reciprocal coordinate.  All decisions and
-inverse calculations below are finite and rational.
--/
+public section
 
 namespace Purelib.Data.CCL.Encoding.Block.Semantics
 

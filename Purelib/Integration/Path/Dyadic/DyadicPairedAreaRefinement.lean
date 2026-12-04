@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.List.Map
@@ -8,14 +8,12 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
 import Purelib.Data.Gaussian.Basic
@@ -24,6 +22,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Two-differential area refinement on the actual common dyadic path.
 The bound is independent of the later subdivision count. -/
 namespace Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
@@ -65,7 +64,7 @@ theorem increments_bounded (values : Fraction.Rational → Stokes.PrimitivePoint
     (depth : Nat) {first last : Fraction.Rational} (firstInside : lower ≤ first ∧ first ≤ upper)
     (lastInside : lower ≤ last ∧ last ≤ upper) (ordered : first ≤ last) :
     ∀ increment ∈ DyadicPairedPrimitivePaths.increments values depth first last,
-      PrimitiveAreaBounds.PrimitivePoint.Bounded increment (Geometric.Basic.quarterRadius slope depth * (last - first) ^
+      PrimitiveAreaBounds.PrimitivePoint.Bounded increment (quarterRadius slope depth * (last - first) ^
         2) := by
   intro increment member
   constructor
@@ -107,11 +106,11 @@ theorem dyadicArea_chord_bound (values : Fraction.Rational → Stokes.PrimitiveP
       4 * slope ^ 2 * (last - first) ^ 4 := by
   rw [← DyadicPairedPrimitivePaths.increments_area]
   have estimate := PairedIncrementArea.area_bound (DyadicPairedPrimitivePaths.increments values depth first last)
-    (Fraction.Order.Arithmetic.mul_nonneg_direct (Geometric.Basic.quarterRadius_nonneg nonnegative depth)
+    (Fraction.Order.Arithmetic.mul_nonneg_direct (quarterRadius_nonneg nonnegative depth)
       (Fraction.Order.Arithmetic.sq_nonneg_direct _))
     (DyadicPairedAreaRefinement.increments_bounded values bounded depth firstInside lastInside ordered)
   rw [DyadicPairedAreaRefinement.increments_length] at estimate
-  have cancel : (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * Geometric.Basic.quarterRadius slope depth = slope := by
+  have cancel : (((2 ^ depth : Nat) : Fraction.Rational) ^ 2) * quarterRadius slope depth = slope := by
     rw [pow_two, mul_assoc]
     exact Geometric.DyadicCount.dyadic_count_cancel slope depth
   exact estimate.trans_eq (by
@@ -133,18 +132,18 @@ private theorem half_widths (first last : Fraction.Rational) :
 
 /-- Combining the two half-width fourth-power costs gives one further quarter-radius decay step. -/
 private theorem half_fourth (slope width : Fraction.Rational) (depth : Nat) :
-    2 * (Geometric.Basic.quarterRadius slope depth * (width / 2) ^ 4 + Geometric.Basic.quarterRadius slope depth *
+    2 * (quarterRadius slope depth * (width / 2) ^ 4 + quarterRadius slope depth *
       (width / 2) ^ 4) =
-      Geometric.Basic.quarterRadius slope (depth + 1) * width ^ 4 := by
-  have step : Geometric.Basic.quarterRadius slope (depth + 1) * 4 = Geometric.Basic.quarterRadius slope depth := by
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ]
+      quarterRadius slope (depth + 1) * width ^ 4 := by
+  have step : quarterRadius slope (depth + 1) * 4 = quarterRadius slope depth := by
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ]
     calc
       _ = (slope * (1 / 4 : Fraction.Rational) ^ depth) * ((1 / 4 : Fraction.Rational) * 4) := by ring1
       _ = _ := by rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]; ring1
   apply Fraction.Field.mul_right_cancel_of_ne (c := 4) (by decide)
   calc
-    _ = Geometric.Basic.quarterRadius slope depth * ((width / 2) * 2) ^ 4 := by ring1
-    _ = Geometric.Basic.quarterRadius slope depth * width ^ 4 := by
+    _ = quarterRadius slope depth * ((width / 2) * 2) ^ 4 := by ring1
+    _ = quarterRadius slope depth * width ^ 4 := by
       rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]
     _ = _ := by rw [← step]; ring1
 
@@ -161,10 +160,10 @@ theorem dyadicArea_refinement_bound (values : Fraction.Rational → Stokes.Primi
     (lastInside : lower ≤ last ∧ last ≤ upper) (ordered : first ≤ last) :
     Data.Gaussian.Norm.Basic.normSq (DyadicBilinearBoundaryRibbon.dyadicArea values (coarse + fine) first last -
       DyadicBilinearBoundaryRibbon.dyadicArea values coarse first last) ≤
-      Geometric.Basic.quarterRadius (4 * slope ^ 2) coarse * (last - first) ^ 4 := by
+      quarterRadius (4 * slope ^ 2) coarse * (last - first) ^ 4 := by
   induction coarse generalizing first last with
   | zero =>
-      simpa only [Nat.zero_add, DyadicBilinearBoundaryRibbon.dyadicArea_zero, Geometric.Basic.quarterRadius_eq_mul_pow,
+      simpa only [Nat.zero_add, DyadicBilinearBoundaryRibbon.dyadicArea_zero, quarterRadius_eq_mul_pow,
         pow_zero, mul_one] using
         DyadicPairedAreaRefinement.dyadicArea_chord_bound values nonnegative bounded fine firstInside lastInside ordered
   | succ coarse ih =>

@@ -8,7 +8,7 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.EventAlgebra.Simple.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Atomic representation of finite event-algebra contents

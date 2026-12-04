@@ -9,10 +9,8 @@ public import Purelib.Geometry.Rational.Box.Outside
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Evaluation
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

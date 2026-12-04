@@ -11,14 +11,12 @@ import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
 import Purelib.Riemann.RootContinuation.PreparedDirectedRootRefinements
 import Purelib.Topology.Surface.Cut.IntegralPairing
 public import Purelib.Riemann.Paths.PreparedTourSources
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Integration.PreparedOwnerClosedBridges

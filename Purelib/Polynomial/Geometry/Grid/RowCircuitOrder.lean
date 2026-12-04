@@ -15,7 +15,6 @@ public import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
-import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -222,7 +221,7 @@ theorem ofWalk_cells : {start finish : Fraction.Rational} → (walk : AxisWalks.
   | _, _, .nil _ => rfl
   | _, _, .cons interval adjacent tail => by
       rw [ofWalk, CellCircuits.cells]
-      rw [CellCircuits.based_cells,
+      rw (config := {transparency := .default}) [CellCircuits.based_cells,
         RowCircuits.ofWalk_cells tail]
       simp only [CellCircuits.cells, AxisWalks.IncreasingWalk.edges,
         Reverse.reverse_cons,

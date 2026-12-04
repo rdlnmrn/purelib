@@ -30,17 +30,14 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularChartJoins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedClosedBoundary
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartAdjacency
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank
@@ -237,9 +234,9 @@ needed for this construction. -/
     (ChartRequest.lastParameter_eq (request.plans.get ⟨i.val, by omega0⟩))
     (ChartRequest.firstParameter_eq (request.plans.get ⟨i.val + 1, by omega0⟩))
   · dsimp only [ChartParent]
-    convert same using 1 <;> rfl
+    convert same using 1
   · dsimp only [ChartParent]
-    convert link using 1 <;> rfl
+    convert link using 1
 
 /-- The actual connector between two original parent chart traces has zero area in the unramified chart when their
 retained owners join. -/
@@ -296,9 +293,9 @@ theorem Evaluation.regular_parent_connector_zero (evaluated : Evaluation request
     (ChartRequest.lastParameter_eq (request.plans.get ⟨original.plans.length - 1, by omega0⟩))
     (ChartRequest.firstParameter_eq (request.plans.get ⟨0, positive⟩))
   · dsimp only [ChartParent]
-    convert same using 1; rfl
+    convert same using 1
   · dsimp only [ChartParent]
-    convert link using 1; rfl
+    convert link using 1
 
 /-- The complete original parent chart trace retaining every actual joining edge. -/
 @[expose] def Evaluation.regularTrace (evaluated : Evaluation request) : VertexTrace

@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -41,9 +40,9 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -182,21 +181,21 @@ theorem block_totals (shared :
     entry.plan.interval.edge.left.parameter)
   have errors := shared.increment_errors entry member ⟨le_rfl, entry.plan.interval.ordered⟩
     ⟨entry.plan.interval.ordered, le_rfl⟩
-  have firstError : Rational.Geometric.Basic.quarterRadius
+  have firstError : quarterRadius
     (RegularComparison.Data.regularScale entry.plan.first) stage ≤
     entry.incrementError := Basic.le_max_left ..
-  have secondError : Rational.Geometric.Basic.quarterRadius
+  have secondError : quarterRadius
     (RegularComparison.Data.regularScale entry.plan.second) stage ≤
     entry.incrementError := Basic.le_max_right ..
   have sourceFirst : data.sourceSlope ≤ entry.incrementSlope := (Basic.le_max_left ..).trans
     (Basic.le_max_left ..)
   have sourceSecond : otherData.sourceSlope ≤ entry.incrementSlope := (Basic.le_max_right ..).trans
     (Basic.le_max_left ..)
-  have capFirst : 2 * (data.sourceSlope + Rational.Geometric.Basic.quarterRadius
+  have capFirst : 2 * (data.sourceSlope + quarterRadius
     (RegularComparison.Data.regularScale entry.plan.first) stage) ≤
     entry.incrementSlope :=
     (Basic.le_max_left ..).trans (Basic.le_max_right ..)
-  have capSecond : 2 * (otherData.sourceSlope + Rational.Geometric.Basic.quarterRadius
+  have capSecond : 2 * (otherData.sourceSlope + quarterRadius
     (RegularComparison.Data.regularScale entry.plan.second) stage) ≤
     entry.incrementSlope :=
     (Basic.le_max_right ..).trans (Basic.le_max_right ..)

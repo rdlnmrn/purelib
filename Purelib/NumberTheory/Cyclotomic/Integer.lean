@@ -67,11 +67,11 @@ theorem cyclotomic_leadingCoeff : ∀ number : Nat, 0 <
           (Basic.properCyclotomicFactor (previous + 1) index).leadingCoeff = 1 := by
         by_cases selected :
             2 ≤ index.val ∧ index.val ∣ previous + 1
-        · rw [Basic.properCyclotomicFactor, dif_pos selected]
+        · rw [Basic.properCyclotomicFactor, dite_eq_left selected]
           exact cyclotomic_leadingCoeff
             ((previous + 1) / index.val)
             (Divisor.divisorQuotient_positive positive selected.2)
-        · rw [Basic.properCyclotomicFactor, dif_neg selected]
+        · rw [Basic.properCyclotomicFactor, dite_eq_right selected]
           exact FiniteProduct.Integer.IntegerBridge.leadingCoeff_constant_one
       have properMonic :
           (Basic.properCyclotomicProduct (previous + 1)).leadingCoeff = 1 := by
@@ -98,7 +98,7 @@ theorem cyclotomic_leadingCoeff : ∀ number : Nat, 0 <
         properMonic, one_mul] at leadingIdentity
       exact leadingIdentity.symm
 termination_by number => number
-decreasing_by all_goals exact Division.div_lt_self (by omega0) (by omega0)
+decreasing_by exact Division.div_lt_self (by omega0) (by omega0)
 
 /-- The proper product is monic; exposed separately for long division and
 the real-cyclotomic reduction. -/
@@ -111,10 +111,10 @@ theorem cyclotomic_leadingCoeff_product (previous : Nat)
   · intro index
     by_cases selected :
         2 ≤ index.val ∧ index.val ∣ previous + 1
-    · rw [Basic.properCyclotomicFactor, dif_pos selected]
+    · rw [Basic.properCyclotomicFactor, dite_eq_left selected]
       exact cyclotomic_leadingCoeff _
         (Divisor.divisorQuotient_positive positive selected.2)
-    · rw [Basic.properCyclotomicFactor, dif_neg selected]
+    · rw [Basic.properCyclotomicFactor, dite_eq_right selected]
       exact FiniteProduct.Integer.IntegerBridge.leadingCoeff_constant_one
 
 /-- Every positive finite cyclotomic quotient has integer coefficients. -/
@@ -127,11 +127,11 @@ theorem cyclotomic_integral : ∀ number : Nat, 0 < number →
             (Basic.properCyclotomicFactor (previous + 1) index) := by
         by_cases selected :
             2 ≤ index.val ∧ index.val ∣ previous + 1
-        · rw [Basic.properCyclotomicFactor, dif_pos selected]
+        · rw [Basic.properCyclotomicFactor, dite_eq_left selected]
           exact cyclotomic_integral
             ((previous + 1) / index.val)
             (Divisor.divisorQuotient_positive positive selected.2)
-        · rw [Basic.properCyclotomicFactor, dif_neg selected]
+        · rw [Basic.properCyclotomicFactor, dite_eq_right selected]
           exact IntegerCoefficients.Basic.integral_constant (Fraction.Integer.integral_of_integer 1)
       have properIntegral : IntegerCoefficients.Basic.IsIntegralPolynomial
           (Basic.properCyclotomicProduct (previous + 1)) := by
@@ -144,7 +144,7 @@ theorem cyclotomic_integral : ∀ number : Nat, 0 < number →
         (by
           exact cyclotomic_leadingCoeff_product previous positive)
 termination_by number => number
-decreasing_by all_goals exact Division.div_lt_self (by omega0) (by omega0)
+decreasing_by exact Division.div_lt_self (by omega0) (by omega0)
 
 end Integer.IntegerBridge
 
@@ -188,12 +188,12 @@ theorem Integer.ofAscending_properCyclotomicFactorCoefficients
         (Integer.properCyclotomicFactorCoefficients number divisor) =
       Basic.properCyclotomicFactor number divisor := by
   by_cases selected : 2 ≤ divisor.val ∧ divisor.val ∣ number
-  · rw [Integer.properCyclotomicFactorCoefficients, dif_pos selected,
-      Basic.properCyclotomicFactor, dif_pos selected]
+  · rw [Integer.properCyclotomicFactorCoefficients, dite_eq_left selected,
+      Basic.properCyclotomicFactor, dite_eq_left selected]
     exact Integer.ofAscending_cyclotomicCoefficients _
       (Divisor.divisorQuotient_positive positive selected.2)
-  · rw [Integer.properCyclotomicFactorCoefficients, dif_neg selected,
-      Basic.properCyclotomicFactor, dif_neg selected]
+  · rw [Integer.properCyclotomicFactorCoefficients, dite_eq_right selected,
+      Basic.properCyclotomicFactor, dite_eq_right selected]
     exact AscendingInteger.Basic.ofAscending_one
 
 /-- Ascending integer coefficients of the complete proper divisor product. -/

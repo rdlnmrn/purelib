@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.Lp.L1
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Content
@@ -16,7 +15,6 @@ public import Purelib.Measure.Weighted.Error
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
-section
 section
 public section
 
@@ -189,19 +187,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Root-free finite Lp bounds
-
-Square roots of rational second moments need not be rational.  The primitive
-L2 quantity here is therefore the exact powered norm `integral (f^2)`.  Its
-Cauchy--Schwarz inequality is stated after squaring, and so remains wholly
-rational and executable.
--/
 
 namespace Purelib.Measure
 
@@ -287,17 +274,6 @@ end
 
 section
 public section
-
-/-!
-# Finite Scheffé identities
-
-Two nonnegative rational densities of expectation one define finite
-reweighted probability laws.  The executable event where the first density
-dominates the second attains their event-probability discrepancy.  Its mass is
-the integral of the positive density difference, which equals the negative
-part because both densities normalise.  Consequently atomic total variation
-is exactly half the original-law L1 density separation.
--/
 
 namespace Purelib.Measure
 namespace Distribution

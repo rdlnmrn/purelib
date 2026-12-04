@@ -6,7 +6,6 @@ import Purelib.Data.GaussianInt.Cancellation
 public import Purelib.Data.GaussianInt.Divisibility.Basic
 public import Purelib.Data.GaussianInt.Pair.Basis
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Tactic.Ring
 

@@ -73,7 +73,7 @@ theorem increments_integral : {parents : List (CenteredEdge curve basis)} →
     (models : work.Models stage) →
     gaussianSum (increments covered work models) = (PathModel.mk (cells covered work models)).integralSample
   | [], .nil, _, _ => rfl
-  | parent :: _, .cons _ _ covered, work, models => by
+  | parent :: _, .cons patch inside covered, work, models => by
       let model := models.1.2.val
       let primitive := PolynomialModel.primitive (curve := curve) model
       have head := PolynomialModel.integralSample_eq (curve := curve) model
@@ -81,12 +81,15 @@ theorem increments_integral : {parents : List (CenteredEdge curve basis)} →
       have finish := congrArg primitive.primitive.value.eval parent.edge.point_one
       have start := congrArg primitive.primitive.value.eval parent.edge.point_zero
       have increment := (congrArg₂ (fun last first : Canonical => last - first) finish start).trans head.symm
+      have sample : (PathModel.mk (cells (.cons patch inside covered) work models)).integralSample =
+          (PolynomialModel.pullback (curve := curve) model).model.integralSample +
+            (PathModel.mk (cells covered work.2 models.2)).integralSample :=
+        PathModel.integralSample_cons _ _
       change (primitive.primitive.value.eval (parent.edge.point 1) -
-        primitive.primitive.value.eval (parent.edge.point 0)) + gaussianSum (increments covered work.2 models.2) =
-        (PolynomialModel.pullback (curve := curve) model).model.integralSample +
-          (PathModel.mk (cells covered work.2 models.2)).integralSample
-      exact (congrArg (fun value => value + gaussianSum (increments covered work.2 models.2)) increment).trans
-        (congrArg (fun value => (PolynomialModel.pullback (curve := curve) model).model.integralSample + value) tail)
+        primitive.primitive.value.eval (parent.edge.point 0)) + gaussianSum (increments covered work.2 models.2) = _
+      exact ((congrArg (fun value => value + gaussianSum (increments covered work.2 models.2)) increment).trans
+        (congrArg (fun value => (PolynomialModel.pullback (curve := curve) model).model.integralSample + value)
+          tail)).trans sample.symm
 
 /-- The actual split bank reads these SAME bounded original primitive polynomials in their original parent order. -/
 theorem parentSplits_increments

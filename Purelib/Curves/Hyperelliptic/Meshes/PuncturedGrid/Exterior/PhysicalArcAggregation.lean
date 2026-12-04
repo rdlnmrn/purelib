@@ -31,7 +31,6 @@ import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -138,14 +137,14 @@ theorem physicalArcValue_error (occurrence : SurfaceOccurrence regular domains d
     simp only [physicalArcValue,
       physicalArcError]
     rw [direction]
-    rewrite [if_pos (Eq.refl true), if_pos (Eq.refl true)]
+    rewrite [ite_eq_left (Eq.refl true), ite_eq_left (Eq.refl true)]
     apply congrArg Norm.Basic.normSq
     ring1
   | false =>
     simp only [physicalArcValue,
       physicalArcError]
     rw [direction]
-    rewrite [if_neg (show ¬false = true from by decide), if_neg (show ¬false = true from by decide)]
+    rewrite [ite_eq_right (show ¬false = true from by decide), ite_eq_right (show ¬false = true from by decide)]
     have scalar (a b c : Basic.Canonical) : -a + b - c = -(a + (c - b)) := by ring1
     rw [scalar, Norm.Basic.normSq_neg]
 

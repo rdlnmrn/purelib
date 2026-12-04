@@ -1,9 +1,8 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
@@ -12,7 +11,6 @@ import Purelib.Integration.Polynomial.Gaussian.Path.ComparisonAllowance
 public import Purelib.Integration.Polynomial.Gaussian.Path.ConstantComparison
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
@@ -21,7 +19,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 public import Purelib.Integration.Algebraic.SquareFactor.ChildCells
-import Purelib.Integration.Algebraic.SquareFactor.MeshBounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
@@ -37,7 +34,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Tactic.QuotientFreeOmega
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -131,13 +128,13 @@ open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- Dividing the initial scale by four advances the quarter-radius depth by one. -/
 private theorem quarterRadius_div_four (scale : Coordinate) (depth : Nat) :
-    Geometric.Basic.quarterRadius (scale / 4) depth =
-      Geometric.Basic.quarterRadius scale (depth + 1) := by
+    quarterRadius (scale / 4) depth =
+      quarterRadius scale (depth + 1) := by
   have scaleDiv : scale / 4 = scale * (1 / 4 : Coordinate) := by
     rw [Field.ExplicitField.div_eq_mul_inv, Field.ExplicitField.div_eq_mul_inv,
       Fraction.Field.one_mul]
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
+  rw [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
   ring1
 
 set_option genInjectivity false in
@@ -182,33 +179,55 @@ Failure of any local leaf check returns no mesh at this depth; it does not rule 
 
 section
 open Purelib.Integration.Algebraic.SquareFactor.ChildMeshes
-open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Integration.Algebraic.SquareFactor
+/-- A depth-zero quarter-radius bound is the original scale bound. -/
+private theorem quarterRadius_zero_lt (scale bound : Coordinate)
+    (small : quarterRadius scale 0 < bound) : scale < bound := by
+  simpa only [quarterRadius_eq_mul_pow, pow_zero,
+    Fraction.Field.mul_one_direct] using small
+
+/-- Retain the original prepared child leaf as a depth-zero mesh under its uniform movement bound. -/
+private def baseMesh (parent : Cell safe) (diameter : Coordinate) (positive : 0 < diameter)
+    (left right : Endpoint) (ordered : left.parameter ≤ right.parameter)
+    (small : ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
+      (ChildCells.endpointAt parent left).parameter (ChildCells.endpointAt parent right).parameter <
+        PreparedSheetContinuation.uniformPreparedClearanceFloor (PathContinuation.clearSegment safe) diameter) :
+    Mesh parent diameter 0 left right :=
+  let value : ChildCells.Leaf parent left right diameter :=
+    ChildCells.prepareLeaf parent left right ordered diameter positive small
+  Mesh.leaf (safe := safe) (parent := parent) (diameter := diameter)
+    (left := left) (right := right) value
+
 /-- Construct a child mesh from a quarter-radius movement bound below the uniform prepared clearance.
 
 Each split transports the original bound to its midpoint halves, keeping the same parent and diameter request at every
 leaf. -/
-@[expose] def build (parent : Cell safe) (diameter : Coordinate) (positive : 0 < diameter) :
+def build (parent : Cell safe) (diameter : Coordinate) (positive : 0 < diameter) :
     (depth : Nat) → (left right : Endpoint) → (ordered : left.parameter ≤ right.parameter) →
-    Geometric.Basic.quarterRadius (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
+    quarterRadius (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
       (ChildCells.endpointAt parent left).parameter (ChildCells.endpointAt parent right).parameter) depth <
         PreparedSheetContinuation.uniformPreparedClearanceFloor (PathContinuation.clearSegment safe) diameter →
-    Mesh parent diameter depth left right
-  | 0, left, right, ordered, small =>
-      .leaf (ChildCells.prepareLeaf parent left right ordered diameter positive (by
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
-          Fraction.Field.mul_one_direct] using small))
-  | depth + 1, left, right, ordered, small =>
-      .split
-        (ChildMeshes.build parent diameter positive depth left (midpoint left
-          right)
+    Mesh parent diameter depth left right := by
+  intro depth
+  induction depth with
+  | zero =>
+      intro left right ordered small
+      exact baseMesh parent diameter positive left right ordered
+        (quarterRadius_zero_lt
+          (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
+            (ChildCells.endpointAt parent left).parameter (ChildCells.endpointAt parent right).parameter)
+          (PreparedSheetContinuation.uniformPreparedClearanceFloor (PathContinuation.clearSegment safe) diameter)
+          small)
+  | succ depth previous =>
+      intro left right ordered small
+      exact Mesh.split
+        (previous left (midpoint left right)
           (ClearSheetContinuation.left_le_midpoint ordered) (by
             rw [endpointAt_midpoint, ClearSheetContinuation.variationBound_left_midpoint,
               quarterRadius_div_four]
             exact small))
-        (ChildMeshes.build parent diameter positive depth (midpoint left
-          right) right
+        (previous (midpoint left right) right
           (ClearSheetContinuation.midpoint_le_right ordered) (by
             rw [endpointAt_midpoint, ClearSheetContinuation.variationBound_midpoint_right,
               quarterRadius_div_four]
@@ -218,7 +237,7 @@ leaf. -/
 theorem tryBuild_eq_some_build (parent : Cell safe) (diameter : Coordinate) (positive : 0 <
   diameter)
     (depth : Nat) (left right : Endpoint) (ordered : left.parameter ≤ right.parameter)
-    (small : Geometric.Basic.quarterRadius (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
+    (small : quarterRadius (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
       (ChildCells.endpointAt parent left).parameter (ChildCells.endpointAt parent right).parameter) depth <
         PreparedSheetContinuation.uniformPreparedClearanceFloor (PathContinuation.clearSegment safe) diameter) :
     tryBuild parent diameter positive depth left right ordered =
@@ -227,13 +246,12 @@ theorem tryBuild_eq_some_build (parent : Cell safe) (diameter : Coordinate) (pos
   | zero =>
       have bound : ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
           (ChildCells.endpointAt parent left).parameter (ChildCells.endpointAt parent right).parameter <
-            PreparedSheetContinuation.uniformPreparedClearanceFloor (PathContinuation.clearSegment safe) diameter := by
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
-          Fraction.Field.mul_one_direct] using small
+            PreparedSheetContinuation.uniformPreparedClearanceFloor (PathContinuation.clearSegment safe) diameter :=
+        quarterRadius_zero_lt _ _ small
       rw [tryBuild, ChildCells.tryLeaf_eq_some_prepareLeaf parent left right ordered diameter positive bound]
       rfl
   | succ depth ih =>
-      have firstSmall : Geometric.Basic.quarterRadius
+      have firstSmall : quarterRadius
           (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
             (ChildCells.endpointAt parent left).parameter (ChildCells.endpointAt parent (midpoint left
               right)).parameter) depth <
@@ -242,7 +260,7 @@ theorem tryBuild_eq_some_build (parent : Cell safe) (diameter : Coordinate) (pos
         rw [endpointAt_midpoint, ClearSheetContinuation.variationBound_left_midpoint,
           quarterRadius_div_four]
         exact small
-      have secondSmall : Geometric.Basic.quarterRadius
+      have secondSmall : quarterRadius
           (ClearSheetContinuation.variationBound (PathContinuation.clearSegment safe)
             (ChildCells.endpointAt parent (midpoint left right)).parameter (ChildCells.endpointAt parent
               right).parameter) depth <

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.Fin
 public import Purelib.Data.Nat.Order
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section

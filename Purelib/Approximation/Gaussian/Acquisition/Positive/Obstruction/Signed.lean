@@ -9,10 +9,8 @@ import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Approximation.Gaussian.Acquisition.Positive.Obstruction
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Control.FiniteRunner.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -14,7 +14,6 @@ import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Topology.Surface.Sewing.PhysicalCycleCoordinates
 import Purelib.Topology.Surface.Chord.PhysicalBoundary
 import Purelib.Data.Vector.Basic
-import Mathlib.Algebra.Ring.Int.Defs
 
 open Purelib
 

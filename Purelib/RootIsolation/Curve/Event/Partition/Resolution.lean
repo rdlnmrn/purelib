@@ -2,7 +2,7 @@ module
 public import Purelib.Data.Rat.List.Minimum
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -16,7 +16,6 @@ public import Purelib.RootIsolation.Curve.Event.Partition.Subdivision
 import Purelib.RootIsolation.Sturm.Count.Basic
 public import Purelib.RootIsolation.Sturm.Event.Resolution
 import Purelib.Data.Rat.Interval.Width
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
@@ -126,7 +125,7 @@ The original contraction search uses the root interval width and half of its com
     (event : RationalPolynomial) (curve : Curve.RationalCurve) (box : Box)
       (root : Cell) :
     Nat :=
-  Approximation.Rational.Contraction.geometricDepth (Bounds.width root.interval)
+  Data.Rat.Geometric.Depth.geometricDepth (Bounds.width root.interval)
     (commonLeafWidth event curve box root / 2)
 
 /-- Build the common safe-cut subdivision at the computed event-resolution depth.
@@ -161,7 +160,7 @@ theorem commonSubdivision_leaf_width_lt
   have leafWidthPositive : 0 < leafWidth := by
     simpa only [leafWidth] using commonLeafWidth_pos event curve box root
   have geometric :=
-    Approximation.Rational.Contraction.geometricDepth_sufficient
+    Data.Rat.Geometric.Depth.geometricDepth_sufficient
       (width := (Bounds.width root.interval)) (epsilon := leafWidth / 2)
       (Bounds.width_nonneg root.interval)
       (Fraction.Order.Field.div_pos_direct leafWidthPositive

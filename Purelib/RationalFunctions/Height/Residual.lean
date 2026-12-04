@@ -18,7 +18,7 @@ import Purelib.Tactic.Ring
 open Purelib.Polynomial.Dense.Gaussian.Denominator
 
 section
-@[expose] public section
+public section
 
 /-!
 # Denominator height for rational-function residuals

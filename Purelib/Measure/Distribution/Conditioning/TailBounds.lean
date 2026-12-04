@@ -6,24 +6,13 @@ import Purelib.Measure.Distribution.Conditioning.Mean
 public import Purelib.Measure.Distribution.Conditioning.Moments
 import Purelib.Measure.Distribution.Conditioning.Probability
 import Purelib.Measure.Distribution.Moments.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Distribution.Moments.Cantelli
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 
-@[expose] public section
+public section
 
 /-!
 # Conditional finite moment inequalities

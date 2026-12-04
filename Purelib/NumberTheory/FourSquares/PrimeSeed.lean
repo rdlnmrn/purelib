@@ -12,7 +12,6 @@ import Purelib.Data.List.Nodup
 public import Purelib.Data.List.Search
 import Purelib.Data.Nat.Coprime.Basic
 public import Purelib.Data.Nat.Divisibility
-import Purelib.Data.Nat.Divisibility.IntCast
 public import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.GCD.Extended
 import Purelib.Data.Nat.Multiplication
@@ -35,6 +34,7 @@ open Purelib
 open Purelib.NumberTheory
 open Purelib.Data.Nat
 open Purelib.Data.List
+open Purelib.Algebra.Modular.Fin (square square_eq_mul)
 
 -- Preserve the original nominal PrimeSeed.PrimeSeed owner path.
 
@@ -183,17 +183,19 @@ private theorem smallSquare_injective
     (prime : Nat) [NeZero prime] (primeIsPrime : NumberTheory.Prime prime)
     (primeOdd : Parity.Odd prime) :
     Function.Injective (fun index : Fin ((prime + 1) / 2) =>
-      smallRoot prime primeIsPrime.pos index ^ 2) := by
+      square (smallRoot prime primeIsPrime.pos index)) := by
   intro left right equalSquares
   let leftRoot := smallRoot prime primeIsPrime.pos left
   let rightRoot := smallRoot prime primeIsPrime.pos right
-  have equalRootSquares : leftRoot ^ 2 = rightRoot ^ 2 := by
+  have equalRootSquares : square leftRoot = square rightRoot := by
     exact equalSquares
   have productZero :
       (leftRoot + -rightRoot) * (leftRoot + rightRoot) = 0 := by
     calc
       (leftRoot + -rightRoot) * (leftRoot + rightRoot) =
-          leftRoot ^ 2 + -(rightRoot ^ 2) := by ring1
+          square leftRoot + -(square rightRoot) := by
+        rw [square_eq_mul leftRoot, square_eq_mul rightRoot]
+        ring1
       _ = 0 := by
         rw [equalRootSquares, add_neg_cancel]
   rcases finPrime_mul_eq_zero prime primeIsPrime _ _ productZero with
@@ -247,7 +249,7 @@ private def primeSquareValues (prime : Nat) [NeZero prime]
     (primePositive : 0 < prime) :
     List (Fin prime) :=
   List.ofFn (fun index : Fin ((prime + 1) / 2) =>
-    smallRoot prime primePositive index ^ 2)
+    square (smallRoot prime primePositive index))
 
 end PrimeSeed
 
@@ -262,7 +264,7 @@ public theorem primeSquareValues_nodup
     (prime : Nat) [NeZero prime] (primeIsPrime : NumberTheory.Prime prime)
     (primeOdd : Parity.Odd prime) :
     (List.ofFn (fun index : Fin ((prime + 1) / 2) =>
-      boundedSmallRoot prime primeIsPrime.pos index ^ 2)).Nodup := by
+      square (boundedSmallRoot prime primeIsPrime.pos index))).Nodup := by
   change (primeSquareValues prime primeIsPrime.pos).Nodup
   exact OfFn.Nodup.nodup_ofFn_of_injective
     (smallSquare_injective prime primeIsPrime primeOdd)
@@ -313,7 +315,7 @@ public theorem translatedPrimeSquareValues_nodup
     (prime : Nat) [NeZero prime] (primeIsPrime : NumberTheory.Prime prime)
     (primeOdd : Parity.Odd prime) (target : Fin prime) :
     ((List.ofFn (fun index : Fin ((prime + 1) / 2) =>
-      boundedSmallRoot prime primeIsPrime.pos index ^ 2)).map
+      square (boundedSmallRoot prime primeIsPrime.pos index))).map
         (fun value => target + -value)).Nodup := by
   change (translatedPrimeSquareValues prime primeIsPrime.pos target).Nodup
   unfold translatedPrimeSquareValues
@@ -365,7 +367,7 @@ roots, and the original natural quotient is cached without another search. -/
   letI : NeZero prime := ⟨primeIsPrime.ne_zero⟩
   let squareValues : List (Fin prime) :=
     List.ofFn (fun index : Fin ((prime + 1) / 2) =>
-      boundedSmallRoot prime primeIsPrime.pos index ^ 2)
+      square (boundedSmallRoot prime primeIsPrime.pos index))
   let target : Fin prime := -1
   let translated := squareValues.map (fun value => target + -value)
   let carrier : List (Fin prime) := List.ofFn (fun value => value)
@@ -400,8 +402,8 @@ roots, and the original natural quotient is cached without another search. -/
   let accepted :
       (Fin ((prime + 1) / 2) × Fin ((prime + 1) / 2)) → Bool :=
     fun pair => decide
-      (boundedSmallRoot prime primeIsPrime.pos pair.1 ^ 2 +
-          boundedSmallRoot prime primeIsPrime.pos pair.2 ^ 2 + 1 = 0)
+      (square (boundedSmallRoot prime primeIsPrime.pos pair.1) +
+          square (boundedSmallRoot prime primeIsPrime.pos pair.2) + 1 = 0)
   have searchNonempty : pairs.find? accepted ≠ none := by
     intro searchEmpty
     have rejected :=
@@ -421,11 +423,11 @@ roots, and the original natural quotient is cached without another search. -/
       unfold squareValues at secondSquareMember
       rcases OfFn.Basic.mem_ofFn.mp secondSquareMember with ⟨secondIndex, secondSquareEqual⟩
       have residueEquation :
-            boundedSmallRoot prime primeIsPrime.pos firstIndex ^ 2 +
-                boundedSmallRoot prime primeIsPrime.pos secondIndex ^ 2 + 1 = 0 := by
+            square (boundedSmallRoot prime primeIsPrime.pos firstIndex) +
+                square (boundedSmallRoot prime primeIsPrime.pos secondIndex) + 1 = 0 := by
           calc
-            boundedSmallRoot prime primeIsPrime.pos firstIndex ^ 2 +
-                  boundedSmallRoot prime primeIsPrime.pos secondIndex ^ 2 + 1 =
+            square (boundedSmallRoot prime primeIsPrime.pos firstIndex) +
+                  square (boundedSmallRoot prime primeIsPrime.pos secondIndex) + 1 =
                 common + secondSquare + 1 := by
               rw [firstSquare, secondSquareEqual]
             _ = 0 := by
@@ -454,8 +456,8 @@ roots, and the original natural quotient is cached without another search. -/
       have pairAccepted :=
         Search.find?_eq_some_accepts_certificate pairFound
       have residueEquation :
-          boundedSmallRoot prime primeIsPrime.pos pair.1 ^ 2 +
-              boundedSmallRoot prime primeIsPrime.pos pair.2 ^ 2 + 1 = 0 := by
+          square (boundedSmallRoot prime primeIsPrime.pos pair.1) +
+              square (boundedSmallRoot prime primeIsPrime.pos pair.2) + 1 = 0 := by
         unfold accepted at pairAccepted
         exact of_decide_eq_true pairAccepted
       have firstSmall : 2 * pair.1.val < prime := by
@@ -468,8 +470,7 @@ roots, and the original natural quotient is cached without another search. -/
         change 1 % prime = 1
         exact Remainder.mod_eq_of_lt primeIsPrime.one_lt
       have moduloEquation := congrArg Fin.val residueEquation
-      rewrite [Algebra.Modular.Fin.fin_pow_two,
-        Algebra.Modular.Fin.fin_pow_two] at moduloEquation
+      rewrite [square_eq_mul, square_eq_mul] at moduloEquation
       simp only [Fin.val_add, Fin.val_mul, Fin.val_zero,
         boundedSmallRoot_value prime primeIsPrime.pos] at moduloEquation
       rw [finOneValue] at moduloEquation

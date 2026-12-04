@@ -3,13 +3,12 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
@@ -20,10 +19,10 @@ import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -85,7 +84,7 @@ structure FragmentAccuracy (bounds : PrimitiveOverlapBounds clearance
   residualScale_eq : residualScale = 3 * bounds.weight pairs * ambient.diagonalSq
   /-- The retained index at which the analytic residual is sufficiently small. -/ minimumIndex : Nat
   /-- Quarter-radius decay of the residual scale is below half the per-fragment allocation. -/ residual_accurate :
-    Geometric.Basic.quarterRadius residualScale minimumIndex < perFragment / 2
+    quarterRadius residualScale minimumIndex < perFragment / 2
   /-- The grid primitive accuracy request at the retained ownership tolerance. -/ grid :
     GridPrimitiveAccuracy bounds columns ownershipTolerance pairs
   /-- The retained grid index is at least the analytic minimum index. -/ grid_ge : minimumIndex ≤ grid.index
@@ -169,13 +168,13 @@ open Purelib.Riemann.Normalization in
 /-- The retained analytic residual estimate is below half the per-fragment allocation. -/
 theorem analytic_accurate (budget : FragmentAccuracy bounds columns
   fragments target pairs) :
-    48 * Geometric.Basic.quarterRadius (1 / 16) budget.minimumIndex *
+    48 * quarterRadius (1 / 16) budget.minimumIndex *
       bounds.weight pairs * ambient.diagonalSq < budget.perFragment / 2 := by
-  have equal : 48 * Geometric.Basic.quarterRadius (1 / 16) budget.minimumIndex *
-      bounds.weight pairs * ambient.diagonalSq = Geometric.Basic.quarterRadius
+  have equal : 48 * quarterRadius (1 / 16) budget.minimumIndex *
+      bounds.weight pairs * ambient.diagonalSq = quarterRadius
         budget.residualScale budget.minimumIndex := by
     rw [budget.residualScale_eq]
-    simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+    simp only [quarterRadius_eq_mul_pow]
     calc
       _ = (48 * (1 / 16 : Coordinate)) * ((1 / 4) ^ budget.minimumIndex) *
         bounds.weight pairs * ambient.diagonalSq := by ring1

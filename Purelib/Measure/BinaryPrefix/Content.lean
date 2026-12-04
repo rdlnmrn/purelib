@@ -15,7 +15,6 @@ import Purelib.Measure.Weighted.Event
 import Purelib.Measure.Weighted.Integral
 import Purelib.Measure.Weighted.Operations
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.List.Event
 public import Purelib.Measure.Content.Integral
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -113,7 +112,7 @@ theorem splitRawFrontier_weight (before after : List
   dsimp only [splitRawFrontier, rawFrontierWeight]
   simp only [-eq_self, -iff_self, Map.map_append, Fold.sum_append Fraction.Field.zero_add Fraction.Field.add_assoc,
     List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil, add_zero]; try rfl
+    List.sum_cons, List.sum_nil, add_zero]
   rw [List.BinaryPrefix.rawPrefixWeight_children_add]
 
 /-- Replacing one prefix by its two children preserves the associated content's total mass. -/
@@ -129,16 +128,6 @@ end
 
 section
 public section
-
-/-!
-# Explicit finite-depth raw-prefix contents
-
-For a supplied raw prefix and natural depth, `rawExtensions` generates the
-complete displayed binary frontier below that prefix.  Its total dyadic
-content is exactly the prefix weight, independently of the chosen finite
-depth.  This is a finite conservation theorem, not a statement about an
-infinite bit space.
--/
 
 namespace Purelib.Measure.BinaryPrefix
 
@@ -161,10 +150,10 @@ theorem rawExtensions_weight (stem : CCLMeasureWord) : ∀ depth :
     rawFrontierWeight (List.BinaryPrefix.rawExtensions stem depth) = List.BinaryPrefix.rawPrefixWeight stem
   | 0 => by
       simp only [-eq_self, -iff_self, List.BinaryPrefix.rawExtensions, rawFrontierWeight, List.map_cons,
-        List.map_nil, List.sum_cons, List.sum_nil, add_zero]; try rfl
+        List.map_nil, List.sum_cons, List.sum_nil, add_zero]; rfl
   | depth + 1 => by
       simp only [-eq_self, -iff_self, List.BinaryPrefix.rawExtensions, rawFrontierWeight, Map.map_append,
-        Fold.sum_append Fraction.Field.zero_add Fraction.Field.add_assoc]; try rfl
+        Fold.sum_append Fraction.Field.zero_add Fraction.Field.add_assoc]
       change rawFrontierWeight (List.BinaryPrefix.rawExtensions (stem ++ [false]) depth) +
           rawFrontierWeight (List.BinaryPrefix.rawExtensions (stem ++ [true]) depth) =
         List.BinaryPrefix.rawPrefixWeight stem
@@ -189,10 +178,10 @@ private theorem eventWeight_rawChildren_parent
   cases selected : event word
   · simp only [-eq_self, -iff_self, List.BinaryPrefix.rawChildren, List.map_cons, List.map_nil,
       Measure.eventWeight, rawPrefixAtom,
-      List.BinaryPrefix.rawParent_append_bit, selected, zero_add]; try rfl
+      List.BinaryPrefix.rawParent_append_bit, selected, zero_add]; rfl
   · simp only [-eq_self, -iff_self, List.BinaryPrefix.rawChildren, List.map_cons, List.map_nil,
       Measure.eventWeight, List.BinaryPrefix.rawParent_append_bit, selected,
-      rawPrefixAtom, add_zero]; try rfl
+      rawPrefixAtom, add_zero]
     exact List.BinaryPrefix.rawPrefixWeight_children_add word
 
 /-- Measuring a parent-pulled event on all frontier children recovers its original frontier mass. -/
@@ -228,11 +217,11 @@ private theorem eventWeight_rawChildren_lastTrue_parent
   · simp only [-eq_self, -iff_self, List.BinaryPrefix.rawChildren, List.map_cons, List.map_nil,
       Measure.eventWeight, rawPrefixAtom,
       List.BinaryPrefix.rawLastBit_append_bit, List.BinaryPrefix.rawParent_append_bit, selected,
-      Bool.and_false, zero_add, mul_zero]; try rfl
+      Bool.and_false, zero_add, mul_zero]; rfl
   · simp only [-eq_self, -iff_self, List.BinaryPrefix.rawChildren, List.map_cons, List.map_nil,
       Measure.eventWeight, rawPrefixAtom,
       List.BinaryPrefix.rawLastBit_append_bit, List.BinaryPrefix.rawParent_append_bit, selected,
-      Bool.false_and, Bool.true_and, add_zero, List.BinaryPrefix.rawPrefixWeight_child]; try rfl
+      Bool.false_and, Bool.true_and, add_zero, List.BinaryPrefix.rawPrefixWeight_child]
     ring1
 
 /-- Selecting last-true children and a parent event gives one half of the original frontier event mass. -/
@@ -252,7 +241,7 @@ theorem eventWeight_rawChildFrontier_lastTrue_parent
         eventWeight_rawChildren_lastTrue_parent word event,
         eventWeight_rawChildFrontier_lastTrue_parent event remaining]
       simp only [-eq_self, -iff_self, List.map_cons, Measure.eventWeight,
-        rawPrefixAtom]; try rfl
+        rawPrefixAtom]
       cases event word <;> simp only [-eq_self, -iff_self, zero_add] <;> ring1
 
 /-- Integrating a parent-pulled observable over two children gives its original value times parent weight. -/
@@ -264,7 +253,7 @@ private theorem expectationWeight_rawChildren_parent
       List.BinaryPrefix.rawPrefixWeight word * value word := by
   simp only [-eq_self, -iff_self, List.BinaryPrefix.rawChildren, List.map_cons, List.map_nil,
     Distribution.expectationWeight,
-    List.BinaryPrefix.rawParent_append_bit, rawPrefixAtom, add_zero]; try rfl
+    List.BinaryPrefix.rawParent_append_bit, rawPrefixAtom, add_zero]
   rw [← add_mul, List.BinaryPrefix.rawPrefixWeight_children_add]
 
 /-- Integrating a parent-pulled observable over the child frontier preserves the original weighted integral. -/
@@ -296,7 +285,7 @@ private theorem expectationWeight_rawChildren_value
       List.BinaryPrefix.rawPrefixWeight word * BinaryPrefix.rawChildMean value word := by
   simp only [-eq_self, -iff_self, List.BinaryPrefix.rawChildren, List.map_cons, List.map_nil,
     Distribution.expectationWeight,
-    rawPrefixAtom, add_zero]; try rfl
+    rawPrefixAtom, add_zero]
   rw [List.BinaryPrefix.rawPrefixWeight_child, List.BinaryPrefix.rawPrefixWeight_child]
   unfold BinaryPrefix.rawChildMean
   ring1
@@ -408,7 +397,7 @@ theorem eventWeight_map_rawPrefixAtom_eq_count_mul
   induction words with
   | nil =>
       simp only [-eq_self, -iff_self, List.map_nil, Measure.eventWeight,
-        Data.List.rawFrontierEventCount, Nat.cast_zero, zero_mul]; try rfl
+        Data.List.rawFrontierEventCount, Nat.cast_zero, zero_mul]; rfl
   | cons word remaining inductionHypothesis =>
       have headWeight := equalWeight word List.mem_cons_self
       have tailWeight : ∀ candidate, candidate ∈ remaining →
@@ -419,12 +408,12 @@ theorem eventWeight_map_rawPrefixAtom_eq_count_mul
       clear equalWeight tailWeight
       cases selected : event word
       · simp only [-eq_self, -iff_self, List.map_cons, Measure.eventWeight,
-          rawPrefixAtom, selected, Data.List.rawFrontierEventCount, if_neg (by decide : false ≠ true),
+          rawPrefixAtom, selected, Data.List.rawFrontierEventCount, ite_eq_right (by decide : false ≠ true),
             zero_add]
         exact tail
       · simp only [-eq_self, -iff_self, List.map_cons, Measure.eventWeight,
-          rawPrefixAtom, selected, Data.List.rawFrontierEventCount, if_pos (rfl : true = true),
-          NatCast.add, Nat.cast_one]; try rfl
+          rawPrefixAtom, selected, Data.List.rawFrontierEventCount, ite_eq_left (rfl : true = true),
+          NatCast.add, Nat.cast_one]
         rw [headWeight, tail]
         ring1
 

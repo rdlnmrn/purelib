@@ -21,9 +21,7 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.DyadicScale
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Gaussian.Dyadic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic

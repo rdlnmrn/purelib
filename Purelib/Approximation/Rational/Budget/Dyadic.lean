@@ -1,23 +1,21 @@
 module
 import Purelib.Data.Nat.Subtraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Field
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -79,7 +77,7 @@ theorem requiredBlockCount_spread_lt
   let index := Search.firstQuarterBelow 1 0 target
   have requested := Search.firstQuarterBelow_accurate
     (scale := (1 : Fraction.Rational)) (by decide) 0 target positive
-  rw [Basic.quarterRadius_eq_mul_pow] at requested
+  rw [quarterRadius_eq_mul_pow] at requested
   simp only [-eq_self, -iff_self, one_mul] at requested
   simpa only [-eq_self, -iff_self, requiredBlockCount, index,
     half_pow_two_mul] using requested
@@ -89,15 +87,6 @@ end
 
 section
 public section
-
-/-!
-# Progressive witness-centred variance from finite CCL prefixes
-
-This module turns the static witness-centred variance construction into a
-finite-request process.  Its states remain ordinary finite prefix families.
-One request computes a finite block count large enough for both the centred
-second-deviation enclosure and the squared mean-radius correction.
--/
 
 namespace Purelib.Approximation.Rational.Budget
 
@@ -144,19 +133,6 @@ end
 section
 public section
 
-/-!
-# Joint finite profile of a completed CCL prefix
-
-A completed-block prefix carries two deliberately separate rational data:
-
-* its fair-bit symbolic cylinder weight, calculated from the raw word; and
-* its geometric squared-chordal spread, calculated from block contraction.
-
-Both improve under finite extension, but no theorem identifies them.  A
-finite realization certificate also turns the prefix into an inhabited
-finite observation, without choosing a point from an eventual intersection.
--/
-
 namespace Purelib.Approximation.Rational.Budget
 
 /-- Half-powers decrease as their finite exponents increase. -/
@@ -188,21 +164,6 @@ end
 section
 public section
 
-/-!
-# Root-free L2 stability of finite CCL prefix probes
-
-Direct Lipschitz control by `chordalSq` is stronger than is natural for many
-nonconstant projective observables.  This module instead accepts the
-square-root-free estimate
-
-`rationalSeparation (probe x) (probe y) ^ 2 ≤ factor * chordalSq x y`.
-
-CCL cylinder contraction then controls exact finite powered-L2 distances.
-Finite Cauchy--Schwarz transfers that control to squared expectation error,
-and a request at the square of a supplied rational tolerance recovers an
-ordinary strict expectation-separation theorem.  No square root is selected.
--/
-
 namespace Purelib.Approximation.Rational.Budget
 
 /-- Block count used to recover an ordinary rational expectation tolerance from a squared-probe sensitivity estimate.
@@ -218,16 +179,6 @@ end
 section
 public section
 
-/-!
-# End-to-end finite estimation of encoded affine expectations
-
-For the concrete distance-to-`omega` observable, a heterogeneous finite table
-of CCL encoder outputs can be estimated by an explicit finite iid sample.
-Half of a requested rational error is assigned to finite-prefix bias and half
-to sampling fluctuation.  The global `[0, 1]` range of the observable supplies
-the uniform variance budget `1` used by the constructive Chebyshev request.
--/
-
 namespace Purelib.Approximation.Rational.Budget
 
 /-- Executable completed-block request assigning half of the desired estimator error to CCL representation bias. -/
@@ -241,18 +192,6 @@ end
 section
 public section
 
-/-!
-# Concentration of squared-sensitive probes inside one finite CCL cylinder
-
-For a probe satisfying a squared-separation sensitivity estimate, CCL's
-`2^-k` squared-chordal cylinder contraction gives a `factor * 2^-k` second
-moment bound directly.  This is the natural rate for nonconstant Lipschitz
-observables and avoids selecting a square root.
-
-Every statement concerns an explicitly supplied finite distribution and
-finite realization traces.  No measure on an infinite cylinder is formed.
--/
-
 namespace Purelib.Approximation.Rational.Budget
 
 /-- Computed block count for making a squared-sensitive variance budget smaller than a positive rational target. -/
@@ -265,17 +204,6 @@ end
 
 section
 public section
-
-/-!
-# Threshold stability for squared-sensitive finite CCL probes
-
-Discontinuous threshold events cannot be controlled from a shrinking metric
-bound alone when a value may lie on the threshold.  An explicit positive
-rational witness margin repairs this constructively.  Squared-probe
-sensitivity then requires a finite request at `margin^2`; after that request
-every compatible realization has exactly the witness's Boolean
-classification, so all resulting finite probabilities are equal.
--/
 
 namespace Purelib.Approximation.Rational.Budget
 

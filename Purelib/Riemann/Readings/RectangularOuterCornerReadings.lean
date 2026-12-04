@@ -8,11 +8,10 @@ import Purelib.Data.Gaussian.Basic
 
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.LinearAlgebra.Grid.Offsets
-import Purelib.Riemann.Integration.RectangularExteriorCornerOwners
 public import Purelib.Riemann.Readings.RectangularPointReadings
 import Purelib.Geometry.Rectangle.Partition.RectangularOverlapGeometry
 
-@[expose] public section
+public section
 
 /-! At an outer corner, containment determines the model cell uniquely.
 Thus independently retained owners read the same primitive exactly. -/

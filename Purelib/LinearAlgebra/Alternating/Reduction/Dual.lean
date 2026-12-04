@@ -7,7 +7,6 @@ import Purelib.LinearAlgebra.Bilinear.Integral
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.IntCast
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.LinearAlgebra.Alternating.UnitPivot
 
 open Purelib
@@ -98,15 +97,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Integer weights of the actual transformed cycle rows
-
-The inverse of the dual coordinate map is the transpose of the ordinary
-basis change. Applying it to coordinate unit vectors therefore constructs
-integer rows for linear combinations of cycles. Pairing those rows with the
-original values evaluates the corresponding row of the final handle form.
--/
-
 namespace Purelib.LinearAlgebra.Alternating.Reduction
 
 variable {K : Type*} [CommRing K] {n : Nat}
@@ -129,15 +119,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Constructive integral row spanning from a retained unit normal form
-
-Only the finitely many unused-coordinate kernel tests are required.
-Transform the requested row, solve each disjoint unit handle, and apply
-the retained transpose changes backwards. All coefficients are integers;
-there is no field division, search, quotient, or choice of a preimage.
--/
 
 namespace Purelib.LinearAlgebra.Alternating.Reduction
 

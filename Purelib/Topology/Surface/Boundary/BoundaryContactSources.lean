@@ -10,11 +10,9 @@ import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
-import Purelib.Topology.Mesh.SourceContactPositivity
 public import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

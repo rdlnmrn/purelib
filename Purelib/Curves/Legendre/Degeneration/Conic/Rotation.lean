@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 

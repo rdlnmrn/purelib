@@ -53,10 +53,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisSourceCut
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshEnergy
-import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.SeamAreas
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -65,13 +63,11 @@ import Purelib.Riemann.Integration.RectangularStitchedPerimeter
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisAccuracy
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshReindex
@@ -172,15 +168,11 @@ private theorem physical_mesh_eq_build (sameDepth : physical.surface.depth = req
     ((physical.surface.entries.get sheet).meshes.entries.get position) =
       ((RegularMeshes.build domains shared.source.cuts sheet
         (requests.entries.get sheet).depth).entries.get position) := by
-  rw [RegularMeshes.Request.mesh_eq,
-    Meshes.PuncturedGrid.DomainEnergyRequest.EnergyRequest.mesh_eq, physical.surface.depth_eq,
-    sameDepth, ← requests.depth_eq sheet]
-  simp only [RegularMeshes.build, Vector.DependentVector.ofFn_get, -eq_self,
-    -iff_self]
-  apply Eq.trans (congrArg
-    (fun mesh : RectangularObservationMesh.ObservationMesh ((domains.get position).domain sheet).cuts
-      (grid.faces.regulars[position.val]'position.isLt).cell.box => mesh.atDepth (requests.entries.get sheet).depth)
-    (Vector.DependentVector.ofFn_get _ position))
+  rewrite (config := {transparency := .default})
+    [RegularMeshes.Request.mesh_eq, Meshes.PuncturedGrid.DomainEnergyRequest.EnergyRequest.mesh_eq,
+    physical.surface.depth_eq, sameDepth, ← requests.depth_eq sheet]
+  dsimp only [RegularMeshes.build]
+  rewrite (config := {transparency := .default}) [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
   rfl
 
 variable {traces : PerimeterTraces requests} {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector

@@ -6,8 +6,6 @@ import Purelib.Data.Rat.Interval.Basic
 
 public import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.OneSided.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

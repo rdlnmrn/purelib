@@ -2,12 +2,13 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 public import Purelib.Riemann.Paths.ClearBoxPaths.Distance
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Computed whole-source distances on the SAME retained sharp L-route
 
 The existing Geometry.route factory identity binds the path. Its actual
@@ -25,7 +26,6 @@ namespace Geometry
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
@@ -41,7 +41,7 @@ variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {source : Reading actual first firstInside} {target : Reading actual last lastInside}
 variable {regular : parameter ≠ criticalValue site}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- The original radial endpoint budget and both actual orthogonal route legs have this time multiplier. -/
 @[expose] def distanceFactor (site : Fin 2) (parameter : Canonical) : Fraction.Rational :=
@@ -119,7 +119,7 @@ def widthMinimum (site : Fin 2) (parameter : Canonical) (physical : AccuracyRequ
 
 /-- The computed chart depth pays the SAME positive physical request on every actual retained route edge. -/
 theorem route_pointBound_of_depth (geometry : Geometry source target regular payment) (physical : AccuracyRequest)
-    (paid : (first - last) ^ 2 ≤ Geometric.Basic.quarterRadius 1 (widthMinimum site parameter physical)) :
+    (paid : (first - last) ^ 2 ≤ quarterRadius 1 (widthMinimum site parameter physical)) :
     ClearPath.PointBound (coordinate site parameter 2 quarter positive first) physical.tolerance
       geometry.route.path :=
   geometry.route_pointBound_of_width physical

@@ -16,7 +16,7 @@ public import Purelib.RationalFunctions.Residual.Local.Prepare
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
 section
-@[expose] public section
+public section
 
 /-!
 # Two-way residual and chordal bounds for rational functions

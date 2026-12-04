@@ -14,10 +14,8 @@ import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 import Purelib.Topology.Surface.Word.SignedWord
 public import Purelib.Topology.Surface.Word.Vertices
 public import Purelib.Topology.Surface.Boundary.BoundaryStateReading
-import Purelib.Topology.Surface.Cut.ContractedWord
 import Purelib.Topology.Surface.Cut.AlphabetWitnesses
 public import Purelib.Topology.Surface.Cut.VertexGluing
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Read an arbitrary paired-word realization on the original cut vertices

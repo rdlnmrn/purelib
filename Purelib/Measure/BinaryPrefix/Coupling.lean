@@ -6,7 +6,6 @@ public import Purelib.Measure.BinaryPrefix.Distribution.Consistency
 import Purelib.Measure.Coupling.Basic
 public import Purelib.Measure.Coupling.Law.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

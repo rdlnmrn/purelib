@@ -1,10 +1,16 @@
 module
 
 public import Purelib.Data.Nat.Positive
+public import Purelib.Data.Nat.GCD.Extended
+import Purelib.Data.Nat.GCD.Coprime
+public import Purelib.Data.Nat.Coprime.Basic
 public import Purelib.Topology.Knot.Torus.Basic
+import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Nat
+open Purelib.Data.Nat.GCD
 
 open Purelib.Topology.Knot
 
@@ -79,28 +85,86 @@ def canonicalSurfaceCertificate (singularity : Torus.Basic.PowerSingularity)
   boundaryCount := 1
   boundaryCount_eq := rfl
   eulerIdentity := eulerIdentity
+
+/-- For coprime naturals, the conductor `(p - 1) * (q - 1)` is even, so twice the canonical genus equals the
+conductor. -/
+theorem conductor_eq_twice_canonicalGenus_of_coprime (p q : Nat)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) :
+    Torus.Basic.conductor p q = 2 * TorusInvariants.canonicalGenus p q := by
+  have notBothEven : ¬ (p % 2 = 0 ∧ q % 2 = 0) := by
+    intro bothEven
+    have pEven : (2 : Int) ∣ (p : Int) := ⟨(p / 2 : Nat), by omega⟩
+    have qEven : (2 : Int) ∣ (q : Int) := ⟨(q / 2 : Nat), by omega⟩
+    rcases pEven with ⟨kp, hkp⟩
+    rcases qEven with ⟨kq, hkq⟩
+    have oneEven : 2 * (coprime.left * kp + coprime.right * kq) = 1 := by
+      have hid := coprime.identity
+      rw [hkp, hkq] at hid
+      calc
+        2 * (coprime.left * kp + coprime.right * kq) =
+            coprime.left * (2 * kp) + coprime.right * (2 * kq) := by ring1
+        _ = 1 := hid
+    omega
+  unfold TorusInvariants.canonicalGenus Torus.Basic.conductor
+  by_cases hp : p % 2 = 0
+  · have hq : q % 2 = 1 := by
+      have hne : q % 2 ≠ 0 := fun hq0 => notBothEven ⟨hp, hq0⟩
+      omega
+    have hqSub : q - 1 = 2 * ((q - 1) / 2) := by omega
+    have hProd : (p - 1) * (q - 1) = 2 * ((p - 1) * ((q - 1) / 2)) := by
+      calc
+        (p - 1) * (q - 1) = (p - 1) * (2 * ((q - 1) / 2)) := by rw [← hqSub]
+        _ = 2 * ((p - 1) * ((q - 1) / 2)) := by ring1
+    omega
+  · have hpOdd : p % 2 = 1 := by omega
+    have hpSub : p - 1 = 2 * ((p - 1) / 2) := by omega
+    have hProd : (p - 1) * (q - 1) = 2 * (((p - 1) / 2) * (q - 1)) := by
+      calc
+        (p - 1) * (q - 1) = (2 * ((p - 1) / 2)) * (q - 1) := by rw [← hpSub]
+        _ = 2 * (((p - 1) / 2) * (q - 1)) := by ring1
+    omega
+
+/-- For any positive pair with Euclidean gcd one, twice the canonical genus equals the conductor. -/
+theorem conductor_eq_twice_canonicalGenus_of_gcdOne (p q : Nat)
+    (gcdOne : (Extended.compute p q).gcd = 1) :
+    Torus.Basic.conductor p q = 2 * TorusInvariants.canonicalGenus p q :=
+  conductor_eq_twice_canonicalGenus_of_coprime p q
+    (Coprime.coprimeCertificateOfGcdOne p q gcdOne)
+
+/-- Family Euler identity for the canonical positive-braid Seifert surface of every coprime positive torus knot. -/
+theorem canonicalGenus_euler_identity_of_gcdOne (singularity : Torus.Basic.PowerSingularity)
+    (gcdOne : (Extended.compute singularity.p singularity.q).gcd = 1) :
+    2 * TorusInvariants.canonicalGenus singularity.p singularity.q + singularity.p + 1 =
+      2 + singularity.q * (singularity.p - 1) := by
+  have hEven := conductor_eq_twice_canonicalGenus_of_gcdOne singularity.p singularity.q gcdOne
+  have hCond : Torus.Basic.conductor singularity.p singularity.q =
+      (singularity.p - 1) * (singularity.q - 1) := rfl
+  have hp : 1 ≤ singularity.p := singularity.pPositive
+  have hq : 1 ≤ singularity.q := singularity.qPositive
+  have hExpand : (singularity.p - 1) * (singularity.q - 1) + singularity.p + 1 =
+      2 + singularity.q * (singularity.p - 1) := by
+    have hqSplit : singularity.q = (singularity.q - 1) + 1 := by omega
+    have hpSplit : singularity.p = (singularity.p - 1) + 1 := by omega
+    calc
+      (singularity.p - 1) * (singularity.q - 1) + singularity.p + 1 =
+          (singularity.p - 1) * (singularity.q - 1) + ((singularity.p - 1) + 1) + 1 := by
+        rw [← hpSplit]
+      _ = 2 + ((singularity.q - 1) + 1) * (singularity.p - 1) := by ring1
+      _ = 2 + singularity.q * (singularity.p - 1) := by rw [← hqSplit]
+  omega
+
+/-- Construct the canonical Seifert-surface certificate directly from coprimality of the torus exponents. -/
+def canonicalSurfaceCertificateOfGcdOne (singularity : Torus.Basic.PowerSingularity)
+    (gcdOne : (Extended.compute singularity.p singularity.q).gcd = 1) :
+    CanonicalSurfaceCertificate singularity :=
+  canonicalSurfaceCertificate singularity (canonicalGenus_euler_identity_of_gcdOne singularity gcdOne)
+
 end Purelib.Topology.Knot.Torus.Surface
 
 end
 
 section
 @[expose] public section
-
-/-!
-# The explicit power-polynomial loop has torus-band monodromy
-
-For every displayed degree `p >= 2`, `PowerMonodromy` supplies an explicit
-rational coefficient circuit for `Z^p-w`, all of its finite Rouché chamber
-steps, and a proof that the resulting owner permutation is one `p`-cycle.
-Inverse-orbit labelling identifies that cycle with the cyclic predecessor,
-which is exactly the endpoint permutation of the positive Artin band
-`sigma_1 ... sigma_(p-1)`.
-
-Repeating the rational circuit `q` times therefore produces the precise word
-`(sigma_1 ... sigma_(p-1))^q` in the displayed labelling.  The extracted
-closure is definitionally the finite torus-link model after the word theorem,
-so the component, knot, surface, and Alexander interfaces apply directly.
--/
 
 namespace Purelib.Topology.Knot.Torus.Surface.PowerTorusBridge
 

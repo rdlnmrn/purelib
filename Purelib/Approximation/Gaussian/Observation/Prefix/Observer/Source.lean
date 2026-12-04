@@ -8,9 +8,6 @@ public import Purelib.Approximation.Gaussian.Observation.Prefix.Source
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Continuation
 import Purelib.Approximation.Gaussian.Observation.Cursor.Observer
 import Purelib.Data.List.GetD
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Map
 
 /-!
 # Cached execution of canonical numerical observers
@@ -100,7 +97,7 @@ def answer {origin : Prefix.Source.Snapshot} {state : Observer.State}
                     questionEq)) }
           replyEq := (context.recording.request_reply nextRequest).trans
             (congrArg (Prefix.Source.answer origin) questionEq) }
-  | recall index entry =>
+  | «recall» index entry =>
       have projected : (Data.List.getElem? context.recording.occurrences index).map
           Prefix.Source.Occurrence.exchange = some entry := by
         rewrite [← Data.List.getElem?_map, ← context.recording.traceEq, context.pastEq]

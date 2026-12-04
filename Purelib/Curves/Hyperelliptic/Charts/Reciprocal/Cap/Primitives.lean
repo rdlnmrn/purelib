@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
@@ -37,9 +36,9 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves
 
@@ -351,7 +350,7 @@ theorem residual_bound (sample : Sample data differential index
     Norm.Basic.normSq (1 - (reversed curve.polynomial).eval
       (point curve parameter) * (sample.pulledInverse.eval
       parameter) ^ 2) ≤
-      Geometric.Basic.quarterRadius data.model.bound index := by
+      quarterRadius data.model.bound index := by
   rw [sample.pulledInverse_eq, sample.inverse_eq, ← data.polynomial_eq]
   have scalar := data.model.refine_residualBound index _ inside
   rw [← Norm.Basic.normSq_eq_canonical] at scalar

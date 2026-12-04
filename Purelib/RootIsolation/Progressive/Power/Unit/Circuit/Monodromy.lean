@@ -1,10 +1,8 @@
 module
 
 public import Purelib.Data.Fin.Bijection.Cycle
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Power.Unit.Circuit.Vertex
 import Purelib.RootIsolation.Progressive.Chamber.Cycle.Divisibility
 public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop

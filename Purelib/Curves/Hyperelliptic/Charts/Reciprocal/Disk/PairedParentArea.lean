@@ -16,7 +16,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRe
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
@@ -32,7 +31,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonBlockArea
 import Purelib.Data.Rat.Fraction

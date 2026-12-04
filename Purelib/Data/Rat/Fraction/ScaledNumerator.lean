@@ -71,15 +71,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
 namespace Purelib.Data.Rat.Fraction.ScaledNumerator
 
 open Purelib.Data.Int Purelib.Data.Nat

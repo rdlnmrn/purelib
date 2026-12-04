@@ -7,8 +7,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
@@ -18,7 +17,7 @@ open Purelib.Geometry.Triangles.Quadrance
 open Purelib.Geometry.Trigonometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 10 further exercises

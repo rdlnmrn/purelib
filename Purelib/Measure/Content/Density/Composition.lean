@@ -1,10 +1,8 @@
 module
-import Purelib.Measure.Content.Density.Aligned
 public import Purelib.Measure.Content.Density.Witness
 public import Purelib.Measure.Content.Lp.AlmostEverywhere
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Weighted.AlmostEverywhere

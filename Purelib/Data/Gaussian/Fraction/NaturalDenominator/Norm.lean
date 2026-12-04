@@ -12,10 +12,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Mathlib.Data.Nat.Cast.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Explicit arithmetic envelopes for RFAP-II

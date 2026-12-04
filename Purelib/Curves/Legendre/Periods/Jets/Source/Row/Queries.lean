@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition
 
 /-! # Primitive-row values from the same retained six-channel query

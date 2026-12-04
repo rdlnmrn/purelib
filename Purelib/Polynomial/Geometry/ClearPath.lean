@@ -16,7 +16,6 @@ import Purelib.Geometry.Rational.Box.Segment
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -201,8 +200,9 @@ theorem clearanceBound_le_eval_normSq {polynomial :
         apply Gaussian.Basic.ext
         · rfl
         · exact imaginary.symm
-      simpa only [clearanceBound, valueEqual, Gaussian.Norm.Basic.normSq_eq_canonical]
-        using bound
+      change clearance.bound ≤ Gaussian.Norm.Basic.normSq (polynomial.eval value)
+      rw [Gaussian.Norm.Basic.normSq_eq_canonical, ← valueEqual]
+      exact bound
   | vertical x yStart yFinish startLower startUpper finishLower finishUpper
       clearance =>
       rcases onLine with ⟨real, lower, upper⟩
@@ -211,8 +211,9 @@ theorem clearanceBound_le_eval_normSq {polynomial :
         apply Gaussian.Basic.ext
         · exact real.symm
         · rfl
-      simpa only [clearanceBound, valueEqual, Gaussian.Norm.Basic.normSq_eq_canonical]
-        using bound
+      change clearance.bound ≤ Gaussian.Norm.Basic.normSq (polynomial.eval value)
+      rw [Gaussian.Norm.Basic.normSq_eq_canonical, ← valueEqual]
+      exact bound
   | affine _ _ _ _ clearance _ _ _ _ => exact clearance.lower _ onLine.1
 
 /-- Rational affine parameterization of a displayed clear segment. -/

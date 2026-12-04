@@ -2,15 +2,11 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.Lp.L1
-import Purelib.Measure.Content.Operations
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction
 
 public import Purelib.Data.List.Rat.Order
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Data.Rat.PointwiseMinimum
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral

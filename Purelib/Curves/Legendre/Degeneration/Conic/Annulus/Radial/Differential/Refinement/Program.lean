@@ -1,30 +1,29 @@
 module
 
-import Purelib.Data.List.DependentProduct
+public import Purelib.Data.List.DependentProduct
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Data.List.Map
-import Purelib.Data.List.Flatten
+public import Purelib.Data.List.Flatten
 import Purelib.Data.List.Split
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
+public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
+public import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 
 public import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Data.Rat.Interval.Bisection
-import Purelib.Polynomial.Dense.Gaussian.Basic
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Comparison
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Integration.Program.Gaussian.Sequential
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Certified finite integral programs for original regular parallel spans -/
 
 public section
@@ -165,7 +164,7 @@ theorem layerAt_transport (initial : Piece data actual accuracy) (depth : Nat)
           (Arithmetic.sq_nonneg_direct _)) initial.cell.allowance_nonnegative
     initialAllowance_le := by
       have bound := (Layer.ofPiece initial).aggregateAllowance_le
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] at bound
+      rewrite [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] at bound
       have scaleNonnegative := Arithmetic.mul_nonneg_direct
         (Arithmetic.sq_nonneg_direct initial.span.width) initial.cell.allowance_nonnegative
       have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -195,7 +194,7 @@ theorem errorScale_eq (initial : Piece data actual accuracy) :
 theorem later_close (initial : Piece data actual accuracy)
     {earlier later : Nat} (order : earlier ≤ later) :
     normSq ((initial.layerAt later).model.integralSample - (initial.layerAt earlier).model.integralSample) ≤
-      Geometric.Basic.quarterRadius (16 * initial.span.width ^ 2 * initial.cell.allowance) earlier := by
+      quarterRadius (16 * initial.span.width ^ 2 * initial.cell.allowance) earlier := by
   have bounded := initial.program.later_close order
   rewrite [initial.model_eq, initial.model_eq, initial.errorScale_eq] at bounded
   rewrite [Purelib.Data.Gaussian.Norm.Basic.normSq_eq_canonical]
@@ -445,7 +444,7 @@ An optional exact parent view changes only the dependent index while
 retaining that supplied whole Piece. No reading, source, split,
 coefficient or numerical sample is acquired.
 -/
-def layer (partition : Partition parents fine) (index : Fin parents.pieces.length)
+@[expose] def layer (partition : Partition parents fine) (index : Fin parents.pieces.length)
     (parent : {kept : Piece data actual parents.accuracy //
         kept = parents.pieces[index.val]'index.isLt} :=
       ⟨parents.pieces[index.val]'index.isLt, rfl⟩) : Layer parent.val extra := by
@@ -454,11 +453,11 @@ def layer (partition : Partition parents fine) (index : Fin parents.pieces.lengt
     let pieces := retained.1.val
     let model : PathModel := ⟨retained.2.val⟩
     have radii : ∀ amount : Fraction.Rational,
-        Geometric.Basic.quarterRadius (Geometric.Basic.quarterRadius amount coarse) extra =
-          Geometric.Basic.quarterRadius amount (coarse + extra) := by
+        quarterRadius (quarterRadius amount coarse) extra =
+          quarterRadius amount (coarse + extra) := by
       intro amount
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow, pow_add]
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow, pow_add]
       ring1
     have outer : pieces ∈
         DependentProduct.mapToList parents.pieces partition.val (fun _ block => block.1.val) := by
@@ -476,7 +475,7 @@ def layer (partition : Partition parents fine) (index : Fin parents.pieces.lengt
     exact
       { accuracy := fine.accuracy
         accuracy_eq := fine.accuracy_eq.trans ((radii accuracy.tolerance).symm.trans
-          (congrArg (fun amount => Geometric.Basic.quarterRadius amount extra) parents.accuracy_eq.symm))
+          (congrArg (fun amount => quarterRadius amount extra) parents.accuracy_eq.symm))
         pieces
         count := Entry.count (extra := extra) (parent := parents.pieces[index.val]'index.isLt)
           (childAccuracy := fine.accuracy) retained
@@ -484,13 +483,13 @@ def layer (partition : Partition parents fine) (index : Fin parents.pieces.lengt
           intro piece member
           exact (fine.widths piece (original piece member)).trans
             ((radii (initial.span.width ^ 2)).symm.trans
-              (congrArg (fun amount => Geometric.Basic.quarterRadius amount extra)
+              (congrArg (fun amount => quarterRadius amount extra)
                 (parents.widths _ parentMember).symm))
         allowances := by
           intro piece member
           exact (fine.allowances piece (original piece member)).trans
             ((radii initial.cell.allowance).symm.trans
-              (congrArg (fun amount => Geometric.Basic.quarterRadius amount extra)
+              (congrArg (fun amount => quarterRadius amount extra)
                 (parents.allowances _ parentMember).symm))
         model
         model_cells := retained.2.property }

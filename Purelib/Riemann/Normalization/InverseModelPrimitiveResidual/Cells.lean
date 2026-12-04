@@ -6,7 +6,6 @@ public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive
 import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Uniform
 import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial.Observation
-import Purelib.Data.Gaussian.Power
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Power
@@ -15,7 +14,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Power
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Tactic.Ring
 
@@ -48,7 +46,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (ReadingPrecision)
 open Purelib.Data.Gaussian

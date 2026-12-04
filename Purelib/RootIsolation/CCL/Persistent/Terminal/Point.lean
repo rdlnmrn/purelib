@@ -4,11 +4,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Basic
-public import Purelib.RootIsolation.CCL.Persistent.State.Basic
+public import Purelib.RootIsolation.CCL.Persistent.State
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Exclusion.Point
 import Purelib.Data.CCL.Encoding.Parser.State
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 public import Purelib.Data.List.Append
 import Purelib.Geometry.CCL.Parser.Formula.Advance
@@ -178,7 +177,7 @@ theorem ofRefinement_eq_resolvePoint {p : CoefficientPolynomial} {ambient : Box}
       resolvePoint degreePositive track current point := by
   cases numericalEq
   unfold resolvePoint
-  rewrite [dif_neg nonroot]
+  rewrite [dite_eq_right nonroot]
   rfl
 end Purelib.RootIsolation.CCL.Persistent.Terminal.Point
 

@@ -22,8 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedHoleCentering
 import Purelib.Integration.Path.PairedIncrementArea
 public import Purelib.Riemann.RootContinuation.NewtonRequestedExteriorRemainder
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CenteredHoleCutPairing
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.FineAreaRequests
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices

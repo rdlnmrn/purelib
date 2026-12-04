@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Equivalence.Zero
 import Purelib.Approximation.Gaussian.Name.Coherent
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Division
 

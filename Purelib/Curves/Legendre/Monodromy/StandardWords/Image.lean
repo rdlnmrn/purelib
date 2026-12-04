@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Monodromy.StandardWords
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Order
 import Purelib.Data.Nat.Order
-import Purelib.Data.List.Append
 import Purelib.LinearAlgebra.Matrix.Integral.Two
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Topology.Knot.Braid.Word.Basic

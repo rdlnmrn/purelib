@@ -1,6 +1,5 @@
 module
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
@@ -10,10 +9,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Purelib.Data.Nat.Order
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Sequence

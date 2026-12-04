@@ -4,7 +4,6 @@ public import Purelib.Polynomial.Geometry.Grid.AxisWalks
 public import Purelib.Topology.Chain.PathBoundary
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-! # Ordered coordinate steps of the same retained axis walk

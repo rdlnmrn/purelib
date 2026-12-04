@@ -3,9 +3,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -14,7 +12,6 @@ import Purelib.Riemann.Normalization.RegularFaceInverseModels
 public import Purelib.Riemann.Normalization.TransportedFaceInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveComparison
 import Purelib.Riemann.Normalization.ContinuedInverseRootNegation
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.Normalization.AlignedInverseRootSeed
@@ -22,7 +19,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

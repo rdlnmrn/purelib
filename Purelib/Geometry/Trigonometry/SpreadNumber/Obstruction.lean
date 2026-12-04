@@ -14,7 +14,7 @@ open Purelib.Algebra.Field
 open Purelib.Geometry.Trigonometry.Spread
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 14 examples

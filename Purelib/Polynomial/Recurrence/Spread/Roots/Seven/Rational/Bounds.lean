@@ -8,9 +8,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Fraction.Construction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Field
-import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic

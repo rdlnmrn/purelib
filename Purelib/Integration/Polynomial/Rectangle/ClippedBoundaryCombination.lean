@@ -15,7 +15,7 @@ public section
 
 /-! Coefficient expansion preserves every subdivided clipped side. -/
 namespace Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-open Purelib.Riemann.Periods.BilinearCombination (edgeArea_combination)
+open Purelib.Riemann.Periods.BilinearCombination (edgeArea_combination sumFin_pair_add sumFin_pair_sub)
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_add sumFin_sub)
@@ -43,8 +43,9 @@ theorem horizontalBoundary_combination (depth : Nat)
   induction depth generalizing lower upper with
   | zero => exact edgeArea_combination left right _ _ _ _
   | succ depth ih =>
-      simp only [PreparedBoxBoundary.horizontalBoundary, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [ih, ih]
+      conv_lhs => unfold PreparedBoxBoundary.horizontalBoundary
+      rewrite [ih, ih]
+      exact (sumFin_pair_add left right _ _).symm
 
 /-- The dyadic vertical boundary of paired finite linear combinations is the double weighted sum of original pair
 boundaries.
@@ -61,8 +62,9 @@ theorem verticalBoundary_combination (depth : Nat)
   induction depth generalizing lower upper with
   | zero => exact edgeArea_combination left right _ _ _ _
   | succ depth ih =>
-      simp only [PreparedBoxBoundary.verticalBoundary, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [ih, ih]
+      conv_lhs => unfold PreparedBoxBoundary.verticalBoundary
+      rewrite [ih, ih]
+      exact (sumFin_pair_add left right _ _).symm
 
 /-- The rectangular boundary of paired finite linear combinations is the double weighted sum of pair boundaries.
 
@@ -74,14 +76,16 @@ theorem rectangleBoundary_combination (depth : Nat) (box
       FiniteSum.Fin.sumFin (fun row => right row * second row point)⟩) depth box =
       FiniteSum.Fin.sumFin (fun i => FiniteSum.Fin.sumFin (fun j => left i * right j *
         PreparedBoxBoundary.rectangleBoundary (fun point => ⟨first i point, second j point⟩) depth box)) := by
-  simp only [PreparedBoxBoundary.rectangleBoundary, mul_add, mul_sub, FiniteSum.Fin.sumFin_add,
-    FiniteSum.Fin.sumFin_sub]
-  rw [horizontalBoundary_combination, verticalBoundary_combination,
+  conv_lhs => unfold PreparedBoxBoundary.rectangleBoundary
+  rewrite [horizontalBoundary_combination, verticalBoundary_combination,
     horizontalBoundary_combination, verticalBoundary_combination]
+  rewrite [← sumFin_pair_add left right, ← sumFin_pair_sub left right, ← sumFin_pair_sub left right]
+  rfl
 
 end Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 
 namespace Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationPieces
+open Purelib.Riemann.Periods.BilinearCombination (sumFin_pair_add sumFin_pair_zero)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Box)
 open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
 open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationPieces)
@@ -108,14 +112,11 @@ theorem localBoundary_combination {boxes :
         pieces.localBoundary (fun column row point => ⟨first i column row point, second j column row point⟩) depth)) :=
           by
   induction pieces with
-  | nil =>
-      conv_lhs => simp only [RectangularObservationMesh.ObservationPieces.localBoundary, mul_zero,
-        FiniteSum.Fin.sumFin_zero]
-      conv_rhs => simp only [RectangularObservationMesh.ObservationPieces.localBoundary, mul_zero,
-        FiniteSum.Fin.sumFin_zero]
+  | nil => exact (sumFin_pair_zero left right).symm
   | cons column row refines tail ih =>
-      simp only [RectangularObservationMesh.ObservationPieces.localBoundary, mul_add, FiniteSum.Fin.sumFin_add]
-      rw [PreparedBoxBoundary.rectangleBoundary_combination, ih]
+      conv_lhs => unfold RectangularObservationMesh.ObservationPieces.localBoundary
+      rewrite [PreparedBoxBoundary.rectangleBoundary_combination, ih]
+      exact (sumFin_pair_add left right _ _).symm
 
 end Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationPieces
 

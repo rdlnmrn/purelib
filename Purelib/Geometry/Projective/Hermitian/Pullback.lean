@@ -208,15 +208,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Boundary provenance for finite CCL formulas
-
-This module follows the syntax tree of each next-bit formula.  Every atom is
-paired with a constructive description of its exact zero boundary.  Formula
-inspection can therefore hand an unresolved atom directly to the finite
-curve-event layer without guessing its geometric origin from coefficients.
--/
-
 namespace Purelib.Geometry.Projective.Hermitian
 
 /-- Pullback along the identity matrix preserves every Hermitian coefficient. -/

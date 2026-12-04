@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Polynomial.Laurent.Circle
-import Purelib.System.IO
 
 /-!
 # Original Laurent circle winding construction chains
@@ -13,6 +12,10 @@ original guards at zero.
 -/
 
 namespace TestPurelib.Polynomial.Laurent.Circle
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Polynomial.Laurent.Basic (LaurentPolynomial)

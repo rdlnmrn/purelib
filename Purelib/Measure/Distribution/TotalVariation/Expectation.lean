@@ -18,7 +18,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 open Purelib.Data.Rat.Fraction.Order
 
 section
-@[expose] public section
+public section
 
 /-!
 # Total variation distance between finite rational laws

@@ -6,19 +6,14 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Rounding.Floor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Basic
 import Init.Data.Nat.Log2
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Data.Nat.Cast.Basic
 import Purelib.Data.Nat.BitWidth
 import Purelib.Algebra.NatCast
 

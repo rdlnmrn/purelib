@@ -7,7 +7,6 @@ import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.CCL.Encoding.Cylinder
 public import Purelib.Measure.CCL.Prefix.Content
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

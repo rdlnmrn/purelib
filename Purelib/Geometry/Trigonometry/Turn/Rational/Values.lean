@@ -3,13 +3,11 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.Geometry.Trigonometry.Turn.Rational.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -19,7 +17,7 @@ open Purelib.Algebra.Quadratic
 open Purelib.Geometry.Trigonometry.Turn
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 9: finite turn-rational functions

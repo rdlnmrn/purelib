@@ -1,20 +1,18 @@
 module
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Division
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 import Purelib.Polynomial.Ascending.Rational.Secant
 import Purelib.RationalFunctions.Ascending.Rational.Basic
 public import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Field
 
 open Purelib.Polynomial.Ascending.Rational
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite divided differences and limit-free algebraic calculus

@@ -1,12 +1,10 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Lp.L1
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.EssentialBound.Lp
 import Purelib.Measure.Distribution.Content
@@ -14,7 +12,7 @@ public import Purelib.Measure.Distribution.EssentialBound.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite essential bounds

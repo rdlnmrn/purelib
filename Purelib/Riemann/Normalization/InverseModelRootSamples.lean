@@ -4,14 +4,14 @@ public import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Nat.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Riemann.Normalization.InverseModelRefinementSigns
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -19,9 +19,12 @@ import Purelib.Tactic.Ring
 import Purelib.Riemann.Normalization.InverseRootComparison
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
+public import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Bounds
 import Purelib.Polynomial.Clearance.Box.Region
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Approximation.Rational.Geometric
 
@@ -40,6 +43,7 @@ All comparisons concern displayed finite indices and rational values.
 namespace Purelib.Riemann.Normalization.InverseModelRootSamples
 
 open Purelib.Data.Gaussian
+open Purelib.Data.Rat.Fraction.Cast (natCast_eq_fromInt)
 
 open Purelib.Riemann.Normalization.InverseRootComparison (normalized_value_bound)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
@@ -50,7 +54,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
 
 /-- Iterate the scalar inverse-root Newton correction from a retained parameter and initial value. -/
 def refineValue (parameter initial : Gaussian) : Nat → Gaussian
@@ -131,7 +134,14 @@ namespace RootSamples
 /-- Evaluate and retain the parameter, initial inverse model and parameter norm once. -/
 def build (model : Model polynomial box) (point : Gaussian) : RootSamples model point :=
   let parameter := polynomial.eval point
-  ⟨parameter, rfl, model.value.eval point, rfl, normSq parameter, rfl⟩
+  let initial := if point = 0 then model.value.eval point
+    else Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.evalCleared model.value point
+  have initialEq : initial = model.value.eval point := by
+    dsimp only [initial]
+    split
+    · rfl
+    · exact Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.evalCleared_eq model.value point
+  ⟨parameter, rfl, initial, initialEq, normSq parameter, rfl⟩
 
 variable {model : Model polynomial box} {point : Gaussian}
 
@@ -204,7 +214,7 @@ theorem sample_bounded (data : RootSamples model point) (inside : box.Contains p
     normSq (data.sample index) ≤ data.bound := by
   rw [sample_eq, bound, data.parameterNorm_eq, data.parameter_eq]
   exact normalized_root_bound ((model.refine_residualBound index point inside).trans
-    ((Basic.quarterRadius_le_scale model.bound_nonnegative index).trans model.bound_small))
+    ((quarterRadius_le_scale model.bound_nonnegative index).trans model.bound_small))
 
 open Purelib.Approximation in
 open Purelib.Data in
@@ -224,7 +234,7 @@ theorem residual_bound (data : RootSamples model point) (inside : box.Contains p
         (model.refine_residualBound index point inside) (normSq_nonneg _)
     _ = _ := by
       rw [residualScale, data.parameterNorm_eq, data.parameter_eq,
-        Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+        quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       ring1
 
 open Purelib.Riemann in
@@ -256,7 +266,7 @@ private theorem refinement_distance_le (model : Model polynomial box) (small : m
     rfl
   have distance := alignment.distance_le (model.refine_residualBound earlier point inside)
     (model.refine_residualBound later point inside)
-    ((Basic.quarterRadius_le_scale model.bound_nonnegative earlier).trans model.bound_small)
+    ((quarterRadius_le_scale model.bound_nonnegative earlier).trans model.bound_small)
   rw [selected] at distance
   have radiusOrder := quarterRadius_antitone model.bound_nonnegative order
   have combined : 6 * (quarterRadius model.bound earlier +
@@ -297,10 +307,10 @@ theorem later_close (data : RootSamples model point) (small : model.bound ≤ 1 
     _ ≤ (12 * quarterRadius model.bound earlier) * data.bound :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct rootBound
         (Arithmetic.mul_nonneg_direct (by decide)
-          (Basic.quarterRadius_nonneg model.bound_nonnegative earlier))
+          (quarterRadius_nonneg model.bound_nonnegative earlier))
     _ = _ := by
-      rw [radiusScale, Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]
+      rw [radiusScale, quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 /-- Every sufficiently late actual sample has small normalized mismatch with an original twice-refined inverse model.
@@ -317,12 +327,12 @@ theorem sample_polynomial_mismatch (data : RootSamples model point) (small : mod
   let first := (model.refine (index + 2)).value.eval point
   let last := (model.refine later).value.eval point
   let radius := quarterRadius model.bound (index + 2)
-  have radiusNonnegative : 0 ≤ radius := Basic.quarterRadius_nonneg model.bound_nonnegative _
+  have radiusNonnegative : 0 ≤ radius := quarterRadius_nonneg model.bound_nonnegative _
   have residual : normSq (1 - parameter * first ^ 2) ≤ radius :=
     model.refine_residualBound (index + 2) point inside
   have normalized : normSq parameter * normSq first ^ 2 ≤ 4 := by
     have smallResidual : normSq (1 - parameter * first ^ 2) ≤ 1 / 16 :=
-      residual.trans ((Basic.quarterRadius_le_scale model.bound_nonnegative _).trans model.bound_small)
+      residual.trans ((quarterRadius_le_scale model.bound_nonnegative _).trans model.bound_small)
     have bounded := normalized_value_bound (parameter := parameter) (value := first)
       (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using smallResidual)
     rw [Gaussian.Norm.Basic.normSq_eq_canonical, Gaussian.Norm.Basic.normSq_eq_canonical] at bounded
@@ -340,11 +350,13 @@ theorem sample_polynomial_mismatch (data : RootSamples model point) (small : mod
         (Arithmetic.mul_nonneg_direct (by decide +kernel) radiusNonnegative)
       _ = 48 * radius := by ring1
   have radiusBound : radius ≤ 1 / 4096 := by
-    apply (Basic.quarterRadius_antitone model.bound_nonnegative (Nat.le_add_left 2 index)).trans
-    rw [Basic.quarterRadius_eq_mul_pow]
+    apply (quarterRadius_antitone model.bound_nonnegative (Nat.le_add_left 2 index)).trans
+    rw [quarterRadius_eq_mul_pow]
     exact (Arithmetic.mul_le_mul_of_nonneg_right_direct small
       (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) * (1 / 4) ^ 2 = 1 / 4096)
+        (show (1 / 256 : Coordinate) * (1 / 4) ^ 2 = 1 / 4096 by
+          rewrite [show (4096 : Coordinate) = _ from Rat.Fraction.Cast.natCast_eq_fromInt 4096]
+          decide +kernel)
   rw [data.sample_eq]
   change normSq (1 - (parameter * last) * first) ≤ 1 / 32
   have identity : 1 - (parameter * last) * first =
@@ -359,7 +371,9 @@ theorem sample_polynomial_mismatch (data : RootSamples model point) (small : mod
       (Arithmetic.add_le_add_direct residual weighted) (by decide +kernel)
     _ = 98 * radius := by ring1
     _ ≤ 98 * (1 / 4096) := Arithmetic.mul_le_mul_of_nonneg_left_direct radiusBound (by decide +kernel)
-    _ ≤ 1 / 32 := by decide +kernel
+    _ ≤ 1 / 32 := by
+      rewrite [show (4096 : Coordinate) = _ from Rat.Fraction.Cast.natCast_eq_fromInt 4096]
+      decide +kernel
 
 /-- Package the retained root samples with executable finite accuracy requests.
 
@@ -369,7 +383,7 @@ def approximation (data : RootSamples model point) (small : model.bound ≤ 1 / 
     (inside : box.Contains point) : Gaussian.Sequence.ApproximationData where
   sample := data.sample
   radiusSq := quarterRadius data.radiusScale
-  radiusSq_nonneg := Basic.quarterRadius_nonneg data.radiusScale_nonnegative
+  radiusSq_nonneg := quarterRadius_nonneg data.radiusScale_nonnegative
   later_close := fun order => by
     simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using data.later_close small inside order
   refineIndex := fun current target _ => Search.firstQuarterBelow data.radiusScale current target

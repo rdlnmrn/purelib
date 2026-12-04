@@ -89,7 +89,7 @@ theorem ofResult_cached_eq_default {polynomial : CoefficientPolynomial} (result 
     (cached : Option (Side.CCL.Admission.StateCache result.rfap.numeratorSites result.numeratorCCL index)) :
     ofResult result index cached = ofResult result index none := by
   unfold ofResult
-  rewrite [Side.CCL.Admission.ofSide_cached_eq_default]
+  rewrite (config := {transparency := .default}) [Side.CCL.Admission.ofSide_cached_eq_default]
   rfl
 
 /-- An absent state cache retains the original source equation and complete original admission. -/

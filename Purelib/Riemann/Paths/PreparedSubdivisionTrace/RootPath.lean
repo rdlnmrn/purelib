@@ -3,7 +3,6 @@ module
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace
 public import Purelib.Riemann.Paths.OwnerTracePath.Suffix
 import Purelib.Data.Gaussian.Basic
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Paths.PreparedTraceBudget

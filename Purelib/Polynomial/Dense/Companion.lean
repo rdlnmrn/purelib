@@ -264,7 +264,7 @@ theorem action {polynomial : DensePolynomial K} (companion : Companion polynomia
   rewrite [companion.matrix_eq, SquareMatrix.Multiplication.matrixVector_apply]
   by_cases next : row.val + 1 < polynomial.natDegree
   · have different : row.val + 1 ≠ polynomial.natDegree := Nat.ne_of_lt next
-    rewrite [if_neg different]
+    rewrite [ite_eq_right different]
     have subtractZero : point * companion.powers point row - 0 = point * companion.powers point row := by ring0
     rewrite [subtractZero]
     let column : Fin polynomial.natDegree := ⟨row.val + 1, next⟩
@@ -273,7 +273,7 @@ theorem action {polynomial : DensePolynomial K} (companion : Companion polynomia
           if index = column then companion.powers point index else 0) := by
         apply Fin.sumFin_congr
         intro index
-        rewrite [matrixOfFeedback, SquareMatrix.matrixOfFn_apply, dif_pos next]
+        rewrite [matrixOfFeedback, SquareMatrix.matrixOfFn_apply, dite_eq_left next]
         change (if index = column then 1 else 0) * companion.powers point index = _
         split
         · rewrite [one_mul]; rfl
@@ -284,14 +284,14 @@ theorem action {polynomial : DensePolynomial K} (companion : Companion polynomia
         exact mul_comm _ _
   · have terminal : row.val + 1 = polynomial.natDegree :=
       Nat.le_antisymm (Nat.succ_le_of_lt row.isLt) (Nat.le_of_not_lt next)
-    rewrite [if_pos terminal]
+    rewrite [ite_eq_left terminal]
     have feedback : Fin.sumFin (fun index : Fin polynomial.natDegree =>
         matrixOfFeedback companion.feedback row index * companion.powers point index) =
         Fin.sumFin (fun index : Fin polynomial.natDegree =>
           companion.feedback index * companion.powers point index) := by
       apply Fin.sumFin_congr
       intro index
-      rewrite [matrixOfFeedback, SquareMatrix.matrixOfFn_apply, dif_neg next]
+      rewrite [matrixOfFeedback, SquareMatrix.matrixOfFn_apply, dite_eq_right next]
       rfl
     rewrite [feedback, feedback_evaluation, powers_apply, source_evaluation]
     have power : point * point ^ row.val = point ^ polynomial.natDegree :=

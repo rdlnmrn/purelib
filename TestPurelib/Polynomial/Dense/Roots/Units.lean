@@ -1,8 +1,8 @@
 module
 
+import Init.Data.Nat.Lemmas
 import Purelib.Polynomial.Dense.Roots.Units
 import Purelib.Algebra.Quadratic.Pair.Basic
-import Purelib.Data.Gaussian.Field
 
 /-!
 # Cached original root units over a ring with nilpotents
@@ -75,7 +75,10 @@ private theorem repeated : retained.wordInverses word =
   intro column
   have readings : ∀ position : Fin 2,
       retained.wordInverses word position =
-        (.cons (1 - epsilon) (.cons (1 - epsilon) .nil) : Vec Dual 2) position := by decide +kernel
+        (.cons (1 - epsilon) (.cons (1 - epsilon) .nil) : Vec Dual 2) position := by
+    let equal : DecidableEq Dual := inferInstance
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => equal _ _)) ?_
+    decide +kernel
   exact readings column
 
 /-- Every repeated word coordinate retains the same original block-root unit equation. -/

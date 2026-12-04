@@ -1,5 +1,6 @@
 module
 import Purelib.LinearAlgebra.Gaussian.Energy
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Curves.Hyperelliptic.Basic
@@ -10,7 +11,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
-import Purelib.Data.Rat.Fraction.Decide
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 
@@ -33,13 +33,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
@@ -178,8 +175,9 @@ theorem area_bound
   have errorNonnegative : 0 ≤
     PreparedComparison.uniformSourceTotalError
     allowance :=
-    Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-      Coordinate) ≤ 2050) (Arithmetic.sq_nonneg_direct allowance)
+    Arithmetic.mul_nonneg_direct (show (0 : Coordinate) ≤ 2050 from by
+      simpa only [Nat.cast_zero, Nat.cast_ofNat] using Fraction.Cast.Order.natCast_le_direct (Nat.zero_le 2050))
+      (Arithmetic.sq_nonneg_direct allowance)
   have totalNonnegative : 0 ≤
     totalBound (basis :=
     basis) (allowance := allowance)

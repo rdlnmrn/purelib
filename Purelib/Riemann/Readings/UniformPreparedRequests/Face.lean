@@ -20,7 +20,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RegularFaceInverseModels
 import Purelib.Riemann.Normalization.TransportedFaceInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames

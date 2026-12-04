@@ -4,7 +4,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 
 public import Purelib.Geometry.Projective.Line.Matrix
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Basic
 
 @[expose] public section
 namespace Purelib.Data.ContinuedFraction.Matrix

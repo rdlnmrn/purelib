@@ -2,7 +2,6 @@ module
 
 public import Purelib.Computation.Query.Computation
 import Purelib.Data.List.Append
-import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Splitting finite query iteration
@@ -45,13 +44,16 @@ theorem iterate_run_add {Query : Type u} {Reply : Type v} {Value : Type w}
       have remainder := induction current.value
       change (Protocol.iterate step (first + extra) current.value).run oracle =
         ⟨after.value, before.trace ++ after.trace⟩ at remainder
+      have initialTrace := Protocol.bind_run_trace (step state) (Protocol.iterate step first) oracle
+      change ((Protocol.iterate step (first + 1) state).run oracle).trace =
+        current.trace ++ before.trace at initialTrace
       rw [Nat.succ_add]
-      change (⟨((Protocol.iterate step (first + extra) current.value).run oracle).value,
-        current.trace ++ ((Protocol.iterate step (first + extra) current.value).run oracle).trace⟩ :
-          Basic.Execution Query Reply Value) =
-        ⟨after.value, (current.trace ++ before.trace) ++ after.trace⟩
-      rw [remainder]
-      exact congrArg (fun trace => Basic.Execution.mk after.value trace)
-        (Append.append_assoc current.trace before.trace after.trace).symm
+      apply Basic.Execution.ext
+      · change (((step state).bind (Protocol.iterate step (first + extra))).run oracle).value = after.value
+        rw [Protocol.bind_run_value, remainder]
+      · change (((step state).bind (Protocol.iterate step (first + extra))).run oracle).trace =
+          ((Protocol.iterate step (first + 1) state).run oracle).trace ++ after.trace
+        rw [Protocol.bind_run_trace, remainder, initialTrace]
+        exact (Append.append_assoc current.trace before.trace after.trace).symm
 
 end Purelib.Computation.Query.Protocol

@@ -15,7 +15,7 @@ open Purelib.Geometry.Plane
 open Purelib.Geometry.Plane.Line
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §§7.3 and 9.2: turns and the triple twist formula

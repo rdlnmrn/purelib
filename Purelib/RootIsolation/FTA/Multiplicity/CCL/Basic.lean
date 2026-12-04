@@ -7,7 +7,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
 public import Purelib.RootIsolation.FTA.Positive.CCL.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 section

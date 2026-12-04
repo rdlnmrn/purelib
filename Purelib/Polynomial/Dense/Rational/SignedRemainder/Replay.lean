@@ -43,7 +43,7 @@ theorem SignedRemainder.Replay.terminal (p q :
     SignedRemainder.Basic.Sturm.signedRemainderChain p q = [p] := by
   rw [SignedRemainder.Basic.Sturm.signedRemainderChain,
     SignedRemainder.Basic.Sturm.signedRemainderChainWF_eq]
-  rw [if_pos zero]
+  rw [ite_eq_left zero]
 
 /-- A verified saved division step prepends the original dividend to its exact signed-chain tail. -/
 theorem Division.Replay.Step.prepend {p q :

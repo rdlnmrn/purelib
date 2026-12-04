@@ -4,7 +4,7 @@ public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Integration.Polynomial.Gaussian.Path.SampleCarrier
 import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
@@ -20,6 +20,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
 section
@@ -62,7 +63,7 @@ def ofCoherentNamed (value :
       modelAllowance_le := by
         intro index
         rw [Basic.RefinementProgram.exactSamplePath_aggregateAllowance]
-        exact Geometric.Basic.quarterRadius_nonneg (by decide) index
+        exact quarterRadius_nonneg (by decide) index
       later_close := by
         intro earlier later order
         rw [Basic.RefinementProgram.exactSamplePath_integralSample,
@@ -70,7 +71,7 @@ def ofCoherentNamed (value :
         have scalar := source.later_close order
         change Data.Gaussian.Norm.Basic.normSq
           (source.sample later - source.sample earlier) ≤
-          Geometric.Basic.quarterRadius 4 earlier at scalar
+          quarterRadius 4 earlier at scalar
         simpa only [Norm.Basic.normSq_eq_canonical] using scalar
       centerBound := source.centerBound
       centerBound_nonneg := source.centerBound_nonneg

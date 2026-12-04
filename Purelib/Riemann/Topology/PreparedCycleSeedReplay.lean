@@ -4,7 +4,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.Riemann.RootContinuation.SquareRootOwnerReplay
 
 @[expose] public section
 

@@ -14,7 +14,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -29,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.Integration.RectangularOwnedTriangulation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds
@@ -49,7 +47,6 @@ import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
-import Purelib.Tactic.Ring
 
 public section
 
@@ -182,7 +179,7 @@ depth before the common model stage is computed from the resulting retained bank
   refine ⟨perFace, perFacePositive, Aggregate.count_mul_weighted_allowance_lt positive _, entries, depth, ?_, index, ?_⟩
   · intro position piece
     dsimp only [entries]
-    rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+    rw (config := {transparency := .default}) [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
     rfl
   · intro position piece
     exact ((entries.get position).get_le_maximum (fun _ entry => entry.modelRequest.index) piece).trans
@@ -287,10 +284,20 @@ theorem budget_total_lt (request : SurfaceRequest partitions coarse fixed error)
         (((request.budget later samples).entries.get position).get piece).total ≤
           Weighted.allowance request.perFace (Aggregate.countCoordinate (partitions.get position).cuts.boxes.length) :=
             by
-      dsimp only [budget]
-      rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
-      exact ((request.atStage stage later position piece).surfaceBudgetOn_total_lt rfl
+      let produce (face : Fin grid.faces.regulars.length) (cell : Fin (partitions.get face).cuts.boxes.length) :=
+        (request.atStage stage later face cell).surfaceBudgetOn rfl (request.mesh_eq face cell)
+          ((samples.get face).readings.get cell)
+      let entries : Vector.DependentVector (request.PieceBudgets samples) :=
+        Vector.DependentVector.ofFn fun face => Vector.DependentVector.ofFn (produce face)
+      have faceReadback : entries.get position = Vector.DependentVector.ofFn (produce position) :=
+        Vector.DependentVector.ofFn_get _ _
+      have pieceReadback : (entries.get position).get piece = produce position piece :=
+        (congrArg (fun row : request.PieceBudgets samples position => row.get piece) faceReadback).trans
+          (Vector.DependentVector.ofFn_get (produce position) piece)
+      change ((entries.get position).get piece).total ≤ _
+      have bound := ((request.atStage stage later position piece).surfaceBudgetOn_total_lt rfl
         (request.mesh_eq position piece) ((samples.get position).readings.get piece)).le
+      exact (congrArg (fun budget => budget.total) pieceReadback).symm ▸ bound
     have bound := FiniteSum.Rational.Order.Positivity.sumFin_mono _ (fun _ => Weighted.allowance request.perFace
       (Aggregate.countCoordinate (partitions.get position).cuts.boxes.length)) pieceBound
     rw [FiniteSum.Fin.Rational.sum_constant] at bound

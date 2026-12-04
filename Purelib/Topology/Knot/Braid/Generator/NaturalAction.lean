@@ -11,7 +11,7 @@ open Purelib.Data.Fin.Bijection
 open Purelib.Data.Nat.Permutation
 
 section
-@[expose] public section
+public section
 
 /-!
 # The finite permutation of a positive torus band
@@ -43,7 +43,7 @@ theorem generator_permutation_val {strands : Nat}
     change generator.index.val + 1 =
       Adjacent.adjacentNatSwap generator.index.val generator.index.val
     unfold Adjacent.adjacentNatSwap
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   · by_cases atRight : index.val = generator.index.val + 1
     · have equal : index = generator.right := Fin.ext atRight
       subst index
@@ -51,7 +51,7 @@ theorem generator_permutation_val {strands : Nat}
       change generator.index.val =
         Adjacent.adjacentNatSwap generator.index.val (generator.index.val + 1)
       unfold Adjacent.adjacentNatSwap
-      rw [if_neg (by omega), if_pos rfl]
+      rw [ite_eq_right (by omega), ite_eq_left rfl]
     · have notLeft : index ≠ generator.left := by
         intro equal
         exact atLeft (congrArg Fin.val equal)
@@ -61,7 +61,7 @@ theorem generator_permutation_val {strands : Nat}
       rw [Transposition.swapIndices_of_ne notLeft notRight]
       change index.val = Adjacent.adjacentNatSwap generator.index.val index.val
       unfold Adjacent.adjacentNatSwap
-      rw [if_neg atLeft, if_neg atRight]
+      rw [ite_eq_right atLeft, ite_eq_right atRight]
 end Purelib.Topology.Knot.Braid.Generator.NaturalAction
 
 end

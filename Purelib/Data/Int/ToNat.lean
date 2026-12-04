@@ -1,7 +1,5 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
-
 namespace Purelib.Data.Int.ToNat
 
 /-- Converting a positive integer to a natural and back retains its value.

@@ -14,7 +14,6 @@ import Purelib.Data.Nat.Order
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Core
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -775,9 +774,9 @@ def canonicalize (source :
 theorem certifyNonNull_self (proportion
   : NonNullProportion K) :
     presentation.certifyNonNull proportion.toProportion = some proportion := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold certifyNonNull
-  rw [dif_neg proportion.normNonzero]
+  rw [dite_eq_right proportion.normNonzero]
 
 /-- Successful non-null certification preserves the original raw proportion. -/
 public theorem
@@ -785,7 +784,7 @@ public theorem
     {raw : Proportion K} {result : NonNullProportion K}
     (certified : presentation.certifyNonNull raw = some result) :
     result.toProportion = raw := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold certifyNonNull at certified
   split at certified
   · contradiction
@@ -858,9 +857,9 @@ theorem certifyNonzeroScalar_self
     presentation.certifyNonzeroScalar scalar.value = some scalar := by
   cases scalar with
   | mk value nonzero =>
-      letI : DecidableEq K := presentation.eqDecidable
+      let : DecidableEq K := presentation.eqDecidable
       unfold certifyNonzeroScalar
-      rw [dif_neg nonzero]
+      rw [dite_eq_right nonzero]
 
 /-- Successful nonzero certification preserves the input scalar value. -/
 private theorem
@@ -869,7 +868,7 @@ private theorem
       K)}
     (certified : presentation.certifyNonzeroScalar raw = some result) :
     result.value = raw := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold certifyNonzeroScalar at certified
   split at certified
   · contradiction
@@ -960,16 +959,16 @@ def nonzeroScalarWitnessValueBijection :
   backward_forward := by
     intro scalar _
     apply Enumeration.FiniteOddFieldPresentation.DisplayedNonzeroScalar.ext
-    letI : DecidableEq K := presentation.eqDecidable
+    let : DecidableEq K := presentation.eqDecidable
     unfold displayedNonzeroScalarOfValue
-    rw [dif_neg scalar.nonzero]
+    rw [dite_eq_right scalar.nonzero]
   forward_backward := by
     intro value member
     have valueNonzero :=
       (presentation.mem_nonzeroScalars_iff value).1 member |>.1
-    letI : DecidableEq K := presentation.eqDecidable
+    let : DecidableEq K := presentation.eqDecidable
     unfold displayedNonzeroScalarOfValue
-    rw [dif_neg valueNonzero]
+    rw [dite_eq_right valueNonzero]
 
 /-- The canonical non-null projective enumeration contains no duplicates. -/
 theorem

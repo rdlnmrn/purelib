@@ -192,23 +192,68 @@ theorem assembleRetained_eq_build {policy : Geometry.Policy} {schedule : Positiv
     (retained : Program.Retained policy schedule extraDepth) (index : Nat)
     (selected : Selection index) (selected_eq : selected = retained.selection index)
     (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest) :
-    Program (Continuous.Observation.Entry (selectedPreparation selected request))
+    Protocol (Continuous.Observation.Entry (selectedPreparation selected request))
       (SourcePoint (Horner.Real.finiteSource selected.depth))
       (Except (Continuous.Observation.InvalidTag (selectedPreparation selected request))
         (Result policy schedule extraDepth index request)) :=
   (Continuous.Observation.certifiedResultComputation (Horner.Real.finiteModulus selected.depth) [] request).map
     fun result => result.map (assembleSelected retained index selected selected_eq stage stage_eq request)
 
+/-- Construct the selected stage from its finite checked source requests.
+
+The supplied selection and stage are the retained model data used to assemble
+the result from the returned source readings. -/
+@[expose] def selectedRecordedWith {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
+    {OuterQuery OuterReply Error : Type}
+    (retained : Program.Retained policy schedule extraDepth) (index : Nat)
+    (selected : Selection index) (selected_eq : selected = retained.selection index)
+    (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest)
+    (forward : Continuous.Observation.Entry (selectedPreparation selected request) →
+      Protocol OuterQuery OuterReply (Except Error (SourcePoint (Horner.Real.finiteSource selected.depth)))) :
+    CheckedRecording OuterQuery OuterReply (Continuous.Observation.Entry (selectedPreparation selected request))
+      (SourcePoint (Horner.Real.finiteSource selected.depth)) Error
+      (Except (Continuous.Observation.InvalidTag (selectedPreparation selected request))
+        (Result policy schedule extraDepth index request)) :=
+  CheckedRecording.map (fun result => result.map (assembleSelected retained index selected selected_eq stage
+    stage_eq request))
+    (Continuous.Observation.certifiedResultRecordedWith (Horner.Real.finiteModulus selected.depth) [] request forward)
+
+/-- Original source replies return the selected stage through the finite recording. -/
+theorem selectedRecordedWith_original {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
+    {OuterQuery OuterReply Error : Type}
+    (retained : Program.Retained policy schedule extraDepth) (index : Nat)
+    (selected : Selection index) (selected_eq : selected = retained.selection index)
+    (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest)
+    (forward : Continuous.Observation.Entry (selectedPreparation selected request) →
+      Protocol OuterQuery OuterReply (Except Error (SourcePoint (Horner.Real.finiteSource selected.depth))))
+    (oracle : OuterQuery → OuterReply)
+    (answers : ∀ entry,
+      ((forward entry).run oracle).value = .ok (Continuous.Observation.originalReply
+        (selectedPreparation selected request) entry)) :
+    ∃ trace,
+      ((selectedRecordedWith retained index selected selected_eq stage stage_eq request forward).run oracle).value =
+      .ok ⟨.ok (Source.build policy schedule extraDepth index request), trace⟩ := by
+  obtain ⟨trace, returned⟩ := Continuous.Observation.certifiedResultRecordedWith_original
+    (Horner.Real.finiteModulus selected.depth) [] request forward oracle (fun entry _ => answers entry)
+  refine ⟨trace, ?_⟩
+  unfold selectedRecordedWith
+  erw [CheckedRecording.map_run_value, returned]
+  dsimp only [Except.map]
+  congr 3
+  unfold assembleSelected
+  exact assembleAt_eq_build policy schedule extraDepth index retained.program retained.program_eq stage stage_eq
+    request _
+
 /-- Original replies reconstruct the original stage from the supplied selection and model. -/
 theorem selectedComputation_original {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (retained : Program.Retained policy schedule extraDepth) (index : Nat)
     (selected : Selection index) (selected_eq : selected = retained.selection index)
     (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest) :
-    ((selectedComputation retained index selected selected_eq stage stage_eq request).protocol.run
+    ((selectedComputation retained index selected selected_eq stage stage_eq request).run
       (Continuous.Observation.originalReply (selectedPreparation selected request))).value =
       .ok (Source.build policy schedule extraDepth index request) := by
   unfold selectedComputation selectedPreparation
-  rw [Program.map_execution, Protocol.map_run_value, Continuous.Observation.certifiedResult_original]
+  rw [Protocol.map_run_value, Continuous.Observation.certifiedResult_original]
   apply congrArg Except.ok
   unfold assembleSelected
   exact assembleAt_eq_build policy schedule extraDepth index retained.program retained.program_eq stage stage_eq
@@ -222,7 +267,7 @@ so an earlier model observation need not be requested again. -/
 @[expose] def retainedComputationAt {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (retained : Program.Retained policy schedule extraDepth) (index : Nat)
     (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest) :
-    Program (Continuous.Observation.Entry (retainedPreparation retained index request))
+    Protocol (Continuous.Observation.Entry (retainedPreparation retained index request))
       (SourcePoint (Horner.Real.finiteSource (retained.selection index).depth))
       (Except (Continuous.Observation.InvalidTag (retainedPreparation retained index request))
         (Result policy schedule extraDepth index request)) :=
@@ -231,7 +276,7 @@ so an earlier model observation need not be requested again. -/
 /-- Observe a stage-source construction through its exact retained selection and model caches. -/
 @[expose] def retainedComputation {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (retained : Program.Retained policy schedule extraDepth) (index : Nat) (request : AccuracyRequest) :
-    Program (Continuous.Observation.Entry (retainedPreparation retained index request))
+    Protocol (Continuous.Observation.Entry (retainedPreparation retained index request))
       (SourcePoint (Horner.Real.finiteSource (retained.selection index).depth))
       (Except (Continuous.Observation.InvalidTag (retainedPreparation retained index request))
         (Result policy schedule extraDepth index request)) :=
@@ -241,7 +286,7 @@ so an earlier model observation need not be requested again. -/
 theorem retainedComputationAt_original {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (retained : Program.Retained policy schedule extraDepth) (index : Nat)
     (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest) :
-    ((retainedComputationAt retained index stage stage_eq request).protocol.run
+    ((retainedComputationAt retained index stage stage_eq request).run
       (Continuous.Observation.originalReply (retainedPreparation retained index request))).value =
         .ok (Source.build policy schedule extraDepth index request) := by
   exact selectedComputation_original retained index (retained.selection index) rfl stage stage_eq request
@@ -249,7 +294,7 @@ theorem retainedComputationAt_original {policy : Geometry.Policy} {schedule : Po
 /-- Original source replies return the complete original stage using the retained selection and model caches. -/
 theorem retainedComputation_original {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (retained : Program.Retained policy schedule extraDepth) (index : Nat) (request : AccuracyRequest) :
-    ((retainedComputation retained index request).protocol.run
+    ((retainedComputation retained index request).run
       (Continuous.Observation.originalReply (retainedPreparation retained index request))).value =
         .ok (Source.build policy schedule extraDepth index request) :=
   retainedComputationAt_original retained index (retained.program.stage index) rfl request
@@ -260,12 +305,12 @@ theorem retainedComputationAt_replay {policy : Geometry.Policy} {schedule : Posi
     (stage : Cached.Basic.CachedModel) (stage_eq : stage = retained.program.stage index) (request : AccuracyRequest) :
     let program := retainedComputationAt retained index stage stage_eq request
     let oracle := Continuous.Observation.originalReply (retainedPreparation retained index request)
-    program.protocol.replayExact (program.protocol.run oracle).trace =
+    program.replayExact (program.run oracle).trace =
       .ok (.ok (Source.build policy schedule extraDepth index request)) := by
   let program := retainedComputationAt retained index stage stage_eq request
   let oracle := Continuous.Observation.originalReply (retainedPreparation retained index request)
-  change program.protocol.replayExact (program.protocol.run oracle).trace = _
-  rw [program.protocol.replayExact_run, retainedComputationAt_original]
+  change program.replayExact (program.run oracle).trace = _
+  rw [program.replayExact_run, retainedComputationAt_original]
 
 /-- Replies outside the supplied-stage source trace preserve its complete result and ordered requests. -/
 theorem retainedComputationAt_payload_erasure {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
@@ -276,9 +321,9 @@ theorem retainedComputationAt_payload_erasure {policy : Geometry.Policy} {schedu
       SourcePoint (Horner.Real.finiteSource (retained.selection index).depth)) :
     let program := retainedComputationAt retained index stage stage_eq request
     let oracle := Continuous.Observation.originalReply (retainedPreparation retained index request)
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle :=
-  (retainedComputationAt retained index stage stage_eq request).protocol.annotation_erasure
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle :=
+  (retainedComputationAt retained index stage stage_eq request).annotation_erasure
     (Continuous.Observation.originalReply (retainedPreparation retained index request)) payload outside
 
 /-- Exact replay recovers the retained-cache stage without repeating its displayed source requests. -/
@@ -286,12 +331,12 @@ theorem retainedComputation_replay {policy : Geometry.Policy} {schedule : Positi
     (retained : Program.Retained policy schedule extraDepth) (index : Nat) (request : AccuracyRequest) :
     let program := retainedComputation retained index request
     let oracle := Continuous.Observation.originalReply (retainedPreparation retained index request)
-    program.protocol.replayExact (program.protocol.run oracle).trace =
+    program.replayExact (program.run oracle).trace =
       .ok (.ok (Source.build policy schedule extraDepth index request)) := by
   let program := retainedComputation retained index request
   let oracle := Continuous.Observation.originalReply (retainedPreparation retained index request)
-  change program.protocol.replayExact (program.protocol.run oracle).trace = _
-  rw [program.protocol.replayExact_run, retainedComputation_original]
+  change program.replayExact (program.run oracle).trace = _
+  rw [program.replayExact_run, retainedComputation_original]
 
 /-- Replies outside the retained-cache stage's actual source trace preserve its complete execution. -/
 theorem retainedComputation_payload_erasure {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}
@@ -301,15 +346,15 @@ theorem retainedComputation_payload_erasure {policy : Geometry.Policy} {schedule
       SourcePoint (Horner.Real.finiteSource (retained.selection index).depth)) :
     let program := retainedComputation retained index request
     let oracle := Continuous.Observation.originalReply (retainedPreparation retained index request)
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle :=
-  (retainedComputation retained index request).protocol.annotation_erasure
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle :=
+  (retainedComputation retained index request).annotation_erasure
     (Continuous.Observation.originalReply (retainedPreparation retained index request)) payload outside
 
 /-- Observe the original policy-selected exponential stage and its actual finite Taylor source requests. -/
 @[expose] def computation (policy : Geometry.Policy) (schedule : PositiveStride) (extraDepth index : Nat)
     (request : AccuracyRequest) :
-    Program (Continuous.Observation.Entry (preparation policy schedule index request))
+    Protocol (Continuous.Observation.Entry (preparation policy schedule index request))
       (SourcePoint (Horner.Real.finiteSource (Selection.selection policy schedule index).depth))
       (Except (Continuous.Observation.InvalidTag (preparation policy schedule index request))
         (Result policy schedule extraDepth index request)) :=
@@ -320,11 +365,11 @@ theorem retainedComputation_payload_erasure {policy : Geometry.Policy} {schedule
 /-- Original-source execution returns the complete original cached exponential stage and source result. -/
 theorem computation_original (policy : Geometry.Policy) (schedule : PositiveStride) (extraDepth index : Nat)
     (request : AccuracyRequest) :
-    ((computation policy schedule extraDepth index request).protocol.run
+    ((computation policy schedule extraDepth index request).run
       (Continuous.Observation.originalReply (preparation policy schedule index request))).value =
         .ok (Source.build policy schedule extraDepth index request) := by
   unfold computation preparation
-  rw [Program.map_execution, Protocol.map_run_value, Continuous.Observation.certifiedResult_original]
+  rw [Protocol.map_run_value, Continuous.Observation.certifiedResult_original]
   apply congrArg Except.ok
   exact assemble_eq_build policy schedule extraDepth index request _
 
@@ -333,12 +378,12 @@ theorem computation_replay (policy : Geometry.Policy) (schedule : PositiveStride
     (request : AccuracyRequest) :
     let program := computation policy schedule extraDepth index request
     let oracle := Continuous.Observation.originalReply (preparation policy schedule index request)
-    program.protocol.replayExact (program.protocol.run oracle).trace =
+    program.replayExact (program.run oracle).trace =
       .ok (.ok (Source.build policy schedule extraDepth index request)) := by
   let program := computation policy schedule extraDepth index request
   let oracle := Continuous.Observation.originalReply (preparation policy schedule index request)
-  change program.protocol.replayExact (program.protocol.run oracle).trace = _
-  rw [program.protocol.replayExact_run, computation_original]
+  change program.replayExact (program.run oracle).trace = _
+  rw [program.replayExact_run, computation_original]
 
 /-- Replies outside the actual displayed stage-source requests preserve the complete result and ordered trace. -/
 theorem payload_erasure (policy : Geometry.Policy) (schedule : PositiveStride) (extraDepth index : Nat)
@@ -347,9 +392,9 @@ theorem payload_erasure (policy : Geometry.Policy) (schedule : PositiveStride) (
       SourcePoint (Horner.Real.finiteSource (Selection.selection policy schedule index).depth)) :
     let program := computation policy schedule extraDepth index request
     let oracle := Continuous.Observation.originalReply (preparation policy schedule index request)
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle :=
-  (computation policy schedule extraDepth index request).protocol.annotation_erasure
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle :=
+  (computation policy schedule extraDepth index request).annotation_erasure
     (Continuous.Observation.originalReply (preparation policy schedule index request)) payload outside
 
 /-- Observe a continued source frontier for the retained original exponential stage.
@@ -371,7 +416,7 @@ theorem continuation_original {policy : Geometry.Policy} {schedule : PositiveStr
     (previous : SourceFrontier (Horner.Real.finiteSource (Selection.selection policy schedule index).depth))
     (cached : List (SourcePoint (Horner.Real.finiteSource (Selection.selection policy schedule index).depth)))
     (request : AccuracyRequest) :
-    ((continuation result previous cached request).protocol.run
+    ((continuation result previous cached request).run
       (Continuation.originalReplyAll (preparation policy schedule index request))).value =
         .ok (result.advanceFrontier previous cached request) :=
   Continuation.computation_original _ previous cached request
@@ -384,7 +429,7 @@ theorem continuation_replay {policy : Geometry.Policy} {schedule : PositiveStrid
     (request : AccuracyRequest) :
     let program := continuation result previous cached request
     let oracle := Continuation.originalReplyAll (preparation policy schedule index request)
-    program.protocol.replayExact (program.protocol.run oracle).trace =
+    program.replayExact (program.run oracle).trace =
       .ok (.ok (result.advanceFrontier previous cached request)) :=
   Continuation.computation_replay _ previous cached request
 
@@ -396,7 +441,7 @@ theorem continuation_reused {policy : Geometry.Policy} {schedule : PositiveStrid
     (request : AccuracyRequest) (adequate : (integralBound previous.cells).width < request.tolerance)
     (oracle : Continuation.Query (preparation policy schedule index request) →
       SourcePoint (Horner.Real.finiteSource (Selection.selection policy schedule index).depth)) :
-    ((continuation result previous cached request).protocol.run oracle).trace = [] :=
+    ((continuation result previous cached request).run oracle).trace = [] :=
   (Continuation.computation_reused _ previous cached request adequate oracle).2
 
 /-- Replies outside the actual continuation trace preserve its complete result and ordered requests. -/
@@ -410,8 +455,8 @@ theorem continuation_payload_erasure {policy : Geometry.Policy} {schedule : Posi
       SourcePoint (Horner.Real.finiteSource (Selection.selection policy schedule index).depth)) :
     let program := continuation result previous cached request
     let oracle := Continuation.originalReplyAll (preparation policy schedule index request)
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle :=
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle :=
   Continuation.payload_erasure _ previous cached request payload outside
 
 end Purelib.Integration.Exponential.Program.Source.Observation

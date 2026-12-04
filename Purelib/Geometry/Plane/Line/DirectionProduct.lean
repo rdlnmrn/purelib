@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Relations

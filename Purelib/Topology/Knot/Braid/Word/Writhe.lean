@@ -71,17 +71,6 @@ end
 
 public section
 
-/-!
-# Finite torus braids
-
-This file constructs the positive braid
-`(σ₁ · … · σₚ₋₁)^q` as an executable finite word on `p`
-strands.  It is the combinatorial braid predicted for the algebraic
-singularity `z^p = w^q`.  The construction exposes exact crossing count,
-writhe, and endpoint permutation iteration without invoking a completed
-curve or a topological quotient.
--/
-
 namespace Purelib.Topology.Knot.Braid.Word
 
 open Purelib.Topology.Knot.Braid

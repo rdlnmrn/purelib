@@ -81,12 +81,12 @@ theorem oddProduct_nonzero : ∀ entries : List
   | entry :: entries => by
       by_cases even : entry.multiplicity % 2 = 0
       · have equal : oddProduct (entry :: entries) =
-          oddProduct entries := if_pos even
+          oddProduct entries := ite_eq_left even
         exact (congrArg (fun p : CoefficientPolynomial => p.isZero)
           equal).trans
           (oddProduct_nonzero entries)
       · have equal : oddProduct (entry :: entries) =
-            entry.part.polynomial * oddProduct entries := if_neg even
+            entry.part.polynomial * oddProduct entries := ite_eq_right even
         exact (congrArg (fun p : CoefficientPolynomial => p.isZero)
           equal).trans
           (DensePolynomial.isZero_mul_eq_false entry.part.nonzero
@@ -181,9 +181,9 @@ theorem parityIdentity (entries : List
         rw [powerAddLocal, powerAddLocal]
       _ = _ := by
         by_cases even : exponent % 2 = 0
-        · rw [if_pos even, even, pow_zero]
+        · rw [ite_eq_left even, even, pow_zero]
         · have odd : exponent % 2 = 1 := by omega
-          rw [if_neg even, odd, pow_one]
+          rw [ite_eq_right even, odd, pow_one]
   induction entries with
   | nil =>
       simp only [Basis.Positive.positiveValue,

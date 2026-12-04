@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedErrorBoun
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -36,7 +35,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ReadingTargetRefinement
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedRequest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

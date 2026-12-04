@@ -18,7 +18,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic

@@ -2,9 +2,7 @@ module
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.BitWidth
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Computation.Arithmetic.Cost.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
 

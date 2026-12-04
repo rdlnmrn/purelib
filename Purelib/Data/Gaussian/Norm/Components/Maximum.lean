@@ -45,11 +45,11 @@ theorem maximum_sq_le_normSq (value : Canonical) : maximum value ^ 2 ≤ Basic.n
   change (if Fraction.abs value.re ≤ Fraction.abs value.im then Fraction.abs value.im else
     Fraction.abs value.re) ^ 2 ≤ value.re ^ 2 + value.im ^ 2
   by_cases ordered : Fraction.abs value.re ≤ Fraction.abs value.im
-  · rewrite [if_pos ordered, Rat.Bounds.Abs.abs_sq_direct]
+  · rewrite [ite_eq_left ordered, Rat.Bounds.Abs.abs_sq_direct]
     exact (show value.im ^ 2 = 0 + value.im ^ 2 from (Fraction.Field.zero_add _).symm).trans_le
       (Arithmetic.add_le_add_direct (Arithmetic.sq_nonneg_direct value.re)
         (Fraction.Order.Basic.le_refl _))
-  · rewrite [if_neg ordered, Rat.Bounds.Abs.abs_sq_direct]
+  · rewrite [ite_eq_right ordered, Rat.Bounds.Abs.abs_sq_direct]
     exact (show value.re ^ 2 = value.re ^ 2 + 0 from by ring1).trans_le
       (Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _)
         (Arithmetic.sq_nonneg_direct value.im))

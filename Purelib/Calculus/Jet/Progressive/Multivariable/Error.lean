@@ -6,7 +6,6 @@ public import Purelib.Approximation.Gaussian.Table.Reading
 public import Purelib.Calculus.Jet.Progressive.Multivariable.First
 public import Purelib.LinearAlgebra.Gaussian.List.InnerProduct.Error
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 
 section

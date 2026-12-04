@@ -9,14 +9,12 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.CCL.Persistent.Sample.Basic
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 public import Purelib.RootIsolation.CCL.Persistent.Terminal.Finite
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
@@ -276,20 +274,6 @@ same two candidates. The equality retains the original prefix owner.
   preparePhase degreePositive track current (State.parse current.word).phase rfl
 
 end Purelib.RootIsolation.CCL.Persistent.Terminal.Prepare
-
-/-!
-# Finite dispatch through initial CCL boundary ownership
-
-One persistent controller step first separates the current box from the
-single affine pole of its decoder matrix, then removes the bounded set of
-rational terminals, and finally inspects the current nonterminal child
-formula.  It either executes a box-stable strict-sign/equality-owned step or
-retains the first genuinely parameterized Hermitian boundary with its
-analysis and a uniform positive decoder-denominator margin.  Universal zero
-boundaries are discharged structurally, and finite zero sets are exhausted
-by a bounded form-cache loop.  Coupling the remaining curve events to the
-persistent sample provider remains.
--/
 
 namespace Purelib.RootIsolation.CCL.Persistent.Terminal.Prepare
 /-- The prepared persistent dispatch state with its original source polynomial and retained word. -/

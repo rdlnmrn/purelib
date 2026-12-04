@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Bivariate.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Elimination.Separated.Bezout
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Bivariate.Gaussian.Reflection.Basic
 import Purelib.Polynomial.Dense.Bivariate.Gaussian.Lift
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic

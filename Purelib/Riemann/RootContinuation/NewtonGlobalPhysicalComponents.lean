@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
@@ -156,9 +155,9 @@ private theorem component_add {face : RegularFace grid.shrunk.prepared.toBranchC
             -iff_self]; rfl
         | hole selected =>
           by_cases same : selected = found
-          · simp only [PhysicalComponentValues.SideNeighbor.componentValue, if_pos same, -eq_self,
+          · simp only [PhysicalComponentValues.SideNeighbor.componentValue, ite_eq_left same, -eq_self,
               -iff_self]; rfl
-          · simp only [PhysicalComponentValues.SideNeighbor.componentValue, if_neg same, add_zero,
+          · simp only [PhysicalComponentValues.SideNeighbor.componentValue, ite_eq_right same, add_zero,
               -eq_self, -iff_self]; rfl
 
 open Purelib.Algebra in

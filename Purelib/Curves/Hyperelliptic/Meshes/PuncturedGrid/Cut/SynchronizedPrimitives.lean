@@ -1,5 +1,4 @@
 module
-import Purelib.Polynomial.Dense.Gaussian.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -37,7 +36,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RequestedFragments
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Basic
@@ -182,8 +180,9 @@ theorem
     (aligned : compared.domains = domains.atRoute placement.location) :
     (compared.sharedData shared aligned).corners.values = ((shared.atRoute placement.location).atSheet
       placement.location.sheet).corners.values := by
-  rw [sharedData,
+  rw (config := {transparency := .default}) [sharedData,
     DomainPrimitives.castDomain_corners, FacePrimitives.castDomains_corners, compared.sheet_eq]
+  rfl
 
 end PrimitiveBanks.LiftedMesh.SegmentComparison
 

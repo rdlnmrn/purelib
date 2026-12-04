@@ -11,7 +11,6 @@ import Purelib.Approximation.Gaussian.Sequence.Equivalence.Power
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Power
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
@@ -20,6 +19,7 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original-source zero certificates from retained origin data -/
 
 public section
@@ -101,7 +101,7 @@ private theorem initial_center {polynomial : CoefficientPolynomial} {channel : C
 /-- The cached original initial radius reads the same source's original geometric allowance. -/
 private theorem initial_radius {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     {residual : Residual polynomial channel} (initial : Initial residual) :
-    initial.ball.radiusSq = Basic.quarterRadius residual.source.errorScale 0 := by
+    initial.ball.radiusSq = quarterRadius residual.source.errorScale 0 := by
   rewrite [initial.readback, initial.state_eq]
   rfl
 
@@ -123,7 +123,7 @@ theorem Preparation.power_bound {polynomial : CoefficientPolynomial} {channel : 
     {residual : Residual polynomial channel} (preparation : Preparation residual) (initial : Initial residual)
     (near : Near preparation initial) (index : Nat) :
     normSq (residual.source.sample index) ^ preparation.origin.order ≤
-      Basic.quarterRadius (residual.scale / preparation.neighborhood.lower) index := by
+      quarterRadius (residual.scale / preparation.neighborhood.lower) index := by
   let point := residual.source.sample index
   have lower := preparation.neighborhood.lower_le (preparation.samples_near initial near index)
   have product := congrArg normSq (preparation.origin.eval point)
@@ -131,15 +131,15 @@ theorem Preparation.power_bound {polynomial : CoefficientPolynomial} {channel : 
   have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct lower
     (Arithmetic.pow_nonneg_direct (Norm.Basic.normSq_nonneg point) preparation.origin.order)
   have paid : normSq point ^ preparation.origin.order * preparation.neighborhood.lower ≤
-      Basic.quarterRadius residual.scale index := by
+      quarterRadius residual.scale index := by
     have commute : normSq point ^ preparation.origin.order * preparation.neighborhood.lower =
         preparation.neighborhood.lower * normSq point ^ preparation.origin.order := Fraction.Field.mul_comm _ _
     rewrite [commute]
     exact scaled.trans (product ▸ residual.bound index)
   have divided := (Field.le_div_iff_pos preparation.neighborhood.lower_positive).mpr paid
-  have quarters : Basic.quarterRadius residual.scale index / preparation.neighborhood.lower =
-      Basic.quarterRadius (residual.scale / preparation.neighborhood.lower) index := by
-    unfold Basic.quarterRadius
+  have quarters : quarterRadius residual.scale index / preparation.neighborhood.lower =
+      quarterRadius (residual.scale / preparation.neighborhood.lower) index := by
+    unfold quarterRadius
     rewrite [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
       Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
     ring0

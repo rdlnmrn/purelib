@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Ascending.Gaussian.Antiderivative.Reciprocal
 public import Purelib.Polynomial.Ascending.Gaussian.Antiderivative.Taylor
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Reciprocal
 public import Purelib.Geometry.Rational.Box.Square.Centered.Norm
-import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Gaussian.Norm.Reciprocal
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

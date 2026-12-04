@@ -10,7 +10,6 @@ import Purelib.Integration.Polynomial.Gaussian.Partition.Source
 import Purelib.Data.Nat.Factorial.Basic
 import Purelib.Integration.Polynomial.Gaussian.Partition.Request
 import Purelib.Polynomial.Ascending.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Cast
 
 section
 @[expose] public section

@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -33,7 +32,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartGeometricError
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBlockComparison
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartFans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPrimitiveRibbon
 import Purelib.Data.Rat.Fraction
@@ -41,6 +39,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Data.Rat.Fraction.Order
@@ -145,9 +144,9 @@ structure BoundaryRequest (requested : Coordinate) (floor : Nat) where
     (max preparation.scale (16 * (max data.sourceSlope otherData.sourceSlope)^2)) floor allowance
   /-- The retained depth is at least the original required minimum. -/ minimum_le : floor ≤ depth
   /-- The original geometric quarter-radius charge meets the local allowance. -/ accurate :
-    Basic.quarterRadius preparation.scale depth < allowance
+    quarterRadius preparation.scale depth < allowance
   /-- The original source-slope quarter-radius charge meets the local allowance. -/ source_accurate :
-    Basic.quarterRadius (16 * (max data.sourceSlope otherData.sourceSlope)^2) depth < allowance
+    quarterRadius (16 * (max data.sourceSlope otherData.sourceSlope)^2) depth < allowance
   /-- The actual common chart request at the retained depth. -/ request :
     CommonChartBank.ChartRequest regular common depth allowance floor
   /-- The actual chart request retains exactly the original preparation. -/ preparation_eq : request.preparation =
@@ -176,10 +175,10 @@ namespace BoundaryRequest
   have accurate := Search.firstQuarterBelow_accurate scale
     (preparation.nonnegative.trans (Basic.le_max_left _ _)) floor allowance allowancePositive
   have scaleBound {value : Coordinate} (bounded : value ≤ scale) :
-    Basic.quarterRadius value depth < allowance := by
-    refine (show Basic.quarterRadius value depth ≤ Basic.quarterRadius scale depth
+    quarterRadius value depth < allowance := by
+    refine (show quarterRadius value depth ≤ quarterRadius scale depth
       from ?_).trans_lt accurate
-    rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct bounded
       (Arithmetic.pow_nonneg_direct (by decide) depth)
   ⟨preparation, blockScale, rfl, blockNonnegative, allowance, rfl, allowancePositive, depth, rfl,
@@ -241,7 +240,7 @@ theorem arc_accurate (comparison : planned.ArcComparison evaluated)
     CommonChartPreparation.ChartPreparation regular common => preparation.scale)
     planned.preparation_eq
   exact (geometric.bound_eq.trans
-    (congrArg (fun scale => Basic.quarterRadius scale planned.depth) (scaleEq.trans
+    (congrArg (fun scale => quarterRadius scale planned.depth) (scaleEq.trans
       preparationEq))).trans_lt planned.accurate
 
 /-- The complete fixed local comparison charge fits the supplied whole-boundary target. -/

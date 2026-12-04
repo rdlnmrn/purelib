@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Stability
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Bezout
 public import Purelib.Data.Rat.List.Minimum

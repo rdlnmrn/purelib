@@ -174,13 +174,13 @@ theorem contracted_edge (entry : BoundaryWord.CutWordEntry labels generators) (v
   cases reversed : entry.letter.reversed with
   | false =>
       dsimp only [SignedGenerator.vertexEdge]
-      rw [reversed, if_neg (show ¬ (false = true) from fun impossible => nomatch impossible)]
-      rw [reversed, if_neg (show ¬ (false = true) from fun impossible => nomatch impossible)] at projected
+      rw [reversed, ite_eq_right (show ¬ (false = true) from fun impossible => nomatch impossible)]
+      rw [reversed, ite_eq_right (show ¬ (false = true) from fun impossible => nomatch impossible)] at projected
       simpa only [OrientedEdge.map_comp] using projected.symm
   | true =>
       dsimp only [SignedGenerator.vertexEdge]
-      rw [reversed, if_pos rfl]
-      rw [reversed, if_pos rfl] at projected
+      rw [reversed, ite_eq_left rfl]
+      rw [reversed, ite_eq_left rfl] at projected
       simpa only [OrientedEdge.map_comp, OrientedEdge.map_reverse] using projected.symm
 
 open Purelib.Topology.Surface.Cut.ContractedWord in
@@ -227,11 +227,11 @@ private theorem contracted_letter_loop (pairing : ProjectedEdgePairs.ProjectedEd
   cases reversed : letter.reversed with
   | false =>
       dsimp only [SignedGenerator.vertexEdge]
-      rw [reversed, if_neg (show ¬ (false = true) from fun impossible => nomatch impossible)]
+      rw [reversed, ite_eq_right (show ¬ (false = true) from fun impossible => nomatch impossible)]
       exact same
   | true =>
       dsimp only [SignedGenerator.vertexEdge]
-      rw [reversed, if_pos rfl]
+      rw [reversed, ite_eq_left rfl]
       exact same.symm
 
 /-- A contracted physical boundary supplies a literal realization of the actual paired word. It does not supply a

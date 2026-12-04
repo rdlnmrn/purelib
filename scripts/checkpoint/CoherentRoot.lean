@@ -36,7 +36,6 @@ open Purelib.Data.Json (toJson)
 open Purelib.Data.Rat.Bounds.AccuracyRadius
 open IntegrationCheckpoint
 open Purelib.System.FilePath (join)
-open scoped Purelib.Data.String
 
 variable {polynomial : GaussianPolynomial} {ambient : Box}
   {track : WindingOneTrack polynomial ambient}
@@ -149,7 +148,7 @@ upper-stage law certifies the terminal branch without a new accuracy assumption.
             rewrite [← current.property]
             exact accurate
           dsimp only [Refinement.search]
-          rewrite [dif_neg inaccurate]
+          rewrite [dite_eq_right inaccurate]
           exact rest.property⟩
 
 /-- Replay the original ordered search using its original next-state loader and diagnostic directory. -/

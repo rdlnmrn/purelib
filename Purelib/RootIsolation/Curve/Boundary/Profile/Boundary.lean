@@ -24,14 +24,11 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Chart.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
-import Purelib.RationalFunctions.Curve.Substitution.GCD
 import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Chart.Analysis
-import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Basic
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 import Purelib.RootIsolation.Curve.Event.Profile.Request
@@ -203,21 +200,6 @@ end
 section
 public section
 
-/-!
-# Original-polynomial residuals on condition-profile CCL events
-
-A condition profile is a further finite factor of one squarefree curve-gcd
-factor.  Its Sturm request directly bounds only that final profile factor.
-This module multiplies through the displayed finite cofactors, then through
-the two cleared curve coordinates, to recover a coefficient-computed bound
-for the original Gaussian polynomial at every displayed affine point of the
-requested profile cylinder.
-
-All parameters and coefficients are constructive rationals.  The estimates
-hold pointwise throughout a finite request interval and make no root
-existence assertion.
--/
-
 namespace Purelib.RootIsolation.Curve.Boundary.Profile
 
 /-- The original boundary profile-event entry, retaining its exact parent and family membership. -/
@@ -238,20 +220,6 @@ end
 
 section
 public section
-
-/-!
-# Complete finite refinement families for profile events
-
-`SturmNonzeroEvent.request` deliberately follows one nonzero child.  That is
-the right interface for one persistent algebraic event, but it is not a
-complete refinement when the starting cell has several nonzero children.
-This module builds the full finite binary refinement at a requested width,
-filters all and only the nonzero-count children, and retains pointwise
-coverage for every supplied displayed rational profile zero.
-
-The construction uses only finite subdivision trees and integer event counts.
-In particular, nonzero count is never converted into a root-existence claim.
--/
 
 namespace Purelib.RootIsolation.Curve.Boundary.Profile
 

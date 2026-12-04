@@ -7,11 +7,9 @@ public import Purelib.Approximation.Rational.Budget.Weighted
 public import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.WeightedPathArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
@@ -34,7 +32,6 @@ open Purelib.Integration.Path
 open Purelib.Data.Rat
 open Purelib.Riemann.Periods
 
-open Purelib.Data.Rat.Fraction.Compatibility
 
 set_option genInjectivity false in
 /-- A retained positive per-edge padding and its squared tolerance within an original total allowance.

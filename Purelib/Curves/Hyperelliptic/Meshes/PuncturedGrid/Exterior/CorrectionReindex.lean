@@ -49,7 +49,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -160,8 +159,8 @@ private theorem CorrectionReindex.source_injective
     | change (2 : Nat) = 0 at last
     | change (2 : Nat) = 1 at last
     | change (2 : Nat) = 2 at last
-  all_goals try rewrite [if_pos (rfl : true = true)] at indices
-  all_goals try rewrite [if_neg Bool.false_ne_true] at indices
+  all_goals try rewrite [ite_eq_left (rfl : true = true)] at indices
+  all_goals try rewrite [ite_eq_right Bool.false_ne_true] at indices
   all_goals first
     | exact ⟨Fin.ext (by omega), Fin.ext (by omega), rfl⟩
     | exact False.elim (by omega)
@@ -199,7 +198,7 @@ private theorem CorrectionReindex.occurrence_forward (prepared :
           (lifted.mesh.locateFace occurrence.sideOccurrence.position occurrence.sideOccurrence.sheet)
           occurrence.sideOccurrence.side)).project lifted.mesh.triangulation.faces).reverse := by
       simp only [SegmentSideSources.LiftedMesh.SideOccurrence.source, backward,
-        if_pos (rfl : true = true), -eq_self, -iff_self]
+        ite_eq_left (rfl : true = true), -eq_self, -iff_self]
       rfl
     exact (noReverse (reverse ▸ Topology.Mesh.TriangleSourceUniqueness.SourceEdge.member
       (BranchHoleSourceComparison.physicalSource_positive lifted _ actual))).elim
@@ -224,7 +223,7 @@ private theorem CorrectionReindex.occurrence_edge (prepared :
         occurrence.sideOccurrence.side) := by
     simp only [SegmentSideSources.LiftedMesh.SideOccurrence.source,
       CorrectionReindex.occurrence_forward prepared occurrence member,
-      if_neg (by decide : false ≠ true), -eq_self, -iff_self]
+      ite_eq_right (by decide : false ≠ true), -eq_self, -iff_self]
     rfl
   exact projected.symm.trans (congrArg (fun source => source.project lifted.mesh.triangulation.faces) equal)
 
@@ -288,40 +287,44 @@ private theorem CorrectionReindex.grid_delta (p : Fin base.faces.regulars.length
     by_cases qp : q = p
     · by_cases ts : t = sheet
       · dsimp only [CorrectionReindex.sideSum]
-        rewrite [if_pos qp, if_pos ts]
+        rewrite [ite_eq_left qp, ite_eq_left ts]
         cases side with
         | bottom =>
-          rewrite [if_pos ⟨qp, ts, rfl⟩, if_neg (by intro same; cases same.2.2), if_neg (by intro same; cases same.2.2),
-            if_neg (by intro same; cases same.2.2)]
+          rewrite [ite_eq_left ⟨qp, ts, rfl⟩, ite_eq_right (by intro same; cases same.2.2),
+            ite_eq_right (by intro same; cases same.2.2),
+            ite_eq_right (by intro same; cases same.2.2)]
           simp only [Gaussian.Basic.add_zero, -eq_self, -iff_self]
           rfl
         | right =>
-          rewrite [if_neg (by intro same; cases same.2.2), if_pos ⟨qp, ts, rfl⟩, if_neg (by intro same; cases same.2.2),
-            if_neg (by intro same; cases same.2.2)]
+          rewrite [ite_eq_right (by intro same; cases same.2.2), ite_eq_left ⟨qp, ts, rfl⟩,
+            ite_eq_right (by intro same; cases same.2.2),
+            ite_eq_right (by intro same; cases same.2.2)]
           simp only [Gaussian.Basic.add_zero, Gaussian.Basic.zero_add, -eq_self, -iff_self]
           rfl
         | top =>
-          rewrite [if_neg (by intro same; cases same.2.2), if_neg (by intro same; cases same.2.2), if_pos ⟨qp, ts, rfl⟩,
-            if_neg (by intro same; cases same.2.2)]
+          rewrite [ite_eq_right (by intro same; cases same.2.2), ite_eq_right (by intro same; cases same.2.2),
+            ite_eq_left ⟨qp, ts, rfl⟩,
+            ite_eq_right (by intro same; cases same.2.2)]
           simp only [Gaussian.Basic.add_zero, Gaussian.Basic.zero_add, -eq_self, -iff_self]
           rfl
         | left =>
-          rewrite [if_neg (by intro same; cases same.2.2), if_neg (by intro same; cases same.2.2), if_neg (by
-            intro same; cases same.2.2), if_pos ⟨qp, ts, rfl⟩]
+          rewrite [ite_eq_right (by intro same; cases same.2.2), ite_eq_right (by intro same; cases same.2.2),
+            ite_eq_right (by
+            intro same; cases same.2.2), ite_eq_left ⟨qp, ts, rfl⟩]
           simp only [Gaussian.Basic.add_zero, Gaussian.Basic.zero_add, -eq_self, -iff_self]
           rfl
       · have empty (next : GridLiftedDualSteps.GridSide) :
             (if q = p ∧ t = sheet ∧ next = side then values q t next else 0) = 0 :=
-          if_neg (fun same => ts same.2.1)
+          ite_eq_right (fun same => ts same.2.1)
         dsimp only [CorrectionReindex.sideSum]
-        rewrite [empty .bottom, empty .right, empty .top, empty .left, if_pos qp, if_neg ts]
+        rewrite [empty .bottom, empty .right, empty .top, empty .left, ite_eq_left qp, ite_eq_right ts]
         simp only [Gaussian.Basic.zero_add, -eq_self, -iff_self]
         rfl
     · have empty (next : GridLiftedDualSteps.GridSide) :
           (if q = p ∧ t = sheet ∧ next = side then values q t next else 0) = 0 :=
-        if_neg (fun same => qp same.1)
+        ite_eq_right (fun same => qp same.1)
       dsimp only [CorrectionReindex.sideSum]
-      rewrite [empty .bottom, empty .right, empty .top, empty .left, if_neg qp]
+      rewrite [empty .bottom, empty .right, empty .top, empty .left, ite_eq_right qp]
       simp only [Gaussian.Basic.zero_add, -eq_self, -iff_self]
       rfl
   unfold CorrectionReindex.gridSum
@@ -332,14 +335,14 @@ private theorem CorrectionReindex.grid_delta (p : Fin base.faces.regulars.length
     by_cases same : q = p
     · calc
         _ = FiniteSum.Fin.sumFin (fun t => if t = sheet then values q t side else 0) :=
-          FiniteSum.Fin.sumFin_congr (fun t => if_pos same)
+          FiniteSum.Fin.sumFin_congr (fun t => ite_eq_left same)
         _ = values q sheet side := FiniteSum.Fin.sumFin_ite_eq sheet _
-        _ = _ := (if_pos same).symm
+        _ = _ := (ite_eq_left same).symm
     · calc
         _ = FiniteSum.Fin.sumFin (fun _ : Fin 2 => (0 : Gaussian.Basic.Canonical)) :=
-          FiniteSum.Fin.sumFin_congr (fun t => if_neg same)
+          FiniteSum.Fin.sumFin_congr (fun t => ite_eq_right same)
         _ = 0 := FiniteSum.Fin.sumFin_zero
-        _ = _ := (if_neg same).symm
+        _ = _ := (ite_eq_right same).symm
   exact (FiniteSum.Fin.sumFin_congr rows).trans (FiniteSum.Fin.sumFin_ite_eq p _)
 
 /-- Read a retained side value only when its original neighbor classification selects the exterior component. -/
@@ -383,7 +386,7 @@ private theorem CorrectionReindex.selected_at_occurrence (prepared :
     by_cases same : p = occurrence.sideOccurrence.position ∧ sheet = occurrence.sideOccurrence.sheet ∧ side =
       occurrence.sideOccurrence.side
     · rcases same with ⟨rfl, rfl, rfl⟩
-      rw [if_pos edgeEq, if_pos ⟨rfl, rfl, rfl⟩]
+      rw [ite_eq_left edgeEq, ite_eq_left ⟨rfl, rfl, rfl⟩]
     · have different : occurrence.placement.indexed ≠
           ((LocatedFace.sideSource
             (lifted.mesh.locateFace p sheet) side)).project lifted.mesh.triangulation.faces := by
@@ -394,7 +397,7 @@ private theorem CorrectionReindex.selected_at_occurrence (prepared :
           (edgeEq.symm.trans equal)
         have slots := CorrectionReindex.source_injective _ _ _ _ _ _ sources
         exact same ⟨slots.1.symm, slots.2.1.symm, slots.2.2.symm⟩
-      rw [if_neg different, if_neg same]
+      rw [ite_eq_right different, ite_eq_right same]
   exact (CorrectionReindex.grid_congr _ _ terms).trans
     ((CorrectionReindex.grid_delta _ _ _ _).trans
     (prepared.occurrence_selected neighbors occurrence member _))
@@ -479,6 +482,7 @@ private def CorrectionReindex.signed (side : GridLiftedDualSteps.GridSide) (valu
   Gaussian :=
   if side = .top ∨ side = .left then -value else value
 
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_sub) in
 /-- The complete signed exterior side sum equals the original normal-form component evaluation. -/
 private theorem CorrectionReindex.signed_grid (neighbors : PuncturedGridFaces.PuncturedFaces.NeighborBank
   base.faces)
@@ -492,27 +496,45 @@ private theorem CorrectionReindex.signed_grid (neighbors : PuncturedGridFaces.Pu
         side p => FiniteSum.Fin.sumFin (fun sheet => values p sheet side)) .exterior := by
   have bottom (value : Gaussian.Basic.Canonical) :
       CorrectionReindex.signed .bottom value = value := by
-    exact if_neg (by intro same; rcases same with same | same <;> cases same)
+    exact ite_eq_right (by intro same; rcases same with same | same <;> cases same)
   have right (value : Gaussian.Basic.Canonical) :
       CorrectionReindex.signed .right value = value := by
-    exact if_neg (by intro same; rcases same with same | same <;> cases same)
+    exact ite_eq_right (by intro same; rcases same with same | same <;> cases same)
   have top (value : Gaussian.Basic.Canonical) :
       CorrectionReindex.signed .top value = -value :=
-    if_pos (Or.inl rfl)
+    ite_eq_left (Or.inl rfl)
   have left (value : Gaussian.Basic.Canonical) :
       CorrectionReindex.signed .left value = -value :=
-    if_pos (Or.inr rfl)
-  simp only [CorrectionReindex.gridSum,
-    CorrectionReindex.sideSum, bottom, right, top, left, if_pos (rfl : true
-    = true),
-    CorrectionReindex.selected_neg, FiniteSum.Fin.sumFin_add,
-      FiniteSum.Fin.sumFin_neg,
-    SelectedPhysicalComponents.componentEvaluation,
-      SelectedPerimeterIdentity.SelectedSides.value,
-    CorrectionReindex.selected_sum,
-      FaceNeighbors.at, -eq_self,
-      -iff_self]
-  ring1
+    ite_eq_left (Or.inr rfl)
+  let exterior := fun (position : Fin base.faces.regulars.length) (side : GridLiftedDualSteps.GridSide)
+      (value : Gaussian.Basic.Canonical) =>
+    PhysicalComponentValues.SideNeighbor.componentValue (FaceNeighbors.at (neighbors.entries.get position) side)
+      .exterior value
+  let total := fun position side => sumFin (fun sheet => exterior position side (values position sheet side))
+  have atSheet (position : Fin base.faces.regulars.length) (sheet : Fin 2) :
+      CorrectionReindex.sideSum (fun side => exterior position side (CorrectionReindex.signed side
+        (values position sheet side))) =
+      exterior position .right (values position sheet .right) -
+        exterior position .left (values position sheet .left) -
+        (exterior position .top (values position sheet .top) -
+          exterior position .bottom (values position sheet .bottom)) := by
+    dsimp only [CorrectionReindex.sideSum, exterior]
+    rw [bottom, right, top, left, CorrectionReindex.selected_neg, CorrectionReindex.selected_neg]
+    ring1
+  have atPosition (position : Fin base.faces.regulars.length) :
+      sumFin (fun sheet => CorrectionReindex.sideSum (fun side =>
+        exterior position side (CorrectionReindex.signed side (values position sheet side)))) =
+      total position .right - total position .left - (total position .top - total position .bottom) := by
+    rewrite [sumFin_congr (atSheet position), sumFin_sub, sumFin_sub, sumFin_sub]
+    rfl
+  have selected (side : GridLiftedDualSteps.GridSide) :=
+    sumFin_congr (fun position : Fin base.faces.regulars.length =>
+      (CorrectionReindex.selected_sum (FaceNeighbors.at (neighbors.entries.get position) side)
+        (fun sheet => values position sheet side)).symm)
+  unfold CorrectionReindex.gridSum SelectedPhysicalComponents.componentEvaluation
+  rewrite [sumFin_congr atPosition, sumFin_sub, sumFin_sub, sumFin_sub]
+  rewrite [selected .right, selected .left, selected .top, selected .bottom]
+  rfl
 
 /-- Reindex arbitrary oriented side data onto the actual exterior component.
 This also applies to conjugated energy values and retained endpoint chords. -/
@@ -545,7 +567,7 @@ theorem
       (List.getElem_mem index.isLt)
     simp only
       [SideOccurrenceReadings.BranchCellBank.LiftedMesh.SideOccurrence.oriented,
-      forward, if_neg (by decide : false ≠ true), -eq_self, -iff_self]
+      forward, ite_eq_right (by decide : false ≠ true), -eq_self, -iff_self]
     rfl
   exact (FiniteSum.Fin.sumFin_congr each).trans (reindexed.symm.trans
     (CorrectionReindex.signed_grid neighbors values))

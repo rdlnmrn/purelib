@@ -1,7 +1,4 @@
 module
-import Purelib.Data.List.Append
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
@@ -94,7 +91,7 @@ constructive_injectivity IndexFailure
 /-- A selection with valid retained bounds is accepted by the index checker. -/
 theorem checkIndices_complete (selection : Selection) (genus : Nat)
     (bounds : Bounds selection genus) : checkIndices selection genus = .ok bounds := by
-  rw [checkIndices, dif_pos bounds.differential_lt, dif_pos bounds.cycle_lt]
+  rw [checkIndices, dite_eq_left bounds.differential_lt, dite_eq_left bounds.cycle_lt]
 
 /-- A certified index failure excludes valid bounds for the same selection and genus. -/
 theorem IndexFailure.excludes_bounds {selection : Selection} {genus : Nat}

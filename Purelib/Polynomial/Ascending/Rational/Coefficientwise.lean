@@ -136,12 +136,12 @@ theorem coefficientwise_cons_decompose (head : Fraction.Rational)
       change head = _
       rw [Basic.coefficient_add, coefficient_constant,
         coefficient_shift_one_zero]
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact (_root_.add_zero head).symm
   | succ degree =>
       change Basic.coefficient ⟨tail⟩ degree = _
       rw [Basic.coefficient_add, coefficient_constant,
-        if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same)), coefficient_shift_one_succ,
+        ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same)), coefficient_shift_one_succ,
         Fraction.Field.zero_add]
 
 /-- Constant-polynomial multiplication equals coefficient scaling.
@@ -164,7 +164,7 @@ theorem coefficientwise_constant_mul (factor : Fraction.Rational)
       factor * Basic.coefficient polynomial degree
   rw [FiniteSum.Prefix.coordinateSum_all_zero _ (by
     intro index
-    rw [coefficient_constant, if_neg ((fun same : index + 1 = 0 => Nat.noConfusion same)),
+    rw [coefficient_constant, ite_eq_right ((fun same : index + 1 = 0 => Nat.noConfusion same)),
       Fraction.Field.zero_mul_direct])]
   ring1
 
@@ -315,14 +315,14 @@ theorem coefficientwise_constant_add (left right : Fraction.Rational) :
   intro degree
   cases degree with
   | zero =>
-      rw [coefficient_constant, if_pos rfl, Basic.coefficient_add,
-        coefficient_constant, if_pos rfl,
-        coefficient_constant, if_pos rfl]
+      rw [coefficient_constant, ite_eq_left rfl, Basic.coefficient_add,
+        coefficient_constant, ite_eq_left rfl,
+        coefficient_constant, ite_eq_left rfl]
   | succ degree =>
-      rw [coefficient_constant, if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same)),
+      rw [coefficient_constant, ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same)),
         Basic.coefficient_add, coefficient_constant,
-        if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same)), coefficient_constant,
-        if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same))]
+        ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same)), coefficient_constant,
+        ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same))]
       ring1
 
 /-- Polynomial multiplication is associative coefficientwise.
@@ -410,12 +410,12 @@ theorem coefficientwise_constant_one_mul (value : Fraction.Rational) :
   intro degree
   cases degree with
   | zero =>
-      rw [coefficient_constant, if_pos rfl,
-        coefficient_constant, if_pos rfl]
+      rw [coefficient_constant, ite_eq_left rfl,
+        coefficient_constant, ite_eq_left rfl]
       ring1
   | succ degree =>
-      rw [coefficient_constant, if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same)),
-        coefficient_constant, if_neg ((fun same : degree + 1 = 0 => Nat.noConfusion same))]
+      rw [coefficient_constant, ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same)),
+        coefficient_constant, ite_eq_right ((fun same : degree + 1 = 0 => Nat.noConfusion same))]
 
 /-- The singleton zero constant table is coefficientwise equal to the empty zero table. -/
 theorem coefficientwise_constant_zero :

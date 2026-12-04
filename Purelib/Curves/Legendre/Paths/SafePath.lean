@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.Paths.Projection
 public import Purelib.Data.Fin
 import Purelib.Data.Gaussian.Coordinates.Rotation
-import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # Original vertices and common charts of finite safe Legendre paths

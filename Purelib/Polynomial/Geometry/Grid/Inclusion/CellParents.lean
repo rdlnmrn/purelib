@@ -11,7 +11,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.Incidence
-import Purelib.Polynomial.Geometry.Grid.CellSeparation
 public import Purelib.Polynomial.Geometry.Grid.Rectangle.Cuts
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation

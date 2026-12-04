@@ -2,7 +2,7 @@ module
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -14,7 +14,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -24,16 +23,11 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Integration.UniformPreparedPrimitives
 import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
 import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -62,7 +56,7 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 
 open Purelib
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic
 open Purelib.Data.List
 open Purelib.Data.Rat
@@ -124,6 +118,33 @@ inductive CoveredParents (count : Nat) : List (CenteredEdge curve differential) 
 constructive_injectivity CoveredParents
 
 namespace CoveredParents
+
+section Fold
+
+universe u
+
+variable {motive : ∀ {parents : List (CenteredEdge curve differential)},
+  CoveredParents count parents → Type u}
+
+/-- Fold the original covered-parent spine with an abstract result and its exact delayed tail.
+
+The algebra receives the original head parent, patch and endpoint evidence.
+Its tail worker traverses the literal remaining spine only when requested;
+no parent, patch, preparation or observation is reconstructed.
+-/
+@[expose] def fold (empty : motive .nil)
+    (step : ∀ {parent : CenteredEdge curve differential} {parents : List (CenteredEdge curve differential)}
+      (patch : PreparedPatch parent)
+      (finishInside : (patch.neighborhood count).box.Contains (parent.edge.point 1))
+      (remaining : CoveredParents count parents),
+      (Unit → motive remaining) → motive (.cons patch finishInside remaining)) :
+    ∀ {parents : List (CenteredEdge curve differential)} (covered : CoveredParents count parents), motive covered
+  | _, .nil => empty
+  | _, .cons patch finishInside remaining =>
+      step patch finishInside remaining (fun _ => fold empty step remaining)
+termination_by structural _ covered => covered
+
+end Fold
 
 /-- Read the actual original parent list stored by this covering spine without rerunning its numerical producer. -/
 @[expose] def parentList {parents : List (CenteredEdge curve differential)} (covered : CoveredParents count parents) :

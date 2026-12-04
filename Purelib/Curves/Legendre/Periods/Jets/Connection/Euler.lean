@@ -1,6 +1,5 @@
 module
 
-meta import Lean.Elab.Tactic.RCases
 public import Purelib.Curves.Legendre.Periods.Jets.Connection.Matrix
 public import Purelib.Calculus.Linear.Euler
 public import Purelib.Calculus.Jet.Quadratic.Basic
@@ -138,7 +137,7 @@ private theorem residual_sample {parameter : Canonical} {frame : Paths.Frame par
   · subst row
     rewrite [connectionReduction_zero]
     dsimp only [connectionResidualGeometric, connectionScaledFirstGeometric, connectionActionGeometric]
-    rewrite [if_pos rfl]
+    rewrite [ite_eq_left rfl]
     simp only [GeometricApproximation.sub_sample, GeometricApproximation.mul_sample,
       GeometricApproximation.exact_sample, RefinementProgram.geometric_sample]
     change _ = _ - (parameter * _ + (-1) * _)
@@ -146,7 +145,7 @@ private theorem residual_sample {parameter : Canonical} {frame : Paths.Frame par
   · subst row
     rewrite [connectionReduction_one]
     dsimp only [connectionResidualGeometric, connectionScaledFirstGeometric, connectionActionGeometric]
-    rewrite [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+    rewrite [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
     simp only [GeometricApproximation.sub_sample, GeometricApproximation.mul_sample,
       GeometricApproximation.exact_sample, RefinementProgram.geometric_sample]
     change _ = _ - (parameter * _ + (-parameter) * _)

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -35,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CoordinateVariation
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
@@ -55,11 +53,11 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
-
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -143,7 +141,6 @@ variable {plan :
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 /-- The square certificate refers to the physical parent parameter even when the chart is restricted to a smaller common
 interval. -/
@@ -181,7 +178,7 @@ theorem coordinate_step_bound (evaluated : Plan.Evaluation plan sample bank stag
       2).trans_eq (one_pow _)
   have bounded := Path.coordinate_increment_bound (Evaluation.path evaluated) bounds coordinate branch segment member
   have upper := Arithmetic.mul_le_mul_of_nonneg_left_direct widthSquare
-    (Geometric.Basic.quarterRadius_nonneg bounds.slope_nonnegative depth)
+    (quarterRadius_nonneg bounds.slope_nonnegative depth)
   rw [Fraction.Field.mul_one_direct] at upper
   exact bounded.trans_le (Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct upper le_rfl) (by decide))

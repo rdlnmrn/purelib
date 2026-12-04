@@ -3,7 +3,6 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Measure.Content.Overlap
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Weighted.Basic
@@ -625,15 +624,6 @@ end Purelib.Measure
 end
 
 section
-/-!
-# Finite pushforward laws for powered Lp and essential maxima
-
-An executable pushforward retains every displayed source row and merely
-changes its payload.  Consequently rational L1, natural-powered Lp, finite
-almost-everywhere equality, and computed essential maxima all obey exact
-change-of-variables laws.  No quotient function space or measurable-map
-side condition is needed on a displayed finite table.
--/
 
 @[expose] public section
 
@@ -674,20 +664,6 @@ end Purelib.Measure
 end
 
 section
-/-!
-# Stationary finite dynamics and occupation averages
-
-A finite transition preserves a displayed rational law when one exact step is
-evaluation-equivalent to the original law.  This module proves preservation
-at every supplied finite horizon and computes the exact expectation of a
-finite Markov-path occupation count and frequency.  A final Chebyshev theorem
-isolates the remaining dynamical input as the exact variance of that finite
-occupation frequency.
-
-This is a finite quantitative mean-ergodic interface, not an asymptotic
-ergodic theorem: every path, horizon, event, expectation, and variance is
-displayed finite rational data.
--/
 
 @[expose] public section
 

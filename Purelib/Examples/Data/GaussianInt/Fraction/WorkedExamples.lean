@@ -6,7 +6,7 @@ import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.CCL.EncodedPrefix.Observation
 import Purelib.Approximation.CCL.EncodedPrefix.Sensitivity
 import Purelib.Approximation.Rational.Budget.Dyadic
-import Purelib.Approximation.Rational.Budget.ReciprocalSquare
+import Purelib.Measure.Distribution.Sampling.ChebyshevCount
 import Purelib.Data.CCL.Encoding.Cylinder.Projective
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Examples.Measure.Distribution.Coin.Basic
@@ -86,14 +86,6 @@ theorem thirteenOverFive_num_ne :
 /-- The displayed numerator 355 is nonzero. -/
 theorem threeFiftyFiveOverOneThirteen_num_ne :
     threeFiftyFiveOverOneThirteen.numerator ≠ 0 := by decide
-
-/-!
-# Executable finite measure examples
-
-All numerical examples reduce to finite rational calculations checked by the
-kernel.  The final examples exercise the generic CCL area-request interface
-without postulating a completed CCL value.
--/
 
 /-! The concrete encoder-to-measure bridge retains the exact homogeneous
 coordinates emitted by the executable integral encoder. -/

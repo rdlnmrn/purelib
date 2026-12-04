@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic

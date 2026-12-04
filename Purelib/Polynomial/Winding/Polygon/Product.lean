@@ -6,12 +6,10 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Segment
 public import Purelib.Polynomial.Winding.Edge.Product
 public import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Path.Pair
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Tactic.Ring
 

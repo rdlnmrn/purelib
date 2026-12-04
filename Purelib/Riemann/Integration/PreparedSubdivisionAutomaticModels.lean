@@ -18,11 +18,9 @@ public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
@@ -54,14 +52,6 @@ open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 
 /-- The original rational box type. -/
 abbrev Box := Geometry.Rational.Box
-
-open Purelib.Data.Gaussian in
-/-- The canonical Gaussian rational carrier. -/
-private abbrev Gaussian := Basic.Canonical
-
-open Purelib.Data.Rat in
-/-- The exact rational coordinate carrier. -/
-abbrev Coordinate := Fraction.Rational
 
 /-- An ordered finite list of polynomial cell models. -/
 abbrev PathModel := Integration.Polynomial.Gaussian.Path.Basic.PathModel
@@ -95,164 +85,6 @@ def canonicalCenterStates {genus : Nat}
       (PreparedConstantModels.PreparedEdge.CenterState.canonical
           head,
         canonicalCenterStates curve differential sheet remaining)
-
-section
-open Purelib.Curves.Hyperelliptic.Differentials
-open Purelib.Data.Gaussian
-open Purelib.Polynomial
-open Purelib.Riemann.Integration
-/-- Sum the denominator projection-box real lower estimates at the canonical centers.
-
-The sum follows the original prepared subdivision and uses each edge's exact canonical center and retained denominator
-projection box. -/
-def canonicalBallIntegralRealLower {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus)
-    (differential : Basic.Differential genus)
-    {ambient : Box} {start finish : Basic.Canonical}
-    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-    {within : segment.WithinAmbient}
-    {left : Endpoint}
-    {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-    (sheet : Fin 2) :
-    PreparedSubdivision segment within left owner -> Coordinate
-  | .stop _ _ => 0
-  | .next current owner request cached ordered small remaining =>
-      let edge := edgeOfStep curve differential segment within current owner
-        request cached ordered small sheet
-      let center :=
-        PreparedConstantModels.PreparedEdge.CenterState.canonical
-          edge
-      edge.centeredBallIntegralRealDyadicLower center +
-        canonicalBallIntegralRealLower curve differential sheet remaining
-
-/-- Sum the denominator projection-box lower estimates for the negated real integral at the canonical centers.
-
-Every summand uses the original step and its exact canonical center; the terminal subdivision contributes zero. -/
-def canonicalBallNegatedIntegralRealLower {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus)
-    (differential : Basic.Differential genus)
-    {ambient : Box} {start finish : Basic.Canonical}
-    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-    {within : segment.WithinAmbient}
-    {left : Endpoint}
-    {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-    (sheet : Fin 2) :
-    PreparedSubdivision segment within left owner -> Coordinate
-  | .stop _ _ => 0
-  | .next current owner request cached ordered small remaining =>
-      let edge := edgeOfStep curve differential segment within current owner
-        request cached ordered small sheet
-      let center :=
-        PreparedConstantModels.PreparedEdge.CenterState.canonical
-          edge
-      edge.centeredBallNegatedIntegralRealDyadicLower center +
-        canonicalBallNegatedIntegralRealLower curve differential sheet remaining
-
-end
-
-section
-open Purelib.Curves.Hyperelliptic.Differentials
-open Purelib.Data.Gaussian
-open Purelib.Polynomial
-/-- The canonical subdivision real estimate equals the corresponding sum over its canonical centered edges. -/
-theorem canonicalBallIntegralRealLower_eq_centeredEdges {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus)
-    (differential : Basic.Differential genus)
-    {ambient : Box} {start finish : Basic.Canonical}
-    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-    {within : segment.WithinAmbient}
-    {left : Endpoint}
-    {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-    (sheet : Fin 2) :
-    forall subdivision : PreparedSubdivision segment within left owner,
-      canonicalBallIntegralRealLower curve differential sheet subdivision =
-        centeredEdgesBallIntegralRealLower
-          (centeredEdges curve differential sheet subdivision
-            (canonicalCenterStates curve differential sheet subdivision))
-  | .stop _ _ => rfl
-  | .next current owner request cached ordered small remaining => by
-      simp only [canonicalBallIntegralRealLower, centeredEdges,
-        canonicalCenterStates, centeredEdgesBallIntegralRealLower,
-        List.foldr_cons, CenteredEdge.ballIntegralRealLower]
-      rw [canonicalBallIntegralRealLower_eq_centeredEdges curve differential
-        sheet remaining]
-      rfl
-
-/-- The canonical subdivision negated-real estimate equals the corresponding sum over its canonical centered edges. -/
-theorem canonicalBallNegatedIntegralRealLower_eq_centeredEdges {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus)
-    (differential : Basic.Differential genus)
-    {ambient : Box} {start finish : Basic.Canonical}
-    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-    {within : segment.WithinAmbient}
-    {left : Endpoint}
-    {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-    (sheet : Fin 2) :
-    forall subdivision : PreparedSubdivision segment within left owner,
-      canonicalBallNegatedIntegralRealLower curve differential sheet subdivision =
-        centeredEdgesBallNegatedIntegralRealLower
-          (centeredEdges curve differential sheet subdivision
-            (canonicalCenterStates curve differential sheet subdivision))
-  | .stop _ _ => rfl
-  | .next current owner request cached ordered small remaining => by
-      simp only [canonicalBallNegatedIntegralRealLower, centeredEdges,
-        canonicalCenterStates, centeredEdgesBallNegatedIntegralRealLower,
-        List.foldr_cons, CenteredEdge.ballNegatedIntegralRealLower]
-      rw [canonicalBallNegatedIntegralRealLower_eq_centeredEdges curve
-        differential sheet remaining]
-      rfl
-
-end
-
-section
-open Purelib.Curves.Hyperelliptic.Differentials
-open Purelib.Data.Gaussian
-open Purelib.Integration.Polynomial.Gaussian.Path
-open Purelib.Polynomial
-/-- For exponent zero, the canonical ball estimate is below the actual centered path integral's real coordinate. -/
-theorem canonicalBallIntegralRealLower_le {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus)
-    (differential : Basic.Differential genus)
-    {ambient : Box} {start finish : Basic.Canonical}
-    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-    {within : segment.WithinAmbient}
-    {left : Endpoint}
-    {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-    (sheet : Fin 2)
-    (subdivision : PreparedSubdivision segment within left owner)
-    (exponentZero : differential.exponent = 0) :
-    canonicalBallIntegralRealLower curve differential sheet subdivision <=
-      (Basic.PathModel.mk
-        ((centeredEdges curve differential sheet subdivision
-          (canonicalCenterStates curve differential sheet subdivision)).map
-            CenteredEdge.model)).integralSample.re := by
-  rw [canonicalBallIntegralRealLower_eq_centeredEdges curve differential sheet
-    subdivision]
-  exact centeredEdgesBallIntegralRealLower_le exponentZero _
-
-/-- For exponent zero, the canonical ball estimate is below the negated real coordinate of the actual centered path
-integral. -/
-theorem canonicalBallNegatedIntegralRealLower_le {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus)
-    (differential : Basic.Differential genus)
-    {ambient : Box} {start finish : Basic.Canonical}
-    {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-    {within : segment.WithinAmbient}
-    {left : Endpoint}
-    {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))}
-    (sheet : Fin 2)
-    (subdivision : PreparedSubdivision segment within left owner)
-    (exponentZero : differential.exponent = 0) :
-    canonicalBallNegatedIntegralRealLower curve differential sheet subdivision <=
-      -(Basic.PathModel.mk
-        ((centeredEdges curve differential sheet subdivision
-          (canonicalCenterStates curve differential sheet subdivision)).map
-            CenteredEdge.model)).integralSample.re := by
-  rw [canonicalBallNegatedIntegralRealLower_eq_centeredEdges curve differential
-    sheet subdivision]
-  exact centeredEdgesBallNegatedIntegralRealLower_le exponentZero _
-
-end
 
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in

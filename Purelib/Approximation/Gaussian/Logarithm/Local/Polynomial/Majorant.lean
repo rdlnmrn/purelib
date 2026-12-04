@@ -8,11 +8,9 @@ import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Geometric.Quarter
 import Purelib.Polynomial.Ascending.Rational.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring

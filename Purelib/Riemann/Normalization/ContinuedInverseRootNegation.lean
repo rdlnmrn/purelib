@@ -2,7 +2,7 @@ module
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -10,12 +10,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 import Purelib.Riemann.RootContinuation.SquareRootNegation
 import Purelib.Tactic.Ring
 import Purelib.Approximation.Gaussian.Name.Coherent.Based
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -33,7 +33,8 @@ namespace Purelib.Riemann.Normalization.ContinuedInverseRootNegation
 open Purelib.Data.Rat
 
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (Point)
+open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (Point relativeRootError_base_positive)
+open ContinuedInverseRoot.ContinuedNeighborhood.Point (alignmentScale_positive maximum_mismatch_eq)
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Polynomial Box half correction
   residualStep correction_residual residualStep_contracts Model)
@@ -107,11 +108,13 @@ theorem negative_nearest (first : Point left point) (second : Point right point)
     (leftIndex rightIndex : Nat) :
     normSq ((left.base.refine leftIndex).value.eval point + (right.base.refine rightIndex).value.eval point) ≤
       normSq ((left.base.refine leftIndex).value.eval point - (right.base.refine rightIndex).value.eval point) := by
-  let firstRoot := first.certificate.value.based (first.residualState (1 / 4096) (by decide +kernel))
-  let secondRoot := second.certificate.value.based (second.residualState (1 / 4096) (by decide +kernel))
+  let firstResidual := first.residualState (1 / 4096) relativeRootError_base_positive
+  let secondResidual := second.residualState (1 / 4096) relativeRootError_base_positive
+  let firstRoot := first.certificate.value.based firstResidual
+  let secondRoot := second.certificate.value.based secondResidual
   let equivalent := (RootContinuation.SquareRootNegation.neg_equivalent firstRoot first.certificate.value
-    (first.certificate.value.basedEquivalent (first.residualState (1 / 4096) (by decide +kernel))).symm).trans
-    (roots.trans (second.certificate.value.basedEquivalent (second.residualState (1 / 4096) (by decide +kernel))))
+    (first.certificate.value.basedEquivalent firstResidual).symm).trans
+    (roots.trans (second.certificate.value.basedEquivalent secondResidual))
   let rightValue := (right.base.refine rightIndex).value.eval point
   let scale := normSq rightValue + 1
   have scalePositive : 0 < scale := lt_of_lt_of_le (by decide +kernel : (0 : Coordinate) < 1)
@@ -126,13 +129,17 @@ theorem negative_nearest (first : Point left point) (second : Point right point)
   have secondPossible := Gaussian.Process.Sampling.witnessAt_possible_start secondRoot.name.process
     secondRoot.name.state comparison.rightIndex
   have firstMismatch : normSq (1 - firstValue * (left.base.refine leftIndex).value.eval point) ≤ 1 / 128 :=
-    (first.polynomial_mismatch leftInside (1 / 4096) (by decide +kernel) le_rfl firstPossible leftIndex).trans
-      ((add_le_add (Rational.Geometric.Basic.quarterRadius_le_scale (by decide +kernel) leftIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))
+    (first.polynomial_mismatch leftInside (1 / 4096) relativeRootError_base_positive
+      le_rfl firstPossible leftIndex).trans
+      ((add_le_add (quarterRadius_le_scale
+        alignmentScale_positive.le leftIndex) le_rfl).trans_eq
+        maximum_mismatch_eq)
   have secondMismatch : normSq (1 - secondValue * rightValue) ≤ 1 / 128 :=
-    (second.polynomial_mismatch rightInside (1 / 4096) (by decide +kernel) le_rfl secondPossible rightIndex).trans
-      ((add_le_add (Rational.Geometric.Basic.quarterRadius_le_scale (by decide +kernel) rightIndex) le_rfl).trans_eq
-        (by decide +kernel : (1 / 256 : Coordinate) + 16 * (1 / 4096) = 1 / 128))
+    (second.polynomial_mismatch rightInside (1 / 4096) relativeRootError_base_positive
+      le_rfl secondPossible rightIndex).trans
+      ((add_le_add (quarterRadius_le_scale
+        alignmentScale_positive.le rightIndex) le_rfl).trans_eq
+        maximum_mismatch_eq)
   have close : normSq (firstValue + secondValue) ≤ target := by
     have close := (comparison.close (Nat.le_refl _) (Nat.le_refl _)).le
     simp only [Gaussian.Norm.Basic.normSq_eq_canonical] at close

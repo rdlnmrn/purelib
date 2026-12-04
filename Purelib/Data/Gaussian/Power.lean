@@ -187,9 +187,9 @@ private theorem powerParity (value : Basic.Canonical)
       rw [powerAdd, powerAdd]
     _ = _ := by
       by_cases even : exponent % 2 = 0
-      · rw [if_pos even, even, pow_zero]
+      · rw [ite_eq_left even, even, pow_zero]
       · have odd : exponent % 2 = 1 := by omega
-        rw [if_neg even, odd, pow_one]
+        rw [ite_eq_right even, odd, pow_one]
 end Purelib.Data.Gaussian.Power
 end
 

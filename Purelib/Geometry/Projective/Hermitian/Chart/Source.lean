@@ -101,19 +101,7 @@ end Purelib.Geometry.Projective.Hermitian.Chart
 
 end
 
-section
 @[expose] public section
-
-/-!
-# Bounded finite charts for CCL branch boundaries
-
-Circle boundaries use the primary and reciprocal stereographic charts on the
-fixed rational cell `[-1,1]`.  Coordinate-line boundaries use one symmetric
-cell whose radius is computed from a coefficient majorant for the affine
-numerator and an explicitly supplied positive lower bound for the affine
-denominator.  Each chart is immediately sent through the finite cleared-gcd
-and Sturm event classifier.
--/
 
 namespace Purelib.Geometry.Projective.Hermitian.Chart
 
@@ -150,7 +138,5 @@ theorem denominator_eq_reference
 
 end CurveSource
 end Purelib.Geometry.Projective.Hermitian.Chart
-
-end
 
 end

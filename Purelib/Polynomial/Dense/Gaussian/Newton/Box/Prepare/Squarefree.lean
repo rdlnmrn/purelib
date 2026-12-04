@@ -9,7 +9,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Prepare
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement

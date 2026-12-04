@@ -9,10 +9,8 @@ import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Sewing.PolygonSewing
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
-import Purelib.Data.List.Filter
 import Purelib.Data.List.Membership
 
 public section
@@ -66,7 +64,7 @@ private theorem prefix_at_start (value : Stokes.OrientedEdge count → Gaussian.
       BoundaryPotential.prefixValue value edges start = 0 := by
   cases path
   · rfl
-  · exact if_pos rfl
+  · exact ite_eq_left rfl
 
 /-- At a source in a simple edge word, the prefix value is the preceding word total.
 
@@ -79,14 +77,14 @@ private theorem prefix_at_split (value : Stokes.OrientedEdge count → Gaussian.
     BoundaryPotential.prefixValue value (before ++ edge :: after) edge.start = SewingRetraction.wordValue value before
       := by
   induction before with
-  | nil => exact if_pos rfl
+  | nil => exact ite_eq_left rfl
   | cons first rest ih =>
       have parts := List.pairwise_cons.mp simple
       have distinct : edge.start ≠ first.start := Ne.symm (parts.1 edge.start
         (Map.mem_map_of_mem (Membership.mem_append.mpr (Or.inr List.mem_cons_self))))
       change (if edge.start = first.start then 0 else value first + BoundaryPotential.prefixValue value (rest ++ edge ::
         after) edge.start) = _
-      rw [if_neg distinct, ih parts.2]
+      rw [ite_eq_right distinct, ih parts.2]
       rfl
 
 /-- Prefix values recover each edge reading on a simple closed boundary of total zero.

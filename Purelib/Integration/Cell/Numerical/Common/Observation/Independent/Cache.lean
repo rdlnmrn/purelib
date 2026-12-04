@@ -2,6 +2,7 @@ module
 
 public import Purelib.Integration.Cell.Numerical.Common.Observation.Independent
 public import Purelib.Integration.Cell.Numerical.Common.Cache
+import Purelib.Computation.Query.CertifiedBatch
 
 /-! Original common occurrences with two independent retained point banks. -/
 
@@ -76,17 +77,23 @@ abbrev LeftSelected (index : Independent.Index left right) :=
 abbrev RightSelected (index : Independent.Index left right) :=
   {point : NumericalPoint rightSource // point = (rightPoint left right rightBank request index).val}
 
+set_option genInjectivity false in
 /-- One returned original occurrence and its owner-specific cached point. -/
-abbrev Reply := Sum (Σ index : Independent.Index left right, LeftSelected left right leftBank request index)
-  (Σ index : Independent.Index left right, RightSelected left right rightBank request index)
+inductive Reply where
+  /-- A returned left-owner occurrence and its certified bank-selected point. -/
+  | left (index : Independent.Index left right)
+      (point : LeftSelected left right leftBank request index)
+  /-- A returned right-owner occurrence and its certified bank-selected point. -/
+  | right (index : Independent.Index left right)
+      (point : RightSelected left right rightBank request index)
 
 /-- Decode a returned left point only for its original common occurrence. -/
 @[expose] def decodeLeft (index : Independent.Index left right)
     (reply : Reply left right leftBank rightBank request) :
     Except (Independent.Failure left right) (LeftSelected left right leftBank request index) :=
   match reply with
-  | .inr _ => .error (.owner (.inl index))
-  | .inl ⟨reported, point⟩ =>
+  | .right _ _ => .error (.owner (.inl index))
+  | .left reported point =>
       if same : reported = index then .ok (same ▸ point) else .error (.index index reported same)
 
 /-- Decode a returned right point only for its original common occurrence. -/
@@ -94,13 +101,13 @@ abbrev Reply := Sum (Σ index : Independent.Index left right, LeftSelected left 
     (reply : Reply left right leftBank rightBank request) :
     Except (Independent.Failure left right) (RightSelected left right rightBank request index) :=
   match reply with
-  | .inl _ => .error (.owner (.inr index))
-  | .inr ⟨reported, point⟩ =>
+  | .left _ _ => .error (.owner (.inr index))
+  | .right reported point =>
       if same : reported = index then .ok (same ▸ point) else .error (.index index reported same)
 
 /-- Observe one cached left point, asking its source only when its bank selection requires it. -/
 @[expose] def leftRequest (index : Independent.Index left right) :
-    Program (Independent.Query left right) (Reply left right leftBank rightBank request)
+    Protocol (Independent.Query left right) (Reply left right leftBank rightBank request)
       (Except (Independent.Failure left right) (LeftSelected left right leftBank request index)) :=
   let child := (Independent.entry left right index).val.child
   let valid := Independent.entryValid left right index
@@ -111,7 +118,7 @@ abbrev Reply := Sum (Σ index : Independent.Index left right, LeftSelected left 
 
 /-- Observe one cached right point, asking its own source only when its bank selection requires it. -/
 @[expose] def rightRequest (index : Independent.Index left right) :
-    Program (Independent.Query left right) (Reply left right leftBank rightBank request)
+    Protocol (Independent.Query left right) (Reply left right leftBank rightBank request)
       (Except (Independent.Failure left right) (RightSelected left right rightBank request index)) :=
   let child := (Independent.entry left right index).val.child
   let valid := Independent.entryValid left right index
@@ -122,8 +129,8 @@ abbrev Reply := Sum (Σ index : Independent.Index left right, LeftSelected left 
 
 /-- An original reply retains the exact source owner, occurrence and bank-selected point. -/
 @[expose] def originalReply : Independent.Query left right → Reply left right leftBank rightBank request
-  | .inl index => .inl ⟨index, ⟨(leftPoint left right leftBank request index).val, rfl⟩⟩
-  | .inr index => .inr ⟨index, ⟨(rightPoint left right rightBank request index).val, rfl⟩⟩
+  | .inl index => .left index ⟨(leftPoint left right leftBank request index).val, rfl⟩
+  | .inr index => .right index ⟨(rightPoint left right rightBank request index).val, rfl⟩
 
 /-- The returned left and right points at one original common occurrence. -/
 abbrev SelectedPair (index : Independent.Index left right) :=
@@ -135,7 +142,7 @@ A failed right request retains the actual left point already returned at the
 same original occurrence and both supplied original-owner banks. -/
 @[expose] def pair (savedLeft : List (NumericalPoint leftSource)) (savedRight : List (NumericalPoint rightSource))
     (index : Independent.Index left right) :
-    Program (Independent.Query left right) (Reply left right leftBank rightBank request)
+    Protocol (Independent.Query left right) (Reply left right leftBank rightBank request)
       (Except (Failure left right request (Independent.Failure left right) savedLeft savedRight)
         (SelectedPair left right leftBank rightBank request index)) :=
   (leftRequest left right leftBank rightBank request index).bind fun first => match first with
@@ -210,13 +217,13 @@ theorem returnedChild_eq (index : Independent.Index left right)
     congrArg (List.cons points.1.val) failure.left_retained,
     congrArg (List.cons points.2.val) failure.right_retained⟩
 
-/-- Observe ordered common occurrences through any original owner-specific point-pair program. -/
+/-- Observe ordered common occurrences through any original owner-specific point-pair protocol. -/
 @[expose] def batchWith {Question Reply Reason : Type}
     (savedLeft : List (NumericalPoint leftSource)) (savedRight : List (NumericalPoint rightSource))
-    (readPair : (index : Independent.Index left right) → Program Question Reply
+    (readPair : (index : Independent.Index left right) → Protocol Question Reply
       (Except (Failure left right request Reason savedLeft savedRight)
         (SelectedPair left right leftBank rightBank request index))) :=
-  Program.certifiedBatch (originalChild left right leftBank rightBank request)
+  Protocol.certifiedBatch (originalChild left right leftBank rightBank request)
     (SelectedPair left right leftBank rightBank request) (returnedChild left right leftBank rightBank request)
     (returnedChild_eq left right leftBank rightBank request)
     (fun index points failure =>
@@ -229,40 +236,40 @@ theorem returnedChild_eq (index : Independent.Index left right)
 
 /-- Original replies return the actual selected left bank point. -/
 theorem leftRequest_original (index : Independent.Index left right) :
-    ((leftRequest left right leftBank rightBank request index).protocol.run
+    ((leftRequest left right leftBank rightBank request index).run
       (originalReply left right leftBank rightBank request)).value =
         .ok ⟨(leftPoint left right leftBank request index).val, rfl⟩ := by
   unfold leftRequest
   apply Independent.pointWithDecision_original
   change decodeLeft left right leftBank rightBank request index
-    (.inl ⟨index, ⟨(leftPoint left right leftBank request index).val, rfl⟩⟩) = _
+    (.left index ⟨(leftPoint left right leftBank request index).val, rfl⟩) = _
   unfold decodeLeft
   dsimp only
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- Original replies return the actual selected right bank point. -/
 theorem rightRequest_original (index : Independent.Index left right) :
-    ((rightRequest left right leftBank rightBank request index).protocol.run
+    ((rightRequest left right leftBank rightBank request index).run
       (originalReply left right leftBank rightBank request)).value =
         .ok ⟨(rightPoint left right rightBank request index).val, rfl⟩ := by
   unfold rightRequest
   apply Independent.pointWithDecision_original
   change decodeRight left right leftBank rightBank request index
-    (.inr ⟨index, ⟨(rightPoint left right rightBank request index).val, rfl⟩⟩) = _
+    (.right index ⟨(rightPoint left right rightBank request index).val, rfl⟩) = _
   unfold decodeRight
   dsimp only
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- Original replies return the independently selected original bank points in order. -/
 theorem pair_original (savedLeft : List (NumericalPoint leftSource)) (savedRight : List (NumericalPoint rightSource))
     (index : Independent.Index left right) :
-    ((pair left right leftBank rightBank request savedLeft savedRight index).protocol.run
+    ((pair left right leftBank rightBank request savedLeft savedRight index).run
       (originalReply left right leftBank rightBank request)).value =
         .ok (⟨(leftPoint left right leftBank request index).val, rfl⟩,
           ⟨(rightPoint left right rightBank request index).val, rfl⟩) := by
   unfold pair
-  rw [Program.bind_execution, Protocol.bind_run_value, leftRequest_original]
-  rewrite [Program.map_execution, Protocol.map_run_value, rightRequest_original]
+  rw [Protocol.bind_run_value, leftRequest_original]
+  rewrite [Protocol.map_run_value, rightRequest_original]
   rfl
 
 /-- The original indexed cached children are the complete original common reading list. -/
@@ -292,16 +299,16 @@ theorem assemble_eq (returned : Program.CertifiedBatch (originalChild left right
   refine CommonReadings.ext _ _ rfl ?_
   exact returned.property.trans (originalChildren left right leftBank rightBank request)
 
-/-- Assemble common readings from a supplied owner-specific point-pair program.
+/-- Assemble common readings from a supplied owner-specific point-pair protocol.
 
 Earlier completed children and both actual banks are retained if a later
 point-pair request fails. -/
 @[expose] def computationWithPair {Question Reply Reason : Type}
     (savedLeft : List (NumericalPoint leftSource)) (savedRight : List (NumericalPoint rightSource))
-    (readPair : (index : Independent.Index left right) → Program Question Reply
+    (readPair : (index : Independent.Index left right) → Protocol Question Reply
       (Except (Failure left right request Reason savedLeft savedRight)
         (SelectedPair left right leftBank rightBank request index))) :
-    Program Question Reply (Except (Failure left right request Reason savedLeft savedRight)
+    Protocol Question Reply (Except (Failure left right request Reason savedLeft savedRight)
       (CommonReadings left right request)) :=
   (batchWith left right leftBank rightBank request savedLeft savedRight readPair
     (Purelib.Data.List.indices (Independent.occurrences left right))).map fun returned =>
@@ -310,7 +317,7 @@ point-pair request fails. -/
 /-- Observe common occurrences using two already retained effective point banks. -/
 @[expose] def computationWith (savedLeft : List (NumericalPoint leftSource))
     (savedRight : List (NumericalPoint rightSource)) :
-    Program (Independent.Query left right) (Reply left right leftBank rightBank request)
+    Protocol (Independent.Query left right) (Reply left right leftBank rightBank request)
       (Except (Failure left right request (Independent.Failure left right) savedLeft savedRight)
         (CommonReadings left right request)) :=
   computationWithPair left right leftBank rightBank request savedLeft savedRight
@@ -326,10 +333,10 @@ abbrev BatchStopped (savedLeft : List (NumericalPoint leftSource))
 /-- Observe the original common occurrences while retaining a certified prefix on failure. -/
 @[expose] def batchWithProgress {Question Reply Reason : Type}
     (savedLeft : List (NumericalPoint leftSource)) (savedRight : List (NumericalPoint rightSource))
-    (readPair : (index : Independent.Index left right) → Program Question Reply
+    (readPair : (index : Independent.Index left right) → Protocol Question Reply
       (Except (Failure left right request Reason savedLeft savedRight)
         (SelectedPair left right leftBank rightBank request index))) :=
-  Program.certifiedBatchProgress (originalChild left right leftBank rightBank request)
+  Protocol.certifiedBatchProgress (originalChild left right leftBank rightBank request)
     (SelectedPair left right leftBank rightBank request) (returnedChild left right leftBank rightBank request)
     (returnedChild_eq left right leftBank rightBank request)
     (fun index points failure =>
@@ -338,10 +345,10 @@ abbrev BatchStopped (savedLeft : List (NumericalPoint leftSource))
 /-- Assemble the original common refinement and retain any certified completed prefix on failure. -/
 @[expose] def computationWithPairProgress {Question Reply Reason : Type}
     (savedLeft : List (NumericalPoint leftSource)) (savedRight : List (NumericalPoint rightSource))
-    (readPair : (index : Independent.Index left right) → Program Question Reply
+    (readPair : (index : Independent.Index left right) → Protocol Question Reply
       (Except (Failure left right request Reason savedLeft savedRight)
         (SelectedPair left right leftBank rightBank request index))) :
-    Program Question Reply (Except (BatchStopped left right leftBank rightBank request savedLeft savedRight Reason)
+    Protocol Question Reply (Except (BatchStopped left right leftBank rightBank request savedLeft savedRight Reason)
       (CommonReadings left right request)) :=
   (batchWithProgress left right leftBank rightBank request savedLeft savedRight readPair
     (Purelib.Data.List.indices (Independent.occurrences left right))).map fun returned =>
@@ -354,7 +361,7 @@ the same two effective values are passed to every child request. -/
 @[expose] def computation :
     let actualLeft := leftAvailable left leftBank
     let actualRight := rightAvailable right rightBank
-    Program (Independent.Query left right) (Reply left right actualLeft actualRight request)
+    Protocol (Independent.Query left right) (Reply left right actualLeft actualRight request)
       (Except (Failure left right request (Independent.Failure left right) leftBank rightBank)
         (CommonReadings left right request)) :=
   let actualLeft := leftAvailable left leftBank
@@ -365,16 +372,16 @@ the same two effective values are passed to every child request. -/
 theorem computation_original :
     let actualLeft := leftAvailable left leftBank
     let actualRight := rightAvailable right rightBank
-    ((computation left right leftBank rightBank request).protocol.run
+    ((computation left right leftBank rightBank request).run
       (originalReply left right actualLeft actualRight request)).value =
         .ok (Common.Cache.commonReadings left right actualLeft actualRight request) := by
   let actualLeft := leftAvailable left leftBank
   let actualRight := rightAvailable right rightBank
-  change ((computation left right leftBank rightBank request).protocol.run
+  change ((computation left right leftBank rightBank request).run
     (originalReply left right actualLeft actualRight request)).value = _
   unfold computation computationWith computationWithPair batchWith
-  rw [Program.map_execution, Protocol.map_run_value,
-    Program.certifiedBatch_original (originalChild left right actualLeft actualRight request)
+  rw [Protocol.map_run_value,
+    Protocol.certifiedBatch_original (originalChild left right actualLeft actualRight request)
       (SelectedPair left right actualLeft actualRight request) (returnedChild left right actualLeft actualRight request)
       (returnedChild_eq left right actualLeft actualRight request)
       (fun index points failure => Failure.prepend left right actualLeft actualRight request
@@ -390,20 +397,20 @@ theorem computation_original :
 /-- Exact replay preserves the actual ordered two-owner common result or first invalid reply. -/
 theorem computation_replay (oracle : Independent.Query left right →
     Reply left right (leftAvailable left leftBank) (rightAvailable right rightBank) request) :
-    (computation left right leftBank rightBank request).protocol.replayExact
-      ((computation left right leftBank rightBank request).protocol.run oracle).trace =
-        .ok ((computation left right leftBank rightBank request).protocol.run oracle).value :=
-  (computation left right leftBank rightBank request).protocol.replayExact_run oracle
+    (computation left right leftBank rightBank request).replayExact
+      ((computation left right leftBank rightBank request).run oracle).trace =
+        .ok ((computation left right leftBank rightBank request).run oracle).value :=
+  (computation left right leftBank rightBank request).replayExact_run oracle
 
 /-- Changing replies outside the actual bank-miss trace preserves the complete common execution. -/
 theorem payload_erasure (oracle : Independent.Query left right →
     Reply left right (leftAvailable left leftBank) (rightAvailable right rightBank) request)
     {Payload : Type} (payload : Payload) (outside : Payload → Independent.Query left right →
       Reply left right (leftAvailable left leftBank) (rightAvailable right rightBank) request) :
-    (computation left right leftBank rightBank request).protocol.run (Boundary.Trace.overlay
-      ((computation left right leftBank rightBank request).protocol.run oracle).trace (outside payload)) =
-        (computation left right leftBank rightBank request).protocol.run oracle :=
-  (computation left right leftBank rightBank request).protocol.annotation_erasure oracle payload outside
+    (computation left right leftBank rightBank request).run (Boundary.Trace.overlay
+      ((computation left right leftBank rightBank request).run oracle).trace (outside payload)) =
+        (computation left right leftBank rightBank request).run oracle :=
+  (computation left right leftBank rightBank request).annotation_erasure oracle payload outside
 
 end Purelib.Integration.NumericalFrontier.Common.Observation.Independent.Cache
 

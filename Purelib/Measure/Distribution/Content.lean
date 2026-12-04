@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-section
 @[expose] public section
 
 /-!
@@ -41,18 +40,7 @@ end Purelib.Measure
 
 end
 
-end
-
 section
-/-!
-# Finite pushforward laws for powered Lp and essential maxima
-
-An executable pushforward retains every displayed source row and merely
-changes its payload.  Consequently rational L1, natural-powered Lp, finite
-almost-everywhere equality, and computed essential maxima all obey exact
-change-of-variables laws.  No quotient function space or measurable-map
-side condition is needed on a displayed finite table.
--/
 
 @[expose] public section
 

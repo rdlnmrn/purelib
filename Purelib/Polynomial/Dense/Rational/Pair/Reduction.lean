@@ -7,7 +7,6 @@ public import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 import Purelib.Polynomial.Dense.Rational.Nonzero.Witness
-import Purelib.Data.Rat.Fraction.Order.PositiveMul
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

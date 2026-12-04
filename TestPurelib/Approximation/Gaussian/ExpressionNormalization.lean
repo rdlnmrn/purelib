@@ -48,7 +48,7 @@ private theorem commuted_form (first second : CoherentNamed) :
     (commuted.normalize (environment first second)).polynomial.form.terms = [] := by
   unfold Expr.normalize Compiled.normalize
   dsimp only
-  rewrite [Construction.normalize_form]
+  rewrite (config := {transparency := .default}) [Construction.normalize_form]
   dsimp only [Compiled.bindings]
   change (Sparse.sub
     (Sparse.add (Sparse.atom (⟨0, by decide⟩ : Fin 4))
@@ -63,7 +63,7 @@ private theorem expanded_form (first second : CoherentNamed) :
       (Sparse.constant (1 : Canonical)).terms := by
   unfold Expr.normalize Compiled.normalize
   dsimp only
-  rewrite [Construction.normalize_form]
+  rewrite (config := {transparency := .default}) [Construction.normalize_form]
   dsimp only [Compiled.bindings]
   change (Sparse.sub
     (Sparse.sub

@@ -1,6 +1,6 @@
 module
 
-import all Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Riemann.Paths.PreparedPathParentCaches
 
 /-! # Whole original ordered request-row traversal
 

@@ -1,14 +1,10 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Density.Basic
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Content.Operations
 import Purelib.Measure.Weighted.EssentialMaximum
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.List.Event
-import Purelib.Measure.Content.Density.Aligned
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Transform
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -24,7 +20,7 @@ restriction, change of density, and positive-event conditioning are exact
 finite `L∞` contractions.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 namespace Content

@@ -1,8 +1,10 @@
 module
 
+public import scripts.checkpoint.RootRefinement
+
 import scripts.checkpoint.Multiplicity
 -- The complete former-action verifier reduces the original unexposed prefix body.
-import all scripts.checkpoint.RawSubdivision
+import scripts.checkpoint.RawSubdivision
 import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
 import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index
 import Purelib.Polynomial.Power.Gaussian
@@ -85,10 +87,12 @@ private theorem rootPrefix_default
 end
 
 /-- Check the retained original root-site count, multiplicity and actual exact numerical readings. -/
-private def checkRoots (source : CoefficientPolynomial) (multiplicity count : Nat)
+private def checkRoots (inputControl : WindingCheckpoint.Control IO) (source : CoefficientPolynomial)
+    (multiplicity count : Nat)
     (directory : System.FilePath) (retain : Bool := false) : IO Unit := do
   let saved ← MultiplicityCheckpoint.polynomial source
-    { savedOnly := true } { savedOnly := true } { savedOnly := true } directory none retain
+    { savedOnly := true } { (inputControl.withPolicy false (pure ()) none) with savedOnly := true }
+    { savedOnly := true, inputControl := inputControl } directory none retain
   match MultiplicityCheckpoint.Retained.value retain saved with
   | .zeroNumerator _ _ => throw (IO.userError "nonzero source replay returned a zero numerator")
   | .nonzero result =>
@@ -110,30 +114,32 @@ source multiplicities. Both original numerical caches read their same exact
 root at separate sample indices. Enabled retained views exercise the same
 branches and complete original cache hierarchy. No higher isolation is supplied.
 -/
-public def check (directory : System.FilePath) : IO Unit := do
+public def check (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then
     throw (IO.userError "multiplicity replay self-test requires a fresh directory")
   IO.FS.createDirAll directory
   let zero ← MultiplicityCheckpoint.polynomial 0
-    { savedOnly := true } { savedOnly := true } { savedOnly := true }
+    { savedOnly := true } { (inputControl.withPolicy false (pure ()) none) with savedOnly := true }
+    { savedOnly := true, inputControl := inputControl }
     (Purelib.System.FilePath.join directory "zero")
   match zero.val with
   | .zeroNumerator _ _ => pure ()
   | .nonzero _ => throw (IO.userError "zero source replay lost its explicit zero outcome")
-  checkRoots Dense.Gaussian.Unit.unitDenominator 0 0 (Purelib.System.FilePath.join directory "constant")
+  checkRoots inputControl Dense.Gaussian.Unit.unitDenominator 0 0 (Purelib.System.FilePath.join directory "constant")
   let linear := Power.Gaussian.rootPolynomial 2 ⟨1, by decide⟩
-  checkRoots linear 1 1 (Purelib.System.FilePath.join directory "linear")
-  checkRoots (linear * linear) 2 1 (Purelib.System.FilePath.join directory "repeated")
+  checkRoots inputControl linear 1 1 (Purelib.System.FilePath.join directory "linear")
+  checkRoots inputControl (linear * linear) 2 1 (Purelib.System.FilePath.join directory "repeated")
   let retainedZero ← MultiplicityCheckpoint.polynomial 0
-    { savedOnly := true } { savedOnly := true } { savedOnly := true }
+    { savedOnly := true } { (inputControl.withPolicy false (pure ()) none) with savedOnly := true }
+    { savedOnly := true, inputControl := inputControl }
     (Purelib.System.FilePath.join directory "retained-zero") none true
   match retainedZero.val.1 with
   | .zeroNumerator _ _ => pure ()
   | .nonzero _ => throw (IO.userError "retained zero source replay lost its explicit zero outcome")
-  checkRoots Dense.Gaussian.Unit.unitDenominator 0 0
+  checkRoots inputControl Dense.Gaussian.Unit.unitDenominator 0 0
     (Purelib.System.FilePath.join directory "retained-constant") true
-  checkRoots linear 1 1 (Purelib.System.FilePath.join directory "retained-linear") true
-  checkRoots (linear * linear) 2 1 (Purelib.System.FilePath.join directory "retained-repeated") true
+  checkRoots inputControl linear 1 1 (Purelib.System.FilePath.join directory "retained-linear") true
+  checkRoots inputControl (linear * linear) 2 1 (Purelib.System.FilePath.join directory "retained-repeated") true
   Purelib.System.IO.println
     "original default/retained zero/constant/linear/repeated CCL replay and numerical cache readings passed"
 

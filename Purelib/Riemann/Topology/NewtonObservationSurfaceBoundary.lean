@@ -14,7 +14,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainEnergyBoundary
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy

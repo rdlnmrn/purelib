@@ -22,9 +22,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.DyadicReduction
 import Purelib.Approximation.Gaussian.Name.UnitDisk
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder

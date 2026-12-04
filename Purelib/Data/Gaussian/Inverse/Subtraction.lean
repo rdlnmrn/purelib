@@ -12,7 +12,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite divided differences and limit-free algebraic calculus

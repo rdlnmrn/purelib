@@ -1,7 +1,7 @@
 module
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
 
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Positive

@@ -24,7 +24,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -218,6 +217,33 @@ def respondToPoint (point : Gaussian.Basic.Canonical) :
         have result := nextBestApproximation_or_exactTerminal sampleBest
         rw [sampleValue] at result
         exact result }
+
+/-- On any exact point best-approximation response, the next-best selector returns `none` iff the supplied best pair
+has zero error. -/
+theorem PointBestResponse.next?_eq_none_iff
+    {point : Gaussian.Basic.Canonical} (response : PointBestResponse point)
+    {lower : GaussianInt.Pair.Basic.ConvergentPair}
+    (lowerBest : Basic.IsBest point lower) :
+    response.next? lower = none ↔ Error.errorQuadrance point lower = 0 := by
+  constructor
+  · intro hNone
+    cases response.nextOrTerminal lowerBest with
+    | inl hSome =>
+        rcases hSome with ⟨next, hEq, _⟩
+        rw [hNone] at hEq
+        cases hEq
+    | inr hZero => exact hZero
+  · intro hZero
+    cases hNext : response.next? lower with
+    | none => rfl
+    | some next =>
+        have hConsec := response.nextSound hNext
+        have hLt : Error.errorQuadrance point next < Error.errorQuadrance point lower :=
+          hConsec.2.1.2.1 lower lowerBest.1 hConsec.2.2.1
+        rw [hZero] at hLt
+        have hNonneg : (0 : Fraction.Rational) ≤ Error.errorQuadrance point next :=
+          Gaussian.Norm.Basic.normSq_nonneg _
+        exact False.elim (hLt.2 hNonneg)
 
 /-! ## Direct RFAP-I track responses -/
 
@@ -467,6 +493,39 @@ def respondToTrack
     exact nextBestApproximation?_sound selected
   nextOrTerminal := fun best => by
     exact nextBestApproximation_or_exactTerminal best
+
+/-- On any track best-approximation response, the next-best selector returns `none` iff the supplied best pair has
+zero error at the refined sample. -/
+theorem TrackBestResponse.next?_eq_none_iff
+    {p : CoefficientPolynomial} {ambient : Geometry.Rational.Box}
+    {degreePositive : 0 < p.natDegree}
+    {track : Track.Basic.WindingOneTrack p ambient}
+    {current : State.WindingOne.Basic.WindingOneState p ambient}
+    {epsilon : Fraction.Rational} {epsilonPositive : 0 < epsilon}
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive)
+    {lower : GaussianInt.Pair.Basic.ConvergentPair}
+    (lowerBest : Basic.IsBest response.sample.value lower) :
+    response.next? lower = none ↔ Error.errorQuadrance response.sample.value lower = 0 := by
+  constructor
+  · intro hNone
+    cases response.nextOrTerminal lowerBest with
+    | inl hSome =>
+        rcases hSome with ⟨next, hEq, _⟩
+        rw [hNone] at hEq
+        cases hEq
+    | inr hZero => exact hZero
+  · intro hZero
+    cases hNext : response.next? lower with
+    | none => rfl
+    | some next =>
+        have hConsec := response.nextSound hNext
+        have hLt : Error.errorQuadrance response.sample.value next <
+            Error.errorQuadrance response.sample.value lower :=
+          hConsec.2.1.2.1 lower lowerBest.1 hConsec.2.2.1
+        rw [hZero] at hLt
+        have hNonneg : (0 : Fraction.Rational) ≤ Error.errorQuadrance response.sample.value next :=
+          Gaussian.Norm.Basic.normSq_nonneg _
+        exact False.elim (hLt.2 hNonneg)
 
 /-! ## Polynomial RAT request -/
 

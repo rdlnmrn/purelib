@@ -1,7 +1,6 @@
 module
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Algebra.Monoid.Int
-import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Rat.Fraction.Cast
@@ -13,7 +12,6 @@ import Purelib.Data.Rat.SignedFraction.Arithmetic
 import Purelib.Data.Rat.SignedFraction.Basic
 import Purelib.Data.Rat.SignedFraction.Normalization
 public import Purelib.NumberTheory.Approximation.Dirichlet.Window.IndexOne.Chambers
-import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

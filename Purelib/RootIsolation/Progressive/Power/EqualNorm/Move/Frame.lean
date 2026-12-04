@@ -18,14 +18,12 @@ import Purelib.RootIsolation.Progressive.Chamber.Target
 public import Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
 import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 public import Purelib.RootIsolation.Progressive.Power.Owner.Transport
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Clearance.Box.Dominance.Basic
 import Purelib.Polynomial.Clearance.Box.Dominance.Sum
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -309,10 +307,12 @@ open Purelib.Data.Gaussian
   simp only [Chamber.Frame.ChamberFrame.owner,
     transportedFrame, moveSourceIndex,
     Owner.Family.Transport.castOwnerFamily_owner_box,
-    Owner.Local.Transport.castOwner_box, Owner.Transport.transportedOwner,
+    Owner.Transport.transportedOwner,
     OwnerBridge.rightOwner,
     OwnerBridge.ofForward]
-  congr 1
+  rewrite (config := {transparency := .default}) [Owner.Local.Transport.castOwner_box]
+  let original := Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo
+  exact congrArg (fun index : original.Index => (original.owner index).box) (Fin.ext rfl)
 end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
 
 end

@@ -13,7 +13,6 @@ import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Event.RationalOrder
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.CCL.Encoding.Block.Basic
@@ -22,7 +21,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Threshold stability for squared-sensitive finite CCL probes

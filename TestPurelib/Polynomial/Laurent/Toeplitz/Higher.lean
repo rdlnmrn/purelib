@@ -23,6 +23,10 @@ the public comparison for `z-2*z^-1`.
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz.Higher
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Data.Gaussian.Basic (Canonical)
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

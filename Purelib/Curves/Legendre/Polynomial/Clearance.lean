@@ -9,10 +9,8 @@ import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 public import Purelib.Polynomial.Clearance.Box.Boundary.Operations
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Data.Rat.Fraction
 

@@ -2,6 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Process.Observation
 public import Purelib.Approximation.Gaussian.Process.Based
+public import Purelib.Approximation.Gaussian.Process.Addition
 public import Purelib.Approximation.Gaussian.Process.Multiplication
 public import Purelib.Approximation.Gaussian.Process.Translation
 public import Purelib.Approximation.Gaussian.Process.Division
@@ -31,6 +32,31 @@ open Purelib.Approximation.Gaussian.Enclosure
     (state : Process.Based.BasedState process base) (observation : Observation process state.source) :
     Observation (Process.Based.based process base) state :=
   ofReadings _ _ observation.ball observation.ballEq observation.witness observation.witnessEq
+
+/-- Negate an original observation at the same retained process state.
+
+The derived observation uses the negated cached ball and possible witness;
+their specification equalities follow from the original cache equalities.
+-/
+@[expose] def neg {process : Gaussian.Process} {state : process.State}
+    (observation : Observation process state) : Observation (Process.neg process) state := by
+  let ball := observation.ball.neg
+  let witness : { value : Basic.Canonical // (Process.neg process).Possible state value } :=
+    ⟨-observation.witness.val, observation.witness.val, observation.witness.property, rfl⟩
+  have ballEq : ball = (Process.neg process).ball state :=
+    congrArg Ball.neg observation.ballEq
+  have witnessEq : witness = (Process.neg process).witness state := by
+    apply Subtype.ext
+    exact congrArg Neg.neg (congrArg Subtype.val observation.witnessEq)
+  exact ofReadings _ _ ball ballEq witness witnessEq
+
+/-- Negation retains the negated original cached ball. -/
+theorem neg_ball {process : Gaussian.Process} {state : process.State}
+    (observation : Observation process state) : observation.neg.ball = observation.ball.neg := rfl
+
+/-- Negation retains the negated original cached witness value. -/
+theorem neg_witness {process : Gaussian.Process} {state : process.State}
+    (observation : Observation process state) : observation.neg.witness.val = -observation.witness.val := rfl
 
 /-- Multiply two original cached observations at the same original paired process state. -/
 @[expose] def mul {left right : Gaussian.Process} {leftState : left.State} {rightState : right.State}

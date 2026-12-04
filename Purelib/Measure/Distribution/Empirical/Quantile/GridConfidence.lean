@@ -1,11 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Approximation.Rational.Budget.FiniteFamily
+import Purelib.Measure.Distribution.Sampling.FamilyShare
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Empirical.Basic
 import Purelib.Measure.Distribution.Empirical.Cumulative
 public import Purelib.Measure.Distribution.Empirical.Quantile
@@ -22,7 +20,7 @@ import Purelib.Measure.Distribution.Sampling.Basic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite empirical quantile certificates

@@ -5,10 +5,7 @@ public import Purelib.Data.Json.Printer
 -- Public path codec signatures retain this original nominal path owner.
 public import Init.System.FilePath
 import Purelib.Data.Json.Basic
-import Purelib.Data.String.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
-
-open scoped Purelib.Data.String
 
 /-!
 # Finite JSON value codecs

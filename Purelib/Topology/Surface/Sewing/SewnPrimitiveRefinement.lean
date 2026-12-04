@@ -1,14 +1,12 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Rational.Squares
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -20,6 +18,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -74,7 +74,6 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 
 open Purelib.Algebra.FiniteSum.Rational.Squares (coordinateSum)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
 
@@ -87,7 +86,7 @@ structure ContactRate (faces : Fin faceCount → Stokes.OrientedTriangle vertexC
   /-- Fixed geometric-decay scale for this contact. -/ scale : SewnPrimitiveFaces.Coordinate
   /-- The contact's retained scale is nonnegative. -/ nonnegative : 0 ≤ scale
   /-- Every family index bounds this contact's mismatch by its quarter-geometric radius. -/ bounded : ∀ index,
-    contact.mismatch (family index) ≤ Geometric.Basic.quarterRadius scale index
+    contact.mismatch (family index) ≤ quarterRadius scale index
 
 constructive_injectivity ContactRate
 
@@ -131,12 +130,12 @@ theorem total_nonnegative (rates : SewnPrimitiveRefinement.ContactRates contacts
 /-- The common total rate bounds each original contact mismatch at every family index. -/
 theorem mismatch_le (rates : SewnPrimitiveRefinement.ContactRates contacts family) (index : Nat)
     (contact : SewnPrimitiveContacts.SourceContact faces) (member : contact ∈ contacts.entries) :
-    contact.mismatch (family index) ≤ Geometric.Basic.quarterRadius rates.total index := by
+    contact.mismatch (family index) ≤ quarterRadius rates.total index := by
   rw [← rates.contacts_eq] at member
   rcases Map.mem_map.mp member with ⟨entry, entryMember, equal⟩
   rw [← equal]
   apply (entry.bounded index).trans
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
     ((Squares.coordinate_le_coordinateSum_map ContactRate.scale rates.entries (fun entry _ => entry.nonnegative) entry
       entryMember).trans_eq rates.total_eq.symm)
@@ -154,7 +153,7 @@ structure ContactRefinement {contacts : SewnPrimitiveContacts.ContactBank assemb
   /-- Selected family index for the requested tolerance. -/ index : Nat
   /-- The selected index respects the retained lower floor. -/ later : floor ≤ index
   /-- The total quarter-geometric radius is strictly below the request tolerance. -/ accurate :
-    Geometric.Basic.quarterRadius rates.total index < request.tolerance
+    quarterRadius rates.total index < request.tolerance
 
 constructive_injectivity ContactRefinement
 

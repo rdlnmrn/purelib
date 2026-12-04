@@ -1,0 +1,18 @@
+--- a/Lean/Elab/App.lean
++++ b/Lean/Elab/App.lean
+@@ -14,6 +14,7 @@
+ import Lean.Elab.DeprecatedArg
+ import Init.Omega
+ import Init.Data.List.MapIdx
++import Lean.ExtraModUses
+ 
+ public section
+ 
+@@ -827,6 +828,7 @@
+       match (← read).explicit, paramType.getOptParamDefault?, paramType.getAutoParamTactic? with
+       | false, some defVal, _  => addNewArg argName defVal; main
+       | false, _, some (.const tacticDecl _) =>
++        recordExtraModUseFromDecl tacticDecl (isMeta := true)
+         let env ← getEnv
+         let opts ← getOptions
+         match evalSyntaxConstant env opts tacticDecl with

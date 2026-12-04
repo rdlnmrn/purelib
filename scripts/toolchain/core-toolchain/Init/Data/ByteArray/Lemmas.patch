@@ -41,7 +41,7 @@
  
  @[simp]
  theorem toList_data_append {l l' : ByteArray} :
-@@ -61,33 +60,53 @@
+@@ -61,33 +60,61 @@
  @[simp]
  theorem data_append {l l' : ByteArray} :
      (l ++ l').data = l.data ++ l'.data := by
@@ -84,9 +84,17 @@
 +@[simp]
 +theorem _root_.List.toByteArray_append {l l' : List UInt8} :
 +    (l ++ l').toByteArray = l.toByteArray ++ l'.toByteArray := by
-+  apply ByteArray.ext
-+  rw [List.data_toByteArray, data_append, List.data_toByteArray, List.data_toByteArray]
-+  exact congrArg Array.mk (Array.toList_append (xs := l.toArray) (ys := l'.toArray)).symm
++  have readback (bytes : List UInt8) : bytes.toByteArray.data.toList = bytes :=
++    congrArg Array.toList (List.data_toByteArray (l := bytes))
++  have ext : {left right : ByteArray} →
++      left.data.toList = right.data.toList → left = right
++    | ⟨⟨_⟩⟩, ⟨⟨_⟩⟩, rfl => rfl
++  apply ext
++  change (l ++ l').toByteArray.data.toList =
++    l.toByteArray.data.toList ++ l'.toByteArray.data.toList
++  exact (readback (l ++ l')).trans
++    ((congrArg (fun bytes => bytes ++ l'.toByteArray.data.toList) (readback l)).trans
++      (congrArg (fun bytes => l ++ bytes) (readback l'))).symm
  
  @[simp]
  theorem _root_.List.size_toByteArray {l : List UInt8} :
@@ -108,7 +116,7 @@
  
  @[simp]
  theorem append_empty {b : ByteArray} : b ++ ByteArray.empty = b := by
-@@ -96,7 +115,9 @@
+@@ -96,7 +123,9 @@
  
  @[simp, grind =]
  theorem size_append {a b : ByteArray} : (a ++ b).size = a.size + b.size := by
@@ -119,17 +127,19 @@
  
  @[simp]
  theorem size_eq_zero_iff {a : ByteArray} : a.size = 0 ↔ a = ByteArray.empty := by
-@@ -114,29 +135,41 @@
-   rw [Array.getElem_append_left (by simpa)]; rfl
+@@ -114,29 +143,40 @@
+   rw [Array.getElem_append_left (by simpa)]
  
  theorem getElem_append_right {i : Nat} {a b : ByteArray} {h : i < (a ++ b).size}
 -    (hle : a.size ≤ i) : (a ++ b)[i] = b[i - a.size]'(by simp_all; omega) := by
+-  simp only [getElem_eq_getElem_data, data_append]
+-  rw [Array.getElem_append_right (by simpa)]
+-  simp
 +    (hle : a.size ≤ i) : (a ++ b)[i] = b[i - a.size]'(by
 +      rewrite [size_append] at h
 +      exact Nat.sub_lt_left_of_lt_add hle h) := by
-   simp only [getElem_eq_getElem_data, data_append]
-   rw [Array.getElem_append_right (by simpa)]
-   simp; rfl
++  simp only [getElem_eq_getElem_data, data_append, -eq_self, -iff_self]
++  exact Array.getElem_append_right hle
  
  @[simp]
  theorem _root_.List.getElem_toByteArray {l : List UInt8} {i : Nat} {h : i < l.toByteArray.size} :
@@ -169,7 +179,7 @@
  
  @[simp]
  theorem extract_add_left {b : ByteArray} {i j : Nat} : b.extract (i + j) i = ByteArray.empty := by
-@@ -172,24 +205,53 @@
+@@ -172,24 +212,53 @@
  theorem extract_eq_extract_append_extract {a : ByteArray} {i k : Nat} (j : Nat)
      (hi : i ≤ j) (hk : j ≤ k) :
      a.extract i k = a.extract i j ++ a.extract j k := by
@@ -235,7 +245,7 @@
  
  theorem extract_append_size_left {a b : ByteArray} {i : Nat} :
      (a ++ b).extract i a.size = a.extract i a.size := by
-@@ -213,8 +275,9 @@
+@@ -213,8 +282,9 @@
  
  theorem extract_extract {a : ByteArray} {i j k l : Nat} :
      (a.extract i j).extract k l = a.extract (i + k) (min (i + l) j) := by
@@ -247,18 +257,18 @@
  
  theorem getElem_extract_aux {xs : ByteArray} {start stop : Nat} (h : i < (xs.extract start stop).size) :
      start + i < xs.size := by
-@@ -223,7 +286,8 @@
+@@ -223,7 +293,8 @@
  
  theorem getElem_extract {i : Nat} {b : ByteArray} {start stop : Nat}
      (h) : (b.extract start stop)[i]'h = b[start + i]'(getElem_extract_aux h) := by
--  simp [getElem_eq_getElem_data]; rfl
+-  simp [getElem_eq_getElem_data]
 +  simp only [getElem_eq_getElem_data, data_extract, Array.getElem_extract, -eq_self, -iff_self]
 +  rfl
  
  theorem extract_eq_extract_left {a : ByteArray} {i i' j : Nat} :
      a.extract i j = a.extract i' j ↔ min j a.size - i = min j a.size - i' := by
-@@ -257,8 +321,9 @@
-   simp [← List.toByteArray_append]; rfl
+@@ -257,8 +328,9 @@
+   simp [← List.toByteArray_append]
  
  theorem append_assoc {a b c : ByteArray} : a ++ b ++ c = a ++ (b ++ c) := by
 -  ext1

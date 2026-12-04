@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Bounds.Square
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Basic

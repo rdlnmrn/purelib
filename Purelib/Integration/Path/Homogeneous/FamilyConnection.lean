@@ -6,7 +6,6 @@ public import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Integration.Budget.Trace.Family

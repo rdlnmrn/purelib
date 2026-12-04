@@ -4,8 +4,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -24,13 +25,13 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
@@ -209,7 +210,7 @@ theorem refine_mismatch_bound {polynomial : Polynomial} {count : Nat}
     (index : Nat) :
     normSq (1 - root * ((OwnerSeededInverseRoot.SeededNeighborhood.ofSeed site aligned.seed).refine index).value.eval
       point) <=
-      Geometric.Basic.quarterRadius (1 / 256) index + 16 * rootError := by
+      quarterRadius (1 / 256) index + 16 * rootError := by
   rw [← Norm.Basic.normSq_eq_canonical]
   apply InverseRootComparison.Model.refine_mismatch_bound
     _ point inside root rootErrorNonnegative (by simpa only [Norm.Basic.normSq_eq_canonical] using rootResidual)
@@ -220,7 +221,12 @@ theorem refine_mismatch_bound {polynomial : Polynomial} {count : Nat}
   · calc
       _ <= (1 / 256 : Coordinate) + 16 * (1 / 4096) := add_le_add le_rfl
         (Arithmetic.mul_le_mul_of_nonneg_left_direct rootErrorSmall (by decide))
-      _ <= 1 / 64 := by decide +kernel
+      _ <= 1 / 64 := by
+        rewrite [← Nat.cast_ofNat (R := Coordinate) (n := 256),
+          Purelib.Data.Rat.Fraction.Cast.natCast_eq_fromInt 256,
+          ← Nat.cast_ofNat (R := Coordinate) (n := 4096),
+          Purelib.Data.Rat.Fraction.Cast.natCast_eq_fromInt 4096]
+        decide +kernel
 
 end AlignedSeed
 

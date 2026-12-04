@@ -5,7 +5,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Examples.Curves.Legendre.LoopBaseBranches
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic

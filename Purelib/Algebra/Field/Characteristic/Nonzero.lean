@@ -13,7 +13,7 @@ open Purelib.Algebra.Group in
 attribute [local instance high] Negation.subNegZeroMonoid
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 26: Platonic solids
@@ -48,16 +48,7 @@ end Purelib.Algebra.Field.Characteristic.Nonzero.Golden
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Exercise 8.11
-
-This module proves the book's finite prime-residue inner-product calculation.
-Every sum runs over the displayed natural labels `0, ..., p-1`; no ambient
-field carrier, primitive root, completed polynomial space, or infinite
-orthogonality argument is used.
--/
+public section
 
 namespace Purelib.Algebra.Field.Characteristic.Nonzero
 
@@ -90,17 +81,7 @@ end Purelib.Algebra.Field.Characteristic.Nonzero
 
 end
 
-section
-/-!
-# Divine Proportions, Exercises 6.3--6.6
-
-The common spread ratio and the two null-triangle formulas are finite
-consequences of the Quadrea-spread identity.  The rational triangle inequality
-is the statement that the coordinate-determinant square is nonnegative; no
-absolute value, square root, compactness, or extremum is introduced.
--/
-
-@[expose] public section
+public section
 
 namespace formalisations.DivineProportions.Chapters.Trigonometry.ChapterSixQuadreaExercises
 
@@ -110,10 +91,8 @@ end formalisations.DivineProportions.Chapters.Trigonometry.ChapterSixQuadreaExer
 
 end
 
-end
-
 section
-@[expose] public section
+public section
 variable {K : Type*} [ExplicitField K]
 
 end
@@ -161,7 +140,6 @@ end
 
 end
 
-section
 public section
 namespace Purelib.Algebra.Field.Characteristic.Nonzero
 
@@ -210,8 +188,6 @@ public theorem four_ne_zero (twoNonzero : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
   exact ExplicitField.mul_ne_zero twoNonzero twoNonzero
 
 end Purelib.Algebra.Field.Characteristic.Nonzero
-end
-
 end
 
 section

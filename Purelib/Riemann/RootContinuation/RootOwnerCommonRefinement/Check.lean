@@ -113,7 +113,7 @@ theorem checkAt_ready_of_strict {parameter : Canonical} (first second : Owner pa
     (paid : (second.refineAt (stage + 1)).track.initial.box.StrictInterior first.track.initial.box) :
     Outcome.Ready (checkAt first second stage) := by
   unfold checkAt
-  rewrite [dif_pos paid]
+  rewrite [dite_eq_left paid]
   exact True.intro
 
 /-- A retained common refinement gives a sufficient finite index for the identical original containment check.

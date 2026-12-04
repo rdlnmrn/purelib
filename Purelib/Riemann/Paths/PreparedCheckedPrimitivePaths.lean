@@ -16,7 +16,6 @@ public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Tactic.Ring
 
@@ -94,7 +93,8 @@ private theorem increments_congr {firstValue lastValue : Coordinate → Gaussian
   induction depth generalizing first last with
   | zero => change [firstValue last - firstValue first] = [lastValue last - lastValue first]; rw [equal, equal]
   | succ depth ih =>
-    rw [dyadicIncrements, dyadicIncrements, ih, ih]
+    let middle := Geometry.Rectangle.Partition.PreparedBoxPartitions.midpoint first last
+    exact congrArg₂ List.append (ih first middle) (ih middle last)
 
 /-- An affine parameter change commutes with the complete dyadic increment list. -/
 private theorem increments_affine (value : Coordinate → Gaussian) (origin slope
@@ -107,8 +107,13 @@ private theorem increments_affine (value : Coordinate → Gaussian) (origin slop
   induction depth generalizing first last with
   | zero => rfl
   | succ depth ih =>
-    rw [dyadicIncrements, dyadicIncrements, ih, ih,
-      Path.Dyadic.DyadicBoundaryRibbon.midpoint_affine]
+    let middle := Geometry.Rectangle.Partition.PreparedBoxPartitions.midpoint first last
+    let firstImage := origin + slope * first
+    let lastImage := origin + slope * last
+    have affine := Path.Dyadic.DyadicBoundaryRibbon.midpoint_affine origin slope first last
+    exact (congrArg₂ List.append (ih first middle) (ih middle last)).trans
+      (congrArg (fun point => dyadicIncrements value depth firstImage point ++
+        dyadicIncrements value depth point lastImage) affine.symm)
 
 end
 

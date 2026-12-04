@@ -42,7 +42,6 @@ import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactBanks
 import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Differentials.Basic

@@ -4,6 +4,7 @@ import Purelib.Integration.Step.Reciprocal.Integration.Observation
 import Purelib.Integration.Step.Reciprocal.Integration.Continuation
 import Purelib.Integration.Cell.Source.Exceptional
 import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.System.IO
 
 /-! Exact rational evaluations at and around reciprocal cut points. -/
 
@@ -12,6 +13,9 @@ namespace TestPurelib.Integration.Step.Reciprocal
 open Purelib.Data.Rat
 open Purelib.Integration.Step.Reciprocal
 open Purelib.Integration
+open Purelib.Integration.Step
+open Purelib.Integration.SourceFrontier
+open Purelib.Integration.Step.Reciprocal.Observation
 open Purelib.Approximation
 
 example : value 0 = 0 := value_zero
@@ -86,18 +90,19 @@ example : (auxiliaryCachedReadings requestOne [aboveTail, insideTail]).map (fun 
     [aboveTail.reading] := by decide +kernel
 
 /-- The observed coarse request retains both original source owners and their ordered calls. -/
-private def observedCoarse := Observation.computation [] coarseRequest
-private def coarseOracle := Observation.originalReply coarseRequest
+private def observedCoarse := Reciprocal.Observation.computation [] coarseRequest
+private def coarseOracle := Reciprocal.Observation.originalReply coarseRequest
 
-example := Observation.computation_original [] coarseRequest
-example := Observation.computation_replay [] coarseRequest
+example := Reciprocal.Observation.computation_original [] coarseRequest
+example := Reciprocal.Observation.computation_replay [] coarseRequest
 
 /-- A wrong source operation stops the original reciprocal construction at its first call. -/
-private def wrongOwner (_ : Observation.Query coarseRequest) : Observation.Reply coarseRequest := .inr insideTail
+private def wrongOwner (_ : Reciprocal.Observation.Query coarseRequest) :
+    Reciprocal.Observation.Reply coarseRequest := .inr insideTail
 
-example : (match (observedCoarse.protocol.run wrongOwner).value with
+example : (match (observedCoarse.run wrongOwner).value with
     | .error (.operation _) => true
-    | _ => false) = true ∧ (observedCoarse.protocol.run wrongOwner).trace.length = 1 := by decide +kernel
+    | _ => false) = true ∧ (observedCoarse.run wrongOwner).trace.length = 1 := by decide +kernel
 
 /-- An original truncated point on the marked initial tail. -/
 private def tailOriginal : SourcePoint (truncated (tailCount coarseRequest.tolerance)) :=
@@ -112,19 +117,19 @@ private def tailTarget : SourcePoint value := SourcePoint.observe value ⟨0, 1�
 
 /-- An uncached marked tail makes one target-source request; the saved target point makes none. -/
 example : let endpoint := 1 / (tailCount coarseRequest.tolerance : Fraction.Rational)
-    let program := SourceFrontier.Initial.Observation.cell [] endpoint unitRange (agreement coarseRequest) tailCell
-    (program.protocol.run (SourceFrontier.Initial.Observation.originalReply value)).trace.length = 1 := by
+    let program := Initial.Observation.cell [] endpoint unitRange (agreement coarseRequest) tailCell
+    (program.run (Initial.Observation.originalReply value)).trace.length = 1 := by
   decide +kernel
 
 example : let endpoint := 1 / (tailCount coarseRequest.tolerance : Fraction.Rational)
-    let program := SourceFrontier.Initial.Observation.cell [tailTarget] endpoint unitRange (agreement coarseRequest)
+    let program := Initial.Observation.cell [tailTarget] endpoint unitRange (agreement coarseRequest)
       tailCell
-    (program.protocol.run (SourceFrontier.Initial.Observation.originalReply value)).trace.length = 0 := by
+    (program.run (Initial.Observation.originalReply value)).trace.length = 0 := by
   decide +kernel
 
 /-- The original nonempty reciprocal history has a complete public-request observer and exact replay. -/
-example := Observation.Continuation.historyComputation_original saved requestOne
-example := Observation.Continuation.historyComputation_replay saved requestOne
+example := Continuation.historyComputation_original saved requestOne
+example := Continuation.historyComputation_replay saved requestOne
 
 example : tailCount requestOne.tolerance = 4 ∧ tailCount requestTwo.tolerance = 3 := by decide +kernel
 
@@ -148,5 +153,178 @@ example (radius : Fraction.Rational) (positive : 0 < radius) :
       1 / 2 - left < radius ∧ right - 1 / 2 < radius ∧
       ((value left = 0 ∧ value right = 1) ∨ (value left = 1 ∧ value right = 0)) :=
   jump_witnesses 0 radius positive
+
+/-- Retain every executable field of a source-linked cell for comparison. -/
+private def cellData {source : Fraction.Rational → Fraction.Rational}
+    (cell : IntegrationCell (SourcePoint source)) :=
+  (cell.item.interval, cell.item.point, cell.item.reading, cell.weight, cell.lower, cell.upper)
+
+/-- Retain the original request, both ordered frontiers and the actual reciprocal answer. -/
+private def resultData (result : Result) :=
+  (result.request.tolerance, result.auxiliary.frontier.partition.intervals,
+    result.auxiliary.frontier.cells.map cellData, result.frontier.partition.intervals,
+    result.frontier.cells.map cellData, result.answer)
+
+/-- Every expected original request is determined by the fixed preparation and marked original cells. -/
+private def coarseQuestions : List (Reciprocal.Observation.Query coarseRequest) :=
+  let prepared := Reciprocal.Observation.preparation coarseRequest
+  let endpoint := 1 / (tailCount coarseRequest.tolerance : Fraction.Rational)
+  let auxiliary := prepared.partition.intervals.attach.map fun entry =>
+    (Sum.inl entry : Reciprocal.Observation.Query coarseRequest)
+  let tail := (auxiliaryResult coarseRequest).frontier.cells.flatMap fun retained =>
+    if retained.item.interval.start ≤ endpoint then
+      [(Sum.inr retained.item.point : Reciprocal.Observation.Query coarseRequest)]
+    else []
+  auxiliary ++ tail
+
+/-- Retain each original request owner and every returned source-point data field. -/
+private def exchangeData (exchange : Purelib.Computation.Query.Basic.Exchange
+    (Reciprocal.Observation.Query coarseRequest) (Reciprocal.Observation.Reply coarseRequest)) :=
+  match exchange.reply with
+  | .inl point => (exchange.query, false, point.interval, point.point, point.reading)
+  | .inr point => (exchange.query, true, point.interval, point.point, point.reading)
+
+/-- An auxiliary reply at the wrong original interval-start tag. -/
+private def wrongAuxiliaryTag : Reciprocal.Observation.Query coarseRequest → Reciprocal.Observation.Reply coarseRequest
+  | .inl _ => .inl (SourcePoint.observe _ ⟨1, 1⟩ 1 le_rfl le_rfl)
+  | question@(.inr _) => coarseOracle question
+
+/-- A target reply at the wrong marked-tail tag after the original auxiliary requests. -/
+private def wrongTailTag : Reciprocal.Observation.Query coarseRequest → Reciprocal.Observation.Reply coarseRequest
+  | question@(.inl _) => coarseOracle question
+  | .inr _ => .inr (SourcePoint.observe value ⟨1, 1⟩ 1 le_rfl le_rfl)
+
+/-- Check the fixed reciprocal construction, both source owners, failure prefixes, replay and saved-point reuse.
+
+The expected request sequence comes from the original preparation and its
+marked cells, independently of the observed trace. The coarse saved frontier
+also checks the continuation's already-accurate branch without constructing a
+new fine request or evaluating the process's finer initial history. -/
+public def run : IO Unit := do
+  let expected := coarseQuestions
+  let expectedData := fun (oracle : Reciprocal.Observation.Query coarseRequest →
+      Reciprocal.Observation.Reply coarseRequest)
+      (questions : List (Reciprocal.Observation.Query coarseRequest)) =>
+    questions.map fun question => exchangeData ⟨question, oracle question⟩
+  let actual := observedCoarse.run coarseOracle
+  unless decide (actual.trace.map exchangeData = expectedData coarseOracle expected) do
+    throw (IO.userError "reciprocal observer changed auxiliary/tail ownership, order, tags or reply payloads")
+  unless decide (coarseResult.frontier.cells.length = 6 ∧ coarseResult.answer = 7 / 12) do
+    throw (IO.userError "reciprocal coarse construction changed its original cells or answer")
+  match actual.value with
+  | .ok result =>
+      unless resultData result.val == resultData coarseResult do
+        throw (IO.userError "reciprocal observer changed its complete retained original frontiers or answer")
+  | .error _ => throw (IO.userError "reciprocal observer rejected its original source replies")
+  match observedCoarse.replayExact actual.trace with
+  | .ok (.ok result) =>
+      unless resultData result.val == resultData coarseResult do
+        throw (IO.userError "reciprocal replay changed its original frontiers or answer")
+  | _ => throw (IO.userError "reciprocal observer rejected its complete successful replay")
+  let checkFailure := fun (oracle : Reciprocal.Observation.Query coarseRequest →
+      Reciprocal.Observation.Reply coarseRequest)
+      (expectedPrefix : List (Reciprocal.Observation.Query coarseRequest))
+      (failure : Except (Reciprocal.Observation.Failure coarseRequest)
+        (Reciprocal.Observation.CertifiedResult [] coarseRequest) → Bool) => do
+    let rejected := observedCoarse.run oracle
+    unless decide (rejected.trace.map exchangeData = expectedData oracle expectedPrefix) do
+      throw (IO.userError "reciprocal rejection changed its reply prefix or continued after failure")
+    unless failure rejected.value do
+      throw (IO.userError "reciprocal observer changed its typed source failure")
+    match observedCoarse.replayExact rejected.trace with
+    | .ok result =>
+        unless failure result do
+          throw (IO.userError "reciprocal replay changed its typed source failure")
+    | .error _ => throw (IO.userError "reciprocal observer rejected its recorded failure prefix")
+  let auxiliaryQuestions := (Reciprocal.Observation.preparation coarseRequest).partition.intervals.attach.map
+    fun entry => (Sum.inl entry : Reciprocal.Observation.Query coarseRequest)
+  let firstTail := (expected.drop auxiliaryQuestions.length).take 1
+  checkFailure wrongOwner (auxiliaryQuestions.take 1) fun result => match result with
+    | .error (.operation (.inl entry)) => entry.val.start == 0
+    | _ => false
+  checkFailure wrongAuxiliaryTag (auxiliaryQuestions.take 1) fun result => match result with
+    | .error (.auxiliary invalid) => invalid.entry.val.start == 0 && invalid.reported == 1
+    | _ => false
+  checkFailure wrongTailTag (auxiliaryQuestions ++ firstTail) fun result => match result with
+    | .error (.tail invalid) => invalid.requested == 0 && invalid.reported == 1
+    | _ => false
+  let endpoint := 1 / (tailCount coarseRequest.tolerance : Fraction.Rational)
+  let pointOracle := Initial.Observation.originalReply value
+  let missing := Initial.Observation.cell [] endpoint unitRange (agreement coarseRequest) tailCell
+  let hit := Initial.Observation.cell [tailTarget] endpoint unitRange (agreement coarseRequest) tailCell
+  let missingRun := missing.run pointOracle
+  let hitRun := hit.run pointOracle
+  let pointData := fun (exchange : Purelib.Computation.Query.Basic.Exchange Fraction.Rational (SourcePoint value)) =>
+    (exchange.query, exchange.reply.interval, exchange.reply.point, exchange.reply.reading)
+  let pointExpected := [pointData ⟨tailCell.item.point, pointOracle tailCell.item.point⟩]
+  unless decide (missingRun.trace.map pointData = pointExpected) && hitRun.trace.isEmpty do
+    throw (IO.userError "reciprocal tail changed its single missing request or reacquired its retained point")
+  let expectedCell := Initial.cellCached [] endpoint unitRange (agreement coarseRequest) tailCell
+  match missingRun.value, hitRun.value with
+  | .ok missingCell, .ok retainedCell =>
+      unless decide (cellData missingCell.val = cellData expectedCell ∧
+          cellData retainedCell.val = cellData expectedCell) do
+        throw (IO.userError "reciprocal saved-tail reuse changed its original replacement cell")
+  | _, _ => throw (IO.userError "reciprocal tail rejected its matching original or saved target point")
+  let continuation := Continuation.computation coarseResult.frontier [] coarseRequest
+  let continued := continuation.run (Continuation.originalReply coarseRequest)
+  unless continued.trace.isEmpty do
+    throw (IO.userError "reciprocal adequate saved frontier made a source request")
+  match continued.value with
+  | .ok (.reused demand _) =>
+      unless demand.tolerance == coarseRequest.tolerance do
+        throw (IO.userError "reciprocal saved-frontier reuse changed its original demand")
+  | _ => throw (IO.userError "reciprocal adequate saved frontier was not retained")
+  match continuation.replayExact [] with
+  | .ok (.ok (.reused demand _)) =>
+      unless demand.tolerance == coarseRequest.tolerance do
+        throw (IO.userError "reciprocal saved-frontier replay changed its original demand")
+  | _ => throw (IO.userError "reciprocal adequate saved frontier failed empty replay")
+  let original := coarseResult.frontier
+  let refinement := Partition.Unit.Common.commonRefinement original.partition original.partition
+  let questions : List (Continuation.CommonQuery coarseRequest) :=
+    refinement.entries.map fun entry => .inr entry.child.start
+  let outerQuestions : List (Continuation.Query coarseRequest) :=
+    questions.map Sum.inr
+  let oracle := Continuation.originalReply coarseRequest
+  let common := Continuation.commonProgram coarseRequest [] original original
+  let commonRun := common.run oracle
+  let commonQuestion := fun (question : Continuation.CommonQuery coarseRequest) => match question with
+    | .inl entry => (false, entry.val.start, entry.val.finish)
+    | .inr point => (true, point, point)
+  let outerQuestion := fun (question : Continuation.Query coarseRequest) => match question with
+    | .inl (.inl entry) => (false, false, entry.val.start, entry.val.finish)
+    | .inl (.inr point) => (false, true, point, point)
+    | .inr question => (true, commonQuestion question)
+  let outerData := fun (exchange : Purelib.Computation.Query.Basic.Exchange
+      (Continuation.Query coarseRequest)
+      (Continuation.Reply coarseRequest)) =>
+    (outerQuestion exchange.query, match exchange.reply with
+      | .inl _ => none
+      | .inr point => some (point.interval, point.point, point.reading))
+  unless commonRun.trace.map outerData ==
+      (outerQuestions.map fun question => outerData ⟨question, oracle question⟩) do
+    throw (IO.userError "reciprocal common refinement changed source ownership, order or complete replies")
+  let readingData := fun (reading : CommonReading original original) =>
+    (reading.entry.child.start, reading.entry.child.finish, reading.entry.leftOwner.index,
+      reading.entry.rightOwner.index, reading.tag, reading.leftReading, reading.rightReading)
+  let expectedReadings := (commonReadings original original).readings.map readingData
+  match commonRun.value with
+  | .ok execution =>
+      unless execution.trace.map (fun exchange => commonQuestion exchange.query) ==
+          questions.map commonQuestion do
+        throw (IO.userError "reciprocal common refinement lost its ordered inner source questions")
+      match execution.value with
+      | .ok returned => unless returned.val.readings.map readingData == expectedReadings do
+          throw (IO.userError "reciprocal common refinement changed its indexed original parents or readings")
+      | .error _ => throw (IO.userError "reciprocal common refinement rejected its original source tags")
+  | .error _ => throw (IO.userError "reciprocal common refinement rejected its original source operation")
+  match common.replayExact commonRun.trace with
+  | .ok (.ok execution) =>
+      match execution.value with
+      | .ok returned => unless returned.val.readings.map readingData == expectedReadings do
+          throw (IO.userError "reciprocal common replay changed its original common readings")
+      | .error _ => throw (IO.userError "reciprocal common replay changed its successful inner value")
+  | _ => throw (IO.userError "reciprocal common refinement rejected its complete replay")
 
 end TestPurelib.Integration.Step.Reciprocal

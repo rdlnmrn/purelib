@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.QuarterTurn
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # Negating the argument of a finite Gaussian coefficient polynomial -/

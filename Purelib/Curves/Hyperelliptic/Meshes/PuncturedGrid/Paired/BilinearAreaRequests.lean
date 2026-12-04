@@ -33,20 +33,12 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Integration.Path.PairedAreaComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.PairedSources
 
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.WordObservations
-
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkAreaRequests
-import Purelib.Integration.Path.PairedIncrementComparison
-import Init.Data.Nat.MinMax
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -55,7 +47,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.Families
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -67,9 +58,7 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Gaussian.Norm
 
@@ -419,7 +408,8 @@ theorem residual_readback (result : Realization view request leftReadings rightR
 theorem budget_identity (result : Realization view request leftReadings rightReadings later leftSheet rightSheet
   different) :
     result.areaBound = request.weight * request.perEdge := by
-  rw [areaBound, result.numeric.bound_readback, PointPairs, Map.length_map]
+  rw [areaBound, result.numeric.bound_readback]
+  rw (config := {transparency := .default}) [Map.length_map]
   have count : result.selection.entries.length = walk.edgeCount :=
     result.selection.entries_count.trans result.selection.count_eq
   exact (congrArg (fun count : Nat =>

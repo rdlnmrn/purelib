@@ -5,11 +5,7 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 public import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
-import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
@@ -19,8 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Approximation.Gaussian.Name.Arithmetic
-import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name
@@ -28,7 +22,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Data.Gaussian.Field
 
 open Purelib.Approximation.Gaussian.Geometric.Coherent
 open Purelib.Approximation.Gaussian
@@ -144,7 +137,7 @@ public def loop_agrees (input : CoherentNamed) (source : GeometricApproximation)
           rewrite [← actual.product.property] at product
           have step := add_agrees actual.product.val actual.scalar.val
             (start.mul source) (.exact coefficient) product scalar
-          rewrite [← actual.2.2.property] at step
+          rewrite [← actual.output_add_eq] at step
           have remainingEq := loop_agrees input source sourceEq actual.output
             ((start.mul source).add (.exact coefficient)) step remaining (some retained.2)
           have same := congrArg (fun accumulator => Horner.horner input accumulator remaining) actual.output_eq

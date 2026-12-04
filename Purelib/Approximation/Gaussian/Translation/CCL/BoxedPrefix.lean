@@ -7,7 +7,6 @@ public import Purelib.Data.CCL.Name.Boxed.Refinement
 public import Purelib.Approximation.Gaussian.Representation.Ball
 import Purelib.Data.CCL.Name.Boxed.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic

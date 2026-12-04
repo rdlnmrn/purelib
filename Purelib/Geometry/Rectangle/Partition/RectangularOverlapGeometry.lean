@@ -1,7 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Fin
-import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Field
@@ -9,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Affine
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Normalization.RectangularInverseModels
 import Mathlib.Order.Defs.PartialOrder
@@ -20,7 +18,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

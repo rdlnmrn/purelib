@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Sequence.Name
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Data.CCL.Name.Boxed.Process

@@ -2,10 +2,11 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Calculus.Jet.Quadratic.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Basic
 
 section
@@ -29,7 +30,6 @@ starts five persistent ordinary CCL cursors at precisely that index.
 
 namespace Purelib.Calculus.Jet.Progressive.Quadratic
 
-open Purelib.Approximation in
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in
 set_option genInjectivity false in
@@ -46,24 +46,24 @@ structure Trace (increment : Nat →
   /-- The increment samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
     increment_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
     Canonical.normSq (increment later - increment earlier) ≤
-      Rational.Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The base samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
     base_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
     Canonical.normSq ((certificate later).base - (certificate earlier).base) ≤
-      Rational.Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The output samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
     output_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
     Canonical.normSq ((certificate later).output - (certificate earlier).output) ≤
-      Rational.Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The slope samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
     slope_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
     Canonical.normSq ((certificate later).slope - (certificate earlier).slope) ≤
-      Rational.Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The remainder samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
     remainder_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
     Canonical.normSq ((certificate later).remainder -
       (certificate earlier).remainder) ≤
-        Rational.Geometric.Basic.quarterRadius errorScale earlier
+        quarterRadius errorScale earlier
   /-- The common rational upper bound for the five displayed quadrances. -/ centerBound : Rat.Fraction.Rational
   /-- The common quadrance bound is nonnegative. -/ centerBound_nonneg : 0 ≤ centerBound
   /-- Every displayed increment sample has quadrance at most the common center bound. -/ increment_bounded : ∀ index,

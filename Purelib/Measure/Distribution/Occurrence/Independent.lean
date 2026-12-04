@@ -14,7 +14,6 @@ public import Purelib.Measure.Distribution.Independence.Basic
 public import Purelib.Measure.Event.Occurrence
 import Purelib.Measure.Distribution.Occurrence.FirstMoment
 import Purelib.Measure.Weighted.Event
-import Purelib.Data.List.Event
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction.Field
@@ -24,7 +23,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Second moments of finite event counts

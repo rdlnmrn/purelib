@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
@@ -35,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -169,7 +167,7 @@ theorem ofSegments_norm_sum (prepared : Cut.CyclePrograms.CutCycleProgram lifted
   rw
     [RetainedDetourValues.BranchCellBank.LiftedMesh.AssignedSegments.build_cornerIncrements,
     prepared.pathFaces_eq]
-  simp only [Meshes.GridLiftedMesh.LiftedMesh.PathFaces.ofRoutes_values,
+  rw (config := {transparency := .default}) [Meshes.GridLiftedMesh.LiftedMesh.PathFaces.ofRoutes_values,
     MeshPathWalks.RouteSpine.values_castWord]
   exact LiftedMesh.RouteSpine.detoured_norm_le
     cached prepared.routed.spine

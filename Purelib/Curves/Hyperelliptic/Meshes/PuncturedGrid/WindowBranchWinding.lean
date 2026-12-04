@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
@@ -40,15 +39,12 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -240,9 +236,9 @@ theorem selected_winding (box : Rational.Box) :
         CellBoundary.sumValues _ _ = _
       rw [face.winding_zero, Ring.IntCast.cast_zero]
       by_cases kept : face.cell.box.Refines box
-      · rw [if_pos kept, zero_add]
+      · rw [ite_eq_left kept, zero_add]
         exact selected_winding box tail
-      · rw [if_neg kept, zero_add]
+      · rw [ite_eq_right kept, zero_add]
         exact selected_winding box tail
   | _, .hole face tail => by
       change (if face.cell.box.Refines box then (quadrupledBoxWinding curve.polynomial face.cell.box :
@@ -252,7 +248,7 @@ theorem selected_winding (box : Rational.Box) :
         rw [face.cell_eq, BranchCellWinding.selected_winding_four bank]
       rw [winding, selected_winding box tail]
       by_cases kept : face.cell.box.Refines box
-      · rw [if_pos kept]
+      · rw [ite_eq_left kept]
         change (4 : Data.Gaussian.Basic.Canonical) + _ =
           4 * ((List.filter (fun hole => decide (hole.cell.box.Refines box)) (face :: tail.holes)).length :
             Data.Gaussian.Basic.Canonical)
@@ -261,7 +257,7 @@ theorem selected_winding (box : Rational.Box) :
           (head := face) (tail := tail.holes) (decide_eq_true kept)]
         simp only [List.length_cons, Algebra.NatCast.add, Nat.cast_one, -eq_self, -iff_self]
         ring1
-      · rw [if_neg kept, zero_add]
+      · rw [ite_eq_right kept, zero_add]
         change _ = 4 * ((List.filter (fun hole => decide (hole.cell.box.Refines box)) (face :: tail.holes)).length :
           Data.Gaussian.Basic.Canonical)
         rw [Data.List.Filter.filter_cons_of_neg

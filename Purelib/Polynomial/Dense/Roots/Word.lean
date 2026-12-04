@@ -46,7 +46,7 @@ theorem count (blocks : List (Block K)) (index : Fin blocks.length) :
       · change countBefore (0 : Fin (tail.length + 1))
           (List.replicate block.multiplicity 0 ++ (expand tail).map Fin.succ)
           (List.replicate block.multiplicity 0 ++ (expand tail).map Fin.succ).length = block.multiplicity
-        rw [countBefore_append, countBefore_replicate, if_pos rfl]
+        rw [countBefore_append, countBefore_replicate, ite_eq_left rfl]
         have avoids : ∀ value : Fin tail.length, value.succ ≠ (0 : Fin (tail.length + 1)) := by
           intro value equal
           have values := congrArg Fin.val equal
@@ -65,7 +65,7 @@ theorem count (blocks : List (Block K)) (index : Fin blocks.length) :
         have injective : ∀ first second : Fin tail.length, first.succ = second.succ → first = second := by
           intro first second equal
           exact Fin.ext (Nat.succ.inj (congrArg Fin.val equal))
-        rw [countBefore_append, countBefore_replicate, if_neg different,
+        rw [countBefore_append, countBefore_replicate, ite_eq_right different,
           Map.length_map, countBefore_map Fin.succ injective, Nat.zero_add]
         exact previous index
 

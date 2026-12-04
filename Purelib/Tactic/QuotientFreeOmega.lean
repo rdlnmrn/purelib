@@ -9,7 +9,6 @@ public import Purelib.Data.Int.Arithmetic
 -- Generated division certificates retain the original positive-divisor operations.
 public import Purelib.Data.Int.Division
 
-import Lean.Elab.Tactic.Omega
 public meta import Lean.Elab.Tactic.Omega.OmegaM
 public meta import Lean.Elab.Tactic.Omega.Frontend
 public import Lean.Elab.Tactic.Basic
@@ -212,6 +211,12 @@ private meta def replaceBmodProof (modulus remainder index coefficients values s
       values, quotientScalarExpression, coefficientEquation, remainderEquation,
       unusedCoordinate, coordinateEquation, satisfies]
 
+/-- Identify the original and kernel-reduction variants of a natural validity certificate. -/
+private meta def isNatValidityCertificate (certificate : Lean.Expr) : Bool :=
+  let head := certificate.getAppFn
+  head.isConstOf ``Nat.Internal.Linear.ExprCnstr.eq_true_of_isValid ||
+    head.isConstOf ``Nat.Internal.Linear.ExprCnstr.eq_true_of_isValid_k
+
 /-- Reconstruct direct evidence from a complete natural-linear validity certificate.
 
 The original expression constraint and context are retained. Its finite normalized
@@ -219,7 +224,7 @@ checker is certified by kernel reduction, and the constructive witness replaces
 the proposition-equality certificate only at a complete proof use. -/
 private meta def validConstraintProof? (certificate : Lean.Expr) :
     MetaM (Option Lean.Expr) := do
-  unless certificate.getAppFn.isConstOf ``Nat.Linear.ExprCnstr.eq_true_of_isValid do
+  unless isNatValidityCertificate certificate do
     return none
   let arguments := certificate.getAppArgs
   if retainedSize : arguments.size = 3 then
@@ -227,7 +232,7 @@ private meta def validConstraintProof? (certificate : Lean.Expr) :
     have constraintBound : 1 < arguments.size := by rw [retainedSize]; decide
     let context := arguments[0]'contextBound
     let constraint := arguments[1]'constraintBound
-    let normalized ← mkAppM ``Nat.Linear.ExprCnstr.toNormPoly #[constraint]
+    let normalized ← mkAppM ``Nat.Internal.Linear.ExprCnstr.toNormPoly #[constraint]
     let checker ← mkAppM ``Purelib.Tactic.Omega.NatLinear.isValid #[normalized]
     let valid ← Elab.Tactic.Omega.mkEqReflWithExpectedType checker (toExpr true)
     return some <| mkAppN
@@ -473,8 +478,7 @@ private meta def replaceProofRoot (proof : Lean.Expr) : MetaM Lean.Expr := do
   if function.isConstOf ``Eq.mp then
     if retainedSize : arguments.size = 4 then
       have certificateBound : 2 < arguments.size := by rw [retainedSize]; decide
-      if (arguments[2]'certificateBound).getAppFn.isConstOf
-          ``Nat.Linear.ExprCnstr.eq_true_of_isValid then
+      if isNatValidityCertificate (arguments[2]'certificateBound) then
         return .const ``True.intro []
   if function.isConstOf ``Lean.Omega.Constraint.not_sat'_of_isImpossible then
     let arguments := proof.getAppArgs

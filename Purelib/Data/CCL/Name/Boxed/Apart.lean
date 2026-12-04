@@ -65,9 +65,8 @@ open Purelib.Data.CCL.Name
     positive := apart.positive
     lower := by
       intro state value inside
-      exact apart.lower state (by
-          simpa only [Boxed.Approximation.ProgressiveName.toProcess_ball]
-            using inside) }
+      have ball_eq := Boxed.Approximation.ProgressiveName.toProcess_ball name state
+      exact apart.lower state (ball_eq ▸ inside) }
 
 /-- Attach the same apartness certificate to the boxed name's exact initial named approximation. -/
 @[expose] def toNamedApart {name :

@@ -17,13 +17,11 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleRootedCorrection
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -111,7 +109,7 @@ theorem TriangleReadings.normalized_right_chord
       cache.normalize i j position sheet .right =
       TriangleReadings.bilinearArea left right (mesh.triangleIndex position sheet false) := by
   rw [TriangleReadings.bilinearArea_eq_corners left right]
-  simp only [-eq_self, -iff_self, if_neg (show (false : Bool) ≠ true by decide)]
+  simp only [-eq_self, -iff_self, ite_eq_right (show (false : Bool) ≠ true by decide)]
   unfold RegularMeshes.Numerics.sideChord
     Numerics.cornerPair
   rw [cache.normalize_atDomain, cache.normalize_atDomain]
@@ -128,7 +126,7 @@ theorem TriangleReadings.normalized_top_chord
       cache.normalize i j position sheet .top =
       -TriangleReadings.bilinearArea left right (mesh.triangleIndex position sheet true) := by
   rw [TriangleReadings.bilinearArea_eq_corners left right]
-  simp only [-eq_self, -iff_self, if_pos (Eq.refl true)]
+  simp only [-eq_self, -iff_self, ite_eq_left (Eq.refl true)]
   unfold RegularMeshes.Numerics.sideChord
     Numerics.cornerPair
   rw [cache.normalize_atDomain, cache.normalize_atDomain]

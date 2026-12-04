@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
@@ -24,7 +24,6 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra
 
@@ -32,7 +31,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Gaussian.Norm.Basic
 
@@ -86,9 +85,9 @@ structure Refinement (request : Requests.AreaRequest patch magnitude target)
   /-- Retained common stage for the two original contact-rate families. -/ index : Nat
   /-- The chosen stage is at least the original requested floor. -/ later : floor ≤ index
   /-- The first contact bank's geometric bound meets the retained request tolerance. -/ leftAccurate :
-    Geometric.Basic.quarterRadius leftRates.total index < request.tolerance
+    quarterRadius leftRates.total index < request.tolerance
   /-- The second contact bank's geometric bound meets the same retained request tolerance. -/ rightAccurate :
-    Geometric.Basic.quarterRadius rightRates.total index < request.tolerance
+    quarterRadius rightRates.total index < request.tolerance
 
 -- Preserve the original constructor certificate names of this unchanged nominal datatype.
 
@@ -121,7 +120,7 @@ open Purelib.Topology.Surface.Sewing.Bilinear.Refinement in
 /-- A retained geometric contact bound gives local accuracy for an existing sample with exact family readback. -/
 private theorem localAccuracy {family : Nat → Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
     (rates : SewnPrimitiveRefinement.ContactRates contacts family) {first stage : Nat}
-    (accurate : Geometric.Basic.quarterRadius rates.total first < request.tolerance)
+    (accurate : quarterRadius rates.total first < request.tolerance)
     (later : first ≤ stage) {localValues : Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
     (surface : SewnPrimitiveSamples.CachedSample patch localValues) (readback : ∀ source, localValues source = family
       stage source) :

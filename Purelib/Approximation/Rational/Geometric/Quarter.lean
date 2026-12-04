@@ -2,19 +2,16 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Field
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat
 
 section
-@[expose] public section
+public section
 
 /-!
 # Executable, limit-free differential laws for the logarithm

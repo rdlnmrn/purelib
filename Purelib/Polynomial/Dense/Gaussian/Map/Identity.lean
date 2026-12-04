@@ -3,8 +3,6 @@ module
 public import Purelib.Algebra.Field.Embedding
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
 
@@ -23,7 +21,6 @@ execution is canonical while the paper-facing algebraic API remains stable.
 -/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Map.Identity
-open Purelib.Algebra.Polynomial.DensePolynomial
 
 /-- The field embedding from normalized Gaussian records to their canonical values.
 

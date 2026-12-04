@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Flatten
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Integration.Path.CenteredPrimitiveArea
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing

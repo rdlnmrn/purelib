@@ -13,7 +13,7 @@ import Purelib.Polynomial.Winding.Box.Nonnegative.Squarefree
 import Purelib.Polynomial.Winding.Box.Region.Sum
 import Purelib.RootIsolation.Exact.State
 import Purelib.RootIsolation.Exact.Step
-import scripts.checkpoint.RootRefinement
+public import scripts.checkpoint.RootRefinement
 import scripts.checkpoint.Integration
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
 import Purelib.RootIsolation.Sturm.Track.Interface
@@ -24,11 +24,10 @@ import Purelib.Polynomial.Clearance.Box.Line.Bezout
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Dense.Rational.Bezout.GCD
 import Purelib.Data.Rat.Interval.Bisection
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.System.IO
+import Init.Control.Except
 
 /-!
 # Checked initial Newton proposals from a finite real-axis event
@@ -39,6 +38,14 @@ Newton checker must independently accept with its complete geometry.
 -/
 
 namespace TestPurelib.RootIsolation.Newton.InitialSeeds
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
 
 open Purelib.Polynomial.Dense.Gaussian
 
@@ -126,7 +133,8 @@ succeeds. The result retains equality to the same opt-in pure step, never
 to a previously admitted default root family. Exact snapshots and counters
 check interruption recovery and cold reuse of the original proposal files.
 -/
-public def checkExtraction (directory : System.FilePath) (mode : String) : IO Unit := do
+public def checkExtraction (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit := do
   let selected : Clearance.Box.Region.ClearRegion polynomial ambient :=
     ⟨current.box, current.refinesAmbient, current.proper, current.clearance⟩
   let state := Exact.State.IsolationState.initial selected
@@ -138,7 +146,7 @@ public def checkExtraction (directory : System.FilePath) (mode : String) : IO Un
   have positive : 0 < Winding.Box.Region.Sum.totalRaw state.regions := by decide +kernel
   let request : Option Fraction.Rational := some (1 / Cast.fromInt 256)
   let action : RootRefinementCheckpoint.Execution Unit := do
-    let control ← RootRefinementCheckpoint.Control.create (mode == "replay")
+    let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay")
       (if mode == "crash" then some 1 else none)
     let retained ← InitialExtractionCheckpoint.step elimination
       (.direct elimination (.canonical elimination)) (by decide +kernel) squarefree
@@ -174,7 +182,7 @@ public def checkExtraction (directory : System.FilePath) (mode : String) : IO Un
     System.IO.println
       "Sturm extraction: five original misses, one checked event seed, complete original opt-in step retained"
   let (outcome, _) ← RootRefinementCheckpoint.Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) outcome
+  liftExcept outcome
 
 /-- Execute the complete cubic isolation for the explicit event-width request.
 
@@ -183,14 +191,16 @@ actual ordered degree-three output. Complete support, track and remainder
 snapshots bind cold replay to this new request, without identifying any
 previously admitted default channel or changing its cached producer.
 -/
-public def checkIsolation (directory : System.FilePath) (mode : String) : IO Unit := do
+public def checkIsolation (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
+    (mode : String) : IO Unit := do
   let input : FTA.Squarefree.Input polynomial := ⟨squarefree, by decide +kernel⟩
   let cachedElimination := input.elimination
-  let control ← RootRefinementCheckpoint.Control.create (mode == "replay")
+  let control ← RootRefinementCheckpoint.Control.create inputControl (mode == "replay")
     (if mode == "crash" then some 1 else none)
   let request : Option Fraction.Rational := some (1 / Cast.fromInt 256)
   let output ← InitialExtractionCheckpoint.separatedLargeSquareWithElimination
-    input cachedElimination rfl ⟨control.savedOnly, pure (), false⟩ ⟨control.savedOnly, pure (), control.inputDigest⟩
+    input cachedElimination rfl ⟨control.savedOnly, pure (), false⟩
+    (inputControl.withPolicy control.savedOnly (pure ()) control.inputDigest)
     control directory request
   unless output.val.tracks.length == 3 do
     throw (IO.userError "the opt-in original cubic isolation lost its exact degree-sized track list")

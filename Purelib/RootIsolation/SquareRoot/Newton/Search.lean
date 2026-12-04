@@ -140,28 +140,28 @@ theorem search_step (parameter : Canonical)
   by_cases axis : parameter.im = 0
   · by_cases real : acceptable (⟨(Grid.Nearest.Basic.rounded grid proposal).re, 0⟩ : Canonical)
     · simp only [search,
-        select, if_pos axis, dif_pos real, -eq_self, -iff_self]
+        select, ite_eq_left axis, dite_eq_left real, -eq_self, -iff_self]
       rfl
     · by_cases imaginary : acceptable (⟨0, (Grid.Nearest.Basic.rounded grid proposal).im⟩ : Canonical)
       · simp only [search,
-          select, if_pos axis,
-          dif_neg real, dif_pos imaginary, -eq_self, -iff_self]
+          select, ite_eq_left axis,
+          dite_eq_right real, dite_eq_left imaginary, -eq_self, -iff_self]
         rfl
       · by_cases valid : acceptable (Grid.Nearest.Basic.rounded grid proposal)
         · simp only [search,
-            select, if_pos axis,
-            dif_neg real, dif_neg imaginary, dif_pos valid, -eq_self, -iff_self]
+            select, ite_eq_left axis,
+            dite_eq_right real, dite_eq_right imaginary, dite_eq_left valid, -eq_self, -iff_self]
           rfl
         · simp only [search,
-            select, if_pos axis,
-            dif_neg real, dif_neg imaginary, dif_neg valid, -eq_self, -iff_self]
+            select, ite_eq_left axis,
+            dite_eq_right real, dite_eq_right imaginary, dite_eq_right valid, -eq_self, -iff_self]
           rfl
   · by_cases valid : acceptable (Grid.Nearest.Basic.rounded grid proposal)
     · simp only [search,
-        select, if_neg axis, dif_pos valid, -eq_self, -iff_self]
+        select, ite_eq_right axis, dite_eq_left valid, -eq_self, -iff_self]
       rfl
     · simp only [search,
-        select, if_neg axis, dif_neg valid, -eq_self, -iff_self]
+        select, ite_eq_right axis, dite_eq_right valid, -eq_self, -iff_self]
       rfl
 
 end Purelib.RootIsolation.SquareRoot.Newton.Search

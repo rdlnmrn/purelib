@@ -22,7 +22,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -351,7 +350,7 @@ theorem halfSpread_surjective
     (presentation : Presentation.FiniteOddFieldPresentation K) (value : K) :
     ∃ proportion : Projective.Basic.NonNullProportion K,
       Spread.halfSpread (NonNullProportion.rotation proportion) = value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   exact Purelib.Geometry.Rotations.Cayley.FieldRealizations.halfSpread_surjective_of_threeSquareAlgorithm
     presentation.threeSquareAlgorithm presentation.twoNonzero value
 

@@ -1,10 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
-import Purelib.Data.List.Map
-import Purelib.Data.List.Reverse
-import Purelib.Data.List.Flatten
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -27,15 +23,9 @@ import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.QuotientFreeOmega

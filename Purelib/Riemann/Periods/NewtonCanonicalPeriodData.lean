@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RouteChartRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PeriodCanonical
 public import Purelib.Riemann.Periods.NewtonRequestedPairedPeriods
 public import Purelib.Riemann.Periods.NewtonPeriodGeometry
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PathChartRoutes

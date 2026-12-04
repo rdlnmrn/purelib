@@ -2,8 +2,7 @@ module
 
 public import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 public import Purelib.Polynomial.Dense.Gaussian.Evaluation.Observation
-public import Purelib.Computation.Query.Program
-import Purelib.Computation.Query.Boundary
+public import Purelib.Computation.Query.Boundary
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 import Purelib.Data.Gaussian.Field
 
@@ -28,6 +27,8 @@ open Purelib.Computation.Query
 
 namespace Observation
 
+universe u v w
+
 set_option genInjectivity false in
 /-- One original root-witness, numerator or denominator request at the retained edge start. -/
 inductive Question where
@@ -51,7 +52,7 @@ inductive Reply (edge : OwnedCells.Edge safe) where
 
 set_option genInjectivity false in
 /-- A supplied cell reply violates its requested operation or its original evaluation point. -/
-inductive Invalidity where
+inductive Invalidity : Type 1 where
   /-- The reply names a different original operation from the requested one. -/ | operation
       (expected reported : Question) (different : reported ≠ expected)
   /-- The polynomial reading names a different point from this retained edge start. -/ | point
@@ -97,34 +98,58 @@ private def assemble (edge : OwnedCells.Edge safe) (cached : StartReading edge)
     else .error (.point ⟨segment.point edge.span.interval.lower, denominator.point, denominatorPoint⟩)
   else .error (.point ⟨segment.point edge.span.interval.lower, numerator.point, numeratorPoint⟩)
 
-/-- Retain the original cell's three actual source requests as an expandable query construction. -/
-def program (edge : OwnedCells.Edge safe) :
-    Computation.Query.Program Question (Reply edge) (Except Invalidity (Realization edge)) :=
-  (Computation.Query.Program.query .root).bind fun root =>
+/-- Assemble the original cell through its three finite monadic source requests.
+
+The operation reads the root, numerator and denominator in order. A reply
+for a different operation stops immediately, and assembly consumes the exact
+retained root and polynomial caches after checking their original points.
+-/
+def modelUsing {m : Type 1 → Type v} [Monad m] (edge : OwnedCells.Edge safe)
+    (read : Question → m (Reply edge)) : m (Except Invalidity (Realization edge)) :=
+  (read .root) >>= fun root =>
     match root with
-    | .numerator _ => .pure (.error (.operation .root .numerator (by decide)))
-    | .denominator _ => .pure (.error (.operation .root .denominator (by decide)))
-    | .root cached => (Computation.Query.Program.query .numerator).bind fun numerator =>
+    | .numerator _ => pure (.error (.operation .root .numerator (by decide)))
+    | .denominator _ => pure (.error (.operation .root .denominator (by decide)))
+    | .root cached => (read .numerator) >>= fun numerator =>
         match numerator with
-        | .root _ => .pure (.error (.operation .numerator .root (by decide)))
-        | .denominator _ => .pure (.error (.operation .numerator .denominator (by decide)))
-        | .numerator numerator => (Computation.Query.Program.query .denominator).map fun denominator =>
+        | .root _ => pure (.error (.operation .numerator .root (by decide)))
+        | .denominator _ => pure (.error (.operation .numerator .denominator (by decide)))
+        | .numerator numerator => (fun denominator =>
             match denominator with
             | .root _ => .error (.operation .denominator .root (by decide))
             | .numerator _ => .error (.operation .denominator .numerator (by decide))
-            | .denominator denominator => assemble edge cached numerator denominator
+            | .denominator denominator => assemble edge cached numerator denominator) <$> read .denominator
 
 /-- Compile the original cell model with its root witness and both polynomial evaluations explicitly requested. -/
 def model (edge : OwnedCells.Edge safe) :
-    Protocol Question (Reply edge) (Except Invalidity (Realization edge)) := (program edge).protocol
+    Protocol Question (Reply edge) (Except Invalidity (Realization edge)) :=
+  modelUsing edge Protocol.query
 
-/-- Expanding the retained construction preserves the complete original cell-model execution and its source log. -/
-theorem expand_value {Question Reply : Type}
-    (edge : OwnedCells.Edge safe) (handlers : Observation.Question → Protocol Question Reply (Observation.Reply edge))
-    (oracle : Question → Reply) :
-    (((program edge).expand handlers).run oracle).value =
-      (model edge).run (fun question => ((handlers question).run oracle).value) :=
-  Computation.Query.Program.expand_value handlers (program edge) oracle
+/-- Monadic protocol handlers return the same checked model as their actual supplied replies. -/
+theorem modelUsing_value {OuterQuestion : Type u} {OuterReply : Type w}
+    (edge : OwnedCells.Edge safe) (read : Question → Protocol OuterQuestion OuterReply (Reply edge))
+    (oracle : OuterQuestion → OuterReply) :
+    ((modelUsing edge read).run oracle).value =
+      ((model edge).run (fun question => ((read question).run oracle).value)).value := by
+  unfold model modelUsing
+  change ((Protocol.bind (read .root) _).run oracle).value =
+    ((Protocol.bind (Protocol.query .root) _).run
+      (fun question => ((read question).run oracle).value)).value
+  rewrite [Protocol.bind_run_value, Protocol.bind_run_value]
+  dsimp only [Protocol.query]
+  cases root : ((read .root).run oracle).value with
+  | numerator _ => rfl
+  | denominator _ => rfl
+  | root cached =>
+      change ((Protocol.bind (read .numerator) _).run oracle).value =
+        ((Protocol.bind (Protocol.query .numerator) _).run
+          (fun question => ((read question).run oracle).value)).value
+      rewrite [Protocol.bind_run_value, Protocol.bind_run_value]
+      dsimp only [Protocol.query]
+      cases numerator : ((read .numerator).run oracle).value with
+      | root _ => rfl
+      | denominator _ => rfl
+      | numerator reading => rfl
 
 /-- The displayed canonical replies reconstruct exactly the original retained edge model. -/
 theorem model_value (edge : OwnedCells.Edge safe) :
@@ -135,17 +160,37 @@ theorem model_value (edge : OwnedCells.Edge safe) :
     (Reading.ofValue prepared.weight.denominator (segment.point edge.span.interval.lower)
       (data.denominator.value edge.span.interval.lower) _) = _
   unfold assemble
-  rewrite [dif_pos (show (Reading.ofValue prepared.weight.numerator
+  rewrite (config := {transparency := .default}) [dite_eq_left (show (Reading.ofValue prepared.weight.numerator
     (segment.point edge.span.interval.lower) (data.numerator.value edge.span.interval.lower) _).point =
       segment.point edge.span.interval.lower from rfl)]
-  rewrite [dif_pos (show (Reading.ofValue prepared.weight.denominator
+  rewrite (config := {transparency := .default}) [dite_eq_left (show (Reading.ofValue prepared.weight.denominator
     (segment.point edge.span.interval.lower) (data.denominator.value edge.span.interval.lower) _).point =
       segment.point edge.span.interval.lower from rfl)]
   exact congrArg Except.ok (realization_eq _)
 
-/-- The retained query construction returns the same certified original model under its original source replies. -/
-theorem program_value (edge : OwnedCells.Edge safe) :
-    ((program edge).protocol.run (answer edge)).value = .ok ⟨edge.model, rfl⟩ := model_value edge
+/-- Any monadic source that returns the canonical replies reconstructs the same original cached model. -/
+theorem modelUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m)
+    (edge : OwnedCells.Edge safe) (read : Question → m (Reply edge))
+    (correct : ∀ question, laws.Holds (read question) (answer edge question)) :
+    laws.Holds (modelUsing edge read) (.ok ⟨edge.model, rfl⟩) := by
+  apply laws.bind (correct .root)
+  apply laws.bind (correct .numerator)
+  have result := laws.map (fun (denominator : Reply edge) =>
+    (match denominator with
+    | .root _ => .error (.operation .denominator .root (by decide))
+    | .numerator _ => .error (.operation .denominator .numerator (by decide))
+    | .denominator denominator => assemble edge (StartReading.ofEdge edge)
+        (Reading.ofValue prepared.weight.numerator (segment.point edge.span.interval.lower)
+          (data.numerator.value edge.span.interval.lower)
+          (data.numerator.value_eq edge.span.interval.lower).symm) denominator :
+      Except Invalidity (Realization edge))) (correct .denominator)
+  have same := model_value edge
+  change assemble edge (StartReading.ofEdge edge)
+    (Reading.ofValue prepared.weight.numerator (segment.point edge.span.interval.lower)
+      (data.numerator.value edge.span.interval.lower) _)
+    (Reading.ofValue prepared.weight.denominator (segment.point edge.span.interval.lower)
+      (data.denominator.value edge.span.interval.lower) _) = _ at same
+  exact same ▸ result
 
 /-- The complete model construction has the original model and exactly its three original source replies in order. -/
 theorem model_execution (edge : OwnedCells.Edge safe) :

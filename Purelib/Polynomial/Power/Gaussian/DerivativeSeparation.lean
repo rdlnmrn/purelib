@@ -4,20 +4,18 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Power
-import all Purelib.Data.Gaussian.Power.Residual.Bounds
+import Purelib.Data.Gaussian.Power.Residual.Bounds
 
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import all Purelib.Data.Rat.Fraction.Power.Order
+import Purelib.Data.Rat.Fraction.Power.Order
 
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
 public import Purelib.Polynomial.Power.Gaussian
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

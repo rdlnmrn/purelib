@@ -11,7 +11,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Rounding.Floor
 public import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Circuit.Budget
 import Purelib.RootIsolation.Power.Unit.Clearance
 import Mathlib.Algebra.Ring.Defs

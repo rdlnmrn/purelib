@@ -1,7 +1,6 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Slots
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.LinearAlgebra
 

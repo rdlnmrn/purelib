@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Map
@@ -18,11 +18,11 @@ import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
 import Purelib.Riemann.Paths.PreparedClearPathModels
 
 public import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.Paths.PreparedSegmentParentBanks
 import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -91,7 +91,7 @@ open Purelib.Data in
 /-- Each retained parent has the exact dyadic share of the original segment's squared displacement. -/
 theorem segment_parent_movement (cache : ParentCache piece.path differential sheet)
     {parent : CenteredEdge curve differential} (member : parent ∈ cache.parents) :
-    movement parent = Rational.Geometric.Basic.quarterRadius (Data.Gaussian.Norm.Basic.normSq (finish - start))
+    movement parent = quarterRadius (Data.Gaussian.Norm.Basic.normSq (finish - start))
       piece.mesh.depth := by
   have endpoints := segment_parent_endpoints cache member
   have source : movement parent =
@@ -103,9 +103,9 @@ theorem segment_parent_movement (cache : ParentCache piece.path differential she
     Meshes.UniformPrimitiveMesh.dyadicEdges_width piece.mesh.depth
       Meshes.UniformPrimitiveMesh.firstEndpoint Meshes.UniformPrimitiveMesh.lastEndpoint _ (segment_parameterEdge cache
         member)]
-  change Rational.Geometric.Basic.quarterRadius ((1 - 0 : Rat.Fraction.Rational) ^ 2) piece.mesh.depth *
+  change quarterRadius ((1 - 0 : Rat.Fraction.Rational) ^ 2) piece.mesh.depth *
     Data.Gaussian.Norm.Basic.normSq (finish - start) = _
-  rw [Rational.Geometric.Basic.quarterRadius_eq_mul_pow, Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   ring1
 
 open Purelib.Riemann in

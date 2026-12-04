@@ -1,6 +1,6 @@
 module
 public import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Program.Gaussian.Basic
@@ -14,6 +14,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace Purelib.Integration.Program.Gaussian.Basic
 
 public section
@@ -44,13 +45,13 @@ theorem witness_sample_close (program :
         (program.approximation.sample
             (Process.Sampling.stateAt program.approximation.toProcess (0 : Nat) index) -
           program.approximation.sample index) <=
-      Geometric.Basic.quarterRadius (max program.errorScale 1) index := by
+      quarterRadius (max program.errorScale 1) index := by
   have close := program.approximation.witness_sample_close index
-  have bound : max (Geometric.Basic.quarterRadius program.errorScale index)
-      (Geometric.Basic.quarterRadius 1 index) <=
-      Geometric.Basic.quarterRadius (max program.errorScale 1) index := by
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-      Geometric.Basic.quarterRadius_eq_mul_pow]
+  have bound : max (quarterRadius program.errorScale index)
+      (quarterRadius 1 index) <=
+      quarterRadius (max program.errorScale 1) index := by
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     exact Purelib.Data.Rat.Fraction.Order.Basic.max_le
       (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct (Purelib.Data.Rat.Fraction.Order.Basic.le_max_left _
         _)

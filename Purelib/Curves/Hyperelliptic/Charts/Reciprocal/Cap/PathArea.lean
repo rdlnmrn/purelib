@@ -32,18 +32,14 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedArea
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedPrimitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -52,7 +48,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Paths.OwnerTraceReadings
@@ -404,7 +399,8 @@ theorem total_accurate (request : PolynomialRequest data totalTarget
   rewrite [Map.length_map, Bank.areaBlocks_length,
     data.parents_length] at estimate
   rw [IncrementArea.sum_flatten, IncrementArea.sum_flatten]
-  repeat' rewrite [Map.map_map] <;> dsimp only [Function.comp_def]
+  repeat' rewrite [Map.map_map]
+  dsimp only [Function.comp_def]
   exact estimate.trans_lt ((by ring1 : (data.parentCount : InverseRootPolynomial.Coordinate) ^ 2 * (4 *
     request.budget.tolerance) =
     4 * (data.parentCount : InverseRootPolynomial.Coordinate) ^ 2 * request.budget.tolerance) ▸

@@ -3,7 +3,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
 public import Purelib.Polynomial.Recurrence.Lucas.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -12,7 +11,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite Lucas reduction for spread-cyclotomic factorization

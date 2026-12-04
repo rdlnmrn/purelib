@@ -4,7 +4,6 @@ public import Purelib.Data.Gaussian.Cast
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Rational.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field

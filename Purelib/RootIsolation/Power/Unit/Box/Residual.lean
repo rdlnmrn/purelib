@@ -19,7 +19,6 @@ import Purelib.RootIsolation.Power.Unit.Newton
 import Purelib.RootIsolation.Power.Unit.Radius
 import Purelib.RootIsolation.Power.Unit.Source
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic

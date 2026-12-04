@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.CCL.Cylinder.Spread
-public import Purelib.Approximation.Rational.Budget.ReciprocalSquare
+public import Purelib.Measure.Distribution.Sampling.ChebyshevCount
 import Purelib.Data.CCL.Encoding.Block.Basic
 public import Purelib.Data.CCL.Encoding.Cylinder.Projective
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -10,9 +10,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.CCL.Cylinder.Concentration.Squared
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Sampling.Request
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Measure.Distribution.Sampling.Deviation
@@ -21,7 +18,7 @@ import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Distribution.Sampling.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite iid sampling certificates from CCL encoder cylinders

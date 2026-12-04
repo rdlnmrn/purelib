@@ -24,7 +24,6 @@ import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Sharpness
 import Purelib.NumberTheory.Approximation.Dirichlet.Sharpness.BadWindow
 import Purelib.NumberTheory.Approximation.Dirichlet.Window.SourceBound
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Embedding
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic

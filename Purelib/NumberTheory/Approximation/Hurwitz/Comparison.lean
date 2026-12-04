@@ -24,7 +24,7 @@ open Purelib.Data
 
 open Purelib.NumberTheory.Approximation
 
-@[expose] public section
+public section
 
 /-!
 # Finite approximation algebra for Hurwitz convergents

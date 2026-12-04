@@ -3,7 +3,6 @@ public import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Sampling
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic

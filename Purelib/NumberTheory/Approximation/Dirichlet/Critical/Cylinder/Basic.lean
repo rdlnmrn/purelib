@@ -1,8 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Algebra.Ring.IntCast
-import Purelib.Data.Int.Arithmetic
-import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -628,7 +626,7 @@ macro "scaled_ring" : tactic =>
 
 /-- Prove a critical-cylinder exterior from its selected positive polynomial.
 
-The generated finite cases select this schema directly; exact ring checking verifies the coordinate identity.
+The finite cases select this schema directly; exact ring checking verifies the coordinate identity.
 -/
 macro "critical_error" positive:term : tactic =>
   `(tactic| first
@@ -640,7 +638,7 @@ macro "critical_error" positive:term : tactic =>
 
 /-- Prove a critical-cylinder exterior from its selected positive polynomial.
 
-The generated finite cases select this schema directly; exact ring checking verifies the coordinate identity.
+The finite cases select this schema directly; exact ring checking verifies the coordinate identity.
 -/
 macro "critical_denominator" positive:term : tactic =>
   `(tactic| first

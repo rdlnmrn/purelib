@@ -11,12 +11,10 @@ import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Sequence.Name
 

@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Schedule.Common
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Jets.Basic
@@ -32,6 +32,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Approximation
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
@@ -52,7 +53,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 
 open Purelib.Approximation.Gaussian.Vector
 
-open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Schedule
 
@@ -121,7 +121,7 @@ def connectionReduction (parameter :
     connectionReduction parameter 1 =
       Connection.secondConnectionReduction parameter := by
   unfold connectionReduction
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- The left side `2 lambda (1-lambda) u'` of one connection row. -/
 def connectionScaledFirst {parameter :
@@ -173,10 +173,10 @@ def connectionAction_equivalent_geometric {parameter : Data.Gaussian.Basic.Canon
       (PeriodMatrix.geometricNamed (connectionActionGeometric jet coordinate)).name := by
   unfold connectionAction connectionActionGeometric
   by_cases zero : coordinate = 0
-  · rw [if_pos zero, if_pos zero]
+  · rw [ite_eq_left zero, ite_eq_left zero]
     exact Comparison.coherentSub_equivalent_geometricSub _ _ _ _
       (Program.Comparison.scale_output_equivalent_geometric _ _) (Program.Comparison.output_equivalent_geometric _)
-  · rw [if_neg zero, if_neg zero]
+  · rw [ite_eq_right zero, ite_eq_right zero]
     exact Comparison.coherentSub_equivalent_geometricSub _ _ _ _
       (Program.Comparison.scale_output_equivalent_geometric _ _)
       (Program.Comparison.scale_output_equivalent_geometric _ _)
@@ -194,17 +194,17 @@ def connectionResidual_equivalent_geometric {parameter : Data.Gaussian.Basic.Can
 theorem connectionResidual_error_le {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame parameter}
     (jet : Basic.SynchronizedPeriodJet frame) (coordinate : Fin 2) (index : Nat) :
     Data.Gaussian.Norm.Basic.normSq ((connectionResidualGeometric jet coordinate).sample index) ≤
-      Geometric.Basic.quarterRadius 1 index := by
+      quarterRadius 1 index := by
   rcases Two.finTwo_cases coordinate with zero | one
   · cases zero
     dsimp only [connectionResidualGeometric, connectionScaledFirstGeometric, connectionActionGeometric]
-    rw [if_pos (rfl : (0 : Fin 2) = 0)]
+    rw [ite_eq_left (rfl : (0 : Fin 2) = 0)]
     simp only [GeometricApproximation.sub_sample, GeometricApproximation.mul_sample,
       GeometricApproximation.exact_sample, RefinementProgram.geometric_sample]
     exact jet.source.zero_error_le index
   · cases one
     dsimp only [connectionResidualGeometric, connectionScaledFirstGeometric, connectionActionGeometric]
-    rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+    rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
     simp only [GeometricApproximation.sub_sample,
       GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
       RefinementProgram.geometric_sample]
@@ -224,19 +224,19 @@ theorem connectionResidualModels_integralSample {parameter : Data.Gaussian.Basic
   rcases Two.finTwo_cases coordinate with zero | one
   · cases zero
     dsimp only [connectionResidualModels]
-    rw [if_pos (rfl : (0 : Fin 2) = 0)]
+    rw [ite_eq_left (rfl : (0 : Fin 2) = 0)]
     rw [jet.source.zero_integralSample index]
     dsimp only [connectionResidualGeometric, connectionScaledFirstGeometric, connectionActionGeometric]
-    rw [if_pos (rfl : (0 : Fin 2) = 0)]
+    rw [ite_eq_left (rfl : (0 : Fin 2) = 0)]
     simp only [GeometricApproximation.sub_sample, GeometricApproximation.mul_sample,
       GeometricApproximation.exact_sample, RefinementProgram.geometric_sample]
     rfl
   · cases one
     dsimp only [connectionResidualModels]
-    rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+    rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
     rw [jet.source.one_integralSample index]
     dsimp only [connectionResidualGeometric, connectionScaledFirstGeometric, connectionActionGeometric]
-    rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+    rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
     simp only [GeometricApproximation.sub_sample,
       GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
       RefinementProgram.geometric_sample]
@@ -248,9 +248,9 @@ theorem connectionResidualModels_aggregateAllowance {parameter : Data.Gaussian.B
     (connectionResidualModels jet coordinate index).aggregateAllowance = 0 := by
   dsimp only [connectionResidualModels]
   by_cases zero : coordinate = 0
-  · rw [if_pos zero]
+  · rw [ite_eq_left zero]
     exact (jet.source.stages index).sources.zero_aggregateAllowance
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     exact (jet.source.stages index).sources.one_aggregateAllowance
 
 /-- The original row program retains its actual source-cell lists and the synchronized programs' quantitative bounds.
@@ -267,7 +267,7 @@ def connectionResidualProgram {parameter : Data.Gaussian.Basic.Canonical} {frame
     exact connectionResidualModels_integralSample jet coordinate index) (by
     intro index
     rw [connectionResidualModels_aggregateAllowance]
-    exact Geometric.Basic.quarterRadius_nonneg (connectionResidualGeometric jet coordinate).errorScale_nonneg index)
+    exact quarterRadius_nonneg (connectionResidualGeometric jet coordinate).errorScale_nonneg index)
 
 /-- The whole-row program reads the actual original synchronized relation sample. -/
 theorem connectionResidualProgram_integralSample {parameter : Data.Gaussian.Basic.Canonical}
@@ -352,7 +352,7 @@ def connectionResidual_equivalent_primitive {parameter : Data.Gaussian.Basic.Can
       Additive.subtractName (Mul.scaleName parameter (jet.valueName 0))
         (Mul.scaleName parameter (jet.valueName 1)) := by
   unfold connectionAction
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- Add the retained coordinate primitive-boundary integral to the original connection action. -/
 def connectionWithPrimitive {parameter :
@@ -441,7 +441,7 @@ structure ConnectionCertificate {parameter :
           ((RefinementProgram.ofCoherentNamed
             (connectionWithPrimitive jet primitive coordinate)).model
               (schedule.comparisonIndex request)).integralSample) <=
-      Geometric.Basic.quarterRadius budget.total request
+      quarterRadius budget.total request
 
 constructive_injectivity ConnectionCertificate
 
@@ -470,7 +470,7 @@ def ofJet {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame param
   let zeroSource : ConnectionPrimitiveReading jet 0 := ⟨base.zero.channel, rfl⟩
   let oneSource : ConnectionPrimitiveReading jet 1 := ⟨base.one.channel, by
     dsimp only [connectionPrimitiveSource]
-    rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]⟩
+    rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]⟩
   let zeroPrimitive := connectionPrimitive jet 0 zeroSource
   let onePrimitive := connectionPrimitive jet 1 oneSource
   let primitive : Fin 2 → ClosedPrimitiveBoundary := fun coordinate =>
@@ -481,11 +481,11 @@ def ofJet {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame param
     rcases Two.finTwo_cases coordinate with zero | one
     · cases zero
       dsimp only [primitive]
-      rw [if_pos (rfl : (0 : Fin 2) = 0)]
+      rw [ite_eq_left (rfl : (0 : Fin 2) = 0)]
       exact connectionPrimitive_integralSum jet 0 zeroSource
     · cases one
       dsimp only [primitive]
-      rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+      rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
       exact connectionPrimitive_integralSum jet 1 oneSource
   let zeroComparison := Scheduled.fromEquivalent _ _
     (connectionScaledFirst_equivalent_primitive jet primitive retained 0) 1 (by decide)
@@ -522,7 +522,7 @@ def ofJet {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame param
       connection_samples_close := fun coordinate request =>
         ((comparisons coordinate).samples_close_later request _ _
           (targetGe coordinate request) (comparisonGe coordinate request)).trans
-          (Geometric.Basic.quarterRadius_scale_mono
+          (quarterRadius_scale_mono
             (Budget.JetErrorBudget.one_le_total budget (by exact le_refl 1)) request) }
 
 /-- Query both retained original comparison owners once for one shared request.

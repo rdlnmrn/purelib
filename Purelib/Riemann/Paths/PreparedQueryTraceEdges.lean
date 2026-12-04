@@ -21,7 +21,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.RootIsolation.SquareRoot.Preparation.Handoff.Trace
-import Purelib.Riemann.Paths.PreparedTraceEdges
 public import Purelib.Riemann.Integration.PreparedConstantModels
 public import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Tactic.Ring

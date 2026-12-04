@@ -13,7 +13,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.UnitDisk
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction

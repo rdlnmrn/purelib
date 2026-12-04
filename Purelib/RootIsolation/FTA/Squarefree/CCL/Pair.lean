@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.RootIsolation.Track.CCL.Sample.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample

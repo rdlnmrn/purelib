@@ -5,6 +5,7 @@ public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootP
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.RootChain
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Open root chains of the same materialized acquisition parents
 
 This consumer takes the original Parents and actual materialized trace
@@ -19,7 +20,6 @@ public section
 namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.Acquisition.Segment
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
@@ -58,7 +58,7 @@ The default retains views from the same materialized original trace;
 a supplied cache contributes its literal stored views. No target allocation,
 bank position or existing source preparation changes.
 -/
-def rootChain (parents : Parents differential sheet count retained)
+@[expose] def rootChain (parents : Parents differential sheet count retained)
     (views : PreparedSubdivisionTrace.PreparedTraceBudget.Trace.RootViews retained.traced.prepared.subdivision :=
       (retained.rootTrace retained.traced.trace.get rfl).rootViews) :
     RootChain parents.covered.parents (ownerRootName sourceOwner.parameterNonzero sourceOwner)

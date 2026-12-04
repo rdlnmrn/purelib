@@ -21,7 +21,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 
 open Purelib.Approximation.CCL

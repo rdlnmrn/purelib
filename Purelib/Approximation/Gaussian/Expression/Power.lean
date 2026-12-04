@@ -18,7 +18,6 @@ public import Purelib.Data.Gaussian.Natural.Inverse
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Exponent
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic

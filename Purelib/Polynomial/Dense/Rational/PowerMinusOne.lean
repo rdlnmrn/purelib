@@ -20,11 +20,9 @@ import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Rational.Divisibility
 
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
-import Mathlib.Data.List.Basic
 
 /-!
 # Finite rational unit monomials and power differences
@@ -102,7 +100,7 @@ public theorem monomialOne_coeffs : ∀ degree : Nat,
   | 0 => rfl
   | degree + 1 => by
       rw [monomialOne_succ, Basic.DensePolynomial.shift,
-        if_neg (fun equal => Bool.noConfusion
+        ite_eq_right (fun equal => Bool.noConfusion
           ((monomialOne_nonzero degree).symm.trans equal)),
         monomialOne_normalized, monomialOne_coeffs]
       apply congrArg (List.cons (1 : Fraction.Rational))

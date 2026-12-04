@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Group.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Finite.Eleven
 import Purelib.Algebra.Field.SquareObstruction.Frobenius
@@ -29,7 +28,6 @@ import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Roots.Five
 import Purelib.Polynomial.Recurrence.Spread.Values
 public import Purelib.Algebra.Field.Finite.Nineteen
-import Purelib.Data.Rat.Fraction.Compatibility
 
 import Purelib.Geometry.Plane.Reflection.Iteration
 public import Purelib.Algebra.Field.Finite.Thirteen

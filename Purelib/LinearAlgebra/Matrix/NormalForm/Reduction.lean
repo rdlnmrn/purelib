@@ -4,7 +4,6 @@ public import Purelib.LinearAlgebra.Matrix.NormalForm.Basic
 public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Construction
 public import Purelib.LinearAlgebra.Matrix.Schur.Reduction
 public import Purelib.LinearAlgebra.Matrix.Permutation
-import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # Certified rectangular coordinate reduction
@@ -50,7 +49,7 @@ theorem ofEq_rank {matrix other : Rectangular K rows columns}
   reduced := matrix
   reduced_eq := by rw [Rectangular.unit_mul, Rectangular.mul_unit]
   reduced_apply := fun row column => by
-    rw [zero row column, if_neg (fun condition => Nat.not_lt_zero _ condition.2)]
+    rw [zero row column, ite_eq_right (fun condition => Nat.not_lt_zero _ condition.2)]
 
 /-- Pull a retained reduction back through two actual invertible coordinate changes.
 
@@ -116,16 +115,16 @@ cached matrices and retain the same reduced rectangle and block size.
     refine Purelib.Data.Fin.cases_induction ?_ (fun row => ?_) row
     · refine Purelib.Data.Fin.cases_induction ?_ (fun column => ?_) column
       · change Blocks.diagonal 1 normal.reduced 0 0 = _
-        rw [Blocks.diagonal_zero_zero, if_pos ⟨rfl, Nat.zero_lt_succ _⟩]
+        rw [Blocks.diagonal_zero_zero, ite_eq_left ⟨rfl, Nat.zero_lt_succ _⟩]
       · change Blocks.diagonal 1 normal.reduced 0 column.succ = _
-        rw [Blocks.diagonal_zero_succ, if_neg (fun condition => Nat.noConfusion condition.1)]
+        rw [Blocks.diagonal_zero_succ, ite_eq_right (fun condition => Nat.noConfusion condition.1)]
     · refine Purelib.Data.Fin.cases_induction ?_ (fun column => ?_) column
       · change Blocks.diagonal 1 normal.reduced row.succ 0 = _
-        rw [Blocks.diagonal_succ_zero, if_neg (fun condition => Nat.noConfusion condition.1)]
+        rw [Blocks.diagonal_succ_zero, ite_eq_right (fun condition => Nat.noConfusion condition.1)]
       · rw [Blocks.diagonal_succ_succ, normal.reduced_apply]
         by_cases condition : row.val = column.val ∧ row.val < normal.rank
-        · rw [if_pos condition, if_pos ⟨congrArg Nat.succ condition.1, Nat.succ_lt_succ condition.2⟩]
-        · rw [if_neg condition, if_neg (fun shifted =>
+        · rw [ite_eq_left condition, ite_eq_left ⟨congrArg Nat.succ condition.1, Nat.succ_lt_succ condition.2⟩]
+        · rw [ite_eq_right condition, ite_eq_right (fun shifted =>
             condition ⟨Nat.succ.inj shifted.1, Nat.lt_of_succ_lt_succ shifted.2⟩)]
 
 /-- Complete one cached original unit-pivot reduction using its same residual normal form. -/

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Data.Fin.Fold.Max
-import Purelib.Polynomial.Dense.Resource
 public import Purelib.Data.Gaussian.Field
 
 import Purelib.Data.Gaussian.Basic
@@ -11,7 +10,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Resource.Slots
 import Purelib.Data.List.OfFn.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Vector.Basic
 
 /-!

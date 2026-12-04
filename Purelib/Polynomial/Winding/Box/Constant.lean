@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Edge.Constant
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data

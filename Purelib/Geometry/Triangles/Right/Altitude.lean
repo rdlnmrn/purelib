@@ -1,7 +1,6 @@
 module
 import Purelib.Geometry.Triangles.Quadrance.Basic
 import Purelib.Geometry.Triangles.NonNull.Basic
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Altitude
 import Purelib.Geometry.Plane.Line.Basic
@@ -18,7 +17,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.Tactic.Ring
 
@@ -39,7 +37,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.Altitude.Foot
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 10 further exercises

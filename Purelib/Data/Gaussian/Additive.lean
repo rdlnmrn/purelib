@@ -7,7 +7,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Whole-cycle quartic sample certificates

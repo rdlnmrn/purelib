@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.Tactic.Ring

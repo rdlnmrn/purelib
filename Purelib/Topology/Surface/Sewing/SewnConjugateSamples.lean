@@ -11,7 +11,6 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Word.Pairing
-import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Tactic.Ring
 

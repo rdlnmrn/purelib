@@ -1,4 +1,6 @@
 module
+
+public import scripts.checkpoint.RootRefinement
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Root
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Provenance
@@ -375,7 +377,8 @@ supports comparison and demand planning; extension starts from that actual
 terminal state. The final production inverse cache is checked before sample
 zero and its identical retry, with unchanged acquisition requests.
 -/
-public def checkDyadicReciprocal (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
+public def checkDyadicReciprocal (inputControl : WindingCheckpoint.Control IO)
+    (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
   let directory := Purelib.System.FilePath.join directory "dyadic-reciprocal-v1"
   let states := Purelib.System.FilePath.join directory "states"
   let columns : ClearanceCheckpoint.Control IO :=
@@ -383,7 +386,8 @@ public def checkDyadicReciprocal (directory : System.FilePath) (savedOnly interr
       afterSave := if interrupt then
         throw (IO.userError "interruption after a compared dyadic cubic root-column atomic save")
       else pure () }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
   CoherentRootCheckpoint.dyadicFromOriginal root input
     (Input.Elimination.ofCertificate input elimination rfl) columns winding savedOnly states 1
       fun seeded sameOriginal => do
@@ -467,7 +471,8 @@ The original reciprocal cache computes the exact source floor before any root
 sample producer runs. Checked atomic refinements restore that same prefix;
 the production checked-expression inverse consumes those saved root entries.
 -/
-public def checkCachedReciprocal (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
+public def checkCachedReciprocal (inputControl : WindingCheckpoint.Control IO)
+    (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
   let originalDenominator := (Algebraic.Sidecar.ofRational (Rational.Basic.RationalSidecar.exact 1)).add sidecar
   match originalDenominator.inverse with
   | .obstructed _ => throw (IO.userError "the original positive cubic denominator was unexpectedly zero")
@@ -479,7 +484,8 @@ public def checkCachedReciprocal (directory : System.FilePath) (savedOnly interr
           afterSave := if interrupt then
             throw (IO.userError "interruption after original reciprocal root-column atomic save")
           else pure () }
-      let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+      let winding : WindingCheckpoint.Control IO :=
+        { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
       let retainedElimination := Thunk.mk fun _ => Input.Elimination.ofCertificate input elimination rfl
       let entries ← CoherentRootCheckpoint.samplePrefix root input retainedElimination (fun _ _ _ => rfl)
         columns winding directory last
@@ -579,7 +585,8 @@ four Newton-band columns. The scalar receipt binds the complete state-two
 readings; a cold saved-only run rechecks that same original construction before
 accepting the recorded values. Later original states are not requested here.
 -/
-public def checkOriginalPrefixTwo (directory : System.FilePath) (savedOnly : Bool) : IO Unit := do
+public def checkOriginalPrefixTwo (inputControl : WindingCheckpoint.Control IO)
+    (directory : System.FilePath) (savedOnly : Bool) : IO Unit := do
   let denominator := (Algebraic.Sidecar.ofRational (Rational.Basic.RationalSidecar.exact 1)).add sidecar
   match denominator.inverse with
   | .obstructed _ => throw (IO.userError "the original positive cubic denominator was unexpectedly zero")
@@ -589,7 +596,8 @@ public def checkOriginalPrefixTwo (directory : System.FilePath) (savedOnly : Boo
         throw (IO.userError "the original reciprocal changed its computed source floor")
       progress s!"local cubic prefix two: actual original inverse floor {floor}; retain states zero through two"
       let columns : ClearanceCheckpoint.Control IO := { savedOnly := savedOnly }
-      let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+      let winding : WindingCheckpoint.Control IO :=
+        { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
       let retainedElimination := Thunk.mk fun _ => Input.Elimination.ofCertificate input elimination rfl
       let entries ← CoherentRootCheckpoint.samplePrefix root input retainedElimination (fun _ _ _ => rfl)
         columns winding directory (min floor 2)
@@ -628,9 +636,11 @@ numerical residual has its own computed schedule and an explicit quantitative
 comparison to the unchanged original root channel. Optional sampling consumes
 this paid restarted program, including a repeated original request.
 -/
-public def checkReconditionedReciprocal (directory : System.FilePath) (readSample : Bool) : IO Unit := do
+public def checkReconditionedReciprocal (inputControl : WindingCheckpoint.Control IO)
+    (directory : System.FilePath) (readSample : Bool) : IO Unit := do
   let columns : ClearanceCheckpoint.Control IO := { savedOnly := true }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := true }
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := true }
   progress "local cubic restart: restore original zero-to-one payment from saved original states"
   let retainedElimination := Thunk.mk fun _ => Input.Elimination.ofCertificate input elimination rfl
   CoherentRootCheckpoint.withReconditioning ambient rfl root input retainedElimination (fun _ _ _ => rfl)

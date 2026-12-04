@@ -15,7 +15,6 @@ import Purelib.Measure.Event.RationalOrder
 import Purelib.Data.Rat.Distance.Basic
 
 import Purelib.CCL.Measure.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Measure.CCL.Prefix.Threshold.Basic
 public import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

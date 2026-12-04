@@ -135,7 +135,7 @@ theorem rawRefinement_one {parameter :
     (data : Curves.Legendre.Periods.Fibre.FibreData frame) :
     data.rawRefinement 1 = (data.periods.bProgram 0 0).integral := by
   unfold Periods.Fibre.FibreData.rawRefinement
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 end FibreData
 end Purelib.Curves.Legendre.Periods.Fibre
@@ -485,10 +485,13 @@ theorem window_labels (labels : BranchLabels frame bank) (real : parameter.im = 
       (bank.cell (labels.val.backward index)).box_refines
     exact Map.mem_map.mpr ⟨labels.val.backward index, member, labels.val.forward_backward index⟩
   have allUnique : ([0, 1, 2] : List (Fin 3)).Nodup := by decide +kernel
+  have allMembers (index : Fin 3) : index ∈ ([0, 1, 2] : List (Fin 3)) := by
+    rcases Data.Fin.Cases.three index with zero | moving | one <;> subst index
+    · exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)
   have count : values.length = 3 := Nat.le_antisymm
-    (Nodup.nodup_length_le_of_mem unique allUnique (by
-      intro index _
-      rcases Data.Fin.Cases.three index with zero | moving | one <;> subst index <;> decide +kernel))
+    (Nodup.nodup_length_le_of_mem unique allUnique (fun index _ => allMembers index))
     (Nodup.nodup_length_le_of_mem allUnique unique (fun index _ => complete index))
   exact descending_three values sorted count
 

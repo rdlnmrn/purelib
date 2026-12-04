@@ -10,7 +10,6 @@ public import Purelib.Geometry.Rational.Box.Budget.Center
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Geometry.Rational.Box.Dimensions
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 

@@ -4,10 +4,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -63,7 +61,7 @@ theorem factorProduct_eval_eq_factor_mul_cofactor
   | cons head factors inductionHypothesis =>
       by_cases samePolynomial : head.polynomial = factor.polynomial
       · simp only [factorProduct, factorCofactor, samePolynomial,
-          if_pos (Eq.refl factor.polynomial),
+          ite_eq_left (Eq.refl factor.polynomial),
           DensePolynomial.eval_mul, -eq_self, -iff_self]
         rfl
       · have tailMember : factor ∈ factors := by
@@ -71,7 +69,7 @@ theorem factorProduct_eval_eq_factor_mul_cofactor
           · subst factor
             exact (samePolynomial rfl).elim
           · exact tailMember
-        simp only [factorProduct, factorCofactor, if_neg
+        simp only [factorProduct, factorCofactor, ite_eq_right
           samePolynomial,
           DensePolynomial.eval_mul, -eq_self, -iff_self]
         rw [inductionHypothesis tailMember]

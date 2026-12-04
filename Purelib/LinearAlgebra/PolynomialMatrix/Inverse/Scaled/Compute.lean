@@ -6,7 +6,6 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Block
 import Purelib.Polynomial.Dense.Basic
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Algebra.Field
 

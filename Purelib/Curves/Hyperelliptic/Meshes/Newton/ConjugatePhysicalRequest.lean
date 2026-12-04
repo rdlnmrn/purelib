@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedBranchAggregate
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedRegularAggregate
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PolarizedCorrections
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 public import Purelib.Riemann.Periods.NewtonConjugatePeriodReadback
@@ -39,18 +38,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadin
 import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalPeriodComparison
-import Purelib.Riemann.RootContinuation.NewtonHomogeneousConjugateReadback
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -69,7 +65,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -241,7 +236,7 @@ theorem physical_split (newSheet : Fin 2)
           correction coefficient) := by
     unfold BilinearPolarization.extract
     ring1
-  rw [← NewtonConjugatePeriodReadback.extract_conjugate_resplit prepared]
+  rw (config := {transparency := .default}) [← NewtonConjugatePeriodReadback.extract_conjugate_resplit prepared]
   exact linear _ _ _
 
 /-- The certificate names the cached requests, rather than recomputing their geometric data when a later sample or

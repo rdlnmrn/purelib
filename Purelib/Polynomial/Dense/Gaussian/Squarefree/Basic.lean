@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Data

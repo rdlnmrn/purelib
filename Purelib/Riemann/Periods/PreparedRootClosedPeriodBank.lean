@@ -23,7 +23,6 @@ public import Purelib.Riemann.Topology.PreparedRecastRootChains
 import Purelib.Riemann.Readings.PreparedBoundaryClosure
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic

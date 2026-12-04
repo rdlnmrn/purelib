@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PolygonSewing
@@ -17,7 +16,6 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -95,7 +93,7 @@ theorem concatenate_left (first : PrimitiveValues firstCount) (second : Primitiv
     (shift : Canonical) (index : Fin firstCount) : concatenate first second shift (left
       index) = first index := by
   rw [concatenate, vectorOfFn_apply]
-  exact dif_pos index.isLt
+  exact dite_eq_left index.isLt
 
 open Purelib.Topology.Surface.Sewing.VertexSewing.EndpointGluing in
 set_option genInjectivity false in
@@ -151,17 +149,17 @@ def build (first : PrimitiveValues firstCount) (second : PrimitiveValues secondC
       intro index
       by_cases atStart : index = secondEdge.start
       · subst index
-        rw [right_start, concatenate_left, if_neg distinct]
+        rw [right_start, concatenate_left, ite_eq_right distinct]
         dsimp only [shift]
         ring1
       · by_cases atFinish : index = secondEdge.finish
         · subst index
-          rw [right_finish firstEdge secondEdge distinct, concatenate_left, if_pos rfl]
+          rw [right_finish firstEdge secondEdge distinct, concatenate_left, ite_eq_left rfl]
           dsimp only [defect]
           ring1
-        · rw [right, if_neg atStart, if_neg atFinish, concatenate, vectorOfFn_apply]
-          rw [dif_neg (show ¬ firstCount + index.val < firstCount by omega),
-            if_neg atFinish, Gaussian.Basic.add_zero]
+        · rw [right, ite_eq_right atStart, ite_eq_right atFinish, concatenate, vectorOfFn_apply]
+          rw [dite_eq_right (show ¬ firstCount + index.val < firstCount by omega),
+            ite_eq_right atFinish, Gaussian.Basic.add_zero]
           apply congrArg (fun position : Fin secondCount => second position + shift)
           apply Fin.ext
           exact Data.Nat.Subtraction.add_sub_cancel_left firstCount index.val }
@@ -218,8 +216,8 @@ theorem right_discrepancy (sample : PrimitiveSew first second firstEdge secondEd
   by_cases matched : index = secondEdge.finish
   · have residual : second index + sample.shift + sample.defect - (second index + sample.shift) = sample.defect := by
       ring1
-    rw [if_pos matched, residual]
-  · rw [if_neg matched, Gaussian.Basic.add_zero, Gaussian.Basic.sub_self, Gaussian.Norm.Basic.normSq_zero]
+    rw [ite_eq_left matched, residual]
+  · rw [ite_eq_right matched, Gaussian.Basic.add_zero, Gaussian.Basic.sub_self, Gaussian.Norm.Basic.normSq_zero]
     exact Gaussian.Norm.Basic.normSq_nonneg _
 
 /-- The two endpoint corrections are the same cached defect, so their difference costs at most one charge, including
@@ -232,19 +230,19 @@ theorem right_increment (sample : PrimitiveSew first second firstEdge secondEdge
       (second finish - second start)) ≤ sample.charge := by
   rw [sample.right_eq, sample.right_eq, sample.charge_eq]
   by_cases firstAt : start = secondEdge.finish <;> by_cases lastAt : finish = secondEdge.finish
-  · rw [if_pos firstAt, if_pos lastAt]
+  · rw [ite_eq_left firstAt, ite_eq_left lastAt]
     have equal : (second finish + sample.shift + sample.defect - (second start + sample.shift + sample.defect)) -
         (second finish - second start) = 0 := by ring1
     rw [equal, Gaussian.Norm.Basic.normSq_zero]; exact Gaussian.Norm.Basic.normSq_nonneg _
-  · rw [if_pos firstAt, if_neg lastAt]
+  · rw [ite_eq_left firstAt, ite_eq_right lastAt]
     have equal : (second finish + sample.shift + 0 - (second start + sample.shift + sample.defect)) -
         (second finish - second start) = -sample.defect := by ring1
     rw [equal, Gaussian.Norm.Basic.normSq_neg]
-  · rw [if_neg firstAt, if_pos lastAt]
+  · rw [ite_eq_right firstAt, ite_eq_left lastAt]
     have equal : (second finish + sample.shift + sample.defect - (second start + sample.shift + 0)) -
         (second finish - second start) = sample.defect := by ring1
     rw [equal]
-  · rw [if_neg firstAt, if_neg lastAt]
+  · rw [ite_eq_right firstAt, ite_eq_right lastAt]
     have equal : (second finish + sample.shift + 0 - (second start + sample.shift + 0)) -
         (second finish - second start) = 0 := by ring1
     rw [equal, Gaussian.Norm.Basic.normSq_zero]; exact Gaussian.Norm.Basic.normSq_nonneg _

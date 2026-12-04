@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Cells
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Approximation.Gaussian.Process.Sampling
@@ -50,8 +48,8 @@ variable {site : Fin 2} {parameter : Canonical} {differential : OddPowerDifferen
 variable {quarter : UnitCircuitQuarter} {regular : parameter ≠ criticalValue site}
 variable {bound : normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
 variable {span : Interval.Bounds}
-variable {unit : Owner ((unitPolynomial site).eval
-  (point site parameter (direction quarter span.lower) regular bound).base)}
+variable {unit : Conic.Lift.CofactorOwner
+  (point site parameter (direction quarter span.lower) regular bound)}
 
 /-- Select an actual cached-name state and reading meeting the requested positive finite square-residual bound.
 
@@ -83,6 +81,11 @@ the retained model includes the same process state and actual witness.
     exact residual
   exact ⟨reading, accurate⟩
 
+section RetainedCofactorFields
+
+-- The cofactor index reads the original point through this computed coordinate.
+attribute [local irreducible] Conic.Point.base
+
 set_option genInjectivity false in
 /-- One residual-controlled constant cell with its original retained lift, reading and signed window.
 
@@ -91,7 +94,8 @@ The allowance separately accounts for original chart width and both possible
 square residuals, rather than the fixed signed box's full diagonal.
 -/
 structure Cell (data : Bounds.Data site parameter differential) (simple : differential.denominatorPairs = 0)
-    (lift : Conic.Lift (point site parameter (direction quarter span.lower) regular bound) unit)
+    (lift : Conic.Lift (site := site) (parameter := parameter)
+      (point site parameter (direction quarter span.lower) regular bound) unit)
     (accuracy : Fraction.Rational) where
   /-- The requested finite square-residual accuracy is positive. -/
   positive : 0 < accuracy
@@ -110,6 +114,8 @@ structure Cell (data : Bounds.Data site parameter differential) (simple : differ
   allowance_nonnegative : 0 ≤ allowance
 
 constructive_injectivity Cell
+
+end RetainedCofactorFields
 
 namespace Cell
 

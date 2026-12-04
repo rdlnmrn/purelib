@@ -1,0 +1,15 @@
+--- a/Lean/Meta/Tactic/FunInd.lean
++++ b/Lean/Meta/Tactic/FunInd.lean
+@@ -214,10 +214,8 @@
+ /-- There are multiple variants of this function around in the code base, maybe unify at some point. -/
+ def elimTypeAnnotations (type : Expr) : CoreM Expr := do
+   Core.transform type fun e =>
+-    if e.isOptParam || e.isAutoParam then
+-      return .visit e.appFn!.appArg!
+-    else if e.isOutParam || e.isSemiOutParam then
+-      return .visit e.appArg!
++    if e.isOptParam || e.isAutoParam || e.isOutParam || e.isSemiOutParam then
++      return .visit e.consumeTypeAnnotations
+     else
+       return .continue
+ 

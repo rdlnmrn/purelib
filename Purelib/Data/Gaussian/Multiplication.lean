@@ -1,7 +1,6 @@
 module
 public import Purelib.Data.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian
@@ -9,7 +8,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite operational laws for transcendental CCL programs

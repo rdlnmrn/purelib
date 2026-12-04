@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.Ring
 
 /-! # Retained factor budgets on an original parallel spatial square
 

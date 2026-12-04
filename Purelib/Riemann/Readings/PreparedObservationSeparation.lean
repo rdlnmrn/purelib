@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Tactic.Ring
 public import Purelib.Geometry.Rational.Box.Separation
 
@@ -220,7 +219,7 @@ theorem separated_of_radius_le (bank : ObservationBank polynomial count)
   have pairBound : radius <= pairRadius bank left right :=
     bound.trans ((minimumRadius_le _ left).trans (minimumRadius_le _ right))
   unfold pairRadius at pairBound
-  rw [dif_neg different] at pairBound
+  rw [dite_eq_right different] at pairBound
   exact (pointSeparationRadius _ _ _).separated radius positive pairBound
 
 end ObservationBank

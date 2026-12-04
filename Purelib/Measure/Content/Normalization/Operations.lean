@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Operations
@@ -11,14 +10,12 @@ import Purelib.Measure.Content.Operations
 public import Purelib.Measure.Content.Normalization.Basic
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Mixture.Basic
 public import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Distribution.Conditioning.Basic
-import Purelib.Measure.Content.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

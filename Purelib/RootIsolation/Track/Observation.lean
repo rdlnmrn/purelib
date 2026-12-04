@@ -155,7 +155,7 @@ private theorem receive_answer_spec (track : Basic.WindingOneTrack p ambient) (o
     receive track origin question (answer track origin question) =
       .ok ⟨track.refine question.current.val question.epsilon question.positive, rfl⟩ := by
   unfold receive
-  rewrite [dif_pos (show (answer track origin question).question = question from rfl)]
+  rewrite [dite_eq_left (show (answer track origin question).question = question from rfl)]
   rfl
 
 /-- An original callback receipt is accepted with the exact same cached refinement state. -/
@@ -180,7 +180,7 @@ private theorem request_value_spec (track : Basic.WindingOneTrack p ambient) (or
       .ok ⟨track.refine question.current.val question.epsilon question.positive, rfl⟩ := by
   change receive track origin question (answer track origin question) = _
   unfold receive
-  rewrite [dif_pos (show (answer track origin question).question = question from rfl)]
+  rewrite [dite_eq_left (show (answer track origin question).question = question from rfl)]
   rfl
 
 /-- The displayed request preserves the exact original callback result for every original winding track. -/
@@ -277,7 +277,7 @@ theorem readRefinement_head (track : Basic.WindingOneTrack p ambient)
     (entry : CachedRefinement track) (remaining : List (CachedRefinement track)) :
     readRefinement track entry.current entry.epsilon entry.positive (entry :: remaining) = entry.result := by
   unfold readRefinement
-  rewrite [dif_pos rfl, dif_pos rfl]
+  rewrite [dite_eq_left rfl, dite_eq_left rfl]
   rfl
 
 /-- Install a finite checked refinement cache in the original total track.

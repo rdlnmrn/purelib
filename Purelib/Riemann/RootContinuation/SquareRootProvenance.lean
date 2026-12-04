@@ -21,7 +21,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Riemann.Branches.SquareRootSheets
 
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence.Name
@@ -268,8 +267,8 @@ theorem Observation.parameter_zero_of_small {channel : Name.Coherent.CoherentNam
   by_cases zero : parameter = 0
   · exact zero
   · have residual := observation.residual
-    rw [residualRequest, if_neg zero] at residual
-    rw [separationGap, if_neg zero] at small
+    rw [residualRequest, ite_eq_right zero] at residual
+    rw [separationGap, ite_eq_right zero] at small
     exact False.elim ((not_lt_of_ge
       (SquareRootSheets.normSq_lower_of_square_residual residual.le)) small)
 
@@ -282,9 +281,9 @@ theorem Observation.small_of_parameter_zero {channel : Name.Coherent.CoherentNam
     normSq observation.value < separationGap parameter := by
   subst parameter
   have residual := observation.residual
-  rw [residualRequest, if_pos rfl, Basic.sub_zero,
+  rw [residualRequest, ite_eq_left rfl, Basic.sub_zero,
     Basic.Canonical.normSq_mul] at residual
-  rw [separationGap, if_pos rfl]
+  rw [separationGap, ite_eq_left rfl]
   apply lt_of_square_lt (by decide)
   rw [show (1 : Fraction.Rational) ^ 2 = 1 by decide, pow_two]
   exact residual
@@ -315,7 +314,7 @@ theorem decide_prepared {channel : Name.Coherent.CoherentNamed} {parameter : Bas
     (square : SquareIdentity channel parameter) (nonzero : parameter ≠ 0) :
     decide square = .prepared (prepared_of_square square nonzero) := by
   unfold decide
-  exact dif_neg nonzero
+  exact dite_eq_right nonzero
 
 end
 
@@ -324,7 +323,7 @@ open Purelib.Approximation.Gaussian in
 theorem decide_excluded {channel : Name.Coherent.CoherentNamed} (square : SquareIdentity channel 0) :
     decide square = .excluded (zero_of_square square) := by
   unfold decide
-  exact dif_pos rfl
+  exact dite_eq_left rfl
 
 namespace SquareIdentity
 

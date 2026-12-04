@@ -1,9 +1,10 @@
 module
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Nat.FiniteSum
+import Purelib.Data.Nat.Induction
 import Purelib.Data.Nat.Division
 import Purelib.NumberTheory.Divisor
-import Purelib.NumberTheory.Totient.Basic
+import Purelib.NumberTheory.Totient
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.AscendingInteger.Basic
@@ -24,13 +25,14 @@ open Purelib.Polynomial.Dense.Basic
 open Purelib.Algebra.Field
 
 open Purelib.Data.Rat
+open Purelib.Data.Nat
 
 open Purelib.NumberTheory
 
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # The finite Goh--Wildberger spread-cyclotomic factorization
@@ -140,14 +142,14 @@ theorem
   by_cases selected : 2 ≤ divisor.val ∧ divisor.val ∣ number
   · rw
       [IntegerPolynomial.properSpreadCyclotomicFactorCoefficients,
-      dif_pos selected]
+      dite_eq_left selected]
     exact
       ExerciseEightThirteen.IntegerPolynomial.spreadCyclotomicFactorPolynomial_nonzero
       (number / divisor.val)
       (Divisor.divisorQuotient_positive positive selected.2)
   · rw
       [IntegerPolynomial.properSpreadCyclotomicFactorCoefficients,
-      dif_neg selected]
+      dite_eq_right selected]
     exact
       Certificate.constantOnePolynomial_nonzero
 
@@ -162,8 +164,8 @@ theorem
         number).natDegree =
         Totient.Basic.totient number := open Purelib in by
   intro number
-  induction number using Nat.strong_induction_on with
-  | h number inductionHypothesis =>
+  induction number using Induction.strong with
+  | step number inductionHypothesis =>
       intro positive
       cases number with
       | zero => exact False.elim ((Nat.not_lt_zero 0) positive)
@@ -201,7 +203,7 @@ theorem
                 · unfold slotPolynomial
                   rw
                     [IntegerPolynomial.properSpreadCyclotomicFactorCoefficients,
-                    dif_pos selected, if_pos selected]
+                    dite_eq_left selected, ite_eq_left selected]
                   exact inductionHypothesis (number / divisor.val)
                     (Data.Nat.Division.div_lt_self numberPositive (by omega0))
                     (Divisor.divisorQuotient_positive
@@ -209,7 +211,7 @@ theorem
                 · unfold slotPolynomial
                   rw
                     [IntegerPolynomial.properSpreadCyclotomicFactorCoefficients,
-                    dif_neg selected, if_neg selected]
+                    dite_eq_right selected, ite_eq_right selected]
                   exact
                     Certificate.constantOnePolynomial_natDegree
               have properNonzero :

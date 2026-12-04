@@ -5,7 +5,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Append
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Operations
 public import Purelib.Measure.Event.Family

@@ -24,7 +24,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SourceG
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Meshes.GridLiftedFaces

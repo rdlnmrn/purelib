@@ -4,14 +4,10 @@ import Purelib.Data.Rat.Interval.Proper
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Basic
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Index
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Resolution
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Subdivision
-import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Signs
-import Purelib.Polynomial.Dense.Rational.Pair.Reduction
 
 open Purelib
 

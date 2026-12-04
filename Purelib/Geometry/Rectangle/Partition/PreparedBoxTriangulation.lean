@@ -14,19 +14,15 @@ import Purelib.Geometry.Rational.Box.Dimensions
 public import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Integration.Energy.AffineTriangle
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Riemann.Topology.PreparedSurfacePartitions
-import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedObservationMesh
 public import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 public import Purelib.Topology.Mesh.CoordinateTriangulation
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -156,6 +152,73 @@ theorem boxTriangles_length (boxes : List PreparedBoxPartitions.Box) :
       simp only [boxTriangles, List.length_cons,
         inductionHypothesis]
       omega
+
+/-- Read the actual input box index of one retained lower or upper face occurrence.
+
+The original triangle list stores two successive faces per box. This bounded
+reader retains the original list and derives its index bound from that exact
+ordered-list length, without rebuilding triangles or searching coordinates.
+-/
+@[expose] def boxIndex (boxes : List PreparedBoxPartitions.Box)
+    (face : Fin (boxTriangles boxes).length) : Fin boxes.length :=
+  ⟨face.val / 2, by
+    have count : (boxTriangles boxes).length ≤ 2 * boxes.length := Nat.le_of_eq (boxTriangles_length boxes)
+    have bound : face.val < 2 * boxes.length := Nat.lt_of_lt_of_le face.isLt count
+    omega0⟩
+
+/-- Each bounded original triangle occurrence reads its same input box and actual lower or upper orientation. -/
+theorem boxTriangles_get (boxes : List PreparedBoxPartitions.Box) (face : Fin (boxTriangles boxes).length) :
+    (boxTriangles boxes).get face =
+      if face.val % 2 = 0 then lowerTriangle (boxes.get (boxIndex boxes face))
+      else upperTriangle (boxes.get (boxIndex boxes face)) := by
+  induction boxes with
+  | nil => exact Fin.elim0 face
+  | cons first rest ih =>
+    rcases face with ⟨position, bound⟩
+    cases position with
+    | zero =>
+      have selected : boxIndex (first :: rest) ⟨0, bound⟩ =
+          ⟨0, Nat.zero_lt_succ rest.length⟩ := by
+        apply Fin.ext
+        change (0 : Nat) / 2 = 0
+        decide
+      rewrite [selected]
+      change lowerTriangle first =
+        if (0 : Nat) % 2 = 0 then lowerTriangle first else upperTriangle first
+      rewrite [ite_eq_left (by decide : (0 : Nat) % 2 = 0)]
+      rfl
+    | succ position =>
+      cases position with
+      | zero =>
+        have selected : boxIndex (first :: rest) ⟨1, bound⟩ =
+            ⟨0, Nat.zero_lt_succ rest.length⟩ := by
+          apply Fin.ext
+          change (1 : Nat) / 2 = 0
+          decide
+        rewrite [selected]
+        change upperTriangle first =
+          if (1 : Nat) % 2 = 0 then lowerTriangle first else upperTriangle first
+        rewrite [ite_eq_right (by decide : ¬ (1 : Nat) % 2 = 0)]
+        rfl
+      | succ position =>
+        have tailBound : position < (boxTriangles rest).length := by
+          change position + 2 < (boxTriangles rest).length + 2 at bound
+          omega0
+        let tailFace : Fin (boxTriangles rest).length := ⟨position, tailBound⟩
+        have quotient : (position + 2) / 2 = position / 2 + 1 := by omega0
+        have remainder : (position + 2) % 2 = position % 2 := by omega0
+        have sameIndex : boxIndex (first :: rest) ⟨position + 2, bound⟩ =
+            (boxIndex rest tailFace).succ := Fin.ext quotient
+        have sameBox : (first :: rest).get (boxIndex (first :: rest) ⟨position + 2, bound⟩) =
+            rest.get (boxIndex rest tailFace) := by
+          rewrite [sameIndex]
+          rfl
+        change (boxTriangles rest).get tailFace =
+          if (position + 2) % 2 = 0 then
+            lowerTriangle ((first :: rest).get (boxIndex (first :: rest) ⟨position + 2, bound⟩))
+          else upperTriangle ((first :: rest).get (boxIndex (first :: rest) ⟨position + 2, bound⟩))
+        rewrite [remainder, sameBox]
+        exact ih tailFace
 
 open Purelib.Data.List in
 /-- Proper input boxes give strictly positive oriented triangle areas.

@@ -2,8 +2,7 @@ module
 
 public import Purelib.Riemann.Paths.OwnerTraceReadings.Comparison
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
-import Purelib.Approximation.AccuracyRequest
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.AccuracyRequest
 
 /-! # Actual coefficient observations across stationary owner joins
 
@@ -26,7 +25,6 @@ namespace Purelib.Riemann.Paths.OwnerTraceReadings
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
 open Purelib.Algebra.Quadratic.Pair.Polynomial.Expression (Denotation)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Data.Gaussian

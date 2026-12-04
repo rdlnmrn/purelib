@@ -2,18 +2,18 @@ module
 
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Scale
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Scaling certified original integration caches -/
 
 public section
 namespace Purelib.Integration.Program.Gaussian.Cached.Basic
 
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction
 
@@ -44,10 +44,10 @@ namespace CachedProgram
   modelAllowance_le := by
     intro index
     change Basic.Canonical.normSq factor * (program.stage index).allowance ≤
-      Geometric.Basic.quarterRadius (Basic.Canonical.normSq factor * program.errorScale) index
+      quarterRadius (Basic.Canonical.normSq factor * program.errorScale) index
     exact (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (program.modelAllowance_le index)
       (Basic.Canonical.normSq_nonneg factor)).trans_eq (by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
         ring1)
   later_close := by
     intro earlier later order
@@ -59,7 +59,7 @@ namespace CachedProgram
       Norm.Basic.normSq_eq_canonical factor]
     exact (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (program.later_close order)
       (Basic.Canonical.normSq_nonneg factor)).trans_eq (by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
         ring1)
   centerBound := Basic.Canonical.normSq factor * program.centerBound
   centerBound_nonneg := Order.Arithmetic.mul_nonneg_direct

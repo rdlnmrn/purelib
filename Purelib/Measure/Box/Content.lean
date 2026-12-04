@@ -5,7 +5,6 @@ public import Purelib.Geometry.Rational.Box.Content
 
 public import Purelib.Measure.Content.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 
 section

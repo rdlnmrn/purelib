@@ -5,7 +5,7 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.RectangularObservationMesh
@@ -36,17 +35,14 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBound
 public import Purelib.Riemann.Integration.AffineBasisUniformBudget
 import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -78,7 +74,7 @@ open Purelib.Approximation.Rational.Budget
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 
@@ -135,7 +131,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.Branch
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
 open Purelib.Riemann.Integration.AffineBasisUniformBudget
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_pos quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos quarterRadius_nonneg)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -168,7 +164,7 @@ structure EnergyRequest (preflight : EnergyPreflight domain) (coarse :
   /-- The cached dyadic spatial refinement depth. -/ depth : Nat
   /-- The cached squared movement ceiling at the retained depth. -/ distance : InverseRootPolynomial.Coordinate
   /-- The movement ceiling is the exact quarter-radius refinement of the retained diameter. -/ distance_eq : distance =
-    Basic.quarterRadius diameter depth
+    quarterRadius diameter depth
   /-- The retained Taylor scale times the movement ceiling fits the squared surface tolerance. -/ taylor_small :
     preflight.taylorScale * distance ≤ tolerance.epsilon ^ 2
   /-- The cached common target for every basis-row model request. -/ readingTarget : InverseRootPolynomial.Coordinate
@@ -206,8 +202,8 @@ resulting paid reading target. -/
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) diameterPositive.le) positive
   have squaredPositive := Arithmetic.pow_pos_direct tolerance.positive 2
   let depth := Search.firstQuarterBelow (preflight.taylorScale * diameter) 0 (tolerance.epsilon ^ 2)
-  let distance := Basic.quarterRadius diameter depth
-  have distancePositive : 0 < distance := Basic.quarterRadius_pos diameterPositive depth
+  let distance := quarterRadius diameter depth
+  have distancePositive : 0 < distance := quarterRadius_pos diameterPositive depth
   let factor := 32 * Aggregate.countCoordinate genus ^ 2
   have factorEq : factor = 32 * (genus : InverseRootPolynomial.Coordinate) ^ 2 := by dsimp only [factor]; rw
     [Aggregate.countCoordinate_eq]
@@ -231,7 +227,7 @@ resulting paid reading target. -/
           (Arithmetic.mul_nonneg_direct preflight.taylorScale_nonnegative diameterPositive.le) 0 _
             squaredPositive).le
         apply le_trans (le_of_eq ?_) selected
-        simp only [distance, Basic.quarterRadius_eq_mul_pow]
+        simp only [distance, quarterRadius_eq_mul_pow]
         ring1
       readingTarget := readingTarget
       reading_positive := readingPositive
@@ -251,7 +247,7 @@ resulting paid reading target. -/
 theorem distance_positive (request : EnergyRequest
   preflight coarse target) : 0 < request.distance := by
   rw [request.distance_eq, request.diameter_eq]
-  exact Basic.quarterRadius_pos (Arithmetic.add_pos_of_nonneg_of_pos_direct
+  exact quarterRadius_pos (Arithmetic.add_pos_of_nonneg_of_pos_direct
     box.diagonalSq_nonneg (by decide)) request.depth
 
 /-- The cached observation mesh has exactly the retained refinement depth. -/
@@ -269,9 +265,9 @@ theorem movement_le (request : EnergyRequest preflight
       Data.Gaussian.Norm.Basic.normSq (request.mesh.surface.mesh.coordinate triangle.third -
         request.mesh.surface.mesh.coordinate triangle.first) ≤ request.distance := by
   have estimate := request.mesh.face_movement_le index
-  have larger : Basic.quarterRadius box.diagonalSq request.mesh.depth ≤ request.distance := by
+  have larger : quarterRadius box.diagonalSq request.mesh.depth ≤ request.distance := by
     rw [request.mesh_depth, request.distance_eq, request.diameter_eq,
-      Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct (le_add_of_nonneg_right (by decide))
       (Arithmetic.pow_nonneg_direct (by decide) request.depth)
   exact ⟨estimate.1.trans larger, estimate.2.trans larger⟩
@@ -291,8 +287,8 @@ ceilings and surface tolerance are reused. -/
   have diameterPositive : 0 < request.diameter := by
     rw [request.diameter_eq]
     exact Arithmetic.add_pos_of_nonneg_of_pos_direct box.diagonalSq_nonneg (by decide)
-  let distance := Basic.quarterRadius request.diameter depth
-  have distancePositive : 0 < distance := Basic.quarterRadius_pos diameterPositive depth
+  let distance := quarterRadius request.diameter depth
+  have distancePositive : 0 < distance := quarterRadius_pos diameterPositive depth
   let factor := 32 * Aggregate.countCoordinate genus ^ 2
   have factorEq : factor = 32 * (genus : InverseRootPolynomial.Coordinate) ^ 2 := by
     dsimp only [factor]
@@ -415,7 +411,7 @@ theorem surfaceBudget_total_lt (request : EnergyRequest
   calc
     _ = request.tolerance.epsilon * (2 * preflight.coefficientScale + 3) * (coarse.partition.boxes.length :
       InverseRootPolynomial.Coordinate) *
-        (((2 * 4 ^ request.depth : Nat) : InverseRootPolynomial.Coordinate) * Basic.quarterRadius
+        (((2 * 4 ^ request.depth : Nat) : InverseRootPolynomial.Coordinate) * quarterRadius
           request.diameter request.depth) := by ring1
     _ = request.tolerance.epsilon * (2 * preflight.coefficientScale + 3) * (coarse.partition.boxes.length :
       InverseRootPolynomial.Coordinate) *

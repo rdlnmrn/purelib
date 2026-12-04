@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 public import Purelib.Integration.Path.Cancellation
 import Purelib.Integration.Path.Lifted.Model
@@ -13,8 +13,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Integration.Program.Gaussian.Name
-import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -23,6 +21,7 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Closed
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Geometry.Path.Gaussian.Lifted.Refinement (LiftedCycleRefinement)
 
 section
@@ -60,7 +59,7 @@ def reverse {sheets : Nat} {cycle :
         (program.integral.model index))
     (aggregate_le : forall index,
       ((program.integral.model index).reverse (reversals index)).aggregateAllowance <=
-        Geometric.Basic.quarterRadius program.integral.errorScale index) :
+        quarterRadius program.integral.errorScale index) :
     Program.PeriodProgram cycle.reverse := by
   let models := Gaussian.Reversal.RefinementProgram.ReversalModels.ofPathReversals
     program.integral reversals aggregate_le
@@ -77,19 +76,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Operational linearity of finite period programs
-
-This module records orientation reversal and path concatenation at the actual
-finite `PeriodProgram` layer.  It also exposes the already constructive
-cellular-boundary and exact-primitive cancellation theorems through one small
-interface used by family transport.
-
-The stronger `CertifiedPeriodProgram` contains local algebraic observations.
-Reversing those observations requires a new parameter-reversal certificate;
-it is intentionally not inferred merely from reversal of the geometric path.
--/
 
 namespace Purelib.Integration.Path.Lifted.Reversal
 
@@ -112,7 +98,7 @@ structure ReversalData {sheets : Nat} {cycle :
   /-- Every retained reversed stage model satisfies the original program's geometric allowance. -/ aggregate_le : forall
     index,
     ((program.integral.model index).reverse (reversal index)).aggregateAllowance <=
-      Geometric.Basic.quarterRadius program.integral.errorScale index
+      quarterRadius program.integral.errorScale index
 
 constructive_injectivity ReversalData
 

@@ -14,7 +14,6 @@ import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.CCL.Sample.Basic
 import Purelib.RootIsolation.State.WindingOne.Raw
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -37,7 +36,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free box/CCL finite FTA interface

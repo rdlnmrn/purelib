@@ -4,12 +4,13 @@ public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Obser
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Append
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Complete old segment observations on the same acquired physical path
 
 Only the original acquisition spine and ClearPath are matched. Each actual
@@ -24,7 +25,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry (ClearPath)
@@ -152,6 +152,21 @@ theorem divided_eq : views.divided = Primitive.Spine.split retained.1.traced.tra
 
 /-- The old head and following suffix retain the SAME literal source/target observation cache. -/
 theorem shared : views.following.first = views.head.last := views.divided.shared
+
+/-- Rejoining the retained head and suffix recovers the complete supplied old observation spine.
+
+The stored whole-Split factory equality identifies both original inputs and
+their shared Vertex. No observation, acquisition or split cache is rebuilt.
+-/
+theorem rejoin_eq : Primitive.Spine.append views.head views.following views.shared = observed := by
+  have same := congrArg (fun divided : Primitive.Spine.Split (expression := expression) (accuracy := accuracy)
+    retained.1.traced.trace.get
+    (assemble width tailPath within.tail retained.1.traced.finishOwner retained.2).traced.trace.get =>
+      Primitive.Spine.append divided.before divided.after divided.shared) views.divided_eq
+  exact same.trans (Primitive.Spine.append_split
+    (front := retained.1.traced.trace.get)
+    (suffix := (assemble width tailPath within.tail retained.1.traced.finishOwner retained.2).traced.trace.get)
+    observed)
 
 /-- Splitting the original assembly preserves its entire literal old first vertex. -/
 theorem head_first : views.head.first = observed.first :=

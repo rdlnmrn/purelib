@@ -1,7 +1,5 @@
 module
 
-import Purelib.Data.Sigma
-
 /-! # Retained dependent factory tuples
 
 Ordered factories retain their complete values and exact defining

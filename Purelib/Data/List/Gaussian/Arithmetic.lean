@@ -4,7 +4,6 @@ public import Purelib.Data.Gaussian.Field
 
 open Purelib.Data.Gaussian.Basic
 
-section
 @[expose] public section
 
 /-!
@@ -31,22 +30,8 @@ end Purelib.Data.List.Gaussian.Arithmetic
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite higher, Taylor, directional, and multivariable jets
-
-The one-variable Taylor object below is a wrapper around the repository's
-low-to-high finite rational polynomial program.  Repeated differentiation is
-structural recursion on a requested natural order.  Multivariable first jets
-store a displayed finite list of Gaussian-rational partial coefficients; a
-directional coefficient is a finite dot-product recursion.
-
-These are finite tables, not function spaces or infinite formal series.
--/
 
 namespace Purelib.Data.List.Gaussian.Arithmetic
 

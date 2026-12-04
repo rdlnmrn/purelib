@@ -4,8 +4,6 @@ import Purelib.Data.Fin.Two
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Two
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Algebra.Ring.Int.Defs
-import Mathlib.Algebra.Ring.Nat
 
 namespace Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Generators
 

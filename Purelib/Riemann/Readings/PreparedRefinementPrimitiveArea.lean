@@ -144,11 +144,8 @@ private theorem allowance_append (first last : List (CenteredEdge curve differen
         0 + (PathModel.mk (last.map CenteredEdge.model)).totalWeightedAllowance
       ring1
   | cons child first ih =>
-      change child.model.weightedAllowance + (PathModel.mk ((first ++ last).map
-        CenteredEdge.model)).totalWeightedAllowance = _
+      simp only [List.cons_append, List.map_cons, PathModel.totalWeightedAllowance_cons]
       rw [ih]
-      change _ = (child.model.weightedAllowance + (PathModel.mk (first.map
-        CenteredEdge.model)).totalWeightedAllowance) + _
       ring1
 
 section

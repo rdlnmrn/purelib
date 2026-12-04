@@ -20,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Polynomial.Geometry.Grid.VertexStar
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Integration.PuncturedVertexConnections

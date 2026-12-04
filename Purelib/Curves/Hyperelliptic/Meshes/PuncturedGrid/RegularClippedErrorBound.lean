@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.Readings.RectangularObservationAssembly
@@ -34,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedRequest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -240,7 +238,8 @@ theorem exterior_bound (request : RegularLocalBoundaryRequest.LocalBoundaryReque
         ((assemblies.get sheet).get position).localTotal)) -
         FiniteSum.Fin.sumFin (fun sheet : Fin 2 => FiniteSum.Fin.sumFin (fun position : Fin faces.length =>
           ((assemblies.get sheet).get position).localTotal - ((assemblies.get sheet).get position).exterior)) := by
-    simp only [FiniteSum.Fin.sumFin_sub]
+    rewrite [FiniteSum.Fin.sumFin_congr (fun _ : Fin 2 => FiniteSum.Fin.sumFin_sub _ _),
+      FiniteSum.Fin.sumFin_sub]
     ring1
   rw [equal]
   exact (Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans

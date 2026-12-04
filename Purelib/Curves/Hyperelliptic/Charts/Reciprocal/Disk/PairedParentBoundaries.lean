@@ -26,13 +26,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentCharts
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
@@ -40,8 +38,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartFans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
@@ -224,7 +220,7 @@ theorem shared (externalFloor : Nat) (firstCap : Primitives.Sample cap different
   intro i
   dsimp only [evaluateEntries,
     -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get, ChartRequest.evaluate_samples]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get, ChartRequest.evaluate_samples]
   exact ⟨rfl, rfl⟩
 
 /-- The actual boundary certificates dependent on the original retained parent evaluations. -/

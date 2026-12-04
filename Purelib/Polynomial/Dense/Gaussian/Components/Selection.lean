@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Polynomial.Dense.Basic
@@ -10,7 +9,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Components
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
@@ -64,7 +62,7 @@ theorem selectedCoordinate_nonzero (p : Basic.CanonicalCoefficients.CoefficientP
         rewrite [coefficients]
         exact Eq.refl _
       by_cases realZero : p.leadingCoeff.re = 0
-      · rw [selectedCoordinate, if_pos realZero]
+      · rw [selectedCoordinate, ite_eq_left realZero]
         have leadingRealZero : leading.re = 0 := by
           simpa only [leadingIdentity] using realZero
         have imaginaryNonzero : leading.im ≠ 0 := by
@@ -86,7 +84,7 @@ theorem selectedCoordinate_nonzero (p : Basic.CanonicalCoefficients.CoefficientP
         rw [Data.List.DropWhile.cons_of_false (fun value => decide (value = 0))
           leading.im (remaining.map Gaussian.Basic.im) retained]
         rfl
-      · rw [selectedCoordinate, if_neg realZero]
+      · rw [selectedCoordinate, ite_eq_right realZero]
         have leadingRealNonzero : leading.re ≠ 0 := by
           simpa only [leadingIdentity] using realZero
         change ((p.normalize.coeffs.map
@@ -119,6 +117,23 @@ The value is the imaginary part on the real axis when the leading real coordinat
       Basic.DensePolynomial.eval_normalize]
   · rw [eval_realPart,
       Basic.DensePolynomial.eval_normalize]
+
+/-- A nonzero selected real coordinate certifies the original Gaussian evaluation is nonzero.
+
+The selected polynomial and the original Gaussian polynomial are read at the
+same rational parameter embedded on the real axis.
+-/
+theorem eval_ne_zero_of_selectedCoordinate (p : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (parameter : Fraction.Rational) (selectedNonzero : (selectedCoordinate p).eval parameter ≠ 0) :
+    p.eval (Gaussian.Cast.Path.ofCoordinate parameter) ≠ 0 := by
+  intro valueZero
+  apply selectedNonzero
+  rewrite [eval_selectedCoordinate, valueZero]
+  by_cases realZero : p.leadingCoeff.re = 0
+  · rewrite [ite_eq_left realZero]
+    rfl
+  · rewrite [ite_eq_right realZero]
+    rfl
 
 end Purelib.Polynomial.Dense.Gaussian.Components.Selection
 

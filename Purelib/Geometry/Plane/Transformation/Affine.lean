@@ -6,7 +6,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

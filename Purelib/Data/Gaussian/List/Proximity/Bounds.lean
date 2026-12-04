@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.List.NormBounds
 public import Purelib.Data.Gaussian.List.Proximity
 import Purelib.Data.Gaussian.Norm.Basic
@@ -13,7 +12,6 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.Lattice
 
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat

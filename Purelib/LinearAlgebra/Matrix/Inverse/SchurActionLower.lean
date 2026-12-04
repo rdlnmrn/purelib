@@ -1,23 +1,20 @@
 module
 public import Purelib.Data.Fin
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.Gaussian.Norm.Basic
+public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.LinearAlgebra.Matrix.Blocks
-import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.LinearAlgebra.Matrix.Schur
+public import Purelib.Data.Vector.Basic
+public import Purelib.LinearAlgebra.Gaussian.Norm
+public import Purelib.LinearAlgebra.Matrix.Blocks
+public import Purelib.LinearAlgebra.Matrix.Multiplication
+public import Purelib.LinearAlgebra.Matrix.Schur
 import Purelib.LinearAlgebra.Vector.Dot
 
-import Purelib.Data.Rat.Fraction.Compatibility
-public import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm
@@ -31,9 +28,7 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 open Purelib.LinearAlgebra.Vector
-open Purelib.Riemann
-
-open Purelib.Data.Rat.Fraction.Compatibility
+open Purelib.LinearAlgebra.Gaussian.Norm (coefficientNormSq)
 
 variable {size : Nat}
 
@@ -41,35 +36,34 @@ variable {size : Nat}
 
 The leading coordinate is the negative left-column pairing; each successor coordinate multiplies the corresponding
 original coefficient by the retained matrix head. -/
-@[expose] def schurLift (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) : Gaussian.Energy.GaussianVector (size
+@[expose] def schurLift (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) : Data.Vector Data.Gaussian.Basic.Canonical (size
   + 1) :=
   Data.Vector.Basic.vectorOfFn fun index => Data.Fin.cases (-(Dot.dot coefficients (Blocks.leftColumn
     matrix)))
     (fun row => Blocks.head matrix * coefficients row) index
 
 /-- The leading coordinate of the lifted vector is the negative left-column pairing. -/
-theorem schurLift_zero (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) :
+theorem schurLift_zero (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) :
     schurLift matrix coefficients 0 = -(Dot.dot coefficients
       (Blocks.leftColumn matrix)) := by
   rw [schurLift, Data.Vector.Basic.vectorOfFn_apply]
   rfl
 
 /-- Each remaining lifted coordinate is the original coefficient multiplied by the leading matrix entry. -/
-theorem schurLift_succ (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) (row : Fin size) :
+theorem schurLift_succ (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) (row : Fin size) :
     schurLift matrix coefficients row.succ = Blocks.head matrix *
       coefficients row := by
   rw [schurLift, Data.Vector.Basic.vectorOfFn_apply]
   rfl
 
 /-- The lifted row-vector action vanishes at the leading column. -/
-theorem schurLift_action_zero (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) :
-    Gaussian.Energy.periodCombination (schurLift matrix
+theorem schurLift_action_zero (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) :
+    SquareMatrix.Multiplication.vectorMatrix (schurLift matrix
       coefficients) matrix 0 = 0 := open Purelib.Algebra in by
-  unfold Gaussian.Energy.periodCombination
   rw [Multiplication.vectorMatrix_apply, FiniteSum.Fin.sumFin_succ,
     schurLift_zero]
   have read : FiniteSum.Fin.sumFin (fun row : Fin size => schurLift matrix
@@ -83,12 +77,11 @@ theorem schurLift_action_zero (matrix : Gaussian.Energy.GaussianMatrix (size + 1
   ring1
 
 /-- The remaining lifted action coordinates equal the action on the fraction-free Schur complement. -/
-theorem schurLift_action_succ (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) (column : Fin size) :
-    Gaussian.Energy.periodCombination (schurLift matrix
-      coefficients) matrix column.succ = Gaussian.Energy.periodCombination coefficients
+theorem schurLift_action_succ (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) (column : Fin size) :
+    SquareMatrix.Multiplication.vectorMatrix (schurLift matrix
+      coefficients) matrix column.succ = SquareMatrix.Multiplication.vectorMatrix coefficients
       (Schur.schur matrix) column := open Purelib.Algebra in by
-  unfold Gaussian.Energy.periodCombination
   rw [Multiplication.vectorMatrix_apply, FiniteSum.Fin.sumFin_succ,
     schurLift_zero]
   have read : FiniteSum.Fin.sumFin (fun row : Fin size => schurLift matrix
@@ -105,13 +98,13 @@ theorem schurLift_action_succ (matrix : Gaussian.Energy.GaussianMatrix (size + 1
   ring1
 
 /-- The lifted coefficient norm is at least the pivot norm times the original coefficient norm. -/
-theorem schurLift_norm_lower (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) :
+theorem schurLift_norm_lower (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) :
     Basic.normSq (Blocks.head matrix) *
-      Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (schurLift matrix
+      coefficientNormSq coefficients ≤
+      coefficientNormSq (schurLift matrix
       coefficients) := open Purelib.Algebra in by
-  unfold Readings.PreparedObservationCoercivity.coefficientNormSq
+  unfold coefficientNormSq
   rw [FiniteSum.Fin.sumFin_succ, schurLift_zero]
   have read : FiniteSum.Fin.sumFin (fun row : Fin size => Data.Gaussian.Basic.Canonical.normSq
     (schurLift matrix coefficients row.succ)) =
@@ -138,13 +131,13 @@ theorem schurLift_norm_lower (matrix : Gaussian.Energy.GaussianMatrix (size + 1)
   exact Basic.normSq_nonneg _
 
 /-- The lifted matrix-action norm equals the original coefficient action norm on the Schur complement. -/
-theorem schurLift_action_norm (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (coefficients :
-  Gaussian.Energy.GaussianVector size) :
-    Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+theorem schurLift_action_norm (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (coefficients :
+  Data.Vector Data.Gaussian.Basic.Canonical size) :
+    coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       (schurLift matrix coefficients) matrix) =
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
         coefficients (Schur.schur matrix)) := open Purelib.Algebra in by
-  unfold Readings.PreparedObservationCoercivity.coefficientNormSq
+  unfold coefficientNormSq
   rw [FiniteSum.Fin.sumFin_succ, schurLift_action_zero]
   change 0 + _ = _
   rw [Fraction.Field.zero_add]
@@ -155,15 +148,15 @@ theorem schurLift_action_norm (matrix : Gaussian.Energy.GaussianMatrix (size + 1
 
 The resulting coefficient bound is multiplied by the leading pivot squared norm; nonnegativity of the supplied lower
 bound is retained. -/
-theorem schur_action_lower (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (lower :
+theorem schur_action_lower (matrix : SquareMatrix Data.Gaussian.Basic.Canonical (size + 1)) (lower :
   Fraction.Rational) (nonnegative : 0 ≤ lower)
-    (coercive : ∀ coefficients, lower * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (coercive : ∀ coefficients, lower * coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients matrix))
-    (coefficients : Gaussian.Energy.GaussianVector size) :
+    (coefficients : Data.Vector Data.Gaussian.Basic.Canonical size) :
     (lower * Basic.normSq (Blocks.head matrix)) *
-      Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+      coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
         coefficients (Schur.schur matrix)) := by
   have lifted := (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (schurLift_norm_lower matrix coefficients) nonnegative).trans

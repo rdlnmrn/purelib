@@ -1,6 +1,5 @@
 module
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 section

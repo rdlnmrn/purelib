@@ -2,7 +2,6 @@ module
 
 import Purelib.Polynomial.Dense.Roots.Tower.Reading.Realization.Roots
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Cast
 
 /-!
 # Actual endpoint root bounds with a distinct observed candidate

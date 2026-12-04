@@ -5,7 +5,6 @@ public import Purelib.Data.List.DependentProduct
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Pairwise
 public import Purelib.Data.Rat.List.Minimum
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

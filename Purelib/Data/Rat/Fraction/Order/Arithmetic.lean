@@ -16,7 +16,6 @@ open Purelib.Data.Rat
 open Purelib.Algebra.Group in
 attribute [local instance high] Negation.subNegZeroMonoid
 
-section
 @[expose] public section
 
 /-!
@@ -589,23 +588,8 @@ end Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite box-sign certificates for CCL branch curves
-
-A four-coefficient Hermitian form has an explicit squared variation bound on
-every rational subbox of a fixed rational bounding box.  Comparing that bound
-with the squared value at one displayed sample gives a finite certificate that
-the form has one strict sign throughout the subbox.
-
-The bound is deliberately coarse.  Its important feature for the persistent
-CCL controller is that it is a rational coefficient times the subbox's
-squared diagonal, so it contracts along the existing finite shrinking track.
--/
 
 namespace Purelib.CCL.Boundary.BoxSign
 namespace Certificate
@@ -617,16 +601,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite Hermitian formulas for raw CCL parser states
-
-Every predicate in an arbitrary finite raw-parser state is compiled into a
-finite Boolean formula whose atoms are signs of four-coefficient rational
-Hermitian forms.  Unfinished sector prefixes use the direct finite
-disjunction of their `8/4/2` candidate rows.  This keeps the implementation
-small while preserving the exact weak/strict boundary convention.
--/
 
 namespace Purelib.Data.Rat.Fraction.Order.Boundary
 
@@ -678,15 +652,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Constructive finite CCF contraction certificate
-
-This file isolates the finite integer and half-open-square estimates used by
-the three-step coordinate-floor CCF contraction theorem.  The exceptional
-digit set is an eight-constructor type; no unbounded search or ambient
-quantifier-elimination principle is involved.
--/
-
 namespace Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-- The product of two nonpositive canonical rationals is nonnegative. -/
@@ -724,13 +689,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Constructive coordinate-floor complex continued fractions
-
-The coordinate-floor return map and its digit cone, stated entirely in the
-explicit finite rational and Gaussian representations used by CCL-1.
--/
-
 namespace Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-- For a rational between zero and one, the product with one minus itself is nonnegative. -/
@@ -757,21 +715,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Constructive conversion between CCL cylinders and rational boxes
-
-The canonical CCL object remains a finite bit word with a finite projective
-realization.  This module belongs to the optional quantitative sidecar.  It
-converts a completed-block chordal estimate into an affine rational box and
-gives a total, square-root-free rational box transport for a displayed
-homography whose denominator has a positive rational margin.
-
-The generic transport box is intentionally coarse: it first computes a
-rational squared-norm bound and then encloses that ball in a symmetric box.
-This is enough for the existence and productivity arguments.  Coordinatewise
-interval arithmetic may replace it without changing the interface.
--/
 
 namespace Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -801,19 +744,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Persistent CCL events after exact box-condition splitting
-
-Every original squarefree curve factor has been split by executable gcd
-against all four cleared box-edge polynomials.  This module runs the aligned
-Sturm-event construction on each final profile factor and exposes the same
-finite residual estimate used by the unsplit event layer.
-
-Each profile already records, for every edge, either exact equality ownership
-or explicit Bezout coprimality.  The next owner layer can therefore stabilize
-the signs of only the genuinely apart edges.
--/
-
 namespace Purelib.CCL.Persistent.ConditionProfiles
 
 end Purelib.CCL.Persistent.ConditionProfiles
@@ -822,31 +752,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Worked finite hyperelliptic period examples
-
-This module records explicit squarefree cyclic curves for the worked examples
-of the finite period theorem.  Every polynomial is the concrete finite dense
-power polynomial `Z^d - 1`.  Its nonzeroness, degree, and displayed Bézout
-identity are proved by the finite power-monodromy algebra, so the examples
-introduce no separate squarefreeness assumption.
-
-The five nontrivial examples are
-
-* `y² = x³ - 1` and `y² = x⁴ - 1` in genus one;
-* `y² = x⁵ - 1` and `y² = x⁶ - 1` in genus two;
-* `y² = x⁷ - 1` in genus three.
-
-Two genus-zero controls, `y² = x - 1` and `y² = x² - 1`, exercise the
-complete unconditional theorem and its genuinely empty period matrix.
-
-The topology statements below compute the classical Euler characteristics
-`0`, `-2`, and `-4` and expose the expected symplectic intersection basis.
-The analytic period conclusions use the unconditional public theorem on
-these same curves. The separate exact matrix examples below are algebraic
-models, not period-program evaluations.
--/
 
 namespace Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -1003,8 +908,6 @@ public theorem positive_of_mul_pos_right_pos
 
 end Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-section
-
 namespace Purelib.Data.Rat.Fraction.Order.Arithmetic
 /-- Multiplication on the left by a nonpositive rational reverses weak comparison.
 
@@ -1027,4 +930,3 @@ public theorem mul_le_mul_of_nonpositive_right {left right factor : Rational}
   simpa only [mul_comm] using
     mul_le_mul_of_nonpositive_left ordered nonpositive
 end Purelib.Data.Rat.Fraction.Order.Arithmetic
-end

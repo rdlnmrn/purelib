@@ -3,14 +3,12 @@ public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -47,23 +45,7 @@ end Purelib.Geometry.Trigonometry.Turn.Composition
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Exercise 16.8: rational polar form
-
-A Cartesian point is used as a finite Gaussian pair.  Multiplication and
-scaling are explicit coordinate operations; no completed complex carrier is
-introduced.  The unit-circle parameter is recovered by the finite quotient
-`y / (1+x)`, and the chord through `-1` has the displayed equation
-`lambda*x-y+lambda=0`.
-
-The multiplication theorem uses the same `turnComposition` operation as
-Exercise 9.2.  Its premise `1-lambda₁*lambda₂ != 0` is essential: when it
-vanishes, the product unit point is the excluded point `[-1,0]`, so the finite
-chart has no resulting parameter.
--/
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -121,7 +103,5 @@ theorem turnComposition_square_ne_negative_one
 end
 
 end Purelib.Curves.Plane.Conic
-
-end
 
 end

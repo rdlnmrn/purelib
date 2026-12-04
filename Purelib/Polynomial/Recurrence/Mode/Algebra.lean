@@ -68,9 +68,9 @@ theorem shiftedRoot_power (cyclic : Cyclic (Shift.matrix K dimension))
           rw [Multiplication.scaleIdentity_apply]
           by_cases first : order.val = 0
           · have same : order = cyclic.origin := Fin.ext (first.trans origin.symm)
-            rw [if_pos same, first, entry_start]
+            rw [ite_eq_left same, first, entry_start]
           · have different : order ≠ cyclic.origin := fun equal => first ((congrArg Fin.val equal).trans origin)
-            rw [if_neg different, entry_before root order.val 0 (Nat.pos_of_ne_zero first)]
+            rw [ite_eq_right different, entry_before root order.val 0 (Nat.pos_of_ne_zero first)]
       | succ exponent previous =>
           rw [pow_succ, mul_comm (shiftedRoot cyclic root ^ exponent) (shiftedRoot cyclic root)]
           change ((Element.scalar cyclic root + Element.root cyclic) *

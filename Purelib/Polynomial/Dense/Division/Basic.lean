@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Division.CancelLead
 import Purelib.Polynomial.Dense.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -40,6 +39,29 @@ public structure DivResult (p q : DensePolynomial K) where
 
 constructive_injectivity DivResult
 
+namespace divLoop
+
+/-- Zero division fuel retains the original quotient and dividend with no cancellation steps. -/
+@[expose] public def zero (p _q quotient : DensePolynomial K) : DivResult p _q :=
+  ⟨quotient, p, 0⟩
+
+/-- One division step retains the original stopping guard and predecessor-fuel result.
+
+The same leading quotient and cancelled dividend are computed once and supplied
+with the updated accumulator to the original recursive argument. -/
+@[expose] public def step (_fuel : Nat)
+    (recursive : (p q quotient : DensePolynomial K) → DivResult p q)
+    (p q quotient : DensePolynomial K) : DivResult p q :=
+  if q.isZero || p.isZero || p.natDegree < q.natDegree then
+    ⟨quotient, p, 0⟩
+  else
+    let term := leadQuotient p q
+    let next := cancelLead p q
+    let result := recursive next q (quotient + term)
+    ⟨result.quotient, result.remainder, result.steps + 1⟩
+
+end divLoop
+
 /-- Fuel-bounded long division.  The initial fuel is coefficient-computable;
 each call consumes one natural number regardless of coefficient values.
 
@@ -47,15 +69,8 @@ The original zero-test and degree guard decide whether to return the retained ac
 original leading quotient and cancelled dividend feed the next run, whose completed outputs are reused once. -/
 @[expose] public def divLoop : ℕ → (p q quotient : DensePolynomial K) → DivResult p q
   := Nat.rec
-    (fun p _q quotient => ⟨quotient, p, 0⟩)
-    (fun _ recursive p q quotient =>
-      if q.isZero || p.isZero || p.natDegree < q.natDegree then
-        ⟨quotient, p, 0⟩
-      else
-        let term := leadQuotient p q
-        let next := cancelLead p q
-        let result := recursive next q (quotient + term)
-        ⟨result.quotient, result.remainder, result.steps + 1⟩)
+    _root_.Purelib.Polynomial.Dense.Basic.DensePolynomial.divLoop.zero
+    _root_.Purelib.Polynomial.Dense.Basic.DensePolynomial.divLoop.step
 
 /-- Zero fuel returns the supplied quotient accumulator and unchanged dividend, with no steps. -/
 @[simp] public theorem divLoop_zero (p q quotient : DensePolynomial K) :
@@ -100,15 +115,15 @@ public theorem divLoop_succ_remainder_degreeCount
         (quotient + leadQuotient p q)).remainder.degreeCount := by
   by_cases stopping :
       (q.isZero || p.isZero || p.natDegree < q.natDegree) = true
-  · rw [if_pos stopping]
+  · rw [ite_eq_left stopping]
     apply congrArg degreeCount
     have remainder := divLoop_succ_remainder fuel p q quotient
-    rw [if_pos stopping] at remainder
+    rw [ite_eq_left stopping] at remainder
     exact remainder
-  · rw [if_neg stopping]
+  · rw [ite_eq_right stopping]
     apply congrArg degreeCount
     have remainder := divLoop_succ_remainder fuel p q quotient
-    rw [if_neg stopping] at remainder
+    rw [ite_eq_right stopping] at remainder
     exact remainder
 
 /-- Executable Euclidean division with a displayed finite fuel bound.
@@ -137,7 +152,7 @@ public theorem divMod_of_natDegree_lt {p q : DensePolynomial K}
     rewrite [decide_eq_true smaller]
     cases q.normalize.isZero || p.normalize.isZero <;> rfl
   unfold divMod
-  rewrite [divLoop_succ, if_pos stopping]
+  rewrite [divLoop_succ, ite_eq_left stopping]
   exact ⟨Eq.refl _, Eq.refl _⟩
 
 /-- At every fuel depth, negating a nonzero divisor leaves the long-division
@@ -391,7 +406,7 @@ private theorem divLoop_remainder_degreeCount_lt
                 decide (p.natDegree < q.natDegree)) = true := by
               rewrite [hq, hp]
               exact Eq.refl _
-            rewrite [if_pos stopping, degreeCount_eq_zero_of_isZero hp]
+            rewrite [ite_eq_left stopping, degreeCount_eq_zero_of_isZero hp]
             exact degreeCount_pos_of_isZero_false hq
           · have hpFalse := Decide.bool_eq_false_of_not_eq_true p.isZero hp
             by_cases hdegree : p.natDegree < q.natDegree
@@ -399,7 +414,7 @@ private theorem divLoop_remainder_degreeCount_lt
                   decide (p.natDegree < q.natDegree)) = true := by
                 rewrite [hq, hpFalse, decide_eq_true hdegree]
                 exact Eq.refl _
-              rewrite [if_pos stopping,
+              rewrite [ite_eq_left stopping,
                 ← natDegree_add_one_eq_degreeCount hpFalse,
                 ← natDegree_add_one_eq_degreeCount hq]
               exact Nat.succ_lt_succ hdegree
@@ -407,7 +422,7 @@ private theorem divLoop_remainder_degreeCount_lt
                   decide (p.natDegree < q.natDegree)) ≠ true := by
                 rewrite [hq, hpFalse, decide_eq_false hdegree]
                 exact fun impossible => Bool.noConfusion impossible
-              rewrite [if_neg notStopping]
+              rewrite [ite_eq_right notStopping]
               apply ih (p := cancelLead p q)
               · exact normalize_cancelLead p q
               · have hcancel := cancelLead_degreeCount_lt hpFalse hq

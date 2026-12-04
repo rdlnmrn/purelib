@@ -26,12 +26,9 @@ public import Purelib.Curves.Hyperelliptic.Periods.PreparedNormalization
 
 public import Purelib.Curves.Hyperelliptic.Topology.EvenCellularHomology
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Riemann.Readings.ClearDifferentialObservations
 import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Topology.PreparedStokes
 import Purelib.Riemann.Integration.PreparedRefinementPrograms
 import Purelib.Riemann.Periods.CurveFirstBilinearRelation
-import Purelib.Curves.Hyperelliptic.Periods.Normalization.TailSchedule
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Topology.BranchedCover
@@ -45,7 +42,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Topology.BranchedCover.Double.Attachment
 import Purelib.Data.Vector.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Curves.Hyperelliptic.Periods.Pairing
@@ -54,7 +50,6 @@ import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Approximation.Matrix
 import Purelib.Geometry.Path.Gaussian.Lifted.Closed
 import Mathlib.Order.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 public section
 

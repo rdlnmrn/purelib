@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Basic
-import Purelib.Geometry.Plane.Line.Spread
 import Init.Prelude
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs

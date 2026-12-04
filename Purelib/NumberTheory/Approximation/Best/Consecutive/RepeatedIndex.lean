@@ -1,7 +1,5 @@
 module
 
-import Purelib.Algebra.Ring.IntCast
-import Purelib.Data.Int.Arithmetic
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
@@ -22,7 +20,6 @@ public import Purelib.NumberTheory.Approximation.Best.Consecutive.Basic
 import Purelib.NumberTheory.Approximation.Best.Consecutive.NormalForm
 import Purelib.NumberTheory.Approximation.Best.Error
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Index
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -1557,13 +1554,13 @@ theorem doubledDiagonalStep_negativeOne_nextDenominator_impossible
     have shifted := Arithmetic.add_lt_add_right_direct
       (neg_one_lt_real_of_normSq_lt_one denominatorInside) 1
     convert shifted using 1
-    all_goals ring1
+    ring1
   have imaginaryShiftPositive :
       0 < denominatorRatio.im + (1 : Fraction.Rational) := by
     have shifted := Arithmetic.add_lt_add_right_direct
       (neg_one_lt_imaginary_of_normSq_lt_one denominatorInside) 1
     convert shifted using 1
-    all_goals ring1
+    ring1
   have sixRealPositive :
       0 < 6 * (denominatorRatio.re + 1) :=
     Arithmetic.mul_lt_mul_of_pos_left_direct
@@ -1579,7 +1576,7 @@ theorem doubledDiagonalStep_negativeOne_nextDenominator_impossible
         have shifted := Arithmetic.add_le_add_right_direct
           (Gaussian.Norm.Basic.normSq_nonneg denominatorRatio) 1
         convert shifted using 1
-        all_goals ring1
+        ring1
   have withRealPositive :
       0 < quadrance + 1 + 6 * (denominatorRatio.re + 1) := by
     have shifted := Arithmetic.add_lt_add_right_direct
@@ -1588,12 +1585,12 @@ theorem doubledDiagonalStep_negativeOne_nextDenominator_impossible
         quadrance + 1 <
           6 * (denominatorRatio.re + 1) + (quadrance + 1) := by
       convert shifted using 1
-      all_goals ring1
+      ring1
     have increased' :
         quadrance + 1 <
           quadrance + 1 + 6 * (denominatorRatio.re + 1) := by
       convert increased using 1
-      all_goals ring1
+      ring1
     exact basePositive.trans increased'
   have polynomialPositive :
       0 < quadrance + 15 + 6 * denominatorRatio.re +
@@ -1607,7 +1604,7 @@ theorem doubledDiagonalStep_negativeOne_nextDenominator_impossible
             8 * (denominatorRatio.im + 1) +
               (quadrance + 1 + 6 * (denominatorRatio.re + 1)) := by
           convert shifted using 1
-          all_goals ring1
+          ring1
         _ = quadrance + 15 + 6 * denominatorRatio.re +
             8 * denominatorRatio.im := by ring1)
   exact (not_lt_of_ge exteriorPolynomial) polynomialPositive
@@ -1671,13 +1668,13 @@ theorem doubledDiagonalStep_positiveImaginary_nextDenominator_impossible
     have shifted := Arithmetic.add_lt_add_right_direct
       (neg_one_lt_real_of_normSq_lt_one denominatorInside) 1
     convert shifted using 1
-    all_goals ring1
+    ring1
   have imaginaryShiftPositive :
       0 < denominatorRatio.im + (1 : Fraction.Rational) := by
     have shifted := Arithmetic.add_lt_add_right_direct
       (neg_one_lt_imaginary_of_normSq_lt_one denominatorInside) 1
     convert shifted using 1
-    all_goals ring1
+    ring1
   have eightRealPositive :
       0 < 8 * (denominatorRatio.re + 1) :=
     Arithmetic.mul_lt_mul_of_pos_left_direct
@@ -1693,7 +1690,7 @@ theorem doubledDiagonalStep_positiveImaginary_nextDenominator_impossible
         have shifted := Arithmetic.add_le_add_right_direct
           (Gaussian.Norm.Basic.normSq_nonneg denominatorRatio) 1
         convert shifted using 1
-        all_goals ring1
+        ring1
   have withRealPositive :
       0 < quadrance + 1 + 8 * (denominatorRatio.re + 1) := by
     have shifted := Arithmetic.add_lt_add_right_direct
@@ -1702,12 +1699,12 @@ theorem doubledDiagonalStep_positiveImaginary_nextDenominator_impossible
         quadrance + 1 <
           8 * (denominatorRatio.re + 1) + (quadrance + 1) := by
       convert shifted using 1
-      all_goals ring1
+      ring1
     have increased' :
         quadrance + 1 <
           quadrance + 1 + 8 * (denominatorRatio.re + 1) := by
       convert increased using 1
-      all_goals ring1
+      ring1
     exact basePositive.trans increased'
   have polynomialPositive :
       0 < quadrance + 15 + 8 * denominatorRatio.re +
@@ -1721,7 +1718,7 @@ theorem doubledDiagonalStep_positiveImaginary_nextDenominator_impossible
             6 * (denominatorRatio.im + 1) +
               (quadrance + 1 + 8 * (denominatorRatio.re + 1)) := by
           convert shifted using 1
-          all_goals ring1
+          ring1
         _ = quadrance + 15 + 8 * denominatorRatio.re +
             6 * denominatorRatio.im := by ring1)
   exact (not_lt_of_ge exteriorPolynomial) polynomialPositive
@@ -1854,7 +1851,7 @@ theorem doubledAxisStep_negativeOne_nextDenominator_impossible
     have shifted := Arithmetic.add_lt_add_right_direct
       (neg_one_lt_real_of_normSq_lt_one denominatorInside) 1
     convert shifted using 1
-    all_goals ring1
+    ring1
   have sixRealPositive :
       0 < 6 * (denominatorRatio.re + 1) :=
     Arithmetic.mul_lt_mul_of_pos_left_direct
@@ -1866,7 +1863,7 @@ theorem doubledAxisStep_negativeOne_nextDenominator_impossible
         have shifted := Arithmetic.add_le_add_right_direct
           (Gaussian.Norm.Basic.normSq_nonneg denominatorRatio) 1
         convert shifted using 1
-        all_goals ring1
+        ring1
   have polynomialPositive :
       0 < quadrance + 7 + 6 * denominatorRatio.re := by
     have shifted := Arithmetic.add_lt_add_right_direct
@@ -1874,7 +1871,7 @@ theorem doubledAxisStep_negativeOne_nextDenominator_impossible
     have increased : quadrance + 1 <
         6 * (denominatorRatio.re + 1) + (quadrance + 1) := by
       convert shifted using 1
-      all_goals ring1
+      ring1
     exact basePositive.trans (by
       calc
         quadrance + 1 <
@@ -2124,7 +2121,7 @@ theorem doubledAxisStep_obstructions_impossible
     have scaled := congrArg (fun value : Fraction.Rational => 2 * value)
       realIdentity
     convert scaled using 1
-    all_goals ring1
+    ring1
   have transitionExpanded :
       1 + 3 * quadrance + 4 * errorRatio.re < 0 := by
     have difference := Arithmetic.sub_neg_direct

@@ -96,28 +96,9 @@ theorem projectionBounds_contains_iff_of_slopeCost {start finish : Gaussian} (se
     (startFirst : Paths.Projection.slopeCost start < first) (finishFirst : Paths.Projection.slopeCost finish < first)
     (startLast : Paths.Projection.slopeCost start < last) (finishLast : Paths.Projection.slopeCost finish < last)
     (nonnegative : 0 ≤ reading) (atMostOne : reading ≤ 1) :
-    ((segment.projectionBounds first).Contains reading ↔ (segment.projectionBounds last).Contains reading) := by
-  have source := Paths.Projection.reading_comparisons_of_slopeCost start first last reading
-    startFirst startLast nonnegative atMostOne
-  have target := Paths.Projection.reading_comparisons_of_slopeCost finish first last reading
-    finishFirst finishLast nonnegative atMostOne
-  rewrite [← Rotation.rotate_real first start, ← Rotation.rotate_real last start] at source
-  rewrite [← Rotation.rotate_real first finish, ← Rotation.rotate_real last finish] at target
-  change (min (Rotation.rotate first start).re (Rotation.rotate first finish).re ≤ reading ∧
-    reading ≤ max (Rotation.rotate first start).re (Rotation.rotate first finish).re) ↔
-      (min (Rotation.rotate last start).re (Rotation.rotate last finish).re ≤ reading ∧
-        reading ≤ max (Rotation.rotate last start).re (Rotation.rotate last finish).re)
-  constructor
-  · intro inside
-    apply (Interval.ConvexCombination.between_endpoints_iff _ _ _).mpr
-    cases (Interval.ConvexCombination.between_endpoints_iff _ _ _).mp inside with
-    | inl forward => exact Or.inl ⟨source.1.mp forward.1, target.2.mp forward.2⟩
-    | inr reverse => exact Or.inr ⟨target.1.mp reverse.1, source.2.mp reverse.2⟩
-  · intro inside
-    apply (Interval.ConvexCombination.between_endpoints_iff _ _ _).mpr
-    cases (Interval.ConvexCombination.between_endpoints_iff _ _ _).mp inside with
-    | inl forward => exact Or.inl ⟨source.1.mpr forward.1, target.2.mpr forward.2⟩
-    | inr reverse => exact Or.inr ⟨target.1.mpr reverse.1, source.2.mpr reverse.2⟩
+    ((segment.projectionBounds first).Contains reading ↔ (segment.projectionBounds last).Contains reading) :=
+  Paths.Projection.endpointInterval_contains_iff_of_slopeCost start finish first last reading
+    startFirst finishFirst startLast finishLast nonnegative atMostOne
 
 /-- The difference of two actual projection readings is their parameter difference times the original velocity. -/
 theorem projectionDifference {start finish : Gaussian} (segment : AxisSegment start finish)

@@ -14,6 +14,7 @@ meta import Purelib.Approximation.Gaussian.Division.Prepared.Rational
 meta import Purelib.Approximation.Gaussian.Name.Sampling
 meta import Purelib.Data.Gaussian.Field
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Unary arbitrary-degree residual operations on the same original channels -/
 
 namespace TestPurelib.Polynomial.UnaryResiduals
@@ -52,7 +53,7 @@ private def complexCubic : Residual (⟨[1, 0, 0, ⟨2, -2⟩]⟩ : CoefficientP
   rw [Residual.exact_sample]
   have zero : (⟨[1, 0, 0, ⟨2, -2⟩]⟩ : CoefficientPolynomial).eval (⟨1, 1⟩ : Canonical) = 0 := by decide
   rw [zero, Data.Gaussian.Norm.Basic.normSq_zero]
-  exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide) index
+  exact quarterRadius_nonneg (by decide) index
 
 /-- A cubic with an original zero factor retains the nonzero root two and a zero residual scale. -/
 private def zeroFactorCubic : Residual (⟨[1, -2, 0, 0]⟩ : CoefficientPolynomial)
@@ -63,7 +64,7 @@ private def zeroFactorCubic : Residual (⟨[1, -2, 0, 0]⟩ : CoefficientPolynom
   rw [Residual.exact_sample]
   have zero : (⟨[1, -2, 0, 0]⟩ : CoefficientPolynomial).eval 2 = 0 := by decide
   rw [zero, Data.Gaussian.Norm.Basic.normSq_zero]
-  exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide) index
+  exact quarterRadius_nonneg (by decide) index
 
 /-- Execute complex conjugation and a checked reciprocal whose original polynomial loses degree after reversal. -/
 private def checkUnaryResiduals : IO Unit := do

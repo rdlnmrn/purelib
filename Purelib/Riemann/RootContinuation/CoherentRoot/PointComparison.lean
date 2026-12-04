@@ -18,6 +18,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Original squarefree root comparison with an exact Gaussian point
 
@@ -65,7 +66,7 @@ def compare_point_of_cofactor {polynomial : GaussianPolynomial} {ambient : Box}
   have scaleNonnegative : 0 ≤ scale := Fraction.Order.Field.div_nonneg_direct
     (residualScale_nonneg polynomial ambient track) marginPositive.le
   have samples : ∀ index, refinement.index ≤ index → normSq (root.approximation.sample index - point) ≤
-      Geometric.Basic.quarterRadius scale index := by
+      quarterRadius scale index := by
     intro index order
     have sampleInside := refinement.sample_inside order
     have close := refinement.current.box.normSq_sub_le_diagonalSq sampleInside inside
@@ -85,9 +86,9 @@ def compare_point_of_cofactor {polynomial : GaussianPolynomial} {ambient : Box}
     have scaled := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct residual
       (Fraction.Order.Field.inv_pos_direct marginPositive).le
     change normSq (polynomial.eval (root.approximation.sample index)) / margin ≤ _ at scaled
-    have same : Geometric.Basic.quarterRadius (residualScale polynomial ambient track) index / margin =
-        Geometric.Basic.quarterRadius scale index := by
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+    have same : quarterRadius (residualScale polynomial ambient track) index / margin =
+        quarterRadius scale index := by
+      rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       change ((residualScale polynomial ambient track * (1 / 4) ^ index) * margin⁻¹) =
         (residualScale polynomial ambient track * margin⁻¹) * (1 / 4) ^ index
       exact (Fraction.Field.mul_assoc _ _ _).trans

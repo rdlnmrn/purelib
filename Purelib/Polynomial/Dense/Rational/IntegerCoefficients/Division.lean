@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Rational.AscendingInteger.Basic
 import Purelib.Polynomial.Dense.Rational.AscendingInteger.Certificate
 public import Purelib.Polynomial.Dense.Rational.IntegerCoefficients.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -22,7 +21,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Executable integer certificates for finite dense rational polynomials

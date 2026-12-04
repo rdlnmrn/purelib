@@ -6,7 +6,6 @@ public import Purelib.Computation.Arithmetic.Cost.Rational
 import Purelib.Data.Rat.Fraction.Basic
 public import Purelib.Polynomial.Dense.Rational.Denominator
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.GroupWithZero.Nat
 import Purelib.Computation.Arithmetic.Cost.Basic
 

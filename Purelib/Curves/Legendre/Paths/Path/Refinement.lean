@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # Ordered physical refinement of original Legendre axis geometry

@@ -9,7 +9,6 @@ public import Purelib.Polynomial.Clearance.Box.Boundary.Constant
 public import Purelib.Polynomial.Clearance.Box.Boundary.Translated
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Affine
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

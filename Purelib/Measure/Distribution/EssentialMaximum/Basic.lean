@@ -1,12 +1,10 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Lp.L1
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Content
-import Purelib.Measure.Distribution.EssentialBound.Lp
 public import Purelib.Measure.Distribution.Lp.AlmostEverywhere
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
@@ -238,14 +236,6 @@ end Purelib.Measure
 end
 
 section
-/-!
-# Essential maxima on explicit finite products
-
-The computed essential maximum of a separable product factors exactly over
-the Cartesian product of two displayed finite contents.  The proof follows
-the executable atom-list construction, treating zero weights directly; no
-supremum, maximizing choice, or product sigma algebra is used.
--/
 
 @[expose] public section
 

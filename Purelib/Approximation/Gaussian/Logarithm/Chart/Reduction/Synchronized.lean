@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction.Prepared
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -16,7 +16,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Sequence.Name
@@ -26,6 +25,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -166,7 +166,7 @@ theorem
         (synchronizedReducedSample input chart newIndex -
           synchronizedReducedSample input chart oldIndex)
             ≤
-      Basic.quarterRadius
+      quarterRadius
         (synchronizedReducedErrorScale input
           chart) oldIndex := by
   let newValue := ComplexLog.inputSample
@@ -201,15 +201,15 @@ theorem
           Basic.normSq (newValue - oldValue) := by
       exact sensitivity
     _ ≤ synchronizedReducedSensitivity input chart *
-        Basic.quarterRadius 4 oldIndex :=
+        quarterRadius 4 oldIndex :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct movement
         (synchronizedReducedSensitivity_nonneg input
           chart)
-    _ = Basic.quarterRadius
+    _ = quarterRadius
           (synchronizedReducedErrorScale input chart)
             oldIndex := by
-      rw [Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       unfold synchronizedReducedErrorScale
       ring1
 
@@ -218,10 +218,10 @@ def synchronizedReducedApproximation (input
   : Named) (chart : Chart input)
     (certificate : Branch.BranchCertificate input chart) : ApproximationData where
   sample := synchronizedReducedSample input chart
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     (synchronizedReducedErrorScale input chart)
   radiusSq_nonneg index :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       (synchronizedReducedErrorScale_nonneg input chart)
         index
   later_close := synchronizedReducedSample_later_close

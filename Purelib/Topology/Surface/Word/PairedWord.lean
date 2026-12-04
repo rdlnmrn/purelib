@@ -15,7 +15,6 @@ import Purelib.Topology.Surface.Word.SignedWord
 import Purelib.Topology.Surface.Word.Surgery
 public import Purelib.Topology.Surface.Word.NormalForm
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 
@@ -79,13 +78,13 @@ theorem occurrences_retain (keep : Fin count → Bool) (needle : SignedWord.Sign
         rw [ih, SignedGenerator.occurrences]
         by_cases same : head = needle
         · cases same; rw [chosen]; rfl
-        · rw [if_neg same, zero_add]
+        · rw [ite_eq_right same, zero_add]
       · rw [retain, Filter.filter_cons, chosen]
         change needle.occurrences (head :: retain keep remaining) = _
         rw [SignedGenerator.occurrences, ih, SignedGenerator.occurrences]
         by_cases same : head = needle
         · cases same; rw [chosen]; rfl
-        · rw [if_neg same, zero_add, zero_add]
+        · rw [ite_eq_right same, zero_add, zero_add]
 
 /-- Masking a signed word restricts its total coefficient vector by the same mask. -/
 theorem total_retain (keep : Fin count → Bool) (word : List (SignedWord.SignedGenerator count)) (index : Fin count) :
@@ -124,7 +123,7 @@ theorem pairing_retain_kept (keep : Fin count → Bool) (word : List (SignedWord
           column = _
         rw [List.map_cons, List.map_cons, Pairing.pairingAt, Pairing.pairingAt, ih,
           total_retain, total_retain, first, last]
-        rw [if_pos (Eq.refl true), if_pos (Eq.refl true)]
+        rw [ite_eq_left (Eq.refl true), ite_eq_left (Eq.refl true)]
 
 /-- A removed coordinate has a zero row in the filtered word's pairing matrix. -/
 theorem pairing_retain_zero (keep : Fin count → Bool) (word : List (SignedWord.SignedGenerator count)) (row column : Fin
@@ -233,7 +232,7 @@ theorem normalForm_paired (pairing : IntegralPairing word)
   rw [pairedLetters_occurrences word] at positive
   cases sided : word.alphabet.oneSided index
   · rfl
-  · rw [sided, if_pos rfl] at positive
+  · rw [sided, ite_eq_left rfl] at positive
     omega
 
 end IntegralPairing

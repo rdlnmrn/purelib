@@ -11,7 +11,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Cast.Imaginary
 import Purelib.Data.Gaussian.Constants
-import Purelib.Data.Gaussian.Scale
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Affine.Axis
 import Purelib.Geometry.Rational.Box.Basic
@@ -37,7 +36,6 @@ import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Polynomial.Clearance.Box.Line.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
@@ -323,9 +321,9 @@ theorem ownerBoundaryPath_rawWinding
       (ownerBoundaryPath state) =
         Winding.Box.Basic.quadrupledBoxWinding polynomial state.box := by
     unfold ownerBoundaryPath
-    simp only [ClearPath.rawWinding,
-      ClearSegment.rawWinding_eq_coordinateWinding,
-      ClearSegment.coordinateWinding]
+    simp only [ClearPath.rawWinding]
+    refine (congrArg (· + _) (ClearSegment.rawWinding_eq_coordinateWinding _)).trans ?_
+    simp only [ClearSegment.rawWinding_eq_coordinateWinding, ClearSegment.coordinateWinding]
     rw [Winding.Box.Basic.quadrupledBoxWinding_eq]
     ring1
   exact equality.trans state.rawWindingFour

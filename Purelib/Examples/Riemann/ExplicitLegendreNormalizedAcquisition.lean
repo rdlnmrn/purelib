@@ -4,11 +4,10 @@ public import Purelib.Examples.Curves.Legendre.LoopBaseBranches
 
 public import Purelib.Riemann.Periods.PeriodTheorem
 import Purelib.Curves.Hyperelliptic.Periods.PreparedNormalization
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Riemann.Periods.PeriodMatrix
 
 @[expose] public section
 
@@ -22,7 +21,7 @@ open Purelib.Examples
 
 open Purelib.Examples.Curves.Legendre
 
-open Purelib.Riemann.Periods.PeriodMatrix (NormalizedPeriodData)
+open Purelib.Riemann.Periods.PeriodMatrix (NormalizedPeriodData PointwisePositivity)
 open Purelib.Riemann.Periods.PeriodTheorem (Result riemann_period_theorem)
 /-- The displayed rational coordinate type. -/
 abbrev Coordinate := Fraction.Rational
@@ -38,6 +37,15 @@ def periodTheorem (_token : Unit) :
 def normalized (token : Unit) :
     NormalizedPeriodData LoopBaseBranches.baseCurve :=
   (periodTheorem token).normalized
+
+/-- Pointwise constructive positivity of the normalized Legendre period matrix, projected from the
+retained curve theorem. -/
+def pointwisePositivity (token : Unit) :
+    PointwisePositivity (normalized token) where
+  certify vector nonzero target positive := by
+    unfold normalized
+    exact (periodTheorem token).normalized_readback.symm ▸
+      (periodTheorem token).omega_positive_request vector nonzero target positive
 
 /-- The sole normalized period ratio projected from an already retained curve theorem. -/
 def ratio (result : Result LoopBaseBranches.baseCurve) := result.normalization.omega 0 0

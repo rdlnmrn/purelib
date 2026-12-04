@@ -1,7 +1,7 @@
 module
 import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -16,11 +16,11 @@ import Purelib.Topology.Polygon.Stokes.Commutator.Triangulation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Algebra
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -201,8 +201,8 @@ example : 0 < PreparedSurfaceCoercivity.energyRefinementIndex 64 1 0 := by
     0 (PreparedSurfaceCoercivity.energyRefinementIndex 64 1 0) le_rfl
   rw [zeroIndex] at accurate
   have initialLower : (1 / 2 : Fraction.Rational) <=
-      Geometric.Basic.quarterRadius 64 0 := by
-    rw [Geometric.Basic.quarterRadius, pow_zero,
+      quarterRadius 64 0 := by
+    rw [quarterRadius, pow_zero,
       Fraction.Field.div_eq_mul_inv_direct 64 1,
       show (1 : Fraction.Rational)⁻¹ = 1 by decide, mul_one]
     exact (show (1 / 2 : Fraction.Rational) <= 1 by decide).trans
@@ -211,7 +211,7 @@ example : 0 < PreparedSurfaceCoercivity.energyRefinementIndex 64 1 0 := by
 
 /-- The selected finite refinement stage makes the original geometric error strictly less than half the retained lower
 margin. -/
-example : Geometric.Basic.quarterRadius 64 (PreparedSurfaceCoercivity.energyRefinementIndex 64 1 0) <
+example : quarterRadius 64 (PreparedSurfaceCoercivity.energyRefinementIndex 64 1 0) <
     (1 / 2 : Fraction.Rational) :=
   PreparedSurfaceCoercivity.error_lt_half_at_energyRefinement
     (Fraction.Cast.Order.natCast_pos_direct (n := 64) (by decide)).le

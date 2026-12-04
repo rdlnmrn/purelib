@@ -3,7 +3,6 @@ module
 import Purelib.Polynomial.Dense.Companion.Algebra
 import Purelib.Algebra.Monogenic.Coordinates.Bounds
 import Purelib.Algebra.Monogenic.Coordinates.Multiplication
-import Purelib.Algebra.Monogenic.Coordinates.Reading
 import Purelib.Algebra.Monogenic.Coordinates.Reading.Request
 import Purelib.Algebra.Monogenic.Coordinates.Reading.Observation
 import Purelib.Algebra.Monogenic.Cyclic.Weights

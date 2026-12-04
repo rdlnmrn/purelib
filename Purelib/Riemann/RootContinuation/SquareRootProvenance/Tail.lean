@@ -7,7 +7,6 @@ public import Purelib.Approximation.Gaussian.Geometric.Enclosure
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.Ring
 
 /-! # Actual bounded native tails from an original named square identity
 

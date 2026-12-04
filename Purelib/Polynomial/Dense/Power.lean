@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Algebra.NatCast
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring

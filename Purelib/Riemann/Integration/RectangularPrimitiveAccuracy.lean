@@ -7,7 +7,7 @@ import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
 public import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -27,6 +27,8 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -53,7 +55,6 @@ open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
 open Purelib.Riemann.Integration.RectangularRefinementSigns (SheetCache)
 open Purelib.Riemann.Normalization.InverseModelEdgeTransition (line_one)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
 
 open Purelib.Approximation.Rational in
 set_option genInjectivity false in
@@ -148,7 +149,7 @@ open Purelib.Approximation.Rational in
 theorem edgeBound_nonnegative (request : GridPrimitiveAccuracy bounds columns target pairs) :
     0 ≤ request.edgeBound := by
   rw [request.edgeBound_eq]
-  exact Geometric.Basic.quarterRadius_nonneg
+  exact quarterRadius_nonneg
     ((edgeScale_nonneg bounds pairs).trans_eq request.edgeScale_eq.symm) request.index
 
 open Purelib.Data.Rat in
@@ -173,7 +174,7 @@ private theorem local_scale_le (request : GridPrimitiveAccuracy bounds columns t
     (inside : 0 ≤ parameter ∧ parameter ≤ 1) :
     12 * (left + right) * bounds.weight pairs * length * parameter ^ 2 ≤ request.edgeBound :=
       by
-  have residualNonnegative := Geometric.Basic.quarterRadius_nonneg (by decide +kernel : (0 : Coordinate) ≤ 1 / 256)
+  have residualNonnegative := quarterRadius_nonneg (by decide +kernel : (0 : Coordinate) ≤ 1 / 256)
     request.index
   have productNonnegative := product_nonnegative bounds pairs
   have squared := Arithmetic.pow_le_pow_direct inside.1 inside.2 2
@@ -415,7 +416,6 @@ open Purelib.Riemann.Integration
 open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds)
 open Purelib.Riemann.Normalization.InverseRootPolynomial
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 variable {polynomial numerator : Polynomial} {ambient : Box} {clearance : RegionClearance polynomial ambient}
     {bounds : PrimitiveOverlapBounds clearance numerator} {columns pairs : Nat} {target : Coordinate}
@@ -440,9 +440,9 @@ theorem scale_nonnegative (request : GridPrimitiveAccuracy bounds columns target
 The global bound and scale use the same retained grid index. Their defining
 scalar equations identify the original quarter-radius decay exactly. -/
 theorem globalBound_eq_quarter (request : GridPrimitiveAccuracy bounds columns target pairs) :
-    request.globalBound = Geometric.Basic.quarterRadius request.scale request.index := by
+    request.globalBound = quarterRadius request.scale request.index := by
   rw [request.globalBound_eq, request.edgeBound_eq, request.scale_eq]
-  simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+  simp only [quarterRadius_eq_mul_pow]
   ring1
 
 /-- Raise a grid accuracy request to the maximum of its original index and the supplied minimum.
@@ -456,14 +456,37 @@ certificates. -/
   { edgeScale := request.edgeScale, edgeScale_eq := request.edgeScale_eq
     scale := request.scale, scale_eq := request.scale_eq
     index := index
-    edgeBound := Geometric.Basic.quarterRadius request.edgeScale index, edgeBound_eq := rfl
-    globalBound := Geometric.Basic.quarterRadius request.scale index
-    globalBound_eq := by rw [request.scale_eq]; simp only [Geometric.Basic.quarterRadius_eq_mul_pow]; ring1
+    edgeBound := quarterRadius request.edgeScale index, edgeBound_eq := rfl
+    globalBound := quarterRadius request.scale index
+    globalBound_eq := by rw [request.scale_eq]; simp only [quarterRadius_eq_mul_pow]; ring1
     accurate := (quarterRadius_antitone
       (scale_nonnegative request)
       (Data.Nat.Order.le_max_right _ _)).trans_lt
       ((globalBound_eq_quarter
         request).symm.trans_lt request.accurate) }
+
+/-- Read the intrinsic gluing charge at the stage of an existing numerical bank.
+
+The supplied stage is retained exactly. The displayed positive allowance
+is one greater than its computed bound, so no new accuracy search or
+refinement of the existing bank is needed.
+-/
+@[expose] def readAtStage (bounds : PrimitiveOverlapBounds clearance numerator) (columns index : Nat)
+    (pairs : optParam Nat 0) :
+    (allowance : Coordinate) × {request : GridPrimitiveAccuracy bounds columns allowance pairs //
+      request.index = index} :=
+  let edgeScale := 24 * (1 / 256) * bounds.weight pairs * ambient.diagonalSq
+  let factor := 8 * Budget.Aggregate.countCoordinate columns ^ 2 + 2
+  have factorEq : factor = 8 * (columns : Coordinate) ^ 2 + 2 := by
+    dsimp only [factor]
+    rw [Budget.Aggregate.countCoordinate_eq]
+  let edgeBound := quarterRadius edgeScale index
+  let globalBound := factor * edgeBound
+  have accurate : globalBound < globalBound + 1 := by
+    have later := Arithmetic.add_lt_add_left_direct (by decide : (0 : Coordinate) < 1) globalBound
+    exact (by ring1 : globalBound = globalBound + 0).trans_lt later
+  ⟨globalBound + 1, ⟨⟨edgeScale, rfl, factor * edgeScale, congrArg (· * edgeScale) factorEq, index, edgeBound, rfl,
+    globalBound, congrArg (· * edgeBound) factorEq, accurate⟩, rfl⟩⟩
 
 /-- The raised grid accuracy index is at least the requested minimum. -/
 theorem atLeast_index_ge (request : GridPrimitiveAccuracy bounds columns target pairs) (minimum :
@@ -473,7 +496,6 @@ theorem atLeast_index_ge (request : GridPrimitiveAccuracy bounds columns target 
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Polynomial Box Coordinate)
 open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 /-- Equal retained indices give the same global bound on the same clearance, numerator bounds and column count.
 

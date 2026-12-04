@@ -6,7 +6,7 @@ import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
 public import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -18,10 +18,9 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
-import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 public section
 

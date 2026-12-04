@@ -5,7 +5,6 @@ public import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.Geometry.Rational.Box.Neighborhood
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -13,7 +12,6 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-!

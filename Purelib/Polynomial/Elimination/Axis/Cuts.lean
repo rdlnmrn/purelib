@@ -1,8 +1,6 @@
 module
 public import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Dimensions

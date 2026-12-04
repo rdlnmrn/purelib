@@ -5,10 +5,8 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Field
 public import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Norm.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic (Canonical)

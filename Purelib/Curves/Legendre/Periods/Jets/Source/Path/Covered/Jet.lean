@@ -6,7 +6,6 @@ import Purelib.Curves.Legendre.Periods.Jets.Basic
 public import Purelib.Curves.Legendre.Periods.Jets.Connection
 public import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Curves.Legendre.Periods.Jets.Source.Endpoint.Bank
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic

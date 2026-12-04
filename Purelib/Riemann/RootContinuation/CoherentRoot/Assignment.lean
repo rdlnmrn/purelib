@@ -7,10 +7,8 @@ import Purelib.Riemann.RootContinuation.CoherentRoot.Family
 public import Purelib.RootIsolation.Residual.Global.Assignment
 public import Purelib.Approximation.Gaussian.Sequence.Selection
 import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-!

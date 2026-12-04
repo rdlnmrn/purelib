@@ -1,10 +1,8 @@
 module
 public import Purelib.Approximation.Rat.Logarithm.Horner.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 
 open Purelib.Data.Gaussian.Basic (Canonical)

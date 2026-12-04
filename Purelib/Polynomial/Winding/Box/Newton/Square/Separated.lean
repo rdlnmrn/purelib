@@ -17,7 +17,6 @@ import Purelib.Polynomial.Winding.Box.Rouche
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -36,7 +35,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free Newton winding transfer

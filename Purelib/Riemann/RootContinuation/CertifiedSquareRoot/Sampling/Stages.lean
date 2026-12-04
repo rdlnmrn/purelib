@@ -6,6 +6,7 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Nat.Order
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Original root observations after retained comparison stages
 
 An additional stage floor is combined with the existing radius minimum
@@ -135,7 +136,7 @@ theorem allowance_lt_after (value : CoherentNamed) (target : Fraction.Rational) 
   have minimum := Geometric.Search.firstQuarterBelow_accurate 1 (by decide +kernel) 0
     (value.coherent.accuracyRequest target) (value.coherent.accuracyRequest_pos positive)
   apply value.coherent.stateAt_allowance_lt value.name.state index target positive
-  exact (Geometric.Basic.quarterRadius_antitone
+  exact (quarterRadius_antitone
     (by decide +kernel : (0 : Fraction.Rational) ≤ 1) after).trans_lt minimum
 
 end Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling

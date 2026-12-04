@@ -14,7 +14,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
 public import Purelib.Topology.Mesh.RetracingWords
 public import Purelib.Riemann.Meshes.GridLiftedFaces

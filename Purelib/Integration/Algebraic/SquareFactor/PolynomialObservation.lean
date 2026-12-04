@@ -218,6 +218,16 @@ the original differential, segment, sheet and coordinate-domain evidence. -/
     recorded := compared.comparison.rightRecorded
     contract := compared.comparison.right_contract }
 
+/-- The left observation view retains the comparison's exact recorded receipt. -/
+theorem leftObservation_recorded
+    (compared : Comparison polynomial differential segment sheet domain left right query count) :
+    compared.leftObservation.recorded = compared.comparison.leftRecorded := (rfl)
+
+/-- The right observation view retains the comparison's exact recorded receipt. -/
+theorem rightObservation_recorded
+    (compared : Comparison polynomial differential segment sheet domain left right query count) :
+    compared.rightObservation.recorded = compared.comparison.rightRecorded := (rfl)
+
 end Comparison
 
 open Purelib.Curves.Hyperelliptic.Differentials

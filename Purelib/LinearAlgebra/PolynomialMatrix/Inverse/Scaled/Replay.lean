@@ -10,7 +10,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Block
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic
-import Purelib.Polynomial.Dense.Multiplication
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra.Field

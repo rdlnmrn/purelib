@@ -5,8 +5,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Int.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -127,8 +125,8 @@ private theorem indicator_mul (target
     _ = FiniteSum.Fin.sumFin (fun index => if index = target then coefficient * values index else 0) := by
       apply FiniteSum.Fin.sumFin_congr; intro index
       by_cases equal : index = target
-      · rw [if_pos equal, if_pos equal]
-      · rw [if_neg equal, if_neg equal, zero_mul]
+      · rw [ite_eq_left equal, ite_eq_left equal]
+      · rw [ite_eq_right equal, ite_eq_right equal, zero_mul]
     _ = _ := FiniteSum.Fin.sumFin_ite_eq target _
 
 /-- The weighted sum of one shear-basis row is its explicit two-pivot update. -/

@@ -176,6 +176,48 @@ private def negativeTwoThirds : Rational :=
 private def negativeThreeHalves : Rational :=
   ⟨-3, 2, by decide, ⟨⟨1, -1, by decide⟩⟩⟩
 
+/-- The canonical rational power field retains the original structural power value. -/
+theorem power_field (value : Rational) (exponent : Nat) :
+    value ^ exponent = npowRec exponent value := rfl
+
+/-- Natural scalar multiplication retains the original structural scalar value. -/
+theorem natural_scalar_field (count : Nat) (value : Rational) :
+    count • value = nsmulRec count value := rfl
+
+/-- Integer scalar multiplication retains the original natural recursion and sign branch. -/
+theorem integer_scalar_field (count : Int) (value : Rational) :
+    count • value = zsmulRec nsmulRec count value := rfl
+
+/-- The original rational power field multiplies the retained prefix on the right. -/
+theorem power_successor (value : Rational) (exponent : Nat) :
+    value ^ (exponent + 1) = value ^ exponent * value := rfl
+
+/-- Natural scalar multiplication adds the original scalar after the retained prefix. -/
+theorem natural_scalar_successor (count : Nat) (value : Rational) :
+    (count + 1) • value = count • value + value := rfl
+
+/-- Check complete rational outputs of the power and scalar fields.
+
+The table covers zero and successor inputs, positive and negative bases,
+and the integer sign branch through the original public operations. -/
+def structuralOperationsPassed : Bool :=
+  let twoThirds : Rational :=
+    ⟨2, 3, by decide, ⟨⟨-1, 1, by decide⟩⟩⟩
+  let negativeTwoThirds : Rational :=
+    ⟨-2, 3, by decide, ⟨⟨-1, 1, by decide⟩⟩⟩
+  decide ((twoThirds ^ 0) = (1 : Rational)) &&
+    decide ((twoThirds ^ 1) = twoThirds) &&
+    decide ((twoThirds ^ 8).num = 256 ∧ (twoThirds ^ 8).den = 6561) &&
+    decide ((negativeTwoThirds ^ 3).num = -8 ∧ (negativeTwoThirds ^ 3).den = 27) &&
+    decide (((0 : Nat) • twoThirds) = (0 : Rational)) &&
+    decide (((1 : Nat) • twoThirds) = twoThirds) &&
+    decide (((7 : Nat) • twoThirds).num = 14 ∧ ((7 : Nat) • twoThirds).den = 3) &&
+    decide (((-7 : Int) • twoThirds).num = -14 ∧ ((-7 : Int) • twoThirds).den = 3)
+
+/-- Kernel evaluation checks the original power and scalar field outputs. -/
+theorem regression_structural_operations : structuralOperationsPassed = true := by
+  decide
+
 /-- Kernel evaluation adds one thirtieth and one forty-second to two thirty-fifths. -/
 theorem regression_shared_denominator_addition :
     let oneThirtieth : Rational :=
@@ -267,7 +309,7 @@ def compiledRegressionPassed : Bool :=
     ⟨-2, 3, by decide, ⟨⟨-1, 1, by decide⟩⟩⟩
   let negativeThreeHalves : Rational :=
     ⟨-3, 2, by decide, ⟨⟨1, -1, by decide⟩⟩⟩
-  denominatorOneArithmeticPassed &&
+  structuralOperationsPassed && denominatorOneArithmeticPassed &&
     (match Presentation.compare half twoQuarters with
       | .isTrue _ => true
       | .isFalse _ => false) &&

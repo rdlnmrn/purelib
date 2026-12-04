@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction
@@ -8,7 +7,6 @@ public import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
-section
 section
 @[expose] public section
 
@@ -67,23 +65,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite uniform-integrability tail budgets
-
-The absolute tail of one rational observable is an executable threshold event
-and an exact rational integral.  A second-moment bound controls this tail by
-`poweredL2 / threshold`.  A displayed finite family with one common
-second-moment ceiling therefore has one uniform rational tail budget.
-
-This retains the quantitative finite content used in uniform-integrability
-arguments without quantifying over an infinite family or taking a limit as
-the threshold tends to infinity.
--/
 
 namespace Purelib.Measure
 namespace Distribution

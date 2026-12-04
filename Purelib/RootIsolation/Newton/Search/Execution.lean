@@ -5,7 +5,6 @@ import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 import Purelib.Approximation.Gaussian.Grid.Box
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Dense.Derivative
 import Purelib.RootIsolation.Newton.Search.Center.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -140,7 +139,7 @@ attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
                       elimination current epsilon center clearances with
                     | some value => some value
                     | none => if derivative = 0 then none else _) = none
-                  rw [checked, if_pos zero]) (.zeroDerivative history center rfl checked zero)
+                  rw [checked, ite_eq_left zero]) (.zeroDerivative history center rfl checked zero)
                   ⟨remaining, bits, proposal, inspected, rfl, history, rfl, checked⟩
             exact ⟨finished, [.stationary bits proposal center derivative], .stationary rfl checked rfl zero⟩
           else if exhausted : remaining = 0 then
@@ -150,7 +149,7 @@ attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
                 change (match Center.Basic.checkCenter elimination current epsilon center clearances with
                   | some value => some value
                   | none => if derivative = 0 then none else _) = none
-                rw [checked, if_neg zero, exhausted, Iteration.search_zero])
+                rw [checked, ite_eq_right zero, exhausted, Iteration.search_zero])
                 (.exhausted (exhausted ▸ Prefix.step history center _ rfl checked zero rfl))
                 ⟨bits + 2, Gaussian.Basic.value (Dense.Gaussian.Newton.Basic.newtonCenter p center),
                   exhausted ▸ Prefix.step history center _ rfl checked zero rfl⟩
@@ -164,7 +163,7 @@ attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
                 change (match Center.Basic.checkCenter elimination current epsilon center clearances with
                   | some value => some value
                   | none => if derivative = 0 then none else _) = _
-                rw [checked, if_neg zero])
+                rw [checked, ite_eq_right zero])
             exact ⟨tail.finished, .rejected bits proposal center derivative next :: tail.steps,
               .rejected (by omega0) rfl checked rfl zero rfl tail.execution⟩
 termination_by structural remaining _ _ _ _ _ _ => remaining

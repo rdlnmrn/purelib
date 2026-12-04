@@ -5,7 +5,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.Algebra.Group.Negation
 import Purelib.Data.Nat.Order
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -51,16 +50,6 @@ end Purelib.Geometry
 
 end
 
-section
-/-!
-# Divine Proportions, Chapter 5 quad-triple exercises
-
-The exercises below are direct finite polynomial consequences of
-Archimedes' function.  Exercise 5.11 exposes the same distinct-centre premise
-missing from the source's earlier quadratic-compatibility claim; no root is
-selected in the degenerate case.
--/
-
 @[expose] public section
 
 namespace Purelib.LinearAlgebra.Coordinates3.Matrix
@@ -78,18 +67,8 @@ end Purelib.LinearAlgebra.Coordinates3.Matrix
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 8: bordered-tridiagonal determinants
-
-The determinant family in Exercise 8.8 is evaluated by its finite continuant
-and last-column cofactor expansion.  The first four literal determinants from
-the source are also checked independently.
--/
 
 namespace Purelib.LinearAlgebra.Coordinates3.Matrix
 
@@ -106,15 +85,6 @@ end
 
 section
 public section
-
-/-!
-# Explicit finite three-by-three matrices
-
-The rotation paper uses only three-by-three matrices.  This module stores all
-nine entries directly and implements the required operations by fixed
-coordinate formulas, avoiding generic dimension, basis, and finite-cardinality
-machinery.
--/
 
 namespace Purelib.LinearAlgebra.Coordinates3
 
@@ -846,7 +816,6 @@ end Purelib.LinearAlgebra.Coordinates3
 
 end
 
-section
 public section
 namespace Purelib.LinearAlgebra.Coordinates3.Matrix3
 
@@ -859,8 +828,6 @@ public theorem zero_scale_add_identity (matrix : Matrix3 K) :
   ext <;> unfold add scale identity <;> ring1
 
 end Purelib.LinearAlgebra.Coordinates3.Matrix3
-end
-
 end
 
 section

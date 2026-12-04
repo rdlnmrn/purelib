@@ -5,10 +5,8 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 public import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Gaussian.Process.Addition
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Rat.Bounds.Quarter
-import Purelib.Data.Nat.Subtraction
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 public import Purelib.RootIsolation.FTA.Positive.Input
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
@@ -23,6 +21,7 @@ import Purelib.Algebra.Ring.Normalization
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Polynomial equations at the original coherent root channel
 
@@ -382,7 +381,7 @@ no root refinement or new sample sequence is constructed.
     intro earlier later order
     have close := certificate.approximation.later_close order
     have radius : certificate.approximation.radiusSq earlier =
-        Geometric.Basic.quarterRadius (scale track) earlier := by
+        quarterRadius (scale track) earlier := by
       rewrite [certificate.approximation_eq]
       rfl
     rewrite [radius] at close
@@ -475,7 +474,7 @@ def factor_zero {polynomial : GaussianPolynomial} {ambient : Box}
   have scaleNonnegative : 0 ≤ scale := Order.Arithmetic.mul_nonneg_direct
     nonnegative (residualScale_nonneg polynomial ambient track)
   have residual : ∀ index, normSq (evaluated.sample index - 0) ≤
-      Geometric.Basic.quarterRadius scale index := by
+      quarterRadius scale index := by
     intro index
     change normSq (source.eval (certificate.approximation.sample index) - 0) ≤ _
     rewrite [Normalization.sub_zero, identity (certificate.approximation.sample index)]
@@ -488,10 +487,10 @@ def factor_zero {polynomial : GaussianPolynomial} {ambient : Box}
           normSq (polynomial.eval (certificate.approximation.sample index)) * cofactorBound :=
         Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (bounded index)
           (Purelib.Data.Gaussian.Norm.Basic.normSq_nonneg _)
-      _ ≤ Geometric.Basic.quarterRadius (residualScale polynomial ambient track) index * cofactorBound :=
+      _ ≤ quarterRadius (residualScale polynomial ambient track) index * cofactorBound :=
         Order.Arithmetic.mul_le_mul_of_nonneg_right_direct rootBound nonnegative
-      _ = Geometric.Basic.quarterRadius scale index := by
-        rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      _ = quarterRadius scale index := by
+        rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
         dsimp only [scale]
         ring1
   let zero := Sequence.Equivalence.equivalent_constant evaluated 0 scale scaleNonnegative residual

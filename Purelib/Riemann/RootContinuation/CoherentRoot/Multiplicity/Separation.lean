@@ -381,7 +381,7 @@ def pairBoundFromFactorsWithStates {m : Type → Type} [Monad m] {entries : List
     have original : actual.val =
         roots.pairBoundFromFactors factorPairs firstFactor secondFactor firstRoot secondRoot := by
       dsimp only [pairBoundFromFactors]
-      rewrite [dif_neg equal]
+      rewrite [dite_eq_right equal]
       exact actual.property
     return ⟨actual.val, original⟩
 

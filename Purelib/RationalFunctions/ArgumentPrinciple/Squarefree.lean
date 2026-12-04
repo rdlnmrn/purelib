@@ -9,7 +9,6 @@ import Purelib.RationalFunctions.Winding.Box.Basic
 public import Purelib.RootIsolation.Squarefree.Observation.Certified
 public import Purelib.RootIsolation.Squarefree.Observation.Separation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RationalFunctions.Bounds.Outer.Box
 public import Purelib.RationalFunctions.Winding.Box.Outer
 public import Purelib.RationalFunctions.Reduction.Coprime

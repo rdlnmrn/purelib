@@ -66,7 +66,7 @@ variable {start finish : Canonical} {path : SafePath start finish}
   | _, _, .cons _ _ rest, _, prepared => value (path := rest) prepared.2
 
 /-- Transport a whole path cache along exact equality of its initial vector. -/
-def castInitial {otherInitial : Vec Canonical 2} (same : initial = otherInitial)
+@[expose] def castInitial {otherInitial : Vec Canonical 2} (same : initial = otherInitial)
     (prepared : path.ConnectionPreparation refinement positive initial) :
     path.ConnectionPreparation refinement positive otherInitial := by
   cases same
@@ -171,7 +171,7 @@ The suffix starts at the actual cached prefix endpoint. The empty prefix
 only transports that same whole suffix cache along its certified initial
 equality. No original interval selector or Euler executor is invoked.
 -/
-def append {refinement : Nat} {positive : 0 < refinement} :
+@[expose] def append {refinement : Nat} {positive : 0 < refinement} :
     {first junction last : Canonical} → {firstPath : SafePath first junction} →
     {suffix : SafePath junction last} → {initial : Vec Canonical 2} →
     (prepared : firstPath.ConnectionPreparation refinement positive initial) →

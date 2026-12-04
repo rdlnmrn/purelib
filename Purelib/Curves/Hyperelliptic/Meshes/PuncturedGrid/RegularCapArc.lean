@@ -38,7 +38,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularPathRequest

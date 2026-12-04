@@ -102,29 +102,25 @@ public theorem endpointVariation_eq {interval : Data.Rat.Interval.Bounds} {p :
     Variation.Sturm.endpointVariation2 (p :: tail) interval.lower =
       Variation.Sturm.endpointVariation2 (p :: tail) interval.upper := by
   induction certificate with
-  | single => rfl
+  | single => rw [Variation.Sturm.endpointVariation2_singleton,
+      Variation.Sturm.endpointVariation2_singleton]
   | @stable p q tail headStable rest inductionHypothesis =>
       have headSign := Data.Rat.Sign.Basic.sign_eq_of_mul_pos headStable.endpoint_stable
       have nextSign := rest.headEndpointSign_eq
-      change Data.Rat.Sign.Jump.signJump (p.eval interval.lower) (q.eval interval.lower) +
-          Variation.Sturm.endpointVariation2 (q :: tail) interval.lower =
-        Data.Rat.Sign.Jump.signJump (p.eval interval.upper) (q.eval interval.upper) +
-          Variation.Sturm.endpointVariation2 (q :: tail) interval.upper
+      rw [Variation.Sturm.endpointVariation2_cons_cons p q tail interval.lower,
+        Variation.Sturm.endpointVariation2_cons_cons p q tail interval.upper]
       rw [Data.Rat.Sign.Jump.signJump_congr headSign nextSign, inductionHypothesis]
   | @event p q r tail nextEq step rest inductionHypothesis =>
       subst r
       have localCancellation := step.endpoint_cancellation
-      change
-        Data.Rat.Sign.Jump.signJump (p.eval interval.lower) (q.eval interval.lower) +
-            (Data.Rat.Sign.Jump.signJump (q.eval interval.lower)
-                ((-((Basic.DensePolynomial.divMod p q).remainder)).eval interval.lower) +
-              Variation.Sturm.endpointVariation2
-                ((-((Basic.DensePolynomial.divMod p q).remainder)) :: tail) interval.lower) =
-          Data.Rat.Sign.Jump.signJump (p.eval interval.upper) (q.eval interval.upper) +
-            (Data.Rat.Sign.Jump.signJump (q.eval interval.upper)
-                ((-((Basic.DensePolynomial.divMod p q).remainder)).eval interval.upper) +
-              Variation.Sturm.endpointVariation2
-                ((-((Basic.DensePolynomial.divMod p q).remainder)) :: tail) interval.upper)
+      rw [Variation.Sturm.endpointVariation2_cons_cons p q
+          ((-((Basic.DensePolynomial.divMod p q).remainder)) :: tail) interval.lower,
+        Variation.Sturm.endpointVariation2_cons_cons q
+          (-((Basic.DensePolynomial.divMod p q).remainder)) tail interval.lower,
+        Variation.Sturm.endpointVariation2_cons_cons p q
+          ((-((Basic.DensePolynomial.divMod p q).remainder)) :: tail) interval.upper,
+        Variation.Sturm.endpointVariation2_cons_cons q
+          (-((Basic.DensePolynomial.divMod p q).remainder)) tail interval.upper]
       rw [← Nat.add_assoc, ← Nat.add_assoc, localCancellation,
         inductionHypothesis]
 

@@ -6,7 +6,6 @@ import Purelib.Approximation.Rational.Grid.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Geometry.Rational.Box.Band.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Fraction.NaturalDenominator
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

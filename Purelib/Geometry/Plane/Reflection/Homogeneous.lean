@@ -5,13 +5,11 @@ public import Purelib.Geometry.Plane.Reflection.Line
 import Purelib.Geometry.Plane.Reflection.Point
 public import Purelib.Geometry.Projective.Plane.AffineChart
 import Purelib.LinearAlgebra.Coordinates3.Vector
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 

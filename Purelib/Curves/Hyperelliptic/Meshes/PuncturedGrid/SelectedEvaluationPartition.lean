@@ -15,19 +15,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedBoundaryDecomposition
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedBoundaryDecomposition -- shake: keep
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -145,7 +142,8 @@ private theorem side_sum (keep : Fin faces.regulars.length → Bool)
       SelectedSides.value (keep p) (values .bottom p + values .right p - values .top p - values .left p) =
         SelectedSides.value (keep p) (values .right p) - SelectedSides.value (keep p) (values .left p) -
           (SelectedSides.value (keep p) (values .top p) - SelectedSides.value (keep p) (values .bottom p)) := by
-    cases keep p <;> simp only [SelectedSides.value, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true),
+    cases keep p <;> simp only [SelectedSides.value, ite_eq_right (by decide : ¬ false = true),
+      ite_eq_left (Eq.refl true),
       -eq_self, -iff_self] <;> ring1
   unfold SelectedEvaluationPartition.perimeterEvaluation
   rw [FiniteSum.Fin.sumFin_congr pointwise]
@@ -214,13 +212,13 @@ private theorem pairSum_bound (keep : Fin faces.regulars.length → Bool)
             first - values side.opposite last) else 0) ≤ allowance := by
     by_cases matching : side.Matches (faces.regulars[first.val]'first.isLt).cell.box
       (faces.regulars[last.val]'last.isLt).cell.box
-    · rw [if_pos matching]
+    · rw [ite_eq_left matching]
       cases keep first && keep last with
       | true => exact bounded first last matching
       | false =>
-          simpa only [SelectedSides.value, if_neg (by decide : ¬ false = true), if_pos (Eq.refl true),
+          simpa only [SelectedSides.value, ite_eq_right (by decide : ¬ false = true), ite_eq_left (Eq.refl true),
             Basic.normSq_zero, -eq_self, -iff_self] using nonnegative
-    · rw [if_neg matching]
+    · rw [ite_eq_right matching]
       exact nonnegative
   have rows (first : Fin faces.regulars.length) :=
     Indexed.normSq_sumFin_le _ allowance (pointwise first)

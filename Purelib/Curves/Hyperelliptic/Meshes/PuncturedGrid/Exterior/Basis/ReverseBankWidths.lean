@@ -30,13 +30,11 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalParameterReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ReverseMatchedWidths
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -53,7 +51,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -200,7 +197,7 @@ open Purelib.Integration.Path.Dyadic in
 theorem horizontalPieces_reverseSourceWidth : (fragment).reverseSourceWidth ≤ (1 / 2 :
   Coordinate)^depth := by
   dsimp only [PhysicalBanks.horizontalPieces, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.horizontalFragment_reverseSourceWidth _ _ _ sourceFirst sourceLast budget owners later original
 
 end Horizontal
@@ -246,7 +243,7 @@ open Purelib.Integration.Path.Dyadic in
 theorem verticalPieces_reverseSourceWidth : (fragment).reverseSourceWidth ≤ (1 / 2 :
   Coordinate)^depth := by
   dsimp only [PhysicalBanks.verticalPieces, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.verticalFragment_reverseSourceWidth _ _ _ sourceFirst sourceLast budget owners later original
 
 end Vertical
@@ -290,7 +287,7 @@ open Purelib.Integration.Path.Dyadic in
 /-- The cached horizontal owner junction retains zero source width under reversal. -/
 theorem horizontalJunctions_reverseSourceWidth : (fragment).reverseSourceWidth ≤ 0 := by
   dsimp only [PhysicalBanks.horizontalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   apply SourceSampleResampling.meshWidth_le _ false le_rfl
   intro edge
   exact (sub_self (blocks.get (Fin.cast left.boundaryColumns_eq column.castSucc)).lastParameter).le
@@ -336,7 +333,7 @@ open Purelib.Integration.Path.Dyadic in
 /-- The cached vertical owner junction retains zero source width under reversal. -/
 theorem verticalJunctions_reverseSourceWidth : (fragment).reverseSourceWidth ≤ 0 := by
   dsimp only [PhysicalBanks.verticalJunctions, -eq_self, -iff_self]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   apply SourceSampleResampling.meshWidth_le _ false le_rfl
   intro edge
   exact (sub_self (blocks.get (Fin.cast left.boundaryRows_eq row.castSucc)).lastParameter).le

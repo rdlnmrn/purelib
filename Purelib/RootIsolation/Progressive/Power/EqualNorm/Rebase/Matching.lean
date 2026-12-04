@@ -13,7 +13,6 @@ import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.RootIsolation.Exact.Basic
 import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.RootIsolation.Exact.Ownership.Injective
-import Purelib.RootIsolation.Exact.Ownership.Prepare
 import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Owner.Family.FTA
 import Purelib.RootIsolation.Power.Isolation
@@ -22,7 +21,6 @@ import Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
 public import Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
 import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic

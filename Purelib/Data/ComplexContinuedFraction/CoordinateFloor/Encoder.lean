@@ -14,13 +14,10 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Embedding
-import Mathlib.Tactic.Ring
 import Purelib.Data.Gaussian.Constants
 public import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 public import Mathlib.Tactic.NormNum.Result
 import Purelib.Tactic.Ring
 public import Purelib.Data.ComplexContinuedFraction.CoordinateFloor.Contraction.Table

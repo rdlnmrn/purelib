@@ -34,7 +34,7 @@ import Purelib.Measure.CCL.Prefix.Deviation.Enclosure
 import Purelib.Measure.CCL.Prefix.Distribution
 import Purelib.Measure.CCL.Prefix.Enclosure
 import Purelib.Measure.CCL.Prefix.EssentialMaximum
-import Purelib.Measure.CCL.Prefix.Interval.Basic
+import Purelib.Measure.CCL.Prefix.Interval
 import Purelib.Measure.CCL.Prefix.Lp.Enclosure
 import Purelib.Measure.CCL.Prefix.Process.Variance.Data
 import Purelib.Measure.CCL.Prefix.Profile

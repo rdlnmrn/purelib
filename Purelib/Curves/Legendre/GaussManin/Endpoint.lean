@@ -8,7 +8,6 @@ public import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.LinearAlgebra.Matrix.Integral.Transpose
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication

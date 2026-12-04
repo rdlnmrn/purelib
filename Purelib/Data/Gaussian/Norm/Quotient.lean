@@ -15,7 +15,7 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-@[expose] public section
+public section
 
 /-!
 # Constructive finite variation bounds for powers and quotients
@@ -162,16 +162,7 @@ end Purelib.Data.Gaussian.Norm.Quotient.ApproximationQuotientVariation
 
 end
 
-@[expose] public section
-
-/-!
-# Riemann compatibility facade for finite quotient variation
-
-The constructive Gaussian-rational estimates now live in the arithmetic core,
-where progressive division can use them without importing the Riemann layer.
-These declarations preserve the established Riemann names for downstream
-modules without duplicating their proof bodies.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Norm.Quotient.IntegrationQuotientVariation
 

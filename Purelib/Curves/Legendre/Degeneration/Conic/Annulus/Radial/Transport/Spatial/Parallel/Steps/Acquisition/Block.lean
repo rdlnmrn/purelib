@@ -1,25 +1,26 @@
 module
-import Purelib.Riemann.Paths.ClearBoxPathWinding
+public import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Geometry.Rational.Box.Hull
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition.Comparison.Initial.Endpoint
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps
 public import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathClosure
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
+public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+public import Purelib.Riemann.RootContinuation.RootPathTransport
+public import Purelib.Riemann.RootContinuation.RootOwnerFrames
+public import Purelib.Riemann.Paths.PreparedPathTrace
+public import Purelib.Riemann.Paths.PreparedPathClosure
+public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.Tactic.QuotientFreeOmega
+public import Purelib.Riemann.Paths.OwnerLoopMonodromy
+public import Purelib.Riemann.Paths.OwnerTraceReadings
+public import Purelib.Riemann.Paths.OwnerTracePath
+public import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
+public import Purelib.Polynomial.Geometry.Grid.Winding
+public import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # One paid spatial block on an unchanged original-quarter query pair
 
 The exact original Geometry and target QueryCache are inputs. An original
@@ -64,7 +65,7 @@ operational comparison; it introduces no replacement root certificate.
 variable {current target : Endpoint} {reading : ReadingAt actual current}
 variable (queried : { retained : ReadingAt actual target // QueryCache actual target retained })
 variable {payment : (target.parameter - current.parameter) ^ 2 ≤
-  Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+  quarterRadius 1 7}
 variable (geometry : Geometry reading queried.val regular payment)
 variable (sourceOwner : OwnerAt site parameter unitQuarter positive current)
 variable (sourceAgreement : InitialAgreement current reading sourceOwner)
@@ -156,7 +157,7 @@ namespace Block
   ⟨anchor, budgets, factors, paid, compared, endpoint, following⟩
 
 /-- Construct one paid block from the original query pair and Geometry, retaining every complete factory result once. -/
-def build : Block queried geometry sourceOwner sourceAgreement :=
+@[expose] def build : Block queried geometry sourceOwner sourceAgreement :=
   let anchor := Parameter.Anchor.build reading.lift regular actual.data.bound
   let budgets := Factors.Budgets.build (source := reading) anchor
   let factors := Factors.Route.build budgets geometry
@@ -332,7 +333,7 @@ does not identify the paths or their integrals. The actual supplied start
 Owner remains separate from the old paid start; its stored comparison only
 joins their original names in the endpoint proof.
 -/
-def detourEquivalent
+@[expose] def detourEquivalent
     (reference : WindingOneLoop (Paths.polynomial parameter)
       (coordinate site parameter 2 unitQuarter positive current.parameter) ⊕
       WindingOneLoop (Paths.polynomial parameter) source.point)
@@ -354,14 +355,25 @@ def detourEquivalent
       (walk.val.castEndpoints source.point_eq.symm targetLines.point_eq.symm).path first.traced.finishOwner)
     (last : CoveredTracedPath returned.path middle.traced.finishOwner)
     (sourceEquivalent : NamedEquivalent (ownerName actualSource) (ownerName sourceOwner)) :
-    NamedEquivalent (ownerName last.traced.finishOwner) (ownerName block.finishOwner) := by
-  cases reference with
-  | inl reference =>
+    NamedEquivalent (ownerName last.traced.finishOwner) (ownerName block.finishOwner) :=
+  match reference with
+  | .inl reference => atOriginal reference
+  | .inr reference => atMoved reference
+where
+  /-- Compare at the original source using the retained nominal owner handoff. -/
+  atOriginal (reference : WindingOneLoop (Paths.polynomial parameter)
+      (coordinate site parameter 2 unitQuarter positive current.parameter)) :
+      NamedEquivalent (ownerName last.traced.finishOwner) (ownerName block.finishOwner) := by
     let physical := block.paid.covered.traced
-    let joined := (RootPathTransport.OwnerPath.join (Paths.polynomial parameter)
-      (coordinate site parameter 2 unitQuarter positive current.parameter) sourceOwner actualSource
-      sourceEquivalent.symm).append
-      (first.traced.trace.get.append (middle.traced.trace.get.append last.traced.trace.get))
+    let startingPoint := coordinate site parameter 2 unitQuarter positive current.parameter
+    let anchor := RootPathTransport.OwnerPath.join (Paths.polynomial parameter) startingPoint sourceOwner actualSource
+      sourceEquivalent.symm
+    let initial := first.traced.trace.get
+    let central := middle.traced.trace.get
+    let final := last.traced.trace.get
+    let tail := central.append final
+    let excursion := initial.append tail
+    let joined := anchor.append excursion
     have degreePositive : 0 < (Paths.polynomial parameter).natDegree := by
       rewrite [Paths.polynomial_natDegree]
       decide
@@ -383,19 +395,37 @@ def detourEquivalent
     have winding : PreparedPathWinding.ClearPath.rawWinding geometry.route.path =
         chainRaw (Paths.polynomial parameter)
           (coordinate site parameter 2 unitQuarter positive current.parameter) joined.vertices := by
-      dsimp only [joined]
-      rewrite [RootPathTransport.OwnerPath.append_winding, RootPathTransport.OwnerPath.join_winding,
-        Data.Int.Arithmetic.zero_add, RootPathTransport.OwnerPath.append_winding,
-        RootPathTransport.OwnerPath.append_winding,
-        TracedPath.winding_original first.traced,
-        TracedPath.winding_original middle.traced,
-        TracedPath.winding_original last.traced,
-        middleWinding, firstWinding, movedWinding, lastWinding, oldWinding]
-      omega0
+      let potential := ClearBoxPathWinding.ClearBoxPaths.windingPotential (Paths.polynomial parameter)
+        (box site parameter unitQuarter current.parameter regular)
+      have initialValue := (TracedPath.winding_original first.traced).trans firstWinding
+      have centralValue := ((TracedPath.winding_original middle.traced).trans middleWinding).trans movedWinding
+      have finalValue := (TracedPath.winding_original last.traced).trans lastWinding
+      have tailValue : chainRaw (Paths.polynomial parameter) source.point tail.vertices =
+          (potential targetLines.point - potential source.point) +
+            (potential (coordinate site parameter 2 unitQuarter positive target.parameter) -
+              potential targetLines.point) :=
+        (RootPathTransport.OwnerPath.append_winding central final).trans
+          (congrArg₂ (fun left right : Int => left + right) centralValue finalValue)
+      have excursionValue : chainRaw (Paths.polynomial parameter) startingPoint excursion.vertices =
+          (potential source.point - potential startingPoint) +
+            ((potential targetLines.point - potential source.point) +
+              (potential (coordinate site parameter 2 unitQuarter positive target.parameter) -
+                potential targetLines.point)) :=
+        (RootPathTransport.OwnerPath.append_winding initial tail).trans
+          (congrArg₂ (fun left right : Int => left + right) initialValue tailValue)
+      have anchorValue := RootPathTransport.OwnerPath.join_winding (Paths.polynomial parameter) startingPoint
+        sourceOwner actualSource sourceEquivalent.symm
+      have telescope (base first second finish : Int) :
+          0 + ((first - base) + ((second - first) + (finish - second))) = finish - base := by omega0
+      have joinedValue := (RootPathTransport.OwnerPath.append_winding anchor excursion).trans
+        (congrArg₂ (fun left right : Int => left + right) anchorValue excursionValue)
+      exact oldWinding.trans ((joinedValue.trans (telescope _ _ _ _)).symm)
     let frame := OwnerFrame.build block.finishOwner.parameterNonzero
     exact (ClearBoxRootTransport.TracedPath.equivalentOfOwnerPathSelections reference geometry.route.within
       physical joined frame (frame.select physical.finishOwner) (frame.select last.traced.finishOwner) winding).symm
-  | inr reference =>
+  /-- Compare at the moved source using the retained reverse-entry handoff. -/
+  atMoved (reference : WindingOneLoop (Paths.polynomial parameter) source.point) :
+      NamedEquivalent (ownerName last.traced.finishOwner) (ownerName block.finishOwner) := by
     let physical := block.paid.covered.traced
     let frame := OwnerFrame.build block.finishOwner.parameterNonzero
     let left := frame.select physical.finishOwner
@@ -405,11 +435,15 @@ def detourEquivalent
         (BranchCutLifts.ClearPath.reverse_withinAmbient entry.path entry.within) first.traced.finishOwner
       let returnedOwner := (ClearBoxRootTransport.TracedPath.reverseEquivalentFromFinish
         reference entry.within first.traced back).trans sourceEquivalent
-      let original := back.trace.get.append
-        ((RootPathTransport.OwnerPath.join (Paths.polynomial parameter)
-          (coordinate site parameter 2 unitQuarter positive current.parameter) back.finishOwner sourceOwner
-          returnedOwner).append physical.trace.get)
-      let moved := middle.traced.trace.get.append last.traced.trace.get
+      let originalPoint := coordinate site parameter 2 unitQuarter positive current.parameter
+      let finalPoint := coordinate site parameter 2 unitQuarter positive target.parameter
+      let anchor := RootPathTransport.OwnerPath.join (Paths.polynomial parameter) originalPoint
+        back.finishOwner sourceOwner returnedOwner
+      let paid := anchor.append physical.trace.get
+      let original := back.trace.get.append paid
+      let central := middle.traced.trace.get
+      let final := last.traced.trace.get
+      let moved := central.append final
       have degreePositive : 0 < (Paths.polynomial parameter).natDegree := by
         rewrite [Paths.polynomial_natDegree]
         decide
@@ -438,48 +472,32 @@ def detourEquivalent
         exact geometry.detourWalk_winding elimination clearances source targetLines grid sourceOn targetOn
       let potential := ClearBoxPathWinding.ClearBoxPaths.windingPotential (Paths.polynomial parameter)
         (box site parameter unitQuarter current.parameter regular)
-      let originalPoint := coordinate site parameter 2 unitQuarter positive current.parameter
-      let finalPoint := coordinate site parameter 2 unitQuarter positive target.parameter
       have originalWinding : PreparedPathWinding.ClearPath.rawWinding comparisonRoute.path =
           chainRaw (Paths.polynomial parameter) source.point original.vertices := by
-        dsimp only [original]
-        rewrite [RootPathTransport.OwnerPath.append_winding, RootPathTransport.OwnerPath.append_winding,
-          RootPathTransport.OwnerPath.join_winding,
-          TracedPath.winding_original back,
-          PreparedPathClosure.ClearPath.rawWinding_reverse,
-          TracedPath.winding_original physical]
-        have values : -PreparedPathWinding.ClearPath.rawWinding entry.path +
-            (0 + PreparedPathWinding.ClearPath.rawWinding geometry.route.path) =
-            -(potential source.point - potential originalPoint) +
-              (0 + (potential finalPoint - potential originalPoint)) :=
-          (congrArg (fun value : Int => -value +
-            (0 + PreparedPathWinding.ClearPath.rawWinding geometry.route.path)) firstWinding).trans
-            (congrArg (fun value : Int => -(potential source.point - potential originalPoint) + (0 + value))
-              oldWinding)
-        have scalar (first last moved : Int) : last - moved = -(moved - first) + (0 + (last - first)) := by
+        have reversedValue := ((TracedPath.winding_original back).trans
+          (PreparedPathClosure.ClearPath.rawWinding_reverse entry.path)).trans
+          (congrArg (fun value : Int => -value) firstWinding)
+        have anchorValue := RootPathTransport.OwnerPath.join_winding (Paths.polynomial parameter)
+          originalPoint back.finishOwner sourceOwner returnedOwner
+        have paidValue := (RootPathTransport.OwnerPath.append_winding anchor physical.trace.get).trans
+          (congrArg₂ (fun left right : Int => left + right) anchorValue
+            ((TracedPath.winding_original physical).trans oldWinding))
+        have complete := (RootPathTransport.OwnerPath.append_winding back.trace.get paid).trans
+          (congrArg₂ (fun left right : Int => left + right) reversedValue paidValue)
+        have scalar (first last moved : Int) : -(moved - first) + (0 + (last - first)) = last - moved := by
           omega0
         exact comparisonWinding.trans
-          ((scalar (potential originalPoint) (potential finalPoint) (potential source.point)).trans values.symm)
+          ((complete.trans (scalar (potential originalPoint) (potential finalPoint) (potential source.point))).symm)
       have movedValue : PreparedPathWinding.ClearPath.rawWinding comparisonRoute.path =
           chainRaw (Paths.polynomial parameter) source.point moved.vertices := by
-        dsimp only [moved]
-        rewrite [RootPathTransport.OwnerPath.append_winding,
-          TracedPath.winding_original middle.traced,
-          TracedPath.winding_original last.traced,
-          middleWinding]
-        have values : PreparedPathWinding.ClearPath.rawWinding
-              (geometry.detour elimination clearances source targetLines).path +
-            PreparedPathWinding.ClearPath.rawWinding returned.path =
-            (potential targetLines.point - potential source.point) +
-              (potential finalPoint - potential targetLines.point) :=
-          (congrArg (fun value : Int => value + PreparedPathWinding.ClearPath.rawWinding returned.path)
-            movedWinding).trans
-            (congrArg (fun value : Int => (potential targetLines.point - potential source.point) + value)
-              lastWinding)
-        have scalar (first middle last : Int) : last - first = (middle - first) + (last - middle) := by
+        have centralValue := ((TracedPath.winding_original middle.traced).trans middleWinding).trans movedWinding
+        have finalValue := (TracedPath.winding_original last.traced).trans lastWinding
+        have complete := (RootPathTransport.OwnerPath.append_winding central final).trans
+          (congrArg₂ (fun left right : Int => left + right) centralValue finalValue)
+        have scalar (first middle last : Int) : (middle - first) + (last - middle) = last - first := by
           omega0
         exact comparisonWinding.trans
-          ((scalar (potential source.point) (potential targetLines.point) (potential finalPoint)).trans values.symm)
+          ((complete.trans (scalar (potential source.point) (potential targetLines.point) (potential finalPoint))).symm)
       have oldIndex := ClearBoxRootTransport.TracedPath.selection_eq_of_ownerPath reference
         comparisonRoute.within comparison original frame selected left originalWinding
       have movedIndex := ClearBoxRootTransport.TracedPath.selection_eq_of_ownerPath reference
@@ -499,7 +517,7 @@ The optional supplied start is the literal preceding finish Owner with its
 retained relation to the old paid start; no alternative retains the whole
 historical three-cache procedure.
 -/
-def prepareDetour
+@[expose] def prepareDetour
     (reference : WindingOneLoop (Paths.polynomial parameter)
       (coordinate site parameter 2 unitQuarter positive current.parameter) ⊕
       WindingOneLoop (Paths.polynomial parameter) source.point)
@@ -567,7 +585,7 @@ The original builder receives the same computed L connectors and optional
 actual preceding Owner. Its complete factory result stays in the returned
 cache; the three preparation procedures and their payments are unchanged.
 -/
-def prepareDetourOn
+@[expose] def prepareDetourOn
     (reference : WindingOneLoop (Paths.polynomial parameter)
       (coordinate site parameter 2 unitQuarter positive current.parameter) ⊕
       WindingOneLoop (Paths.polynomial parameter) source.point)

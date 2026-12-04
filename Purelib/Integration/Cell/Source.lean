@@ -67,7 +67,7 @@ namespace SourcePoint
 theorem readAt_point {source : Fraction.Rational → Fraction.Rational}
     (retained : SourcePoint source) : retained.readAt retained.point = retained.reading := by
   unfold readAt savedReading
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- A cached or fresh read is the original source's exact value at the requested point. -/
 theorem readAt_eq {source : Fraction.Rational → Fraction.Rational}
@@ -91,7 +91,7 @@ theorem findCached_head {source : Fraction.Rational → Fraction.Rational}
     findCached (retained :: remaining) retained.point = some ⟨retained, rfl⟩ := by
   change (if same : retained.point = retained.point then some ⟨retained, same.symm⟩
     else findCached remaining retained.point) = _
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- A different first tag is skipped by the actual cache lookup. -/
 theorem findCached_cons_ne {source : Fraction.Rational → Fraction.Rational}
@@ -99,7 +99,7 @@ theorem findCached_cons_ne {source : Fraction.Rational → Fraction.Rational}
     (different : point ≠ retained.point) :
     findCached (retained :: remaining) point = findCached remaining point := by
   change (if same : point = retained.point then some ⟨retained, same.symm⟩ else findCached remaining point) = _
-  rw [dif_neg different]
+  rw [dite_eq_right different]
 
 /-- Read a rational point from the first matching retained observation, or query its original source. -/
 @[expose] def readCached (source : Fraction.Rational → Fraction.Rational)

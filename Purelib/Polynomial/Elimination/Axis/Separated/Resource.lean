@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Rat.Fraction.Resource.Model
 import Purelib.Polynomial.Dense.Rational.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Substitution.QuarterTurn
 import Purelib.Polynomial.Dense.Resource
@@ -10,7 +9,6 @@ public import Purelib.Polynomial.Elimination.Axis.Separated.Eliminant
 import Purelib.Polynomial.Elimination.Separated.CanonicalCorrespondence
 public import Purelib.Polynomial.Elimination.Separated.Resource.Scalar
 import Purelib.Polynomial.Elimination.Separated.Scalar
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -50,15 +48,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
-
 namespace Purelib.Polynomial.Elimination.Axis.Separated.Resource
 
 /-- The normalized horizontal eliminant is exactly the existing horizontal eliminant. -/
@@ -74,15 +63,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
 
 namespace Purelib.Polynomial.Elimination.Axis.Separated.Resource
 

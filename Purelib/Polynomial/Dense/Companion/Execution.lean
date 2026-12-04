@@ -2,6 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Companion
 import Purelib.Data.Vector.Basic
+import Purelib.Data.Nat.Induction
 import Purelib.Data.List.GetD
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Rectangular
@@ -23,6 +24,7 @@ namespace Purelib.Polynomial.Dense.Companion
 
 open Purelib
 open Purelib.Data renaming Vector → Vec
+open Purelib.Data.Nat
 open Purelib.Data.Vector.Basic
 open Purelib.Data.List
 open Purelib.Algebra.FiniteSum
@@ -44,28 +46,28 @@ theorem step_at (companion : Companion polynomial) (state : Vec K polynomial.nat
       else Fin.sumFin (fun column => companion.feedback column * state column) := by
   rw [step, companion.matrix_eq, Mat.Multiplication.matrixVector_apply]
   by_cases next : row.val + 1 < polynomial.natDegree
-  · rw [dif_pos next]
+  · rw [dite_eq_left next]
     let target : Fin polynomial.natDegree := ⟨row.val + 1, next⟩
     have terms : Fin.sumFin (fun column => matrixOfFeedback companion.feedback row column * state column) =
         Fin.sumFin (fun column => if column = target then state column else 0) := by
       apply Fin.sumFin_congr
       intro column
-      rw [matrixOfFeedback, Mat.matrixOfFn_apply, dif_pos next]
+      rw [matrixOfFeedback, Mat.matrixOfFn_apply, dite_eq_left next]
       change (if column = target then 1 else 0) * state column = _
       split
       · rw [one_mul]
       · rw [zero_mul]
     exact terms.trans (Fin.sumFin_ite_eq target state)
-  · rw [dif_neg next]
+  · rw [dite_eq_right next]
     apply Fin.sumFin_congr
     intro column
-    rw [matrixOfFeedback, Mat.matrixOfFn_apply, dif_neg next]
+    rw [matrixOfFeedback, Mat.matrixOfFn_apply, dite_eq_right next]
 
 /-- A nonfinal original companion row reads its next original state coordinate. -/
 theorem step_shift (companion : Companion polynomial) (state : Vec K polynomial.natDegree)
     (row : Fin polynomial.natDegree) (next : row.val + 1 < polynomial.natDegree) :
     companion.step state row = state ⟨row.val + 1, next⟩ := by
-  rw [step_at, dif_pos next]
+  rw [step_at, dite_eq_left next]
 
 /-- Retain the last original bounded state coordinate. -/
 @[expose] def lastIndex (companion : Companion polynomial) : Fin polynomial.natDegree :=
@@ -79,7 +81,7 @@ theorem step_last (companion : Companion polynomial) (state : Vec K polynomial.n
     have positive := companion.positive
     change ¬ polynomial.natDegree - 1 + 1 < polynomial.natDegree
     omega0
-  rw [step_at, dif_neg terminal]
+  rw [step_at, dite_eq_right terminal]
 
 /-- The original next reading satisfies the retained coefficient equation. -/
 theorem step_equation (companion : Companion polynomial) (state : Vec K polynomial.natDegree) :
@@ -235,9 +237,9 @@ theorem power_degree_first_entry (companion : Companion polynomial)
       intro index
       rewrite [vectorOfFn_apply, Mat.Multiplication.scaleIdentity_apply]
       by_cases same : index = column
-      · rewrite [if_pos same, if_pos same, mul_one]
+      · rewrite [ite_eq_left same, ite_eq_left same, mul_one]
         rfl
-      · rewrite [if_neg same, if_neg same, mul_zero]
+      · rewrite [ite_eq_right same, ite_eq_right same, mul_zero]
         rfl
     _ = _ := Fin.sumFin_ite_eq column companion.feedback
 
@@ -383,8 +385,8 @@ theorem window_unique (companion : Companion polynomial) (state : Vec K polynomi
   have entries : ∀ index (bound : index < count),
       values ⟨index, bound⟩ = companion.reading state index := by
     intro index
-    induction index using Nat.strong_induction_on with
-    | h index previous =>
+    induction index using Induction.strong with
+    | step index previous =>
       intro bound
       by_cases early : index < polynomial.natDegree
       · exact (initial ⟨index, early⟩).trans

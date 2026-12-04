@@ -27,14 +27,12 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -302,14 +300,14 @@ theorem triangle_bounded {vertices : LiftedVertices.VertexBank bank.grid} {edges
     dsimp only [position, sheet, upper]
     by_cases odd : source.val % 2 = 1
     · have selected : upper = true := decide_eq_true odd
-      rewrite [if_pos selected]
+      rewrite [ite_eq_left selected]
       omega
     · have selected : upper = false := decide_eq_false odd
       have notSelected : upper ≠ true := by
         intro impossible
         have impossible : false = true := selected.symm.trans impossible
         nomatch impossible
-      rewrite [if_neg notSelected]
+      rewrite [ite_eq_right notSelected]
       omega
   rw [source_eq, triangles.values_eq]
   unfold TrianglePrimitiveReadings.FaceCorners.triangleValues

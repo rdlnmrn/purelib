@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
@@ -38,7 +36,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Boundary
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

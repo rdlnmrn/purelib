@@ -9,7 +9,6 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PolygonSewing
 public import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Surface.Word.SignedWord
-import Purelib.Topology.Surface.Word.Selection
 import Purelib.Tactic.QuotientFreeOmega
 
 section

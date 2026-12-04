@@ -4,11 +4,6 @@ public import Purelib.Approximation.Gaussian.Observation.Prefix.Continuation
 import Purelib.Approximation.Gaussian.Observation.Cursor.Request
 import Purelib.Computation.Query.History
 public import Purelib.Data.CCL.Encoding.Prefix.Check
-import Purelib.Data.List.All
-import Purelib.Data.List.Filter
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
-import Purelib.Data.List.Prefix
 
 /-!
 # Exact checking of canonical mixed history code

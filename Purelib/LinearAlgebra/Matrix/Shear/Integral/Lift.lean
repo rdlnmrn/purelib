@@ -3,7 +3,6 @@ module
 public import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
-import Mathlib.Tactic.Linter.Lint
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
 

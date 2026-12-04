@@ -4,7 +4,6 @@ import Purelib.Polynomial.Dense.Rational.Constants.RawLinear
 public import Purelib.Polynomial.Dense.Rational.Linear.Translated
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Arithmetic

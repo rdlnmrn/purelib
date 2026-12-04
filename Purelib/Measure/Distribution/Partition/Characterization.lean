@@ -2,27 +2,15 @@ module
 import Purelib.Measure.Distribution.Partition.Expectation
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Measure.Event.Family
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Partition.Cellwise
 import Purelib.Measure.Distribution.Partition.Positive
 import Purelib.Measure.Distribution.Conditioning.Mean
 import Purelib.Measure.Distribution.AlmostEverywhere
-import Purelib.Measure.Weighted.Event
 import Purelib.Measure.Distribution.Partition.ConditionalExpectation
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
 import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Distribution.Lp.AlmostEverywhere
 import Purelib.Measure.Distribution.Lp.L1
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -66,8 +54,9 @@ theorem eventIntegral_cellwise {α : Type}
       intro atom atomMember
       apply Or.inr
       cases selected : event atom.item
-      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, zero_mul]; try rfl
-      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, one_mul]; try rfl
+      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, zero_mul]
+        rfl
+      · simp only [-eq_self, -iff_self, Distribution.indicator, selected, one_mul]
         exact represented.agrees event eventMember atom atomMember selected
     _ = distribution.probability event * represented.cellValue event :=
       distribution.eventIntegral_constant event (represented.cellValue event)

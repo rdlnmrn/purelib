@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Int.Order
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -8,7 +7,6 @@ public import Purelib.Polynomial.Recurrence.Spread.Roots.Seven.Rational.Bounds
 
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Basic
 

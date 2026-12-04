@@ -44,7 +44,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -55,7 +54,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PathPrimitiveReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -323,14 +321,14 @@ theorem correction_accurate (budget : WordAreaBudget
     unfold CutWordEntry.PairProvenance at provenance
     split at provenance
     · rename_i reversed
-      rw [if_pos reversed]
+      rw [ite_eq_left reversed]
       obtain ⟨pair, pairMember, generatorEq, _⟩ := provenance
       rw [generatorEq]
       have bounded := endpoints pair.first (BoundaryContactSources.paired_boundary_members pairing pair pairMember).1
       exact Bounded.neg
         (Bounded.sub bounded.2 bounded.1)
     · rename_i forward
-      rw [if_neg forward, ← provenance]
+      rw [ite_eq_right forward, ← provenance]
       have bounded := endpoints entry.edge (entryMember entry member)
       exact Bounded.sub bounded.2 bounded.1
   · intro entry member

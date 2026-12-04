@@ -13,9 +13,7 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
@@ -25,7 +23,6 @@ public import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
 public import Purelib.Riemann.Readings.UniformPreparedRequests
 public import Purelib.Riemann.Readings.RectangularExteriorBoundary
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.RectangularOwnedTriangulation
@@ -45,7 +42,6 @@ import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 public section
 

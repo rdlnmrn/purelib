@@ -10,17 +10,14 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
-import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -60,7 +57,6 @@ open Purelib.Topology.Surface.Sewing
 
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing.CutPatch
 
-open Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces

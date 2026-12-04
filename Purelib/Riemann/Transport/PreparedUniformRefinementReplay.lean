@@ -5,7 +5,6 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedDirectMeshEquality
-import Purelib.Riemann.RootContinuation.PreparedRootSafeAccuracy
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedDyadicRefinements

@@ -20,6 +20,7 @@ open Purelib
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Exponential
+open Purelib.Approximation.Gaussian.Exponential.Progressive
 open Purelib.Approximation.Gaussian.Logarithm.Chart
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic
@@ -56,7 +57,7 @@ open Purelib.Approximation
 retained. -/
 @[expose] def SelectedLogarithm (input : CoherentNamed) : Type 1 :=
   Sigma fun branch : Anchored.AnchoredChart
-    (Progressive.Range.Coherent.exp input.name) =>
+    (Range.Coherent.exp input.name) =>
       Difference.LocalAlignment input branch.output
 
 namespace SelectedLogarithm
@@ -64,7 +65,7 @@ namespace SelectedLogarithm
 /-- Read the selected anchored chart over the actual exponential input. -/
 @[expose] def branch {input : CoherentNamed} (selection :
   SelectedLogarithm input) :
-    Anchored.AnchoredChart (Progressive.Range.Coherent.exp input.name) :=
+    Anchored.AnchoredChart (Range.Coherent.exp input.name) :=
   selection.1
 
 /-- Read the selected branch's retained zero alignment with the original input. -/
@@ -80,20 +81,48 @@ The caller supplies no `LocalAlignment`; it is computed below. -/
 @[expose] def ofOverlap (input sourceInput : CoherentNamed)
     (source : Anchored.AnchoredChart sourceInput)
     (extension : Transport.SafeOverlapExtension sourceInput
-      (Progressive.Range.Coherent.exp input.name) source)
+      (Range.Coherent.exp input.name) source)
     (injectivity : LocalInjectivity.LocalExpInjectivity
       (extension.transport source).output input) :
     SelectedLogarithm input := by
   let branch := extension.transport source
   have exponentials : NamedEquivalent
-      (Progressive.Range.Name.named branch.output.name)
-      (Progressive.Range.Name.named input.name) := by
+      (Range.Name.named branch.output.name)
+      (Range.Name.named input.name) := by
     simpa only [branch,
-      Progressive.Range.Coherent.exp] using
+      Range.Coherent.exp] using
       branch.exponential_inverse
   have selected : NamedEquivalent branch.output.name input.name :=
     injectivity.identify exponentials
   exact ⟨branch, Difference.difference_zero_of_equivalent input branch.output selected⟩
+
+/-- Select a supplied original branch from two retained memberships in one sufficiently small cell.
+
+The branch is already the anchored chart over the actual computed
+exponential. Its output and the original input share the supplied cell of
+squared radius at most one sixteenth, so finite local exponential separation
+derives their alignment without a caller-supplied identification rule.
+-/
+@[expose] def ofCell (input : CoherentNamed)
+    (branch : Anchored.AnchoredChart (Range.Coherent.exp input.name))
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (outputMember : Cell.CellMember cell branch.output)
+    (inputMember : Cell.CellMember cell input) : SelectedLogarithm input := by
+  let output := branch.output
+  let injectivity := LocalInjectivity.LocalExpInjectivity.ofCell output input cell radius outputMember inputMember
+  have exponentials : NamedEquivalent
+      (Range.Name.named output.name)
+      (Range.Name.named input.name) :=
+    branch.exponential_inverse
+  have selected : NamedEquivalent output.name input.name := injectivity.identify exponentials
+  exact ⟨branch, Difference.difference_zero_of_equivalent input output selected⟩
+
+/-- Small-cell selection retains the supplied original anchored chart itself. -/
+theorem ofCell_branch (input : CoherentNamed)
+    (branch : Anchored.AnchoredChart (Range.Coherent.exp input.name))
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (outputMember : Cell.CellMember cell branch.output) (inputMember : Cell.CellMember cell input) :
+    (ofCell input branch cell radius outputMember inputMember).branch = branch := rfl
 
 /-- The constructed local branch proves the reverse exponential/logarithm inverse without a caller-supplied alignment
 premise. -/
@@ -109,6 +138,16 @@ premise. -/
     BitLaw selection.branch.output input :=
   BitLaw.ofEquivalent
     (selection.logarithm_exponential_inverse input)
+
+/-- Direct non-circular local inverse `log(exp(z)) ≈ z` from membership in a shared small cell (`radiusSq ≤ 1/16`),
+deriving branch alignment via local injectivity of `exp` rather than taking `LocalAlignment` as an assumption. -/
+@[expose] def logarithm_exponential_inverse_ofCell (input : CoherentNamed)
+    (branch : Anchored.AnchoredChart (Range.Coherent.exp input.name))
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (outputMember : Cell.CellMember cell branch.output)
+    (inputMember : Cell.CellMember cell input) :
+    NamedEquivalent branch.output.name input.name :=
+  (ofCell input branch cell radius outputMember inputMember).logarithm_exponential_inverse input
 
 end SelectedLogarithm
 

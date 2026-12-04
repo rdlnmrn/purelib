@@ -6,9 +6,9 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source integrals on one same-cache acquired physical path
 
 Each original Segment retains its own Parents and completed source product.
@@ -23,7 +23,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -49,68 +48,101 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEq
 attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
 
 /-- The SAME actual physical acquisitions own their complete Parents and original source caches, independently of
-row. -/
+row.
+
+The original geometric path is eliminated before receiving its containment,
+source Owner and retained acquisition. Constructor reduction keeps the same
+Parents/source product and the literal tail's cached finish-owner handoff.
+-/
 @[expose] def Sources
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
-    Acquisition.Spine width path within owner → Type 1
-  | _, _, .nil _, _, _, _ => PUnit
-  | _, _, .cons _head tail, within, _owner, retained =>
+    Acquisition.Spine width path within owner → Type 1 :=
+  ClearPath.rec
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      Acquisition.Spine width path within owner → Type 1)
+    (fun _point _within _owner _retained => PUnit)
+    (fun {_start _middle _finish} _head _tail following within _owner retained =>
       Σ parents : Acquisition.Segment.Parents (curve := Fibre.frameCurve frame) basis sheet count retained.1,
         PreparedParents (frame := frame) (basis := basis) parents.coveredParents floor targets ×
-          Sources width tail within.tail retained.1.traced.finishOwner retained.2
-termination_by structural _ _ path _ _ _ => path
+          following within.tail retained.1.traced.finishOwner retained.2)
+    path
 
 namespace Sources
 
 /-- Construct canonical center/cover caches once on each actual retained Segment, then prepare its SAME source
-product. -/
+product.
+
+The original path is split before receiving its dependent acquisition.
+The head preparation precedes recursion on the same retained tail.
+-/
 def build
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
-      (targets := targets) width path within owner retained
-  | _, _, .nil _, _, _, _ => PUnit.unit
-  | _, _, .cons _head tail, within, _owner, retained =>
+      (targets := targets) width path within owner retained :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained)
+    path
+    (fun _point _within _owner _retained => PUnit.unit)
+    (fun {_start _middle _finish} _head tail within _owner retained =>
       let parents := Acquisition.Segment.Parents.build (curve := Fibre.frameCurve frame) basis sheet count retained.1
       let prepared := prepareCovered (frame := frame) (basis := basis) parents.coveredParents floor targets
       let following := build width tail within.tail retained.1.traced.finishOwner retained.2
-      ⟨parents, ⟨prepared, following⟩⟩
-termination_by structural _ _ path _ _ _ => path
+      ⟨parents, ⟨prepared, following⟩⟩)
+termination_by structural path
 
 end Sources
 
-/-- One actual original Physical comparison per retained Segment, on its SAME old view and original source family. -/
+/-- One actual original Physical comparison per retained Segment, on its SAME old view and original source family.
+
+The original path fixes its endpoints before the retained acquisitions,
+sources and observations are supplied. The same comparison and literal
+remaining cache form the original product at each cons.
+-/
 @[expose] def Cache (row : Row)
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
       (targets := targets) width path within owner retained) →
     (observed : OwnerPath.Primitive.Spine (row.expression parameter) accuracy
       (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
-    Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner retained observed → Type 1
-  | _, _, .nil _, _, _, _, _, _, _ => PUnit
-  | _, _, .cons _head tail, within, _owner, retained, sources, _observed, views =>
+    Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner retained observed → Type 1 :=
+  ClearPath.rec
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained) →
+      (observed : OwnerPath.Primitive.Spine (row.expression parameter) accuracy
+        (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
+      Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner retained observed → Type 1)
+    (fun _point _within _owner _retained _sources _observed _views => PUnit)
+    (fun {_start _middle _finish} _head _tail following within _owner retained sources _observed views =>
       Physical.Comparison row retained.1 sources.1 sources.2.1 allocation views.head ×
-        Cache row width allocation tail within.tail retained.1.traced.finishOwner retained.2 sources.2.2
-          views.following views.tail
-termination_by structural _ _ path _ _ _ _ _ _ => path
+        following within.tail retained.1.traced.finishOwner retained.2 sources.2.2 views.following views.tail)
+    path
 
 namespace Cache
 
 /-- Construct and retain the actual original Physical comparison once on each unchanged physical Segment view. -/
 def build (row : Row)
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
@@ -118,20 +150,32 @@ def build (row : Row)
     (observed : OwnerPath.Primitive.Spine (row.expression parameter) accuracy
       (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
     (views : Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner retained observed) →
-    Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views
-  | _, _, .nil _, _, _, _, _, _, _ => PUnit.unit
-  | _, _, .cons _head tail, within, _owner, retained, sources, _observed, views =>
+    Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained) →
+      (observed : OwnerPath.Primitive.Spine (row.expression parameter) accuracy
+        (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
+      (views : Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner
+        retained observed) →
+      Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views)
+    path
+    (fun _point _within _owner _retained _sources _observed _views => PUnit.unit)
+    (fun {_start _middle _finish} _head tail within _owner retained sources _observed views =>
       let compared := Physical.compare row retained.1 sources.1 sources.2.1 allocation views.head
       let following := build row width allocation tail within.tail retained.1.traced.finishOwner retained.2
         sources.2.2 views.following views.tail
-      ⟨compared, following⟩
-termination_by structural _ _ path _ _ _ _ _ _ => path
+      ⟨compared, following⟩)
+termination_by structural path
 
 /-- Concatenate the actual original row-cell source integrals in their retained physical Segment and child order. -/
 @[expose] def integrals (row : Row)
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
@@ -140,19 +184,32 @@ termination_by structural _ _ path _ _ _ _ _ _ => path
       (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
     (views : Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner retained observed) →
     Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views →
-      List Canonical
-  | _, _, .nil _, _, _, _, _, _, _, _ => []
-  | _, _, .cons _head tail, within, _owner, retained, sources, _observed, views, compared =>
+      List Canonical :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained) →
+      (observed : OwnerPath.Primitive.Spine (row.expression parameter) accuracy
+        (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
+      (views : Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner
+        retained observed) →
+      Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views →
+        List Canonical)
+    path
+    (fun _point _within _owner _retained _sources _observed _views _compared => [])
+    (fun {_start _middle _finish} _head tail within _owner retained sources _observed views compared =>
       compared.1.integrals ++ integrals row width allocation tail within.tail retained.1.traced.finishOwner retained.2
-        sources.2.2 views.following views.tail compared.2
-termination_by structural _ _ path _ _ _ _ _ _ _ => path
+        sources.2.2 views.following views.tail compared.2)
+termination_by structural path
 
 /-- Concatenate every SAME actual complete-block error, retaining both stationary occurrences and each moving
 integral. -/
 @[expose] def errors (row : Row)
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest) (allocation : targets.endpoint = 4 * accuracy.tolerance)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
@@ -161,12 +218,25 @@ integral. -/
       (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
     (views : Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner retained observed) →
     Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views →
-      List Canonical
-  | _, _, .nil _, _, _, _, _, _, _, _ => []
-  | _, _, .cons _head tail, within, _owner, retained, sources, _observed, views, compared =>
+      List Canonical :=
+  ClearPath.casesOn
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained) →
+      (observed : OwnerPath.Primitive.Spine (row.expression parameter) accuracy
+        (Acquisition.Spine.assemble width path within owner retained).traced.trace.get) →
+      (views : Acquisition.Spine.Segments (row.expression parameter) accuracy width path within owner
+        retained observed) →
+      Cache (frame := frame) (basis := basis) row width allocation path within owner retained sources observed views →
+        List Canonical)
+    path
+    (fun _point _within _owner _retained _sources _observed _views _compared => [])
+    (fun {_start _middle _finish} _head tail within _owner retained sources _observed views compared =>
       compared.1.blockErrors ++ errors row width allocation tail within.tail retained.1.traced.finishOwner retained.2
-        sources.2.2 views.following views.tail compared.2
-termination_by structural _ _ path _ _ _ _ _ _ _ => path
+        sources.2.2 views.following views.tail compared.2)
+termination_by structural path
 
 /-- The SAME actual error list counts precisely the original prepared requests across the retained acquisitions. -/
 theorem errors_length (row : Row)
@@ -183,16 +253,20 @@ theorem errors_length (row : Row)
       (compared : Cache (frame := frame) (basis := basis) row width allocation path within owner retained
         sources observed views),
       (errors (frame := frame) (basis := basis) row width allocation path within owner retained
-        sources observed views compared).length = Acquisition.Spine.requestCount width path within owner retained
-  | _, _, .nil _, _, _, _, _, _, _, _ => rfl
-  | _, _, .cons _head tail, within, _owner, retained, sources, _observed, views, compared => by
+        sources observed views compared).length = Acquisition.Spine.requestCount width path within owner retained := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _sources _observed _views _compared
+      rfl
+  | @cons _start _middle _finish _head _tail ih =>
+      intro within _owner retained sources _observed views compared
       change (compared.1.blockErrors ++ _).length = retained.1.traced.prepared.subdivision.requests.length + _
       have head := Trace.Compared.blockErrors_length (frame := frame) (basis := basis) compared.1
-      have following := errors_length row width allocation tail within.tail retained.1.traced.finishOwner retained.2
+      have following := ih within.tail retained.1.traced.finishOwner retained.2
         sources.2.2 views.following views.tail compared.2
       rewrite [Append.length_append, head, following]
       rfl
-termination_by structural _ _ path _ _ _ _ _ _ _ => path
 
 /-- Every literal complete-block error is paid by its original old observations and SAME source allocation. -/
 theorem errors_bounded (row : Row)
@@ -209,18 +283,22 @@ theorem errors_bounded (row : Row)
       (compared : Cache (frame := frame) (basis := basis) row width allocation path within owner retained
         sources observed views),
       ∀ error ∈ errors (frame := frame) (basis := basis) row width allocation path within owner retained
-        sources observed views compared, Norm.Basic.normSq error ≤ 26 * targets.endpoint
-  | _, _, .nil _, _, _, _, _, _, _, _, _, member => by cases member
-  | _, _, .cons head tail, within, _owner, retained, sources, _observed, views, compared, error, member => by
+        sources observed views compared, Norm.Basic.normSq error ≤ 26 * targets.endpoint := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _sources _observed _views _compared _error member
+      cases member
+  | @cons _start _middle _finish head _tail ih =>
+      intro within _owner retained sources _observed views compared error member
       rcases Membership.mem_append.mp member with inHead | inTail
       · exact Trace.Cache.blockErrors_bounded row (frame := frame) (basis := basis)
           (segment := head) (within := within.head) (left := zeroEndpoint) (right := oneEndpoint)
           retained.1.traced.budget allocation retained.1.traced.prepared.subdivision
           compared.1.sources retained.1.traced.fits compared.1.observed.first compared.1.observed.2
           compared.1.cache error inHead
-      · exact errors_bounded row width allocation tail within.tail retained.1.traced.finishOwner retained.2
+      · exact ih within.tail retained.1.traced.finishOwner retained.2
           sources.2.2 views.following views.tail compared.2 error inTail
-termination_by structural _ _ path _ _ _ _ _ _ _ _ _ => path
 
 /-- The SAME actual errors telescope exactly across literal old shared vertices and original source integrals. -/
 theorem errors_sum_eq (row : Row)
@@ -239,14 +317,18 @@ theorem errors_sum_eq (row : Row)
       Norm.Sum.Basic.gaussianSum (errors (frame := frame) (basis := basis) row width allocation path within owner
           retained sources observed views compared) = observed.last.value - observed.first.value -
         Norm.Sum.Basic.gaussianSum (integrals (frame := frame) (basis := basis) row width allocation path within owner
-          retained sources observed views compared)
-  | _, _, .nil _, _, _, _, _, observed, _, _ => by
+          retained sources observed views compared) := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _sources observed _views _compared
       change (0 : Canonical) = observed.first.value - observed.first.value - 0
       ring1
-  | _, _, .cons _head tail, within, _owner, retained, sources, observed, views, compared => by
+  | @cons _start _middle _finish _head tail ih =>
+      intro within _owner retained sources observed views compared
       have firstBound := Physical.Comparison.blockErrors_sum_eq (frame := frame) (basis := basis)
         (row := row) (retained := retained.1) (parents := sources.1) (prepared := sources.2.1) compared.1
-      have tailBound := errors_sum_eq row width allocation tail within.tail retained.1.traced.finishOwner retained.2
+      have tailBound := ih within.tail retained.1.traced.finishOwner retained.2
         sources.2.2 views.following views.tail compared.2
       have shared := congrArg (fun vertex : OwnerPath.Primitive.Vertex (row.expression parameter)
         _ retained.1.traced.finishOwner accuracy => vertex.value) views.shared
@@ -262,7 +344,6 @@ theorem errors_sum_eq (row : Row)
       rewrite [Norm.Sum.Basic.gaussianSum_append, shared, first, last]
       have telescope (a b c d e : Canonical) : (b - a - d) + (c - b - e) = c - a - (d + e) := by ring1
       exact telescope _ _ _ _ _
-termination_by structural _ _ path _ _ _ _ _ _ _ => path
 
 end Cache
 

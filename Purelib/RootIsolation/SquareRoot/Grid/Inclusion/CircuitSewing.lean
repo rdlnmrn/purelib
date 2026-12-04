@@ -54,7 +54,8 @@ private theorem stationary_horizontal (x y : Data.Rat.Fraction.Rational) (member
   FromStates.ContainsVertex grid (Gaussian.Components.Basic.point x y)) :
     Walks.horizontalWalk grid x x y member.1 member.1 member.2 = .nil
       (Gaussian.Components.Basic.point x y) := by
-  rw [AxisChainCoherence.horizontalWalk_increasing (.nil x) (AxisWalks.lookup y
+  rw (config := {transparency := .default})
+    [AxisChainCoherence.horizontalWalk_increasing (.nil x) (AxisWalks.lookup y
     grid.horizontal member.2)]
   rcases AxisWalks.lookup y grid.horizontal member.2 with ⟨line, onGrid, equal⟩
   cases equal
@@ -65,7 +66,8 @@ private theorem stationary_vertical (x y : Data.Rat.Fraction.Rational) (member :
   FromStates.ContainsVertex grid (Gaussian.Components.Basic.point x y)) :
     Walks.verticalWalk grid x y y member.1 member.2 member.2 = .nil
       (Gaussian.Components.Basic.point x y) := by
-  rw [AxisChainCoherence.verticalWalk_increasing (.nil y) (AxisWalks.lookup x
+  rw (config := {transparency := .default})
+    [AxisChainCoherence.verticalWalk_increasing (.nil y) (AxisWalks.lookup x
     grid.vertical member.1)]
   rcases AxisWalks.lookup x grid.vertical member.1 with ⟨line, onGrid, equal⟩
   cases equal

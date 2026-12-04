@@ -17,7 +17,7 @@ open Purelib
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite interval Horner enclosures

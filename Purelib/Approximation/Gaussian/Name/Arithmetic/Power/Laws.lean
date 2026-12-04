@@ -8,7 +8,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Square.Congruence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 
 namespace Purelib.Approximation.Gaussian.Name.Arithmetic.Power.Laws

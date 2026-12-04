@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexRequests
@@ -37,7 +37,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
@@ -50,17 +49,13 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBas
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.AngularRequest
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRootGeometry
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -90,7 +85,7 @@ public section
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.AngularRequest
@@ -285,7 +280,7 @@ polynomial or reading any root. -/
         (Basic.lt_min regular.padded.squareTolerance_positive (quarterRadius_pos (by
           decide) spatial.depth)))))
   have areaLe : tolerance ≤ min 1 ((target / 4) / (cost + 1)) :=
-    le_min (Basic.min_le_left _ _) ((Basic.min_le_right _ _).trans
+    Basic.le_min (Basic.min_le_left _ _) ((Basic.min_le_right _ _).trans
       (Basic.min_le_left _ _))
   have areaPaid : cost * tolerance < target / 4 :=
     (Arithmetic.mul_le_mul_of_nonneg_left_direct areaLe costNonnegative).trans_lt

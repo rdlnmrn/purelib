@@ -24,7 +24,6 @@ import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Power.Unit.Box.Separation
-import Purelib.RootIsolation.Power.Unit.Box.Winding
 import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
@@ -177,9 +176,8 @@ open Purelib.Data.Gaussian
           (robustChamberFrame_degree parameterNonzero parameterUnit degree
             degreeAtLeastTwo)
           index) := by
-  simp [-eq_self, -iff_self, robustChamberFrame,
-    ChamberFrame.owner,
-    Owner.unitRobustOwnerFamily, Owner.unitRobustOwner]
+  simp only [robustChamberFrame, ChamberFrame.owner, Owner.unitRobustOwnerFamily]
+  rewrite (config := {transparency := .default}) [Owner.Family.Transport.castOwnerFamilyFull_owner_box_target]
   rfl
 end Purelib.RootIsolation.Progressive.Power.Unit.Frame
 
@@ -222,9 +220,9 @@ open Purelib.Data.Gaussian
           (robustChamberFrame_degree parameterNonzero parameterUnit degree
             degreeAtLeastTwo)
           index)).bound := by
-  simp [-eq_self, -iff_self, robustChamberFrame,
-    ChamberFrame.owner,
-    Owner.unitRobustOwnerFamily, Owner.unitRobustOwner]
+  simp only [robustChamberFrame, ChamberFrame.owner, Owner.unitRobustOwnerFamily]
+  rewrite (config := {transparency := .default})
+    [Owner.Family.Transport.castOwnerFamilyFull_owner_clearance_bound_target]
   rfl
 end Purelib.RootIsolation.Progressive.Power.Unit.Frame
 

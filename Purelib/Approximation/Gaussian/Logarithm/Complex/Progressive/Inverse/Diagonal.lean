@@ -11,7 +11,7 @@ public import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Polynomial.
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -22,13 +22,13 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Exponential.Horner
 open Purelib.Data.Gaussian.Norm
 
@@ -96,10 +96,10 @@ def dynamicLocalExpLogApproximation
   sample depth := Sample.sample
     (Name.domainSample input disk depth)
     (2 * depth + 1)
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     dynamicLocalExpLogErrorScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       dynamicLocalExpLogErrorScale_nonneg
   later_close := by
     intro earlier later order
@@ -125,7 +125,7 @@ def dynamicLocalExpLogApproximation
                 (2 * earlier + 1)) ≤
           10 * (1 / 4 : Fraction.Rational) ^ earlier := by
       exact truncationRaw.trans (by
-        rw [Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow]
         exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (Quarter.quarterPower_antitone
             (show earlier ≤ 2 * earlier + 1 by omega)) (by decide))
@@ -146,18 +146,18 @@ def dynamicLocalExpLogApproximation
               Sample.sample earlierInput
                 (2 * earlier + 1)) ≤
           16 * Basic.normSq (laterInput - earlierInput) := inputEffectRaw
-        _ ≤ 16 * Basic.quarterRadius
+        _ ≤ 16 * quarterRadius
             Sample.errorScale earlier :=
           Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
             inputMovement (by decide)
         _ = 16 * Sample.errorScale *
             (1 / 4 : Fraction.Rational) ^ earlier := by
-          rw [Basic.quarterRadius_eq_mul_pow]
+          rw [quarterRadius_eq_mul_pow]
           ring1
     change Basic.normSq
         (Sample.sample laterInput (2 * later + 1) -
           Sample.sample earlierInput (2 * earlier + 1)) ≤
-      Basic.quarterRadius
+      quarterRadius
         dynamicLocalExpLogErrorScale
           earlier
     calc
@@ -182,10 +182,10 @@ def dynamicLocalExpLogApproximation
               (1 / 4 : Fraction.Rational) ^ earlier) :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add truncation inputEffect) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           dynamicLocalExpLogErrorScale
             earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow]
         unfold
           dynamicLocalExpLogErrorScale
         ring1

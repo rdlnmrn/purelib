@@ -1,8 +1,6 @@
 module
 
 import Purelib.RootIsolation.SquareRoot.Newton.Observation
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Field
 
 /-! # Executed callback checks and finite-search payload erasure -/
 

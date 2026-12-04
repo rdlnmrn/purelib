@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
@@ -66,6 +65,21 @@ theorem coordinate_mul (left right : Fraction.Rational)
     simp only [RationalEmbedding.PolynomialEmbedding.coordinate, Basic.mul_re,
       Basic.mul_im] <;> ring1
 
+/-- Real-axis inclusion preserves division by the same supplied nonzero rational denominator. -/
+theorem coordinate_div (numerator denominator : Fraction.Rational) (nonzero : denominator ≠ 0) :
+    PolynomialEmbedding.coordinate (numerator / denominator) =
+      PolynomialEmbedding.coordinate numerator / PolynomialEmbedding.coordinate denominator := by
+  have gaussianNonzero : PolynomialEmbedding.coordinate denominator ≠ 0 := by
+    intro zero
+    exact nonzero (congrArg Basic.re zero)
+  apply Field.mul_right_cancel_of_ne gaussianNonzero
+  calc
+    _ = PolynomialEmbedding.coordinate ((numerator / denominator) * denominator) :=
+      (coordinate_mul _ _).symm
+    _ = PolynomialEmbedding.coordinate numerator :=
+      congrArg PolynomialEmbedding.coordinate (Fraction.Field.div_mul_cancel_of_ne _ _ nonzero)
+    _ = _ := (Purelib.Algebra.Field.ExplicitField.div_mul_cancel _ gaussianNonzero).symm
+
 end
 
 open Purelib.Algebra in
@@ -104,15 +118,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Progressive finite Taylor and multivariable CCL tables
-
-The displayed higher-jet layer stores Gaussian rationals.  Here every entry is
-instead a coherent productive CCL channel.  All operations recurse over the
-displayed finite coefficient lists, and every resulting table inherits one
-computable joint request from `ProgressiveFiniteTable`.
--/
 
 namespace Purelib.Polynomial.Ascending.Gaussian.Progressive.Basic.TaylorJet
 section TaylorJet
@@ -159,18 +164,6 @@ end
 section
 @[expose] public section
 
-/-!
-# One-sided rational pairs as ordinary CCL processes
-
-This CCL-side bridge converts a lower/upper rational pair only when it carries
-the explicit finite gap modulus in `FiniteMeasure.LocatedPair`.  The bare
-one-sided processes remain rate-free.
-
-The requested CCL squared-error target is translated to the strictly smaller
-rational gap `target / (target + 1)`.  Its square is below `target`, so the
-construction needs no square root, completion, limit, or unbounded search.
--/
-
 namespace Purelib.Data.Gaussian.RationalEmbedding
 
 section
@@ -216,20 +209,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
-
 namespace Purelib.Data.Gaussian.RationalEmbedding
 
 open Purelib.Data.Gaussian
@@ -252,17 +231,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite logarithm Horner approximation
-
-For a displayed positive rational input in `[1/2,2]`, this module computes only
-finite truncations of `2z(1 + z²/3 + z⁴/5 + ⋯)`, where
-`z = (x - 1)/(x + 1)`.  The ellipsis is descriptive only: every definition
-below is structural recursion with a natural depth, and every semantic
-predicate has an explicit later finite index witness.  No completed logarithm,
-infinite series, or limit is introduced.
--/
 
 namespace Purelib.Data.Gaussian.RationalEmbedding
 

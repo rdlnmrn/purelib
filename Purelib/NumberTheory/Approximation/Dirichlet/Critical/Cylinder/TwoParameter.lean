@@ -1223,7 +1223,7 @@ macro "scaled_ring" : tactic =>
 
 /-- Prove a critical-cylinder exterior from its selected positive polynomial.
 
-The generated finite cases select this schema directly; exact ring checking verifies the coordinate identity.
+The finite cases select this schema directly; exact ring checking verifies the coordinate identity.
 -/
 macro "two_parameter_error" positive:term : tactic =>
   `(tactic| first
@@ -1235,7 +1235,7 @@ macro "two_parameter_error" positive:term : tactic =>
 
 /-- Prove a critical-cylinder exterior from its selected positive polynomial.
 
-The generated finite cases select this schema directly; exact ring checking verifies the coordinate identity.
+The finite cases select this schema directly; exact ring checking verifies the coordinate identity.
 -/
 macro "two_parameter_denominator" positive:term : tactic =>
   `(tactic| first

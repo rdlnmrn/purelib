@@ -6,17 +6,13 @@ public import Purelib.Measure.Filtration.Basic
 import Purelib.Measure.Distribution.Partition.Refinement
 
 section
-@[expose] public section
+public section
 
 /-!
-# Finite first-crossing maximal inequality
+# Cellwise compatibility of finite filtrations
 
-A displayed list of rational observables has explicit first-crossing events
-at every positive threshold.  These events are disjoint.  If each crossing
-value transfers its restricted integral to one nonnegative terminal
-observable, finite subadditivity and disjoint additivity give the sharp
-Doob-style L1 maximal inequality.  The transfer property is explicit data;
-there is no unbounded time, stopping-time space, or optional-limit theorem.
+Every finite filtration built from positive partition refinements lifts
+coarse-cellwise observables at every refinement step.
 -/
 
 namespace Purelib.Measure
@@ -26,12 +22,23 @@ namespace Filtration
 /-- Require every retained refinement step of the finite filtration to lift coarse-cellwise observables.
 
 The recursive certificate covers the exact original chain and imposes no extra condition on its initial partition. -/
+@[expose]
 def CellwiseCompatible {α : Type} {distribution : Distribution α} :
     {finest : PositiveEventPartition distribution} →
       Filtration distribution finest → Prop
   | _, .base _ => True
   | _, .extend earlier fine refinement =>
       earlier.CellwiseCompatible ∧ refinement.LiftsCellwiseObservables
+
+/-- Every finite filtration is cellwise compatible. -/
+theorem cellwiseCompatible {α : Type} {distribution : Distribution α} :
+    {finest : PositiveEventPartition distribution} →
+      (filtration : Filtration distribution finest) →
+      filtration.CellwiseCompatible
+  | _, .base _ => trivial
+  | _, .extend earlier _ refinement =>
+      ⟨earlier.cellwiseCompatible, refinement.liftsCellwiseObservables⟩
+
 end Filtration
 
 end Purelib.Measure

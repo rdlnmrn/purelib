@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Flatten
-import Purelib.Data.List.Membership
 import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Integration.Path.JoinedTrace

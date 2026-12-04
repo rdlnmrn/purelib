@@ -3,7 +3,6 @@ module
 import Purelib.Computation.Query.Basic
 import Purelib.Data.List.Membership
 public import Purelib.Computation.Query.Computation
-import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Finite query boundaries and annotation erasure
@@ -58,11 +57,11 @@ theorem lookup_eq_some_member [DecidableEq Query] (trace : Basic.Trace Query Rep
   | cons head rest induction =>
       unfold lookup at found
       by_cases same : query = head.query
-      · rewrite [if_pos same] at found
+      · rewrite [ite_eq_left same] at found
         have replyEq : head.reply = reply :=
           congrArg (fun result : Option Reply => result.getD reply) found
         exact ⟨head, List.Mem.head rest, same.symm, replyEq⟩
-      · rewrite [if_neg same] at found
+      · rewrite [ite_eq_right same] at found
         rcases induction found with ⟨entry, member, queryEq, replyEq⟩
         exact ⟨entry, List.Mem.tail head member, queryEq, replyEq⟩
 
@@ -81,9 +80,9 @@ theorem lookup_of_consistent [DecidableEq Query] (trace : Basic.Trace Query Repl
   | cons head rest induction =>
       unfold lookup
       by_cases same : entry.query = head.query
-      · rewrite [if_pos same]
+      · rewrite [ite_eq_left same]
         exact congrArg some (consistent head (List.Mem.head rest) entry member same.symm)
-      · rewrite [if_neg same]
+      · rewrite [ite_eq_right same]
         have tailMember : entry ∈ rest := by
           rcases Membership.mem_cons.mp member with equal | tail
           · exact (same (congrArg Basic.Exchange.query equal)).elim
@@ -105,11 +104,11 @@ theorem lookup_of_answers [DecidableEq Query] (oracle : Query → Reply) (trace 
   | cons head rest induction =>
       unfold lookup
       by_cases same : entry.query = head.query
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         apply congrArg some
         exact (answers head (List.Mem.head rest)).symm.trans
           ((congrArg oracle same.symm).trans (answers entry member))
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         have tailMember : entry ∈ rest := by
           rcases Membership.mem_cons.mp member with equal | tail
           · exact (same (congrArg Basic.Exchange.query equal)).elim

@@ -7,7 +7,6 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.Handle.Pairing
 import Purelib.LinearAlgebra.Vector.Update
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 section
@@ -58,7 +57,8 @@ private theorem handleSolve_unused (raw : List (Handle.Basic.PivotIndices n)) (v
       have last : index ≠ pair.2 := fun same => unused (same.symm ▸ List.mem_cons_of_mem _ List.mem_cons_self)
       have tail : index ∉ Handle.Basic.handleIndices rest := fun member => unused (List.mem_cons_of_mem _
         (List.mem_cons_of_mem _ member))
-      rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, if_neg first, if_neg last, ih tail, add_zero,
+      rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, ite_eq_right first,
+        ite_eq_right last, ih tail, add_zero,
         add_zero]
 
 /-- On each disjoint handle, the computed solution exchanges coordinates with the required sign.
@@ -84,10 +84,11 @@ private theorem handleSolve_handle (raw : List (Handle.Basic.PivotIndices n)) (d
       rcases Data.List.Membership.mem_cons.mp member with same | member
       · subst pair
         constructor
-        · rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, if_pos rfl, if_neg distinct,
+        · rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, ite_eq_left rfl, ite_eq_right distinct,
             Handle.Solve.handleSolve_unused rest values head.1 firstTail]
           ring1
-        · rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, if_pos rfl, if_neg (Ne.symm distinct),
+        · rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, ite_eq_left rfl,
+          ite_eq_right (Ne.symm distinct),
             Handle.Solve.handleSolve_unused rest values head.2 lastClear]
           ring1
       · have inTail (index : Fin n) (either : index = pair.1 ∨ index = pair.2) : index ∈ Handle.Basic.handleIndices rest
@@ -98,7 +99,8 @@ private theorem handleSolve_handle (raw : List (Handle.Basic.PivotIndices n)) (d
             Handle.Solve.handleSolve (head :: rest) values index = Handle.Solve.handleSolve rest values index := by
           have first : index ≠ head.1 := fun same => firstTail (same ▸ inTail index either)
           have last : index ≠ head.2 := fun same => lastClear (same ▸ inTail index either)
-          rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, if_neg first, if_neg last, add_zero,
+          rw [Handle.Solve.handleSolve, Update.bump_apply, Update.bump_apply, ite_eq_right first,
+            ite_eq_right last, add_zero,
             add_zero]
         rw [retained _ (Or.inl rfl), retained _ (Or.inr rfl)]
         exact ih tailUnique member
@@ -114,6 +116,13 @@ private def handleWeighted (raw : List (Handle.Basic.PivotIndices n)) (weights v
   | [] => 0
   | pair :: rest => weights pair.1 * values pair.1 + weights pair.2 * values pair.2 +
     Purelib.LinearAlgebra.Alternating.Handle.Solve.handleWeighted rest weights values
+
+/-- Decide membership of the original finite coordinate using structural index equality. -/
+@[instance_reducible] private def handleMembership {size : Nat} (index : Fin size) (indices : List (Fin size)) :
+    Decidable (index ∈ indices) :=
+  @Purelib.Data.List.Membership.decideEq (Fin size) (instDecidableEqFin size) index indices
+
+attribute [local instance 1002] handleMembership
 
 /-- For disjoint handles, the handle-weighted sum equals the finite coordinate sum restricted to their support. -/
 private theorem handleWeighted_eq (raw : List (Handle.Basic.PivotIndices n)) (disjoint : (Handle.Basic.handleIndices
@@ -143,12 +152,12 @@ private theorem handleWeighted_eq (raw : List (Handle.Basic.PivotIndices n)) (di
         by_cases first : index = pair.1
         · subst index
           have present : pair.1 ∈ Handle.Basic.handleIndices (pair :: rest) := List.mem_cons_self
-          rw [if_pos present, if_pos rfl, if_neg distinct, if_neg firstTail, add_zero, add_zero]
+          rw [ite_eq_left present, ite_eq_left rfl, ite_eq_right distinct, ite_eq_right firstTail, add_zero, add_zero]
         · by_cases last : index = pair.2
           · subst index
             have present : pair.2 ∈ Handle.Basic.handleIndices (pair :: rest) := List.mem_cons_of_mem _
               List.mem_cons_self
-            rw [if_pos present, if_neg first, if_pos rfl, if_neg lastClear, zero_add, add_zero]
+            rw [ite_eq_left present, ite_eq_right first, ite_eq_left rfl, ite_eq_right lastClear, zero_add, add_zero]
           · have member : index ∈ Handle.Basic.handleIndices (pair :: rest) ↔ index ∈ Handle.Basic.handleIndices rest :=
               by
               change index ∈ pair.1 :: pair.2 :: Handle.Basic.handleIndices rest ↔ _
@@ -163,9 +172,10 @@ private theorem handleWeighted_eq (raw : List (Handle.Basic.PivotIndices n)) (di
               · intro found
                 exact List.Mem.tail _ (List.Mem.tail _ found)
             by_cases present : index ∈ Handle.Basic.handleIndices rest
-            · rw [if_pos (member.mpr present), if_neg first, if_neg last, if_pos present, zero_add, zero_add]
-            · rw [if_neg (fun found => present (member.mp found)), if_neg first, if_neg last,
-                if_neg present, zero_add, zero_add]
+            · rw [ite_eq_left (member.mpr present), ite_eq_right first, ite_eq_right last, ite_eq_left present,
+              zero_add, zero_add]
+            · rw [ite_eq_right (fun found => present (member.mp found)), ite_eq_right first, ite_eq_right last,
+                ite_eq_right present, zero_add, zero_add]
       rw [FiniteSum.Fin.sumFin_congr split, FiniteSum.Fin.sumFin_add, FiniteSum.Fin.sumFin_add,
         FiniteSum.Fin.sumFin_ite_eq, FiniteSum.Fin.sumFin_ite_eq, ← ih tailUnique]
       rfl
@@ -194,8 +204,8 @@ theorem handleSolve_pairing (raw : List (Handle.Basic.PivotIndices n)) (disjoint
   apply FiniteSum.Fin.sumFin_congr
   intro index
   by_cases member : index ∈ Handle.Basic.handleIndices raw
-  · rw [if_pos member]
-  · rw [if_neg member, supported index member, zero_mul]
+  · rw [ite_eq_left member]
+  · rw [ite_eq_right member, supported index member, zero_mul]
 end Purelib.LinearAlgebra.Alternating.Handle.Solve
 
 end

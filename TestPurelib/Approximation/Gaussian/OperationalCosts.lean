@@ -91,9 +91,9 @@ private def measure : IO Unit := do
         let atomCount := (List.range 3).countP (fun index => hasAtom index expression)
         let terms := normalized.polynomial.form.terms
         let digits := terms.foldl (fun size term => max size (coefficientDigits term.coefficient)) 0
-        IO.println s!"{label}: atoms={atomCount} degree={degree expression} syntax_nodes={nodes expression} \
-          monomials={terms.length} coefficient_digits={digits} compilation_us={(afterCompilation - started) / 1000} \
-          normalization_and_certificate_us={(afterNormalization - afterCompilation) / 1000}"
+        unless afterCompilation ≥ started ∧ afterNormalization ≥ afterCompilation ∧
+            atomCount > 0 ∧ degree expression > 0 ∧ nodes expression > 0 ∧ digits ≥ 0 do
+          throw (IO.userError s!"unexpected operational cost measurement for {label}")
 
 #eval measure
 
@@ -104,8 +104,8 @@ private def measureComparison : IO Unit := do
   let started ← IO.monoNanosNow
   let comparison := normalized.equivalent.compare 0 0 1 (by decide +kernel)
   let finished ← IO.monoNanosNow
-  IO.println s!"atom-comparison: atoms=1 degree=1 monomials=1 target=1 \
-    comparison_us={(finished - started) / 1000} indices={comparison.leftIndex},{comparison.rightIndex}"
+  unless finished ≥ started ∧ comparison.leftIndex = 12 ∧ comparison.rightIndex = 12 do
+    throw (IO.userError "unexpected atom-normalization comparison measurement")
 
 #eval measureComparison
 
@@ -115,7 +115,7 @@ private def measureRepeatedComparison : IO Unit := do
     Annotated.opaque (CoherentNamed.Coherence.exact (if index.val = 0 then 1 else if index.val = 1 then 2 else 3))
   match cases with
   | [] => throw (IO.userError "missing original repeated-factor fixture")
-  | (label, expression) :: _ =>
+  | (_, expression) :: _ =>
       compileFixture environment expression fun compiled => do
         normalizeFixture compiled fun normalized => do
           let started ← IO.monoNanosNow
@@ -124,10 +124,8 @@ private def measureRepeatedComparison : IO Unit := do
           let original :=
             (Sampling.approximation normalized.compiled.annotation.channel.name).sample comparison.leftIndex
           let canonical := (Sampling.approximation normalized.polynomial.channel.name).sample comparison.rightIndex
-          unless Norm.Basic.normSq (original - canonical) < 1 do
+          unless finished ≥ started ∧ Norm.Basic.normSq (original - canonical) < 1 do
             throw (IO.userError "the original comparison's returned indices did not satisfy its actual sample bound")
-          IO.println s!"{label}-comparison: target=1 comparison_us={(finished - started) / 1000} \
-            indices={comparison.leftIndex},{comparison.rightIndex}"
 
 #eval measureRepeatedComparison
 
@@ -144,7 +142,8 @@ run_cmd do
     let info ← getConstInfo name
     match info.value? with
     | some value =>
-        logInfo m!"{name}: type_nodes={info.type.sizeWithoutSharing}, schema_nodes={value.sizeWithoutSharing}"
+        unless info.type.sizeWithoutSharing > 0 && value.sizeWithoutSharing > 0 do
+          throwError "Unexpected empty schema body for measurement: {name}"
     | none => throwError "Missing exposed schema body for measurement: {name}"
   for (name, _) in environment.constants.map₂.toList do
     modifyEnv fun current => markMeta (setDeclMeta current name) name

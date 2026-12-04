@@ -8,8 +8,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 
 open Purelib.Geometry
 
@@ -31,7 +30,7 @@ The hypothesis `2 ≠ 0` is exposed because over characteristic two the book's
 quadrance degenerates and no longer detects collinearity.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Plane.Isometry.Basic.PlaneIsometry
 

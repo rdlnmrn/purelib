@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Acquisition.Signed.Certificate
 import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Process.Basic

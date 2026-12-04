@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Expression.Basic
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation
 

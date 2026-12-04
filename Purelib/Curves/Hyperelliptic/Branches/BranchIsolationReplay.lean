@@ -4,7 +4,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.Exact.Ownership.Prepare
 import Purelib.RootIsolation.FTA.Positive.Build
 import Purelib.RootIsolation.FTA.Positive.CCL.Basic
 import Purelib.RootIsolation.FTA.Positive.CCL.Build
@@ -16,18 +15,14 @@ import Purelib.Riemann.RootContinuation.CoherentRoot
 public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.RootIsolation.FTA.Positive.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Approximation
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
 

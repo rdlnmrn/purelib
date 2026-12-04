@@ -10,11 +10,8 @@ import Purelib.RootIsolation.Owner.Local.Transport
 import Purelib.RootIsolation.Owner.Local.Track
 import Purelib.RootIsolation.State.WindingOne.Transport
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
-import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.Data.Fin.Two
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -110,14 +107,15 @@ def sourceOwner (site : Fin 2) :
 /-- The signed reference owner retains its original half-radius root square. -/
 theorem sourceOwner_box (site : Fin 2) : (sourceOwner site).box = box site := by
   unfold sourceOwner
-  rewrite [Owner.Local.Transport.castOwner_box, Owner.Local.Basic.LocalOwner.ofSplitPair_box]
+  rewrite (config := {transparency := .default})
+    [Owner.Local.Transport.castOwner_box, Owner.Local.Basic.LocalOwner.ofSplitPair_box]
   rfl
 
 /-- The original signed reference owner has the computed boundary clearance nine sixteenths. -/
 theorem sourceOwner_bound (site : Fin 2) : (sourceOwner site).clearance.bound = 9 / 16 := by
   unfold sourceOwner
-  rewrite [Owner.Local.Transport.castOwner_clearance_bound,
-    Owner.Local.Basic.LocalOwner.ofSplitPair_clearance_bound]
+  rewrite (config := {transparency := .default})
+    [Owner.Local.Transport.castOwner_clearance_bound, Owner.Local.Basic.LocalOwner.ofSplitPair_clearance_bound]
   change (1 / 2 : Rat.Fraction.Rational) ^ 2 * (oppositeSide site).margin = 9 / 16
   rewrite [oppositeSide_margin site]
   decide +kernel
@@ -240,7 +238,7 @@ def initialState (site : Fin 2) (point : Canonical) (inside : (spatialBox site).
 theorem initialState_box (site : Fin 2) (point : Canonical) (inside : (spatialBox site).Contains point) :
     (initialState site point inside).box = box site := by
   unfold initialState
-  rewrite [State.WindingOne.Transport.castWindingOneState_box]
+  rewrite (config := {transparency := .default}) [State.WindingOne.Transport.castWindingOneState_box]
   exact bridge_box site point inside
 
 /-- Construct an actual executable root owner of the original cofactor from its computed signed bridge.

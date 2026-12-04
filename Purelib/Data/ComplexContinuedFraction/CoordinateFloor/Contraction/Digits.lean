@@ -4,9 +4,7 @@ public import Purelib.Data.GaussianInt.Basic
 public import Purelib.Algebra.Monoid.Int
 import Purelib.Data.Int.Interval
 import Purelib.Data.Int.Order
-import Purelib.Data.Int.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Order.Basic
 meta import Purelib.Elab.Deriving.Repr
 import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Group.Int.Defs

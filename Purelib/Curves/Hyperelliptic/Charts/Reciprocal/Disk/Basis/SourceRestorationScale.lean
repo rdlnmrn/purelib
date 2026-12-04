@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationTrace
 import Mathlib.Algebra.Ring.Defs
@@ -61,8 +60,7 @@ theorem traceScale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds 
   have errorNonnegative : 0 ≤
     PreparedComparison.uniformSourceTotalError
     allowance :=
-    Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-      Normalization.InverseRootPolynomial.Coordinate) ≤ 2050) (Arithmetic.sq_nonneg_direct _)
+    PreparedComparison.uniformSourceTotalError_nonnegative allowance
   have areaNonnegative : 0 ≤
     PreparedComparison.uniformSourceAreaError
     allowance slope :=
@@ -151,8 +149,7 @@ theorem traceScale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bo
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by
         decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
       (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
-      (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-        Normalization.InverseRootPolynomial.Coordinate) ≤ 2050) (Arithmetic.sq_nonneg_direct allowance))
+      (PreparedComparison.uniformSourceTotalError_nonnegative allowance)
   have area : SourceRestoration.areaScale
     (basis := basis) (allowance := allowance) count slope ≤
       SourceRestoration.areaScale (basis :=

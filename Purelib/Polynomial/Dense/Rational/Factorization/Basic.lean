@@ -2,7 +2,7 @@ module
 import Purelib.Data.Bool.Decide
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Grid.Interior
+import Purelib.Data.Rat.Grid.Interior
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Leading
 import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Roots.FiniteBound
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
@@ -48,7 +47,7 @@ theorem factorizationOfEvals
       p.eval point = left.eval point * right.eval point) :
     Factorization p left right := open Purelib in by
   let difference := p - left * right
-  let points := Approximation.Rational.Grid.Interior.interiorCandidates
+  let points := Data.Rat.Grid.Interior.interiorCandidates
     (0 : Fraction.Rational) 1 difference.degreeCount
   by_cases zero : difference.isZero = true
   · exact zero
@@ -61,11 +60,11 @@ theorem factorizationOfEvals
     have tooMany :=
       Roots.FiniteBound.nodup_zeros_length_lt_degreeCount
         difference nonzero points
-        (Approximation.Rational.Grid.Interior.interiorCandidates_nodup
+        (Data.Rat.Grid.Interior.interiorCandidates_nodup
           (show (0 : Fraction.Rational) < 1 by decide) difference.degreeCount)
         allZero
     have pointCount : points.length = difference.degreeCount + 1 := by
-      exact Approximation.Rational.Grid.Interior.interiorCandidates_length
+      exact Data.Rat.Grid.Interior.interiorCandidates_length
         0 1 difference.degreeCount
     rw [pointCount] at tooMany
     exact (Nat.not_lt_of_ge (Nat.le_succ difference.degreeCount) tooMany).elim

@@ -13,9 +13,7 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Separation.Squarefree
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic

@@ -1,0 +1,10 @@
+--- a/Init/Grind/Homo/BitVec.lean
++++ b/Init/Grind/Homo/BitVec.lean
+@@ -40,7 +40,6 @@
+ this form for the structural `Sym.simp` retrieval to find it. -/
+ @[grind hom] theorem Lean.Grind.BitVec.toNat_OfNat_ofNat (n a : Nat) :
+     (OfNat.ofNat a : BitVec n).toNat = a % 2 ^ n := by
+-  dsimp [OfNat.ofNat]
+   exact BitVec.toNat_ofNat ..
+ 
+ /-! Homomorphism predicates: range facts for the injection functions, instantiated by

@@ -1,5 +1,5 @@
 module
-import Purelib.Algebra.Field.ExplicitField
+import Purelib.Data.Nat.Induction
 public import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 
@@ -10,13 +10,14 @@ import Purelib.Tactic.Ring
 open Purelib.Algebra.Quadratic (Pair)
 
 open Purelib.Algebra.Field
+open Purelib.Data.Nat
 
 open Purelib
 
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: odd spread-polynomial squares
@@ -42,8 +43,8 @@ theorem spreadPolynomial_quadraticPair_scalar
         (Algebra.Quadratic.Pair.scalar (radialSquare := radialSquare) value) =
       Algebra.Quadratic.Pair.scalar
         (Recurrence.Spread.Basic.spreadPolynomial index value) := by
-  induction index using Nat.strong_induction_on with
-  | h index inductionHypothesis =>
+  induction index using Induction.strong with
+  | step index inductionHypothesis =>
       cases index with
       | zero =>
           simp only [Recurrence.Spread.Basic.spreadPolynomial_zero,

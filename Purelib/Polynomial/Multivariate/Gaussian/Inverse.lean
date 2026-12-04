@@ -18,7 +18,6 @@ public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient.Inverse
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -639,42 +638,30 @@ theorem reciprocal_source_equivalent_eq_default {input : Gaussian.Normalized bin
   rewrite [CoherentEvaluation.evaluate_agrees_cached_eq_default]
   rfl
 
+set_option genInjectivity false in
 /-- A retained reciprocal request contains its actual source, failed/successful heads and shared preparation outputs. -/
-abbrev ReciprocalPreparation {input : Gaussian.Normalized bindings channel} (certificate : Inverse input) :=
-  (source : {actual : GeometricApproximation //
-    actual = Evaluation.evaluate certificate.inversePolynomial certificate.generator.residual.source}) ×
-  (initial : Geometric.Preparation.Observation source.val certificate.output
-    (certificate.reciprocal_source_equivalent source)) ×
-    {result : Option (Followup initial) ×
-      (Option (Prepared.Factor.Observation certificate.output channel 1) × Prepared certificate.output) //
-      initial = Geometric.Preparation.inspectInitial source.val certificate.output
-        (certificate.reciprocal_source_equivalent source) ∧
-      result = prepareAfter initial channel certificate.reciprocal_product}
+structure ReciprocalPreparation {input : Gaussian.Normalized bindings channel} (certificate : Inverse input) where
+  /-- The same actual original inverse-polynomial sample source retained by this request. -/
+  source : GeometricApproximation
+  /-- The retained sample source is the original inverse-polynomial evaluation at the generator source. -/
+  source_eq : source = Evaluation.evaluate certificate.inversePolynomial certificate.generator.residual.source
+  /-- The exact original first observation, including its finite inconclusive outcome when present. -/
+  initial : Geometric.Preparation.Observation source certificate.output
+    (certificate.reciprocal_source_equivalent ⟨source, source_eq⟩)
+  /-- The initial observation is the original first geometric inspection of that retained source. -/
+  initial_eq : initial = Geometric.Preparation.inspectInitial source certificate.output
+    (certificate.reciprocal_source_equivalent ⟨source, source_eq⟩)
+  /-- The retained actual follow-up state and observation, without advancing or inspecting again. -/
+  followup : Option (Followup initial)
+  /-- The actual original factor fallback, present only when both finite heads were inconclusive. -/
+  observation : Option (Prepared.Factor.Observation certificate.output channel 1)
+  /-- The same stored original-output preparation, with no fresh observation or numerical scan. -/
+  prepared : Prepared certificate.output
+  /-- The receipt retains the complete actual shared two-head/fallback procedure's result. -/
+  result_eq : (followup, (observation, prepared)) =
+    prepareAfter initial channel certificate.reciprocal_product
 
 namespace ReciprocalPreparation
-
-/-- Read the same actual original inverse-polynomial sample source retained by this request. -/
-@[expose] def source {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
-    (receipt : ReciprocalPreparation certificate) : GeometricApproximation := receipt.1.val
-
-/-- Read the exact original first observation, including its finite inconclusive outcome when present. -/
-@[expose] def initial {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
-    (receipt : ReciprocalPreparation certificate) :
-    Geometric.Preparation.Observation receipt.source certificate.output
-      (certificate.reciprocal_source_equivalent receipt.1) := receipt.2.1
-
-/-- Read the retained actual follow-up state and observation, without advancing or inspecting again. -/
-@[expose] def followup {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
-    (receipt : ReciprocalPreparation certificate) : Option (Followup receipt.initial) := receipt.2.2.val.1
-
-/-- Read the actual original factor fallback, present only when both finite heads were inconclusive. -/
-@[expose] def observation {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
-    (receipt : ReciprocalPreparation certificate) :
-    Option (Prepared.Factor.Observation certificate.output channel 1) := receipt.2.2.val.2.1
-
-/-- Read the same stored original-output preparation, with no fresh observation or numerical scan. -/
-@[expose] def prepared {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
-    (receipt : ReciprocalPreparation certificate) : Prepared certificate.output := receipt.2.2.val.2.2
 
 /-- Read the latest actual cached source observation without requesting another numerical sample.
 
@@ -686,17 +673,17 @@ later sum inspection still checks its own combined sufficient condition.
     (receipt : ReciprocalPreparation certificate) : Prepared.Sum.Source certificate.output :=
   match receipt.followup with
   | none => Prepared.Sum.Source.ofBall (Geometric.Preparation.sampledChannel receipt.source)
-      (certificate.reciprocal_source_equivalent receipt.1) receipt.initial.state
+      (certificate.reciprocal_source_equivalent ⟨receipt.source, receipt.source_eq⟩) receipt.initial.state
       receipt.initial.ball receipt.initial.readback
   | some later => Prepared.Sum.Source.ofBall (Geometric.Preparation.sampledChannel receipt.source)
-      (certificate.reciprocal_source_equivalent receipt.1) later.2.val.state
+      (certificate.reciprocal_source_equivalent ⟨receipt.source, receipt.source_eq⟩) later.2.val.state
       later.2.val.ball later.2.val.readback
 
 /-- Without a follow-up, the source view consumes the literal retained initial observation. -/
 theorem cachedSource_initial {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
     (receipt : ReciprocalPreparation certificate) (selected : receipt.followup = none) :
     receipt.cachedSource = Prepared.Sum.Source.ofBall (Geometric.Preparation.sampledChannel receipt.source)
-      (certificate.reciprocal_source_equivalent receipt.1) receipt.initial.state
+      (certificate.reciprocal_source_equivalent ⟨receipt.source, receipt.source_eq⟩) receipt.initial.state
       receipt.initial.ball receipt.initial.readback := by
   unfold cachedSource
   rewrite [selected]
@@ -707,17 +694,11 @@ theorem cachedSource_followup {input : Gaussian.Normalized bindings channel} {ce
     (receipt : ReciprocalPreparation certificate) (later : Followup receipt.initial)
     (selected : receipt.followup = some later) :
     receipt.cachedSource = Prepared.Sum.Source.ofBall (Geometric.Preparation.sampledChannel receipt.source)
-      (certificate.reciprocal_source_equivalent receipt.1) later.2.val.state
+      (certificate.reciprocal_source_equivalent ⟨receipt.source, receipt.source_eq⟩) later.2.val.state
       later.2.val.ball later.2.val.readback := by
   unfold cachedSource
   rewrite [selected]
   rfl
-
-/-- The receipt retains the complete actual shared two-head/fallback procedure's result. -/
-theorem result_eq {input : Gaussian.Normalized bindings channel} {certificate : Inverse input}
-    (receipt : ReciprocalPreparation certificate) :
-    (receipt.followup, (receipt.observation, receipt.prepared)) =
-      prepareAfter receipt.initial channel certificate.reciprocal_product := receipt.2.2.property.2
 
 end ReciprocalPreparation
 
@@ -735,7 +716,7 @@ head once and consumes the original bounded follow-up/factor procedure.
   let equivalent := certificate.reciprocal_source_equivalent retained
   let initial := Geometric.Preparation.inspectInitial source certificate.output equivalent
   let result := prepareAfter initial channel certificate.reciprocal_product
-  ⟨retained, initial, ⟨result, rfl, rfl⟩⟩
+  ⟨source, rfl, initial, rfl, result.1, result.2.1, result.2.2, rfl⟩
 
 /-- Prepare the actual reciprocal at its unchanged original interface through the retained request procedure. -/
 def reciprocal_prepared {input : Gaussian.Normalized bindings channel} (certificate : Inverse input) :

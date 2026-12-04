@@ -4,7 +4,7 @@ import Purelib.Algebra.NatCast
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Rational.Squares
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -12,8 +12,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -30,7 +28,6 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -58,7 +55,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Geometric
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat
 
@@ -297,7 +294,7 @@ structure Refinement {contacts : ContactBank assembly} {family : Nat → Fin fac
   /-- Selected family index meeting the local tolerance. -/ index : Nat
   /-- The selected index respects the original lower floor. -/ later : floor ≤ index
   /-- The retained total contact rate at this index is strictly below the local tolerance. -/ accurate :
-    Basic.quarterRadius rates.total index < request.tolerance
+    quarterRadius rates.total index < request.tolerance
 
 constructive_injectivity Refinement
 

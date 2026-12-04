@@ -26,14 +26,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSheets
-import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Bounds
 import Purelib.Riemann.Readings.SeededPrimitiveBounds
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -41,7 +39,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent

@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.Finite.Five
 public import Purelib.Algebra.Field.Finite.Five.Presentation
 public import Purelib.Geometry.Quadratic.Space3.NullVectors
 import Purelib.LinearAlgebra.Coordinates3.Vector
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Algebra.Field

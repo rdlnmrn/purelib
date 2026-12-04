@@ -7,6 +7,7 @@ public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # A finite coherent name for the positive square root of two
 
@@ -40,7 +41,7 @@ public theorem sample_bounded (stage : Nat) : Norm.Basic.normSq (sample stage) �
 /-- Later upper endpoints are within the earlier squared dyadic width. -/
 public theorem later_close {earlier later : Nat} (ordered : earlier ≤ later) :
     Norm.Basic.normSq (sample later - sample earlier) ≤
-      Rational.Geometric.Basic.quarterRadius 1 earlier := by
+      quarterRadius 1 earlier := by
   have absolute := Rational.SquareRoot.Two.upper_abs_difference_le ordered
   have squared := Arithmetic.pow_le_pow_direct
     (Arithmetic.abs_nonneg_direct
@@ -56,8 +57,8 @@ The refinement operation uses the bounded quarter-radius search and preserves
 the supplied starting stage while paying any positive rational request. -/
 @[expose] public def approximation : ApproximationData where
   sample := sample
-  radiusSq := Rational.Geometric.Basic.quarterRadius 1
-  radiusSq_nonneg := Rational.Geometric.Basic.quarterRadius_nonneg (by decide)
+  radiusSq := quarterRadius 1
+  radiusSq_nonneg := quarterRadius_nonneg (by decide)
   later_close := later_close
   refineIndex current target _ := Rational.Geometric.Search.firstQuarterBelow 1 current target
   refineIndex_ge current target _ := Rational.Geometric.Search.firstQuarterBelow_ge 1 current target

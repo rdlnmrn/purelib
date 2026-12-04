@@ -7,9 +7,8 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
 
 /-! # Inverse models for an original polynomial factor
@@ -30,7 +29,7 @@ open Purelib.Polynomial.Dense.Gaussian.Factorization
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 variable {source factor cofactor : Polynomial} {sourceBox cofactorBox common : Box}
 

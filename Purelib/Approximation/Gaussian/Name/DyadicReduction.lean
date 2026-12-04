@@ -4,23 +4,22 @@ public import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Bounds
 public import Purelib.Approximation.Gaussian.Name.UnitDisk
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Algebra.Semiring.Normalization
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
@@ -65,7 +64,7 @@ threshold. -/
 
 /-- The computed dyadic exponent reduces the retained input quadrance bound strictly below one. -/
 theorem rangeExponent_accurate (input : Gaussian.Name.Basic.Named) :
-    Geometric.Basic.quarterRadius (Gaussian.Name.Bounds.inputBound input)
+    quarterRadius (Gaussian.Name.Bounds.inputBound input)
       (rangeExponent input) < 1 :=
   Search.firstQuarterBelow_accurate
     (Gaussian.Name.Bounds.inputBound input) (Gaussian.Name.Bounds.inputBound_nonneg input) 0 1 (by decide)
@@ -93,7 +92,7 @@ The original reciprocal denominator is the computed natural power of two; its sq
 one quarter. -/
 theorem normSq_inverseDyadic (input : Gaussian.Name.Basic.Named) :
     Data.Gaussian.Norm.Basic.normSq (inverseDyadic input) =
-      Geometric.Basic.quarterRadius 1
+      quarterRadius 1
         (rangeExponent input) := by
   change (1 / dyadicDenominator input) ^ 2 + 0 ^ 2 =
     1 / (4 : Fraction.Rational) ^ rangeExponent input
@@ -130,17 +129,17 @@ theorem scaledDomain (input : Gaussian.Name.Basic.Named) :
     subst scaleValue
     rw [Data.Gaussian.Norm.Basic.normSq_mul, normSq_inverseDyadic]
     calc
-      Geometric.Basic.quarterRadius 1 (rangeExponent input) *
+      quarterRadius 1 (rangeExponent input) *
           Data.Gaussian.Norm.Basic.normSq sourceValue ≤
-        Geometric.Basic.quarterRadius 1 (rangeExponent input) *
+        quarterRadius 1 (rangeExponent input) *
           Gaussian.Name.Bounds.inputBound input :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (Gaussian.Name.Bounds.possible_normSq_le_inputBound input sourcePossible)
-          (Geometric.Basic.quarterRadius_nonneg (by decide) _)
-      _ = Geometric.Basic.quarterRadius (Gaussian.Name.Bounds.inputBound input)
+          (quarterRadius_nonneg (by decide) _)
+      _ = quarterRadius (Gaussian.Name.Bounds.inputBound input)
           (rangeExponent input) := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
       _ ≤ 1 := (rangeExponent_accurate input).le
 end Purelib.Approximation.Gaussian.Name.DyadicReduction

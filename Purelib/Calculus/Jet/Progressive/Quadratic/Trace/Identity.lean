@@ -1,13 +1,14 @@
 module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 public import Purelib.Calculus.Jet.Quadratic.Identity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
@@ -44,7 +45,7 @@ def identityOfGeometricApproximation (source :
   Gaussian.Sequence.ApproximationData)
     (scale : Rat.Fraction.Rational) (scaleNonnegative : 0 ≤ scale)
     (radius_eq : ∀ index, source.radiusSq index =
-      Rational.Geometric.Basic.quarterRadius scale index) :
+      quarterRadius scale index) :
     Trace source.sample where
   certificate index := Trace.identityCertificate (source.sample index)
   errorScale := scale
@@ -57,7 +58,7 @@ def identityOfGeometricApproximation (source :
     intro earlier later order
     change Canonical.normSq ((0 : Canonical) - 0) ≤ _
     rw [_root_.sub_self, Canonical.normSq_zero]
-    exact Rational.Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       scaleNonnegative earlier
   output_later_close := by
     intro earlier later order
@@ -69,13 +70,13 @@ def identityOfGeometricApproximation (source :
     intro earlier later order
     change Canonical.normSq ((1 : Canonical) - 1) ≤ _
     rw [_root_.sub_self, Canonical.normSq_zero]
-    exact Rational.Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       scaleNonnegative earlier
   remainder_later_close := by
     intro earlier later order
     change Canonical.normSq ((0 : Canonical) - 0) ≤ _
     rw [_root_.sub_self, Canonical.normSq_zero]
-    exact Rational.Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       scaleNonnegative earlier
   centerBound := 1 + source.centerBound
   centerBound_nonneg := add_nonneg (by decide) source.centerBound_nonneg

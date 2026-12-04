@@ -15,13 +15,11 @@ import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -110,7 +108,8 @@ theorem physical_bounds (occurrence : SurfaceOccurrence regular domains differen
       PhysicalSideGeometry.physicalBox,
       SurfaceOccurrence.sideEndpoints, side, backward,
       SourceIntervals.axisCoordinate, GridSide.kind, RectangleEdge.coordinates,
-      Bool.not_false, Bool.not_true, if_neg (show (false : Bool) ≠ true by decide), if_pos (rfl : (true : Bool) = true)]
+      Bool.not_false, Bool.not_true, ite_eq_right (show (false : Bool) ≠ true by decide),
+        ite_eq_left (rfl : (true : Bool) = true)]
         <;> exact ⟨rfl, rfl⟩
 
 /-- Both original occurrence endpoints have the retained side's constant transverse coordinate. -/
@@ -130,7 +129,8 @@ theorem fixed_coordinates (occurrence : SurfaceOccurrence regular domains differ
       PhysicalSideGeometry.physicalBox,
       SurfaceOccurrence.sideEndpoints, side, backward,
       SourceIntervals.axisCoordinate, GridSide.kind, RectangleEdge.coordinates,
-      Bool.not_false, Bool.not_true, if_neg (show (false : Bool) ≠ true by decide), if_pos (rfl : (true : Bool) = true)]
+      Bool.not_false, Bool.not_true, ite_eq_right (show (false : Bool) ≠ true by decide),
+        ite_eq_left (rfl : (true : Bool) = true)]
         <;> exact ⟨rfl, rfl⟩
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalSideGeometry

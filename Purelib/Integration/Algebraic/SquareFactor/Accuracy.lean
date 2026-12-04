@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 public import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -20,9 +19,9 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Fraction.Order
 
 public section
 
@@ -137,7 +136,7 @@ open Purelib.Data.Rat in
 target. -/
 theorem parameter_error_lt (safe : data.Safe) (positive : 0 < target)
     (depth : Nat) (enough : resolution.minimumDepth ≤ depth) :
-    Geometric.Basic.quarterRadius resolution.parameterScale depth < target / 2 := by
+    quarterRadius resolution.parameterScale depth < target / 2 := by
   have halfPositive := Field.div_pos_direct positive
     (show (0 : Coordinate) < 2 by decide)
   have accurate := Geometric.Search.firstQuarterBelow_accurate resolution.parameterScale
@@ -179,15 +178,15 @@ target allocation. -/
 theorem model_bound_lt (safe : data.Safe) (positive : 0 < target)
     (depth : Nat) (enough : resolution.minimumDepth ≤ depth) :
     weight *
-      (CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1 depth +
+      (CoefficientBounds.parameterSlope data * quarterRadius 1 depth +
         CoefficientBounds.rootSlope data * resolution.rootDiameter) < target := by
   have splitBound : weight *
-      (CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1 depth +
+      (CoefficientBounds.parameterSlope data * quarterRadius 1 depth +
         CoefficientBounds.rootSlope data * resolution.rootDiameter) =
-      Geometric.Basic.quarterRadius resolution.parameterScale depth +
+      quarterRadius resolution.parameterScale depth +
         resolution.rootScale * resolution.rootDiameter := by
     rw [resolution.parameterScale_eq, resolution.rootScale_eq,
-      Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1
   rw [splitBound]
   have halfSum : target / 2 + target / 2 = target := by

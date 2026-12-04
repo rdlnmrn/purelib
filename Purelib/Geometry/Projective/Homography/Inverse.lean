@@ -16,7 +16,7 @@ open Purelib.LinearAlgebra
 open Purelib.LinearAlgebra.Coordinates2.Matrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Pulling finite CCL comparisons back to the original coordinate

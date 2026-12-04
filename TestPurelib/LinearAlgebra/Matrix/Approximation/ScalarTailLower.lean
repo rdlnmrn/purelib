@@ -1,21 +1,18 @@
 module
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Periods.PeriodMatrix
 public import Purelib.Riemann.Integration.ScalarTailLower
 import Init.Core
 import Init.Data.Nat.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Approximation.Matrix
@@ -26,11 +23,11 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -76,9 +73,9 @@ def source : GeometricApproximation where
         have earlierNonzero : earlier + 1 ≠ 0 := by
           intro impossible
           cases impossible
-        rewrite [if_neg earlierNonzero, if_neg laterNonzero,
+        rewrite [ite_eq_right earlierNonzero, ite_eq_right laterNonzero,
           Data.Gaussian.Basic.sub_self, normSq_zero]
-        exact Geometric.Basic.quarterRadius_nonneg (by decide) _
+        exact quarterRadius_nonneg (by decide) _
   centerBound := 1
   centerBound_nonneg := by decide
   sample_bounded := by
@@ -117,12 +114,12 @@ theorem matrix_sample (stage : Nat) : PeriodMatrix.sampledMatrix matrix stage 0 
 
 /-- The initial named-matrix entry is exactly zero. -/
 theorem matrix_sample_zero : PeriodMatrix.sampledMatrix matrix 0 0 0 = 0 := by
-  rw [matrix_sample, sourceIndex_zero, if_pos rfl]
+  rw [matrix_sample, sourceIndex_zero, ite_eq_left rfl]
 
 /-- Every positive-stage named-matrix entry is exactly one quarter. -/
 theorem matrix_sample_succ (stage : Nat) : PeriodMatrix.sampledMatrix matrix (stage + 1) 0 0 = value :=
   by
-  rw [matrix_sample, if_neg (Nat.ne_of_gt (sourceIndex_succ_positive stage))]
+  rw [matrix_sample, ite_eq_right (Nat.ne_of_gt (sourceIndex_succ_positive stage))]
 
 /-- The canonical scaled inverse scalar is zero at the discarded initial stage. -/
 theorem scalar_zero : (PeriodMatrix.canonicalScaledInverse matrix).scalar.sample 0 = 0 := by

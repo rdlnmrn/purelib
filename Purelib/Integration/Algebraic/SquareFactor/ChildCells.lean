@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
@@ -14,7 +13,6 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.ComparisonAllowance
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -368,7 +366,7 @@ theorem tryLeaf_eq_some_prepareLeaf (parent : Cell safe) (left right : Endpoint)
       (prepareCandidate parent left right ordered diameter
         positive).cached.preparedOwner.track.initial.clearance.bound
     at accepted
-  rw [tryLeaf, dif_pos accepted]
+  rw [tryLeaf, dite_eq_left accepted]
   rfl
 
 end Purelib.Integration.Algebraic.SquareFactor.ChildCells

@@ -9,7 +9,6 @@ import Purelib.RationalFunctions.Curve.Substitution
 import Purelib.RationalFunctions.Curve.Substitution.GCD
 public import Purelib.RootIsolation.Curve.Clearance.Global
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation

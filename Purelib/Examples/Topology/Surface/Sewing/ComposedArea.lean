@@ -13,7 +13,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Path.AreaComparison
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 namespace Purelib.Examples.Topology.Surface.Sewing.ComposedArea
 

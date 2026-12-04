@@ -4,15 +4,15 @@ public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 public import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Approximation.Gaussian.Process.Observation
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Bridge
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Name.Bounds
-import Purelib.Approximation.Gaussian.Name.Apart.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid observations of an original certified square-root process
 
 The existing square comparison is transported through the existing coherent
@@ -142,7 +142,7 @@ private theorem sampled_radius_lt {parameter : Canonical} (root : Certificate pa
   have selected := Geometric.Search.firstQuarterBelow_accurate
     1 (by decide +kernel) 0 (radiusRequest root request).tolerance (radiusRequest root request).positive
   exact (Process.Sampling.stateAt_accurate root.value.name.process root.value.name.state index).trans_le
-    (Geometric.Basic.quarterRadius_antitone (by decide +kernel) minimum) |>.trans selected
+    (quarterRadius_antitone (by decide +kernel) minimum) |>.trans selected
 
 /-- The actual sampled witness square is within the original square-comparison request. -/
 private theorem compared_witness_residual_lt {parameter : Canonical} (root : Certificate parameter)

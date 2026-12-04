@@ -76,10 +76,12 @@ private theorem negStateAt
   induction index with
   | zero => rfl
   | succ index induction =>
-      rw [Process.Sampling.stateAt_succ,
-        Process.Sampling.stateAt_succ, induction]
-      change process.refine _ _ _ = process.refine _ _ _
-      rfl
+      let refineState (state : process.State) :=
+        process.refine state (Process.Sampling.refinementTarget (index + 1))
+          (Process.Sampling.refinementTarget_pos (index + 1))
+      exact (Process.Sampling.stateAt_succ (Process.neg process) start index).trans
+        ((congrArg refineState induction).trans
+          (Process.Sampling.stateAt_succ process start index).symm)
 /-- The canonical sample of the negated coherent name is the negative of the original sample at the same index. -/
 private theorem negSampling_sample (input :
   CoherentNamed) (index : Nat) :
@@ -98,13 +100,15 @@ private theorem negSampling_sample (input :
   rfl
 end
 
-/-- A coherent CCL name plus its actual stateful negation is operationally the terminating exact zero name. -/
-@[expose] def coherentAdd_neg_right (input : CoherentNamed) :
+/-- A coherent name cancels its supplied actual stateful negation.
+
+The supplied negative channel is retained by the sampling bridge and every
+comparison factor; its original factory equation proves the cancellation. -/
+@[expose] def coherentAdd_neg_right_ofCaches (input negative : CoherentNamed)
+    (negativeOriginal : negative = CoherentNamed.neg input) :
     NamedEquivalent
-      (Named.add input.name
-        (Named.neg input.name))
+      (Named.add input.name negative.name)
       (Named.exact 0) := by
-  let negative := CoherentNamed.neg input
   let zeroApproximation :=
     Sampling.approximation
       (Named.exact 0)
@@ -123,8 +127,7 @@ end
                 negative.name).sample index =
                 -(Sampling.approximation
                     input.name).sample index by
-              simpa only [negative,
-                CoherentNamed.neg] using
+              simpa only [negativeOriginal, CoherentNamed.neg] using
                 negSampling_sample input index]
           change
             (Sampling.approximation input.name).sample
@@ -137,25 +140,40 @@ end
               Data.Gaussian.Basic.zero_re, Data.Gaussian.Basic.zero_im] <;>
             ring1))
   exact NamedEquivalent.trans
-    (by
-      simpa only [negative,
-        CoherentNamed.neg] using
-        Bridge.coherentAdd_toNamed input negative)
+    (Bridge.coherentAdd_toNamed input negative)
     (NamedEquivalent.trans pointwise
       (NamedEquivalent.symm
         (Equivalence.named_toSamplingNamed
           (Named.exact 0))))
 
+/-- A coherent CCL name plus its actual stateful negation is operationally the terminating exact zero name. -/
+@[expose] def coherentAdd_neg_right (input : CoherentNamed) :
+    NamedEquivalent
+      (Named.add input.name (Named.neg input.name))
+      (Named.exact 0) :=
+  coherentAdd_neg_right_ofCaches input (CoherentNamed.neg input) rfl
+
+/-- Supplied left negation cancels with the original right operand. -/
+@[expose] def coherentAdd_neg_left_ofCaches (input negative : CoherentNamed)
+    (negativeOriginal : negative = CoherentNamed.neg input) :
+    NamedEquivalent (Named.add negative.name input.name) (Named.exact 0) :=
+  NamedEquivalent.trans (Add.coherentAdd_comm negative input)
+    (coherentAdd_neg_right_ofCaches input negative negativeOriginal)
+
 /-- Negation on the left gives the same operational zero law. -/
 @[expose] def coherentAdd_neg_left (input : CoherentNamed) :
-    NamedEquivalent
-      (Named.add
-        (Named.neg input.name) input.name)
-      (Named.exact 0) :=
-  NamedEquivalent.trans
-    (Add.coherentAdd_comm
-      (CoherentNamed.neg input) input)
-    (coherentAdd_neg_right input)
+    NamedEquivalent (Named.add (Named.neg input.name) input.name) (Named.exact 0) :=
+  coherentAdd_neg_left_ofCaches input (CoherentNamed.neg input) rfl
+
+/-- The retained right-cancellation constructor specializes to its original factory. -/
+theorem coherentAdd_neg_right_ofCaches_original (input : CoherentNamed) :
+    coherentAdd_neg_right_ofCaches input (CoherentNamed.neg input) rfl =
+      coherentAdd_neg_right input := by rfl
+
+/-- The retained left-cancellation constructor specializes to its original factory. -/
+theorem coherentAdd_neg_left_ofCaches_original (input : CoherentNamed) :
+    coherentAdd_neg_left_ofCaches input (CoherentNamed.neg input) rfl =
+      coherentAdd_neg_left input := by rfl
 
 end
 

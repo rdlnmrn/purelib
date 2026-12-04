@@ -7,7 +7,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -93,7 +92,7 @@ def secondDerivativeSpecification (parameter : Data.Gaussian.Basic.Canonical) (c
       OddPowerDifferential.ofCoefficients (Paths.polynomial parameter)
       Dense.Gaussian.Basic.coordinatePolynomial 0 1 := by
   unfold valueSpecification valueNumerator
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- The first derivative channel uses the base quadratic over twice the sheet cube. -/
 @[simp] theorem firstDerivativeSpecification_zero (parameter : Data.Gaussian.Basic.Canonical) :
@@ -107,7 +106,7 @@ def secondDerivativeSpecification (parameter : Data.Gaussian.Basic.Canonical) (c
       OddPowerDifferential.ofCoefficients (Paths.polynomial parameter)
       Polynomials.weightedBasePolynomial 1 (LegendrePeriodJets.realGaussian (1 / 2)) := by
   unfold firstDerivativeSpecification firstDerivativeNumerator
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 /-- The second derivative channel uses three quarters of the squared base quadratic over the sheet fifth power. -/
 @[simp] theorem secondDerivativeSpecification_zero (parameter : Data.Gaussian.Basic.Canonical) :
@@ -121,7 +120,7 @@ def secondDerivativeSpecification (parameter : Data.Gaussian.Basic.Canonical) (c
       OddPowerDifferential.ofCoefficients (Paths.polynomial parameter)
       Polynomials.weightedSquaredBasePolynomial 2 (LegendrePeriodJets.realGaussian (3 / 4)) := by
   unfold secondDerivativeSpecification secondDerivativeNumerator
-  rw [if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
 
 end Purelib.Curves.Legendre.Periods.Jets.Specification
 

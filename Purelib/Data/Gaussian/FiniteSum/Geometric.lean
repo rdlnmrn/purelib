@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -15,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite operational laws for transcendental CCL programs

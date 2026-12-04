@@ -6,7 +6,6 @@ public import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Gaussian
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.Rat.Distance.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -66,21 +65,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Root-free L2 stability of finite CCL prefix probes
-
-Direct Lipschitz control by `chordalSq` is stronger than is natural for many
-nonconstant projective observables.  This module instead accepts the
-square-root-free estimate
-
-`rationalSeparation (probe x) (probe y) ^ 2 ≤ factor * chordalSq x y`.
-
-CCL cylinder contraction then controls exact finite powered-L2 distances.
-Finite Cauchy--Schwarz transfers that control to squared expectation error,
-and a request at the square of a supplied rational tolerance recovers an
-ordinary strict expectation-separation theorem.  No square root is selected.
--/
-
 namespace Purelib.Geometry.Projective.Chordal.Probe
 
 /-- A rational probe whose squared output separation is controlled by squared chordal separation. -/
@@ -134,20 +118,7 @@ end Purelib.Geometry.Projective.Chordal.Probe
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite measure certificates emitted by the executable CCL encoder
-
-This module is the concrete bridge from `Purelib.CCL.Encoding.Encoder.encodeBlocks` to the
-projectively rescaled prefix-measure facade.  It packages each finite encoder
-result as an inhabited rational enclosure and lifts a finite input table to a
-finite expectation enclosure.
-
-The reconstructed affine input is used only through the encoder's explicit
-finite projective-equivalence proof.  No quotient representative is chosen.
--/
 
 namespace Purelib.Geometry.Projective.Chordal.Probe
 
@@ -175,7 +146,5 @@ theorem probe_eq_of_projectiveEquivalent
   exact Fraction.Order.Basic.Compatibility.le_antisymm _ _
     separationNonpositive (Distance.rationalSeparation_nonneg _ _)
 end Purelib.Geometry.Projective.Chordal.Probe
-
-end
 
 end

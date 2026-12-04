@@ -7,7 +7,6 @@ public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Arithme
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport.Channel
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Channel
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Channel
 

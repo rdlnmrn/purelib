@@ -32,11 +32,9 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRo
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
 import Init.ByCases
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -51,11 +49,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Purelib.Riemann.Normalization.InverseModelRootSamples
@@ -283,11 +279,13 @@ finite polynomial sample, in either branch of the reciprocal origin. -/
     NamedEquivalent (first.coordinates.chartPrimitive sample).name (last.coordinates.chartPrimitive
       sample).name := by
   by_cases regular : HyperellipticReciprocal.originOrder curve = 0
-  · rw [Coordinates.Overlap.chartPrimitive, Coordinates.Overlap.chartPrimitive, if_pos regular, if_pos regular]
+  · rw [Coordinates.Overlap.chartPrimitive, Coordinates.Overlap.chartPrimitive,
+      ite_eq_left regular, ite_eq_left regular]
     apply Congruence.coherentMul_respects _ _ _ _ joined.coordinate
     rw [joined.point_eq]
     exact NamedEquivalent.refl _
-  · rw [Coordinates.Overlap.chartPrimitive, Coordinates.Overlap.chartPrimitive, if_neg regular, if_neg regular]
+  · rw [Coordinates.Overlap.chartPrimitive, Coordinates.Overlap.chartPrimitive,
+      ite_eq_right regular, ite_eq_right regular]
     exact Horner.horner_respects _ _
       (Coherence.exact 0) (Coherence.exact 0)
       joined.coordinate (NamedEquivalent.refl _) sample.primitive.value.coeffs

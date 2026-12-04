@@ -4,7 +4,6 @@ import Purelib.Data.Nat.Subtraction
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
-import Purelib.Riemann.Transport.BoundedPreparedBankReplay
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Readings.BoundedPreparedBanks

@@ -58,23 +58,26 @@ private theorem real_antitone {first last : Fraction.Rational}
   exact Arithmetic.le_of_sub_nonneg_direct
     (Arithmetic.le_of_mul_le_mul_right_direct scaled positive)
 
+/-- Clear the two scalar denominators of the original imaginary-coordinate difference. -/
+private theorem imaginaryGap_scaled (first last : Fraction.Rational) :
+    ((Stereographic.unitQuarterPoint last).im - (Stereographic.unitQuarterPoint first).im) *
+      ((first ^ 2 + 1) * (last ^ 2 + 1)) = 2 * (last - first) * (1 - first * last) := by
+  calc
+    _ = ((Stereographic.unitQuarterPoint last).im * (last ^ 2 + 1)) * (first ^ 2 + 1) -
+        ((Stereographic.unitQuarterPoint first).im * (first ^ 2 + 1)) * (last ^ 2 + 1) := by
+      ring1
+    _ = (2 * last) * (first ^ 2 + 1) - (2 * first) * (last ^ 2 + 1) := by
+      rewrite [Stereographic.unitQuarterPoint_im_mul_scalar, Stereographic.unitQuarterPoint_im_mul_scalar]
+      rfl
+    _ = _ := by ring1
+
 /-- The second quarter's original imaginary reading increases on the same closed unit interval. -/
 private theorem imaginary_monotone {first last : Fraction.Rational}
     (nonnegative : 0 ≤ first) (ordered : first ≤ last) (upper : last ≤ 1) :
     (Stereographic.unitQuarterPoint first).im ≤ (Stereographic.unitQuarterPoint last).im := by
   let cost := (first ^ 2 + 1) * (last ^ 2 + 1)
   have positive : 0 < cost := Arithmetic.mul_pos_direct (scalar_pos first) (scalar_pos last)
-  have identity : ((Stereographic.unitQuarterPoint last).im -
-      (Stereographic.unitQuarterPoint first).im) * cost = 2 * (last - first) * (1 - first * last) := by
-    calc
-      _ = ((Stereographic.unitQuarterPoint last).im * (last ^ 2 + 1)) * (first ^ 2 + 1) -
-          ((Stereographic.unitQuarterPoint first).im * (first ^ 2 + 1)) * (last ^ 2 + 1) := by
-        unfold cost
-        ring1
-      _ = (2 * last) * (first ^ 2 + 1) - (2 * first) * (last ^ 2 + 1) := by
-        rewrite [Stereographic.unitQuarterPoint_im_mul_scalar, Stereographic.unitQuarterPoint_im_mul_scalar]
-        rfl
-      _ = _ := by ring1
+  have identity := imaginaryGap_scaled first last
   have product : first * last ≤ 1 := by
     calc
       _ ≤ first * 1 := Arithmetic.mul_le_mul_of_nonneg_left_direct upper nonnegative
@@ -121,6 +124,61 @@ public theorem forward_parameter_mono (half : Half) {first last : Fraction.Ratio
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct
     (Arithmetic.sub_le_sub_left_direct decreasing 1)
     (Fraction.Order.Field.inv_pos_direct (by decide +kernel : (0 : Fraction.Rational) < 2)).le
+
+/-- The original second-quarter projection is strictly increasing on its closed time interval. -/
+public theorem second_parameter_lt {first last : Fraction.Rational}
+    (nonnegative : 0 ≤ first) (ordered : first < last) (upper : last ≤ 1) :
+    segmentParameter (forwardDirection .second first) < segmentParameter (forwardDirection .second last) := by
+  let cost := (first ^ 2 + 1) * (last ^ 2 + 1)
+  have positive : 0 < cost := Arithmetic.mul_pos_direct (scalar_pos first) (scalar_pos last)
+  have product : first * last < 1 := by
+    calc
+      _ ≤ first * 1 := Arithmetic.mul_le_mul_of_nonneg_left_direct upper nonnegative
+      _ = first := Fraction.Field.mul_one_direct _
+      _ < 1 := ordered.trans_le upper
+  have paid : 0 < 2 * (last - first) * (1 - first * last) :=
+    Arithmetic.mul_pos_direct
+      (Arithmetic.mul_pos_direct (by decide +kernel) (Arithmetic.sub_pos_direct ordered))
+      (Arithmetic.sub_pos_direct product)
+  have scaled : 0 * cost < ((Stereographic.unitQuarterPoint last).im -
+      (Stereographic.unitQuarterPoint first).im) * cost := by
+    change 0 * ((first ^ 2 + 1) * (last ^ 2 + 1)) < _
+    rewrite [Fraction.Field.zero_mul_direct, imaginaryGap_scaled]
+    exact paid
+  have grows := Arithmetic.lt_of_sub_pos_direct (Arithmetic.lt_of_mul_lt_mul_right_direct scaled positive)
+  have decreases : (forwardDirection .second last).value.re < (forwardDirection .second first).value.re := by
+    change (direction .second last).value.re < (direction .second first).value.re
+    rewrite [direction_value, direction_value]
+    change 0 * (Stereographic.unitQuarterPoint last).re - 1 * (Stereographic.unitQuarterPoint last).im <
+      0 * (Stereographic.unitQuarterPoint first).re - 1 * (Stereographic.unitQuarterPoint first).im
+    rewrite [Fraction.Field.one_mul, Fraction.Field.one_mul,
+      Fraction.Field.zero_mul_direct, Fraction.Field.zero_mul_direct]
+    exact Arithmetic.sub_lt_sub_left_direct grows 0
+  change (1 - (forwardDirection .second first).value.re) * (2 : Fraction.Rational)⁻¹ <
+    (1 - (forwardDirection .second last).value.re) * (2 : Fraction.Rational)⁻¹
+  exact Arithmetic.mul_lt_mul_of_pos_right_direct (Arithmetic.sub_lt_sub_left_direct decreases 1)
+    (Fraction.Order.Field.inv_pos_direct (by decide +kernel))
+
+/-- Weak physical order on the original second quarter determines its weak clock order. -/
+public theorem second_parameter_le_iff {first last : Fraction.Rational}
+    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1) :
+    segmentParameter (forwardDirection .second first) ≤ segmentParameter (forwardDirection .second last) ↔
+      first ≤ last := by
+  constructor
+  · intro projected
+    apply Arithmetic.le_of_not_gt_direct
+    intro reversed
+    exact (second_parameter_lt lastInside.1 reversed firstInside.2).2 projected
+  · exact fun ordered => forward_parameter_mono .second firstInside.1 ordered lastInside.2
+
+/-- A common physical point has a unique original closed second-quarter clock time. -/
+public theorem second_parameter_injective {first last : Fraction.Rational}
+    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
+    (same : segmentParameter (forwardDirection .second first) = segmentParameter (forwardDirection .second last)) :
+    first = last :=
+  Fraction.Order.Basic.le_antisymm _ _
+    ((second_parameter_le_iff firstInside lastInside).mp (same.trans_le (Fraction.Order.Basic.le_refl _)))
+    ((second_parameter_le_iff lastInside firstInside).mp (same.symm.trans_le (Fraction.Order.Basic.le_refl _)))
 
 /-- Each reflected returning bank half runs monotonically in the opposite original segment orientation. -/
 public theorem reverse_parameter_antitone (half : Half) {first last : Fraction.Rational}

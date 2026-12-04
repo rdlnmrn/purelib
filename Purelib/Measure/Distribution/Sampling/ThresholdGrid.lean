@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Geometry.Projective.Chordal.Probe.Omega
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic

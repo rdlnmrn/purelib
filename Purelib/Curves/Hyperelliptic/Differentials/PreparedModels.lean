@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -29,7 +28,6 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.SquareRootSheets
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
@@ -44,13 +42,11 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Process.Apart
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
@@ -590,12 +586,12 @@ theorem segmentDenominatorLower_le_point
               SquareRootSheets.sampleNormLower
                 (polynomial.eval (segment.pointAt parameter)) :=
         halfLower.trans (Basic.le_max_right _ _)
-      rw [segmentMagnitudeDenominatorLower, dif_pos positive,
+      rw [segmentMagnitudeDenominatorLower, dite_eq_left positive,
         Fraction.Field.div_eq_mul_inv_direct,
         Fraction.Field.div_eq_mul_inv_direct]
       exact Arithmetic.mul_le_mul_of_nonneg_right_direct
         sampleLower (by decide)
-    · rw [segmentMagnitudeDenominatorLower, dif_neg positive]
+    · rw [segmentMagnitudeDenominatorLower, dite_eq_right positive]
       exact (denominatorLower_positive segment).le.trans
         (denominatorLower_le_point segment
           (segment.pointAt_onCertifiedLine parameter inside))

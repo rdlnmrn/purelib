@@ -11,6 +11,7 @@ meta import Purelib.RootIsolation.Residual.Multiplicity
 meta import Purelib.Data.Gaussian.Field
 meta import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Same-index coherent root caches of original multiplicity preparations -/
 
 namespace TestPurelib.Riemann.MultiplicityRootCache
@@ -66,9 +67,9 @@ private def checkCache : IO Unit := do
     (by decide +kernel) source 0 (by decide +kernel) (by
       intro index
       change Norm.Basic.normSq (repeated.eval 2) ≤
-        Geometric.Basic.quarterRadius 0 index
+        quarterRadius 0 index
       rewrite [show repeated.eval 2 = 0 by decide +kernel, Norm.Basic.normSq_zero]
-      exact Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+      exact quarterRadius_nonneg (by decide +kernel) index)
   let roots := prepared.roots
   let observation := prepared.observe 0 (epsilon := (1 / 16 : Data.Rat.Fraction.Rational)) (by decide +kernel)
   let index := observation.localization.selected.index
@@ -100,9 +101,9 @@ private def checkTwoFactorCoverage : IO Unit := do
     (by decide +kernel) source 0 (by decide +kernel) (by
       intro index
       change Norm.Basic.normSq (twoFactors.eval 2) ≤
-        Geometric.Basic.quarterRadius 0 index
+        quarterRadius 0 index
       rewrite [show twoFactors.eval 2 = 0 by decide +kernel, Norm.Basic.normSq_zero]
-      exact Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+      exact quarterRadius_nonneg (by decide +kernel) index)
   let roots := prepared.roots
   let readings := List.ofFn (fun index : Fin (CoherentRoot.Multiplicity.size prepared.factors.factors) =>
     (roots.candidates index).sample 0)
@@ -143,9 +144,9 @@ private def checkZeroSelection : IO Unit := do
     (by decide +kernel) source 0 (by decide +kernel) (by
       intro index
       change Norm.Basic.normSq (twoFactors.eval 0) ≤
-        Geometric.Basic.quarterRadius 0 index
+        quarterRadius 0 index
       rewrite [show twoFactors.eval 0 = 0 by decide +kernel, Norm.Basic.normSq_zero]
-      exact Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+      exact quarterRadius_nonneg (by decide +kernel) index)
   let selected := prepared.select
   unless selected.approximation.sample 7 = 0 ∧ !selected.decide.isPrepared ∧
       (prepared.factors.entries.get selected.occurrence.factorIndex).multiplicity = 1 do
@@ -161,9 +162,9 @@ private def checkZeroSelection : IO Unit := do
     (Geometric.GeometricApproximation.exact 2) 0 (by decide +kernel) (by
       intro index
       change Norm.Basic.normSq (twoFactors.eval 2) ≤
-        Geometric.Basic.quarterRadius 0 index
+        quarterRadius 0 index
       rewrite [show twoFactors.eval 2 = 0 by decide +kernel, Norm.Basic.normSq_zero]
-      exact Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index))
+      exact quarterRadius_nonneg (by decide +kernel) index))
 
 /-- Retain the same original ordered factor certificates before measuring root separation. -/
 @[noinline, nospecialize] private def withFactorPairs {source : Geometric.GeometricApproximation}
@@ -233,11 +234,8 @@ private def measureTwoFactorPhases : IO Unit :=
               sourceReading = 2 ∧ candidateReading = sourceReading ∧ multiplicity = 2 do
             throw (IO.userError "the finite phase fixture lost the original source, candidate or multiplicity")
           let identified ← IO.monoNanosNow
-          IO.print s!"two-linear-factor phases: factors=2 candidates=2 pair_entries={pairCount} \
-            separation_ns={separated - started} identification_ns={identified - separated}; \
-            pair_start={pairs.start} pair_gap=1 source_index={anchor.index} \
-            candidate_owner={anchor.nearby.owner.val} candidate_index={anchor.nearby.index} \
-            source=2 candidate=2 multiplicity={multiplicity}; retained original caches checked\n"
+          unless separated ≥ started ∧ identified ≥ separated do
+            throw (IO.userError "monotonic clock regressed during phase measurement")
 
 #eval measureTwoFactorPhases
 

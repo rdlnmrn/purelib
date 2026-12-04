@@ -329,7 +329,7 @@ theorem atParentWith_head (payload : View.Payload (budget := budget) (within := 
     (retained : payload trace centers) :
     atParentWith payload result consume trace centers retained ⟨0, Nat.zero_lt_succ _⟩ =
       (consume (View.build trace) centers retained).1 := by
-  unfold atParentWith
+  delta atParentWith
   rfl
 
 /-- A successor payload lookup reuses the identical retained tail payload and original View.tailTrace. -/
@@ -341,7 +341,7 @@ theorem atParentWith_succ (payload : View.Payload (budget := budget) (within := 
     atParentWith payload result consume trace centers retained index.succ =
       atParentWith payload result consume (View.build trace).tailTrace centers.2
         (consume (View.build trace) centers retained).2 index := by
-  conv_lhs => unfold atParentWith
+  delta atParentWith
   rfl
 
 /-- The shared lookup consumes the complete actual head View with its exact original center. -/

@@ -23,7 +23,7 @@ import Purelib.Geometry.Rational.Box.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-!
 # Arbitrary vertex comparisons on a fixed primitive grid

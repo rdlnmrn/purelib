@@ -1,8 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
-import Purelib.Data.Gaussian.Basic
-import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -15,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartRead
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartSchedule
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonJunctions
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
@@ -176,7 +173,8 @@ stage. -/
     (request.charts_le.trans modelLater) chartLater
   have geometry := CommonChartOrientation.geometry_and_orientation
     request.coordinates request.arcs.angular branch oriented
-    request.arcs.coordinate_le (le_min request.arcs.coordinate_tolerance request.arcs.angular_tolerance)
+    request.arcs.coordinate_le
+    (Data.Rat.Fraction.Order.Basic.le_min request.arcs.coordinate_tolerance request.arcs.angular_tolerance)
     request.charts.requests plan.charts readings
   have joinsLater := request.connectors_le.trans ((Data.Nat.Order.le_max_left ..).trans
     (plan.stage_eq.symm.trans_le readingLater))

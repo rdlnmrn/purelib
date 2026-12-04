@@ -15,7 +15,6 @@ import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Geometry.Rational.Box.Interior
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Curves.Legendre.Coefficients.Exact
 import Purelib.RootIsolation.Owner.Local.Transport

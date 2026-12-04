@@ -7,10 +7,8 @@ public import Purelib.Approximation.Gaussian.Exponential.Taylor.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Scale
 public import Purelib.Data.Nat.Factorial.Consecutive
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs

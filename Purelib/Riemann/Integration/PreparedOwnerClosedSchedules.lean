@@ -23,7 +23,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation

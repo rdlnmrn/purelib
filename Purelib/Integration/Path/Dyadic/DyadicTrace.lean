@@ -7,7 +7,6 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon

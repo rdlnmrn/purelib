@@ -52,7 +52,7 @@ theorem cells_append (channel : Fin 6) :
   | [], _, .nil, lastCovered, empty, remaining => by
       cases empty
       rewrite [cells_nil]
-      unfold append
+      delta append
       exact cells_castCover remaining
         (PreparedCoveredParentLists.CoveredParents.append_nil lastCovered).symm channel
   | _ :: _, _, .cons patch inside covered, lastCovered, prepared, remaining => by

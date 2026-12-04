@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 public import Purelib.Integration.Path.IncrementAreaReplacement
 import Purelib.Data.Rat.Fraction
@@ -16,14 +15,13 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-@[expose] public section
+public section
 
 /-! Pay all four endpoint corrections without discarding their polygon area. -/
 namespace Purelib.Integration.Path.IncrementAreaDoubleRestoration
 
 open Purelib.Integration.Path.IncrementArea
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {increments : List Gaussian}
 

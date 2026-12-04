@@ -154,6 +154,9 @@ theorem childSum_eq_model {source : PolynomialSegment} : ∀ children : List (Ch
     Child.childSum children = (Child.childModels children).integralSample
   | [] => rfl
   | child :: rest => by
+      change child.sample + Child.childSum rest =
+        (Path.Basic.PathModel.mk (child.model :: (Child.childModels rest).cells)).integralSample
+      rewrite [Path.Basic.PathModel.integralSample_cons]
       change child.sample + Child.childSum rest = child.model.integralSample +
         (Child.childModels rest).integralSample
       rw [child.sample_model, childSum_eq_model]
@@ -169,6 +172,8 @@ theorem childModels_totalAllowance {source : PolynomialSegment} :
     ∀ children : List (Child source), (Child.childModels children).totalWeightedAllowance = 0
   | [] => rfl
   | child :: rest => by
+      change (Path.Basic.PathModel.mk (child.model :: (Child.childModels rest).cells)).totalWeightedAllowance = 0
+      rewrite [Path.Basic.PathModel.totalWeightedAllowance_cons]
       change child.model.weightedAllowance + (Child.childModels rest).totalWeightedAllowance = 0
       rw [child.weightedAllowance_zero,
         childModels_totalAllowance,

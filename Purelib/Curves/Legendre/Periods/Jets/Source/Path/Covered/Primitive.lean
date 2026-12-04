@@ -1,4 +1,6 @@
 module
+
+public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Primitive.Comparisons
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CornerRequests
@@ -36,8 +38,8 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Stage
-public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
+import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive
+import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 public import Purelib.Data.Gaussian.Norm.Sum.Bounds
@@ -60,7 +62,7 @@ import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
@@ -74,6 +76,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 /-! # Ordered retained primitive requests compared with their actual source bank
 
@@ -90,7 +94,6 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRo
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents
 
 open Purelib
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Data.Gaussian
@@ -242,6 +245,18 @@ private theorem primitiveErrors_sum {target : Rational} :
         let head := prepared.1
         let remaining := prepared.2
         have tailSum := primitiveErrors_sum tail remaining chain
+        have sample := (congrArg (fun cells => (PathModel.mk cells).integralSample)
+          (Path.cells_cons head.preparation.cell (sources tail.covered remaining chain) 0)).trans
+            (PathModel.integralSample_cons _ _)
+        have source :
+            sources (RequestedParents.cons request tail).covered prepared
+                (CenteredPathChain.cons parent chain) =
+              Path.cons head.preparation.cell (sources tail.covered remaining chain) :=
+          sources_cons request.patch request.patch_finishInside tail.covered head remaining chain
+        have sourceSample := congrArg
+          (fun retained : Path parameter (CenteredPathChain.cons parent chain).path =>
+            (PathModel.mk (retained.cells 0)).integralSample) source
+        rewrite [sourceSample.trans sample]
         change (request.request.model.primitive.value.eval (parent.edge.point 1) -
             request.request.model.primitive.value.eval (parent.edge.point 0) -
               head.preparation.cell.models.valueZero.model.integralSample) +
@@ -851,21 +866,21 @@ theorem segment_integral_le_accuracy
     PreparedParentSplitSelection.indexed bank
   let N : Rational := compared.entered.cache.parents.length
   let F : Rational := bank.pieceCount
-  let q := Geometric.Basic.quarterRadius (1 / 16) budget.grid.index
+  let q := quarterRadius (1 / 16) budget.grid.index
   let g := budget.grid.globalBound
   let f := budget.perFragment
   let c := 12 * q * bounds.weight form.denominatorPairs * placement.face.cell.box.diagonalSq
   have nNonnegative : 0 ≤ N := natCast_le_direct (m := 0) (n := compared.entered.cache.parents.length)
     (Nat.zero_le _)
   have fCountNonnegative : 0 ≤ F := natCast_le_direct (m := 0) (n := bank.pieceCount) (Nat.zero_le _)
-  have qNonnegative : 0 ≤ q := Geometric.Basic.quarterRadius_nonneg (by decide) _
+  have qNonnegative : 0 ≤ q := quarterRadius_nonneg (by decide) _
   have cNonnegative : 0 ≤ c := Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide) qNonnegative)
       (bounds.weight_nonnegative _)) placement.face.cell.box.diagonalSq_nonneg
   have gNonnegative : 0 ≤ g := by
     change 0 ≤ budget.grid.globalBound
     rewrite [budget.grid.globalBound_eq_quarter]
-    exact Geometric.Basic.quarterRadius_nonneg budget.grid.scale_nonnegative _
+    exact quarterRadius_nonneg budget.grid.scale_nonnegative _
   let payment (position : Fin compared.entered.cache.parents.length)
       (fragment : SegmentPiece compared.entered.domain.geometry
         ((compared.entered.cache.parents[position.val]'position.isLt).edge.point 0)
@@ -884,21 +899,21 @@ theorem segment_integral_le_accuracy
     let gridModel := (compared.entered.domain.patch.transported.cell fragment.column fragment.row).model
     let sourceModel := ((compared.entered.cache.covered.entry position).1.neighborhood 1).base.model
     have gridBound := (gridModel.refine_bound (budget.grid.index + 2)).trans_le
-      (Geometric.Basic.quarterRadius_scale_mono gridModel.bound_small _)
+      (quarterRadius_scale_mono gridModel.bound_small _)
     have sourceBound :=
       (sourceModel.refine_bound (sources.entry position).preparation.attached.source.selection.stage).trans_le
-        (Geometric.Basic.quarterRadius_scale_mono sourceModel.bound_small _)
-    have gridStage := Geometric.Basic.quarterRadius_antitone
+        (quarterRadius_scale_mono sourceModel.bound_small _)
+    have gridStage := quarterRadius_antitone
       (by decide : (0 : Rational) ≤ 1 / 16) (Nat.le_succ (budget.grid.index + 1))
-    have sourceStage := Geometric.Basic.quarterRadius_antitone
+    have sourceStage := quarterRadius_antitone
       (by decide : (0 : Rational) ≤ 1 / 16)
       (floorAfter.trans (sources.entry position).floor_le_model_stage)
     have combined :
-        Geometric.Basic.quarterRadius (1 / 16) (budget.grid.index + 1) +
-          Geometric.Basic.quarterRadius (1 / 16) (budget.grid.index + 1) ≤ q := by
+        quarterRadius (1 / 16) (budget.grid.index + 1) +
+          quarterRadius (1 / 16) (budget.grid.index + 1) ≤ q := by
       calc
-        _ = Geometric.Basic.quarterRadius (1 / 32) budget.grid.index := by
-          simp only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ]
+        _ = quarterRadius (1 / 32) budget.grid.index := by
+          simp only [quarterRadius_eq_mul_pow, pow_succ]
           have coefficient : (2 : Rational) * (1 / 16) * (1 / 4) = 1 / 32 := by
             change ((2 : Nat) : Rational) *
                 (((1 : Nat) : Rational) / ((16 : Nat) : Rational)) *
@@ -913,7 +928,7 @@ theorem segment_integral_le_accuracy
           calc
             _ = (2 * (1 / 16 : Rational) * (1 / 4)) * (1 / 4) ^ budget.grid.index := by ring1
             _ = _ := congrArg (fun value : Rational => value * (1 / 4) ^ budget.grid.index) coefficient
-        _ ≤ _ := Geometric.Basic.quarterRadius_scale_mono (by decide) _
+        _ ≤ _ := quarterRadius_scale_mono (by decide) _
     have residual := (Arithmetic.add_le_add_direct
       (gridBound.trans gridStage) (sourceBound.trans sourceStage)).trans combined
     have weighted := Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -939,15 +954,15 @@ theorem segment_integral_le_accuracy
   have cornerPaid : 32 * g ≤ f :=
     (Arithmetic.mul_le_mul_of_nonneg_right_direct
       (natCast_le_direct (m := 32) (n := 64) (by decide +kernel)) gNonnegative).trans gridPaid
-  have delayed := Geometric.Basic.quarterRadius_antitone
+  have delayed := quarterRadius_antitone
     (by decide : (0 : Rational) ≤ 1 / 16) budget.grid_ge
   have analyticPaid : 4 * c ≤ f := by
     calc
-      _ = 48 * Geometric.Basic.quarterRadius (1 / 16) budget.grid.index *
+      _ = 48 * quarterRadius (1 / 16) budget.grid.index *
           bounds.weight form.denominatorPairs * placement.face.cell.box.diagonalSq := by
         change 4 * (12 * q * bounds.weight form.denominatorPairs * placement.face.cell.box.diagonalSq) = _
         ring1
-      _ ≤ 48 * Geometric.Basic.quarterRadius (1 / 16) budget.minimumIndex *
+      _ ≤ 48 * quarterRadius (1 / 16) budget.minimumIndex *
           bounds.weight form.denominatorPairs * placement.face.cell.box.diagonalSq :=
         Arithmetic.mul_le_mul_of_nonneg_right_direct
           (Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -999,14 +1014,25 @@ their original order, including repeated segments and zero displacements.
       {owner : Owner ((Fibre.frameCurve frame).polynomial.eval start)} {prepared : PreparedPath path owner}
       {pieces : CoveredSegments prepared} (assigned : AssignedSegments mesh pieces)
       (compared : Comparisons basis parentSheet assigned),
-      OnSegments floor targets pieces (Comparisons.parentCaches basis parentSheet assigned compared) → List Canonical
-  | _, _, _, _, _, _, .nil _ _, _, _ => []
-  | _, _, _, _, _, _, .cons placement remaining, compared, saved =>
+      OnSegments floor targets pieces (Comparisons.parentCaches basis parentSheet assigned compared) →
+        List Canonical :=
+  AssignedSegments.fold (mesh := mesh) (ambient := ambient)
+    (motive := fun {_start _finish _path _owner _prepared pieces} assigned =>
+      (compared : Comparisons basis parentSheet assigned) →
+      OnSegments floor targets pieces (Comparisons.parentCaches basis parentSheet assigned compared) →
+        List Canonical)
+    (fun _ _ _ _ => [])
+    (fun {_start _middle _finish _head _pathTail _owner _first _rest _pieces}
+      placement remaining delayed compared => by
+      intro saved
+      change PreparedParents (parameter := parameter) (frame := frame)
+          compared.1.entered.cache.covered floor targets ×
+        OnSegments floor targets _pieces (Comparisons.parentCaches basis parentSheet remaining compared.2) at saved
       let cache := compared.1.entered.cache
-      (shared.edgeIncrement placement.location -
-        (PathModel.mk (cells (parents := cache.parents) (covered := cache.covered) saved.1 channel)).integralSample) ::
-        cornerSourceErrors shared channel remaining compared.2 saved.2
-termination_by structural _ _ _ _ _ _ assigned _ _ => assigned
+      exact (shared.edgeIncrement placement.location -
+        (PathModel.mk (cells (parents := cache.parents) (covered := cache.covered)
+          saved.1 channel)).integralSample) ::
+        delayed () compared.2 saved.2)
 
 /-- The source-error list has one entry for each exact retained covered segment. -/
 theorem cornerSourceErrors_length (shared : FacePrimitiveBank basis index domains numerator pairs) (channel : Fin 6) :
@@ -1015,13 +1041,15 @@ theorem cornerSourceErrors_length (shared : FacePrimitiveBank basis index domain
       {pieces : CoveredSegments prepared} (assigned : AssignedSegments mesh pieces)
       (compared : Comparisons basis parentSheet assigned)
       (saved : OnSegments floor targets pieces (Comparisons.parentCaches basis parentSheet assigned compared)),
-      (cornerSourceErrors shared channel assigned compared saved).length = pieces.count
-  | _, _, _, _, _, _, .nil _ _, _, _ => rfl
-  | _, _, _, _, _, _, .cons _ remaining, compared, saved => by
+      (cornerSourceErrors shared channel assigned compared saved).length = pieces.count := by
+  intro start finish path owner prepared pieces assigned
+  induction assigned with
+  | nil => intro compared saved; rfl
+  | @cons _start _middle _finish _head _pathTail _owner _first _rest _pieces placement remaining ih =>
+      intro compared saved
       change (cornerSourceErrors shared channel remaining compared.2 saved.2).length + 1 = 1 + _
-      rewrite [cornerSourceErrors_length shared channel remaining compared.2 saved.2]
+      rewrite [ih compared.2 saved.2]
       exact Nat.add_comm _ _
-termination_by structural _ _ _ _ _ _ assigned _ _ => assigned
 
 /-- Summing the retained errors gives the canonical corner sum minus the same complete original source-cell sample.
 
@@ -1038,11 +1066,15 @@ theorem cornerSourceErrors_sum (shared : FacePrimitiveBank basis index domains n
       gaussianSum (cornerSourceErrors shared channel assigned compared saved) =
         gaussianSum (CornerRequests.AssignedSegments.cornerIncrements shared assigned) -
           (PathModel.mk (segmentCells pieces (Comparisons.parentCaches basis parentSheet assigned compared)
-            saved channel).flatten).integralSample
-  | _, _, _, _, _, _, .nil _ _, _, _ => by
+            saved channel).flatten).integralSample := by
+  intro start finish path owner prepared pieces assigned
+  induction assigned with
+  | nil =>
+      intro compared saved
       change (0 : Canonical) = 0 - 0
       exact (Basic.sub_self _).symm
-  | _, _, _, _, _, _, .cons placement remaining, compared, saved => by
+  | @cons _start _middle _finish _head _pathTail _owner _first _rest _pieces placement remaining ih =>
+      intro compared saved
       change (shared.edgeIncrement placement.location - (PathModel.mk (cells saved.1 channel)).integralSample) +
         gaussianSum (cornerSourceErrors shared channel remaining compared.2 saved.2) =
           (shared.edgeIncrement placement.location +
@@ -1051,9 +1083,8 @@ theorem cornerSourceErrors_sum (shared : FacePrimitiveBank basis index domains n
                 (segmentCells _ (Comparisons.parentCaches basis parentSheet remaining compared.2)
                   saved.2 channel).flatten)).integralSample
       rewrite [PathModel.integralSample_mk_append,
-        cornerSourceErrors_sum shared channel remaining compared.2 saved.2]
+        ih compared.2 saved.2]
       ring1
-termination_by structural _ _ _ _ _ _ assigned _ _ => assigned
 
 /-- The canonical corner/source discrepancy is bounded by segment count times the retained squared-error sum.
 
@@ -1119,10 +1150,14 @@ private theorem cornerSourceErrors_bounded (channel : Fin 6) (target : Rational)
           (Specification.Table.forms parameter channel).scale)
         (Specification.Table.forms parameter channel).denominatorPairs),
       ∀ error ∈ cornerSourceErrors shared channel assigned compared saved,
-        Norm.Basic.normSq error ≤ 2 * ((parentCount : Rational) + 1) * target
-  | _, _, _, _, _, _, .nil _ _, _, _, _, _, _, _, _, _, member => nomatch member
-  | _, _, _, _, _, _, .cons placement remaining, compared, uses, countBound, budgets, below, saved, shared,
-      error, member => by
+        Norm.Basic.normSq error ≤ 2 * ((parentCount : Rational) + 1) * target := by
+  intro start finish path owner prepared pieces assigned
+  induction assigned with
+  | nil =>
+      intro compared uses countBound budgets below saved shared error member
+      nomatch member
+  | @cons _start _middle _finish _head _pathTail _owner _first _rest _pieces placement remaining ih =>
+      intro compared uses countBound budgets below saved shared error member
       change (compared.1.entered.cache.parents ++
         ParentCaches.parents (Comparisons.parentCaches basis parentSheet remaining compared.2)).length ≤
           parentCount at countBound
@@ -1138,7 +1173,7 @@ private theorem cornerSourceErrors_bounded (channel : Fin 6) (target : Rational)
       | head =>
           have localBound := segment_integral_le_accuracy placement _ compared.1 domains uses.1 saved.1 channel
             (budgets.1.atGridIndex index below.1) (Nat.le_refl _) shared
-          rewrite [sources_cells] at localBound
+          rewrite (config := {transparency := .default}) [sources_cells] at localBound
           have quarterNonnegative := Field.div_nonneg_direct nonnegative (by decide : (0 : Rational) ≤ 4)
           have countNonnegative := natCast_le_direct (m := 0) (n := parentCount) (Nat.zero_le _)
           have factorNonnegative : (0 : Rational) ≤ 2 * ((parentCount : Rational) + 1) :=
@@ -1153,9 +1188,8 @@ private theorem cornerSourceErrors_bounded (channel : Fin 6) (target : Rational)
               (Arithmetic.mul_le_mul_of_nonneg_left_direct
                 (Field.divide_le_self nonnegative (by decide : (1 : Rational) ≤ 4)) factorNonnegative))
       | tail _ member =>
-          exact cornerSourceErrors_bounded channel target nonnegative parentCount remaining compared.2
+          exact ih compared.2
             uses.2 tailCount budgets.2 below.2 saved.2 shared error member
-termination_by structural _ _ _ _ _ _ assigned _ _ _ _ _ _ _ _ _ => assigned
 
 /-- A common grid stage and source floor pay the whole retained path to any positive accuracy.
 
@@ -1231,6 +1265,10 @@ theorem localTarget_positive {target : Rational} (positive : 0 < target) (parent
 
 end CornerComparison
 
+section
+
+attribute [local irreducible] Data.Rat.Fraction.add Data.Rat.Fraction.mul Data.Rat.Fraction.sub
+
 set_option genInjectivity false in
 /-- One retained source product and six canonical corner banks paid at a common grid stage.
 
@@ -1268,6 +1306,8 @@ structure CornerComparison (requests : Data.Vector {value : Rational // 0 < valu
           saved channel).flatten).integralSample) < (requests channel).val
 
 constructive_injectivity CornerComparison
+
+end
 
 namespace CornerComparison
 
@@ -1393,39 +1433,6 @@ def ofStage {sourceParents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
 end CornerComparison
 
 end CornerComparison
-
-/-- The exact per-parent source comparison caches on the given requests' original patches.
-
-The factory is independent of the proof spelling of the unique genus-one
-holomorphic exponent. Each actual comparison retains its source model and
-original primitive; empty words have only their empty product.
--/
-@[expose] def RequestComparisons {target : Rational} :
-    {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} →
-    (requests : RequestedParents count target parents) →
-    PreparedParents (parameter := parameter) (frame := frame) requests.covered floor targets → Type
-  | _, .nil, _prepared => PUnit
-  | _, .cons request tail, prepared =>
-      {value : Primitive.Comparison prepared.1.preparation.cell.models.valueZero.model //
-        ∀ zero : basis.exponent = 0, value = prepared.1.primitiveComparison zero request.patchPrimitive} ×
-        RequestComparisons tail prepared.2
-
-/-- Compile each same retained primitive once against its actual source model, then retain the original tail. -/
-def compareRequests {target : Rational} :
-    {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} →
-    (requests : RequestedParents count target parents) →
-    (prepared : PreparedParents (parameter := parameter) (frame := frame) requests.covered floor targets) →
-      RequestComparisons requests prepared
-  | _, .nil, _prepared => PUnit.unit
-  | _, .cons request tail, prepared =>
-      have zero : basis.exponent = 0 := by
-        change basis.index.val = 0
-        exact Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ basis.index.isLt)
-      let first : {value : Primitive.Comparison prepared.1.preparation.cell.models.valueZero.model //
-          ∀ zero : basis.exponent = 0, value = prepared.1.primitiveComparison zero request.patchPrimitive} :=
-        ⟨prepared.1.primitiveComparison zero request.patchPrimitive, fun _ => rfl⟩
-      let following := compareRequests tail prepared.2
-      (first, following)
 
 /-- The exact old inverse-error and source-allocation charges in literal original request order.
 

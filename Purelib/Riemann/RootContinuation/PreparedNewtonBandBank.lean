@@ -13,7 +13,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -71,7 +71,7 @@ open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectBlockRefinement)
 open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
@@ -166,10 +166,10 @@ the tail uses the same common request. -/
 theorem samples_bounded {parents : List (CenteredEdge curve differential)} (bank : RefinedBoundaryParents request
   parents)
     (movement : Fraction.Rational) (depth : Nat)
-    (movements : ∀ parent ∈ parents, PreparedPrimitiveRequests.movement parent ≤ Geometric.Basic.quarterRadius movement
+    (movements : ∀ parent ∈ parents, PreparedPrimitiveRequests.movement parent ≤ quarterRadius movement
       depth) :
     ∀ value ∈ bank.samples, Data.Gaussian.Norm.Basic.normSq value ≤ PreparedNewtonBandSamples.Sample.preparedDensity
-      request.sample fixed request.error * Geometric.Basic.quarterRadius movement depth := by
+      request.sample fixed request.error * quarterRadius movement depth := by
   induction bank with
   | nil => intro value member; cases member
   | cons head tail ih =>
@@ -194,7 +194,7 @@ original child-model list. -/
 theorem integral_density_bound {parents : List (CenteredEdge curve differential)} (bank : RefinedBoundaryParents request
   parents)
     (movement : Fraction.Rational) (depth : Nat) (count : parents.length = 2 ^ depth)
-    (movements : ∀ parent ∈ parents, PreparedPrimitiveRequests.movement parent ≤ Geometric.Basic.quarterRadius movement
+    (movements : ∀ parent ∈ parents, PreparedPrimitiveRequests.movement parent ≤ quarterRadius movement
       depth) :
     Data.Gaussian.Norm.Basic.normSq (Basic.PathModel.mk (bank.blocks.children.map CenteredEdge.model)).integralSample ≤
       PreparedNewtonBandSamples.Sample.preparedDensity request.sample fixed request.error * movement := by
@@ -205,14 +205,14 @@ theorem integral_density_bound {parents : List (CenteredEdge curve differential)
   calc
     _ = PreparedNewtonBandSamples.Sample.preparedDensity request.sample fixed request.error *
         (((2 ^ depth : Nat) : Fraction.Rational) * (((2 ^ depth : Nat) : Fraction.Rational) *
-          Geometric.Basic.quarterRadius movement depth)) := by ring1
+          quarterRadius movement depth)) := by ring1
     _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
 
 /-- The exact retained parent-bank integral satisfies the original Newton-band target. -/
 theorem bound {parents : List (CenteredEdge curve differential)} (bank : RefinedBoundaryParents request parents)
     (movement : Fraction.Rational) (depth : Nat) (count : parents.length = 2 ^ depth)
     (movementLe : movement ≤ 32 * request.sample.output.radius ^ 2)
-    (movements : ∀ parent ∈ parents, PreparedPrimitiveRequests.movement parent ≤ Geometric.Basic.quarterRadius movement
+    (movements : ∀ parent ∈ parents, PreparedPrimitiveRequests.movement parent ≤ quarterRadius movement
       depth) :
     Data.Gaussian.Norm.Basic.normSq (Basic.PathModel.mk (bank.blocks.children.map CenteredEdge.model)).integralSample ≤
       target :=

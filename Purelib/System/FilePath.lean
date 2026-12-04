@@ -4,7 +4,7 @@ module
 public import Init.System.FilePath
 import Init.System.Platform
 import Init.Data.String.Bootstrap
-import Purelib.Data.String.Basic
+import Init.Data.String.Defs
 
 /-!
 # Lexical operations on original file paths
@@ -19,7 +19,7 @@ namespace Purelib.System.FilePath
 
 set_option backward.match.sparseCases false
 
-open Purelib.Data.String (append)
+open _root_.String (append)
 open _root_.System (FilePath)
 
 /-- Identify an original platform path separator at its displayed scalar.
@@ -27,8 +27,8 @@ open _root_.System (FilePath)
 Windows accepts either slash, while every other platform accepts only the
 forward slash. No normalization or filesystem equivalence changes the input. -/
 private def isSeparator (character : Char) : Bool :=
-  if _root_.System.Platform.isWindows then character == '\\' || character == '/'
-  else character == '/'
+  if _root_.System.Platform.isWindows then Nat.beq character.toNat '\\'.toNat || Nat.beq character.toNat '/'.toNat
+  else Nat.beq character.toNat '/'.toNat
 
 /-- Test the original first scalar for a platform path separator.
 
@@ -47,7 +47,7 @@ private def hasDriveColon (text : String) : Bool :=
   else
     let second := String.Internal.next text ⟨0⟩
     if String.Internal.atEnd text second then false
-    else String.Internal.get text second == ':'
+    else Nat.beq (String.Internal.get text second).toNat ':'.toNat
 
 /-- Apply the original platform absolute-path rule to the retained path string.
 
@@ -111,7 +111,7 @@ public def parent (path : FilePath) : Option FilePath :=
     else
       match separator with
       | some (_, next) =>
-          if next.byteIdx == afterRoot.byteIdx then
+          if @decide _ (instDecidableEqNat next.byteIdx afterRoot.byteIdx) then
             some ⟨String.Internal.extract text ⟨0⟩ afterRoot⟩
           else retainedPrefix
       | none => retainedPrefix

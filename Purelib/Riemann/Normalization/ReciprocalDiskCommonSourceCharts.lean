@@ -5,11 +5,10 @@ import Purelib.Data.Nat.Order
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -48,6 +47,8 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonOr
 public import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Riemann.Readings
 
 open Purelib.Integration.Path.Dyadic
@@ -59,8 +60,6 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -140,7 +139,7 @@ structure SourceComparisonRequest (prepared : SourceChartRequest
     Search.firstQuarterBelow driftScale floor (sourceRibbonTarget requested)
   /-- The cached quarter-radius error at the drift index. -/ driftError : Coordinate
   /-- The cached drift error is the quarter radius of the retained scale and index. -/ driftError_eq : driftError =
-    Basic.quarterRadius driftScale driftIndex
+    quarterRadius driftScale driftIndex
   /-- The chosen drift error is strictly below the source ribbon target. -/ drift_accurate : driftError <
     sourceRibbonTarget requested
   /-- The common stage floor for ribbon, chart and endpoint drift. -/ index : Nat
@@ -171,7 +170,7 @@ prepared chart and both original sample owners. -/
     (Field.div_pos_direct positive (by decide))
   let driftScale := first.scale + second.scale
   let driftIndex := Search.firstQuarterBelow driftScale floor (sourceRibbonTarget requested)
-  let driftError := Basic.quarterRadius driftScale driftIndex
+  let driftError := quarterRadius driftScale driftIndex
   ⟨first, second, ribbon, chart, driftScale, rfl, driftIndex, rfl, driftError, rfl,
     Search.firstQuarterBelow_accurate driftScale (add_nonneg first.scale_nonnegative
       second.scale_nonnegative)
@@ -578,8 +577,8 @@ open Purelib.Curves in
 open Purelib.Approximation in
 /-- Bound endpoint drift by the sum of the two quarter radii times the actual interval width squared. -/
 @[expose] def incrementError : Coordinate :=
-  (Basic.quarterRadius request.first.scale index +
-    Basic.quarterRadius request.second.scale index) *
+  (quarterRadius request.first.scale index +
+    quarterRadius request.second.scale index) *
       (interval.edge.right.parameter - interval.edge.left.parameter)^2
 
 open Purelib.Approximation in
@@ -600,16 +599,16 @@ theorem incrementError_paid (later : request.index ≤ index) :
     rw [(show ∀ x : Fraction.Rational, x - 0 = x by intro x; ring1)] at upper
     exact (Arithmetic.pow_le_pow_direct (Arithmetic.sub_nonneg_direct
       interval.ordered) upper 2).trans_eq (by decide)
-  have scaleEq : Basic.quarterRadius request.first.scale index +
-      Basic.quarterRadius request.second.scale index = Basic.quarterRadius
+  have scaleEq : quarterRadius request.first.scale index +
+      quarterRadius request.second.scale index = quarterRadius
         request.driftScale index := by
     rw [request.driftScale_eq]
-    simp only [Basic.quarterRadius_eq_mul_pow, -eq_self, -iff_self]
+    simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]
     ring1
   unfold incrementError
   rw [scaleEq]
   exact ((Arithmetic.mul_le_mul_of_nonneg_left_direct width
-    (Basic.quarterRadius_nonneg nonnegative index)).trans_eq (mul_one _)).trans_lt drift
+    (quarterRadius_nonneg nonnegative index)).trans_eq (mul_one _)).trans_lt drift
 
 open Purelib.Riemann in
 open Purelib.Curves in
@@ -632,8 +631,8 @@ theorem Evaluation.source_increment_error
   have right := ArcArea.Sample.drift_bound otherSource second
     ⟨interval.second.lower, interval.ordered.trans interval.second.upper⟩
     ⟨interval.second.lower.trans interval.ordered, interval.second.upper⟩
-  have firstNonnegative := Basic.quarterRadius_nonneg request.first.scale_nonnegative index
-  have secondNonnegative := Basic.quarterRadius_nonneg request.second.scale_nonnegative index
+  have firstNonnegative := quarterRadius_nonneg request.first.scale_nonnegative index
+  have secondNonnegative := quarterRadius_nonneg request.second.scale_nonnegative index
   have leftPaid := left.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
     (le_add_of_nonneg_right secondNonnegative) (Arithmetic.sq_nonneg_direct _))
   have rightPaid := right.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct

@@ -11,13 +11,13 @@ import Purelib.Approximation.Gaussian.Pi.Integral.Presentation
 meta import Purelib.Approximation.Gaussian.Pi.Integral.Presentation
 meta import Purelib.Approximation.Rational.Pi.Source.Presentation
 meta import Purelib.Integration.Cell.Source.Comparison
-import Purelib.Approximation.AccuracyRequest.Presentation
+import Purelib.Data.Rat.AccuracyRequest.Presentation
 import Purelib.Data.Rat.Interval.Presentation
 import Purelib.Integration.Cell.Refinement.Presentation
 meta import Purelib.Integration.Cell.Refinement.Presentation
 import Purelib.Integration.Cell.Source.Refinement
 meta import Purelib.Integration.Cell.Source.Refinement
-meta import Purelib.Approximation.AccuracyRequest.Presentation
+meta import Purelib.Data.Rat.AccuracyRequest.Presentation
 public meta import Purelib.Examples.Approximation.Rational.Pi.Source
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -178,15 +178,15 @@ example : (match Presentation.Preparation.check preparationCode with
     | .valid _ => true | _ => false) = true := by decide
 
 example : (match Presentation.Preparation.check
-    (displayedRequest.val, 5, preparationCode.2.2.1, preparationCode.2.2.2) with
+    ⟨displayedRequest.val, 5, preparationCode.mesh, preparationCode.partition⟩ with
     | .wrongVariation _ => true | _ => false) = true := by decide
 
 example : (match Presentation.Preparation.check
-    (displayedRequest.val, 4, 0, preparationCode.2.2.2) with
+    ⟨displayedRequest.val, 4, 0, preparationCode.partition⟩ with
     | .wrongMesh _ => true | _ => false) = true := by decide
 
 example : (match Presentation.Preparation.check
-    (displayedRequest.val, 4, preparationCode.2.2.1, Partition.Unit.Normalized.ofRequest []) with
+    ⟨displayedRequest.val, 4, preparationCode.mesh, Partition.Unit.Normalized.ofRequest []⟩ with
     | .wrongPartition _ => true | _ => false) = true := by decide
 
 example : Presentation.Preparation.read (Presentation.Preparation.quote Source.coarse.preparation) =
@@ -238,7 +238,7 @@ example : (match Input.check resultInput with
     | .valid _ => true | _ => false) = true := by decide
 
 example : (match Input.check
-    ((displayedRequest.val, 5, preparationCode.2.2.1, preparationCode.2.2.2), resultInput.2) with
+    (⟨displayedRequest.val, 5, preparationCode.mesh, preparationCode.partition⟩, resultInput.2) with
     | .invalidPreparation (.wrongVariation _) _ => true | _ => false) = true := by decide
 
 example : (match Input.check (resultInput.1, (resultInput.2.1, [])) with
@@ -256,9 +256,34 @@ end ResultInput
 example : (match Presentation.Result.check resultCode with
     | .valid _ => true | .wrongFrontier _ => false) = true := by decide
 
-example : (match Presentation.Result.check
-    (Presentation.Preparation.quote Source.coarse.preparation, Presentation.Frontier.quote Source.cached.frontier) with
-    | .valid _ => false | .wrongFrontier _ => true) = true := by decide
+/-- A rejected presentation records a mismatch for the exact independently supplied frontier. -/
+private theorem rejected_result {code : Presentation.Result.Code} (different : ¬ Presentation.Result.Valid code) :
+    (match Presentation.Result.check code with | .valid _ => false | .wrongFrontier _ => true) = true := by
+  generalize Presentation.Result.check code = checked
+  cases checked with
+  | valid same => exact False.elim (different same)
+  | wrongFrontier => rfl
+
+/-- The original coarse preparation is paired with the independently cached narrower frontier. -/
+private def mismatchedResultCode : Presentation.Result.Code :=
+  (Presentation.Preparation.quote Source.coarse.preparation, Presentation.Frontier.quote Source.cached.frontier)
+
+/-- The original mismatched frontier retains a different number of cells. -/
+private theorem mismatchedResult_invalid : ¬ Presentation.Result.Valid mismatchedResultCode := by
+  intro same
+  have cells : Presentation.Frontier.quoteCells Source.cached.frontier.cells =
+      Presentation.Frontier.quoteCells
+        (Presentation.Preparation.read (Presentation.Preparation.quote Source.coarse.preparation)).frontier.cells :=
+    same.2
+  have preparedLength := congrArg (fun prepared : Continuous.Preparation Source.modulus =>
+    (Presentation.Frontier.quoteCells prepared.frontier.cells).length)
+      (Presentation.Preparation.read_quote Source.coarse.preparation)
+  have cachedCount : (Presentation.Frontier.quoteCells Source.cached.frontier.cells).length = 5 := by decide
+  have coarseCount : (Presentation.Frontier.quoteCells Source.coarse.frontier.cells).length = 3 := by decide
+  have displayedCount := (congrArg List.length cells).trans (preparedLength.trans coarseCount)
+  exact (by decide : (5 : Nat) ≠ 3) (cachedCount.symm.trans displayedCount)
+
+example := rejected_result (code := mismatchedResultCode) mismatchedResult_invalid
 
 example : Presentation.Result.read (Presentation.Result.quote Source.coarse) = Source.coarse :=
   Presentation.Result.read_quote _
@@ -316,11 +341,38 @@ example (left right : Presentation.Continuation.Display Source.coarse.frontier) 
 
 example : (match Presentation.Continuation.compare (Presentation.Continuation.quote reusedContinuation)
     (Presentation.Continuation.quote refinedContinuation) with
-    | .isTrue _ => false | .isFalse _ => true) = true := by decide
+    | .isTrue _ => false | .isFalse _ => true) = true := by
+  have different : ¬ Presentation.Continuation.Same (Presentation.Continuation.quote reusedContinuation)
+      (Presentation.Continuation.quote refinedContinuation) := by
+    intro same
+    have equal := (Presentation.Continuation.same_iff_read_eq _ _).mp same
+    rewrite [Presentation.Continuation.read_quote, Presentation.Continuation.read_quote] at equal
+    have tolerance := congrArg (fun step => step.request.tolerance) equal
+    unfold reusedContinuation refinedContinuation at tolerance
+    rewrite [Producer.advanceCached_request, Producer.advanceCached_request] at tolerance
+    exact (by decide : (16 : Fraction.Rational) ≠ 4) tolerance
+  generalize Presentation.Continuation.compare (Presentation.Continuation.quote reusedContinuation)
+    (Presentation.Continuation.quote refinedContinuation) = comparison
+  cases comparison with
+  | isTrue same => exact False.elim (different same)
+  | isFalse => rfl
 
-example : (match Presentation.Continuation.compare (Presentation.Continuation.quote refinedContinuation)
-    (Presentation.Continuation.quote refinedContinuation) with
-    | .isTrue _ => true | .isFalse _ => false) = true := by decide
+/-- Comparing a retained continuation display with itself accepts the original owner. -/
+private theorem compare_self {previous : SourceFrontier Source.value}
+    (display : Presentation.Continuation.Display previous) :
+    (match Presentation.Continuation.compare display display with
+    | .isTrue _ => true | .isFalse _ => false) = true := by
+  generalize Presentation.Continuation.compare display display = comparison
+  cases comparison with
+  | isTrue => rfl
+  | isFalse different => exact False.elim (different rfl)
+
+/-- The original refined continuation with its previous frontier fixed in the display type. -/
+private def refinedDisplay : Presentation.Continuation.Display Source.coarse.frontier :=
+  Presentation.Continuation.quote refinedContinuation
+
+example :=
+  compare_self (previous := Source.coarse.frontier) refinedDisplay
 
 example (code : Presentation.Continuation.Code Source.coarse.frontier)
     (first second : Presentation.Continuation.Valid code) :
@@ -348,34 +400,51 @@ private def isLeftCellFailure {left right : SourceFrontier Source.value}
   | .badReading _ _ _ _ (.leftCell _) _ => true
   | _ => false
 
-private def checksNestedFailure (request : AccuracyRequest) (cached : List (SourcePoint Source.value))
+/-- Check that the proposed continuation retains its nested left-cell failure. -/
+private def checksNestedFailure (previous : SourceFrontier Source.value)
+    (request : AccuracyRequest) (cached : List (SourcePoint Source.value))
     (fresh : Continuous.Result Source.modulus) (common : Presentation.CommonReadings.Code) : Bool :=
   let freshCode := (Input.quote fresh).val
-  match Proposal.check (previous := Source.coarse.frontier)
+  match Proposal.check (previous := previous)
       (.refined request (Presentation.Bank.quote cached) freshCode common) with
   | .invalidCommon _ _ _ _ _ nested => isLeftCellFailure nested
   | _ => false
 
+/-- Check that the quoted proposal is accepted and read back as the original continuation. -/
+private def checksProposalRoundTrip {previous : SourceFrontier Source.value}
+    (continuation : Producer.Continuation Source.producer previous) : Bool :=
+  let proposal : Proposal.Display previous :=
+    Proposal.quote (previous := previous) continuation
+  match Proposal.check (previous := previous) proposal.val with
+  | .accepted valid _ _ =>
+    let recovered : Producer.Continuation Source.producer previous :=
+      Proposal.read (previous := previous) ⟨proposal.val, valid⟩
+    match Presentation.Continuation.compareOwner (previous := previous)
+        recovered continuation with
+    | .isTrue _ => true
+    | .isFalse _ => false
+  | _ => false
+
+/-- Check that a changed left reading is rejected at its nested source-cell check. -/
+private def rejectsCorruptCommonReading {previous : SourceFrontier Source.value}
+    (continuation : Producer.Continuation Source.producer previous) : Bool :=
+  match continuation with
+  | .reused .. => false
+  | .refined request cached fresh _ common _ =>
+    let original : Presentation.CommonReadings.Code :=
+      (Presentation.CommonReadings.quote (left := previous) (right := fresh.frontier) common).val
+    match original.2 with
+    | [] => false
+    | first :: rest =>
+      let changed : Presentation.CommonReadings.Code :=
+        (original.1, { first with leftReading := first.leftReading + 1 } :: rest)
+      match Presentation.CommonReadings.checkCode previous fresh.frontier changed with
+      | .accepted _ => false
+      | .rejected _ => checksNestedFailure previous request cached fresh changed
+
 /-- info: (true, true) -/
 #guard_msgs in
-#eval (let proposal := Proposal.quote refinedContinuation
-  (match Proposal.check proposal.val with
-    | .accepted valid _ _ =>
-      match Presentation.Continuation.compareOwner
-          (Proposal.read ⟨proposal.val, valid⟩) refinedContinuation with
-      | .isTrue _ => true | .isFalse _ => false
-    | _ => false,
-   match refinedContinuation with
-   | .reused .. => false
-   | .refined request cached fresh _ common _ =>
-     let original := (Presentation.CommonReadings.quote common).val
-     match original.2 with
-     | [] => false
-     | first :: rest =>
-       let changed := (original.1, { first with leftReading := first.leftReading + 1 } :: rest)
-       match Presentation.CommonReadings.checkCode Source.coarse.frontier fresh.frontier changed with
-       | .accepted _ => false
-       | .rejected _ => checksNestedFailure request cached fresh changed))
+#eval (checksProposalRoundTrip refinedContinuation, rejectsCorruptCommonReading refinedContinuation)
 
 private def commonReadingExample :=
   (SourceFrontier.commonReadings Source.coarse.frontier Source.cached.frontier).readings.head?
@@ -519,7 +588,7 @@ private def unpaidHistory : Presentation.History.Code :=
 #guard_msgs in
 #eval (let first : Presentation.History.CutsStep := ([], [], .reused ⟨16, by decide⟩)
   let cuts : Presentation.History.CutsStep := ([1 / 2], [], .reused ⟨16, by decide⟩)
-  let cells : Presentation.History.CutsStep := ([], [((⟨0, 1⟩, 0, 4), 1, 2, 4)], .reused ⟨16, by decide⟩)
+  let cells : Presentation.History.CutsStep := ([], [⟨(⟨0, 1⟩, 0, 4), 1, 2, 4⟩], .reused ⟨16, by decide⟩)
   let proposal : Presentation.History.CutsStep := ([], [], .reused ⟨8, by decide⟩)
   let same := fun a b => match Presentation.History.compareCutsCode a b with
     | .isTrue _ => true | .isFalse _ => false
@@ -868,7 +937,7 @@ private def checksWrongResultHistory (request : AccuracyRequest) (cached : List 
   | .refined request cached fresh _ common _ =>
     let code := (Input.quote fresh).val
     let prep := code.1
-    let wrong := ((prep.1, prep.2.1 + 1, prep.2.2.1, prep.2.2.2), code.2)
+    let wrong := ({ prep with variation := prep.variation + 1 }, code.2)
     match (Input.check wrong).decision with
     | .isTrue _ => false
     | .isFalse _ =>
@@ -886,7 +955,7 @@ private def checksWrongResultHistory (request : AccuracyRequest) (cached : List 
   | .reused .. => false
   | .refined request cached fresh _ common _ =>
     let code := (Input.quote fresh).val
-    let wrong := ((0, code.1.2), code.2)
+    let wrong := ({ code.1 with request := 0 }, code.2)
     match (Input.check wrong).decision with
     | .isTrue _ => false
     | .isFalse _ =>
@@ -895,7 +964,7 @@ private def checksWrongResultHistory (request : AccuracyRequest) (cached : List 
   | .reused .. => false
   | .refined request cached fresh _ common _ =>
     let code := (Input.quote fresh).val
-    let wrong := ((-1, code.1.2), code.2)
+    let wrong := ({ code.1 with request := -1 }, code.2)
     match (Input.check wrong).decision with
     | .isTrue _ => false
     | .isFalse _ =>
@@ -920,7 +989,7 @@ example : continuedHistory.1 = Presentation.History.initial.1 := by
       (⟨16, by decide⟩ : AccuracyRequest).tolerance := by
     exact (Source.producer.accurate ⟨1, by decide⟩).trans (by decide)
   simp only [continuedHistory, Presentation.History.append, initialHistoryStep,
-    Producer.advanceCached, Producer.advanceWithBank, dif_pos accurate, Producer.Continuation.frontier]
+    Producer.advanceCached, Producer.advanceWithBank, dite_eq_left accurate, Producer.Continuation.frontier]
 
 example : (match Presentation.History.compare (Presentation.History.display Presentation.History.initial)
     (Presentation.History.display continuedHistory) with
@@ -1051,10 +1120,10 @@ example (state : Source.boundProcess.State)
     (Presentation.History.display continuedHistory) with
     | .isTrue _ => true | .isFalse _ => false)
 
-#eval (match AccuracyRequest.Presentation.check 16 with
+#guard (match AccuracyRequest.Presentation.check 16 with
   | .valid positive =>
     (Source.producer.request (AccuracyRequest.Presentation.read ⟨16, positive⟩)).frontier.cells.length
-  | .nonpositive _ => 0)
+  | .nonpositive _ => 0) = 3
 
 private def savedPoint : Presentation.Display := ⟨(⟨0, 1⟩, 0, 4), by decide⟩
 
@@ -1130,11 +1199,11 @@ example (code : Presentation.Code) (first second : Presentation.Valid code) :
     Presentation.read ⟨code, first⟩ = Presentation.read ⟨code, second⟩ := by
   rfl
 
-private def savedCell : Presentation.Cell.Display := ⟨((⟨0, 1⟩, 0, 4), 1, 2, 4), by decide⟩
+private def savedCell : Presentation.Cell.Display := ⟨⟨(⟨0, 1⟩, 0, 4), 1, 2, 4⟩, by decide⟩
 
-private def otherCell : Presentation.Cell.Display := ⟨((⟨0, 1⟩, 0, 4), 1, 2, 5), by decide⟩
+private def otherCell : Presentation.Cell.Display := ⟨⟨(⟨0, 1⟩, 0, 4), 1, 2, 5⟩, by decide⟩
 
-private def lowerSplitCell : Presentation.Cell.Display := ⟨((⟨0, 1⟩, 0, 4), 1, 1, 4), by decide⟩
+private def lowerSplitCell : Presentation.Cell.Display := ⟨⟨(⟨0, 1⟩, 0, 4), 1, 1, 4⟩, by decide⟩
 
 /-- The original saved pi cell has its interval's weight and encloses the source. -/
 private theorem savedCell_admitted : IntegrationCell.Source.Admitted (Presentation.Cell.read savedCell) := by
@@ -1200,22 +1269,22 @@ example {α : Type} {parent : IntegrationCell α}
     IntegrationSplit.Presentation.read left = IntegrationSplit.Presentation.read right ↔ left.val = right.val :=
   IntegrationSplit.Presentation.read_eq_iff left right
 
-example : (match Presentation.Cell.check (((⟨0, 1⟩, 0, 4), 1, 2, 4) : Presentation.Cell.Code) with
+example : (match Presentation.Cell.check (⟨(⟨0, 1⟩, 0, 4), 1, 2, 4⟩ : Presentation.Cell.Code) with
     | .valid _ => true | _ => false) = true := by decide
 
-example : (match Presentation.Cell.check (((⟨0, 1⟩, -1, 4), 1, 2, 4) : Presentation.Cell.Code) with
+example : (match Presentation.Cell.check (⟨(⟨0, 1⟩, -1, 4), 1, 2, 4⟩ : Presentation.Cell.Code) with
     | .belowStart _ => true | _ => false) = true := by decide
 
-example : (match Presentation.Cell.check (((⟨0, 1⟩, 2, 4), 1, 2, 4) : Presentation.Cell.Code) with
+example : (match Presentation.Cell.check (⟨(⟨0, 1⟩, 2, 4), 1, 2, 4⟩ : Presentation.Cell.Code) with
     | .aboveFinish _ => true | _ => false) = true := by decide
 
-example : (match Presentation.Cell.check (((⟨0, 1⟩, 0, 2), 1, 2, 4) : Presentation.Cell.Code) with
+example : (match Presentation.Cell.check (⟨(⟨0, 1⟩, 0, 2), 1, 2, 4⟩ : Presentation.Cell.Code) with
     | .wrongReading _ => true | _ => false) = true := by decide
 
-example : (match Presentation.Cell.check (((⟨0, 1⟩, 0, 4), -1, 2, 4) : Presentation.Cell.Code) with
+example : (match Presentation.Cell.check (⟨(⟨0, 1⟩, 0, 4), -1, 2, 4⟩ : Presentation.Cell.Code) with
     | .negativeWeight _ => true | _ => false) = true := by decide
 
-example : (match Presentation.Cell.check (((⟨0, 1⟩, 0, 4), 1, 4, 2) : Presentation.Cell.Code) with
+example : (match Presentation.Cell.check (⟨(⟨0, 1⟩, 0, 4), 1, 4, 2⟩ : Presentation.Cell.Code) with
     | .reversedRange _ => true | _ => false) = true := by decide
 
 example : (match Presentation.Cell.compare savedCell savedCell with
@@ -1242,19 +1311,19 @@ example (code : Presentation.Cell.Code) (first second : Presentation.Cell.Valid 
     Presentation.Cell.read ⟨code, first⟩ = Presentation.Cell.read ⟨code, second⟩ := by
   rfl
 
-private def frontierCell : Presentation.Cell.Code := ((⟨0, 1⟩, 0, 4), 1, 2, 4)
+private def frontierCell : Presentation.Cell.Code := ⟨(⟨0, 1⟩, 0, 4), 1, 2, 4⟩
 
 private def noCuts : Unit.Presentation.Display :=
   ⟨[], ⟨List.Pairwise.nil, fun _ member => by nomatch member⟩⟩
 
 private def badLowerFrontier : Presentation.Frontier.Display :=
-  ⟨(Unit.Presentation.read noCuts, [((⟨0, 1⟩, 0, 4), 1, 3, 4)]), by decide⟩
+  ⟨(Unit.Presentation.read noCuts, [⟨(⟨0, 1⟩, 0, 4), 1, 3, 4⟩]), by decide⟩
 
 private def badUpperFrontier : Presentation.Frontier.Display :=
-  ⟨(Unit.Presentation.read noCuts, [((⟨0, 1⟩, 0, 4), 1, 0, 3)]), by decide⟩
+  ⟨(Unit.Presentation.read noCuts, [⟨(⟨0, 1⟩, 0, 4), 1, 0, 3⟩]), by decide⟩
 
 private def bothRangeCell : IntegrationCell (SourcePoint Source.value) :=
-  Presentation.Cell.read ⟨((⟨0, 1⟩, 0, 4), 1, 3, 3), by decide⟩
+  Presentation.Cell.read ⟨⟨(⟨0, 1⟩, 0, 4), 1, 3, 3⟩, by decide⟩
 
 private def firstLowerRangeFailure : Presentation.Frontier.RangeFailure [bothRangeCell, bothRangeCell] :=
   .lower bothRangeCell [bothRangeCell] (by decide)
@@ -1307,7 +1376,7 @@ private def rawInitialStep : Presentation.History.RawStep :=
   ((Presentation.Frontier.quote Presentation.History.initial.1).val, .reused ⟨16, by decide⟩)
 
 private def rawWrongReading : Presentation.Frontier.Code :=
-  (Unit.Presentation.read noCuts, [((⟨0, 1⟩, 0, 2), 1, 2, 4)])
+  (Unit.Presentation.read noCuts, [⟨(⟨0, 1⟩, 0, 2), 1, 2, 4⟩])
 
 private def sameRawFailure (first second : RawFailure) : Bool :=
   match RawFailure.compare first second with
@@ -1364,7 +1433,7 @@ private def compareInvalidRange (first second : RawFailure) : Option Bool :=
   | _, _ => none
 
 private def bothRangeFrontier : Presentation.Frontier.Display :=
-  ⟨(Unit.Presentation.read noCuts, [((⟨0, 1⟩, 0, 4), 1, 3, 3)]), by decide⟩
+  ⟨(Unit.Presentation.read noCuts, [⟨(⟨0, 1⟩, 0, 4), 1, 3, 3⟩]), by decide⟩
 
 private def bothRangeLower : Presentation.Frontier.RangeFailure
     (Presentation.Frontier.readCells bothRangeFrontier.val.2 bothRangeFrontier.val.1.intervals
@@ -1406,7 +1475,7 @@ private def compareInvalidCells (first second : RawFailure) : Option Bool :=
       | .isTrue _ => true | .isFalse _ => false)
   | _, _ => none
 
-private def doublyBadCell : Presentation.Cell.Code := ((⟨0, 1⟩, -1, 0), -1, 0, 0)
+private def doublyBadCell : Presentation.Cell.Code := ⟨(⟨0, 1⟩, -1, 0), -1, 0, 0⟩
 
 private def belowStartResult : Presentation.Cell.Check doublyBadCell := .belowStart (by decide)
 
@@ -1427,7 +1496,7 @@ private def laterCellFailure : Presentation.Frontier.Failure
   .later doublyBadCell ⟨0, 1⟩
     (.badCell doublyBadCell [] ⟨0, 1⟩ [] belowStartResult doublyBadInvalid)
 
-example (first second : doublyBadCell.2.1 < 0) :
+example (first second : doublyBadCell.weight < 0) :
     Presentation.Cell.Check.negativeWeight first = Presentation.Cell.Check.negativeWeight second := rfl
 
 /-- info: (true, true) -/
@@ -1587,7 +1656,7 @@ example (code : Presentation.History.RawCode) (state result : Presentation.Histo
     | .accepted .. => true | _ => false),
   (match Presentation.Frontier.checkCompleteRaw [0] [frontierCell] with
     | .invalidCuts .. => true | _ => false),
-  (match Presentation.Frontier.checkCompleteRaw [] [((⟨0, 1⟩, 0, 2), 1, 2, 4)] with
+  (match Presentation.Frontier.checkCompleteRaw [] [⟨(⟨0, 1⟩, 0, 2), 1, 2, 4⟩] with
     | .invalidCells _ _ _ failure => isWrongFrontierReading failure | _ => false),
   (match Presentation.Frontier.checkComplete badLowerFrontier.val with
     | .invalidRange _ failure => isLowerRangeFailure failure | _ => false),
@@ -1638,7 +1707,7 @@ private def isLaterFailure {cells : List (IntegrationCell (SourcePoint Source.va
 #guard_msgs in
 #eval isLaterFailure (Presentation.Frontier.checkEndpoints
     [Presentation.Cell.read ⟨frontierCell, by decide⟩,
-      Presentation.Cell.read ⟨((⟨0, 1⟩, 0, 4), 1, 3, 4), by decide⟩])
+      Presentation.Cell.read ⟨⟨(⟨0, 1⟩, 0, 4), 1, 3, 4⟩, by decide⟩])
 
 example (display : Presentation.Frontier.Display) :
     Presentation.Frontier.SourceRange display ↔
@@ -1663,11 +1732,11 @@ example : (match Presentation.Frontier.check [frontierCell] [⟨0, 2⟩] with
 example : (match Presentation.Frontier.check [frontierCell, frontierCell] [⟨0, 1⟩, ⟨1, 2⟩] with
     | .rejected (.later _ _ (.wrongDomain ..)) => true | _ => false) = true := by decide
 
-example : (match Presentation.Frontier.check [((⟨0, 1⟩, 0, 4), 2, 2, 4)] [⟨0, 1⟩] with
+example : (match Presentation.Frontier.check [⟨(⟨0, 1⟩, 0, 4), 2, 2, 4⟩] [⟨0, 1⟩] with
     | .rejected (.wrongWeight ..) => true | _ => false) = true := by decide
 
 example : (match Presentation.Frontier.check
-    [frontierCell, ((⟨0, 1⟩, 0, 2), 1, 2, 4)] [⟨0, 1⟩, ⟨0, 1⟩] with
+    [frontierCell, ⟨(⟨0, 1⟩, 0, 2), 1, 2, 4⟩] [⟨0, 1⟩, ⟨0, 1⟩] with
     | .rejected (.later _ _ (.badCell _ _ _ _ (.wrongReading _) _)) => true
     | _ => false) = true := by decide
 
@@ -1752,8 +1821,9 @@ example : Source.cached.preparation.request.tolerance = 8 := by
 example : Source.retainedReadings.length = Source.coarse.frontier.cells.length := by
   simp only [Source.retainedReadings, List.length_map]
 
-#eval (Source.coarse.frontier.cells.length, Source.retainedReadings.length,
-  Source.cached.frontier.cells.length, Source.coarse.answer.num, Source.coarse.answer.den)
+#guard (Source.coarse.frontier.cells.length, Source.retainedReadings.length,
+  Source.cached.frontier.cells.length, Source.coarse.answer.num, Source.coarse.answer.den) =
+  (3, 3, 5, 674, 195)
 
 example : Integral.answer Source.initialHistory =
     (Source.producer.request ⟨1, by decide⟩).answer := Integral.answer_initial
@@ -1770,9 +1840,11 @@ example : Integral.process.refine Source.initialHistory 4 (by decide) =
       (Purelib.Approximation.Rational.Request.Square.gapTarget 4) (by decide) := by
   exact Integral.refine_eq Source.initialHistory 4 (by decide)
 
-#eval (Source.initialHistory.1.cells.length, Source.firstHistory.1.cells.length,
+#guard (Source.initialHistory.1.cells.length, Source.firstHistory.1.cells.length,
   Source.secondHistory.1.cells.length, (Integral.answer Source.initialHistory).num,
-  (Integral.answer Source.initialHistory).den)
+  (Integral.answer Source.initialHistory).den) =
+  (33, 33, 33, 18212468404164549465651158072081216056370290415743333607047052,
+    5742101576691006986480494571063131576009207799118874281924875)
 
 example (cell : IntegrationCell (SourcePoint Source.value))
     (member : cell ∈ Source.endpointFrontier.cells) :
@@ -1872,7 +1944,7 @@ example (fine coarse : Nat)
       (2 / ((coarse + 1 : Nat) : Fraction.Rational)) ^ 2 :=
   Polygon.area_normSq_difference_le_of_refines fine coarse nested
 
-#eval ((Endpoint.frontier 0).cells.length,
+#guard ((Endpoint.frontier 0).cells.length,
   (integralBound (Endpoint.frontier 0).cells).lower.num,
   (integralBound (Endpoint.frontier 0).cells).lower.den,
   (integralBound (Endpoint.frontier 0).cells).upper.num,
@@ -1881,6 +1953,7 @@ example (fine coarse : Nat)
   (integralBound Source.endpointFrontier.cells).lower.num,
   (integralBound Source.endpointFrontier.cells).lower.den,
   (integralBound Source.endpointFrontier.cells).upper.num,
-  (integralBound Source.endpointFrontier.cells).upper.den)
+  (integralBound Source.endpointFrontier.cells).upper.den) ==
+  (1, 2, 1, 4, 1, 2, 13, 5, 18, 5)
 
 end TestPurelib.Approximation.Rational.Pi.Source

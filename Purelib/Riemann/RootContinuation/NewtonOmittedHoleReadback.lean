@@ -29,7 +29,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
@@ -126,14 +125,14 @@ private theorem neighbor_sum {face : RegularFace grid.shrunk.prepared.toBranchCe
     FiniteSum.Fin.sumFin (fun sheet => if keep = false then neighbor.holeValue (values sheet) else 0) =
       if keep = false then neighbor.holeValue (FiniteSum.Fin.sumFin values) else 0 := by
   by_cases discarded : keep = false
-  · simp only [if_pos discarded, -eq_self, -iff_self]
+  · simp only [ite_eq_left discarded, -eq_self, -iff_self]
     cases neighbor with
     | exterior _ => exact FiniteSum.Fin.sumFin_zero
     | neighbor _ _ _ location =>
       cases location with
       | regular _ _ => exact FiniteSum.Fin.sumFin_zero
       | hole _ _ => rfl
-  · simp only [if_neg discarded, FiniteSum.Fin.sumFin_zero, -eq_self, -iff_self]
+  · simp only [ite_eq_right discarded, FiniteSum.Fin.sumFin_zero, -eq_self, -iff_self]
     rfl
 
 open Purelib.Algebra in

@@ -7,7 +7,7 @@ import Purelib.Approximation.Gaussian.SignedDigit.Geometry
 public import Purelib.Approximation.Gaussian.SignedDigit.Representation
 public import Purelib.Approximation.Gaussian.Translation.Realizer
 import Purelib.Approximation.Gaussian.Translation.Request
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -18,7 +18,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Representation.Basic
 import Purelib.Approximation.Gaussian.Translation.Observation
@@ -31,6 +30,7 @@ import Purelib.Data.SignedDigit.Binary.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -190,11 +190,11 @@ theorem sample_coordinate_bounds (approximation : Sequence.ApproximationData)
         precisionLoss := 0
         precisionLoss_nonneg := le_rfl
         precision := by
-          change Basic.quarterRadius
+          change quarterRadius
               (2 * ambientScale approximation ^ 2) depth <
             request.targetSq + 0
           calc
-            Basic.quarterRadius
+            quarterRadius
                 (2 * ambientScale approximation ^ 2) depth <
                 request.targetSq :=
               Search.firstQuarterBelow_accurate _

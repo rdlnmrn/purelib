@@ -1,4 +1,6 @@
 module
+
+public import scripts.checkpoint.RootRefinement
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Separation
 import Purelib.Polynomial.Approximation.Gaussian.Localization
@@ -25,7 +27,7 @@ import Purelib.Approximation.Gaussian.Provenance.Algebraic
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Root
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Conjugate
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Provenance
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Dispatch
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Dispatch
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 import Purelib.Approximation.Gaussian.Equivalence
@@ -103,6 +105,9 @@ open Purelib.Data.Json (toJson)
 open Purelib.System.FilePath (join)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Clearance.Box
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive (PositiveEntry)
+open Purelib.RootIsolation.Residual.Multiplicity (Factor Family)
+open CoherentRoot.Multiplicity renaming Family -> RootFamily
 
 /-- The actual original coefficient table for the nonrational cubic root. -/
 private def polynomial := Power.Gaussian.rootPolynomial 2 ⟨3, by decide⟩
@@ -221,7 +226,7 @@ private theorem cubicScalarNone {ambient : Box} {track : WindingOneTrack polynom
   have noOwner : isolated.scalar? = none := by
     dsimp only [isolated, PolynomialRoot.Sidecar.scalar?, PolynomialRoot.Sidecar.ofIsolated,
       PolynomialRoot.Owner.scalar?]
-    rewrite [dif_neg degree]
+    rewrite [dite_eq_right degree]
     rfl
   have noResidual : isolated.residualCertificate.2.scalar? = none :=
     Polynomial.Approximation.Gaussian.Residual.scalar?_of_degree_ne_one _ (by
@@ -379,35 +384,66 @@ private theorem lower_sign (index : Nat) : (sidecar.conj.residual.source.sample 
   change -(root.approximation.sample index).im ≤ -(1 : Data.Rat.Fraction.Rational)
   exact Data.Rat.Fraction.Order.Arithmetic.neg_le_neg_direct (upper_sign index)
 
-/-- Check the retained original upper root's exact cache-reader control without producing a refinement. -/
-public def checkInitialCache : IO Unit := do
-  RootStateCache.checkSeededReader root
+/-- Check the retained upper root with supplied original-bank allocation and finite counters.
+
+The mathematical fixture, named indices, point identity and cofactor request
+remain checked here. Supplied host actions administer only the shared bank,
+attempt counts and ordered traces consumed by the existing conditional tests.
+-/
+private def checkInitialCacheWith (allocate : RootStateCache.StateReaderAllocation)
+    (newCounter : IO (IO Unit × IO Nat))
+    (newTrace : IO ((String → IO Unit) × IO (List String)))
+    (newControl : IO RootRefinementCheckpoint.Control) : IO Unit := do
+  RootStateCache.checkSeededReaderWith allocate newCounter root
   progress "cubic sheets: supplied completed state bank retained across repeated replay reads"
-  RootStateCache.checkSidecarReaderFailure root input
+  RootStateCache.checkSidecarReaderFailureWith newTrace newControl root input
   progress "cubic sheets: original algebraic comparison preserves bank-loader failure and skips all later requests"
-  RootStateCache.checkGlobalPreparationFailure root input
+  RootStateCache.checkGlobalPreparationFailureWith newTrace newControl root input
   progress "cubic sheets: original global preparation preserves source-loader failure and skips later reads"
-  RootStateCache.checkInitialHits root
-  RootStateCache.checkNamedInitial root 2 (by decide +kernel) input.toPositive
-  RootStateCache.checkNamedReaderFailure root 6 input.toPositive
+  RootStateCache.checkInitialHitsWith newCounter root
+  RootStateCache.checkNamedInitialWith allocate newCounter root 2 (by decide +kernel) input.toPositive
+  RootStateCache.checkNamedReaderFailureWith newCounter root 6 input.toPositive
   progress "cubic sheets: original named indices reuse primitive states and preserve reader failures"
   have valueEq : polynomial.eval (-1) = -3 := by
     unfold polynomial
     exact (Power.Gaussian.rootPolynomial_eval 2 (-1) ⟨3, by decide⟩).trans (by decide +kernel)
-  RootStateCache.checkPointReaderFailure root (-1) (-3) valueEq (by decide +kernel) 3
+  RootStateCache.checkPointReaderFailureWith newCounter root (-1) (-3) valueEq (by decide +kernel) 3
   let cofactor : CoherentRoot.GaussianPolynomial := Dense.Basic.DensePolynomial.constant 1
   let coprime := Coprime.Operations.CoprimeCertificate.constantRight input.nonzero
   have factorization : Factorization.Identity.ProductIdentity polynomial polynomial cofactor := by decide +kernel
   let requested : CoherentRoot.FactorRegion.LocalCofactor cofactor track.initial.box :=
     .inl ⟨1, ⟨by decide +kernel, by decide +kernel⟩⟩
-  RootStateCache.checkSourceRegion root polynomial cofactor input.nonzero factorization coprime requested
+  RootStateCache.checkSourceRegionWith newCounter root polynomial cofactor input.nonzero
+    factorization coprime requested
   progress "cubic sheets: complete cached source region and original global-reader failure preserved"
   progress "cubic sheets: original point-separation maximum-stage request and reader failure preserved"
   progress "cubic sheets: original initial cache and exact successor-reader failure preserved"
 
-/-- Admit the actual upper cubic owner, retain its conjugation operation and compare the distinct original channels. -/
-public def check : IO Unit := do
-  checkInitialCache
+/-- Allocate a fresh finite attempt counter and return its original increment/read actions. -/
+private unsafe def newCounter : IO (IO Unit × IO Nat) := do
+  let count ← IO.mkRef (0 : Nat)
+  return (ST.Ref.modify count (fun value => value + 1), ST.Ref.get count)
+
+/-- Allocate a fresh ordered trace and return its original append/read actions. -/
+private unsafe def newTrace : IO ((String → IO Unit) × IO (List String)) := do
+  let trace ← IO.mkRef ([] : List String)
+  return ((fun event => ST.Ref.modify trace (fun events => events ++ [event])), ST.Ref.get trace)
+
+/-- Run the checked original cache fixture with its host bank and counter allocations. -/
+public unsafe def checkInitialCache : IO Unit :=
+  checkInitialCacheWith (@stateReader) newCounter newTrace
+    (RootRefinementCheckpoint.Control.create (WindingCheckpoint.Control.standardIO false (pure ()) none) true)
+
+/-- Admit the upper cubic owner and compare its original conjugated channel using supplied host storage.
+
+The actual root, bounded atom index, signs and comparison inputs remain checked
+inside this conditional core; the supplied actions only administer cache tests.
+-/
+private def checkWith (allocate : RootStateCache.StateReaderAllocation)
+    (newCounter : IO (IO Unit × IO Nat))
+    (newTrace : IO ((String → IO Unit) × IO (List String)))
+    (newControl : IO RootRefinementCheckpoint.Control) : IO Unit := do
+  checkInitialCacheWith allocate newCounter newTrace newControl
   progress "cubic sheets: original initial state repeated hits and missing successor retain the same cache"
   progress "cubic sheets: retain original upper winding owner and its actual conjugation channel"
   let observed := root.approximation.sample 0
@@ -447,6 +483,11 @@ public def check : IO Unit := do
             progress "cubic sheets: original conjugated branch cube retains exact reading two"
           else throw (IO.userError "the original conjugate branch lost its checked cubic equation")
   | _ => throw (IO.userError "the original intrinsic complex cubic admission did not complete")
+
+/-- Execute the checked original cubic and conjugation comparison with the host cache administrators. -/
+public unsafe def check : IO Unit :=
+  checkWith (@stateReader) newCounter newTrace
+    (RootRefinementCheckpoint.Control.create (WindingCheckpoint.Control.standardIO false (pure ()) none) true)
 
 /-- Read the actual retained arithmetic pencil and direct negative-child cache of a complete difference.
 
@@ -1271,7 +1312,7 @@ tolerance before the original sampling trajectory determines either primitive
 index. Saved entries retain the same root, track, Newton targets and scalar
 observations. The transported payment keeps its original indices and bounds.
 -/
-public def checkCachedGeneralZeroRequest (directory : System.FilePath)
+public def checkCachedGeneralZeroRequest (inputControl : WindingCheckpoint.Control IO) (directory : System.FilePath)
     (savedOnly interrupt : Bool) (readSamples : Bool := true) : IO Unit := do
   let original := sidecar
   let compared := original.compare original
@@ -1314,7 +1355,8 @@ public def checkCachedGeneralZeroRequest (directory : System.FilePath)
           afterSave := if interrupt then
             throw (IO.userError "interruption after an original upper-root column atomic save")
           else pure () }
-      let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+      let winding : WindingCheckpoint.Control IO :=
+        { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
       let retainedElimination := Thunk.mk fun _ => Input.Elimination.ofCertificate input elimination rfl
       let entries ← CoherentRootCheckpoint.samplePrefix root input retainedElimination (fun _ _ _ => rfl)
         columns winding directory (max leftPrimitive rightPrimitive)
@@ -1356,7 +1398,8 @@ occurrence. Its equality is composed with the actual original-to-new root
 comparison. The resulting starts and tolerance are unchanged; only their
 computed new-policy primitive demands determine the finite loaded prefix.
 -/
-public def checkDyadicGeneralZeroRequest (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
+public def checkDyadicGeneralZeroRequest (inputControl : WindingCheckpoint.Control IO)
+    (directory : System.FilePath) (savedOnly interrupt : Bool) : IO Unit := do
   let original := sidecar
   let compared := original.compare original
   let materialized := compared.materialize
@@ -1372,7 +1415,8 @@ public def checkDyadicGeneralZeroRequest (directory : System.FilePath) (savedOnl
           afterSave := if interrupt then
             throw (IO.userError "interruption after a compared dyadic upper-root column atomic save")
           else pure () }
-      let winding : WindingCheckpoint.Control IO := { savedOnly := savedOnly }
+      let winding : WindingCheckpoint.Control IO :=
+        { (inputControl.withPolicy false (pure ()) none) with savedOnly := savedOnly }
       CoherentRootCheckpoint.dyadicFromOriginal root input
         (Input.Elimination.ofCertificate input elimination rfl) columns winding savedOnly states 1
           fun seeded sameOriginal => do
@@ -1635,8 +1679,17 @@ Its scalar comes from the original state reader, and the resulting selection
 gives exactly the original identified sidecar. Separate policies control missing
 source work and preparation/locator work. Saved-only failures retain the existing
 reader's unresolved request; no replacement root is selected. The continuation
-also receives the selected view's accessor into that same factor state bank. -/
-private def withCachedConjugateSelection (directory : System.FilePath)
+also receives the selected view's accessor into that same factor state bank.
+Supplied allocators retain the exact original root and bounded factor owners;
+all state, sample and identification transports remain in this checked core. -/
+private def withCachedConjugateSelection (inputControl : WindingCheckpoint.Control IO)
+    (allocate : RootStateCache.StateReaderAllocation)
+    (allocateFactors : {entries : List PositiveEntry} → {factors : Family entries} →
+      (roots : RootFamily factors) →
+      (original : ∀ index, factors.get index = Factor.ofEntry (entries.get index)) →
+      ClearanceCheckpoint.Control IO → WindingCheckpoint.Control IO → System.FilePath →
+        IO (RootFamily.StateReaders IO roots))
+    (directory : System.FilePath)
     (sourceSavedOnly preparationSavedOnly : Bool)
     (use : (identified : {identified : Algebraic.Sidecar (CoherentNamed.conj root.value) //
       identified = sidecar.conj.identify}) → ((index : Nat) → IO (State root index)) →
@@ -1645,17 +1698,19 @@ private def withCachedConjugateSelection (directory : System.FilePath)
   progress "nonreal cubic selection: prepare original conjugation localization"
   let conjugated := sidecar.conj
   let columns : ClearanceCheckpoint.Control IO := { savedOnly := preparationSavedOnly }
-  let winding : WindingCheckpoint.Control IO := { savedOnly := preparationSavedOnly }
-  let refinement ← RootRefinementCheckpoint.Control.create preparationSavedOnly
+  let winding : WindingCheckpoint.Control IO :=
+    { (inputControl.withPolicy false (pure ()) none) with savedOnly := preparationSavedOnly }
+  let refinement ← RootRefinementCheckpoint.Control.create inputControl preparationSavedOnly
   RootSelectionCheckpoint.Multiplicity.prepare conjugated.residual columns winding refinement
     (join directory "prepared-factors") fun retained => do
     let preparation := retained.val
     let retainedElimination := Thunk.mk fun _ => Input.Elimination.ofCertificate input elimination rfl
-    let upperStates ← stateReader root (readStateWith root
+    let upperStates ← allocate root (readStateWith root
       (nextState root input retainedElimination (fun _ _ _ => rfl)
-        { savedOnly := sourceSavedOnly } { savedOnly := sourceSavedOnly } directory))
+        { savedOnly := sourceSavedOnly }
+        { (inputControl.withPolicy false (pure ()) none) with savedOnly := sourceSavedOnly } directory)) []
     progress "nonreal cubic selection: retain original factor and root-pair caches"
-    let states ← RootSelectionCheckpoint.Multiplicity.stateReaders preparation.roots
+    let states ← allocateFactors preparation.roots
       (fun index => Polynomial.Approximation.Gaussian.Localization.Preparation.factor_eq_ofResidual
         conjugated.polynomial conjugated.residual.degreePositive conjugated.residual.source
         conjugated.residual.scale conjugated.residual.scale_nonnegative conjugated.residual.bound
@@ -1675,7 +1730,7 @@ private def withCachedConjugateSelection (directory : System.FilePath)
             (congrArg (fun source : Geometric.GeometricApproximation => source.sample index)
               preparation.source_eq).trans (conjugate_sample index)
           return ⟨value.conj, (congrArg Data.Gaussian.Basic.conj sample).trans actual.symm⟩)
-            columns winding (join directory "prepared-locator") (some states))
+            columns winding (join directory "prepared-locator") states)
         (fun selected => do
           let identified := conjugated.withSelection preparation selected.val selected.property
           have original : identified = conjugated.identify := by
@@ -1723,9 +1778,11 @@ Separate saved-only policies govern original source work and factor/locator
 work. The complete selected sidecar agrees with the original identification;
 this component stops before the independent-sheet comparison requests.
 -/
-public def checkCachedConjugateSelection (directory : System.FilePath)
+public unsafe def checkCachedConjugateSelection (directory : System.FilePath)
     (sourceSavedOnly : Bool := true) (preparationSavedOnly : Bool := false) : IO Unit :=
-  withCachedConjugateSelection directory sourceSavedOnly preparationSavedOnly (fun _ _ _ => pure ())
+  withCachedConjugateSelection (WindingCheckpoint.Control.standardIO false (pure ()) none)
+    (@stateReader) (@RootSelectionCheckpoint.Multiplicity.stateReaders)
+    directory sourceSavedOnly preparationSavedOnly (fun _ _ _ => pure ())
 
 /-- Check nonreal conjugation against both independent original cubic sheets.
 
@@ -1738,8 +1795,14 @@ classifications use exact replay of their ordinary preparation, and gap
 readings consume those same banks. Agreement indices retain the original
 procedure and the original coarse and unit requests.
 -/
-public def checkConjugateIdentification (directory : Option System.FilePath := none)
-    (sourceSavedOnly : Bool := true) (preparationSavedOnly : Bool := false) : IO Unit := do
+private def checkConjugateIdentificationWith (inputControl : WindingCheckpoint.Control IO)
+    (allocate : RootStateCache.StateReaderAllocation)
+    (allocateFactors : {entries : List PositiveEntry} → {factors : Family entries} →
+      (roots : RootFamily factors) →
+      (original : ∀ index, factors.get index = Factor.ofEntry (entries.get index)) →
+      ClearanceCheckpoint.Control IO → WindingCheckpoint.Control IO → System.FilePath →
+        IO (RootFamily.StateReaders IO roots))
+    (directory : Option System.FilePath) (sourceSavedOnly preparationSavedOnly : Bool) : IO Unit := do
   let conjugated := sidecar.conj
   let reflected := ambient.conj
   unless reflected.xLower = lowerAmbient.xLower ∧ reflected.xUpper = lowerAmbient.xUpper ∧
@@ -1751,13 +1814,14 @@ public def checkConjugateIdentification (directory : Option System.FilePath := n
       progress "nonreal cubic conjugation: compute original residual localization and selected occurrence"
       checkSelectedConjugate ⟨conjugated.identify, rfl⟩
   | some directory =>
-      withCachedConjugateSelection directory sourceSavedOnly preparationSavedOnly
+      withCachedConjugateSelection inputControl allocate allocateFactors directory sourceSavedOnly preparationSavedOnly
           fun selected upperStates selectedStates => do
         let retainedElimination := Thunk.mk fun _ => Input.Elimination.ofCertificate input elimination rfl
-        let lowerStates ← stateReader lowerRoot (readStateWith lowerRoot
+        let lowerStates ← allocate lowerRoot (readStateWith lowerRoot
           (nextState lowerRoot input retainedElimination (fun _ _ _ => rfl)
-            { savedOnly := sourceSavedOnly } { savedOnly := sourceSavedOnly }
-            (join directory "lower-observations")))
+            { savedOnly := sourceSavedOnly }
+            { (inputControl.withPolicy false (pure ()) none) with savedOnly := sourceSavedOnly }
+            (join directory "lower-observations"))) []
         let observations : ConjugateObservations :=
           (fun index => do
             let reading ← namedSampleWithStates root upperStates index
@@ -1769,8 +1833,9 @@ public def checkConjugateIdentification (directory : Option System.FilePath := n
                 rfl⟩,
           fun index => namedSampleWithStates lowerRoot lowerStates index)
         let columns : ClearanceCheckpoint.Control IO := { savedOnly := preparationSavedOnly }
-        let winding : WindingCheckpoint.Control IO := { savedOnly := preparationSavedOnly }
-        let control ← RootRefinementCheckpoint.Control.create preparationSavedOnly
+        let winding : WindingCheckpoint.Control IO :=
+          { (inputControl.withPolicy false (pure ()) none) with savedOnly := preparationSavedOnly }
+        let control ← RootRefinementCheckpoint.Control.create inputControl preparationSavedOnly
         let comparisons : ConjugateComparisons selected.val :=
           (selectedStates, upperStates,
             fun use => RootSelectionCheckpoint.compareSidecars selected.val lowerSidecar 1 2
@@ -1784,5 +1849,12 @@ public def checkConjugateIdentification (directory : Option System.FilePath := n
               (fun _ algebra degree => pure (Input.Elimination.ofInput ⟨algebra.squarefree, degree⟩))
               columns winding control (join directory "independent-upper-comparison") true true true use)
         checkSelectedConjugate selected (some observations) (some comparisons)
+
+/-- Execute the checked original conjugation identification with host-allocated root state banks. -/
+public unsafe def checkConjugateIdentification (directory : Option System.FilePath := none)
+    (sourceSavedOnly : Bool := true) (preparationSavedOnly : Bool := false) : IO Unit :=
+  checkConjugateIdentificationWith (WindingCheckpoint.Control.standardIO false (pure ()) none)
+    (@stateReader) (@RootSelectionCheckpoint.Multiplicity.stateReaders)
+    directory sourceSavedOnly preparationSavedOnly
 
 end TestPurelib.Approximation.Gaussian.CubicSheets

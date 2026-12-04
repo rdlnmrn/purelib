@@ -1,9 +1,7 @@
 module
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Sampling.Basic
-import Purelib.Measure.Distribution.Sampling.Deviation
 public import Purelib.Measure.Distribution.Sampling.Request
 import Purelib.Measure.Sampling.Statistic
 import Purelib.Data.Rat.Fraction
@@ -11,18 +9,17 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Distance.Power
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Approximation.Rational.Budget.FiniteFamily
+public import Purelib.Measure.Distribution.Sampling.FamilyShare
 import Purelib.Data.List.Rat.Sum
 public import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.EventFamily
 public import Purelib.Measure.Event.Family
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 
+open Purelib.Measure.Distribution.Sampling
 section
 /-!
 # Simultaneous finite event-frequency sampling
@@ -42,14 +39,13 @@ namespace Purelib.Measure
 
 namespace Distribution
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- Compute a common sample count using the failure share assigned to each event in the exact finite family. -/
 def requiredEventFamilyFrequencySampleCount {α : Type}
     (events : List (α → Bool))
     (threshold failure : Fraction.Rational) : Nat :=
   requiredEventFrequencySampleCount threshold
-    (Budget.eventFamilyFailureShare events failure)
+    (FamilyShare.eventFamilyFailureShare events failure)
 
 section
 open Purelib.Data.Rat
@@ -126,7 +122,6 @@ theorem eventFamilyFrequenciesWithin_of_outside
   rw [Distance.NaturalLp.rationalSeparation_sq]
   exact squared event member
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.List in
 open Purelib.Data.Rat in
 open Purelib.Data in
@@ -146,13 +141,13 @@ theorem iidSamples_simultaneousEventFrequency_deviationProbability_lt_requested
       (simultaneousEventFrequencyDeviation source events
         (requiredEventFamilyFrequencySampleCount events threshold failure)
         threshold) < failure := by
-  let share := Budget.eventFamilyFailureShare events failure
+  let share := FamilyShare.eventFamilyFailureShare events failure
   let count := requiredEventFamilyFrequencySampleCount events threshold failure
   let sampleLaw := source.iidSamples count
   let deviations : List (List α → Bool) := events.map fun event =>
     eventFrequencyDeviation source count event threshold
   have sharePositive : 0 < share :=
-    Budget.eventFamilyFailureShare_positive events failurePositive
+    FamilyShare.eventFamilyFailureShare_positive events failurePositive
   calc
     sampleLaw.probability (unionEvents deviations) ≤
         (deviations.map sampleLaw.probability).sum :=
@@ -170,7 +165,7 @@ theorem iidSamples_simultaneousEventFrequency_deviationProbability_lt_requested
       exact (source.iidSamples_eventFrequency_deviationProbability_lt_requested
         event threshold thresholdPositive share sharePositive).le
     _ < failure :=
-      Budget.length_mul_eventFamilyFailureShare_lt events failurePositive
+      FamilyShare.length_mul_eventFamilyFailureShare_lt events failurePositive
 end Distribution
 
 end Purelib.Measure

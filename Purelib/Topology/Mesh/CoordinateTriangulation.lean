@@ -1,12 +1,12 @@
 module
 import Purelib.Data.List.Membership
+import Purelib.Data.List.Nodup
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Mesh.EdgeCancellation
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!
@@ -78,6 +78,30 @@ public theorem triangleVertices_mem {triangles : List CoordinateTriangulation.Co
         exact ⟨List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ tail.1)),
           List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ tail.2.1)),
           List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ tail.2.2))⟩
+
+/-- Every retained raw coordinate occurrence belongs to an actual bounded original face corner.
+
+Structural membership follows the original three-corner head and its
+unchanged triangle tail. The result keeps the original face index and
+actual ordered coordinate value; no enumeration is selected from a
+finiteness or nonemptiness statement.
+-/
+public theorem triangleVertices_cases (triangles : List CoordinateTriangle) (point : Gaussian.Basic.Canonical)
+    (member : point ∈ triangleVertices triangles) :
+    ∃ index : Fin triangles.length, point = (triangles[index.val]'index.isLt).first ∨
+      point = (triangles[index.val]'index.isLt).second ∨ point = (triangles[index.val]'index.isLt).third := by
+  induction triangles with
+  | nil => nomatch member
+  | cons first remaining retained =>
+      change point ∈ first.first :: first.second :: first.third :: triangleVertices remaining at member
+      rcases Membership.mem_cons.mp member with initial | member
+      · exact ⟨⟨0, Nat.zero_lt_succ remaining.length⟩, .inl initial⟩
+      · rcases Membership.mem_cons.mp member with middle | member
+        · exact ⟨⟨0, Nat.zero_lt_succ remaining.length⟩, .inr (.inl middle)⟩
+        · rcases Membership.mem_cons.mp member with terminal | member
+          · exact ⟨⟨0, Nat.zero_lt_succ remaining.length⟩, .inr (.inr terminal)⟩
+          · obtain ⟨index, located⟩ := retained member
+            exact ⟨⟨index.val + 1, Nat.succ_lt_succ index.isLt⟩, located⟩
 
 end CoordinateTriangulation
 
@@ -256,6 +280,109 @@ public theorem face_coordinates (mesh : CoordinateTriangulation triangles) (inde
     mesh.coordinate (mesh.triangulation.faces index).third = (triangles[index.val]).third := by
   rw [mesh.faces_eq]
   exact ⟨mesh.first_eq index, mesh.second_eq index, mesh.third_eq index⟩
+
+/-- Equal actual endpoint coordinates identify original indexed edges in a duplicate-free retained mesh.
+
+The same original vertex bank supplies both endpoint readings and its
+true uniqueness certificate. The bounded list-readback law identifies
+the actual indices; coordinate equality alone is insufficient without it.
+-/
+public theorem edge_eq_of_coordinates (mesh : CoordinateTriangulation triangles)
+    (unique : mesh.vertices.Nodup) (first second : Stokes.OrientedEdge mesh.vertices.length)
+    (initial : mesh.coordinate first.start = mesh.coordinate second.start)
+    (terminal : mesh.coordinate first.finish = mesh.coordinate second.finish) : first = second := by
+  have firstIndex : first.start = second.start := Fin.ext
+    (Nodup.getElem_index_injective unique first.start.isLt second.start.isLt initial)
+  have lastIndex : first.finish = second.finish := Fin.ext
+    (Nodup.getElem_index_injective unique first.finish.isLt second.finish.isLt terminal)
+  exact EdgeCancellation.edge_eq_of_endpoints firstIndex lastIndex
+
+/-- Materialize indexed original faces from one supplied exact vertex cache.
+
+The same original triangle list supplies every bounded face. Genuine
+coordinate membership in the supplied vertex cache is proof-only; each
+entry's original VertexLookup consumes that exact list directly.
+-/
+public def indexedFacesOfVertices (triangles : List CoordinateTriangle)
+    (vertices : List Gaussian.Basic.Canonical) (members : ∀ index : Fin triangles.length,
+      (triangles[index.val]'index.isLt).first ∈ vertices ∧
+        (triangles[index.val]'index.isLt).second ∈ vertices ∧
+        (triangles[index.val]'index.isLt).third ∈ vertices) :
+    Data.Vector (Stokes.OrientedTriangle vertices.length) triangles.length :=
+  Data.Vector.Basic.vectorOfFn fun index : Fin triangles.length =>
+    indexTriangle vertices (triangles[index.val]'index.isLt) (members index)
+
+/-- The supplied vertex cache and its original lookup indices read the same three actual triangle coordinates. -/
+public theorem indexedFacesOfVertices_coordinates (triangles : List CoordinateTriangle)
+    (vertices : List Gaussian.Basic.Canonical) (members : ∀ index : Fin triangles.length,
+      (triangles[index.val]'index.isLt).first ∈ vertices ∧
+        (triangles[index.val]'index.isLt).second ∈ vertices ∧
+        (triangles[index.val]'index.isLt).third ∈ vertices)
+    (index : Fin triangles.length) :
+    vertexAt vertices ((indexedFacesOfVertices triangles vertices members) index).first =
+        (triangles[index.val]'index.isLt).first ∧
+      vertexAt vertices ((indexedFacesOfVertices triangles vertices members) index).second =
+        (triangles[index.val]'index.isLt).second ∧
+      vertexAt vertices ((indexedFacesOfVertices triangles vertices members) index).third =
+        (triangles[index.val]'index.isLt).third := by
+  dsimp only [indexedFacesOfVertices]
+  rewrite [Data.Vector.Basic.vectorOfFn_apply]
+  exact ⟨(lookupVertex _ _ _).coordinate_eq, (lookupVertex _ _ _).coordinate_eq,
+    (lookupVertex _ _ _).coordinate_eq⟩
+
+/-- Build the original coordinate triangulation from its supplied actual vertex and indexed-face caches.
+
+All three genuine coordinate readbacks concern the original triangles.
+The original finite EdgeCancellation constructor materializes incidence
+once on that same supplied face bank; no vertex or face factory is called.
+-/
+public def ofFaces (triangles : List CoordinateTriangle) (vertices : List Gaussian.Basic.Canonical)
+    (faces : Data.Vector (Stokes.OrientedTriangle vertices.length) triangles.length)
+    (first : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).first = (triangles[index.val]'index.isLt).first)
+    (second : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).second = (triangles[index.val]'index.isLt).second)
+    (third : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).third = (triangles[index.val]'index.isLt).third) :
+    Purelib.Topology.Mesh.CoordinateTriangulation triangles :=
+  { vertices := vertices
+    faces := faces
+    first_eq := first
+    second_eq := second
+    third_eq := third
+    triangulation := EdgeCancellation.triangulateFaces faces
+    faces_eq := EdgeCancellation.triangulateFaces_faces faces }
+
+/-- The original triangulation constructor retains both supplied cache banks without replacement. -/
+public theorem ofFaces_caches (triangles : List CoordinateTriangle) (vertices : List Gaussian.Basic.Canonical)
+    (faces : Data.Vector (Stokes.OrientedTriangle vertices.length) triangles.length)
+    (first : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).first = (triangles[index.val]'index.isLt).first)
+    (second : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).second = (triangles[index.val]'index.isLt).second)
+    (third : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).third = (triangles[index.val]'index.isLt).third) :
+    (ofFaces triangles vertices faces first second third).vertices = vertices ∧
+      HEq (ofFaces triangles vertices faces first second third).faces faces := ⟨rfl, HEq.rfl⟩
+
+/-- The supplied-cache constructor retains the original cancellation algorithm's genuine reduced boundary.
+
+The actual indexed face bank is passed unchanged to the original finite
+edge cancellation. Its retained boundary has no opposite pair; this is
+a property of that constructor and is not assumed for arbitrary meshes.
+-/
+public theorem ofFaces_noReversePair (triangles : List CoordinateTriangle)
+    (vertices : List Gaussian.Basic.Canonical)
+    (faces : Data.Vector (Stokes.OrientedTriangle vertices.length) triangles.length)
+    (first : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).first = (triangles[index.val]'index.isLt).first)
+    (second : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).second = (triangles[index.val]'index.isLt).second)
+    (third : ∀ index : Fin triangles.length,
+      vertexAt vertices (faces index).third = (triangles[index.val]'index.isLt).third) :
+    (ofFaces triangles vertices faces first second third).triangulation.boundary.Pairwise
+      (fun left right => left ≠ right.reverse) :=
+  EdgeCancellation.triangulateFaces_noReversePair faces
 
 /-- The constructed indexed mesh satisfies exact finite Stokes for arbitrary primitive values on its shared vertex bank.
 -/

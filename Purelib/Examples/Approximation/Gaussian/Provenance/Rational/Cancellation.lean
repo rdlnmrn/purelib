@@ -14,13 +14,11 @@ import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Equivalence.Zero
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision
 import Purelib.Approximation.Gaussian.Name.Basic
-import Mathlib.Data.Nat.Basic
 
 @[expose] public section
 
@@ -117,7 +115,7 @@ theorem
   cancellation_has_nonzero_candidate :
     cancellation.name.process.Possible
       cancellation.name.state (1 : Basic.Canonical) := by
-  exact ⟨1, 0, ⟨1, by decide, rfl⟩, ⟨0, ⟨0, le_rfl, rfl⟩, by decide⟩, by decide⟩
+  exact ⟨1, 0, ⟨1, Nat.zero_le 1, rfl⟩, ⟨0, ⟨0, Nat.le_refl 0, rfl⟩, by decide⟩, by decide⟩
 
 /-- Initial possible values do not certify all candidates as zero. -/
 theorem cancellation_not_zero_candidates

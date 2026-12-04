@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.OfFn.Basic
 
-import Purelib.Data.Gaussian.Basic
 public import Purelib.RootIsolation.Progressive.Extraction.Majorants
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

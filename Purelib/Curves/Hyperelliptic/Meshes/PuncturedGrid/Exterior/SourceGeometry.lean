@@ -31,14 +31,12 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -139,7 +137,8 @@ theorem endpoints_eq (occurrence : SurfaceOccurrence regular domains differentia
     cases backward : side.backward with
     | false =>
       have backward' : occurrence.sideOccurrence.backward = false := backward
-      simpa only [SideOccurrence.source, backward, if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos
+      simpa only [SideOccurrence.source, backward,
+        ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion), ite_eq_left
         (show (true : Bool) = true from rfl),
 
           sideEndpoints,
@@ -147,7 +146,8 @@ theorem endpoints_eq (occurrence : SurfaceOccurrence regular domains differentia
     | true =>
       have backward' : occurrence.sideOccurrence.backward = true := backward
       have reversed := congrArg Prod.swap forward
-      simpa only [SideOccurrence.source, backward, if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos
+      simpa only [SideOccurrence.source, backward,
+        ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion), ite_eq_left
         (show (true : Bool) = true from rfl),
         sideEndpoints,
         backward', SourceEdge.project, Prod.swap,
@@ -223,7 +223,8 @@ theorem source_span_endpoints (occurrence : SurfaceOccurrence regular domains di
       SourceBlockParameters.signedAxis, SourceBlockParameters.signedInterval,
       SourceIntervals.axisCoordinate, GridSide.kind,
       RectangleEdge.coordinates, Bool.not_false, Bool.not_true,
-      if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self,
+      ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
+        ite_eq_left (show (true : Bool) = true from rfl), -eq_self,
         -iff_self] <;> exact ⟨rfl, rfl⟩
 
 end SurfaceOccurrence

@@ -48,16 +48,12 @@ import Purelib.Topology.Mesh.RectangleDetours
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.EndpointSheets
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshFaceEntries
-import Purelib.Riemann.Meshes.GridLiftedEdgeConnections
-import Init.ByCases
-import Init.Data.Bool
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -283,11 +279,11 @@ The sheet is the face sheet already selected for the original fragment. -/
   | false =>
       have startEq : cell.geometry.side.start cell.geometry.cell.box = start := by
         have retained := cell.geometry.start_eq
-        rw [orientation, if_neg (by intro impossible; nomatch impossible)] at retained
+        rw [orientation, ite_eq_right (by intro impossible; nomatch impossible)] at retained
         exact retained
       have finishEq : cell.geometry.side.finish cell.geometry.cell.box = finish := by
         have retained := cell.geometry.finish_eq
-        rw [orientation, if_neg (by intro impossible; nomatch impossible)] at retained
+        rw [orientation, ite_eq_right (by intro impossible; nomatch impossible)] at retained
         exact retained
       exact ⟨_, .forward location, rfl, rfl, rfl, first.trans startEq, last.trans finishEq,
         (fun original =>
@@ -298,11 +294,11 @@ The sheet is the face sheet already selected for the original fragment. -/
   | true =>
       have startEq : cell.geometry.side.finish cell.geometry.cell.box = start := by
         have retained := cell.geometry.start_eq
-        rw [orientation, if_pos (Eq.refl true)] at retained
+        rw [orientation, ite_eq_left (Eq.refl true)] at retained
         exact retained
       have finishEq : cell.geometry.side.start cell.geometry.cell.box = finish := by
         have retained := cell.geometry.finish_eq
-        rw [orientation, if_pos (Eq.refl true)] at retained
+        rw [orientation, ite_eq_left (Eq.refl true)] at retained
         exact retained
       exact ⟨(located.lifted.quad.edge cell.geometry.side.kind).reverse, .backward location,
         rfl, rfl, rfl, last.trans startEq, first.trans finishEq,

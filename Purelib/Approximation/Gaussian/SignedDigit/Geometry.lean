@@ -1,10 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 public import Purelib.Approximation.Gaussian.SignedDigit.Cell
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -15,12 +14,11 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Norm
 
@@ -32,7 +30,6 @@ open Purelib.Approximation.Gaussian.SignedDigit
 
 open Purelib.Approximation.Gaussian.SignedDigit.Cell
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -144,7 +141,7 @@ theorem normSq_sub_le_eight_tailSq {cell : Cell}
 /-- The signed-digit precision allowance equals twice the square of its retained coordinate tail radius. -/
 theorem precisionSq_eq_two_tailSq (cell : Cell) :
     cell.precisionSq = 2 * cell.tail ^ 2 := by
-  rw [precisionSq, Geometric.Basic.quarterRadius_eq_mul_pow]
+  rw [precisionSq, quarterRadius_eq_mul_pow]
   unfold tail factor
   calc
     2 * cell.scale ^ 2 * (1 / 4 : Fraction.Rational) ^ cell.depth =

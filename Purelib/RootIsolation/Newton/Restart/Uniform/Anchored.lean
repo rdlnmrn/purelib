@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.RootIsolation.Newton.Restart.Anchored.Budget
 public import Purelib.RootIsolation.Newton.Restart.Uniform.Budget
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -212,7 +211,7 @@ public theorem uniform_residual_strict_and_anchored
         min
           (Bounds.Box.denseLipschitzBound p current.box * (2 * anchored ^ 2))
           (Squarefree.derivativeMargin squarefree current.box * anchored ^ 2) :=
-    le_min
+    Order.Basic.le_min
       (Order.Basic.le_trans _ _ _
         (Order.Basic.min_le_left _ _) sourceOrder)
       (Order.Basic.le_trans _ _ _

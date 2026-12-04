@@ -5,13 +5,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 public import Purelib.RootIsolation.CCL.Persistent.Terminal.Point
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Evaluation
 import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.Data.Gaussian.Basic (Canonical)

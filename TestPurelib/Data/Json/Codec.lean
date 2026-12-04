@@ -1,6 +1,6 @@
 module
 
-meta import Purelib.Elab.Deriving.Json
+meta import Purelib.Elab.Deriving.Json -- shake: keep
 import Purelib.Data.Json.Codec
 import Purelib.Data.String.Basic
 import Init.System.IO
@@ -9,9 +9,12 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data
 open Purelib.Data.Json (fromJson? toJson)
-open scoped Purelib.Data.String
 
 namespace TestPurelib.Data.Json.Codec
+
+/-- Compare the original fixture strings by their exact String equality. -/
+local instance : BEq String where
+  beq left right := @decide _ (_root_.String.decEq left right)
 
 set_option genInjectivity false in
 /-- Retained scalar and optional fields with the original record wire convention.
@@ -97,7 +100,7 @@ its exact diagnostic bytes with the expected error text. -/
 private def hasError {Alpha : Type} (result : Except String Alpha) (expected : String) : Bool :=
   match result with
   | .ok _ => false
-  | .error message => message == expected
+  | .error message => Purelib.Data.String.beq message expected
 
 /-- Exercise derived records and scalar/container failure behavior at runtime.
 
@@ -115,6 +118,7 @@ public def run : IO Unit := do
   match (fromJson? (toJson entry) : Except String Entry) with
   | .error message => throw (IO.userError message)
   | .ok retained =>
+      letI : BEq String := ⟨Purelib.Data.String.beq⟩
       check "record original fields"
         (retained.name == entry.name && retained.count == entry.count && retained.caption? == entry.caption?)
   let bundle : Bundle := ⟨[entry, withCaption], ("ordered", true)⟩
@@ -122,6 +126,25 @@ public def run : IO Unit := do
   | .error message => throw (IO.userError message)
   | .ok retained =>
       check "nested retained encoding" (toJson retained == toJson bundle)
+  -- Resolve the same original private owners used in the generated diagnostic literals.
+  let entryCountError : String := by_elab
+    return Lean.mkStrLit (toString ``Entry ++ ".count: Natural number expected")
+  let bundleEntriesPrefix : String := by_elab
+    return Lean.mkStrLit (toString ``Bundle ++ ".entries: ")
+  check "derived required count ignores the constructor default"
+    (hasError (fromJson? (Json.mkObj [("name", .str "retained")]) : Except String Entry)
+      entryCountError)
+  let malformedEntry := Json.mkObj
+    [("name", .str "retained"), ("count", .str "bad"), ("caption", .bool false)]
+  check "derived first malformed field retains its owner"
+    (hasError (fromJson? malformedEntry : Except String Entry) entryCountError)
+  check "derived missing first field precedes a malformed later field"
+    (hasError (fromJson? (Json.mkObj [("pair", .bool false)]) : Except String Bundle)
+      (bundleEntriesPrefix ++ "expected JSON array, got 'null'"))
+  check "derived nested first error retains both original owners"
+    (hasError (fromJson? (Json.mkObj
+      [("entries", .arr #[malformedEntry]), ("pair", .bool false)]) : Except String Bundle)
+      (bundleEntriesPrefix ++ entryCountError))
   check "array shape diagnostic"
     (hasError (fromJson? Json.null : Except String (Array Nat)) "expected JSON array, got 'null'")
   check "pair shape diagnostic"

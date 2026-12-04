@@ -1,19 +1,17 @@
 module
 public import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -21,6 +19,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Subtraction
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite sampling trajectories
 
@@ -34,7 +33,6 @@ namespace Purelib.Approximation.Gaussian.Process.Sampling
 open Purelib
 open Purelib.Approximation
 open Purelib.Approximation.Gaussian
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction
@@ -45,21 +43,21 @@ open Purelib.Data.Nat
 The original unit-scale quarter radius supplies the squared-error request
 for each displayed natural stage of the sampling trajectory. -/
 @[expose] public def refinementTarget (index : Nat) : Rational :=
-  Geometric.Basic.quarterRadius 1 index
+  quarterRadius 1 index
 
 /-- Every finite sampling request is strictly positive.
 
 Every stage uses the positive unit-scale quarter radius. The bound
 justifies that same retained request in the process refinement constructor. -/
 public theorem refinementTarget_pos (index : Nat) : 0 < refinementTarget index :=
-  Geometric.Basic.quarterRadius_pos (by decide) index
+  quarterRadius_pos (by decide) index
 
 /-- Every finite sampling request is at most one.
 
 The nonnegative unit scale bounds all successive quarter radii.
 The retained request at the displayed index therefore does not exceed one. -/
 public theorem refinementTarget_le_one (index : Nat) : refinementTarget index ≤ 1 :=
-  Geometric.Basic.quarterRadius_le_scale (by decide) index
+  quarterRadius_le_scale (by decide) index
 
 /-- A nested path of finite process states. State zero is itself a genuine refinement, so every displayed state has the
 same geometric accuracy form.
@@ -197,7 +195,7 @@ The same ball radius and geometric request bound their displayed squared separat
 public theorem witnessAt_later_close (process : Process) (start : process.State)
     {earlier later : Nat} (order : earlier ≤ later) :
     Norm.Basic.normSq (witnessAt process start later - witnessAt process start earlier) ≤
-      Geometric.Basic.quarterRadius 4 earlier := by
+      quarterRadius 4 earlier := by
   let state := stateAt process start earlier
   let center := (process.ball state).center
   let radius := (process.ball state).radiusSq
@@ -226,10 +224,10 @@ public theorem witnessAt_later_close (process : Process) (start : process.State)
     _ ≤ 4 * refinementTarget earlier :=
       Order.Arithmetic.mul_le_mul_of_nonneg_left_direct radiusLeTarget
         (by decide)
-    _ = Geometric.Basic.quarterRadius 4 earlier := by
+    _ = quarterRadius 4 earlier := by
       rw [refinementTarget,
-        Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+        quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 /-- Every sampled witness has squared norm at most twice one plus the process centre bound.
@@ -275,11 +273,11 @@ public theorem witnessAt_bounded (process : Process) (start : process.State)
 The unit and scale-four requests use the same quarter power at the given
 index. The original multiplication laws identify their displayed scaling. -/
 private theorem quarterRadius_four_eq_four_refinementTarget (index : Nat) :
-    Geometric.Basic.quarterRadius 4 index =
+    quarterRadius 4 index =
       4 * refinementTarget index := by
   rw [refinementTarget,
-    Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]
   ring1
 
 /-- Transport an actual retained state along a displayed equality of its complete process owner. -/

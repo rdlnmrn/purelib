@@ -10,7 +10,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Bridge
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -33,7 +33,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -45,14 +44,11 @@ import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -65,20 +61,16 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -529,6 +521,7 @@ theorem errors_sum {target : Rational} {parents : List (CenteredEdge curve
       change (parent.model.integralSample - sample
         head) + gaussianSum tail.errors = _
       rw [ih]
+      rewrite [List.map_cons, PathModel.integralSample_cons]
       change (parent.model.integralSample - sample
         head) +
         ((PathModel.mk (remaining.map CenteredEdge.model)).integralSample -
@@ -570,11 +563,11 @@ theorem dyadic_error_bound {target density allowance movement : Rational}
     (coefficients : ∀ parent ∈ parents, Norm.Basic.normSq parent.center.value ≤ density)
     (allowances : ∀ parent ∈ parents, parent.edge.modelErrorAllowance ≤ allowance)
     (movements : ∀ parent ∈ parents, Norm.Basic.normSq parent.model.displacement ≤
-      Basic.quarterRadius movement depth) :
+      quarterRadius movement depth) :
     Norm.Basic.normSq ((PathModel.mk (parents.map
       CenteredEdge.model)).integralSample - gaussianSum
       readings.values) ≤
-      2 * density * movement * Basic.quarterRadius movement depth +
+      2 * density * movement * quarterRadius movement depth +
         4 * movement * (target + (Ambient curve).normSqBound ^ 2 * allowance) := by
   rw [← readings.errors_sum]
   have estimate := Norm.Sum.Bounds.normSq_sum_le readings.errors _
@@ -582,10 +575,10 @@ theorem dyadic_error_bound {target density allowance movement : Rational}
   rw [readings.errors_length, count] at estimate
   apply estimate.trans_eq
   calc
-    _ = (2 * density * Basic.quarterRadius movement depth +
+    _ = (2 * density * quarterRadius movement depth +
         4 * (target + (Ambient curve).normSqBound ^ 2 * allowance)) *
         (((2 ^ depth : Nat) : Rational) * (((2 ^ depth : Nat) : Rational) *
-          Basic.quarterRadius movement depth)) := by ring1
+          quarterRadius movement depth)) := by ring1
     _ = _ := by rw [DyadicCount.dyadic_count_cancel]; ring1
 
 end Readings
@@ -686,7 +679,7 @@ theorem error_bound (cache : ParentCache piece.path differential sheet) {target 
       CenteredEdge.model)).integralSample - gaussianSum
       bank.readings.values) ≤
       2 * bank.bounds.density * Norm.Basic.normSq (finish - start) *
-          Basic.quarterRadius (Norm.Basic.normSq (finish - start)) piece.mesh.depth +
+          quarterRadius (Norm.Basic.normSq (finish - start)) piece.mesh.depth +
         4 * Norm.Basic.normSq (finish - start) * (target + (Ambient curve).normSqBound ^ 2 *
           bank.bounds.allowance) :=
   bank.readings.dyadic_error_bound bank.positive piece.mesh.depth (PreparedSegmentBoundaryGeometry.segment_parentCount

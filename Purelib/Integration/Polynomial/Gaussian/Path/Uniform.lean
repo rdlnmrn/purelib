@@ -1,14 +1,14 @@
 module
 
 public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
-public import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Data.List.Membership
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Exact finite count cancellation for uniform Gaussian integration meshes -/
 
 public section
@@ -19,15 +19,14 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
-open Purelib.Approximation.Rational
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Polynomial.Gaussian.Path
 
 /-- Multiplying a quarter radius by the square of its dyadic edge count recovers the original scale. -/
-private theorem countSquare_quarterRadius (scale : Fraction.Rational) (depth : Nat) :
+theorem countSquare_quarterRadius (scale : Fraction.Rational) (depth : Nat) :
     ((2 ^ depth : Nat) : Fraction.Rational) * (((2 ^ depth : Nat) : Fraction.Rational) *
-      Geometric.Basic.quarterRadius scale depth) = scale := by
-  unfold Geometric.Basic.quarterRadius
+      quarterRadius scale depth) = scale := by
+  unfold quarterRadius
   simp only [Purelib.Algebra.NatCast.pow, Nat.cast_ofNat]
   have countSquare : (2 : Fraction.Rational) ^ depth * (2 : Fraction.Rational) ^ depth =
       (4 : Fraction.Rational) ^ depth := by
@@ -52,7 +51,7 @@ private theorem totalWeightedAllowance_le (cells : List Basic.CellModel)
       (cells.length : Fraction.Rational) * (movement * allowance) := by
   induction cells with
   | nil =>
-      simp only [Basic.PathModel.totalWeightedAllowance,
+      simp only [Basic.PathModel.totalWeightedAllowance_eq_foldr,
         List.foldr_nil, List.length_nil, Nat.cast_zero, Fraction.Field.zero_mul_direct]
       exact le_rfl
   | cons cell cells ih =>
@@ -64,8 +63,7 @@ private theorem totalWeightedAllowance_le (cells : List Basic.CellModel)
         rw [normSq_eq_canonical] at scalar
         exact scalar
       have tailBound := ih (fun child member => bounds child (List.mem_cons_of_mem _ member))
-      simp only [Basic.PathModel.totalWeightedAllowance,
-        List.foldr_cons, List.length_cons, Nat.cast_succ]
+      simp only [Basic.PathModel.totalWeightedAllowance_cons, List.length_cons, Nat.cast_succ]
       calc
         cell.weightedAllowance + _ ≤ movement * allowance +
             (cells.length : Fraction.Rational) * (movement * allowance) := add_le_add headBound tailBound
@@ -79,20 +77,20 @@ theorem uniform_aggregateAllowance_le (path : Basic.PathModel)
     (depth : Nat) (movement allowance : Fraction.Rational) (movementNonnegative : 0 ≤ movement)
     (count : path.cells.length = 2 ^ depth)
     (bounds : ∀ cell ∈ path.cells,
-      Data.Gaussian.Norm.Basic.normSq cell.displacement ≤ Geometric.Basic.quarterRadius movement depth ∧
+      Data.Gaussian.Norm.Basic.normSq cell.displacement ≤ quarterRadius movement depth ∧
       cell.localAllowance ≤ allowance) :
     path.aggregateAllowance ≤ movement * allowance := by
   have total := totalWeightedAllowance_le path.cells _ allowance
-    (Geometric.Basic.quarterRadius_nonneg movementNonnegative depth) bounds
+    (quarterRadius_nonneg movementNonnegative depth) bounds
   have countNonnegative : (0 : Fraction.Rational) ≤ ((2 ^ depth : Nat) : Fraction.Rational) := by
     exact Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)
   unfold Basic.PathModel.aggregateAllowance
   rw [count] at total ⊢
   calc
     _ ≤ ((2 ^ depth : Nat) : Fraction.Rational) * (((2 ^ depth : Nat) : Fraction.Rational) *
-        (Geometric.Basic.quarterRadius movement depth * allowance)) :=
+        (quarterRadius movement depth * allowance)) :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct total countNonnegative
     _ = (((2 ^ depth : Nat) : Fraction.Rational) * (((2 ^ depth : Nat) : Fraction.Rational) *
-        Geometric.Basic.quarterRadius movement depth)) * allowance := by ring1
+        quarterRadius movement depth)) * allowance := by ring1
     _ = movement * allowance := by rw [countSquare_quarterRadius]
 end Purelib.Integration.Polynomial.Gaussian.Path.Basic.PathModel

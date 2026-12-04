@@ -1,9 +1,9 @@
 --- a/Init/Data/UInt/Bitwise.lean
 +++ b/Init/Data/UInt/Bitwise.lean
-@@ -40,11 +40,71 @@
- 
- end $typeName
- )
+@@ -47,11 +47,71 @@
+     cmds := cmds.push <| ← `(attribute [int_toBitVec] $idents*)
+   cmds := cmds.push <| ← `(end $typeName)
+   return ⟨mkNullNode cmds⟩
 -declare_bitwise_uint_theorems UInt8 8
 +namespace UInt8
 +

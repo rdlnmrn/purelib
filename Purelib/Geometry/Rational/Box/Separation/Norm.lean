@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Separation.Certificate
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

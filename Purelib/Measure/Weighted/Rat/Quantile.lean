@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Measure.Distribution.Cumulative.Basic
 public import Purelib.Measure.Event.RationalOrder
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event
@@ -209,7 +208,7 @@ theorem sortedQuantile_threshold_eq :
       rcases sorted with ⟨headLower, tailSorted⟩
       by_cases crosses : level ≤ atom.weight
       · dsimp only [sortedQuantile, sortedQuantileThreshold]
-        rw [dif_pos crosses, if_pos crosses]
+        rw [dite_eq_left crosses, ite_eq_left crosses]
       · let adjusted := level - atom.weight
         have atomLessLevel : atom.weight < level :=
           Arithmetic.lt_of_not_ge_direct crosses
@@ -227,7 +226,7 @@ theorem sortedQuantile_threshold_eq :
               shifted
             _ = totalWeight remaining := by ring1
         dsimp only [sortedQuantile, sortedQuantileThreshold]
-        rw [dif_neg crosses, if_neg crosses]
+        rw [dite_eq_right crosses, ite_eq_right crosses]
         exact sortedQuantile_threshold_eq remaining tailSorted adjusted
           adjustedPositive adjustedBounded
 end Purelib.Measure

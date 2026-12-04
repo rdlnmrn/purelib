@@ -110,7 +110,7 @@ theorem reduced_action (values : Vec K columns) (row : Fin rows) :
         values ⟨row.val, Nat.lt_of_lt_of_le inside normal.rank_le_columns⟩ else 0 := by
   rw [Rectangular.apply_at]
   by_cases inside : row.val < normal.rank
-  · rw [dif_pos inside]
+  · rw [dite_eq_left inside]
     let selected : Fin columns := ⟨row.val, Nat.lt_of_lt_of_le inside normal.rank_le_columns⟩
     calc
       _ = sumFin (fun column => if column = selected then values column else 0) := by
@@ -119,18 +119,18 @@ theorem reduced_action (values : Vec K columns) (row : Fin rows) :
         rw [normal.reduced_apply]
         by_cases equal : column = selected
         · cases equal
-          rw [if_pos ⟨rfl, inside⟩, if_pos rfl, one_mul]
+          rw [ite_eq_left ⟨rfl, inside⟩, ite_eq_left rfl, one_mul]
         · have different : ¬(row.val = column.val ∧ row.val < normal.rank) := by
             intro both
             exact equal (Fin.ext both.1.symm)
-          rw [if_neg different, if_neg equal, zero_mul]
+          rw [ite_eq_right different, ite_eq_right equal, zero_mul]
       _ = values selected := sumFin_ite_eq selected _
-  · rw [dif_neg inside]
+  · rw [dite_eq_right inside]
     calc
       _ = sumFin (fun _ : Fin columns => (0 : K)) := by
         apply sumFin_congr
         intro column
-        rw [normal.reduced_apply, if_neg (fun both => inside both.2), zero_mul]
+        rw [normal.reduced_apply, ite_eq_right (fun both => inside both.2), zero_mul]
       _ = 0 := sumFin_zero
 
 /-- Acting on reduced source coordinates uses the actual retained original matrix. -/
@@ -184,7 +184,7 @@ theorem source_prefix_zero (values : Vec K columns)
   intro index
   have scalar := vector_eq_at reducedZero
     (⟨index.val, Nat.lt_of_lt_of_le index.isLt normal.rank_le_rows⟩ : Fin rows)
-  rw [normal.reduced_action, dif_pos index.isLt, vectorOfFn_apply] at scalar
+  rw [normal.reduced_action, dite_eq_left index.isLt, vectorOfFn_apply] at scalar
   rw [Split.take_apply, vectorOfFn_apply]
   exact scalar
 
@@ -245,7 +245,7 @@ theorem cokernelCoordinates_matrix (values : Vec K columns) :
   rw [normal.targetCoordinates_matrix]
   apply vector_ext
   intro index
-  rw [Split.drop_apply, normal.reduced_action, dif_neg (by change ¬normal.rank + index.val < normal.rank; omega0),
+  rw [Split.drop_apply, normal.reduced_action, dite_eq_right (by change ¬normal.rank + index.val < normal.rank; omega0),
     vectorOfFn_apply]
 
 /-- The retained inverse target coordinates construct an explicit original source preimage. -/
@@ -263,10 +263,10 @@ theorem matrix_imagePreimage (coordinates : Vec K normal.rank) :
   intro row
   rw [normal.reduced_action]
   by_cases inside : row.val < normal.rank
-  · rw [dif_pos inside]
+  · rw [dite_eq_left inside]
     exact (Split.join_apply_take normal.rank_le_columns _ _ ⟨row.val, inside⟩).trans
       (Split.join_apply_take normal.rank_le_rows _ _ ⟨row.val, inside⟩).symm
-  · rw [dif_neg inside]
+  · rw [dite_eq_right inside]
     have after : normal.rank ≤ row.val := Nat.le_of_not_lt inside
     let index : Fin (rows - normal.rank) := ⟨row.val - normal.rank, by have := row.isLt; omega0⟩
     have position : (⟨normal.rank + index.val, by have := index.isLt; omega0⟩ : Fin rows) = row := by

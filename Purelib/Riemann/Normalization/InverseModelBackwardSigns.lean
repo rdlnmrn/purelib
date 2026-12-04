@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Riemann.Normalization.InverseModelRefinementSigns
 import Purelib.Tactic.Ring

@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Exclusion.Point
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

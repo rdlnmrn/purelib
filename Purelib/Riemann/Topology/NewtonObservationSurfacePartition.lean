@@ -14,11 +14,9 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
-import Purelib.Riemann.RootContinuation.NewtonObservationPartitions
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts

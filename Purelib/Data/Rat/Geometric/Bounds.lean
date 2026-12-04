@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 public section
 
@@ -19,14 +20,13 @@ namespace Purelib.Data.Rat.Geometric.Bounds
 
 open Purelib.Algebra.Semiring.Normalization (product_pow)
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- The displayed even-index power bound equals the quarter-radius sequence with initial scale sixteen. -/
 public theorem even_cauchy_bound_identity (index : Nat) :
     (2 : Fraction.Rational) ^ (2 * index + 2 + 2) *
         (4 * (1 / 4 : Fraction.Rational) ^ (2 * index + 2 - 1)) =
-      Geometric.Basic.quarterRadius 16 index := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius 16 index := by
+  rw [quarterRadius_eq_mul_pow]
   rw [show 2 * index + 2 + 2 = 4 + 2 * index by
       calc
         2 * index + 2 + 2 = 2 * index + 4 := by rw [Nat.add_assoc]

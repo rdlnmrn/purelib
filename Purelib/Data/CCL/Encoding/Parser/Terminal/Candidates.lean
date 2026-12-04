@@ -11,11 +11,9 @@ public import Purelib.Data.CCL.Encoding.Parser.Terminal.Normalization
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.List.BinaryPrefix.Decision
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Projective.Homography.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Tactic.Ring
 
 /-!
@@ -120,7 +118,7 @@ theorem phase_eq_sectorTwo_of_no_advance
               change (∀ constraint ∈ history, constraint.Holds before) ∧ _
               refine ⟨historyHolds, ?_⟩
               simpa only [Parser.State.step, Parser.Semantics.Basic.activeHolds, pow_zero, Fraction.Field.one_mul,
-                if_pos (Eq.refl true), -eq_self, -iff_self] using next)).elim
+                ite_eq_left (Eq.refl true), -eq_self, -iff_self] using next)).elim
       | succ count =>
           by_cases lower :
               1 ≤ (2 : Fraction.Rational) ^ (count + 1) * Basic.Canonical.normSq before

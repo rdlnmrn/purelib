@@ -1,6 +1,5 @@
 module
 
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Curves.Plane.Conic.Center
@@ -13,9 +12,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -64,16 +61,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Exercise 15.18
-
-The two axes of a grammola are constructed from an explicit square witness
-for the product of its diagonal norms.  Reflection in either normalized
-vertex bisector swaps the two weighted squared line values, so it preserves
-the grammola equation.  Conversely, two finite reflection probes show that
-every axis satisfies the equal-spread bisector equation.
--/
 
 namespace Purelib.Geometry.Conics.Axis
 

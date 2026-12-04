@@ -13,7 +13,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiv
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.TriangleComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourValues
 import Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -27,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

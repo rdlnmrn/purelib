@@ -52,27 +52,29 @@ public theorem firstNegative_rawWinding_neg
     (centerFour : Winding.Box.Basic.quadrupledBoxWinding p center = 4) :
     Winding.Box.Basic.quadrupledBoxWinding p grid.firstNegative.box < 0 := by
   by_cases swNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.southwest.box < 0
-  · rewrite [firstNegative, if_pos swNegative]
+  · rewrite [firstNegative, ite_eq_left swNegative]
     exact swNegative
   by_cases wNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.west.box < 0
-  · rewrite [firstNegative, if_neg swNegative, if_pos wNegative]
+  · rewrite [firstNegative, ite_eq_right swNegative, ite_eq_left wNegative]
     exact wNegative
   by_cases nwNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.northwest.box < 0
-  · rewrite [firstNegative, if_neg swNegative, if_neg wNegative, if_pos nwNegative]
+  · rewrite [firstNegative, ite_eq_right swNegative, ite_eq_right wNegative, ite_eq_left nwNegative]
     exact nwNegative
   by_cases sNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.south.box < 0
-  · rewrite [firstNegative, if_neg swNegative, if_neg wNegative, if_neg nwNegative, if_pos sNegative]
+  · rewrite [firstNegative, ite_eq_right swNegative, ite_eq_right wNegative, ite_eq_right nwNegative,
+      ite_eq_left sNegative]
     exact sNegative
   by_cases nNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.north.box < 0
-  · rewrite [firstNegative, if_neg swNegative, if_neg wNegative, if_neg nwNegative, if_neg sNegative, if_pos nNegative]
+  · rewrite [firstNegative, ite_eq_right swNegative, ite_eq_right wNegative, ite_eq_right nwNegative,
+      ite_eq_right sNegative, ite_eq_left nNegative]
     exact nNegative
   by_cases seNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.southeast.box < 0
-  · rewrite [firstNegative, if_neg swNegative, if_neg wNegative, if_neg nwNegative, if_neg sNegative, if_neg nNegative,
-      if_pos seNegative]
+  · rewrite [firstNegative, ite_eq_right swNegative, ite_eq_right wNegative, ite_eq_right nwNegative,
+      ite_eq_right sNegative, ite_eq_right nNegative, ite_eq_left seNegative]
     exact seNegative
   by_cases eNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.east.box < 0
-  · rewrite [firstNegative, if_neg swNegative, if_neg wNegative, if_neg nwNegative, if_neg sNegative, if_neg nNegative,
-      if_neg seNegative, if_pos eNegative]
+  · rewrite [firstNegative, ite_eq_right swNegative, ite_eq_right wNegative, ite_eq_right nwNegative,
+      ite_eq_right sNegative, ite_eq_right nNegative, ite_eq_right seNegative, ite_eq_left eNegative]
     exact eNegative
   have neNegative : Winding.Box.Basic.quadrupledBoxWinding p grid.northeast.box < 0 := by
     have swNonnegative := Int.Order.le_of_not_lt swNegative
@@ -84,8 +86,8 @@ public theorem firstNegative_rawWinding_neg
     have eNonnegative := Int.Order.le_of_not_lt eNegative
     rewrite [grid.additive, centerFour] at outerNegative
     omega
-  rewrite [firstNegative, if_neg swNegative, if_neg wNegative, if_neg nwNegative, if_neg sNegative, if_neg nNegative,
-    if_neg seNegative, if_neg eNegative]
+  rewrite [firstNegative, ite_eq_right swNegative, ite_eq_right wNegative, ite_eq_right nwNegative,
+    ite_eq_right sNegative, ite_eq_right nNegative, ite_eq_right seNegative, ite_eq_right eNegative]
   exact neNegative
 
 end Purelib.Polynomial.Winding.Box.Grid.Central.Basic.Arrangement

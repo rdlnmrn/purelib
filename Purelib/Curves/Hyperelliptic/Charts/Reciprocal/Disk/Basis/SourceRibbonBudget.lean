@@ -13,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceReturn
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentReturn
@@ -35,6 +34,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRibbon
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Data.Rat.Fraction.Compatibility
+open SourceRestorationBudget.BasisCommonParentRequest.Plan.Acquisition.Sample.PreparedComparison
+  (uniformSourceTotalError uniformSourceTotalError_nonnegative)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
@@ -62,11 +63,8 @@ theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
       allowance) count ≤ 6 * target ^ 2 := open Purelib.Data.Rat in by
   have two : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2 := by decide
   have four : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4 := by decide
-  have errorNonnegative : 0 ≤
-    SourceRestorationBudget.BasisCommonParentRequest.Plan.Acquisition.Sample.PreparedComparison.uniformSourceTotalError
-    allowance :=
-    Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-      Normalization.InverseRootPolynomial.Coordinate) ≤ 2050) (Arithmetic.sq_nonneg_direct _)
+  have errorNonnegative : 0 ≤ uniformSourceTotalError allowance :=
+    uniformSourceTotalError_nonnegative allowance
   have areaNonnegative : 0 ≤
     SourceRestorationBudget.BasisCommonParentRequest.Plan.Acquisition.Sample.PreparedComparison.uniformSourceAreaError
     allowance slope :=

@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdenti
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.BandWindowTriangles
 import Purelib.Riemann.RootContinuation.NewtonBandWindowCells
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitSheets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedTrianglePartition
@@ -110,7 +109,7 @@ theorem fine_triangles_selected (region : AnnularFaces grid index)
         bilinearArea left right
           (current.mesh.triangleIndex position sheet true) else 0))
   by_cases selected : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index)
-  · rw [if_pos selected]
+  · rw [ite_eq_left selected]
     have each (sheet : Fin 2) :
         (if decide ((grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index)) = true
           then
@@ -120,18 +119,18 @@ theorem fine_triangles_selected (region : AnnularFaces grid index)
           then
           bilinearArea left right
             (current.mesh.triangleIndex position sheet true) else 0) = value position sheet := by
-      rw [if_pos (decide_eq_true selected), if_pos (decide_eq_true selected)]
+      rw [ite_eq_left (decide_eq_true selected), ite_eq_left (decide_eq_true selected)]
     rw [sumFin_congr each]
     rw [sumFin_succ, sumFin_succ]
     change value position 0 + value position 1 = value position 0 + (value position 1 + 0)
     rw [add_zero]
-  · rw [if_neg selected]
+  · rw [ite_eq_right selected]
     symm
     refine Eq.trans (b := sumFin (fun _ : Fin 2 => (0 : Gaussian.Basic.Canonical))) ?_
       FiniteSum.Fin.sumFin_zero
     apply sumFin_congr
     intro sheet
-    rw [if_neg (fun h => selected (of_decide_eq_true h)),
-      if_neg (fun h => selected (of_decide_eq_true h)), add_zero]
+    rw [ite_eq_right (fun h => selected (of_decide_eq_true h)),
+      ite_eq_right (fun h => selected (of_decide_eq_true h)), add_zero]
 
 end Purelib.Riemann.RootContinuation.NewtonBandWindowSelectedTriangles

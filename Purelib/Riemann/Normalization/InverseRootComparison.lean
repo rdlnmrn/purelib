@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -9,12 +9,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -205,19 +204,19 @@ theorem refine_mismatch_bound (model : Model polynomial box) (point : Gaussian.B
     (initial : Gaussian.Norm.Basic.normSq (1 - root * model.value.eval point) <= initialBound)
     (budgetSmall : initialBound + 16 * rootError <= 1 / 64) (index : Nat) :
     Gaussian.Norm.Basic.normSq (1 - root * (model.refine index).value.eval point) <=
-      Basic.quarterRadius initialBound index + 16 * rootError := by
+      quarterRadius initialBound index + 16 * rootError := by
   have initialNonnegative := (Gaussian.Norm.Basic.normSq_nonneg _).trans initial
   have noiseNonnegative : 0 <= 16 * rootError :=
     Arithmetic.mul_nonneg_direct (by decide) rootErrorNonnegative
   induction index with
   | zero =>
       simpa only [InverseRootPolynomial.Model.refine,
-        Basic.quarterRadius_eq_mul_pow, pow_zero,
+        quarterRadius_eq_mul_pow, pow_zero,
         Rat.Fraction.Field.mul_one_direct] using initial.trans (le_add_of_nonneg_right noiseNonnegative)
   | succ index inductionHypothesis =>
       have small : Gaussian.Norm.Basic.normSq (1 - root * (model.refine index).value.eval point) <= 1 / 64 :=
         inductionHypothesis.trans ((add_le_add
-          (Basic.quarterRadius_le_scale initialNonnegative index) le_rfl).trans budgetSmall)
+          (quarterRadius_le_scale initialNonnegative index) le_rfl).trans budgetSmall)
       have valueEq : (model.refine (index + 1)).value.eval point =
           correction ((model.refine index).value.eval point)
             (1 - polynomial.eval point * ((model.refine index).value.eval point) ^ 2) := by
@@ -241,11 +240,11 @@ theorem refine_mismatch_bound (model : Model polynomial box) (point : Gaussian.B
       calc
         _ <= Gaussian.Norm.Basic.normSq (1 - root * (model.refine index).value.eval point) / 4 + 8 * rootError
           := singleStep
-        _ <= (Basic.quarterRadius initialBound index + 16 * rootError) / 4 + 8 * rootError :=
+        _ <= (quarterRadius initialBound index + 16 * rootError) / 4 + 8 * rootError :=
           add_le_add (by simpa only [Rat.Fraction.Field.div_eq_mul_inv_direct] using divided) le_rfl
-        _ = Basic.quarterRadius initialBound (index + 1) + 12 * rootError := by
+        _ = quarterRadius initialBound (index + 1) + 12 * rootError := by
           have scalar : (16 : Rat.Fraction.Rational) * (4 : Rat.Fraction.Rational)⁻¹ = 4 := by decide
-          simp only [Basic.quarterRadius_eq_mul_pow, pow_succ,
+          simp only [quarterRadius_eq_mul_pow, pow_succ,
             Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.one_mul]
           calc
             _ = initialBound * ((1 : Rat.Fraction.Rational) * (4 : Rat.Fraction.Rational)⁻¹) ^ index * (4 :
@@ -269,7 +268,7 @@ theorem refine_inverse_error (model : Model polynomial box) (point : Gaussian.Ba
     (initial : Gaussian.Norm.Basic.normSq (1 - root * model.value.eval point) <= initialBound)
     (budgetSmall : initialBound + 16 * rootError <= 1 / 64) (index : Nat) :
     Gaussian.Norm.Basic.normSq ((model.refine index).value.eval point - Gaussian.Field.inv root) <=
-      (Basic.quarterRadius initialBound index + 16 * rootError) / Gaussian.Norm.Basic.normSq
+      (quarterRadius initialBound index + 16 * rootError) / Gaussian.Norm.Basic.normSq
         root := by
   apply (Field.le_div_iff_pos (Gaussian.Norm.Basic.normSq_pos rootNonzero)).2
   rw [<- Gaussian.Norm.Basic.normSq_mul]

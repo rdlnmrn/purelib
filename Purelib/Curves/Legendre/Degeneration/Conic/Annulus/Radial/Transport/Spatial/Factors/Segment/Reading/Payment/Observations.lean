@@ -6,7 +6,6 @@ public import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Tr
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Trace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Advance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
 /-! # Original factor observations paying the actual cubic advance budget
@@ -59,21 +58,15 @@ variable {previousReading : Reading previousCompleted previousTime previousInsid
 
 /-- The original product and prepared readings' positive common visible-radius request. -/
 @[expose] def radiusOutput (anchor : Parameter.Anchor source.lift) : AccuracyRequest :=
-  ⟨floor anchor / Fraction.Cast.fromInt 1024,
-    Fraction.Order.Field.div_pos_direct (floor_positive anchor) (by decide +kernel)⟩
+  Values.Payment.radiusOutput (radiusSq anchor) (radiusSq_positive anchor)
 
 /-- The original source/prepared comparison's positive target on the same actual source floor. -/
 @[expose] def comparisonTarget (anchor : Parameter.Anchor source.lift) : AccuracyRequest :=
-  ⟨floor anchor / Fraction.Cast.fromInt 256,
-    Fraction.Order.Field.div_pos_direct (floor_positive anchor) (by decide +kernel)⟩
+  Values.Payment.comparisonTarget (radiusSq anchor) (radiusSq_positive anchor)
 
 /-- Original computed factor requests and the complete supplied Samples on those same exact request indices. -/
 @[expose] def RequestedSamples (reading : Reading completed time inside) :=
-  Σ requests : { retained : ProductRequests reading.values.unitRoot reading.values.normalRoot
-      (unitResidual anchor) (normalResidual anchor) (radiusOutput anchor) //
-      retained = ProductRequests.build reading.values.unitRoot reading.values.normalRoot
-        (unitResidual anchor) (normalResidual anchor) (radiusOutput anchor) },
-    Samples reading requests.val.first requests.val.last
+  Values.Payment.RequestedSamples reading.values (radiusSq anchor) (radiusSq_positive anchor)
 
 namespace RequestedSamples
 
@@ -96,10 +89,7 @@ requests; it never calls another sampling or refinement procedure.
 
 /-- Compute both factor requests once, then sample each original certificate once and retain the product Reading. -/
 def build (reading : Reading completed time inside) : RequestedSamples (anchor := anchor) reading :=
-  let requests := ProductRequests.build reading.values.unitRoot reading.values.normalRoot
-    (unitResidual anchor) (normalResidual anchor) (radiusOutput anchor)
-  let samples := Samples.build reading requests.first requests.last
-  ofCompleted requests rfl samples
+  Values.Payment.RequestedSamples.build reading.values (radiusSq anchor) (radiusSq_positive anchor)
 
 /-- Read the same original two-factor request cache, including its common multiplication input. -/
 @[expose] def requests (retained : RequestedSamples (anchor := anchor) reading) := retained.1.val
@@ -124,10 +114,8 @@ theorem ofCompleted_samples
 
 /-- The actual stored product radius is paid on the same two retained factor-observation states. -/
 theorem product_radius_lt (retained : RequestedSamples (anchor := anchor) reading) :
-    retained.samples.product.radius < (radiusOutput anchor).tolerance := by
-  rewrite [retained.samples.product_eq]
-  exact retained.requests.product_radius_lt retained.samples.unit retained.samples.normal
-    reading.values.value reading.values.value_eq
+    retained.samples.product.radius < (radiusOutput anchor).tolerance :=
+  Values.Payment.RequestedSamples.product_radius_lt retained
 
 variable {lastTime : Fraction.Rational} {lastInside : FixedRootBoxPath.Inside lastTime}
 variable {lastReading : Reading completed lastTime lastInside}
@@ -211,26 +199,10 @@ theorem advance_payment_le_from
       (productMovement (time := current.parameter) (lastTime := request.endpoint.parameter)
         (anchor := anchor) (segment := segment) (firstUnit := first.requests.first) (firstNormal := first.requests.last)
         (lastUnit := last.requests.first) (lastNormal := last.requests.last)) ≤ floor anchor := by
-  have comparison := first.comparison_bound_le prepared
   have diameter := Clearance.prepared_diameter_le anchor segment within budget current owner request cached requestFit
   have movement := first.movement_le_from (time := current.parameter) last width
-  have comparisonScaled := Arithmetic.mul_le_mul_of_nonneg_left_direct comparison
-    (by decide +kernel : (0 : Fraction.Rational) ≤ 4)
-  have diameterScaled := Arithmetic.mul_le_mul_of_nonneg_left_direct diameter
-    (by decide +kernel : (0 : Fraction.Rational) ≤ 4)
-  have movementScaled := Arithmetic.mul_le_mul_of_nonneg_left_direct movement
-    (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
-  exact (Arithmetic.add_le_add_direct
-    (Arithmetic.add_le_add_direct comparisonScaled diameterScaled) movementScaled).trans_eq (by
-      change 4 * (floor anchor / 16) + 4 * (floor anchor / 16) + 2 * (floor anchor / 4) = floor anchor
-      simp only [Fraction.Field.div_eq_mul_inv_direct, -eq_self, -iff_self]
-      calc
-        _ = (4 * (16 : Fraction.Rational)⁻¹ + 4 * (16 : Fraction.Rational)⁻¹ + 2 * (4 : Fraction.Rational)⁻¹) *
-            floor anchor := by ring1
-        _ = _ := by
-          rewrite [show (4 * (16 : Fraction.Rational)⁻¹ + 4 * (16 : Fraction.Rational)⁻¹ +
-            2 * (4 : Fraction.Rational)⁻¹) = 1 by decide +kernel]
-          exact Fraction.Field.one_mul _)
+  exact Values.Payment.advance_payment (radiusSq_positive anchor)
+    first.product_radius_lt.le prepared.radius_lt.le diameter movement
 
 /-- Original trace fit, computed observations and physical-width payment pay the complete cached-advance sum bound.
 

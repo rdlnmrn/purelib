@@ -1,13 +1,11 @@
 module
 
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.OfFn.Basic
 
 public import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Vector.Basic
 import Mathlib.Data.Int.Cast.Defs

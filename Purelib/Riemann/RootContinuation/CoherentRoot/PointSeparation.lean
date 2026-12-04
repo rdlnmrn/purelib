@@ -11,6 +11,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Coefficient-derived separation of original root samples from rational points
 
@@ -134,7 +135,7 @@ and finite coordinate comparison certify its positive point gap.
   have diagonal : current.box.diagonalSq < targetSq := by
     have accurate : root.approximation.radiusSq index < targetSq :=
       root.approximation.refineIndex_accurate start targetSq targetPositive
-    have radiusEq : root.approximation.radiusSq index = Geometric.Basic.quarterRadius (scale track) index := by
+    have radiusEq : root.approximation.radiusSq index = quarterRadius (scale track) index := by
       rewrite [root.approximation_eq]
       rfl
     rewrite [radiusEq] at accurate

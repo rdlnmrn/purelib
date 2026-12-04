@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 public import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.List.Sort.Key
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement

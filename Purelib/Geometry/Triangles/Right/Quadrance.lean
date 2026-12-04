@@ -10,8 +10,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -28,7 +27,7 @@ open Purelib.Geometry.Triangles
 
 open Purelib.Geometry.Trigonometry
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 5: quadrance
@@ -95,15 +94,7 @@ end Purelib.Geometry.Triangles.Right.Quadrance
 
 end
 
-/-!
-# Divine Proportions, §§5.5–5.7: quadrea and four-point identities
-
-These results are polynomial identities over arbitrary constructive explicit
-fields.  Characteristic two is excluded only when a zero square factor must
-be cancelled or when the source divides by two.
--/
-
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Triangles.Right.Quadrance
 
@@ -129,16 +120,7 @@ end Purelib.Geometry.Triangles.Right.Quadrance
 
 end
 
-/-!
-# Divine Proportions, Chapter 5 quad-triple exercises
-
-The exercises below are direct finite polynomial consequences of
-Archimedes' function.  Exercise 5.11 exposes the same distinct-centre premise
-missing from the source's earlier quadratic-compatibility claim; no root is
-selected in the degenerate case.
--/
-
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Triangles.Right.Quadrance
 

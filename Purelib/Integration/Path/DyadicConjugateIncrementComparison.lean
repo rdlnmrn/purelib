@@ -4,12 +4,10 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.DyadicPairedIncrementComparison
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Data.Rat.Fraction.Field

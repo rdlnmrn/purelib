@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -10,7 +10,6 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
@@ -21,21 +20,19 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 public import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
 import Init.Data.Nat.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -297,7 +294,7 @@ theorem reciprocal_differential_bound (sample : Sample
     (inside : localBox.Contains point) :
     Data.Gaussian.Norm.Basic.normSq (differentialResidual
       (HyperellipticReciprocal.polynomial curve) sample.reciprocal.value point) ≤
-      Geometric.Basic.quarterRadius preparation.reciprocal.bound index := by
+      quarterRadius preparation.reciprocal.bound index := by
   rw [sample.reciprocal_eq]
   have scalar := preparation.reciprocal.refine_bound index inside
   rw [← Data.Gaussian.Norm.Basic.normSq_eq_canonical] at scalar
@@ -309,7 +306,7 @@ theorem regular_differential_bound (_sample : Sample
     (inside : collar.box.Contains point) :
     Data.Gaussian.Norm.Basic.normSq (differentialResidual cap.polynomial
       capSample.inverse.value point) ≤
-      Geometric.Basic.quarterRadius preparation.regular.bound index := by
+      quarterRadius preparation.regular.bound index := by
   rw [capSample.inverse_eq]
   have scalar := preparation.regular.refine_bound index inside
   rw [← Data.Gaussian.Norm.Basic.normSq_eq_canonical] at scalar

@@ -1,9 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 public import Purelib.Data.Gaussian.Constants
@@ -12,7 +10,6 @@ import Purelib.Algebra.Semiring.Normalization
 public import Purelib.Data.Gaussian.Power.Trace
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Leading
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Rational.LucasTrace
 public import Purelib.Polynomial.Dense.Rational.Power
 import Mathlib.Algebra.Ring.Defs

@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -27,7 +26,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -42,7 +40,6 @@ section
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -80,7 +77,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentialResidual)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Model half)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback (Preparation Sample)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
@@ -277,7 +274,7 @@ theorem derivative_error_le (data : Data regular initial)
       curve.polynomial point)
     (lower : collar.radicandBound ≤ Norm.Basic.normSq ((HyperellipticReciprocal.polynomial
       curve).eval point)) :
-    Norm.Basic.normSq ((Derivative.derivative sample.value).eval point - sample.coefficient.eval
+    Norm.Basic.normSq ((Polynomial.Dense.Derivative.derivative sample.value).eval point - sample.coefficient.eval
       point) ≤
       quarterRadius data.scale index := by
   rw [sample.derivative_error]

@@ -1,7 +1,6 @@
 module
 public import Purelib.Topology.BranchedCover
 import Init.Data.List.Basic
-import Init.Data.List.Lemmas
 import Init.Prelude
 public import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder

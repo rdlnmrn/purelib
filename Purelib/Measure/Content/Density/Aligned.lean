@@ -1,9 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-meta import Lean.Elab.Command
-meta import Lean.Meta.CongrTheorems
-meta import Lean.Meta.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Density.Basic
 public import Purelib.Measure.Content.Density.Witness
@@ -140,10 +136,10 @@ theorem densityFromRows_eq_of_decidableEq {α : Type}
           (@densityFromRows α second remaining item))
       cases first item row.item with
       | isTrue same =>
-          rewrite [if_pos same, if_pos same]
+          rewrite [ite_eq_left same, ite_eq_left same]
           rfl
       | isFalse different =>
-          rewrite [if_neg different, if_neg different]
+          rewrite [ite_eq_right different, ite_eq_right different]
           exact ih
 
 end
@@ -201,14 +197,14 @@ theorem densityFromRows_nonnegative {α : Type} [DecidableEq α] :
   | row :: remaining, item => by
       simp only [densityFromRows, -eq_self, -iff_self]
       by_cases same : item = row.item
-      · rewrite [if_pos same]
+      · rewrite [ite_eq_left same]
         by_cases zero : row.sourceWeight = 0
-        · rewrite [if_pos zero]
+        · rewrite [ite_eq_left zero]
           exact Fraction.Order.Basic.le_refl 0
-        · rewrite [if_neg zero]
+        · rewrite [ite_eq_right zero]
           exact Fraction.Order.Field.div_nonneg_direct
             row.target_nonnegative row.source_nonnegative
-      · rewrite [if_neg same]
+      · rewrite [ite_eq_right same]
         exact densityFromRows_nonnegative remaining item
 
 /-- The density of an aligned change is nonnegative at every payload. -/
@@ -225,11 +221,11 @@ private theorem source_mul_densityFromRows_head
     row.sourceWeight * densityFromRows (row :: remaining) row.item =
       row.targetWeight := by
   simp only [densityFromRows, -eq_self, -iff_self]
-  rewrite [if_pos rfl]
+  rewrite [ite_eq_left rfl]
   by_cases zero : row.sourceWeight = 0
-  · rewrite [if_pos zero, zero, Fraction.Field.zero_mul_direct]
+  · rewrite [ite_eq_left zero, zero, Fraction.Field.zero_mul_direct]
     exact (row.target_zero_of_source_zero zero).symm
-  · rewrite [if_neg zero]
+  · rewrite [ite_eq_right zero]
     exact (Fraction.Field.mul_comm _ _).trans
       (Fraction.Field.div_mul_cancel_of_ne
         row.targetWeight row.sourceWeight zero)
@@ -242,7 +238,7 @@ private theorem densityFromRows_cons_of_ne
     densityFromRows (row :: remaining) item =
       densityFromRows remaining item := by
   simp only [densityFromRows, -eq_self, -iff_self]
-  rewrite [if_neg different]
+  rewrite [ite_eq_right different]
   rfl
 
 section

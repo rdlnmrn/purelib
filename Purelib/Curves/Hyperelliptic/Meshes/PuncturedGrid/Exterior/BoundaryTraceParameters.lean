@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPar
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Geometry.Rectangle.SourceIntervals
@@ -29,12 +28,10 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
 import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryAxisLocation
 import Purelib.Riemann.Paths.RectangularTraceParameterReadings
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -199,7 +196,8 @@ theorem parent_signed_parameter_eq {vertical forward : Bool} {first last : Coord
   | true => exact equal
   | false =>
     have result := congrArg Neg.neg equal
-    simpa only [SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos
+    simpa only [SourceBlockParameters.signedAxis,
+      ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion), ite_eq_left
       (show (true : Bool) = true from rfl), neg_neg, -eq_self, -iff_self] using result
 
 /-- Every parameter in the unit interval lies between the original parent's signed endpoint coordinates. -/
@@ -266,7 +264,8 @@ private theorem source_across (occurrence : SurfaceOccurrence regular domains di
   cases side : occurrence.sideOccurrence.side <;> cases backward : occurrence.sideOccurrence.backward <;>
     simp only [SurfaceOccurrence.sourceVertical, SurfaceOccurrence.sideEndpoints, side, backward,
       RectangleEdge.coordinates, GridSide.kind, Bool.not_false, Bool.not_true,
-      SourceIntervals.axisCoordinate, if_neg (show (false : Bool) ≠ true from Bool.noConfusion), if_pos (show (true :
+      SourceIntervals.axisCoordinate, ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
+        ite_eq_left (show (true :
         Bool) = true from rfl), -eq_self, -iff_self] <;> rfl
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryTraceParameters

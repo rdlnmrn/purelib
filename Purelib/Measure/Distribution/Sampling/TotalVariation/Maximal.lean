@@ -7,30 +7,15 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Product.TotalVariation.Maximal
-import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Distribution.Pushforward.TotalVariation
-import Purelib.Measure.Coupling.Law.Basic
-import Purelib.Measure.EventAlgebra.Basic
-import Purelib.Data.List.BinaryPrefix.Gauge
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Products of finite couplings

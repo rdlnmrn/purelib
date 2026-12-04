@@ -1,10 +1,9 @@
 module
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Relative.Sample
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Quarter
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.FiniteSum.Geometric
@@ -15,16 +14,15 @@ import Purelib.Data.Rat.Bounds.ReciprocalNatural
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Algebra.FiniteSum
@@ -102,7 +100,7 @@ theorem log1pRelSample_later_close {u : Basic.Canonical}
     (disk : Norm.Basic.normSq u ≤ 1 / 4) {earlier later : Nat}
     (order : earlier ≤ later) :
     Norm.Basic.normSq (Sample.log1pRelSample u later - Sample.log1pRelSample u earlier) ≤
-      Basic.quarterRadius 1 earlier := by
+      quarterRadius 1 earlier := by
   obtain ⟨extra, rfl⟩ : ∃ extra : Nat, later = earlier + extra :=
     ⟨later - earlier, (Subtraction.add_sub_of_le order).symm⟩
   rw [Sample.log1pRelSample, Sample.log1pRelSample,
@@ -140,9 +138,9 @@ theorem log1pRelSample_later_close {u : Basic.Canonical}
         apply Basic.ext <;>
           simp only [Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im] <;> ring1
     _ ≤ 4 * (1 / 4 : Fraction.Rational) ^ (earlier + 1) := tailBound
-    _ = Basic.quarterRadius 1 earlier := by
+    _ = quarterRadius 1 earlier := by
       rw [Quarter.four_mul_quarterPower_succ,
-        Basic.quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow,
         Fraction.Field.one_mul]
 end Purelib.Approximation.Gaussian.Logarithm.OnePlus.Relative.Bounds
 

@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Coefficient
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Sample
@@ -14,7 +13,6 @@ import Purelib.Data.Rat.Alternating
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -3,8 +3,6 @@ module
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 public import Purelib.LinearAlgebra.Matrix.Basic
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra

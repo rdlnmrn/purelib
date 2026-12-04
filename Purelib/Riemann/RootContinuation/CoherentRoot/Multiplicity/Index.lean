@@ -117,12 +117,12 @@ theorem toFin_ofFin : {entries : List PositiveEntry} → (preparation : Residual
 theorem ofFin_toFin : {entries : List PositiveEntry} → {preparation : Residual.Multiplicity.Family entries} →
     (index : Index preparation) → ofFin preparation index.toFin = index
   | _ :: _, .cons factor remaining, .head rootIndex => by
-      rewrite [toFin_head, ofFin_cons, dif_pos rootIndex.isLt]
+      rewrite [toFin_head, ofFin_cons, dite_eq_left rootIndex.isLt]
       rfl
   | _ :: _, .cons factor remaining, .tail index => by
       rewrite [toFin_tail, ofFin_cons]
       have outside : ¬ count factor + index.toFin.val < count factor := by omega0
-      rewrite [dif_neg outside]
+      rewrite [dite_eq_right outside]
       have position : (⟨count factor + index.toFin.val - count factor, by
         have original := index.toFin.isLt
         omega0⟩ : Fin (size remaining)) = index.toFin := by

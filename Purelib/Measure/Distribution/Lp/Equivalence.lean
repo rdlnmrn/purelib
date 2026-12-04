@@ -5,16 +5,13 @@ import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Measure.Distribution.Lp.Natural
 public import Purelib.Measure.Distribution.Lp.AlmostEverywhere
 import Purelib.Measure.Distribution.Lp.L1
-import Purelib.Measure.Distribution.Expectation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Lp invariance under finite evaluation equivalence

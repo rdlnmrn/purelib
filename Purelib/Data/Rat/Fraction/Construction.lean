@@ -2,8 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 -- Exposed constructors retain the direct integer denominator sign certificate.
 import Purelib.Data.Int.Order
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.SignedFraction.Arithmetic
 public import Purelib.Data.Rat.SignedFraction.Normalization
 
 public import Purelib.Data.Rat.Fraction.Field

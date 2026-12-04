@@ -13,7 +13,6 @@ public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 public import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

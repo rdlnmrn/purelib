@@ -12,8 +12,10 @@ Generated terms retain the owned finite JSON carrier and codecs instead.
 -- Public handlers retain the original elaborator headers and instance builders.
 public meta import Lean.Elab.Deriving.Basic
 public meta import Lean.Elab.Deriving.Util
+-- Public meta handler bodies retain the original field-key producer in this execution phase.
+public meta import Lean.Elab.Deriving.FromToJson
 public import Purelib.Data.Json.Codec
-import Purelib.Data.String.Basic
+import Init.Data.String.Defs
 
 /-!
 # Finite JSON record codec generation
@@ -30,15 +32,13 @@ open Lean.Elab.Deriving
 open Lean.Parser.Term
 open Purelib.Data.Json
 
-set_option backward.match.sparseCases false in
 /-- Read a record field's original wire key and optional-field marker.
 
 All trailing question marks are omitted from the wire key, matching the original
 record codec. The marker selects omission only through the optional-field codec. -/
 private meta def fieldKey (field : Name) : CoreM (Bool × Term) := do
-  let .str .anonymous text := field | throwError "invalid JSON record field name"
-  let key := text.dropEndWhile (· == '?') |>.copy
-  return (text != key, Syntax.mkStrLit key)
+  let .str .anonymous _ := field | throwError "invalid JSON record field name"
+  FromToJson.mkJsonField field
 
 /-- Assemble the original finite record encoding from its flattened fields.
 
@@ -60,14 +60,14 @@ private meta def encodeBody (header : Header) (inductiveName : Name) : TermElabM
 Missing fields use the retained null convention, including missing optional
 values. Each original field decoder runs once in declaration order and the first
 failure retains the original fully qualified record and field label. Prefixes
-are generated as string literals; emitted diagnostics use the owned append. -/
+are generated as string literals; emitted diagnostics use the original standard append. -/
 private meta def decodeBody (inductiveName : Name) : TermElabM Term := do
   let fields := getStructureFieldsFlattened (← getEnv) inductiveName (includeSubobjectFields := false)
   let getters ← fields.mapM fun field => do
     let (_, key) ← fieldKey field
     let getter ← `(Purelib.Data.Json.getObjValAs? json _ $key)
     let errorPrefix := toString inductiveName ++ "." ++ toString field ++ ": "
-    `(doElem| Except.mapError (fun error => Purelib.Data.String.append $(quote errorPrefix) error) <| $getter)
+    `(doElem| Except.mapError (fun error => _root_.String.append $(quote errorPrefix) error) <| $getter)
   let names := fields.map mkIdent
   `(do
     $[let $names:ident ← $getters]*
@@ -136,3 +136,13 @@ meta initialize
   registerDerivingHandler ``Purelib.Data.Json.FromJson deriveFromJson
 
 end Purelib.Elab.Deriving.Json
+
+-- This module produces record-codec syntax in the meta execution phase. Lean
+-- does not propagate that phase to every generated match helper. Preserve it
+-- for declarations introduced here; client codec declarations and imported
+-- mathematical owners retain their original phases.
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  for (name, _) in env.constants.map₂.toList do
+    modifyEnv fun current => markMeta (setDeclMeta current name) name

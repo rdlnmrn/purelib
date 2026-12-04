@@ -13,17 +13,15 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -356,7 +354,7 @@ public theorem Equivalent.toNamed_true_covered {left right : ApproximationData}
   change equivalent.compareNamed leftStart rightStart target positive = _
   unfold compareNamed
   dsimp only
-  rewrite [dif_pos covered]
+  rewrite [dite_eq_left covered]
   rfl
 
 /-- Failed coverage retains both paid raw thresholds and both attempted named floors in the complete fallback result. -/
@@ -383,7 +381,103 @@ public theorem Equivalent.toNamed_true_fallback {left right : ApproximationData}
   change equivalent.compareNamed leftStart rightStart target positive = _
   unfold compareNamed
   dsimp only
-  rewrite [dif_neg missing]
+  rewrite [dite_eq_right missing]
+  rfl
+
+end Purelib.Approximation.Gaussian.Equivalence
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Equivalence
+
+open Purelib.Approximation.Gaussian.Name.Basic (Named)
+open Purelib.Approximation.Gaussian.Sequence (ApproximationData)
+open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat
+open Purelib.Data.Gaussian
+
+/-- Read the emitted approximation index from the same supplied productive name and its retained initial state.
+
+The exact original factory equation transports only the type of the
+actual sampled state. The executable reader consumes the supplied process
+and state; it constructs no name, process or comparison controller.
+-/
+@[expose] def Sampling.emittedSampleIndexOfName (approximation : ApproximationData)
+    (named : Named) (original : named = approximation.toNamed) (index : Nat) : Nat :=
+  cast (congrArg (fun value : Named => value.process.State) original)
+    (Process.Sampling.stateAt named.process named.state index)
+
+/-- The retained original name has the same complete emitted-index readback as its original approximation. -/
+theorem Sampling.emittedSampleIndexOfName_eq (approximation : ApproximationData)
+    (named : Named) (original : named = approximation.toNamed) (index : Nat) :
+    emittedSampleIndexOfName approximation named original index = emittedSampleIndex approximation index := by
+  cases original
+  rfl
+
+/-- The original canonical factory specializes the supplied-name reader without changing any emitted state. -/
+theorem Sampling.emittedSampleIndexOfName_original (approximation : ApproximationData) (index : Nat) :
+    emittedSampleIndexOfName approximation approximation.toNamed rfl index =
+      emittedSampleIndex approximation index := by rfl
+
+/-- Adopt the same retained productive name in its finite comparison with its original approximation.
+
+The source index is computed from that name's actual process and initial
+state. The original comparison supplies only erased validity evidence;
+neither its controller nor the original name factory runs in this adopter.
+Both independent starts and the original quarter-tolerance rule remain.
+-/
+def Equivalent.toNamed_sampling_ofName (approximation : ApproximationData)
+    (named : Named) (original : named = approximation.toNamed) :
+    Equivalent (Name.Sampling.approximation named) approximation where
+  compare := by
+    intro leftStart rightStart target positive
+    let leftIndex := Search.firstQuarterBelow 1 leftStart (target / 4)
+    let baseIndex := Sampling.emittedSampleIndexOfName approximation named original leftIndex
+    let rightIndex := max rightStart baseIndex
+    let previous := (Equivalent.toNamed_sampling approximation).compare leftStart rightStart target positive
+    have leftSame : leftIndex = previous.leftIndex := rfl
+    have rightSame : rightIndex = previous.rightIndex := by
+      change max rightStart (Sampling.emittedSampleIndexOfName approximation named original leftIndex) =
+        max rightStart (Sampling.emittedSampleIndex approximation leftIndex)
+      rewrite [Sampling.emittedSampleIndexOfName_eq]
+      rfl
+    exact
+      { leftIndex := leftIndex
+        rightIndex := rightIndex
+        left_ge := leftSame.symm ▸ previous.left_ge
+        right_ge := rightSame.symm ▸ previous.right_ge
+        close := by
+          intro leftLater rightLater leftOrder rightOrder
+          have paid := previous.close (leftSame ▸ leftOrder) (rightSame ▸ rightOrder)
+          have same := congrArg (fun name : Named => (Name.Sampling.approximation name).sample leftLater) original
+          rewrite [same]
+          exact paid }
+
+/-- The complete request result retains the actual supplied-name sampling indices and all original starts.
+
+The displayed validity proofs may be any witnesses of the same paid
+indices. The actual comparison computes those indices from the supplied
+process and state, without exposing its proof implementation.
+-/
+theorem Equivalent.toNamed_sampling_ofName_compare_original (approximation : ApproximationData)
+    (named : Named) (original : named = approximation.toNamed)
+    (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
+    let leftIndex := Search.firstQuarterBelow 1 leftStart (target / 4)
+    let rightIndex := max rightStart (Sampling.emittedSampleIndexOfName approximation named original leftIndex)
+    ∀ (leftPaid : leftStart ≤ leftIndex) (rightPaid : rightStart ≤ rightIndex)
+      (close : ∀ {leftLater rightLater : Nat}, leftIndex ≤ leftLater → rightIndex ≤ rightLater →
+        Norm.Basic.normSq ((Name.Sampling.approximation named).sample leftLater -
+          approximation.sample rightLater) < target),
+      (toNamed_sampling_ofName approximation named original).compare leftStart rightStart target positive =
+        ({ leftIndex := leftIndex, rightIndex := rightIndex, left_ge := leftPaid,
+           right_ge := rightPaid, close := close } :
+          Comparison (Name.Sampling.approximation named) approximation leftStart rightStart target) := by
+  intro leftIndex rightIndex leftPaid rightPaid close
+  rfl
+
+/-- Adopting the original canonical name preserves the entire original sampling controller value. -/
+theorem Equivalent.toNamed_sampling_ofName_original (approximation : ApproximationData) :
+    toNamed_sampling_ofName approximation approximation.toNamed rfl = toNamed_sampling approximation := by
   rfl
 
 end Purelib.Approximation.Gaussian.Equivalence

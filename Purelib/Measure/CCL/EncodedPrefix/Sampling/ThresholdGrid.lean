@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Approximation.CCL.EncodedPrefix.Sensitivity
@@ -28,7 +27,7 @@ open Purelib.Data.GaussianInt.Fraction.Basic (SourceEncodingEncoderFracAlias)
 open Purelib.Measure.Distribution.Projective.Chordal (EncodedChordalOmegaThresholdGridTargetWithin)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Simultaneous finite CCL threshold-frequency estimation

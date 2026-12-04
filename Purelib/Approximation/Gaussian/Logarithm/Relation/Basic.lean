@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Name
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Approximation.Relation.Fibre
+public import Purelib.Data.Relation.Fibre
 import Init.Core
 import Init.Data.List.OfFn
 public import Purelib.Data.List.OfFn.Basic
@@ -22,7 +22,7 @@ open Purelib.Approximation.Gaussian.Logarithm.Chart
 
 open Purelib.Approximation.Gaussian.Name
 
-open Purelib.Approximation.Relation
+open Purelib.Data.Relation
 
 section
 @[expose] public section
@@ -64,7 +64,7 @@ inductive BranchSeparated {Owner : Type u}
 /-- Every pair is conservatively retained in one unresolved local cluster. -/
 def localFibre {Owner : Type u} {count : Nat}
     (candidate : Fin count → Candidate Owner) :
-    Approximation.Relation.Fibre (Candidate Owner)
+    Data.Relation.Fibre (Candidate Owner)
       BranchSeparated
       RelationWitness where
   count := count

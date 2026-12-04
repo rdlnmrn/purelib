@@ -9,10 +9,6 @@ public import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Resource
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Fin
-import Purelib.Data.Nat.Order
-import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Vector.Basic
 
 open Purelib.Data.Gaussian.Resource

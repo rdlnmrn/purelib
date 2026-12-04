@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Gaussian.Basic
@@ -15,13 +14,10 @@ import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 
 public import Purelib.Data.GaussianInt.Fraction.Basic
-import Purelib.Data.GaussianInt.Conjugate
 
 import Purelib.Elab.Deriving.Repr
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.Nat.Cast.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Cast

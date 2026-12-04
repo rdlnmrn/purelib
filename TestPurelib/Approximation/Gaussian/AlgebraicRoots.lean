@@ -5,22 +5,22 @@ import Purelib.System.IO
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Algebraic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Algebraic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Run
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Tick
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Expand
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Head
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Snapshot
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Dispatch
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Combined
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Run
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Execution
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Tick
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Expand
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Head
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Snapshot
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Dispatch
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Combined
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Cached
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Algebraic
 meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Algebraic
 meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic
-meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Dispatch
-meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Combined
+meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Dispatch
+meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Combined
 meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Step
 meta import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.State
 meta import Purelib.LinearAlgebra.Matrix.Multiplication
@@ -248,6 +248,8 @@ private def affineHeadRequest {tau : CoherentNamed} (input : Algebraic.Sidecar t
   Fold.Algebraic.Run.HeadRequest.create (Fold.Algebraic.Cursor.initial input [affineMatrix])
     (State.initial affineMatrix tau) rfl rfl
 
+attribute [local irreducible]
+  _root_.Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step.step in
 example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : IntegralMatrix}
     {remaining : List IntegralMatrix} (request : Fold.Algebraic.Run.HeadRequest input matrix remaining) :
     request.preflight.1.val = request ∧
@@ -341,6 +343,8 @@ private def checkIdentityWordAttempt : IO Unit := do
 
 #eval checkIdentityWordAttempt
 
+attribute [local irreducible]
+  _root_.Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step.step in
 example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : IntegralMatrix}
     {remaining : List IntegralMatrix} (cursor : Fold.Algebraic.Cursor input (matrix :: remaining))
     (search : State matrix tau) (atHead : cursor.original = .head search) :
@@ -364,6 +368,8 @@ example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : Integral
   rewrite [atHead]
   rfl
 
+attribute [local irreducible]
+  _root_.Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step.step in
 example {tau : CoherentNamed} (input : Algebraic.Sidecar tau) (matrix : IntegralMatrix)
     (remaining : List IntegralMatrix) (search : State matrix tau) :
     let cursor : Fold.Algebraic.Cursor input (matrix :: remaining) := ⟨input, rfl, .head search, .pending⟩

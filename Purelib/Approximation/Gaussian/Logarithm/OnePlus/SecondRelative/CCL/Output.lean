@@ -7,11 +7,9 @@ public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.SecondRelative.Na
 import Purelib.Approximation.Gaussian.Logarithm.OnePlus.SecondRelative.Sequence
 import Purelib.Data.CCL.Transducer.Machine.Advance
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

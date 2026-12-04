@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 public import Purelib.Polynomial.Clearance.Box.Dominance.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.LinearAlgebra.Grid.Offsets
-import Purelib.Riemann.Readings.RectangularPairedEndpointReadings
 import Purelib.Riemann.Integration.RectangularPrimitiveMagnitude
 import Purelib.Integration.Path.SuccessiveMagnitude
 import Purelib.Tactic.Ring

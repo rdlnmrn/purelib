@@ -13,7 +13,7 @@ import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandBank
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -21,6 +21,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -62,7 +63,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectBlockRefinement)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Riemann.Paths.PathArea (increments)
 open Purelib.Integration.Path.IncrementArea (pathArea)
 open Purelib.Riemann.RootContinuation.NewtonBandBounds (Profile)
@@ -374,8 +375,20 @@ theorem area_bound (boundary : RequestedPreparedBoundary fixed target sheet) :
     boundary.traversal).trans_eq
   rw [Rat.Fraction.Field.div_eq_mul_inv_direct]
   calc
-    _ = (2560 * (16 : Rat.Fraction.Rational)⁻¹ ^ 2) * target ^ 2 := by ring1
-    _ = _ := congrArg (· * target ^ 2) (by decide +kernel : (2560 : Rat.Fraction.Rational) * 16⁻¹ ^ 2 = 10)
+    _ = 2560 * (target ^ 2 * (16 : Rat.Fraction.Rational)⁻¹ ^ 2) :=
+      congrArg (fun value : Rat.Fraction.Rational => 2560 * value)
+        (Rat.Fraction.Field.mul_pow_direct target ((16 : Rat.Fraction.Rational)⁻¹) 2)
+    _ = 2560 * ((16 : Rat.Fraction.Rational)⁻¹ ^ 2 * target ^ 2) :=
+      congrArg (fun value : Rat.Fraction.Rational => 2560 * value)
+        (Rat.Fraction.Field.mul_comm (target ^ 2) ((16 : Rat.Fraction.Rational)⁻¹ ^ 2))
+    _ = (2560 * (16 : Rat.Fraction.Rational)⁻¹ ^ 2) * target ^ 2 :=
+      (Rat.Fraction.Field.mul_assoc 2560 ((16 : Rat.Fraction.Rational)⁻¹ ^ 2) (target ^ 2)).symm
+    _ = _ := congrArg (· * target ^ 2) (by
+      change ((2560 : Nat) : Rat.Fraction.Rational) *
+        (((16 : Nat) : Rat.Fraction.Rational)⁻¹) ^ 2 = ((10 : Nat) : Rat.Fraction.Rational)
+      rewrite [Rat.Fraction.Cast.natCast_eq_fromInt 2560, Rat.Fraction.Cast.natCast_eq_fromInt 16,
+        Rat.Fraction.Cast.natCast_eq_fromInt 10]
+      decide +kernel)
 
 /-- Bound the fine trace area while retaining an arbitrary primitive starting anchor.
 

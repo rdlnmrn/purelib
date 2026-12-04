@@ -36,7 +36,7 @@ import Purelib.Measure.Weighted.Integral
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Examples.Measure.Distribution.Coin.Basic
-public import Purelib.Examples.Measure.Distribution.Conditioned.Coin.Basic
+public import Purelib.Examples.Measure.Distribution.Conditioned.Coin
 import Purelib.Measure.Content.Density.Transport
 
 import Purelib.Tactic.QuotientFreeOmega

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Riemann.Integration.PreparedCoveredParentLists
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Entries
-import Purelib.Data.List.Append
 
 /-! # Original covering entries through exact parent casts and append offsets
 

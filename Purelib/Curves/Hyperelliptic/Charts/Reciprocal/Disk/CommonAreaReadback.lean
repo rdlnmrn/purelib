@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
@@ -78,8 +77,8 @@ theorem dyadicEdges_flatten_increments (values : Normalization.InverseRootPolyno
         Purelib.Data.Rat in by
   induction coarse generalizing first last with
   | zero =>
-      dsimp only [Branches.ClearSheetContinuation.Subdivision.dyadicEdges,
-        List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil]
+      change DyadicPairedPrimitivePaths.increments values fine first.parameter last.parameter ++ [] =
+        DyadicPairedPrimitivePaths.increments values (0 + fine) first.parameter last.parameter
       rw [Data.List.Append.append_nil, Nat.zero_add]
   | succ coarse ih =>
       rw [Branches.ClearSheetContinuation.Subdivision.dyadicEdges, Data.List.Map.map_append,
@@ -180,8 +179,8 @@ theorem Evaluation.SharedPair.area_unsigned (shared :
         capValues (parent := parent) sample
         otherSample parameter := by
         apply congrArg₂ Topology.Polygon.Stokes.PrimitivePoint.mk
-        · rw [shared.first_eq, bit, if_neg (by intro impossible; cases impossible)]
-        · rw [shared.second_eq, bit, if_neg (by intro impossible; cases impossible)]
+        · rw [shared.first_eq, bit, ite_eq_right (by intro impossible; cases impossible)]
+        · rw [shared.second_eq, bit, ite_eq_right (by intro impossible; cases impossible)]
       rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr points, points 0, points 1]
   | true =>
       have points (parameter : Normalization.InverseRootPolynomial.Coordinate) : shared.values parameter =
@@ -190,9 +189,9 @@ theorem Evaluation.SharedPair.area_unsigned (shared :
             -(capValues (parent := parent)
               sample otherSample parameter).right⟩ := by
         apply congrArg₂ Topology.Polygon.Stokes.PrimitivePoint.mk
-        · rw [shared.first_eq, bit, if_pos rfl]
+        · rw [shared.first_eq, bit, ite_eq_left rfl]
           exact Dense.Basic.DensePolynomial.eval_neg _ _
-        · rw [shared.second_eq, bit, if_pos rfl]
+        · rw [shared.second_eq, bit, ite_eq_left rfl]
           exact Dense.Basic.DensePolynomial.eval_neg _ _
       rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr points,
         dyadicArea_joint_neg, points 0,

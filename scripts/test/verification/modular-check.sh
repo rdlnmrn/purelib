@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")/../../.." && pwd)
+if [[ $# != 2 ]]; then
+  echo "usage: modular-check.sh CHECKED_LEAN CHECKED_SUPERVISOR" >&2
+  exit 2
+fi
+lean=$(readlink -f -- "$1")
+supervisor=$(readlink -f -- "$2")
+temporary=$(mktemp -d)
+trap 'rm -rf "$temporary"' EXIT
+cd "$temporary"
+mkdir -p .lake .external lib/ModularFixture
+touch .lake/BUILD.lock
+ln -s "$root/.external/modular-checkers" .external/modular-checkers
+unset CCL_BUILD_LOCK_FD
+
+cat > lib/ModularFixture/Leaf.lean <<'EOF'
+module
+
+prelude
+
+private theorem leafProof (P : Prop) (p : P) : P := p
+
+public theorem leaf (P : Prop) (p : P) : P := leafProof P p
+EOF
+
+cat > lib/ModularFixture/Left.lean <<'EOF'
+module
+
+prelude
+import all ModularFixture.Leaf
+
+private theorem localProof (P : Prop) (p : P) : P := leaf P p
+
+public theorem main (P : Prop) (p : P) : P := localProof P p
+EOF
+
+cat > lib/ModularFixture/Right.lean <<'EOF'
+module
+
+prelude
+import all ModularFixture.Leaf
+
+public theorem main (P : Prop) (p : P) : P := p
+EOF
+
+compile() {
+  local module=$1
+  (
+    cd lib
+    export LEAN_PATH=$PWD
+    "$supervisor" --timeout 120 -- "$lean" -o "ModularFixture/$module.olean" \
+      -i "ModularFixture/$module.ilean" -c "ModularFixture/$module.c" "ModularFixture/$module.lean"
+  )
+}
+
+check() {
+  local receipt=$1
+  shift
+  "$root/scripts/check-modular.sh" --supervisor "$supervisor" --search-dir lib \
+    --jobs 2 --receipt "$receipt" "$@" -- ModularFixture.Left ModularFixture.Leaf ModularFixture.Right
+}
+
+compile Leaf
+compile Left & pid_left=$!
+compile Right & pid_right=$!
+wait "$pid_left" "$pid_right"
+if check cold-reuse.json --reuse-only > cold-reuse.log 2>&1; then
+  echo "modular checking ran a cold check with --reuse-only" >&2
+  exit 1
+fi
+rg -q 'missing modular graph pass' cold-reuse.log
+test ! -e cold-reuse.json
+check first.json | rg 'Verified 3 modules.*Reused 0 of 6 module checks'
+for proof_receipt in .lake/verification/modular/passes/*.json; do
+  rg -Fq '["MIMALLOC_EAGER_COMMIT","0"]' "$proof_receipt"
+  rg -Fq '["MIMALLOC_ARENA_EAGER_COMMIT","0"]' "$proof_receipt"
+done
+rg -q '"graph-roots":\["ModularFixture.Left","ModularFixture.Right"\]' first.json
+check warm.json --reuse-only | rg 'Verified 3 modules.*Reused 6 of 6 module checks'
+cmp first.json warm.json
+mkdir -p unused/UnrelatedPackage
+check expanded.json --reuse-only --search-dir unused |
+  rg 'Verified 3 modules.*Reused 6 of 6 module checks'
+mkdir unused/ModularFixture
+if check ambiguous.json --reuse-only --search-dir unused > ambiguous.log 2>&1; then
+  echo "modular checking accepted ambiguous package ownership" >&2
+  exit 1
+fi
+rg -q 'expected one search directory for ModularFixture' ambiguous.log
+test ! -e ambiguous.json
+
+cp lib/ModularFixture/Left.olean public-part
+sed -i 's/:= leaf P p/:= (fun proof : P => proof) (leaf P p)/' lib/ModularFixture/Left.lean
+compile Left
+cmp public-part lib/ModularFixture/Left.olean
+check edited.json | rg 'Verified 3 modules.*Reused 4 of 6 module checks'
+test "$(rg -l '"kind":"graph"' .lake/verification/modular/passes | wc -l)" = 2
+
+mapfile -t module_receipts < <(rg -l '"--","ModularFixture.Right"' .lake/verification/modular/passes)
+test "${#module_receipts[@]}" = 2
+printf '%s\n' 'damaged receipt' > "${module_receipts[0]}"
+check repaired.json | rg 'Verified 3 modules.*Reused 5 of 6 module checks'
+
+mv lib/ModularFixture/Leaf.olean.private leaf-part
+if check incomplete.json > incomplete.log 2>&1; then
+  echo "modular checking accepted a missing private part" >&2
+  exit 1
+fi
+rg -q 'missing compiled module or additional parts' incomplete.log
+test ! -e incomplete.json
+mv leaf-part lib/ModularFixture/Leaf.olean.private
+check recovered.json | rg 'Verified 3 modules.*Reused 6 of 6 module checks'
+
+rm -rf .lake/verification/modular/passes
+if check bad-shard.json --shard 0/2 > bad-shard.log 2>&1; then
+  echo "modular checking accepted invalid shard 0/2" >&2
+  exit 1
+fi
+if check bad-combo.json --shard 1/2 --reuse-only > bad-combo.log 2>&1; then
+  echo "modular checking accepted --shard with --reuse-only" >&2
+  exit 1
+fi
+check graph.json --graph-only | rg 'Verified import graph.*Reused 0 of 2 graph checks'
+check shard1.json --shard 1/2 > shard1.log & pid_s1=$!
+check shard2.json --shard 2/2 > shard2.log & pid_s2=$!
+wait "$pid_s1" "$pid_s2"
+rg 'Modular shard 1/2: verified 3 of 6 module checks \(0 reused\)' shard1.log
+rg 'Modular shard 2/2: verified 3 of 6 module checks \(0 reused\)' shard2.log
+check sharded.json --reuse-only | rg 'Verified 3 modules.*Reused 6 of 6 module checks'
+check sharded-warm.json --reuse-only | rg 'Verified 3 modules.*Reused 6 of 6 module checks'
+cmp sharded.json sharded-warm.json
+test "$(jq -c '{schema,roots,graph_roots:."graph-roots",closure,graph_inputs:."graph-inputs",modules,import_edges:."import-edges"}' recovered.json)" = \
+  "$(jq -c '{schema,roots,graph_roots:."graph-roots",closure,graph_inputs:."graph-inputs",modules,import_edges:."import-edges"}' sharded.json)"
+
+rm -rf .lake/verification/modular/passes
+check bulk.json --mode modular | rg 'Verified 3 modules.*Reused 0 of 6 module checks'
+test "$(rg -l '"mode":"modular"' .lake/verification/modular/passes | wc -l)" = 6
+check bulk-warm.json --reuse-only | rg 'Verified 3 modules.*Reused 6 of 6 module checks'
+cmp bulk.json bulk-warm.json
+mapfile -t bulk_right < <(rg -l '"module":"ModularFixture.Right"' .lake/verification/modular/passes)
+test "${#bulk_right[@]}" = 2
+printf '%s\n' 'damaged receipt' > "${bulk_right[0]}"
+check bulk-repaired.json --mode auto | rg 'Verified 3 modules.*Reused 5 of 6 module checks'
+test "$(jq -c '{schema,roots,graph_roots:."graph-roots",closure,graph_inputs:."graph-inputs",modules,import_edges:."import-edges"}' sharded.json)" = \
+  "$(jq -c '{schema,roots,graph_roots:."graph-roots",closure,graph_inputs:."graph-inputs",modules,import_edges:."import-edges"}' bulk.json)"

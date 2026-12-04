@@ -4,12 +4,11 @@ import Purelib.Data.Rat.Distance.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Lp.L2
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Measure.Distribution.Lp.L1
 
-@[expose] public section
+public section
 
 /-!
 # Powered Lp quantities through explicit finite kernels

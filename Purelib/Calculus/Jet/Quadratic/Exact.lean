@@ -63,7 +63,7 @@ theorem exactFactor_bound (increment remainder :
     exact Fraction.Order.Arithmetic.mul_nonneg_direct
       (exactFactor_nonneg increment 0)
       (Fraction.Order.Arithmetic.pow_nonneg_direct (Basic.Canonical.normSq_nonneg increment) 2)
-  · rw [exactFactor, if_neg zero]
+  · rw [exactFactor, ite_eq_right zero]
     have normPositive : 0 < Basic.Canonical.normSq increment := by
       simpa only [Norm.Basic.normSq_eq_canonical] using
         Norm.Basic.normSq_pos zero

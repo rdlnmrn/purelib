@@ -2,7 +2,6 @@ module
 public import Purelib.Integration.Cell.Source.Comparison.Weights
 public import Purelib.Data.Rat.Interval.Intersection
 import Purelib.Data.List.Map
-import Purelib.Data.List.Attach
 
 /-!
 # Source-preserving intersection of common cells

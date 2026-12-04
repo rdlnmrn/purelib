@@ -8,7 +8,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry
@@ -19,7 +18,7 @@ open Purelib.Geometry.Plane.Point
 
 open Purelib.Geometry.Quadrilaterals
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 5 parallelogram exercises
@@ -66,15 +65,7 @@ end Purelib.Geometry.Quadrilaterals.Parallelogram.Quadrance
 
 end
 
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 5: quadrance
-
-Quadrance is a polynomial, so its basic geometry works uniformly over the
-constructive rationals and finite fields.  The few exclusions below are
-stated explicitly: midpoint and Triple-quad arguments require `2 ≠ 0`.
--/
+public section
 
 namespace Purelib.Geometry.Quadrilaterals.Parallelogram.Quadrance
 

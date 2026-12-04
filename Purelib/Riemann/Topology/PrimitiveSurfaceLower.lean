@@ -15,6 +15,7 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Content
@@ -187,8 +188,14 @@ theorem density_lower {genus siteCount index : Nat}
     exact lt_irrefl 0 positive
   have residual := reading.sample.candidate_residual (ContinuedNeighborhood.relativeRootError index)
     (ContinuedNeighborhood.relativeRootError_positive index) reading.possible
+  have denominator : (0 : Fraction.Rational) < 4096 :=
+    Fraction.Cast.Order.natCast_pos_direct (n := 4096) (Nat.zero_lt_succ 4095)
+  have unit : (1 / 4096 : Fraction.Rational) ≤ 1 := by
+    apply (Fraction.Order.Field.div_le_iff_pos denominator).2
+    rewrite [Fraction.Field.one_mul]
+    exact Fraction.Cast.Order.natCast_le_direct (m := 1) (n := 4096) (Nat.succ_le_succ (Nat.zero_le 4095))
   have errorLe : ContinuedNeighborhood.relativeRootError index ≤ 1 :=
-    (ContinuedNeighborhood.relativeRootError_small index).trans (by decide +kernel : (1 / 4096 : Fraction.Rational) ≤ 1)
+    (ContinuedNeighborhood.relativeRootError_small index).trans unit
   have residualLe : normSq (reading.root ^ 2 - curve.polynomial.eval reading.point) ≤ normSq (curve.polynomial.eval
     reading.point) :=
     residual.trans ((Arithmetic.mul_le_mul_of_nonneg_right_direct errorLe (normSq_nonneg

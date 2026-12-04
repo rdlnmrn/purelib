@@ -25,7 +25,6 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.Bounds.Protection
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -862,12 +861,12 @@ def ofCaches (source : Root start index) (target : Root middle (step.matching.fo
 /-- The endpoint-aware family consumes the identical complete retained initial cache. -/
 theorem caches_zero (handoffs : Handoffs step index source target bridge inputs original) :
     handoffs.caches 0 zero_inside = handoffs.initial.val := by
-  rw [caches, dif_pos rfl]
+  rw [caches, dite_eq_left rfl]
 
 /-- The endpoint-aware family consumes the identical complete retained terminal cache. -/
 theorem caches_one (handoffs : Handoffs step index source target bridge inputs original) :
     handoffs.caches 1 one_inside = handoffs.terminal.val := by
-  rw [caches, dif_neg (by decide), dif_pos rfl]
+  rw [caches, dite_eq_right (by decide), dite_eq_left rfl]
 
 /-- Every parameter view retains the complete original point cache without equating family functions. -/
 theorem caches_eq (handoffs : Handoffs step index source target bridge inputs original)

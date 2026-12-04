@@ -3,7 +3,6 @@ import Purelib.Polynomial.Ascending.Rational.Basic
 import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 public import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -39,10 +38,10 @@ theorem geometricPrefix_coefficient : ∀ prefixDegree degree,
         Purelib.Polynomial.Ascending.Rational.Coefficientwise.coefficient_constant]
       by_cases zero : degree = 0
       · subst degree
-        rewrite [if_pos (Eq.refl 0), if_pos (Eq.refl 0)]
+        rewrite [ite_eq_left (Eq.refl 0), ite_eq_left (Eq.refl 0)]
         exact Eq.refl _
-      · rewrite [if_neg zero, if_neg zero]
-        rw [if_neg (fun degreeLeZero =>
+      · rewrite [ite_eq_right zero, ite_eq_right zero]
+        rw [ite_eq_right (fun degreeLeZero =>
           zero (Nat.eq_zero_of_le_zero degreeLeZero))]
   | prefixDegree + 1, degree => by
       rw [Ascending.Rational.Geometric.geometricPrefix, Ascending.Rational.Basic.coefficient_add,
@@ -50,28 +49,28 @@ theorem geometricPrefix_coefficient : ∀ prefixDegree degree,
         Ascending.Rational.Monomial.coefficient_monomial]
       by_cases zero : degree = 0
       · subst degree
-        rewrite [if_pos (Eq.refl 0), if_pos (Eq.refl 0)]
-        rw [if_neg ((fun impossible => Nat.noConfusion impossible))]
+        rewrite [ite_eq_left (Eq.refl 0), ite_eq_left (Eq.refl 0)]
+        rw [ite_eq_right ((fun impossible => Nat.noConfusion impossible))]
         ring1
-      · rewrite [if_neg zero, if_neg zero]
+      · rewrite [ite_eq_right zero, ite_eq_right zero]
         by_cases inside : degree ≤ prefixDegree
         · have notFinal : degree ≠ prefixDegree + 1 := by
             intro final
             subst degree
             exact (Nat.not_succ_le_self prefixDegree) inside
-          rw [if_pos inside, if_neg notFinal,
-            if_pos (inside.trans (Nat.le_succ prefixDegree))]
+          rw [ite_eq_left inside, ite_eq_right notFinal,
+            ite_eq_left (inside.trans (Nat.le_succ prefixDegree))]
           ring1
         · by_cases final : degree = prefixDegree + 1
           · subst degree
-            rw [if_neg inside, if_pos rfl,
-              if_pos (Nat.le_refl _)]
+            rw [ite_eq_right inside, ite_eq_left rfl,
+              ite_eq_left (Nat.le_refl _)]
             ring1
           · have beyond : ¬degree ≤ prefixDegree + 1 := by
               intro degreeLe
               exact inside (Nat.le_of_lt_succ
                 (Nat.lt_of_le_of_ne degreeLe final))
-            rw [if_neg inside, if_neg final, if_neg beyond]
+            rw [ite_eq_right inside, ite_eq_right final, ite_eq_right beyond]
             ring1
 end Purelib.Polynomial.Ascending.Rational.Geometric
 

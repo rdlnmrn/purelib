@@ -1,9 +1,9 @@
 module
 
 -- Verification-only former bodies reduce the original private certifier and its scalar proof providers.
-import all Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Program
-import Purelib.Tactic.Ring
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Program
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Complete original cap programme defaults after factoring its retained family -/
 
 namespace TestPurelib.Curves.Hyperelliptic.NormalizedCapLoop.ProgramDefaults
@@ -51,36 +51,36 @@ private def formerCertify
       value.val = Readings.allowanceScale cached bounds anchor.val }) :
     CertifiedProgram.Program (operations (differential := differential) (cap := cap) (base := base)
       (unitBound := unitBound) (collarBound := collarBound) (actual := actual) left right budget.val) := by
-  have oneToZero : (1 : Fraction.Rational) = Basic.quarterRadius 1 0 := by decide +kernel
+  have oneToZero : (1 : Fraction.Rational) = quarterRadius 1 0 := by decide +kernel
   let initialBank := anchor.val.transportTarget oneToZero
   let initialStage : Model differential cap base unitBound collarBound actual left right budget.val 0 :=
     ⟨initialBank, cachedEdges,
-      ⟨initialBank.model (some ⟨budget.val.val * Basic.quarterRadius 1 0,
+      ⟨initialBank.model (some ⟨budget.val.val * quarterRadius 1 0,
         Arithmetic.mul_nonneg_direct budget.val.property
-          (Basic.quarterRadius_nonneg (by decide) 0)⟩) cachedEdges, rfl⟩⟩
+          (quarterRadius_nonneg (by decide) 0)⟩) cachedEdges, rfl⟩⟩
   let family : ∀ index, Model differential cap base unitBound collarBound actual left right budget.val index :=
     fun index => match index with
       | 0 => initialStage
       | depth + 1 => stage differential cap base nonzero unitBound collarBound actual (depth + 1) left right
-          (Basic.quarterRadius 1 (depth + 1)) (Basic.quarterRadius_pos (by decide) (depth + 1))
-          (some ⟨budget.val.val * Basic.quarterRadius 1 (depth + 1),
+          (quarterRadius 1 (depth + 1)) (quarterRadius_pos (by decide) (depth + 1))
+          (some ⟨budget.val.val * quarterRadius 1 (depth + 1),
             Arithmetic.mul_nonneg_direct budget.val.property
-              (Basic.quarterRadius_nonneg (by decide) (depth + 1))⟩)
+              (quarterRadius_nonneg (by decide) (depth + 1))⟩)
   have canonical : ∀ index, (family index).1 = readings differential cap base nonzero unitBound collarBound actual
-      index left right (Basic.quarterRadius 1 index) (Basic.quarterRadius_pos (by decide) index) := by
+      index left right (quarterRadius 1 index) (quarterRadius_pos (by decide) index) := by
     intro index
     cases index with
     | zero =>
         change initialBank = _
         have produced := (congrArg (fun stored => stored.transportTarget oneToZero) anchor.property).trans
           (Readings.transportTarget_readings differential cap base nonzero unitBound collarBound actual
-            0 left right 1 (Basic.quarterRadius 1 0) (by decide)
-            (Basic.quarterRadius_pos (by decide) 0) oneToZero cachedEdges)
+            0 left right 1 (quarterRadius 1 0) (by decide)
+            (quarterRadius_pos (by decide) 0) oneToZero cachedEdges)
         exact produced.trans (Readings.readings_cachedEdges differential cap base nonzero unitBound collarBound actual
-          0 left right (Basic.quarterRadius 1 0) (Basic.quarterRadius_pos (by decide) 0) cachedEdges)
+          0 left right (quarterRadius 1 0) (quarterRadius_pos (by decide) 0) cachedEdges)
     | succ depth =>
         exact stage_readings differential cap base nonzero unitBound collarBound actual (depth + 1) left right
-          (Basic.quarterRadius 1 (depth + 1)) (Basic.quarterRadius_pos (by decide) (depth + 1)) _
+          (quarterRadius 1 (depth + 1)) (quarterRadius_pos (by decide) (depth + 1)) _
   let initialCache : CertifiedProgram.CachedModel
       (operations (differential := differential) (cap := cap) (base := base)
         (unitBound := unitBound) (collarBound := collarBound) (actual := actual) left right budget.val) :=
@@ -100,8 +100,8 @@ private def formerCertify
   have anchorCanonical := anchor.property.trans
     (Readings.readings_cachedEdges differential cap base nonzero unitBound collarBound actual 0 left right 1
       (by decide) cachedEdges)
-  let witness := sequential cached nonzero pairs degreeBound bounds anchor.val anchorCanonical
-    left right budget.val budget.property family canonical
+  let witness := sequential nonzero (Readings.variation cached nonzero pairs degreeBound bounds)
+    anchor.val anchorCanonical left right budget.val budget.property family canonical
   let errorScale := 4 * (3 * budget.val.val)
   let centerBound := 2 * (Norm.Basic.normSq initialCache.sample + errorScale)
   have initialSample : initialCache.sample = (family 0).2.2.val.integralSample := samples 0
@@ -143,7 +143,8 @@ private theorem certify_whole_default
         0 left right 1 (by decide) cachedEdges })
     (budget : { value : { value : Fraction.Rational // 0 ≤ value } //
       value.val = Readings.allowanceScale cached bounds anchor.val }) :
-    certify cached nonzero pairs degreeBound bounds left right cachedEdges anchor budget =
+    certify nonzero (Readings.variation cached nonzero pairs degreeBound bounds)
+      left right cachedEdges anchor budget =
       formerCertify cached nonzero pairs degreeBound bounds left right cachedEdges anchor budget := (rfl)
 
 /-- Verification-only complete historical programme, consuming that same historical certifier. -/

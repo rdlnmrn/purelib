@@ -5,7 +5,6 @@ import Purelib.RootIsolation.SquareRoot.Owner.Transport
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Block
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition
-import Purelib.Data.List.Membership
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
@@ -16,6 +15,7 @@ import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Polynomial.Clearance.Box.Region
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual paid Blocks following the SAME original numerical pieces
 
 Every actual old numerical source is read from its retained piece. One
@@ -34,7 +34,6 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 namespace Spatial
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -107,7 +106,7 @@ def build : (remaining : List (Piece data actual accuracy)) → (first : Piece d
     (sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint) →
     (agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner) →
     (chain : Interval.Chain first.span.lower finish.parameter (Piece.chartIntervals (first :: remaining))) →
-    (widths : ∀ piece ∈ first :: remaining, piece.span.width ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) →
+    (widths : ∀ piece ∈ first :: remaining, piece.span.width ^ 2 ≤ quarterRadius 1 7) →
       Acquisition regular finishQuery remaining first queried sourceOwner agreement
   | [] => fun first _ sourceOwner agreement chain widths =>
       have incidence : finish.parameter = first.span.upper :=
@@ -117,9 +116,6 @@ def build : (remaining : List (Piece data actual accuracy)) → (first : Piece d
   | next :: remaining => fun first queried sourceOwner agreement chain widths =>
       have incidence : next.lowerEndpoint.parameter = first.span.upper :=
         (Interval.Chain.adjacent chain 0
-          (by
-            rewrite [Piece.chartIntervals, Data.List.Map.length_map]
-            exact Nat.zero_lt_succ _)
           (by
             rewrite [Piece.chartIntervals, Data.List.Map.length_map]
             exact Nat.succ_lt_succ (Nat.zero_lt_succ _))).symm
@@ -155,8 +151,8 @@ variable {finishQuery}
       | [] => Block (regular := regular) first finishQuery sourceOwner agreement
       | next :: rest => Block (regular := regular) first
           (next.sourceQuery (queried next (List.Mem.head rest))) sourceOwner agreement
-  | [], _, _, _, _, paid => paid
-  | _ :: _, _, _, _, _, paid => paid.1
+  | [] => fun paid => paid
+  | _ :: _ => fun paid => paid.1
 
 /-- Read the exact dependent tail on the SAME next piece.source and literal preceding paid finishOwner/agreement. -/
 @[expose] def tail {next : Piece data actual accuracy} {remaining : List (Piece data actual accuracy)}
@@ -175,8 +171,8 @@ variable {finishQuery}
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner} →
     (paid : Acquisition regular finishQuery remaining first queried sourceOwner agreement) →
       OwnerAt site parameter quarter positive finish
-  | [], _first, _queried, _sourceOwner, _agreement, paid => Block.finishOwner paid
-  | _ :: _, _first, _queried, _sourceOwner, _agreement, paid => finishOwner paid.2
+  | [] => fun paid => Block.finishOwner paid
+  | _ :: _ => fun paid => finishOwner paid.2
 
 /-- Removing the actual first fine paid Block preserves the complete retained final Owner. -/
 theorem finishOwner_tail {next : Piece data actual accuracy} {remaining : List (Piece data actual accuracy)}
@@ -193,9 +189,9 @@ def finishEquivalent : {remaining : List (Piece data actual accuracy)} → {firs
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner} →
     (paid : Acquisition regular finishQuery remaining first queried sourceOwner agreement) →
       NamedEquivalent (ownerRootName paid.finishOwner.parameterNonzero paid.finishOwner) finishQuery.val.lift.value.name
-  | [], _first, _queried, _sourceOwner, _agreement, paid =>
+  | [] => fun paid =>
       Steps.Acquisition.Block.finishEquivalent paid.paid
-  | _ :: _, _first, _queried, _sourceOwner, _agreement, paid => finishEquivalent paid.2
+  | _ :: _ => fun paid => finishEquivalent paid.2
 
 /-- The whole varying-box covered chain retains every original actual paid cover and exact terminal-owner index. -/
 @[expose] def blocks : {remaining : List (Piece data actual accuracy)} → {first : Piece data actual accuracy} →
@@ -206,9 +202,9 @@ def finishEquivalent : {remaining : List (Piece data actual accuracy)} → {firs
       CoveredTracedPath.Blocks (Paths.polynomial parameter)
         (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower) sourceOwner
         (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter) paid.finishOwner
-  | [], _first, _queried, _sourceOwner, _agreement, paid =>
+  | [] => fun paid =>
       CoveredTracedPath.Blocks.singleton paid.paid.paid.covered
-  | _ :: _, _first, _queried, _sourceOwner, _agreement, paid =>
+  | _ :: _ => fun paid =>
       .cons paid.1.paid.paid.covered (blocks paid.2)
 
 /-- Read the SAME original complete covered-path trace with all actual signed stationary/moving occurrences. -/
@@ -228,8 +224,8 @@ def finishEquivalent : {remaining : List (Piece data actual accuracy)} → {firs
     {sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint} →
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner} →
     Acquisition regular finishQuery remaining first queried sourceOwner agreement → Nat
-  | [], _first, _queried, _sourceOwner, _agreement, _paid => 1
-  | _ :: _, _first, _queried, _sourceOwner, _agreement, paid => 1 + blockCount paid.2
+  | [] => fun _paid => 1
+  | _ :: _ => fun paid => 1 + blockCount paid.2
 
 /-- The actual ordered paid Block count is exactly the original numerical piece count, including the final span. -/
 theorem blockCount_eq : {remaining : List (Piece data actual accuracy)} → {first : Piece data actual accuracy} →
@@ -238,8 +234,8 @@ theorem blockCount_eq : {remaining : List (Piece data actual accuracy)} → {fir
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner} →
     (paid : Acquisition regular finishQuery remaining first queried sourceOwner agreement) →
       paid.blockCount = remaining.length + 1
-  | [], _first, _queried, _sourceOwner, _agreement, _paid => rfl
-  | _ :: remaining, _first, _queried, _sourceOwner, _agreement, paid => by
+  | [] => fun _paid => rfl
+  | _ :: remaining => fun paid => by
       change 1 + blockCount paid.2 = (remaining.length + 1) + 1
       rewrite [blockCount_eq paid.2]
       exact Nat.add_comm _ _
@@ -250,15 +246,17 @@ theorem blockCount_eq : {remaining : List (Piece data actual accuracy)} → {fir
     {queried : ∀ piece ∈ remaining, piece.Queried} →
     {sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint} →
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner} →
-    Acquisition regular finishQuery remaining first queried sourceOwner agreement → Prop
-  | [], first, _queried, _sourceOwner, _agreement, paid =>
-      Polynomial.Geometry.ClearPath.PointBound
-        (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower)
-        physical.tolerance paid.geometry.route.path
-  | _ :: _, first, _queried, _sourceOwner, _agreement, paid =>
-      Polynomial.Geometry.ClearPath.PointBound
-        (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower)
-        physical.tolerance paid.1.geometry.route.path ∧ PointPayments physical paid.2
+    Acquisition regular finishQuery remaining first queried sourceOwner agreement → Prop :=
+  fun {remaining} {first} {_queried} {_sourceOwner} {_agreement} paid =>
+    match remaining with
+    | [] =>
+        Polynomial.Geometry.ClearPath.PointBound
+          (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower)
+          physical.tolerance paid.geometry.route.path
+    | _ :: _ =>
+        Polynomial.Geometry.ClearPath.PointBound
+          (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower)
+          physical.tolerance paid.1.geometry.route.path ∧ PointPayments physical paid.2
 
 /-- Original finite width certificates derive PointBound on every actual retained paid head and dependent tail. -/
 theorem pointPayments (physical : AccuracyRequest) :
@@ -268,13 +266,15 @@ theorem pointPayments (physical : AccuracyRequest) :
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner} →
     (paid : Acquisition regular finishQuery remaining first queried sourceOwner agreement) →
     (widths : ∀ piece ∈ first :: remaining, piece.span.width ^ 2 ≤
-      Geometric.Basic.quarterRadius 1 (Geometry.widthMinimum site parameter physical)) →
-      PointPayments physical paid
-  | [], first, _queried, _sourceOwner, _agreement, paid, widths =>
-      paid.pointBound physical (widths first (List.Mem.head []))
-  | next :: remaining, first, _queried, _sourceOwner, _agreement, paid, widths =>
-      ⟨paid.1.pointBound physical (widths first (List.Mem.head (next :: remaining))),
-        pointPayments physical paid.2 (fun piece member => widths piece (List.Mem.tail first member))⟩
+      quarterRadius 1 (Geometry.widthMinimum site parameter physical)) →
+      PointPayments physical paid :=
+  fun {remaining} {first} {_queried} {_sourceOwner} {_agreement} paid widths =>
+    match remaining with
+    | [] =>
+        paid.pointBound physical (widths first (List.Mem.head []))
+    | next :: remaining =>
+        ⟨paid.1.pointBound physical (widths first (List.Mem.head (next :: remaining))),
+          pointPayments physical paid.2 (fun piece member => widths piece (List.Mem.tail first member))⟩
 
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
@@ -325,7 +325,7 @@ abbrev DetourWalks (first : Piece data actual accuracy) (remaining : List (Piece
       (remaining.map Piece.lowerEndpoint ++ [finish])
 
 /-- Split the retained fine-piece sharp geometries on the same grid without acquiring any replacement Steps. -/
-private def detourSpine : (remaining : List (Piece data actual accuracy)) → (first : Piece data actual accuracy) →
+@[expose] def detourSpine : (remaining : List (Piece data actual accuracy)) → (first : Piece data actual accuracy) →
     (queried : ∀ piece ∈ remaining, piece.Queried) →
     (sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint) →
     (agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner) →
@@ -342,7 +342,7 @@ private def detourSpine : (remaining : List (Piece data actual accuracy)) → (f
         (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter)) //
       Grid.FromStates.ContainsVertex grid (Parallel.Geometry.move elimination regular
         (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter))}
-  | [], first, _queried, _sourceOwner, _agreement, paid, lines, onGrid =>
+  | [] => fun first _queried _sourceOwner _agreement paid lines onGrid =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -360,7 +360,7 @@ private def detourSpine : (remaining : List (Piece data actual accuracy)) → (f
         (onGrid target.point (List.Mem.tail _ (List.Mem.head _)))
       ⟨⟨walk, PUnit.unit⟩, ⟨walk, Eq.mp (congrArg (Grid.FromStates.ContainsVertex grid) target.point_eq)
         (onGrid target.point (List.Mem.tail _ (List.Mem.head _)))⟩⟩
-  | next :: remaining, first, queried, _sourceOwner, _agreement, paid, lines, onGrid =>
+  | next :: remaining => fun first queried _sourceOwner _agreement paid lines onGrid =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -383,7 +383,7 @@ private def detourSpine : (remaining : List (Piece data actual accuracy)) → (f
       ⟨⟨walk, rest.1⟩, ⟨walk.append rest.2.val, rest.2.property⟩⟩
 
 /-- Retain the same fine-piece head Walks and their aggregate in one original paid-spine traversal. -/
-def prepareDetourOn {remaining : List (Piece data actual accuracy)} {first : Piece data actual accuracy}
+@[expose] def prepareDetourOn {remaining : List (Piece data actual accuracy)} {first : Piece data actual accuracy}
     {queried : ∀ piece ∈ remaining, piece.Queried}
     {sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint}
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner}
@@ -405,7 +405,7 @@ def prepareDetourOn {remaining : List (Piece data actual accuracy)} {first : Pie
   detourSpine elimination clearances grid remaining first queried sourceOwner agreement paid lines onGrid
 
 /-- Split this SAME fine-piece realization on a supplied grid containing its actual retained moved occurrences. -/
-def detourOn {remaining : List (Piece data actual accuracy)} {first : Piece data actual accuracy}
+@[expose] def detourOn {remaining : List (Piece data actual accuracy)} {first : Piece data actual accuracy}
     {queried : ∀ piece ∈ remaining, piece.Queried}
     {sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint}
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner}
@@ -432,7 +432,7 @@ consumes the actual paid tail on the SAME original next Piece. The line
 bank is shared with the original Steps branch; no alternate quarter,
 Reading, source attachment or paid Block is constructed here.
 -/
-def detour {remaining : List (Piece data actual accuracy)} {first : Piece data actual accuracy}
+@[expose] def detour {remaining : List (Piece data actual accuracy)} {first : Piece data actual accuracy}
     {queried : ∀ piece ∈ remaining, piece.Queried}
     {sourceOwner : OwnerAt site parameter quarter positive first.lowerEndpoint}
     {agreement : Steps.Acquisition.InitialAgreement first.lowerEndpoint first.source sourceOwner}
@@ -621,7 +621,7 @@ returned finish Owner indexes the next supplied-start request.
       Grid.FromStates.ContainsVertex grid point) →
     (cached : DetourWalkCache elimination clearances grid paid lines onGrid) →
     (supplied : Option (StepBlock.Start sourceOwner)) → Type
-  | [], _first, _queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, supplied =>
+  | [] => fun _first _queried _sourceOwner _agreement paid lines onGrid cached supplied =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -631,7 +631,7 @@ returned finish Owner indexes the next supplied-start request.
       StepBlock.DetourCache paid.head.paid source target
         (.inr (reference source.point (onGrid source.point (List.Mem.head _))))
         (lastDetourWalk elimination clearances grid paid lines onGrid cached) supplied
-  | next :: remaining, _first, queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, supplied =>
+  | next :: remaining => fun _first queried _sourceOwner _agreement paid lines onGrid cached supplied =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -664,7 +664,7 @@ private def buildDetourSpine
     (supplied : Option (StepBlock.Start sourceOwner)) →
     DetourSpine elimination clearances grid reference remaining first queried sourceOwner agreement
       paid lines onGrid cached supplied
-  | [], _first, _queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, supplied =>
+  | [] => fun _first _queried _sourceOwner _agreement paid lines onGrid cached supplied =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -674,7 +674,7 @@ private def buildDetourSpine
       paid.head.paid.prepareDetourOn source target
         (.inr (reference source.point (onGrid source.point (List.Mem.head _))))
         (lastDetourWalk elimination clearances grid paid lines onGrid cached) supplied
-  | next :: remaining, _first, queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, supplied =>
+  | next :: remaining => fun _first queried _sourceOwner _agreement paid lines onGrid cached supplied =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -776,9 +776,9 @@ one terminal readback does not prepare any other terminal value or cache.
     (supplied : Option (StepBlock.Start sourceOwner)) →
     (prepared : DetourSpine elimination clearances grid reference remaining first queried sourceOwner agreement
       paid lines onGrid cached supplied) → Result
-  | [], first, queried, sourceOwner, agreement, paid, lines, onGrid, cached, supplied, prepared =>
+  | [] => fun first queried sourceOwner agreement paid lines onGrid cached supplied prepared =>
       consume first queried sourceOwner agreement paid lines onGrid cached supplied prepared
-  | next :: remaining, _first, queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, _supplied, prepared =>
+  | next :: remaining => fun _first queried _sourceOwner _agreement paid lines onGrid cached _supplied prepared =>
       let suffix := Lines.Bank.tail
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       withLast reference consume remaining next (fun piece member => queried piece (List.Mem.tail next member))
@@ -961,9 +961,9 @@ def equivalent
       paid lines onGrid cached supplied) →
     NamedEquivalent (ownerName (finishOwner elimination clearances grid reference remaining first queried
       sourceOwner agreement paid lines onGrid cached supplied prepared)) (ownerName paid.finishOwner)
-  | [], _first, _queried, _sourceOwner, _agreement, _paid, _lines, _onGrid, _cached, _supplied, prepared =>
+  | [] => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid _cached _supplied prepared =>
       StepBlock.DetourCache.equivalent prepared
-  | next :: remaining, _first, queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, _supplied, prepared =>
+  | next :: remaining => fun _first queried _sourceOwner _agreement paid lines onGrid cached _supplied prepared =>
       let suffix := Lines.Bank.tail
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let retained := equivalent reference remaining next
@@ -1002,9 +1002,9 @@ def equivalent
       (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter)
       (finishOwner elimination clearances grid reference remaining first queried sourceOwner agreement
         paid lines onGrid cached supplied prepared)
-  | [], _first, _queried, _sourceOwner, _agreement, _paid, _lines, _onGrid, _cached, _supplied, prepared =>
+  | [] => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid _cached _supplied prepared =>
       StepBlock.DetourCache.blocks prepared
-  | next :: remaining, _first, queried, _sourceOwner, _agreement, paid, lines, onGrid, cached, _supplied, prepared =>
+  | next :: remaining => fun _first queried _sourceOwner _agreement paid lines onGrid cached _supplied prepared =>
       let suffix := Lines.Bank.tail
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       (StepBlock.DetourCache.blocks prepared.1).append
@@ -1040,10 +1040,10 @@ the moved-coordinate view derives from this original retained Owner.
     let source := Lines.Bank.head
       (elimination := elimination) (clearances := clearances) (regular := regular) lines
     Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point)
-  | [], _first, _queried, _sourceOwner, _agreement, _paid, _lines, _onGrid, _cached, _supplied, prepared =>
+  | [] => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid _cached _supplied prepared =>
       StepBlock.DetourCache.entryOwner prepared
-  | _next :: _remaining, _first, _queried, _sourceOwner, _agreement, _paid, _lines, _onGrid,
-      _cached, _supplied, prepared => StepBlock.DetourCache.entryOwner prepared.1
+  | _next :: _remaining => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid
+      _cached _supplied prepared => StepBlock.DetourCache.entryOwner prepared.1
 
 /-- Read the first actual middle Owner from the retained fine-piece signed spine.
 
@@ -1102,7 +1102,12 @@ theorem middleSource_name
       paid lines onGrid cached supplied prepared) =
       ownerName (entryOwner elimination clearances grid reference remaining first queried sourceOwner agreement
       paid lines onGrid cached supplied prepared) := by
-  with_unfolding_all exact ownerRootName_castOwnerParameter _ _
+  with_unfolding_all exact (ownerRootName_castOwnerParameter
+    (congrArg (Paths.polynomial parameter).eval
+      (Lines.Bank.head
+        (elimination := elimination) (clearances := clearances) (regular := regular) lines).point_eq)
+    (entryOwner elimination clearances grid reference remaining first queried sourceOwner agreement
+      paid lines onGrid cached supplied prepared))
 
 /-- Read the retained fine spine's actual first entry at its existing moved-source Owner index.
 

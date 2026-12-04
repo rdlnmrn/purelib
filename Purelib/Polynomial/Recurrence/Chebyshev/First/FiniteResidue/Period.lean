@@ -26,7 +26,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, remaining Chapter 8 exercises

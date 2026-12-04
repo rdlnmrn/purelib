@@ -1,12 +1,10 @@
 module
-import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 public import Purelib.RootIsolation.Multiplicity.Family.Basic
 import Purelib.RootIsolation.Multiplicity.Observation.Ownership
 import Purelib.RootIsolation.Multiplicity.Observation.Separation
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.Multiplicity.Observation.Build
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 

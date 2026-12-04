@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.NatCast
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Monotonicity
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
@@ -38,10 +37,8 @@ public import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -69,7 +66,7 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 
@@ -133,7 +130,7 @@ open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest IndicesAbove)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Approximation.Rational.Budget.Aggregate (countCoordinate countCoordinate_eq)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -159,9 +156,9 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccurac
 theorem uniform_residual {polynomial : InverseRootPolynomial.Polynomial} {box : Box}
   (model : Model polynomial box)
     {minimum index : Nat} (later : minimum ≤ index) :
-    Geometric.Basic.quarterRadius model.bound index ≤ Geometric.Basic.quarterRadius (1 / 16) minimum :=
+    quarterRadius model.bound index ≤ quarterRadius (1 / 16) minimum :=
   (quarterRadius_antitone model.bound_nonnegative later).trans (by
-    simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+    simp only [quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_small
       (Arithmetic.pow_nonneg_direct (by decide) minimum))
 

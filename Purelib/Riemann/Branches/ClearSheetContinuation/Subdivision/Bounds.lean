@@ -1,13 +1,14 @@
 module
 
 public import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Algebra.Field.Midpoint
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Exact parameter bounds for retained dyadic edges
 
 Every original dyadic edge has the original signed interval's square
@@ -19,7 +20,6 @@ namespace Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
 
 open Purelib
 open Purelib.Data.Rat
-open Purelib.Approximation.Rational.Geometric
 open Purelib.Algebra.Field
 
 /-- The actual original dyadic edge list retained with its exact depth and original endpoint equation. -/
@@ -52,12 +52,12 @@ public theorem midpoint_parameterSquares (left right : Coordinate) :
 public theorem dyadicEdges_parameterSquare (depth : Nat) (left right : Endpoint)
     (edge : ParameterEdge) (member : edge ∈ dyadicEdges depth left right) :
     (edge.right.parameter - edge.left.parameter) ^ 2 =
-      Basic.quarterRadius ((right.parameter - left.parameter) ^ 2) depth := by
+      quarterRadius ((right.parameter - left.parameter) ^ 2) depth := by
   induction depth generalizing left right with
   | zero =>
       have same := Data.List.Membership.mem_singleton.mp member
       cases same
-      rewrite [Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
+      rewrite [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct]
       rfl
   | succ depth previous =>
       let middle : Endpoint :=
@@ -66,16 +66,16 @@ public theorem dyadicEdges_parameterSquare (depth : Nat) (left right : Endpoint)
       cases Data.List.Membership.mem_append.mp member with
       | inl before =>
           rewrite [previous left middle before]
-          change Basic.quarterRadius ((midpoint left.parameter right.parameter - left.parameter) ^ 2) depth = _
+          change quarterRadius ((midpoint left.parameter right.parameter - left.parameter) ^ 2) depth = _
           rewrite [(midpoint_parameterSquares left.parameter right.parameter).1,
-            Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow, pow_succ]
+            quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ]
           simp only [Fraction.Field.div_eq_mul_inv_direct]
           ring1
       | inr after =>
           rewrite [previous middle right after]
-          change Basic.quarterRadius ((right.parameter - midpoint left.parameter right.parameter) ^ 2) depth = _
+          change quarterRadius ((right.parameter - midpoint left.parameter right.parameter) ^ 2) depth = _
           rewrite [(midpoint_parameterSquares left.parameter right.parameter).2,
-            Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow, pow_succ]
+            quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ]
           simp only [Fraction.Field.div_eq_mul_inv_direct]
           ring1
 
@@ -92,8 +92,8 @@ public theorem endpoint_parameterSquare_le (left right : Endpoint) :
 /-- Every actual retained dyadic edge's parameter-displacement square meets the unit-scale quarter radius. -/
 public theorem dyadicEdges_parameterSquare_le (depth : Nat) (left right : Endpoint)
     (edge : ParameterEdge) (member : edge ∈ dyadicEdges depth left right) :
-    (edge.right.parameter - edge.left.parameter) ^ 2 ≤ Basic.quarterRadius 1 depth := by
+    (edge.right.parameter - edge.left.parameter) ^ 2 ≤ quarterRadius 1 depth := by
   rewrite [dyadicEdges_parameterSquare depth left right edge member]
-  exact Basic.quarterRadius_scale_mono (endpoint_parameterSquare_le left right) depth
+  exact quarterRadius_scale_mono (endpoint_parameterSquare_le left right) depth
 
 end Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision

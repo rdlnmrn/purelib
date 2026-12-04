@@ -1,15 +1,14 @@
 module
 import Purelib.RootIsolation.Owner.Family.Basic
 public import Purelib.RootIsolation.Owner.Family.Refinement
-public import Purelib.Approximation.Relation.Refinement
+public import Purelib.Data.Relation.Refinement
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.RootIsolation.Owner.Relation.Basic
 import Purelib.Geometry.Rational.Box.Relation
-import Purelib.Approximation.Relation.Fibre
+import Purelib.Data.Relation.Fibre
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -86,9 +85,9 @@ def sameLabelRefinement
     (second : OwnerFamily secondPolynomial count)
     (nested : ∀ label : Fin count,
       (second.owner label).box.Refines (first.owner label).box) :
-    Approximation.Relation.Refinement (Owner.Relation.Basic.ownerFibre first)
+    Data.Relation.Refinement (Owner.Relation.Basic.ownerFibre first)
       (Owner.Relation.Basic.ownerFibre second) Box.Relation.BoxContinues :=
-  Approximation.Relation.Refinement.ofLabelEquivalence
+  Data.Relation.Refinement.ofLabelEquivalence
     (sameLabelForward first second) (sameLabelBackward first second)
     (sameLabel_rightInverse first second)
     (by
@@ -114,7 +113,7 @@ def refineRelation
     (squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate polynomial)
     (epsilon : Fraction.Rational)
     (positive : 0 < epsilon) :
-    Approximation.Relation.Refinement (Owner.Relation.Basic.ownerFibre family)
+    Data.Relation.Refinement (Owner.Relation.Basic.ownerFibre family)
       (Owner.Relation.Basic.ownerFibre (family.refine degreeAtLeastTwo squarefree epsilon positive))
       Box.Relation.BoxContinues :=
   sameLabelRefinement family

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -13,6 +13,8 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
 public import Purelib.Integration.Path.IncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -35,7 +37,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open Purelib.Integration.Path.IncrementArea (pathArea Summary)
 
 section
@@ -61,7 +62,8 @@ theorem increments_sum (path : PathModel) : gaussianSum
   | mk cells =>
       induction cells with
       | nil => rfl
-      | cons cell cells ih => exact congrArg (cell.integralSample + ·) ih
+      | cons cell cells ih =>
+          exact (congrArg (cell.integralSample + ·) ih).trans (PathModel.integralSample_cons _ _).symm
 
 section
 open Purelib.Integration
@@ -104,7 +106,7 @@ theorem dyadic_area_bound (values : List Gaussian) (depth : Nat) (count : values
       quarterRadius movement depth) :
     normSq (pathArea values) ≤ 4 * (density * movement) ^ 2 := by
   have boundNonnegative := Arithmetic.mul_nonneg_direct densityNonnegative
-    (Rational.Geometric.Basic.quarterRadius_nonneg movementNonnegative depth)
+    (quarterRadius_nonneg movementNonnegative depth)
   have estimate := Path.IncrementArea.pathArea_bound values boundNonnegative bounded
   rw [count] at estimate
   rw [dyadic_weight_cancel] at estimate
@@ -155,7 +157,7 @@ private theorem dyadic_internal_area_bound {density movement : Coordinate}
       4 * (density * movement) ^ 2 := by
   have boundLe : density * quarterRadius movement depth ≤ density * movement :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Rational.Geometric.Basic.quarterRadius_le_scale movementNonnegative depth) densityNonnegative
+      (quarterRadius_le_scale movementNonnegative depth) densityNonnegative
   have product : (density * movement) * (density * quarterRadius movement depth) ≤ (density *
     movement) * (density * movement) :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct boundLe
@@ -187,7 +189,7 @@ theorem dyadic_blocks_area_bound (blocks : List (List Gaussian)) (depth : Nat) (
       by
   have nonnegative : 0 ≤ density * quarterRadius movement depth :=
     Arithmetic.mul_nonneg_direct densityNonnegative
-    (Rational.Geometric.Basic.quarterRadius_nonneg movementNonnegative depth)
+    (quarterRadius_nonneg movementNonnegative depth)
   have estimate := blocks_area_bound blocks nonnegative areas totals
   rw [count, dyadic_weight_cancel density movement depth] at estimate
   have internal := dyadic_internal_area_bound densityNonnegative movementNonnegative depth

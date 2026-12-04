@@ -12,8 +12,6 @@ import Purelib.Data.Vector.Basic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-import Purelib.Riemann.Integration.RectangularClippedSeamGeometry
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 public import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 import Purelib.Geometry.Rational.Box.Basic

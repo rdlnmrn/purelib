@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import all Purelib.Data.Gaussian.Power.Residual.Bounds
+import Purelib.Data.Gaussian.Power.Residual.Bounds
 
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
@@ -19,7 +19,6 @@ import Purelib.Polynomial.Winding.Box.Newton.Prepare
 import Purelib.RootIsolation.Power.Unit.Radius
 public import Purelib.RootIsolation.Power.Unit.Source
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

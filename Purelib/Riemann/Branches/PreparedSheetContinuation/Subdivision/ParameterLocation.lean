@@ -2,7 +2,6 @@ module
 
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
 public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -124,6 +123,32 @@ theorem inside : {left : Endpoint} →
           (ParameterLocation time remaining) from location) with
       | Sum.inl found => found.property.1
       | Sum.inr rest => inside rest
+
+/-- The selected half-open parameter stays strictly before the end of its actual accepted step. -/
+theorem locateParameter_fraction_lt_one (time : Rational) :
+    {left : Endpoint} → {owner : Owner (curve.polynomial.eval (segment.pointAt left.parameter))} →
+    (subdivision : Subdivision segment within left owner) →
+    (lower : left.parameter ≤ time) → (upper : time < subdivision.endpoint.parameter) →
+      (locateParameter time subdivision lower upper).fraction < 1
+  | _, _, .stop _ _, lower, upper => False.elim (upper.2 lower)
+  | left, owner, .next _ _ request cached ordered small remaining, lower, upper => by
+      let read : Sum
+          {fraction : Rational // (0 ≤ fraction ∧ fraction ≤ 1) ∧ parameterAt left request fraction = time}
+          (ParameterLocation time remaining) → Rational :=
+        fun result => (show ParameterLocation time (.next left owner request cached ordered small remaining)
+          from result).fraction
+      unfold locateParameter
+      change read (dite (time < request.endpoint.parameter) _ _) < 1
+      by_cases before : time < request.endpoint.parameter
+      · rw [dite_eq_left before]
+        change (time - left.parameter) / (request.endpoint.parameter - left.parameter) < 1
+        have proper : left.parameter < request.endpoint.parameter :=
+          ⟨lower.trans before.1, fun reverse => before.2 (reverse.trans lower)⟩
+        apply (Field.div_lt_iff_pos (Arithmetic.sub_pos_direct proper)).2
+        rw [Data.Rat.Fraction.one_mul]
+        exact Arithmetic.sub_lt_sub_right_direct before left.parameter
+      · rw [dite_eq_right before]
+        exact locateParameter_fraction_lt_one time remaining (Arithmetic.le_of_not_gt_direct before) upper
 
 /-- The selected original edge point is the requested global parameter on the SAME original clear segment. -/
 theorem point_eq (differential : Differential genus) (sheet : Fin 2) :

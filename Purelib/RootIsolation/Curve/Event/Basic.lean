@@ -10,7 +10,6 @@ public import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Sturm.Track.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic

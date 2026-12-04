@@ -35,6 +35,7 @@ inductive Outcome (p : CoefficientPolynomial) (positive : 0 < p.natDegree)
 
 constructive_injectivity Outcome
 
+set_option backward.match.sparseCases false in
 /-- Try the two subject-owned direct rules against the same complete original equation.
 
 An accepted quadratic prevents a cubic attempt. An accepted cubic prevents
@@ -58,6 +59,22 @@ instead of turning a finite proposal failure into a global obstruction.
   | .cubic _ column _ => some column
   | .fallback _ _ => none
 
+section
+
+set_option backward.match.sparseCases false
+
+/-- The dispatcher preserves both actual attempts, their selected outcomes and branch order for every request. -/
+theorem compute_readback (p : CoefficientPolynomial) (positive : 0 < p.natDegree)
+    (parameter : Rational) (generalCubic : Bool) :
+    compute p positive parameter generalCubic =
+      match Quadratic.attempt p positive parameter with
+      | .accepted source column values_eq => .quadratic source column values_eq
+      | quadratic =>
+          match Cubic.attempt p positive parameter generalCubic with
+          | .accepted column proposed => .cubic quadratic column proposed
+          | cubic => .fallback quadratic cubic := by
+  rfl
+
 /-- A false request preserves both complete direct attempts and the original branch order. -/
 theorem compute_default (p : CoefficientPolynomial) (positive : 0 < p.natDegree)
     (parameter : Rational) :
@@ -65,7 +82,7 @@ theorem compute_default (p : CoefficientPolynomial) (positive : 0 < p.natDegree)
       match Quadratic.attempt p positive parameter with
       | .accepted source column values_eq => .quadratic source column values_eq
       | quadratic =>
-          match Cubic.attempt p positive parameter with
+          match Cubic.attempt p positive parameter false with
           | .accepted column proposed => .cubic quadratic column proposed
           | cubic => .fallback quadratic cubic := by
   unfold compute
@@ -73,6 +90,8 @@ theorem compute_default (p : CoefficientPolynomial) (positive : 0 < p.natDegree)
   cases quadratic <;> first
     | rfl
     | (cases Cubic.attempt p positive parameter false <;> rfl)
+
+end
 
 end Purelib.Polynomial.Elimination.Separated.Replay.Computation
 

@@ -4,7 +4,6 @@ public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Branches.PreparedPolynomialSheetReadings
 import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Tactic.Ring
 import Purelib.Riemann.Normalization.InverseModelRefinementSigns
 import Purelib.Riemann.Integration.RectangularRefinementSigns
 import Purelib.Riemann.Normalization.RectangularInverseModels
@@ -39,12 +38,9 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Integration.PreparedConstantModels
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Topology.PreparedBankRootChains
 
 public import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
-import Purelib.Riemann.Integration.PreparedCoveredParentLists
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Sample
@@ -376,7 +372,7 @@ open Purelib.Polynomial.Winding
 open Purelib.Riemann.Comparison
 open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (DensePrimitive PrimitiveEdgeAccuracy PrimitiveOverlapBounds)
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 
@@ -695,7 +691,7 @@ theorem horizontal_false (patch : RectangularPatch bounds entered.finishOwner
     ((patch.models.ready column.succ row).model.value.eval point)).flip = false
   unfold SignAlignment.build
   simp only [Basic.normSq_eq_canonical] at nearest
-  rw [dif_pos nearest]
+  rw [dite_eq_left nearest]
 
 /-- The same identification holds for vertical transitions, including those not used by the spanning-tree gauge
 constructor.
@@ -724,7 +720,7 @@ theorem vertical_false (patch : RectangularPatch bounds entered.finishOwner
     ((patch.models.ready column row.succ).model.value.eval point)).flip = false
   unfold SignAlignment.build
   simp only [Basic.normSq_eq_canonical] at nearest
-  rw [dif_pos nearest]
+  rw [dite_eq_left nearest]
 
 /-- Every checked gauge with the retained origin agrees with the actual source occurrence throughout the rectangle. No
 canonical scan equality is required, and zero-row or zero-column grids are covered by the same proof.
@@ -848,6 +844,34 @@ private theorem reached_aligned (cell : TransportedCell bounds entered.finishOwn
       pointInside index
     patch inside sample (equivalent.trans roots) otherIndex
 
+/-- Align an actual bounded parent query reached from the source, including one on a contained crop.
+
+The supplied reach is at this literal direct query. Its containing cell
+and cocycle index fix the comparison. -/
+theorem prepared_query_reached_aligned (cell : TransportedCell bounds entered.finishOwner inner)
+    (prefixInside : InBox box prefixPath) (differential : Differential genus)
+    (degreePositive : 0 < curve.polynomial.natDegree) (reference : WindingOneLoop curve.polynomial start)
+    (parent : CenteredEdge curve
+      differential)
+    (fraction : InverseRootPolynomial.Coordinate) (fractionInside : 0 ≤ fraction ∧ fraction ≤ 1)
+    (pointInside : inner.Contains (parent.edge.point fraction))
+    (reached : Reached box source (parent.edge.directQueryOwner fraction fractionInside)) (index : Nat) :
+    RootAligned ((Model.overlapRefine cell.model) index) (parent.edge.point fraction)
+      (parent.edge.rootName fraction fractionInside) := by
+  have pointEq : parent.edge.point fraction = parent.edge.segment.pointAt
+      (PreparedSheetContinuation.parameterAt parent.edge.left parent.edge.request fraction) :=
+    (PreparedSheetContinuation.pointAt_parameterAt parent.edge.segment parent.edge.within parent.edge.left
+      parent.edge.request fraction).symm
+  have initial : RootAligned ((Model.overlapRefine cell.model) index)
+      (parent.edge.segment.pointAt (PreparedSheetContinuation.parameterAt parent.edge.left parent.edge.request
+        fraction))
+      (OwnerTraceReadings.ownerName (parent.edge.directQueryOwner fraction fractionInside)) :=
+    reached_aligned cell prefixInside differential degreePositive reference (pointEq ▸
+      pointInside) reached index
+  rw [pointEq, parent.edge.rootName_eq_directQueryOwnerRootName]
+  intro count patch patchInside sample roots otherIndex
+  exact initial patch patchInside sample roots otherIndex
+
 /-- Every rational query of an actual retained parent is aligned with its containing transported cell.
 
 Reachability retains the inherited query owner and lineage witnesses.
@@ -861,20 +885,9 @@ theorem prepared_query_aligned (cell : TransportedCell bounds entered.finishOwne
     (fraction : InverseRootPolynomial.Coordinate) (fractionInside : 0 ≤ fraction ∧ fraction ≤ 1)
     (pointInside : inner.Contains (parent.edge.point fraction)) (index : Nat) :
     RootAligned ((Model.overlapRefine cell.model) index) (parent.edge.point fraction)
-      (parent.edge.rootName fraction fractionInside) := by
-  have pointEq : parent.edge.point fraction = parent.edge.segment.pointAt
-      (PreparedSheetContinuation.parameterAt parent.edge.left parent.edge.request fraction) :=
-    (PreparedSheetContinuation.pointAt_parameterAt parent.edge.segment parent.edge.within parent.edge.left
-      parent.edge.request fraction).symm
-  have initial : RootAligned ((Model.overlapRefine cell.model) index)
-      (parent.edge.segment.pointAt (PreparedSheetContinuation.parameterAt parent.edge.left parent.edge.request
-        fraction))
-      (OwnerTraceReadings.ownerName (parent.edge.directQueryOwner fraction fractionInside)) :=
-    reached_aligned cell prefixInside differential degreePositive reference (pointEq ▸
-      pointInside) (reached.query_reached fraction fractionInside) index
-  rw [pointEq, parent.edge.rootName_eq_directQueryOwnerRootName]
-  intro count patch patchInside sample roots otherIndex
-  exact initial patch patchInside sample roots otherIndex
+      (parent.edge.rootName fraction fractionInside) :=
+  fun {count} => prepared_query_reached_aligned cell prefixInside differential degreePositive reference
+    parent fraction fractionInside pointInside (reached.query_reached fraction fractionInside) index (count := count)
 
 /-- The actual uniform integration patch and the containing cell have the unflipped comparison.
 

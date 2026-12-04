@@ -2,7 +2,6 @@ module
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Identity
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Comparison
@@ -12,7 +11,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 
 namespace Purelib.Curves.Legendre.FractionalWords.Standard
 

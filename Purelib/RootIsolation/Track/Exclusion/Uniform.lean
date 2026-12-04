@@ -9,7 +9,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Exclusion
 public import Purelib.RootIsolation.Track.Basic
 public import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Sample.Bounds
@@ -11,8 +11,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
-@[expose] public section
+public section
 
 /-!
 # Norm bounds for actual finite path samples
@@ -36,14 +37,14 @@ theorem dyadic_integral_norm_le (path :
   Basic.PathModel) (depth : Nat)
     (count : path.cells.length = 2 ^ depth) (movement density : Fraction.Rational)
     (bounded : ∀ cell ∈ path.cells,
-      Data.Gaussian.Norm.Basic.normSq cell.integralSample ≤ density * Geometric.Basic.quarterRadius movement depth) :
+      Data.Gaussian.Norm.Basic.normSq cell.integralSample ≤ density * quarterRadius movement depth) :
     Data.Gaussian.Norm.Basic.normSq path.integralSample ≤ density * movement := by
   have estimate := Sample.Bounds.integral_norm_le_uniform path _ bounded
   rw [count] at estimate
   apply estimate.trans_eq
   calc
     _ = density * (((2 ^ depth : Nat) : Fraction.Rational) *
-        (((2 ^ depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius movement depth)) := by ring1
+        (((2 ^ depth : Nat) : Fraction.Rational) * quarterRadius movement depth)) := by ring1
     _ = density * movement := by rw [Geometric.DyadicCount.dyadic_count_cancel]
 
 end Purelib.Integration.Polynomial.Gaussian.Path.Sample.Dyadic

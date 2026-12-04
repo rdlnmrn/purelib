@@ -7,7 +7,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic

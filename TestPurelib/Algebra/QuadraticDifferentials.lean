@@ -10,6 +10,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Cast
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Quadratic differential laws and finite inverse-root models
 
@@ -199,7 +200,7 @@ private def remainder := InverseModelRemainderBounds.RemainderBounds.build rootB
 
 example :
     let selected := remainder.chooseConnection (budget 0) 0 target (by decide +kernel)
-    Purelib.Approximation.Rational.Geometric.Basic.quarterRadius
+    quarterRadius
       (remainder.connectionScale (budget 0)) (selected.stage + 1) < target :=
   (remainder.chooseConnection (budget 0) 0 target (by decide +kernel)).later_accurate (Nat.le_add_right _ _)
 

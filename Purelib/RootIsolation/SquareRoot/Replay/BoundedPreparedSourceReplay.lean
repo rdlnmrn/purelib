@@ -8,9 +8,7 @@ import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.Riemann.Readings.BoundedPreparedSource
 public import Purelib.RootIsolation.SquareRoot.Replay.PreparedSourceReplay
-import Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
@@ -124,7 +122,7 @@ constructive_injectivity Start
           originalReady small).symm⟩, small⟩
       exact .checked ⟨.ok accepted, by
         unfold BoundedPreparedSource.check
-        rw [dif_pos originalReady, dif_pos small]⟩
+        rw [dite_eq_left originalReady, dite_eq_left small]⟩
     else
       have inheritedMiss : ¬ movement < owner.track.initial.clearance.bound := by
         rw [← readiness.clearance_eq]
@@ -137,7 +135,7 @@ constructive_injectivity Start
               originalReady inheritedMiss stronger).symm⟩, stronger⟩
         exact .checked ⟨.ok accepted, by
           unfold BoundedPreparedSource.check
-          rw [dif_pos originalReady, dif_neg inheritedMiss, dif_pos stronger]⟩
+          rw [dite_eq_left originalReady, dite_eq_right inheritedMiss, dite_eq_left stronger]⟩
       else
         exact .moving ⟨readiness, ready, movement, rfl, carries, strengthened, rfl, stronger, 2, rfl⟩
   else exact .diameter readiness ready
@@ -169,7 +167,7 @@ original bounded checker.  No remaining source search is executed. -/
               notReady candidate found carries).symm⟩, carries⟩
         exact ⟨.ok accepted, by
           unfold BoundedPreparedSource.check
-          rw [dif_neg notReady]
+          rw [dite_eq_right notReady]
           dsimp only
           split
           · rename_i empty
@@ -177,7 +175,7 @@ original bounded checker.  No remaining source search is executed. -/
           · rename_i other observed
             have same := Option.some.inj (observed.symm.trans found)
             cases same
-            rw [dif_pos carries]⟩
+            rw [dite_eq_left carries]⟩
       else
         let report : BoundedPreparedSource.Inconclusive segment current owner request :=
           ⟨owner, rfl, current, rfl, request, rfl, movement, rfl, 2, rfl,

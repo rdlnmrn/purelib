@@ -19,7 +19,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalHoleReadback
-import Purelib.Riemann.Topology.NewtonBandConjugateSewnHoleRequest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -28,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
@@ -133,12 +131,18 @@ theorem band_conjugatePhysicalHoleArea
     polygon 0 + polygon 1 = entry.conjugatePhysicalHoleArea left right := by
   intro value polygon
   apply congrArg₂ (· + ·)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (Newton.ConjugateBandHoleReadback.positive_boundary_eq current.edges current.vertices
-        (NewtonBandWindowHole.fineHole (current := current) entry.annulus).hole_index 0)
-  · exact congrArg (fun word => PairedIncrementArea.area (word.map value))
-      (Newton.ConjugateBandHoleReadback.positive_boundary_eq current.edges current.vertices
-        (NewtonBandWindowHole.fineHole (current := current) entry.annulus).hole_index 1)
+  · have boundary := Newton.ConjugateBandHoleReadback.positive_boundary_eq current.edges current.vertices
+        (first := (NewtonBandWindowHole.fineHole (current := current) entry.annulus).hole)
+        (last := entry.hole)
+        (NewtonBandWindowHole.fineHole (current := current) entry.annulus).hole_index 0
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
+  · have boundary := Newton.ConjugateBandHoleReadback.positive_boundary_eq current.edges current.vertices
+        (first := (NewtonBandWindowHole.fineHole (current := current) entry.annulus).hole)
+        (last := entry.hole)
+        (NewtonBandWindowHole.fineHole (current := current) entry.annulus).hole_index 1
+    have mappedBoundary := congrArg (fun word => PairedIncrementArea.area (word.map value)) boundary
+    exact mappedBoundary
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision.AnnularEntry
 

@@ -6,7 +6,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
@@ -21,7 +21,7 @@ public import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction
 
@@ -284,18 +284,18 @@ open Purelib.Algebra in
 open Purelib.Approximation in
 /-- The common quarter-radius decay factor commutes with the cached weighted allowance. -/
 theorem charge_quarter (coefficients : Coefficients weights) (bounds : Fin count → Coordinate) (stage : Nat) :
-    coefficients.charge (fun index => Basic.quarterRadius (bounds index) stage) =
-      Basic.quarterRadius (coefficients.charge bounds) stage := by
+    coefficients.charge (fun index => quarterRadius (bounds index) stage) =
+      quarterRadius (coefficients.charge bounds) stage := by
   change coefficients.countValue * sumFin (fun index => coefficients.norms index *
-    Basic.quarterRadius (bounds index) stage) =
-      Basic.quarterRadius (coefficients.countValue *
+    quarterRadius (bounds index) stage) =
+      quarterRadius (coefficients.countValue *
         sumFin (fun index => coefficients.norms index * bounds index)) stage
   calc
     _ = coefficients.countValue * sumFin (fun index => (coefficients.norms index * bounds index) * ((1 / 4
       : Coordinate) ^ stage)) := by
       apply congrArg (fun value => coefficients.countValue * value)
-      exact sumFin_congr fun _ => by rw [Basic.quarterRadius_eq_mul_pow]; ring1
-    _ = _ := by rw [sumFin_mul_right, Basic.quarterRadius_eq_mul_pow]; ring1
+      exact sumFin_congr fun _ => by rw [quarterRadius_eq_mul_pow]; ring1
+    _ = _ := by rw [sumFin_mul_right, quarterRadius_eq_mul_pow]; ring1
 
 end Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 
@@ -359,6 +359,19 @@ end Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 namespace Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 
 open Purelib.Data in
+open Purelib.Data in
+/-- A nonnegative target bounds its allocated component allowance. -/
+theorem perComponent_le (coefficients : Coefficients weights) {target : Coordinate} (nonnegative : 0 ≤ target) :
+    coefficients.perComponent target ≤ target := by
+  have one : (1 : Coordinate) ≤ coefficients.mass + 1 := by
+    have shifted := Order.Arithmetic.add_le_add_right_direct coefficients.mass_nonnegative 1
+    rewrite [Rat.Fraction.zero_add] at shifted
+    exact shifted
+  have positive : 0 < coefficients.mass + 1 := (by decide : (0 : Coordinate) < 1).trans_le one
+  apply (Order.Field.div_le_iff_pos positive).2
+  exact (show target = target * 1 by ring1).trans_le
+    (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct one nonnegative)
+
 /-- Charging the component allowance by the retained mass stays strictly below a positive target. -/
 theorem mass_mul_perComponent_lt (coefficients : Coefficients weights) {target : Coordinate} (positive : 0 < target) :
     coefficients.mass * coefficients.perComponent target < target := by

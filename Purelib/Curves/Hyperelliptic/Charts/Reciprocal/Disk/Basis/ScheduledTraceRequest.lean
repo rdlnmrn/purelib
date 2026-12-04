@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
@@ -60,6 +59,7 @@ import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Algebra
@@ -256,7 +256,7 @@ theorem accurate (coverLater : allocation.coverFloor ≤ coverFloor) (start :
   let selected := select initial
     targets anchors sources allocation bank plans inputs readings prepared samples comparisons coefficientNonnegative
     coefficientLe members oriented
-  have radiusNonnegative := Rational.Geometric.Basic.quarterRadius_nonneg
+  have radiusNonnegative := quarterRadius_nonneg
     (initial.state.scheduleBase_positive targets).le (predecessor + 1)
   have bound :=
     ScheduledTraceComparison.Samples.prepared_source_scheduled_trace_bound
@@ -267,13 +267,13 @@ theorem accurate (coverLater : allocation.coverFloor ≤ coverFloor) (start :
     (fun child member => Integration.PreparedRefinementMovement.RootClosedState.states_childMovement_le initial targets
       predecessor member) origin
   have resampling : (initial.state.parents.length : Coordinate)^2 *
-      Rational.Geometric.Basic.quarterRadius (4 *
+      quarterRadius (4 *
         (WeightedResampling.BasisCommonParentBank.Samples.weightedSourceSlopeMaximum
         anchors sources)^2) coverFloor =
-      Rational.Geometric.Basic.quarterRadius
+      quarterRadius
         (traceResamplingScale anchors sources)
         coverFloor := by
-    rw [Rational.Geometric.Basic.quarterRadius_eq_mul_pow, Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     unfold traceResamplingScale
     ring1
   rw [resampling] at bound

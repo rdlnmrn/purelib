@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic

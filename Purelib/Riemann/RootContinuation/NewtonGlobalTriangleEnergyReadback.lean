@@ -49,7 +49,6 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Riemann.RootContinuation.NewtonGlobalCornerBoundary
-import Purelib.Data.Gaussian.Field
 
 @[expose] public section
 

@@ -6,7 +6,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Riemann.RootContinuation.RootContinuationCongruence
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -28,7 +28,6 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Track.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 
 public section
@@ -47,10 +46,20 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Riemann.RootContinuation.FixedRootBoxBudget
 open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 
 /-- A retained rational path parameter lies in the closed unit interval. -/
 abbrev Inside (t : Coordinate) := 0 ≤ t ∧ t ≤ 1
+
+namespace Inside
+
+/-- The first endpoint belongs to the closed parameter interval. -/
+theorem zero : Inside 0 := by decide +kernel
+
+/-- The last endpoint belongs to the closed parameter interval. -/
+theorem one : Inside 1 := by decide +kernel
+
+end Inside
 
 set_option genInjectivity false in
 /-- A nonvanishing rational-parameter path with separate movement budgets for two original fixed root boxes.
@@ -201,30 +210,30 @@ The original quarter-radius smallness bound pays each step against both fixed-bo
 the exact midpoint parameters and pass the first comparison into the second. -/
 @[expose] def walk : (depth : Nat) → (left right : Coordinate) →
     (leftInside : Inside left) → (rightInside : Inside right) →
-    Geometric.Basic.quarterRadius (path.scale * (right - left) ^ 2) depth < min first.clearance second.clearance →
+    quarterRadius (path.scale * (right - left) ^ 2) depth < min first.clearance second.clearance →
     path.Agreement left leftInside → path.Agreement right rightInside
   | 0, left, right, leftInside, rightInside, small, equivalent =>
       path.oneStep left right leftInside rightInside (by
-        simpa only [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] using small)
+        simpa only [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] using small)
           equivalent
   | depth + 1, left, right, leftInside, rightInside, small, equivalent =>
       let middle := (left + right) / 2
       have middleInside : Inside middle := midpoint_inside leftInside rightInside
-      have firstSmall : Geometric.Basic.quarterRadius (path.scale * (middle - left) ^ 2) depth <
+      have firstSmall : quarterRadius (path.scale * (middle - left) ^ 2) depth <
           min first.clearance second.clearance := by
-        have equal : Geometric.Basic.quarterRadius (path.scale * (middle - left) ^ 2) depth =
-            Geometric.Basic.quarterRadius (path.scale * (right - left) ^ 2) (depth + 1) := by
-          rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ (1 / 4 :
+        have equal : quarterRadius (path.scale * (middle - left) ^ 2) depth =
+            quarterRadius (path.scale * (right - left) ^ 2) (depth + 1) := by
+          rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ (1 / 4 :
             Coordinate) depth]
           dsimp only [middle]
           rw [midpoint_sub_left, half_square]
           ring1
         exact equal.symm ▸ small
-      have secondSmall : Geometric.Basic.quarterRadius (path.scale * (right - middle) ^ 2) depth <
+      have secondSmall : quarterRadius (path.scale * (right - middle) ^ 2) depth <
           min first.clearance second.clearance := by
-        have equal : Geometric.Basic.quarterRadius (path.scale * (right - middle) ^ 2) depth =
-            Geometric.Basic.quarterRadius (path.scale * (right - left) ^ 2) (depth + 1) := by
-          rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ (1 / 4 :
+        have equal : quarterRadius (path.scale * (right - middle) ^ 2) depth =
+            quarterRadius (path.scale * (right - left) ^ 2) (depth + 1) := by
+          rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ (1 / 4 :
             Coordinate) depth]
           dsimp only [middle]
           rw [right_sub_midpoint, half_square]
@@ -242,7 +251,7 @@ certify the final operational comparison. -/
   refine ⟨fun leftStart rightStart target positive => ?_⟩
   let depth := Geometric.Search.firstQuarterBelow path.scale 0 (min first.clearance second.clearance)
   have unitDifference : (1 - 0 : Coordinate) = 1 := by ring1
-  have small : Geometric.Basic.quarterRadius (path.scale * (1 - 0) ^ 2) depth < min first.clearance second.clearance :=
+  have small : quarterRadius (path.scale * (1 - 0) ^ 2) depth < min first.clearance second.clearance :=
     by
       simpa only [unitDifference, one_pow, Fraction.Field.mul_one_direct] using
         Geometric.Search.firstQuarterBelow_accurate path.scale path.scale_nonnegative 0

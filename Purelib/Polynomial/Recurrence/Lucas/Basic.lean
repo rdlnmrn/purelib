@@ -2,7 +2,6 @@ module
 public import Purelib.Data.Nat.Order
 
 public import Purelib.Algebra.Field.ExplicitField
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Algebra.Field
@@ -64,16 +63,6 @@ end
 section
 @[expose] public section
 
-/-!
-# A finite quadratic trace norm on integer coefficient lists
-
-For a displayed trace parameter `t`, let `a` satisfy
-`a² = t*a - 1`.  Every integer polynomial in `a` reduces to a pair
-`A(t) + B(t)*a`; its conjugate norm is
-`A² + t*A*B + B²`.  All coefficient programs below are primitive
-recursions on finite `List Int` values.
--/
-
 namespace Purelib.Algebra.Quadratic.TracePair
 
 section TracePair
@@ -95,22 +84,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# The finite Goh--Wildberger spread-cyclotomic factorization
-
-This file completes Exercise 8.13 without roots, completed fields, or an
-infinite polynomial family.  Ordinary cyclotomic factors are constructed by
-finite monic long division over the constructive rationals.  Their integer
-coefficients are reduced through the formal quadratic relation
-`a^2 = t*a - 1`, and the resulting norm is evaluated at `t = 2 - 4s`.
-
-The sole exceptional norm is `Phi_1`, whose norm is `4s`; this supplies the
-one global factor `4` in the spread--Lucas identity.  Cancellation is done
-only over the constructive rationals, after which the resulting integer
-coefficient identity is transported to every explicitly supplied field,
-including finite characteristic.
--/
 
 namespace Purelib.Polynomial.Recurrence.Lucas.Basic.ExerciseEightThirteen.IntegerPolynomial
 

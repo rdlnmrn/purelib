@@ -14,7 +14,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -108,7 +107,7 @@ private theorem sameTransport_box {source target : Gaussian}
     (ExactQuadraticOwnerClearance.reservedTransport owner nonzero small reserve).track.initial.box =
       owner.track.initial.box := by
   subst target
-  rw [ExactQuadraticOwnerClearance.reservedTransport, dif_pos rfl]
+  rw [ExactQuadraticOwnerClearance.reservedTransport, dite_eq_left rfl]
 
 /-- The base-point query retains the original prepared owner's root box. -/
 theorem baseQuery_box (edge : PreparedEdge curve differential) :
@@ -126,7 +125,7 @@ theorem pointCoefficient_zero (edge : PreparedEdge curve differential)
   simp only [PreparedEdge.preparedPointErrorCoefficient, exponent,
     IntegrationQuotientVariation.powerSlope, ApproximationQuotientVariation.powerSlope,
     zero_mul, mul_zero, Fraction.Field.zero_div_direct, -eq_self, -iff_self]
-  try rfl
+  rfl
 
 open Purelib.Data.Rat in
 /-- For exponent zero, the reading target and prepared diameter determine the root-error coefficient. -/
@@ -152,9 +151,11 @@ theorem fromReading_eq_forecast (edge : PreparedEdge curve differential)
       PreparedDirectDyadicRefinements.preparedEdgeForecast differential edge := by
   rw [fromReading, baseQuery_box]
   change edge.pointMovement * (64 * (8 * edge.readingTarget / edge.preparedRootDiameter)) = _
-  rw [rootCoefficient_fromReading edge exponent,
+  rw (config := {transparency := .default})
+    [rootCoefficient_fromReading edge exponent,
     PreparedDirectDyadicRefinements.preparedEdgeForecast,
-    Integration.PreparedEdgeRecasting.recastPreparedEdge_self,
-    pointCoefficient_zero edge exponent, zero_add]
+    Integration.PreparedEdgeRecasting.recastPreparedEdge_self]
+  dsimp only
+  rw [pointCoefficient_zero edge exponent, zero_add]
 
 end Purelib.Riemann.Transport.PreparedForecastReplay

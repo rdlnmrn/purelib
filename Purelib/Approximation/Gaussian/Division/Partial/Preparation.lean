@@ -14,7 +14,6 @@ import Purelib.Approximation.Gaussian.Process.Based
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
@@ -142,7 +141,7 @@ theorem prepare_is_prepared_of_separated (denominator
     ∃ evidence : Possible.PossibleApart
         (Process.Based.based denominator.name.process state.source),
       prepare denominator state = .prepared evidence := by
-  rw [prepare, dif_pos separated]
+  rw [prepare, dite_eq_left separated]
   exact ⟨_, rfl⟩
 
 /-- Without center separation, preparation returns the canonical refined state and its progress certificate. -/
@@ -153,7 +152,7 @@ theorem prepare_eq_progressed_of_not_separated
         Data.Gaussian.Norm.Basic.normSq (denominator.name.process.ball state.source).center) :
     prepare denominator state =
       .progressed state.advance (.refined state) := by
-  rw [prepare, dif_neg notSeparated]
+  rw [prepare, dite_eq_right notSeparated]
 end Purelib.Approximation.Gaussian.Division.Partial.Preparation
 
 end

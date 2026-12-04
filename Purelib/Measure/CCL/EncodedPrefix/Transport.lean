@@ -20,7 +20,6 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Lp.L2
 public import Purelib.Measure.Distribution.Projective.Chordal.Probe.Affine
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Basic

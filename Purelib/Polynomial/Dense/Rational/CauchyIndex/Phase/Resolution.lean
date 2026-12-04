@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Approximation.Rational.Contraction
-public import Purelib.Approximation.Rational.Grid.CentralThird
+public import Purelib.Data.Rat.Geometric.Depth
+public import Purelib.Data.Rat.Grid.CentralThird
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -20,7 +20,6 @@ import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Pair.Operations
 import Purelib.Data.Int.Division
-import Purelib.Data.Int.Arithmetic
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs
@@ -82,9 +81,9 @@ central-third cut and composes its left and right phase formulas at that common 
             simpa only [pow_zero, Fraction.Field.one_mul]
               using sufficient)
   | succ fuel inductionHypothesis =>
-      let cut := Approximation.Rational.Grid.CentralThird.centralLower
+      let cut := Data.Rat.Grid.CentralThird.centralLower
         interval.lower interval.upper
-      have bounds := Approximation.Rational.Grid.CentralThird.centralBounds proper
+      have bounds := Data.Rat.Grid.CentralThird.centralBounds proper
       have cutLower : interval.lower < cut := by
         simpa only [cut] using bounds.1
       have cutUpper : cut < interval.upper := by
@@ -108,7 +107,7 @@ central-third cut and composes its left and right phase formulas at that common 
             (2 / 3 : Fraction.Rational) *
               (interval.upper - interval.lower) := by
         dsimp only [leftInterval, cut]
-        simp only [Approximation.Rational.Grid.CentralThird.centralLower,
+        simp only [Data.Rat.Grid.CentralThird.centralLower,
           Fraction.Arithmetic.normalizedAdd_eq,
           Fraction.Arithmetic.normalizedDiv_eq,
           Fraction.Arithmetic.normalizedSub_eq]
@@ -131,7 +130,7 @@ central-third cut and composes its left and right phase formulas at that common 
             (2 / 3 : Fraction.Rational) *
               (interval.upper - interval.lower) := by
         dsimp only [rightInterval, cut]
-        simp only [Approximation.Rational.Grid.CentralThird.centralLower,
+        simp only [Data.Rat.Grid.CentralThird.centralLower,
           Fraction.Arithmetic.normalizedAdd_eq,
           Fraction.Arithmetic.normalizedDiv_eq,
           Fraction.Arithmetic.normalizedSub_eq]
@@ -141,7 +140,7 @@ central-third cut and composes its left and right phase formulas at that common 
           rw [Fraction.Field.mul_comm]
           exact Fraction.Field.div_mul_cancel_of_ne
             (interval.upper - interval.lower) 3 (by decide)
-        rw [Approximation.Rational.Grid.CentralThird.sub_add_eq_twice_of_three_mul
+        rw [Data.Rat.Grid.CentralThird.sub_add_eq_twice_of_three_mul
           interval.lower interval.upper
           ((interval.upper - interval.lower) / 3) scaled]
         rw [ExplicitField.div_eq_mul_inv,
@@ -207,11 +206,11 @@ unique integer.
   have leafWidthPositive : 0 < leafWidth :=
     Basic.lt_min (by decide)
       (Radius.signedChainResolutionRadiusSq_pos S R clearance.swap)
-  let depth := Approximation.Rational.Contraction.geometricDepth
+  let depth := Data.Rat.Geometric.Depth.geometricDepth
     (root.upper - root.lower) (leafWidth / 2)
   have geometric : (2 / 3 : Fraction.Rational) ^ depth *
       (root.upper - root.lower) ≤ leafWidth / 2 := by
-    simpa only [depth] using Approximation.Rational.Contraction.geometricDepth_sufficient
+    simpa only [depth] using Data.Rat.Geometric.Depth.geometricDepth_sufficient
       (width := root.upper - root.lower) (epsilon := leafWidth / 2)
       (Arithmetic.sub_pos_direct proper).le
       (Field.div_pos_direct leafWidthPositive (by decide))

@@ -12,12 +12,10 @@ public import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 
 public import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathClosure
 import Purelib.Polynomial.Geometry.RegionWinding
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega

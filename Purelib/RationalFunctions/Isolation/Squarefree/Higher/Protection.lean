@@ -7,7 +7,6 @@ import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
 public import Purelib.RootIsolation.Isolation.Coprime.Protection
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Build
 public import Purelib.RationalFunctions.Reduction.Coprime
 

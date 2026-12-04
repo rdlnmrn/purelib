@@ -28,9 +28,7 @@ import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Data.Rat.Fraction.Arithmetic

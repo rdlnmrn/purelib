@@ -4,11 +4,9 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.OneAdd
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

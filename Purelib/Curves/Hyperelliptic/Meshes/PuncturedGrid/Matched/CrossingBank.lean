@@ -18,12 +18,10 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.LiftedSi
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib

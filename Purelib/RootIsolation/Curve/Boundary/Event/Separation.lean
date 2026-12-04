@@ -306,18 +306,6 @@ end
 section
 public section
 
-/-!
-# Finite ownership of persistent CCL events
-
-One boundary-event request must be compared with a complete finite family of
-pairwise-separated winding regions, not just one selected pair.  This module
-computes a single positive rational request width below every pair-specific
-width and proves uniqueness of any explicit region meeting at that request.
-
-The construction folds finite lists of displayed rationals.  It introduces
-no root set, completed point, infinite minimum, or choice operation.
--/
-
 namespace Purelib.RootIsolation.Curve.Boundary.Event.Separation
 /-- The same explicit parameter-and-containment witness for the retained boundary event and requested box. -/
 abbrev SourcePersistentRegionOwnershipRequestMeetingAlias

@@ -6,6 +6,7 @@ public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Riemann.Paths.OwnerTracePath
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Width-paid covered acquisition on an original sharp spatial route
 
 The complete original Geometry and Factors.Route remain input owners. Each
@@ -38,7 +39,7 @@ variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {source : Transport.Reading actual first firstInside} {anchor : Parameter.Anchor source.lift}
 variable {targetReading : Transport.Reading actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {budgets : Budgets anchor}
 variable {geometry : Parallel.Geometry source targetReading anchor.regular payment}
 variable (factorRoute : Route budgets geometry)

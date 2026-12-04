@@ -8,10 +8,11 @@ import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Logarithmic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Polynomial.Ascending.Gaussian.Antiderivative
 import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual normalized cap programmes on their retained shrinking circuits -/
 
 public section
@@ -20,7 +21,6 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle
 
 open Purelib
 open Purelib.Approximation.Gaussian
-open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
@@ -346,9 +346,9 @@ root setup, primitive and error bounds remain common to all stages.
 def stage (index : Nat) :
     (source : Sequence.ApproximationData) × Equivalence.Comparison source
       (Name.Sampling.approximation (coefficientChannel (origin := origin) table).name)
-      0 0 (Basic.quarterRadius 1 index) :=
+      0 0 (quarterRadius 1 index) :=
   let actual := request (primitive := primitive) origin table pairs degreeBound bounds edges jetBounds anchor setup
-    errorBounds 0 0 (Basic.quarterRadius 1 index) (Basic.quarterRadius_pos (by decide) index)
+    errorBounds 0 0 (quarterRadius 1 index) (quarterRadius_pos (by decide) index)
   ⟨Name.Sampling.approximation actual.1.channel.name, actual.2⟩
 
 /-- A geometric stream samples the actual normalized cap programmes at their own retained paid stages.

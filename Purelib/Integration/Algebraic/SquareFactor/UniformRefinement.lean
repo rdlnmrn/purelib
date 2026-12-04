@@ -6,10 +6,8 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Multiplication
 
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.Gaussian.Basic
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
@@ -20,7 +18,6 @@ import Purelib.Integration.Polynomial.Gaussian.Path.ComparisonAllowance
 public import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Algebraic.SquareFactor.ChildMeshes
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Integration.Algebraic.SquareFactor.MeshBounds
@@ -44,6 +41,7 @@ import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -181,10 +179,10 @@ open Purelib.Integration.Algebraic.SquareFactor.PathContinuation in
 open Purelib.Approximation.Rational in
 /-- Nested quarter radii add their exact depths. -/
 private theorem quarterRadius_nested (scale : Coordinate) (first second : Nat) :
-    Geometric.Basic.quarterRadius (Geometric.Basic.quarterRadius scale first) second =
-      Geometric.Basic.quarterRadius scale (first + second) := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, pow_add]
+    quarterRadius (quarterRadius scale first) second =
+      quarterRadius scale (first + second) := by
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, pow_add]
   ring1
 
 open Purelib.Approximation.Rational in
@@ -192,9 +190,9 @@ open Purelib.Approximation.Rational in
 theorem widths {parents : List (Cell safe)} (expansion : Expansion diameter depth parents)
     (parentDepth : Nat)
     (parentWidths : ∀ parent ∈ parents,
-      parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth) :
+      parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth) :
     ∀ child ∈ expansion.cells, child.edge.span.width ^ 2 =
-      Geometric.Basic.quarterRadius 1 (parentDepth + depth) := by
+      quarterRadius 1 (parentDepth + depth) := by
   induction expansion with
   | nil => intro child member; nomatch member
   | @cons parent parents head tail ih =>
@@ -224,9 +222,9 @@ theorem local_allowance_le {parents : List (Cell safe)} (expansion : Expansion d
   depth parents)
     (parentDepth : Nat)
     (parentWidths : ∀ parent ∈ parents,
-      parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth) :
+      parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth) :
     ∀ child ∈ expansion.cells, child.model.cell.localAllowance ≤
-      CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1 (parentDepth + depth) +
+      CoefficientBounds.parameterSlope data * quarterRadius 1 (parentDepth + depth) +
         CoefficientBounds.rootSlope data * diameter := by
   intro child member
   have bound := MeshBounds.cell_allowance_le child
@@ -506,9 +504,9 @@ open Purelib.Approximation.Rational in
 /-- Uniform original parent widths give child widths at the sum of the retained depths. -/
 theorem widths (parentDepth : Nat)
     (parentWidths : ∀ parent ∈ parents,
-      parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth) :
+      parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth) :
     ∀ child ∈ result.expansion.cells, child.edge.span.width ^ 2 =
-      Geometric.Basic.quarterRadius 1 (parentDepth + result.depth) :=
+      quarterRadius 1 (parentDepth + result.depth) :=
   result.expansion.widths parentDepth parentWidths
 
 end Synchronized
@@ -525,7 +523,7 @@ structure Refined (parentDepth : Nat) (parents : List (Cell safe)) (target : Coo
   where
   /-- Every original parent has the certified squared width at the retained parent depth. -/ parentWidths : ∀ parent ∈
     parents,
-    parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth
+    parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth
   /-- The exact target resolution using unit weight and the original path data. -/ resolution : Accuracy.Resolution data
     1 target
   /-- The retained common-depth expansion for the exact resolved diameter and additional minimum. -/ synchronized :
@@ -538,7 +536,7 @@ structure Refined (parentDepth : Nat) (parents : List (Cell safe)) (target : Coo
     synchronized.expansion.models
   /-- The cached explicit local allowance for the retained refinement. -/ allowance : Coordinate
   /-- The cached allowance is the exact sum of retained parameter and root contributions. -/ allowance_eq : allowance =
-    CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1 (parentDepth + synchronized.depth) +
+    CoefficientBounds.parameterSlope data * quarterRadius 1 (parentDepth + synchronized.depth) +
     CoefficientBounds.rootSlope data * resolution.rootDiameter
 
 constructive_injectivity Refined
@@ -551,7 +549,7 @@ The builder invokes neither mesh selection nor original cell compilation.
 -/
 @[expose] def Refined.ofSynchronized (parentDepth : Nat) (parents : List (Cell safe))
     (parentWidths : ∀ parent ∈ parents,
-      parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth)
+      parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth)
     (target : Coordinate) (resolution : Accuracy.Resolution data 1 target)
     (synchronized : Synchronized parents resolution.rootDiameter (resolution.minimumDepth - parentDepth)) :
     Refined parentDepth parents target :=
@@ -560,7 +558,7 @@ The builder invokes neither mesh selection nor original cell compilation.
     cells_eq := rfl
     model := ⟨synchronized.expansion.models⟩
     model_eq := rfl
-    allowance := CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1 (parentDepth +
+    allowance := CoefficientBounds.parameterSlope data * quarterRadius 1 (parentDepth +
       synchronized.depth) + CoefficientBounds.rootSlope data * resolution.rootDiameter
     allowance_eq := rfl }
 
@@ -571,7 +569,7 @@ The additional minimum depth accounts for the original parent depth; all cached 
 equations. -/
 @[expose] def refine (parentDepth : Nat) (parents : List (Cell safe))
     (parentWidths : ∀ parent ∈ parents,
-      parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth)
+      parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth)
     (target : Coordinate) (positive : 0 < target) : Refined parentDepth parents
       target :=
   let resolution := Accuracy.resolve safe 1 (by decide) target positive
@@ -583,7 +581,7 @@ open Purelib.Approximation.Rational in
 /-- Original resolution and synchronization identities preserve the exact original target refinement and all caches. -/
 theorem Refined.ofSynchronized_eq_refine (parentDepth : Nat) (parents : List (Cell safe))
     (parentWidths : ∀ parent ∈ parents,
-      parent.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1 parentDepth)
+      parent.edge.span.width ^ 2 = quarterRadius 1 parentDepth)
     (target : Coordinate) (positive : 0 < target) (resolution : Accuracy.Resolution data 1 target)
     (resolutionEq : resolution = Accuracy.resolve safe 1 (by decide) target positive)
     (synchronized : Synchronized parents resolution.rootDiameter (resolution.minimumDepth - parentDepth))

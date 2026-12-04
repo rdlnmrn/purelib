@@ -2,13 +2,13 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure.Observation
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Append
-import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerPath
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Same-cache quarter observations of the actual paid closed circuit
 
 The original complete Closed acquisition and its literal closing comparison
@@ -26,7 +26,6 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Data.Gaussian

@@ -15,7 +15,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 section
@@ -83,14 +82,6 @@ end
 end
 
 public section
-
-/-!
-# Divine Proportions, §5.4: quadrance to a line
-
-Both results are proved directly from the finite coordinate formulas.  They
-therefore apply unchanged to finite fields, subject only to the displayed
-nonzero denominators.
--/
 
 section
 

@@ -2,7 +2,7 @@ module
 public import Purelib.Data.Rat.Interval.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Shrinking nonzero Sturm-event cells

@@ -2,54 +2,30 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Totals
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.Ring
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
-import Purelib.Curves.Legendre.Periods.Jets.Source
-import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Program.Gaussian.Name
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Partition
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.Nat.List.Maximum
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
-import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
 
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-
-import Purelib.Riemann.Readings.UniformPreparedRequests
-
-import Purelib.Polynomial.Dense.Arithmetic
-
-import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
-
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Shared original coefficient requests along retained parallel moves
 
 One materialized bank determines common model and scalar stages before a
@@ -153,12 +129,12 @@ private theorem NumericalSources.source_tail
     normSq ((PathModel.mk ((PreparedParents.sources caches.covered last caches.centeredChain).cells
         channel)).integralSample -
       (PathModel.mk (values.2.2.2.val.2.2.2.1.val.cells channel)).integralSample) ≤
-        Geometric.Basic.quarterRadius (PreparedParents.errorScale caches.parents) requestStage := by
+        quarterRadius (PreparedParents.errorScale caches.parents) requestStage := by
   have cached (kept : PreparedParents.BlockSources caches values.2.2.1.val.1 requestStage) :
       normSq ((PathModel.mk ((PreparedParents.sources caches.covered last caches.centeredChain).cells
           channel)).integralSample -
         (PathModel.mk (kept.2.2.2.1.val.cells channel)).integralSample) ≤
-          Geometric.Basic.quarterRadius (PreparedParents.errorScale caches.parents) requestStage := by
+          quarterRadius (PreparedParents.errorScale caches.parents) requestStage := by
     rcases kept with ⟨⟨chain, chainEq⟩, ⟨targets, targetsEq⟩, prepared, whole, rows⟩
     cases chainEq
     cases targetsEq
@@ -241,11 +217,11 @@ private theorem NumericalSources.tails_accurate
   let original := fun index => Source.Cell.prepareCovered caches.covered sourceFloor
     (CellEndpoints.Targets.build caches.centeredChain.path index)
   have quarterPositive : 0 < target / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
-  have selectedPaid : Geometric.Basic.quarterRadius scale selected.stage < (target / 4) / 4 :=
+  have selectedPaid : quarterRadius scale selected.stage < (target / 4) / 4 :=
     selected.allowance_eq.symm.trans_lt selected.accurate
   have sourceTail := NumericalSources.source_tail bounds forms prepared (original leftLater) channel leftOrder
   have sourcePaid := sourceTail.trans_lt
-    ((Geometric.Basic.quarterRadius_scale_mono sourceScale selected.stage).trans_lt selectedPaid)
+    ((quarterRadius_scale_mono sourceScale selected.stage).trans_lt selectedPaid)
   have middlePaid := NumericalSources.programme_accurate bounds forms prepared scalarFactory unitSpan layers channel
   have firstTwo := Norm.Bounds.normSq_sub_lt_of_quarter_bounds
     (target := target / 4) sourcePaid middlePaid
@@ -259,9 +235,9 @@ private theorem NumericalSources.tails_accurate
     ((Nat.Order.le_max_right scalarFloor selected.stage).trans
       (NumericalSources.minimum_le bounds forms prepared).2).trans (Nat.le_add_left _ _)
   have scalarTail := swapped.trans
-    (Geometric.Basic.quarterRadius_antitone actual.program.errorScale_nonneg stagePaid)
+    (quarterRadius_antitone actual.program.errorScale_nonneg stagePaid)
   have scalarSmall := scalarTail.trans_lt
-    ((Geometric.Basic.quarterRadius_scale_mono (scalarScale channel) selected.stage).trans_lt selectedPaid)
+    ((quarterRadius_scale_mono (scalarScale channel) selected.stage).trans_lt selectedPaid)
   have small_le : (target / 4) / 4 ≤ target / 4 := (Bounds.Quarter.quarter_lt_self quarterPositive).le
   have final := Norm.Bounds.normSq_sub_lt_of_quarter_bounds
     (target := target) firstTwo (scalarSmall.trans_le small_le)

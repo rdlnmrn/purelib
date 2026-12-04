@@ -1,4 +1,5 @@
 module
+public import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
@@ -15,7 +16,6 @@ import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -23,7 +23,6 @@ import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.PuncturedVertexStars
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathWinding
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 public import Purelib.Riemann.Periods.StandardPeriodGridLines
 import Purelib.Riemann.Meshes.PuncturedEdgeFaces
@@ -33,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -196,6 +194,10 @@ structure FragmentGridEdge (fragment : PrimitiveFragmentCell axes parent partiti
 
 constructive_injectivity FragmentGridEdge
 
+/-- Decide membership in an original list of line coordinates using canonical rational equality. -/
+local instance (priority := 1002) (value : Rational) (values : List Rational) :
+    Decidable (value ∈ values) := Purelib.Data.List.Membership.decideEq value values
+
 namespace FragmentGridEdge
 
 /-- The original member cell's horizontal and vertical intervals belong to the corresponding retained grid lists.
@@ -262,9 +264,9 @@ private theorem build_sameIntervals (fragment : PrimitiveFragmentCell axes paren
   dsimp only
   by_cases horizontal : (parent.edge.point 0).im ∈ grid.horizontal.map HorizontalLine.coordinate ∧
       (parent.edge.point 1).im = (parent.edge.point 0).im
-  · rewrite [dif_pos horizontal]
+  · rewrite [dite_eq_left horizontal]
     rfl
-  · rewrite [dif_neg horizontal]
+  · rewrite [dite_eq_right horizontal]
     rfl
 
 /-- Read a containing cell from a cached edge's own line and interval payload, including reversal. -/

@@ -4,7 +4,6 @@ import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Topology.Knot.Braid.Artin
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
 import Purelib.Topology.Knot.Braid.Word.Basic
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.Dot

@@ -10,7 +10,7 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.CertifiedProgram
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -18,7 +18,7 @@ import Mathlib.Order.Basic
 
 open Purelib.Data.Nat.Schedule (PositiveStride)
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
 section
 @[expose] public section

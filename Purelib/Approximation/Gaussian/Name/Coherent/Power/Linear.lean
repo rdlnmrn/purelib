@@ -9,7 +9,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.Fin
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # Original coherent scaling and finite coefficient combinations
@@ -32,6 +31,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 /-- Nested original scaling agrees with scaling by the exact product of its retained coefficients. -/
@@ -60,8 +60,10 @@ def scale_neg (coefficient : Canonical) (value : CoherentNamed) :
   let left := (a.mul u).neg
   let right := a.neg.mul u
   have forms : left.form.terms = right.form.terms := by
-    dsimp only [left, right, a, u]
-    simp only [Normalized.neg_form, Normalized.mul_form, Normalized.atom_form, -eq_self, -iff_self]
+    let atom (index : Fin 2) : Sparse Purelib.Data.Gaussian.Basic.Canonical 2 :=
+      Sparse.atom index
+    change ((atom 0).mul (atom 1)).neg.terms =
+      ((atom 0).neg.mul (atom 1)).terms
     decide +kernel
   exact (left.compare right forms).trans
     (Product.Congruence.coherentMul_respects (CoherentNamed.neg (Coherence.exact coefficient))

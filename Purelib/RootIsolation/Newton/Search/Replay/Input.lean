@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Grid.Box
 public import Purelib.Approximation.Gaussian.Grid.Replay
-import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Rounding.Floor
 public import Purelib.Data.Rat.Rounding.Floor.Bounds

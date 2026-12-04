@@ -7,7 +7,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.DyadicReduction
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Name
 
 open Purelib.Approximation

@@ -20,7 +20,7 @@ import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Matrix
 import Purelib.Approximation.Rational.Budget.Quotient
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate
@@ -38,18 +38,15 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Riemann.Periods.PeriodMatrix
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Apart
@@ -99,7 +96,7 @@ open Purelib.Approximation.Gaussian.Sequence.Name
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Budget
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves
 open Purelib.Curves.Hyperelliptic.Integration.Energy
 open Purelib.Curves.Hyperelliptic.Periods.Matrix
@@ -562,7 +559,7 @@ theorem synchronizedEntry_core {genus : Nat}
   let inverse :=
     PivotedScaledInverse.completeScaledInverse sampledA
   have inverseSamples :=
-    PivotedScaledInverse.completeApproximation_sample aSource index
+    Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample aSource index
   have aSourceSample :
       Matrix.sampleMatrix aSource index =
         sampledA := by

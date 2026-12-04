@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Acquisition.Signed.Certificate
 import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 
 public import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Canonical
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Decision

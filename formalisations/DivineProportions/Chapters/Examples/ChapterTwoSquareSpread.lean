@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Squares.Certificate.List
 public import Purelib.Geometry.Trigonometry.SpreadNumber.Certificate.List
 public import Purelib.Algebra.Field.Finite.Eleven
@@ -9,8 +8,6 @@ public import Purelib.Algebra.Field.Finite.Thirteen
 public import Purelib.Algebra.Field.Finite.Three
 
 public import Purelib.Algebra.Field.Finite.Five
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.GroupWithZero.Nat
 
 open Purelib.Geometry.Trigonometry.SpreadNumber
 open Purelib.Algebra.Squares

@@ -8,7 +8,6 @@ import Purelib.RationalFunctions.Curve.Basic
 public import Purelib.RootIsolation.Curve.Event.Partition.Leaf
 import Purelib.RootIsolation.Curve.Event.Partition.Resolution
 import Purelib.RootIsolation.Curve.Event.Partition.Subdivision
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.Basic
 
 section

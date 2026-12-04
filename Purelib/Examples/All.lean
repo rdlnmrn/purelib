@@ -1,8 +1,4 @@
 module
-import Purelib.Examples.Approximation.Rational.Algebraic.SquareThree.OneSided
-import Purelib.Examples.Approximation.Rational.Radix.FactorialPosition.WorkedExamples
-import Purelib.Examples.Measure.Probability.Classification.FirstArrival.WorkedExamples
-import Purelib.Examples.Measure.Probability.Classification.SquareTwo.WorkedExamples
 
 public import Purelib.Examples.Geometry.Rotations.Reflections
 public import Purelib.Examples.Geometry.Rotations.Caps
@@ -17,8 +13,14 @@ public import Purelib.Examples.Riemann.Periods.PolynomialObservations
 public import Purelib.Examples.Integration.Algebraic.SquareFactor.PolynomialObservations
 public import Purelib.Examples.Curves.Hyperelliptic.Meshes.PuncturedGrid.ReadingRoutes
 public import Purelib.Examples.Riemann.RootContinuation.RootRegions
+public import Purelib.Examples.LinearAlgebra.SpectralFlow
+public import Purelib.Examples.LinearAlgebra.SpectralFlow.Branches
+public import Purelib.Examples.Transcendence
+public import Purelib.Examples.Topology.Chern.QiWuZhang
+public import Purelib.Examples.Topology.Chern.MultiBand
+public import Purelib.Examples.Geometry.Poncelet.WorkedExamples
 
-@[expose] public section
+public section
 
 /-!
 # All optional Purelib examples

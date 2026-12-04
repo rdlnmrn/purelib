@@ -2,14 +2,11 @@ module
 
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Fin
-import Purelib.Data.Nat.Order
 
 public import Purelib.Data.Fin.Bijection.Basic
 -- The exposed selected-preimage builder retains the original search acceptance certificate.
 public import Purelib.Data.List.Search
 import Purelib.Data.Fin.Cardinality
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Tactic.Simproc.ExistsAndEq
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section

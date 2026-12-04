@@ -1,14 +1,17 @@
 module
 
 public import Purelib.Integration.Exponential.Real.Paired.Frontier
+public import Purelib.Integration.Exponential.Real.Observation.Progress
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-!
 # Paired observations through saved exponential integration
 
-The original real numerical integration executes first and retains its complete
-ordered execution. The actual returned frontier is then observed with a retained
-paired bank. The resulting Gaussian trace records both stages in execution order.
+The finite real numerical traversal executes first and retains its complete
+ordered execution. Its returned frontier is then observed with a retained
+paired bank. A numerical stop retains the actual fresh or common stage;
+a paired stop retains the returned frontier's completed and pending occurrences.
 -/
 
 public section
@@ -23,97 +26,68 @@ open Purelib.Integration.NumericalFrontier
 open Purelib.Integration.NumericalFrontier.Continuous
 open Purelib.Integration.NumericalFrontier.Continuous.Observation
 
-/-- The exact original numerical execution of a saved exponential integration request. -/
+/-- The complete finite numerical execution of a saved exponential integration request. -/
 abbrev Execution (state : Real.integrationProcess.State) (request : AccuracyRequest) :=
-  let prepared := Preparation.prepare Horner.Real.modulus request
-  let producer := NumericalFrontier.Continuous.producer Horner.Real.modulus
-  let bank := Producer.effectiveBank state.1 (producer.retainedReadings state.2)
-  Basic.Execution (Continuation.Query prepared) (Continuation.Reply prepared bank request)
-    (Except (Continuation.Failure prepared) Real.integrationProcess.State)
+  Basic.Execution (Continuation.Query (Progress.prepared state request))
+    (Continuation.Reply (Progress.prepared state request) (Progress.bank state) request)
+    Real.integrationProcess.State
 
 set_option genInjectivity false in
-/-- The original real numerical execution and its paired frontier observation or typed failure. -/
-inductive Result (state : Real.integrationProcess.State) (request : AccuracyRequest) where
-  /-- The original numerical integration failed before producing a frontier. -/
-  | numerical (execution : Execution state request)
-      (invalid : Continuation.Failure (Preparation.prepare Horner.Real.modulus request))
-      (same : execution.value = .error invalid)
-  /-- The paired observation retains the actual returned integration state and all finite progress. -/
-  | paired (execution : Execution state request) (next : Real.integrationProcess.State)
-      (same : execution.value = .ok next) (progress : Frontier.Progress next.1)
+/-- The returned numerical execution and paired progress on that exact frontier. -/
+structure Result (state : Real.integrationProcess.State) (request : AccuracyRequest) where
+  /-- The actual returned state and ordered original numerical question/reply occurrences. -/
+  execution : Execution state request
+  /-- The paired observations, saved states and pending work for the returned frontier. -/
+  progress : Frontier.Progress execution.value.1
 
 constructive_injectivity Result
 
-/-- Continue the original numerical integration and pair its actual returned frontier.
+/-- Continue the finite numerical history and pair its actual returned frontier.
 
-The returned numerical execution contains its original ordered point replies.
-The paired progress retains the same frontier's original occurrences, saved
-states and bank, including a typed failure and pending work when interrupted. -/
+A stopped numerical traversal returns its actual saved banks, completed prefix
+and pending fresh or common work. A completed traversal retains its ordered
+numerical replies; pairing retains the same frontier's saved observations,
+typed failure and pending occurrences without repeating numerical requests. -/
 @[expose] def observe (state : Real.integrationProcess.State) (request imaginary : AccuracyRequest)
-    (bank : List Frontier.Saved) : Program Query Reply (Except Failure (Result state request)) :=
-  (history state request).bind fun result => match result with
-    | .error invalid => .pure (.error invalid)
-    | .ok execution => match same : execution.value with
-      | .error invalid => .pure (.ok (.numerical execution invalid same))
-      | .ok next => (Frontier.observeFrontier next.1 imaginary bank).map fun progress =>
-          .ok (.paired execution next same progress)
+    (bank : List Frontier.Saved) :
+    Protocol Query Reply (Except (Progress.FiniteHistoryStop state request Failure) (Result state request)) :=
+  (Progress.finiteHistoryWith (fun question => (Protocol.query question).map Except.ok) id state request).bind
+    fun result => match result with
+    | .error stopped => .pure (.error stopped)
+    | .ok execution => (Frontier.observeFrontier execution.value.1 imaginary bank).map fun progress =>
+        .ok ⟨execution, progress⟩
 
-/-- Exact replay returns the same original integration execution and paired progress. -/
+/-- Exact replay returns the same stopped numerical work or completed paired progress. -/
 theorem replay (state : Real.integrationProcess.State) (request imaginary : AccuracyRequest)
     (bank : List Frontier.Saved) (oracle : Query → Reply) :
-    let program := observe state request imaginary bank
-    program.protocol.replayExact (program.protocol.run oracle).trace = .ok (program.protocol.run oracle).value :=
-  (observe state request imaginary bank).protocol.replayExact_run oracle
+    let protocol := observe state request imaginary bank
+    protocol.replayExact (protocol.run oracle).trace = .ok (protocol.run oracle).value :=
+  (observe state request imaginary bank).replayExact_run oracle
 
-/-- Original tagged Gaussian replies return the original saved numerical state and a completed paired frontier. -/
+/-- Original tagged replies return the requested numerical state, its ordered replies and a completed paired frontier.
+
+The numerical trace follows the actual fresh mesh and common refinement with
+their original cached banks. Pairing completes every returned frontier occurrence
+in order and meets the imaginary request at each retained paired point. -/
 theorem observe_original_finished (state : Real.integrationProcess.State) (request imaginary : AccuracyRequest)
     (bank : List Frontier.Saved) :
-    let prepared := Preparation.prepare Horner.Real.modulus request
-    let producer := NumericalFrontier.Continuous.producer Horner.Real.modulus
-    let effective := Producer.effectiveBank state.1 (producer.retainedReadings state.2)
-    let canonical := (Continuation.historyComputation Horner.Real.modulus state request).protocol.run
-      (Continuation.originalReplyAll prepared effective request)
-    ∃ execution next same progress,
-      ((observe state request imaginary bank).protocol.run original).value =
-        .ok (.paired execution next same progress) ∧
-      execution = canonical ∧
-      next = Real.integrationProcess.request state request.tolerance request.positive ∧
+    ∃ (execution : Execution state request) (progress : Frontier.Progress execution.value.1),
+      ((observe state request imaginary bank).run original).value = .ok ⟨execution, progress⟩ ∧
+      execution.value = Real.integrationProcess.request state request.tolerance request.positive ∧
+      Progress.OriginalHistoryTrace (fun question => (Protocol.query question).map Except.ok) id
+        state request original execution.trace ∧
       progress.pending = [] ∧ progress.failure = none ∧
-      progress.completed.map (fun entry => entry.occurrence) = Frontier.occurrences next.1 ∧
+      progress.completed.map (fun entry => entry.occurrence) = Frontier.occurrences execution.value.1 ∧
       (∀ entry ∈ progress.completed, entry.state.paired.imaginary.interval.width < imaginary.tolerance) := by
-  let producer := NumericalFrontier.Continuous.producer Horner.Real.modulus
-  let prepared := Preparation.prepare Horner.Real.modulus request
-  let cached := producer.retainedReadings state.2
-  let effective := Producer.effectiveBank state.1 cached
-  let execution : Execution state request :=
-    (Continuation.historyComputation Horner.Real.modulus state request).protocol.run
-      (Continuation.originalReplyAll prepared effective request)
-  let next := Real.integrationProcess.request state request.tolerance request.positive
-  have same : execution.value = .ok next :=
-    Continuation.historyComputation_original Horner.Real.modulus state request
-  let progress := ((Frontier.observeFrontier next.1 imaginary bank).protocol.run original).value
-  have finished := Frontier.observeFrontier_original_finished next.1 imaginary bank
-  have ordered := Frontier.observeFrontier_original_order next.1 imaginary bank
-  have accurate := Frontier.observeFrontier_original_accurate next.1 imaginary bank
-  refine ⟨execution, next, same, progress, ?_, rfl, rfl, finished.1, finished.2, ordered, accurate⟩
+  obtain ⟨execution, returned, value, trace⟩ := Progress.finiteHistoryWith_original_trace
+    (fun question => (Protocol.query question).map Except.ok) id state request original (fun _ => rfl)
+  let progress := ((Frontier.observeFrontier execution.value.1 imaginary bank).run original).value
+  have finished := Frontier.observeFrontier_original_finished execution.value.1 imaginary bank
+  have ordered := Frontier.observeFrontier_original_order execution.value.1 imaginary bank
+  have accurate := Frontier.observeFrontier_original_accurate execution.value.1 imaginary bank
+  refine ⟨execution, progress, ?_, value, trace, finished.1, finished.2, ordered, accurate⟩
   unfold observe
-  rw [Program.bind_execution, Protocol.bind_run_value, Real.Observation.history_original]
-  change (((match same : execution.value with
-    | .error invalid => (Program.pure (.ok (.numerical execution invalid same)) :
-        Program Query Reply (Except Failure (Result state request)))
-    | .ok returned => (Frontier.observeFrontier returned.1 imaginary bank).map fun progress =>
-        .ok (.paired execution returned same progress)).protocol.run original).value) = _
-  revert same
-  cases execution with
-  | mk value trace =>
-      cases value with
-      | error invalid =>
-          intro same
-          cases same
-      | ok returned =>
-          intro same
-          cases same
-          rw [Program.map_execution, Protocol.map_run_value]
+  rw [Protocol.bind_run_value, returned, Protocol.map_run_value]
 
 end Purelib.Integration.Exponential.Real.Paired.History
 

@@ -7,7 +7,6 @@ public import Purelib.Approximation.Gaussian.Exponential.Horner.Name
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sequence
 import Purelib.Data.CCL.Transducer.Machine.Advance
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

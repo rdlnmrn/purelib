@@ -7,7 +7,7 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Topology.Grid.Signs
 public import Purelib.Riemann.Readings.RectangularPointReadings
 
-@[expose] public section
+public section
 
 /-! Compare a cached point owner with any containing cell of the same bank. -/
 namespace Purelib.Riemann.Readings.RectangularPointOwnerBounds

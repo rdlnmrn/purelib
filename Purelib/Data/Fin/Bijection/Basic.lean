@@ -1,6 +1,5 @@
 module
 
-import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section

@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Integration.Path.IncrementArea
@@ -167,12 +166,12 @@ theorem join_radial_close (first : ChartAreaRequest.AreaRequest.Evaluation chart
   have leftValue : first.vertices.last.chartValue = capSample.primitive.value.eval first.vertices.last.root.coordinate
     := by
     have value := first.vertices.last.chart_eq
-    rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+    rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
     exact value
   have rightValue : last.vertices.first.chartValue = capSample.primitive.value.eval last.vertices.first.root.coordinate
     := by
     have value := last.vertices.first.chart_eq
-    rewrite [branch, if_neg (by decide : ¬ (1 : Nat) = 0)] at value
+    rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
     exact value
   rw [leftValue, rightValue]
   exact close

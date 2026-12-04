@@ -1,6 +1,6 @@
 --- a/Lean/Meta/CongrTheorems.lean
 +++ b/Lean/Meta/CongrTheorems.lean
-@@ -464,14 +464,15 @@
+@@ -467,14 +467,15 @@
      return none
  
  /--

@@ -16,9 +16,7 @@ public import Purelib.RootIsolation.Curve.Chart.Classification
 import Purelib.RootIsolation.Curve.Chart.Nondegenerate
 import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Basic

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Approximation.Rational.Contraction
+public import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -89,7 +89,7 @@ public theorem eventLeafWidth_pos
 The natural depth is obtained from the original interval width and the coefficient-derived positive threshold. -/
 @[expose] public def eventDepth
     (numerator denominator : CoordinatePolynomial) (root : Interval.Proper.Cell) : Nat :=
-  Approximation.Rational.Contraction.geometricDepth (Bounds.width root.interval)
+  Data.Rat.Geometric.Depth.geometricDepth (Bounds.width root.interval)
     (eventLeafWidth numerator denominator root / 2)
 
 /-- Build the finite safe subdivision at the computed event-resolution depth.
@@ -136,7 +136,7 @@ public theorem eventSubdivision_leaf_width_lt
     simpa only [leafWidth] using
       eventLeafWidth_pos numerator denominator root
   have geometric :=
-    Approximation.Rational.Contraction.geometricDepth_sufficient
+    Data.Rat.Geometric.Depth.geometricDepth_sufficient
       (width := (Bounds.width root.interval)) (epsilon := leafWidth / 2)
       (Bounds.width_nonneg root.interval)
       (Fraction.Order.Field.div_pos_direct leafWidthPositive

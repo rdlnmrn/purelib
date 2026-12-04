@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.PreparedObservationCoercivity

@@ -53,19 +53,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite measure bounds for projectively rescaled CCL prefixes
-
-The integral CCL encoder retains arbitrary nonzero homogeneous rescalings at
-intermediate decoding stages.  Its certificates therefore use
-`ProjectiveRealizes`, rather than the canonical-tail `Realizes` relation used
-by the original prefix profile.  This module gives those exact encoder-facing
-certificates the same finite observation and rational-enclosure interface.
-
-No projective normalization, representative choice, completed point, or
-infinite continuation is introduced.
--/
-
 namespace Purelib.Data.CCL.Encoding.Cylinder
 
 /-! ## Heterogeneous finite families of encoder-facing certificates -/
@@ -90,20 +77,7 @@ end Purelib.Data.CCL.Encoding.Cylinder
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite measure certificates emitted by the executable CCL encoder
-
-This module is the concrete bridge from `Purelib.CCL.Encoding.Encoder.encodeBlocks` to the
-projectively rescaled prefix-measure facade.  It packages each finite encoder
-result as an inhabited rational enclosure and lifts a finite input table to a
-finite expectation enclosure.
-
-The reconstructed affine input is used only through the encoder's explicit
-finite projective-equivalence proof.  No quotient representative is chosen.
--/
 
 namespace Purelib.Data.CCL.Encoding.Cylinder
 
@@ -130,7 +104,5 @@ theorem encodedProjectivePrefixCertificate_reconstruct
         |>.Equivalent (Line.Proj.affine fraction.value) :=
   Encoder.Blocks.encodeBlocks_reconstruct fraction numeratorNonzero
 end Purelib.Data.CCL.Encoding.Cylinder
-
-end
 
 end

@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Measure.Content.Density.Transport
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
@@ -121,9 +120,9 @@ def absoluteContinuityModulus {α : Type}
   request_positive epsilon positive := by
     by_cases maximumZero :
         source.essentialMaximumMagnitude witness.density = 0
-    · rewrite [if_pos maximumZero]
+    · rewrite [ite_eq_left maximumZero]
       exact positive
-    · rewrite [if_neg maximumZero]
+    · rewrite [ite_eq_right maximumZero]
       have maximumPositive :
           0 < source.essentialMaximumMagnitude witness.density :=
         lt_of_le_of_ne
@@ -143,7 +142,7 @@ def absoluteContinuityModulus {α : Type}
           (Ne.symm maximumZero)
       have sourceSmall : source.measure event <
           epsilon / source.essentialMaximumMagnitude witness.density := by
-        rewrite [if_neg maximumZero] at small
+        rewrite [ite_eq_right maximumZero] at small
         exact small
       have scaled :=
         Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct

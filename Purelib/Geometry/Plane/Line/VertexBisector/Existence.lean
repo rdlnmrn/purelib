@@ -10,7 +10,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 
 open Purelib
 
@@ -25,7 +24,7 @@ open Purelib.Geometry.Plane.Line.Spread
 open Purelib.Geometry.Plane.Line.VertexBisector
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §6.9: vertex bisectors

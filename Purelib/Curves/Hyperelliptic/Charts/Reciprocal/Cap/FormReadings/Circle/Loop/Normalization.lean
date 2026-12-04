@@ -99,7 +99,7 @@ abbrev candidate :=
       (parameterOrder curve))).mul circuit.channel)
 
 /-- The original logarithmic request pays both operand errors below the strict normalization margin. -/
-def operandTarget (target : Fraction.Rational) : Fraction.Rational :=
+@[expose] def operandTarget (target : Fraction.Rational) : Fraction.Rational :=
   SampleEquivalence.quotientComparisonTarget (candidate (origin := origin) (circuit := circuit) parameterCached)
     normalizer.val.denominator
     normalizer.val.apart normalizer.val.apart (SmallWidth.shrinkingWidth 2 target / 4)
@@ -133,7 +133,7 @@ relate the actual numerator to its retained denominator product. Original
 guarded quotient cancellation then gives the stated channel identity;
 no exact value for the integral or independent preparation is assumed.
 -/
-def candidate_quotient_equivalent :
+@[expose] def candidate_quotient_equivalent :
     Equivalence.NamedEquivalent
       (normalizer.val.quotient (candidate (origin := origin) (circuit := circuit) parameterCached)).name
       (coefficientChannel (origin := origin) parameterCached.table).name := by
@@ -158,7 +158,7 @@ The original odd-pivot theorem consumes the supplied complete table.
 Its scalar equality transports the same origin reciprocal product, and
 original multiplication by zero gives the operational identity.
 -/
-def coefficientChannel_odd
+@[expose] def coefficientChannel_odd
     (table : { value : CoefficientPolynomial // value = parameterPolynomial retained })
     (ramified : HyperellipticReciprocal.originOrder curve = 1) :
     Equivalence.NamedEquivalent (coefficientChannel (origin := origin) table).name
@@ -178,7 +178,7 @@ the scalar; transport retains the actual origin reciprocal and scale.
 This is an operational coefficient-channel identity, before construction
 of an intrinsic physical residue channel.
 -/
-def coefficientChannel_even
+@[expose] def coefficientChannel_even
     (table : { value : CoefficientPolynomial // value = parameterPolynomial retained })
     (unramified : HyperellipticReciprocal.originOrder curve = 0) :
     Equivalence.NamedEquivalent (coefficientChannel (origin := origin) table).name
@@ -210,7 +210,7 @@ sampler bridges pay the output starts and strict tolerance independently
 of the radius payment; no completed integral or algebraic winding value
 replaces the actual guarded normalizer.
 -/
-def compare (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+@[expose] def compare (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2
@@ -257,7 +257,7 @@ second uses original guarded cancellation of that same retained integral.
 The coefficient channel is identified by this operational estimate rather
 than substituted for the actual normalized loop programme.
 -/
-def compareCoefficient (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+@[expose] def compareCoefficient (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2 (operandTarget (origin := origin) (circuit := circuit) parameterCached normalizer

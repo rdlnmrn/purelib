@@ -26,7 +26,7 @@ completed line is needed.  The construction also gives an explicit uniform
 absolute-continuity bound for restricted integrals.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

@@ -1,18 +1,15 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
 public import Purelib.Geometry.Circles.Unit.Basic
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Gaussian
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -23,7 +20,7 @@ open Purelib.Curves.Plane (Conic)
 open Purelib.Geometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercise 16.8: rational polar form

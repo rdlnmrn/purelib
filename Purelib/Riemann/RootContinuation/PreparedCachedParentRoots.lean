@@ -19,7 +19,6 @@ public import Purelib.Riemann.Topology.PreparedBankRootChains
 public import Purelib.Riemann.Paths.PreparedPathParentCaches
 public import Purelib.Data.List.DependentProduct
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
@@ -336,6 +335,11 @@ private theorem tracedConsPrefixes (curve : HyperellipticCurve genus) (different
   rewrite [CenteredPathChain.dataOfCompleteSegment_parents, PreparedSegmentParentBanks.parents_castOwner]
   exact appendPrefixes first.trace.get rest.trace.get firstPrefixes restPrefixes
 
+section
+
+-- Keep the original segment budget folded while checking the retained trace.
+attribute [local irreducible] PreparedPathPrimitiveCover.PreparedClearPathModels.PrimitiveTraceBudget.build
+
 /-- The original covered-path producer retains the actual centered parent-owner sequence in its supplied trace. -/
 private theorem buildPrefixes (curve : HyperellipticCurve genus) (differential : Differential genus)
     (sheet : Fin 2) {ambient : Geometry.Rational.Box} :
@@ -356,6 +360,8 @@ private theorem buildPrefixes (curve : HyperellipticCurve genus) (differential :
       apply tracedConsPrefixes curve differential sheet
       · exact ofPreparedPrefixes curve differential sheet _ _ _ _ _ _ _
       · exact buildPrefixes curve differential sheet tail within.tail _
+
+end
 
 end Prefix
 

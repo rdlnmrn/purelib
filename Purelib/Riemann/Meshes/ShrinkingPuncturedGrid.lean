@@ -26,7 +26,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces

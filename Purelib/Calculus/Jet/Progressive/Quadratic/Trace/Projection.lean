@@ -3,10 +3,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -49,13 +50,13 @@ def projectionApproximation {increment : Nat →
     (trace : Trace increment) (sample : Nat → Canonical)
     (later_close : ∀ {earlier later : Nat}, earlier ≤ later →
       Canonical.normSq (sample later - sample earlier) ≤
-        Basic.quarterRadius trace.errorScale earlier)
+        quarterRadius trace.errorScale earlier)
     (bounded : ∀ index, Canonical.normSq (sample index) ≤ trace.centerBound) :
     ApproximationData where
   sample := sample
-  radiusSq := Basic.quarterRadius trace.errorScale
+  radiusSq := quarterRadius trace.errorScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       trace.errorScale_nonneg
   later_close := by
     intro earlier later order
@@ -177,7 +178,7 @@ theorem requestIndex_accurate {increment : Nat →
   Canonical}
     (trace : Trace increment) (current : Nat) {target : Rat.Fraction.Rational}
     (positive : 0 < target) :
-    Basic.quarterRadius trace.errorScale
+    quarterRadius trace.errorScale
       (trace.requestIndex current target) < target :=
   Search.firstQuarterBelow_accurate
     trace.errorScale trace.errorScale_nonneg current target positive

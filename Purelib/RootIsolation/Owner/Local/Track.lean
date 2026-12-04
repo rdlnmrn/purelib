@@ -10,9 +10,7 @@ public import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.Tactic.Ring
 public import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Geometry.Rational

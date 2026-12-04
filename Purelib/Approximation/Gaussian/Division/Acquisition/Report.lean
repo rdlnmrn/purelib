@@ -16,14 +16,11 @@ public import Purelib.Approximation.Gaussian.Division.Bounded.Certificate
 import Purelib.Approximation.Gaussian.Division.Partial.ZeroObstruction
 public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Init.Core
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

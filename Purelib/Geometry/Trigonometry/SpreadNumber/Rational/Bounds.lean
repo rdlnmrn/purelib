@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Trigonometry.Spread.Number.Basic
 public import Purelib.Geometry.Trigonometry.SpreadNumber.Square
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -43,7 +42,7 @@ the forms `4l+1` and `4l+3` are finite natural-number calculations; no finite
 cardinal, carrier enumeration, or selected square root is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Trigonometry.SpreadNumber.Rational.Bounds
 

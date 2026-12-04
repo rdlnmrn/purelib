@@ -6,7 +6,6 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Data

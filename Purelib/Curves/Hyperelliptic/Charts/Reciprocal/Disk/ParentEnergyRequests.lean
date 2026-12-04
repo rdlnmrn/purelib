@@ -24,7 +24,6 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEnergyJoins
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentChartRequests
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic

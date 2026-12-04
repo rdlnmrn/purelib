@@ -10,7 +10,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Init.Core
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic (FoldPreparations)

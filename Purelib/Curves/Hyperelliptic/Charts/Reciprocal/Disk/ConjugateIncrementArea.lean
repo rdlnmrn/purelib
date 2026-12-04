@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -20,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedIncrementArea
@@ -39,6 +38,7 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 open Purelib.Curves
@@ -109,7 +109,7 @@ theorem Evaluation.SharedPair.conjugate_interval_area_bound (shared :
       otherSample source otherSource depth) (member : entry ∈ evaluated.entries) (fine : Nat) :
     shared.ConjugateIntervalAreaBound entry fine := open Purelib.Approximation in open Purelib.Data.Rat in by
   have errorNonnegative : 0 ≤ entry.incrementError :=
-    (Rational.Geometric.Basic.quarterRadius_nonneg
+    (quarterRadius_nonneg
       (RegularComparison.Data.regularScale_nonnegative entry.plan.first)
       stage).trans (Fraction.Order.Basic.le_max_left ..)
   have slopeNonnegative : 0 ≤ entry.incrementSlope :=
@@ -119,11 +119,11 @@ theorem Evaluation.SharedPair.conjugate_interval_area_bound (shared :
     (Fraction.Order.Basic.le_max_left ..)
   have sourceSecond : otherData.sourceSlope ≤ entry.incrementSlope := (Fraction.Order.Basic.le_max_right ..).trans
     (Fraction.Order.Basic.le_max_left ..)
-  have capFirst : 2 * (data.sourceSlope + Rational.Geometric.Basic.quarterRadius
+  have capFirst : 2 * (data.sourceSlope + quarterRadius
     (RegularComparison.Data.regularScale entry.plan.first) stage) ≤
     entry.incrementSlope :=
     (Fraction.Order.Basic.le_max_left ..).trans (Fraction.Order.Basic.le_max_right ..)
-  have capSecond : 2 * (otherData.sourceSlope + Rational.Geometric.Basic.quarterRadius
+  have capSecond : 2 * (otherData.sourceSlope + quarterRadius
     (RegularComparison.Data.regularScale entry.plan.second) stage) ≤
     entry.incrementSlope :=
     (Fraction.Order.Basic.le_max_right ..).trans (Fraction.Order.Basic.le_max_right ..)
@@ -168,10 +168,10 @@ theorem Evaluation.SharedPair.conjugate_interval_area_bound (shared :
     obtain ⟨left, right⟩ := estimates
     have rearrange (a b c d : Gaussian.Basic.Canonical) : (b - a) - (d - c) = (b - d) - (a - c) := by ring1
     rw [rearrange] at left right
-    have firstError : Rational.Geometric.Basic.quarterRadius
+    have firstError : quarterRadius
       (RegularComparison.Data.regularScale entry.plan.first) stage ≤
       entry.incrementError := Fraction.Order.Basic.le_max_left ..
-    have secondError : Rational.Geometric.Basic.quarterRadius
+    have secondError : quarterRadius
       (RegularComparison.Data.regularScale entry.plan.second) stage ≤
       entry.incrementError := Fraction.Order.Basic.le_max_right ..
     rw [Gaussian.Norm.Basic.normSq_eq_canonical] at left right

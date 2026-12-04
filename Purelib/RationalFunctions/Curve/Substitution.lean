@@ -10,6 +10,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Components
+public import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition
 public import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.RationalFunctions.Curve.Basic
 import Purelib.Tactic.Ring
@@ -300,6 +301,59 @@ theorem cleared_pair_zero_iff
         Components.eval_realPart, clearedZero, Gaussian.Basic.zero_re]
     · rw [clearedImag,
         Components.eval_imagPart, clearedZero, Gaussian.Basic.zero_im]
+
+namespace RationalCurve
+
+/-- Precompose both original curve polynomials with the same retained Gaussian polynomial parameter map.
+
+Both substituted tables are computed once in the existing curve owner. The
+original source polynomials and the actual parameter map determine those
+tables; mapped rational parameters and denominator domains remain explicit
+premises of their readback laws.
+-/
+@[expose] def precompose (curve : RationalCurve) (map : Basic.CanonicalCoefficients.CoefficientPolynomial) :
+    RationalCurve :=
+  let numerator := Substitution.Composition.compose curve.numerator map
+  let denominator := Substitution.Composition.compose curve.denominator map
+  ⟨numerator, denominator⟩
+
+/-- Read the same original numerator at the actual mapped rational parameter. -/
+theorem numeratorAt_precompose (curve : RationalCurve) (map : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (time mappedTime : Rat.Fraction.Rational)
+    (mapped : map.eval (Gaussian.Cast.Path.ofCoordinate time) = Gaussian.Cast.Path.ofCoordinate mappedTime) :
+    (curve.precompose map).numeratorAt time = curve.numeratorAt mappedTime := by
+  dsimp only [precompose, numeratorAt]
+  rewrite [Substitution.Composition.eval_compose, mapped]
+  rfl
+
+/-- Read the same original denominator at the same actual mapped rational parameter. -/
+theorem denominatorAt_precompose (curve : RationalCurve) (map : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (time mappedTime : Rat.Fraction.Rational)
+    (mapped : map.eval (Gaussian.Cast.Path.ofCoordinate time) = Gaussian.Cast.Path.ofCoordinate mappedTime) :
+    (curve.precompose map).denominatorAt time = curve.denominatorAt mappedTime := by
+  dsimp only [precompose, denominatorAt]
+  rewrite [Substitution.Composition.eval_compose, mapped]
+  rfl
+
+/-- Actual polynomial precomposition adopts the original denominator domain at the actual mapped parameter. -/
+theorem denominatorAt_precompose_ne (curve : RationalCurve) (map : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (time mappedTime : Rat.Fraction.Rational)
+    (mapped : map.eval (Gaussian.Cast.Path.ofCoordinate time) = Gaussian.Cast.Path.ofCoordinate mappedTime)
+    (defined : curve.denominatorAt mappedTime ≠ 0) : (curve.precompose map).denominatorAt time ≠ 0 := by
+  rewrite [curve.denominatorAt_precompose map time mappedTime mapped]
+  exact defined
+
+/-- Actual polynomial precomposition reads the original quotient curve at the same mapped rational parameter. -/
+theorem point_precompose (curve : RationalCurve) (map : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (time mappedTime : Rat.Fraction.Rational)
+    (mapped : map.eval (Gaussian.Cast.Path.ofCoordinate time) = Gaussian.Cast.Path.ofCoordinate mappedTime) :
+    (curve.precompose map).point time = curve.point mappedTime := by
+  dsimp only [point]
+  rewrite [curve.numeratorAt_precompose map time mappedTime mapped,
+    curve.denominatorAt_precompose map time mappedTime mapped]
+  rfl
+
+end RationalCurve
 
 end Purelib.RationalFunctions.Curve
 

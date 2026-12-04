@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Flatten
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
@@ -289,12 +288,12 @@ triangle's orientation. -/
     rw [Data.Vector.Basic.vectorOfFn_apply]
     change (if inside : index.val < lifted.vertices.count then lifted.vertices.coordinate ⟨index.val, inside⟩ else 0) =
       _
-    rw [dif_pos index.isLt]
+    rw [dite_eq_left index.isLt]
   have sourceApexEq (index : Fin attached.words.length) : sourceCoordinates (CapAttachment.apex index) = 0 := by
     rw [Data.Vector.Basic.vectorOfFn_apply]
     change (if inside : lifted.vertices.count + index.val < lifted.vertices.count then
       lifted.vertices.coordinate ⟨lifted.vertices.count + index.val, inside⟩ else 0) = 0
-    rw [dif_neg (Nat.not_lt.mpr (Nat.le_add_right _ _))]
+    rw [dite_eq_right (Nat.not_lt.mpr (Nat.le_add_right _ _))]
   have sourceValid : ∀ triangle ∈ attached.caps,
       ((Cuts.Ambient curve).Contains (sourceCoordinates triangle.second) ∧
         (Cuts.Ambient curve).Contains (sourceCoordinates triangle.third) ∧

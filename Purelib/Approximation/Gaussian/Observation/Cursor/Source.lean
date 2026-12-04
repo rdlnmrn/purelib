@@ -392,7 +392,7 @@ def request {initial : Machine.Snapshot} {origin : State initial} (recording : R
             exact result.next.history.currentMember }
 
 /-- Recall one original numerical occurrence without advancing its source, changing its path or rereading its reply. -/
-def recall {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin)
+def «recall» {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin)
     (occurrence : Occurrence origin) (member : occurrence ∈ recording.occurrences) : Recording origin :=
   { current := recording.current
     path := recording.path

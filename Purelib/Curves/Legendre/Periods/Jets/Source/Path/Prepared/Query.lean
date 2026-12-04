@@ -109,7 +109,7 @@ private theorem packaged_sampleAt_zero (inside : (0 : Rational) ≤ 0 ∧ (0 : R
     prepared.sampleAt 0 inside =
       ContinuedNeighborhood.Point.castPoint parent.edge.point_zero prepared.firstSample := by
   unfold sampleAt
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- Sampling parameter zero reuses the SAME complete physical first Point. -/
@@ -123,7 +123,7 @@ private theorem packaged_sampleAt_one (inside : (0 : Rational) ≤ 1 ∧ (1 : Ra
     prepared.sampleAt 1 inside =
       ContinuedNeighborhood.Point.castPoint parent.edge.point_one prepared.lastSample := by
   unfold sampleAt
-  rewrite [dif_neg (by decide +kernel : (1 : Rational) ≠ 0), dif_pos rfl]
+  rewrite [dite_eq_right (by decide +kernel : (1 : Rational) ≠ 0), dite_eq_left rfl]
   rfl
 
 /-- Sampling parameter one reuses the SAME complete physical last Point. -/
@@ -139,7 +139,7 @@ private theorem packaged_sampleAt_strict {fraction : Rational} (inside : 0 ≤ f
       ContinuedNeighborhood.Point.acquire (patch.neighborhood count) (parent.edge.point fraction)
         (sample_inside (frame := frame) (basis := basis) (parent := parent) (covered := covered) inside) := by
   unfold sampleAt
-  rewrite [dif_neg notZero, dif_neg notOne]
+  rewrite [dite_eq_right notZero, dite_eq_right notOne]
   rfl
 
 /-- Every nonendpoint parameter executes the SAME one-time Point factory, without a new clearance premise. -/

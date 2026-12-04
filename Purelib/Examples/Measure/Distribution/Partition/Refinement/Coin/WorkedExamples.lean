@@ -1,8 +1,7 @@
 module
 import Purelib.Data.List.Membership
-public import Purelib.Examples.Measure.Distribution.Partition.Positive.Coin.Basic
+public import Purelib.Examples.Measure.Distribution.Partition.Positive.Coin
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Measure.Distribution.Partition.Refinement
 import Purelib.Examples.Measure.Distribution.Coin.Basic
 import Purelib.Measure.Distribution.Basic

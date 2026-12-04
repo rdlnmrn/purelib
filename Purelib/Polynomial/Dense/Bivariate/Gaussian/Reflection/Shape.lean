@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
 import Purelib.Polynomial.Dense.Leading
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Bivariate.Basic

@@ -10,9 +10,7 @@ public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Chebyshev
 
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Algebra.Field.Cancellation
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Prime.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
@@ -93,15 +91,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Exercise 8.11
-
-This module proves the book's finite prime-residue inner-product calculation.
-Every sum runs over the displayed natural labels `0, ..., p-1`; no ambient
-field carrier, primitive root, completed polynomial space, or infinite
-orthogonality argument is used.
--/
 
 namespace Purelib.Polynomial.Recurrence.Spread.FiniteResidue.InnerProduct
 

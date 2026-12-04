@@ -8,10 +8,11 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Tangent
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Riemann.RootContinuation.FixedRootBoxPath
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid cached cubic and fifth-power scalar coefficient comparisons
 
 The actual original root comparison is constructed from the retained signed
@@ -79,7 +80,7 @@ def compared (model : Cells.Model data source accuracy) (kind : Fin 2)
             (if kind.val = 0 then shared.cube else shared.fifth)) :
     {comparison : Equivalence.Observation.Comparison model.rootReading shared.rootReading target //
       let floor := Cells.Model.comparisonFloor source patch
-      let error := 2 * (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale depth +
+      let error := 2 * (quarterRadius patch.inverseErrorScale depth +
         (floor⁻¹ * floor⁻¹) * comparison.bound)
       let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
       model.primitiveResidual coefficient ≤
@@ -135,7 +136,7 @@ example (model : Cells.Model data source accuracy) (pairs : differential.denomin
       normSq ((differential.scale * differential.numerator.eval
         (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base) *
           Tangent.baseVelocity site parameter 2 quarter span.lower) *
-        (2 * (Rational.Geometric.Basic.quarterRadius patch.inverseErrorScale depth +
+        (2 * (quarterRadius patch.inverseErrorScale depth +
           (floor⁻¹ * floor⁻¹) * comparison.bound)) := by
   have actual : coefficient.eval
       (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base =

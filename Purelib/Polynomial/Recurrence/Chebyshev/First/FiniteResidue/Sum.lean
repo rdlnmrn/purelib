@@ -9,7 +9,6 @@ import Purelib.Polynomial.Recurrence.Chebyshev.First.FiniteResidue.Frobenius
 
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Prime.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
@@ -18,7 +17,7 @@ open Purelib
 open Purelib.NumberTheory
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercise 8.11

@@ -11,7 +11,10 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
+public import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Addition
+public import Purelib.Approximation.Gaussian.Name.Coherent
+public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 
 open Purelib
 
@@ -72,16 +75,16 @@ theorem exp_bitstream_and_error (input :
           (Name.expRequest input target positive).machine count) :=
   CCL.Contract.refined_bitstream_and_error (Name.expOutput input) target positive count
 
-/-- Every positive accuracy and finite bit request for the total exponential satisfies the enclosure, prefix, length and
-exact-parser contract. -/
+/-- Every positive accuracy and finite bit request for the total exponential satisfies the enclosure, monotone prefix
+extension across arbitrary ordered bit counts, exact length, and exact-parser contract. -/
 theorem exp_ccl_computable (input :
   Gaussian.Name.Basic.Named) (target : Fraction.Rational)
     (positive : 0 < target) (count : Nat) :
     ((Name.expRequest input target positive).process.ball
         (Name.expRequest input target positive).state).radiusSq < target ∧
-      (Name.expRequest input target positive).machine.emitted.IsPrefix
-        (Advance.advance
-          (Name.expRequest input target positive).machine count).emitted ∧
+      (∀ {first second : Nat}, first ≤ second →
+        (Advance.advance (Name.expRequest input target positive).machine first).emitted.IsPrefix
+          (Advance.advance (Name.expRequest input target positive).machine second).emitted) ∧
       (Advance.advance
           (Name.expRequest input target positive).machine count).emitted.length = count ∧
       Semantics.Basic.ExactCursor
@@ -89,7 +92,14 @@ theorem exp_ccl_computable (input :
         (Name.expRequest input target positive).state
         (Advance.advance
           (Name.expRequest input target positive).machine count) :=
-  exp_bitstream_and_error input target positive count
+  CCL.Contract.refined_bitstream_monotone_and_error (Name.expOutput input) target positive count
+
+/-- The CCL exponential satisfies the multiplicative addition law `exp(x) * exp(y) ≈ exp(x + y)` on coherent inputs. -/
+def exp_output_add (left right : Gaussian.Name.Coherent.CoherentNamed) :
+    Gaussian.Equivalence.NamedEquivalent
+      (Gaussian.Name.Basic.Named.mul (Name.expOutput left.name) (Name.expOutput right.name))
+      (Name.expOutput (Gaussian.Name.Coherent.CoherentNamed.add left right).name) :=
+  Progressive.Range.Addition.automaticExp_add left right
 end Purelib.Approximation.Gaussian.Exponential.CCL.Output
 
 end

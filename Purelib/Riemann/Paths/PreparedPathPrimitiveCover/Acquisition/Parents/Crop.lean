@@ -2,10 +2,10 @@ module
 
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.TraceEndpoints
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Crop
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Integration.PreparedConstantModels.Query
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual query crops on one retained paid segment's original parent occurrence
 
 The same rootTrace endpoint reindexing and original centeredIndex locate
@@ -20,7 +20,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

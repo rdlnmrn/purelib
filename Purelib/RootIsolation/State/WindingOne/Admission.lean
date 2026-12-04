@@ -11,7 +11,6 @@ import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 public import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 meta import Purelib.Elab.ConstructiveInjectivity
 

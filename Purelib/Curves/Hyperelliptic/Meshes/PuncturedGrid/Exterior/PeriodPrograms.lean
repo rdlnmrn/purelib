@@ -34,7 +34,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -298,16 +297,32 @@ theorem exteriorPrograms_indexed (lifted : Meshes.LiftedPuncturedGrid base) (sou
   genus) :
     (PeriodPrograms.exteriorPrograms lifted source).map PeriodPrograms.ExteriorProgram.indexed =
       LiftedPuncturedGrid.exteriorBoundaries lifted := by
-  cases shape : curve.degreeShape
-  all_goals
-    rewrite [PeriodPrograms.exteriorPrograms, shape]
-    dsimp only [List.map_cons, List.map_nil]
-    repeat' rewrite [ExteriorProgram.indexed_eq]
-    repeat' rewrite [ExteriorProgram.build_sheet]
-    repeat' rewrite [PeriodPrograms.exteriorWalk]
-    rewrite [LiftedPuncturedGrid.exteriorBoundaries]
-    repeat' rewrite [shape]
-    exact Eq.refl _
+  have indexed (sheet : Fin 2) :
+      (ExteriorProgram.build lifted source sheet).indexed =
+        lifted.edges.indexedEdges lifted.vertices (PeriodPrograms.exteriorWalk base) sheet :=
+    (ExteriorProgram.indexed_eq (ExteriorProgram.build lifted source sheet)).trans
+      (congrArg (lifted.edges.indexedEdges lifted.vertices (PeriodPrograms.exteriorWalk base))
+        (ExteriorProgram.build_sheet lifted source sheet))
+  cases shape : curve.degreeShape with
+  | odd equality =>
+      unfold exteriorPrograms LiftedPuncturedGrid.exteriorBoundaries
+      rewrite [shape]
+      have walk : exteriorWalk base = base.bank.exterior.append base.bank.exterior := by
+        unfold exteriorWalk
+        rewrite [shape]
+        rfl
+      exact congrArg (fun word => [word])
+        ((indexed 0).trans (congrArg (fun actual => lifted.edges.indexedEdges lifted.vertices actual 0) walk))
+  | even equality =>
+      unfold exteriorPrograms LiftedPuncturedGrid.exteriorBoundaries
+      rewrite [shape]
+      have walk : exteriorWalk base = base.bank.exterior := by
+        unfold exteriorWalk
+        rewrite [shape]
+        rfl
+      have actual (sheet : Fin 2) :=
+        (indexed sheet).trans (congrArg (fun path => lifted.edges.indexedEdges lifted.vertices path sheet) walk)
+      exact congrArg₂ (fun first last => [first, last]) (actual 0) (actual 1)
 
 /-- The retained parity-selected exterior period programs account for the exact original two-sheet exterior area.
 

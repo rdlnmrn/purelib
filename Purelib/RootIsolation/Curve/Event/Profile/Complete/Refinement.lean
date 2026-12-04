@@ -28,12 +28,10 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
 import Purelib.RootIsolation.Curve.Chart.Analysis
-import Purelib.RootIsolation.Sturm.Count.Basic
 
 open Purelib.Data.Rat.Interval (Bounds)
 open Purelib.RootIsolation.Curve.Event.Profile.Basic (SourcePersistentProfileRequestFamilyProfileEventLeafAlias)

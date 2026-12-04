@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Logarithm.Chart.Safety
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 

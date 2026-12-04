@@ -60,9 +60,9 @@ public theorem coordinateIndex_mem
   | intervals + 1, lowerBound, upperBound => by
       by_cases first : value ≤ lower + side
       · constructor
-        · simpa only [Grid.Index.coordinateIndex, if_pos first, Fin.val_zero,
+        · simpa only [Grid.Index.coordinateIndex, ite_eq_left first, Fin.val_zero,
             Nat.cast_zero, zero_mul, add_zero] using lowerBound
-        · simpa only [Grid.Index.coordinateIndex, if_pos first, Fin.val_zero,
+        · simpa only [Grid.Index.coordinateIndex, ite_eq_left first, Fin.val_zero,
             Nat.cast_zero, zero_add, Nat.cast_one, one_mul] using first
       · have nextLower : lower + side ≤ value := (lt_of_not_ge first).le
         have nextUpper : value ≤
@@ -83,7 +83,7 @@ public theorem coordinateIndex_mem
               (lower + side) +
                 ((Grid.Index.coordinateIndex (lower + side) side value intervals).val :
                   Nat) * side := by
-                rw [Grid.Index.coordinateIndex, if_neg first]
+                rw [Grid.Index.coordinateIndex, ite_eq_right first]
                 simp only [Fin.val_succ]
                 rewrite [Nat.cast_succ]
                 ring1
@@ -95,7 +95,7 @@ public theorem coordinateIndex_mem
             _ = lower +
                 (((Grid.Index.coordinateIndex lower side value (intervals + 1)).val :
                   Nat) + 1) * side := by
-                rw [Grid.Index.coordinateIndex, if_neg first]
+                rw [Grid.Index.coordinateIndex, ite_eq_right first]
                 simp only [Fin.val_succ]
                 rewrite [Nat.cast_succ]
                 ring1

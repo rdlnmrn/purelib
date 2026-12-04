@@ -4,7 +4,6 @@ public import Purelib.Curves.Hyperelliptic.Topology.BranchProfile
 import Purelib.Topology.BranchedCover
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic

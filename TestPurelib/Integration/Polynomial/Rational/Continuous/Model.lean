@@ -53,43 +53,43 @@ private def cachedProgram := cachedComputation prepared cached prepared.partitio
 private def wrongTag (_ : Entry prepared) : SourcePoint square.eval :=
   SourcePoint.observe square.eval ⟨0, 1⟩ 1 (by decide) (by decide)
 
-example : (cachedProgram.protocol.run (originalReply prepared)).trace.length = 0 := by decide +kernel
+example : (cachedProgram.run (originalReply prepared)).trace.length = 0 := by decide +kernel
 
-example : (((cachedProgram.protocol.run (originalReply prepared)).value).map (List.map (cachedCell prepared))) =
+example : (((cachedProgram.run (originalReply prepared)).value).map (List.map (cachedCell prepared))) =
     .ok (prepared.frontierCached cached).cells := cached_original_cells prepared cached
 
-example : (cachedProgram.protocol.replayExact (cachedProgram.protocol.run (originalReply prepared)).trace).map
+example : (cachedProgram.replayExact (cachedProgram.run (originalReply prepared)).trace).map
     (fun result => result.map (List.map (cachedCell prepared))) = .ok (.ok (prepared.frontierCached cached).cells) :=
   cached_replay_cells prepared cached
 
-example : ((cachedResultComputation prepared cached).protocol.run (originalReply prepared)).value =
+example : ((cachedResultComputation prepared cached).run (originalReply prepared)).value =
     .ok (SourceFrontier.Continuous.buildCached (Bounds.Uniform.modulus square) cached first) :=
   cachedResult_original (Bounds.Uniform.modulus square) cached first
 
-example : (cachedResultComputation prepared cached).protocol.replayExact
-    ((cachedResultComputation prepared cached).protocol.run (originalReply prepared)).trace =
+example : (cachedResultComputation prepared cached).replayExact
+    ((cachedResultComputation prepared cached).run (originalReply prepared)).trace =
       .ok (.ok (SourceFrontier.Continuous.buildCached (Bounds.Uniform.modulus square) cached first)) :=
   cachedResult_replay (Bounds.Uniform.modulus square) cached first
 
-example : (match ((cachedComputation prepared [] prepared.partition.intervals.attach).protocol.run wrongTag).value with
+example : (match ((cachedComputation prepared [] prepared.partition.intervals.attach).run wrongTag).value with
     | .error invalid => decide (invalid.reported = 1)
     | .ok _ => false) = true := by decide +kernel
 
-example : ((cachedComputation prepared [] prepared.partition.intervals.attach).protocol.run wrongTag).trace.length =
+example : ((cachedComputation prepared [] prepared.partition.intervals.attach).run wrongTag).trace.length =
     1 := by decide +kernel
 
-example : (((computation prepared).protocol.run (originalReply prepared)).value.map (cachedCell prepared)) =
+example : (((computation prepared).run (originalReply prepared)).value.map (cachedCell prepared)) =
     prepared.frontier.cells := original_cells prepared
 
-example : ((computation prepared).protocol.replayExact
-    ((computation prepared).protocol.run (originalReply prepared)).trace).map (List.map (cachedCell prepared)) =
+example : ((computation prepared).replayExact
+    ((computation prepared).run (originalReply prepared)).trace).map (List.map (cachedCell prepared)) =
       .ok prepared.frontier.cells := replay_cells prepared
 
 example {Payload : Type} (payload : Payload)
     (outside : Payload → Entry prepared → SourcePoint _) :
-    (computation prepared).protocol.run (Purelib.Computation.Query.Boundary.Trace.overlay
-      ((computation prepared).protocol.run (originalReply prepared)).trace (outside payload)) =
-        (computation prepared).protocol.run (originalReply prepared) :=
+    (computation prepared).run (Purelib.Computation.Query.Boundary.Trace.overlay
+      ((computation prepared).run (originalReply prepared)).trace (outside payload)) =
+        (computation prepared).run (originalReply prepared) :=
   payload_erasure prepared payload outside
 
 end TestPurelib.Integration.Polynomial.Rational.Continuous.Model

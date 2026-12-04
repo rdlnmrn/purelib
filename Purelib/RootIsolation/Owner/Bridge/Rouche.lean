@@ -6,7 +6,6 @@ import Purelib.Polynomial.Winding.Box.Rouche
 import Purelib.Polynomial.Winding.Box.Rouche.Connection
 public import Purelib.RootIsolation.Owner.Bridge.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Arithmetic

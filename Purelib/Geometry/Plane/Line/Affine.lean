@@ -3,7 +3,6 @@ import Purelib.Algebra.Group.Basic
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Incidence
 public import Purelib.Geometry.Plane.Point.Affine
@@ -15,8 +14,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 section
@@ -89,16 +87,6 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, Theorem 117: the nine point circle
-
-All nine points and the circle are explicit finite constructions.  The six
-midpoint incidences follow from the cleared Euler relation `2C+O=A₁+A₂+A₃`.
-For an altitude foot, the side-midpoint and vertex--orthocenter midpoint form
-a diameter: a denominator-cleared dot-product lemma supplies the right-angle
-calculation even when the foot coincides with a diameter endpoint.
--/
-
 section
 
 variable {K : Type*} [ExplicitField K]
@@ -140,16 +128,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §§3.7–3.8: affine combinations
-
-All parameters and witnesses are field elements.  Membership and uniqueness
-are proved by finite coordinate algebra, with the nonzero coordinate selected
-by decidable equality rather than by choice.
--/
 
 section
 
@@ -505,8 +484,6 @@ theorem affineCombination_iff_on_line [DecidableEq K]
 
 end Purelib.Geometry.Plane.Line.Affine
 
-section
-
 namespace Purelib.Geometry.Plane.Line.Affine
 /-- A nonzero affine scaling about a common origin preserves distinct endpoints. -/
 private theorem thales_points_distinct [DecidableEq K]
@@ -543,8 +520,6 @@ private theorem thales_points_distinct [DecidableEq K]
       (sub_ne_zero_of_ne sameX)) xProductZero
 end Purelib.Geometry.Plane.Line.Affine
 
-end
-
 namespace Purelib.Geometry.Plane.Line.Affine
 
 /-- Theorem 10 (Thales): corresponding affine points determine a line parallel to the line through the two targets. -/
@@ -566,25 +541,12 @@ end
 
 end
 
-end
-
-section
 section
 public section
-
-/-!
-# Divine Proportions, §15.6: intersections with lines
-
-The restriction of a conic to a displayed line parameter is handled by one
-finite interpolation identity.  Thus Theorem 102 needs no completed polynomial
-object and no general theorem about a globally collected root set.
--/
 
 section
 
 variable {K : Type*} [ExplicitField K]
-
-section
 
 namespace Purelib.Geometry.Plane.Line.Affine.Conic
 
@@ -620,21 +582,7 @@ end
 
 end
 
-end
-
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, Chapter 10: the median triangle
-
-All three midpoint sides are retained as displayed lines.  Their distinctness,
-parallelism, and non-nullity are proved explicitly, so the final similarity
-statement is a finite triple of spread equalities over any explicit field of
-characteristic different from two.
--/
 
 section
 
@@ -672,16 +620,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Chapter 5: quadrance
-
-Quadrance is a polynomial, so its basic geometry works uniformly over the
-constructive rationals and finite fields.  The few exclusions below are
-stated explicitly: midpoint and Triple-quad arguments require `2 ≠ 0`.
--/
 
 section
 
@@ -707,10 +646,6 @@ theorem midpoint_on_line [DecidableEq K]
     _ = 0 := by rw [twoInverse]; ring1
 
 end Purelib.Geometry.Plane.Line.Affine
-
-end
-
-end
 
 end
 

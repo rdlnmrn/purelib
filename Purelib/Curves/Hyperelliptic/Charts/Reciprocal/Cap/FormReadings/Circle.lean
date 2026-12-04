@@ -9,11 +9,7 @@ public import Purelib.Data.List.DependentProduct
 import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Bounds
 import Purelib.Polynomial.Ascending.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.Ring
 
 /-! # Retained whole-form observations on the original rational circle
 
@@ -46,6 +42,7 @@ open Purelib.Geometry.Rational.Box.Square.Centered
 open Purelib.Riemann.Normalization
 open Purelib.Riemann.Normalization.InverseModelRootChannels
 open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Gaussian.Equivalence
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
@@ -101,9 +98,33 @@ abbrev Readings (differential : OddPowerDifferential curve.polynomial)
 /-- Prepare and observe the actual whole cap form once at the supplied original edge's left endpoint.
 
 The original radius bounds place that same point in the retained collar.
-One numerical preparation, both root scales and the complete original
-coefficient are retained before paying the supplied positive target.
+The original regular inverse-model preparation can be supplied at that
+exact physical point. Both root scales use this edge's own signed
+parameter and the coefficient pays this edge's original target.
 -/
+def readEdgeWithRegular (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical) (nonzero : base ≠ 0)
+    (unitBound : Norm.Basic.normSq base ≤ 1)
+    (collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2)
+    (actual : { value : RationalCurve // value = circle base }) (target : Fraction.Rational)
+    (positive : 0 < target) (edge : ParameterEdge)
+    (regular : RootChannel.Preparation cap.model cap.model_small
+      (Primitives.point curve (actual.val.point edge.left.parameter))
+      (point_inside base unitBound collarBound actual edge.left.parameter))
+    (canonical : Option (PLift (regular = RootChannel.prepare cap.model cap.model_small
+      (Primitives.point curve (actual.val.point edge.left.parameter))
+      (point_inside base unitBound collarBound actual edge.left.parameter))) := none) :
+    Reading differential cap (actual.val.point edge.left.parameter)
+      (point_inside base unitBound collarBound actual edge.left.parameter) target :=
+  let parameter := actual.val.point edge.left.parameter
+  have parameterNonzero : parameter ≠ 0 := point_nonzero base nonzero actual edge.left.parameter
+  let inside := point_inside base unitBound collarBound actual edge.left.parameter
+  let prepared := prepare cap parameter parameterNonzero inside regular
+  let cached := coefficient differential prepared
+  readWithCanonicalWitness differential cap parameter parameterNonzero inside regular prepared rfl cached
+    target positive canonical
+
+/-- Read the original signed circle edge using its canonical regular inverse-model preparation. -/
 def readEdge (differential : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical) (nonzero : base ≠ 0)
     (unitBound : Norm.Basic.normSq base ≤ 1)
@@ -113,13 +134,67 @@ def readEdge (differential : OddPowerDifferential curve.polynomial)
     Reading differential cap (actual.val.point edge.left.parameter)
       (point_inside base unitBound collarBound actual edge.left.parameter) target :=
   let parameter := actual.val.point edge.left.parameter
-  have parameterNonzero : parameter ≠ 0 := point_nonzero base nonzero actual edge.left.parameter
   let inside := point_inside base unitBound collarBound actual edge.left.parameter
   let regular := RootChannel.prepare cap.model cap.model_small (Primitives.point curve parameter) inside
-  let prepared := prepare cap parameter parameterNonzero inside regular
-  let cached := coefficient differential prepared
-  read differential cap parameter parameterNonzero inside target positive prepared cached
+  readEdgeWithRegular differential cap base nonzero unitBound collarBound actual target positive edge regular
+    (some ⟨rfl⟩)
 
+/-- A transported canonical preparation gives the original edge reading with the same attained clock. -/
+theorem readEdgeWithRegular_canonical (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical) (nonzero : base ≠ 0)
+    (unitBound : Norm.Basic.normSq base ≤ 1)
+    (collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2)
+    (actual : { value : RationalCurve // value = circle base }) (target : Fraction.Rational)
+    (positive : 0 < target) (edge : ParameterEdge)
+    (regular : RootChannel.Preparation cap.model cap.model_small
+      (Primitives.point curve (actual.val.point edge.left.parameter))
+      (point_inside base unitBound collarBound actual edge.left.parameter))
+    (owner : regular = RootChannel.prepare cap.model cap.model_small
+      (Primitives.point curve (actual.val.point edge.left.parameter))
+      (point_inside base unitBound collarBound actual edge.left.parameter)) :
+    readEdgeWithRegular differential cap base nonzero unitBound collarBound actual target positive edge regular
+      (some ⟨owner⟩) = readEdge differential cap base nonzero unitBound collarBound actual target positive edge := by
+  cases owner
+  rfl
+
+/-- The prepared edge reads the same original coefficient and observation for any supplied clock evidence. -/
+private theorem readEdgeWithRegular_read (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical) (nonzero : base ≠ 0)
+    (unitBound : Norm.Basic.normSq base ≤ 1)
+    (collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2)
+    (actual : { value : RationalCurve // value = circle base }) (target : Fraction.Rational)
+    (positive : 0 < target) (edge : ParameterEdge)
+    (regular : RootChannel.Preparation cap.model cap.model_small
+      (Primitives.point curve (actual.val.point edge.left.parameter))
+      (point_inside base unitBound collarBound actual edge.left.parameter))
+    (canonical : Option (PLift (regular = RootChannel.prepare cap.model cap.model_small
+      (Primitives.point curve (actual.val.point edge.left.parameter))
+      (point_inside base unitBound collarBound actual edge.left.parameter)))) :
+    readEdgeWithRegular differential cap base nonzero unitBound collarBound actual target positive edge regular
+      canonical =
+    (let parameter := actual.val.point edge.left.parameter
+     let inside := point_inside base unitBound collarBound actual edge.left.parameter
+     let nonzero := point_nonzero base nonzero actual edge.left.parameter
+     let prepared := prepare cap parameter nonzero inside regular
+     let cached := coefficient differential prepared
+     ⟨prepared, cached, Observation.Request.build cached.channel target positive⟩) := by
+  unfold readEdgeWithRegular
+  exact (readWithCanonicalWitness_eq _ _ _ _ _ _ _ _ _ _ _ canonical).trans (read_eq _ _ _ _ _ _ _ _ _)
+
+/-- Supplying the canonical regular preparation gives precisely the ordinary whole edge reading. -/
+theorem readEdgeWithRegular_eq (differential : OddPowerDifferential curve.polynomial)
+    (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical) (nonzero : base ≠ 0)
+    (unitBound : Norm.Basic.normSq base ≤ 1)
+    (collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2)
+    (actual : { value : RationalCurve // value = circle base }) (target : Fraction.Rational)
+    (positive : 0 < target) (edge : ParameterEdge) :
+    readEdgeWithRegular differential cap base nonzero unitBound collarBound actual target positive edge
+      (RootChannel.prepare cap.model cap.model_small (Primitives.point curve (actual.val.point edge.left.parameter))
+        (point_inside base unitBound collarBound actual edge.left.parameter)) =
+      readEdge differential cap base nonzero unitBound collarBound actual target positive edge := by
+  unfold readEdge
+  exact (readEdgeWithRegular_read _ _ _ _ _ _ _ _ _ _ _ none).trans
+    (readEdgeWithRegular_read _ _ _ _ _ _ _ _ _ _ _ (some ⟨rfl⟩)).symm
 /-- Observe the complete actual form once at every retained dyadic left endpoint.
 
 Each entry computes one numerical preparation, both exact root scales and
@@ -400,10 +475,10 @@ theorem get_readings (differential : OddPowerDifferential curve.polynomial)
        let prepared := prepare cap parameter (point_nonzero base nonzero actual edge.left.parameter) inside regular
        let cached := coefficient differential prepared
        ⟨prepared, cached,
-         Approximation.Gaussian.Equivalence.Observation.Request.build cached.channel target positive⟩) := by
+         Observation.Request.build cached.channel target positive⟩) := by
   rewrite [get_readEdge]
   unfold readEdge
-  exact read_eq _ _ _ _ _ _ _ _ _
+  exact readEdgeWithRegular_read _ _ _ _ _ _ _ _ _ _ _ (some ⟨rfl⟩)
 
 /-- Every canonical bank occurrence retains the same complete original numerical preparation produced at that point. -/
 theorem get_regular (differential : OddPowerDifferential curve.polynomial)
@@ -420,7 +495,7 @@ theorem get_regular (differential : OddPowerDifferential curve.polynomial)
          cap.model cap.model_small (Primitives.point curve (actual.val.point edge.left.parameter))
            (point_inside base unitBound collarBound actual edge.left.parameter)) := by
   rewrite [get_readings]
-  exact prepare_regular _ _ _ _ _
+  rfl
 
 /-- Map the actual whole bank into its original ordered circle cells using the supplied exact edge-list cache. -/
 @[expose] def cells

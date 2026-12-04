@@ -1,11 +1,12 @@
 module
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Real
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Coordinates
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite exponential reading discrepancies
 
@@ -18,7 +19,6 @@ public section
 
 namespace Purelib.Approximation.Gaussian.Exponential.Horner.Real
 
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
@@ -44,8 +44,8 @@ private theorem halfPower_sq : ∀ depth : Nat,
 
 /-- The original Gaussian quarter-radius is paid by the square of the retained coordinate radius. -/
 theorem quarterRadius_le_tailRadius_sq (depth : Nat) :
-    Geometric.Basic.quarterRadius 10 depth ≤ (tailRadius depth) ^ 2 := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius 10 depth ≤ (tailRadius depth) ^ 2 := by
+  rw [quarterRadius_eq_mul_pow]
   have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct
     (by decide : (10 : Fraction.Rational) ≤ 16)
     (Arithmetic.pow_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 1 / 4) depth)

@@ -21,7 +21,6 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
-import Purelib.LinearAlgebra.Vector.Dot
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Bivariate.Gaussian.Lift
 import Purelib.Polynomial.Dense.Bivariate.Gaussian.Reflection.Basic

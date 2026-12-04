@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Scale
@@ -18,6 +18,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 section
@@ -55,7 +56,6 @@ private theorem Arithmetic.canonicalNormSqScale (factor : Fraction.Rational)
     Basic.Canonical.normSq (Scale.scale factor point) = factor ^ 2 * Basic.Canonical.normSq point := by
   simpa only [Norm.Basic.normSq_eq_canonical] using Scale.normSq_scale factor point
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Rational.Path in
@@ -76,12 +76,12 @@ original stage models. -/
     modelAllowance_le := by
       intro index
       rw [Basic.PathModel.aggregateAllowance_scaleIntegrand,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+        quarterRadius_eq_mul_pow]
       have scaled :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (program.modelAllowance_le index)
             (Arithmetic.sq_nonneg_direct factor)
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow] at scaled
+      rw [quarterRadius_eq_mul_pow] at scaled
       simpa only [Fraction.Field.mul_assoc] using scaled
     later_close := by
       intro earlier later order
@@ -99,12 +99,12 @@ original stage models. -/
           simp only [Scale.scale_re,
             Scale.scale_im, Basic.sub_re, Basic.sub_im] <;> ring1
       rw [identity, Arithmetic.canonicalNormSqScale,
-        Geometric.Basic.quarterRadius_eq_mul_pow]
+        quarterRadius_eq_mul_pow]
       have scaled :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (program.later_close order)
             (Arithmetic.sq_nonneg_direct factor)
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow] at scaled
+      rw [quarterRadius_eq_mul_pow] at scaled
       simpa only [Fraction.Field.mul_assoc] using scaled
     centerBound := factor ^ 2 * program.centerBound
     centerBound_nonneg :=
@@ -142,7 +142,6 @@ theorem Basic.RefinementProgram.scale_integralSample (factor :
         (program.model index).integralSample :=
   Basic.PathModel.integralSample_scaleIntegrand factor (program.model index)
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Polynomial.Rational.Path in
 open Purelib.Integration.Program.Rational in
 set_option genInjectivity false in
@@ -158,12 +157,11 @@ structure Basic.RefinementProgram.SumModels (left right :
       (left.model index).integralSample + (right.model index).integralSample
   /-- Each retained sum model satisfies the combined geometric allowance bound. -/ aggregate_le : ∀ index,
     (model index).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (2 * (left.errorScale + right.errorScale)) index
 
 constructive_injectivity Basic.RefinementProgram.SumModels
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Program.Rational in
@@ -208,18 +206,18 @@ scales. -/
                   (right.model earlier).integralSample)) :=
           Arithmetic.canonicalNormSqAddLeTwo _ _
         _ ≤ 2 *
-              (Geometric.Basic.quarterRadius
+              (quarterRadius
                   left.errorScale earlier +
-                Geometric.Basic.quarterRadius
+                quarterRadius
                   right.errorScale earlier) :=
           Arithmetic.mul_le_mul_of_nonneg_left_direct
             (add_le_add (left.later_close order) (right.later_close order))
             (by decide)
-        _ = Geometric.Basic.quarterRadius
+        _ = quarterRadius
               (2 * (left.errorScale + right.errorScale)) earlier := by
-          rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-            Geometric.Basic.quarterRadius_eq_mul_pow,
-            Geometric.Basic.quarterRadius_eq_mul_pow]
+          rw [quarterRadius_eq_mul_pow,
+            quarterRadius_eq_mul_pow,
+            quarterRadius_eq_mul_pow]
           ring1
     centerBound := 2 * (left.centerBound + right.centerBound)
     centerBound_nonneg :=

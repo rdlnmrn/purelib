@@ -1,9 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
-import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -25,14 +20,12 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Endpoints
 public import Purelib.Riemann.Normalization.InverseModelRootAgreement
 import Init.ByCases
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -180,10 +173,10 @@ odd ramified chart. -/
   rcases join with ⟨pointEq, coordinates⟩
   cases pointEq
   by_cases regular : HyperellipticReciprocal.originOrder curve = 0
-  · simp only [chartPrimitive, if_pos regular]
+  · simp only [chartPrimitive, ite_eq_left regular]
     exact Congruence.coherentMul_respects _ _ _ _ coordinates
       (NamedEquivalent.refl _)
-  · simp only [chartPrimitive, if_neg regular]
+  · simp only [chartPrimitive, ite_eq_right regular]
     exact Horner.horner_respects _ _ (exact 0) (exact 0) coordinates
       (NamedEquivalent.refl _) sample.primitive.value.coeffs
 

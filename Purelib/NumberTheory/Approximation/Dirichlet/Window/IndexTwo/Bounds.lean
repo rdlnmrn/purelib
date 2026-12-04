@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Algebra.Monoid.Int
 import Purelib.Algebra.NatCast
-import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
@@ -30,7 +29,6 @@ import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.NumberTheory.Approximation.Best.Consecutive.NormalForm
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Index
-import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

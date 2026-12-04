@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Fin.Bijection.Basic
-import Purelib.Data.List.Append
 import Purelib.Data.List.Reverse
 import Purelib.RootIsolation.Owner.Bridge.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame

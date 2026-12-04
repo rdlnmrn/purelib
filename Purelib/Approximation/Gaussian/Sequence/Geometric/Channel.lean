@@ -3,20 +3,16 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Tactic.QuotientFreeOmega
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -48,7 +44,7 @@ structure Channel (sample : Nat →
   /-- Every later sample stays within the earlier stage's quarter-radius squared movement allowance. -/ later_close : ∀
     {earlier later : Nat}, earlier ≤ later →
     Data.Gaussian.Norm.Basic.normSq (sample later - sample earlier) ≤
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The retained uniform rational bound on sample squared norms. -/ centerBound : Fraction.Rational
   /-- The uniform squared-norm bound is nonnegative. -/ centerBound_nonneg : 0 ≤ centerBound
   /-- Every finite sample's squared norm is at most the retained centre bound. -/ bounded : ∀ index,

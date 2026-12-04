@@ -34,18 +34,18 @@ private def check {polynomial : Curves.Hyperelliptic.Differentials.SquareFactor.
           unless execution.trace.all (fun entry => entry.query == 1) && !execution.trace.isEmpty do
             throw (IO.userError "canonical expansion lost its original indexed model log")
           let initial := recorded.trace.takeWhile fun entry =>
-            match entry.query with | .initial _ => true | .refinement _ => false
+            match entry.query with | .inl _ => true | .inr _ => false
           match initial with
           | _ :: preparedMesh :: _ =>
               match preparedMesh.reply with
-              | .initial (.prepare (.mesh mesh _)) =>
+              | .inl (.prepare (.mesh mesh _)) =>
                   unless initial.length == 2 + 3 * mesh.run.stepCount do
                     throw (IO.userError "canonical observer repeated initial preparation or omitted a cell request")
               | _ => throw (IO.userError "canonical observer lost its actual original prepared mesh receipt")
           | _ => throw (IO.userError "canonical observer omitted initial isolation or mesh preparation")
           let later := recorded.trace.drop initial.length
           unless !later.isEmpty && later.all (fun entry =>
-              match entry.query with | .initial _ => false | .refinement _ => true) do
+              match entry.query with | .inl _ => false | .inr _ => true) do
             throw (IO.userError "canonical observer did not reuse its initial layer for every later model query")
           match computation.replayExact recorded.trace with
           | .ok (.ok replayed) =>

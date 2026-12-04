@@ -16,7 +16,7 @@ import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Measure.Event.Family
 
-@[expose] public section
+public section
 
 /-!
 # Executable finite measure examples

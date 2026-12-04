@@ -15,10 +15,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 import Purelib.Topology.Surface.Word.SignedWord
@@ -111,24 +109,24 @@ theorem SignedGenerator.linear_eq {count : Nat} (letter : SignedWord.SignedGener
     intro index
     rw [SignedGenerator.coefficients, Data.Vector.Basic.vectorOfFn_apply]
     by_cases same : index = letter.index
-    · rw [if_pos same, if_pos same]
+    · rw [ite_eq_left same, ite_eq_left same]
       cases letter.reversed with
       | false =>
           have unequal : false ≠ true := by intro impossible; cases impossible
-          rw [if_neg unequal, if_neg unequal, Int.cast_one]
+          rw [ite_eq_right unequal, ite_eq_right unequal, Int.cast_one]
       | true =>
-          rw [if_pos rfl, if_pos rfl]
+          rw [ite_eq_left rfl, ite_eq_left rfl]
           change ((Int.negSucc 0 : Int) : Canonical) * value index = -(1 : Canonical) * value index
           rw [Ring.IntCast.cast_negSucc, Nat.cast_one]
-    · rw [if_neg same, if_neg same, Ring.IntCast.cast_zero, Gaussian.Basic.zero_mul]
+    · rw [ite_eq_right same, ite_eq_right same, Ring.IntCast.cast_zero, Gaussian.Basic.zero_mul]
   unfold Pairing.linear
   rw [component, component]
   cases letter.reversed with
   | false =>
       have unequal : false ≠ true := by intro impossible; cases impossible
-      rw [if_neg unequal, if_neg unequal, Gaussian.Basic.one_mul, Gaussian.Basic.one_mul]
+      rw [ite_eq_right unequal, ite_eq_right unequal, Gaussian.Basic.one_mul, Gaussian.Basic.one_mul]
   | true =>
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       rw [Ring.Multiplication.neg_mul, Ring.Multiplication.neg_mul,
         Gaussian.Basic.one_mul, Gaussian.Basic.one_mul]
       change (⟨-(values letter.index).left, -(values letter.index).right⟩ : Stokes.PrimitivePoint) =
@@ -191,7 +189,7 @@ theorem errors_of_pairing {pairs : List (ProjectedEdgePairs.ProjectedEdgePair la
   unfold CutWordEntry.PairProvenance at actual
   split at actual
   · rename_i reversed
-    rw [if_pos reversed, values_eq]
+    rw [ite_eq_left reversed, values_eq]
     obtain ⟨pair, pairMember, generatorEq, edgeEq⟩ := actual
     rw [generatorEq, edgeEq]
     have equal : ((PrimitivePoint.sub ((PrimitivePoint.sub (primitive pair.second.finish)) (primitive
@@ -205,7 +203,7 @@ theorem errors_of_pairing {pairs : List (ProjectedEdgePairs.ProjectedEdgePair la
     rw [equal]
     exact paired pair pairMember
   · rename_i forward
-    rw [if_neg forward, values_eq, actual]
+    rw [ite_eq_right forward, values_eq, actual]
     constructor <;> simpa only [PrimitivePoint.sub, Gaussian.Basic.sub_self, Canonical.normSq, Gaussian.Basic.zero_re,
       Gaussian.Basic.zero_im, Fraction.Field.zero_mul_direct, _root_.add_zero] using nonnegative
 

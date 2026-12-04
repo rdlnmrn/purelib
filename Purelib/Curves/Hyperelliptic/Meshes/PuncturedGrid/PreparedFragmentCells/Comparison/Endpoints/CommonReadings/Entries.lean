@@ -4,6 +4,8 @@ public import
   Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CellRows.PointCorners
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CellRows.Entries
+public import Purelib.Riemann.Readings.RectangularPointReadings.SharedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Data.List.Membership
 import Purelib.Polynomial.Geometry.Grid.FromPartition
@@ -50,11 +52,19 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion (CellRows build
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
+open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle (CutPartition)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes (DomainMeshReadings)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
+open Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry (Located)
+open Purelib.Topology.Mesh.CoordinateTriangulation (VertexLookup)
 open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
@@ -84,8 +94,12 @@ variable {upperParents : ParentCache forward differential parentSheet}
 
 namespace PrimitiveFragmentCell.RegularRequest.UpperEndpoint.CommonReadings.Preparation
 
+variable {fragments : Nat} {scalarTarget : Rational}
+variable {scalar : Face.ScalarBudgets.BranchCellBank.DomainScalarBudget
+  retained.compared.domain differential fragments scalarTarget}
 variable {tolerance : Rational} {positive : 0 < tolerance}
-variable (prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents) tolerance positive)
+variable (prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents)
+  (scalar := scalar) tolerance positive)
 
 /-- The literal first endpoint occurrence is in the SAME materialized common point bank. -/
 theorem first_mem : fragment.first ∈ prepared.points := by
@@ -101,6 +115,56 @@ theorem last_mem : fragment.last ∈ prepared.points := by
       (Or.inr (Membership.mem_cons.mpr (Or.inl rfl)))))
   exact Eq.mpr (congrArg (fun points : List Canonical => fragment.last ∈ points) prepared.points_eq)
     (List.mem_append_right _ (List.mem_append_right _ extra))
+
+/-- The two literal physical endpoint slots, retaining both roles when coordinates coincide. -/
+@[expose] def endpointPoints : Fin 2 → Canonical :=
+  Fin.cases fragment.first (fun _ => fragment.last)
+
+/-- Each physical endpoint occurs in the same retained common point bank. -/
+theorem endpoint_mem (slot : Fin 2) : endpointPoints (fragment := fragment) slot ∈ prepared.points := by
+  refine Fin.cases ?_ (fun _ => ?_) slot
+  · exact prepared.first_mem
+  · exact prepared.last_mem
+
+/-- Each literal endpoint is contained in the actual selected face. -/
+theorem endpoint_inside (slot : Fin 2) :
+    location.face.cell.box.Contains (endpointPoints (fragment := fragment) slot) := by
+  refine Fin.cases ?_ (fun _ => ?_) slot
+  · exact (fragment.regular_endpoints location).1
+  · exact (fragment.regular_endpoints location).2
+
+/-- Locate both original endpoint slots on the retained physical domain. -/
+def endpointLocations : DependentVector (fun slot : Fin 2 =>
+    Located retained.compared.domain.geometry (endpointPoints (fragment := fragment) slot)) :=
+  DependentVector.ofFn (fun slot => PeriodDomain.locate retained.compared.domain
+    (endpointPoints (fragment := fragment) slot) (endpoint_inside (location := location) slot))
+
+/-- Look up both original endpoint slots in the same prepared common mesh. -/
+def endpointLookups : DependentVector (fun slot : Fin 2 =>
+    VertexLookup prepared.shared.mesh.surface.mesh.vertices (endpointPoints (fragment := fragment) slot)) :=
+  prepared.shared.lookupPoints (endpointPoints (fragment := fragment))
+    (endpointLocations (retained := retained) (location := location)) (prepared.endpoint_mem)
+
+/-- Index the supplied shared readings at both literal endpoints without re-evaluation. -/
+def endpointReadings (numerics : DomainPrimitives retained.compared.domain differential prepared.budget.grid.index)
+    (shared : DomainMeshReadings prepared.shared numerics) :
+    PointReadings numerics.anchors numerics.offsets (endpointPoints (fragment := fragment)) :=
+  let lookups := prepared.endpointLookups
+  PointReadings.ofShared shared.readings (fun slot => (lookups.get slot).index)
+    (endpointPoints (fragment := fragment)) (fun slot => (lookups.get slot).coordinate_eq)
+
+/-- Each endpoint view is the original shared primitive reading at that physical point. -/
+theorem endpointReadings_value
+    (numerics : DomainPrimitives retained.compared.domain differential prepared.budget.grid.index)
+    (shared : DomainMeshReadings prepared.shared numerics) (slot : Fin 2) :
+    (prepared.endpointReadings numerics shared).values slot =
+      SharedPrimitiveValues.atPoint shared.readings (endpointPoints (fragment := fragment) slot) := by
+  let lookups := prepared.endpointLookups
+  have value := PointReadings.ofShared_value shared.readings (fun slot => (lookups.get slot).index)
+    (endpointPoints (fragment := fragment)) (fun slot => (lookups.get slot).coordinate_eq) slot
+  exact value.trans ((SharedPrimitiveValues.atPoint_coordinate shared.readings
+    (lookups.get slot).index).symm.trans (congrArg (SharedPrimitiveValues.atPoint shared.readings)
+      (lookups.get slot).coordinate_eq))
 
 variable (old : RootEdgeBank frames) (coarse : frames.CellRestriction location.face.cell location.face.member)
 

@@ -44,7 +44,7 @@ natural index; no additional binomial or power producer is introduced.
 /-- The diagonal inverse-shift coefficient is the original natural power of the same inverse root. -/
 theorem inverseEntry_zero_order (inverse : K) (steps : Nat) : inverseEntry inverse 0 steps = inverse ^ steps := by
   cases steps with
-  | zero => rewrite [inverseEntry, if_pos rfl, pow_zero]; rfl
+  | zero => rewrite [inverseEntry, ite_eq_left rfl, pow_zero]; rfl
   | succ steps =>
       rewrite [inverseEntry, pow_zero, _root_.one_mul, entry_zero_order, Nat.add_zero, pow_succ, _root_.mul_comm]
       rfl
@@ -76,7 +76,7 @@ theorem inverseEntry_step (root inverse : K) (unit : inverse * root = 1) (order 
   rewrite [inverseEntry_mul_root root inverse unit]
   cases steps with
   | zero =>
-      rewrite [inverseEntry, inverseEntry, if_neg (Nat.succ_ne_zero order), Nat.zero_add,
+      rewrite [inverseEntry, inverseEntry, ite_eq_right (Nat.succ_ne_zero order), Nat.zero_add,
         Nat.zero_add, entry_start, entry_start, _root_.mul_one, _root_.mul_one, pow_succ]
       ring0
   | succ steps =>

@@ -14,7 +14,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -64,15 +63,6 @@ end
 
 section
 public section
-
-/-!
-# Finite logarithm input sensitivity
-
-All estimates compare two displayed rational inputs and two finite Horner
-programs.  The overlapping input chart `[1/2,2]` supplies explicit rational
-denominator and contraction bounds; there is no continuity axiom or completed
-function value.
--/
 
 namespace Purelib.Approximation.Rat.Logarithm.Horner.Sensitivity
 

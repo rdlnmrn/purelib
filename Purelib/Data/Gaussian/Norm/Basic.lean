@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Square
-import Mathlib.Algebra.Ring.MinimalAxioms
 import Purelib.Algebra.Ring.Multiplication
 import Purelib.Algebra.Group.Negation
 import Purelib.Data.Int.Arithmetic

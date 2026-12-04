@@ -14,7 +14,6 @@ import Purelib.Data.Rat.Distance.Basic
 
 import Purelib.CCL.Measure.Basic
 import Purelib.Geometry.Projective.Line.Basic
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Moments.Stability
 import Purelib.Data.Gaussian.Basic
@@ -27,7 +26,7 @@ import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 
-@[expose] public section
+public section
 
 /-!
 # Variance stability for actual finite CCL encoder tables

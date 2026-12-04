@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedBoundaryDecompo
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSideRemainders
 import Purelib.Polynomial.Geometry.Grid.WindowSize
-import Purelib.Riemann.RootContinuation.NewtonRequestedOmittedHoleSides
 import Purelib.Riemann.RootContinuation.NewtonSelectedInterfaceReadback
 import Purelib.Riemann.RootContinuation.NewtonSelectedPhysicalHoles
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
@@ -45,7 +44,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Riemann.Branches.NewtonRequestedCutComparison
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedAnnuli
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedCutBoundary
@@ -56,7 +54,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineTransport
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 public import Purelib.Riemann.RootContinuation.NewtonRequestedBoundary
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters

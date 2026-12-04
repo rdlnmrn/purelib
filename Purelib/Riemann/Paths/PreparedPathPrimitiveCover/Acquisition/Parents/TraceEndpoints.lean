@@ -3,8 +3,8 @@ module
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Endpoints
-import Purelib.Data.List.Membership
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Direct endpoint incidence on the original paid Segment and its retained Parents
 
 The SAME whole materialized path is reindexed by its original rootTrace
@@ -20,7 +20,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

@@ -11,9 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Gap
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.GapDecision
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

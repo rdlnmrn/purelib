@@ -1,12 +1,9 @@
 module
 public import Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Polynomial.Dense.Basic
 

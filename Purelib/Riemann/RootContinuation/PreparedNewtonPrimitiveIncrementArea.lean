@@ -15,7 +15,7 @@ import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedIncrements
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Map
@@ -26,11 +26,9 @@ import Purelib.RootIsolation.State.Raw
 
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
-import Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitiveArea
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.RootContinuation.NewtonBandBounds
@@ -42,11 +40,12 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -61,7 +60,6 @@ open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement)
 open Purelib.Riemann.Integration.PreparedModelAccuracy (Profile Request Coordinate)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 variable {genus count index : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
@@ -75,10 +73,10 @@ open Purelib.Polynomial.Dense.Gaussian in
 The exact model remainder, neighborhood numerator bound, inverse-error scale, dyadic depth and target determine the
 original three terms. -/
 @[expose] def errorDensity (comparison : PrimitiveComparison request count index) : Coordinate :=
-  2 * comparison.2.1.primitive.remainderBound * Geometric.Basic.quarterRadius (movement parent) request.block.depth +
+  2 * comparison.2.1.primitive.remainderBound * quarterRadius (movement parent) request.block.depth +
     (4 * Bounds.Box.denseEvalNormBound (differentialNumerator differential)
       (comparison.1.patch.neighborhood count).box *
-      Geometric.Basic.quarterRadius (comparison.1.patch.neighborhood count).inverseErrorScale index + 40 * target)
+      quarterRadius (comparison.1.patch.neighborhood count).inverseErrorScale index + 40 * target)
 
 /-- The cached original comparison bound equals its error density times parent movement. -/
 theorem bound_eq_density (comparison : PrimitiveComparison request count index) :
@@ -100,7 +98,7 @@ theorem child_error_le (comparison : PrimitiveComparison request count index)
     {child : CenteredEdge curve differential} (member : child ∈ request.block.children) :
     Data.Gaussian.Norm.Basic.normSq (comparison.2.1.primitive.value.eval (child.edge.point 1) -
       comparison.2.1.primitive.value.eval (child.edge.point 0) - child.model.integralSample) ≤
-        comparison.errorDensity * Geometric.Basic.quarterRadius (movement parent) request.block.depth := by
+        comparison.errorDensity * quarterRadius (movement parent) request.block.depth := by
   have starts := PreparedPrimitivePaths.block_starts_inside request.block (comparison.1.patch.neighborhood count).box
     (comparison.1.patch.start_inside count) comparison.1.finishInside
   have finishes := PreparedPrimitivePaths.block_finishes_inside request.block (comparison.1.patch.neighborhood
@@ -111,7 +109,7 @@ theorem child_error_le (comparison : PrimitiveComparison request count index)
   rw [Norm.Basic.normSq_eq_canonical] at numeratorLe
   have bounded := UniformPreparedPrimitives.children_bounded comparison.1.patch comparison.2.1 request.block.roots
     (Bounds.Box.denseEvalNormBound (differentialNumerator differential) (comparison.1.patch.neighborhood count).box)
-    target (Geometric.Basic.quarterRadius (movement parent) request.block.depth) child member (starts child member)
+    target (quarterRadius (movement parent) request.block.depth) child member (starts child member)
       (finishes child member)
     numeratorLe
     (request.child_error member) (PreparedPrimitivePaths.block_movement_le request.block member)
@@ -135,7 +133,6 @@ open Purelib.Riemann.RootContinuation.NewtonBandDifferentials (DifferentialProfi
 open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples (PreparedBandRequest)
 open Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent (PairedBoundaryParent)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 variable {genus count index : Nat} {curve : HyperellipticCurve genus} {differential
   other : Differential genus}
   {ambient : Purelib.Geometry.Rational.Box} {current : Purelib.RootIsolation.State.Raw.RawWindingState
@@ -182,11 +179,11 @@ theorem primitiveIncrementPairs_errors (paired : PairedBoundaryParent request pa
     ∀ pair ∈ paired.primitiveIncrementPairs first second,
       PrimitiveAreaBounds.PrimitivePoint.Bounded (pair.1.sub pair.2)
         (max first.errorDensity second.errorDensity *
-          Geometric.Basic.quarterRadius (PreparedPrimitiveRequests.movement parent) paired.refinement.first.block.depth)
+          quarterRadius (PreparedPrimitiveRequests.movement parent) paired.refinement.first.block.depth)
             := by
   intro pair member
   obtain ⟨child, inChildren, rfl⟩ := Map.mem_map.mp member
-  have distanceNonnegative := Geometric.Basic.quarterRadius_nonneg
+  have distanceNonnegative := quarterRadius_nonneg
     (PreparedPrimitiveRequests.movement_nonnegative parent) paired.refinement.first.block.depth
   constructor
   · rw [← Norm.Basic.normSq_eq_canonical]
@@ -202,11 +199,11 @@ theorem primitiveIncrementPairs_errors (paired : PairedBoundaryParent request pa
       rw [paired.refinement.first_block, paired.refinement.second_block]
       rfl
     have charge : second.errorDensity *
-        Geometric.Basic.quarterRadius (PreparedPrimitiveRequests.movement (recastCenteredEdge other parent))
+        quarterRadius (PreparedPrimitiveRequests.movement (recastCenteredEdge other parent))
           paired.refinement.second.block.depth =
-      second.errorDensity * Geometric.Basic.quarterRadius (PreparedPrimitiveRequests.movement parent)
+      second.errorDensity * quarterRadius (PreparedPrimitiveRequests.movement parent)
         paired.refinement.first.block.depth :=
-      congrArg (fun depth => second.errorDensity * Geometric.Basic.quarterRadius (PreparedPrimitiveRequests.movement
+      congrArg (fun depth => second.errorDensity * quarterRadius (PreparedPrimitiveRequests.movement
         parent) depth) depths
     exact bounded.trans (charge.le.trans
       (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct (Fraction.Order.Basic.le_max_right _ _)
@@ -236,9 +233,9 @@ theorem primitive_increment_area_error_le (paired : PairedBoundaryParent request
         PairedIncrementArea.area (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired)) ≤
       16 * error * (2 * (density + error)) * (PreparedPrimitiveRequests.movement parent)^2 := by
   intro error density
-  let distance := Geometric.Basic.quarterRadius (PreparedPrimitiveRequests.movement parent)
+  let distance := quarterRadius (PreparedPrimitiveRequests.movement parent)
     paired.refinement.first.block.depth
-  have distanceNonnegative : 0 ≤ distance := Geometric.Basic.quarterRadius_nonneg
+  have distanceNonnegative : 0 ≤ distance := quarterRadius_nonneg
     (PreparedPrimitiveRequests.movement_nonnegative parent) _
   have errorNonnegative : 0 ≤ error := Fraction.Order.Basic.le_max_left _ _
   have densityNonnegative : 0 ≤ density := add_nonneg

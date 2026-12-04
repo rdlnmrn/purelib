@@ -5,13 +5,12 @@ public import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Refinement
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Computation.Query.Basic
-import Purelib.Computation.Query.Computation
-public import Purelib.Computation.Query.Program
+public import Purelib.Computation.Query.Computation
 
 import Purelib.Integration.CertifiedProgram
 
@@ -19,6 +18,7 @@ import Purelib.CCL.Progressive.IntegrationPrograms
 public import Purelib.Data.Gaussian.Norm.Comparison
 public import Purelib.Approximation.Gaussian.Sequence.Process
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -59,8 +59,6 @@ section
 open Purelib.Computation
 /-- An ordered finite trace of stage-index queries and cached-model replies. -/
 abbrev Trace := Query.Basic.Trace Nat CachedModel
-/-- An inspectable query construction whose replies are the original retained integration models. -/
-abbrev QueryProgram (Value : Type) := Computation.Query.Program Nat CachedModel Value
 /-- A finite query computation whose replies are retained integration models. -/
 abbrev QueryComputation (Value : Type) := Computation.Query.Protocol Nat CachedModel Value
 
@@ -117,8 +115,8 @@ or center bound. -/
   { index := index
     sample := reply.sample
     allowance := reply.allowance
-    ball := ⟨reply.sample, Geometric.Basic.quarterRadius control.errorScale index,
-      Geometric.Basic.quarterRadius_nonneg control.errorScale_nonneg index⟩ }
+    ball := ⟨reply.sample, quarterRadius control.errorScale index,
+      quarterRadius_nonneg control.errorScale_nonneg index⟩ }
 
 @[expose] public section
 
@@ -151,7 +149,7 @@ Success returns its numerical reading. Failure identifies a violated bound using
 norm test uses the executable unreduced comparison. -/
 @[expose] def validate (control : Control) (index : Nat) (reply : CachedModel) : Except InvalidReply Reading :=
   letI := Data.Gaussian.Basic.Canonical.Norm.Comparison.decidableNormSqLE reply.sample control.centerBound
-  let permitted := Geometric.Basic.quarterRadius control.errorScale index
+  let permitted := quarterRadius control.errorScale index
   if allowance : reply.allowance ≤ permitted then
     if center : Norm.Basic.normSq reply.sample ≤ control.centerBound then .ok (reading control index reply)
     else .error (.center index reply.sample control.centerBound center)
@@ -164,7 +162,7 @@ Each constructor must name the supplied index and its corresponding observed val
 itself is retained for a center failure. -/
 @[expose] def InvalidReply.Matches (control : Control) (index : Nat) (reply : CachedModel) : InvalidReply → Prop
   | .allowance atIndex observed permitted _ =>
-      atIndex = index ∧ observed = reply.allowance ∧ permitted = Geometric.Basic.quarterRadius control.errorScale index
+      atIndex = index ∧ observed = reply.allowance ∧ permitted = quarterRadius control.errorScale index
   | .center atIndex sample permitted _ =>
       atIndex = index ∧ sample = reply.sample ∧ permitted = control.centerBound
 
@@ -187,7 +185,7 @@ open Purelib.Data.Gaussian
 /-- Validation returns the projected reading exactly when both numerical bounds hold. -/
 theorem validate_ok_iff (control : Control) (index : Nat) (reply : CachedModel) :
     validate control index reply = .ok (reading control index reply) ↔
-      reply.allowance ≤ Geometric.Basic.quarterRadius control.errorScale index ∧ Norm.Basic.normSq reply.sample
+      reply.allowance ≤ quarterRadius control.errorScale index ∧ Norm.Basic.normSq reply.sample
         ≤ control.centerBound := by
   unfold validate
   dsimp only
@@ -212,7 +210,7 @@ theorem validate_ok_iff (control : Control) (index : Nat) (reply : CachedModel) 
 /-- A validation error proves that the two required numerical bounds do not both hold. -/
 theorem validate_error_violated {control : Control} {index : Nat} {reply : CachedModel}
     {error : InvalidReply} (failure : validate control index reply = .error error) :
-    ¬ (reply.allowance ≤ Geometric.Basic.quarterRadius control.errorScale index ∧ Norm.Basic.normSq
+    ¬ (reply.allowance ≤ quarterRadius control.errorScale index ∧ Norm.Basic.normSq
       reply.sample ≤ control.centerBound) := by
   intro bounds
   have successful := (validate_ok_iff control index reply).mpr bounds
@@ -221,14 +219,29 @@ theorem validate_error_violated {control : Control} {index : Nat} {reply : Cache
 
 end
 
-open Purelib.Computation in
-/-- Construct one exact indexed model request and validate its same retained reply. -/
-@[expose] def readProgram (control : Control) (index : Nat) : QueryProgram (Except InvalidReply Reading) :=
-  (Computation.Query.Program.query index).map (validate control index)
+/-- Read and validate one model while retaining the state returned by the supplied finite reader.
+
+The reader owns the actual model acquisition and its failure. Validation uses
+the returned model once and preserves the updated state on either validation
+outcome. -/
+@[expose] def readUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
+    (control : Control)
+    (reader : Nat → State → Computation.Query.Protocol Question Reply (Except Error (CachedModel × State)))
+    (index : Nat) (state : State) :
+    Computation.Query.Protocol Question Reply (Except Error (Except InvalidReply Reading × State)) :=
+  (reader index state).map fun result => result.map fun (model, next) => (validate control index model, next)
+
+/-- Read the selected original stage through the same stateful finite reader. -/
+@[expose] def requestReadingUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
+    (control : Control) (request : Request)
+    (reader : Nat → State → Computation.Query.Protocol Question Reply (Except Error (CachedModel × State)))
+    (state : State) :
+    Computation.Query.Protocol Question Reply (Except Error (Except InvalidReply Reading × State)) :=
+  readUsing control reader (selectedIndex control request) state
 
 /-- Query one stage and validate its retained cached-model reply. -/
 @[expose] def read (control : Control) (index : Nat) : QueryComputation (Except InvalidReply Reading) :=
-  (readProgram control index).protocol
+  (Computation.Query.Protocol.query index).map (validate control index)
 
 open Purelib.Data.Gaussian in
 /-- A cached program's own stage satisfies its retained numerical control bounds. -/
@@ -236,7 +249,7 @@ theorem validate_stage (program : CachedProgram) (index : Nat) :
     validate (control program) index (program.stage index) =
       .ok (reading (control program) index (program.stage index)) := by
   unfold validate control
-  rw [dif_pos (program.modelAllowance_le index), dif_pos (by
+  rw [dite_eq_left (program.modelAllowance_le index), dite_eq_left (by
     simpa only [Norm.Basic.normSq_eq_canonical] using program.sample_bounded index)]
 
 /-- Reading a program's stage returns its successful numerical reading. -/
@@ -251,13 +264,9 @@ theorem read_trace (control : Control) (index : Nat) (oracle : Nat → CachedMod
     ((read control index).run oracle).trace = [⟨index, oracle index⟩] :=
   Computation.Query.Protocol.map_run_trace _ _ _
 
-/-- Construct the exact model request selected by the accuracy request and retained control. -/
-@[expose] def requestReadingProgram (control : Control) (request : Request) :
-    QueryProgram (Except InvalidReply Reading) := readProgram control (selectedIndex control request)
-
 /-- Read the first stage selected by the accuracy request and control. -/
 @[expose] def requestReading (control : Control) (request : Request) : QueryComputation (Except InvalidReply Reading) :=
-  (requestReadingProgram control request).protocol
+  read control (selectedIndex control request)
 
 /-- Selected-stage execution retains the original index, checked reading and complete single-query log. -/
 theorem requestReading_run (control : Control) (request : Request) (oracle : Nat → CachedModel) :

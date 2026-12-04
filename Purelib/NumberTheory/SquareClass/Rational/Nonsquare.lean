@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Algebra.Field.ExplicitField
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring

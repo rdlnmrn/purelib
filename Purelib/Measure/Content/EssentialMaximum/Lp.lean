@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Content.Lp.L1
@@ -27,7 +26,7 @@ completed line is needed.  The construction also gives an explicit uniform
 absolute-continuity bound for restricted integrals.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 namespace Content

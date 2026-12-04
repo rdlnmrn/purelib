@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
 public import Purelib.Polynomial.Dense.Gaussian.Multiplication.Coordinate
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring

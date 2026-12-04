@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.Rat.Interval.Radius
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 import Purelib.Data.Gaussian.Basic

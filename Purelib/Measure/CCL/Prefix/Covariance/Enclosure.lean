@@ -10,7 +10,6 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.CCL.Measure.Basic
 import Purelib.Data.Function.Rat.Algebra
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Geometry.Projective.Chordal.Probe.Variance
 public import Purelib.Measure.CCL.Prefix.Variance.Enclosure
 public import Purelib.Measure.Distribution.Moments.Covariance

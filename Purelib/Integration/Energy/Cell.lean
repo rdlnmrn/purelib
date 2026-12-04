@@ -126,8 +126,8 @@ theorem cellEnergy_positive_of_cell {cellCount : Nat}
       _ <= Integration.Energy.Cell.cellEnergy cells :=
         FiniteSum.Rational.Order.Positivity.sumFin_mono _ _ (fun index => by
           by_cases equal : index = positiveCell
-          · rw [if_pos equal]
-          · rw [if_neg equal]
+          · rw [ite_eq_left equal]
+          · rw [ite_eq_right equal]
             exact (cells index).contribution_nonnegative)
   exact selectedPositive.trans_le selected_le_energy
 

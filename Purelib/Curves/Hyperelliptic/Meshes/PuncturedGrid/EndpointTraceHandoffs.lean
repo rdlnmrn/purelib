@@ -22,10 +22,8 @@ import Purelib.Riemann.Readings.RectangularPairedEndpointReadings
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.EndpointPolygonPreparation
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.TraceHandoffs
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions

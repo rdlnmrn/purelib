@@ -6,7 +6,6 @@ import Purelib.Data.CCL.Encoding.Parser.Matrix.Chunks
 import Purelib.Data.CCL.Encoding.Parser.Semantics.Basic
 import Purelib.Data.CCL.Encoding.Parser.Syntax
 import Purelib.Data.CCL.Transducer.Emission.Initial
-import Purelib.Data.CCL.Transducer.Emission.Initial.Preparation
 import Purelib.Data.CCL.Transducer.Emission.Low.Preparation
 public import Purelib.Data.CCL.Transducer.Emission.Semantics.Basic
 public import Purelib.Data.CCL.Transducer.Emission.Step
@@ -24,23 +23,20 @@ import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Large
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Transducer.Emission.Initial.Budget
-import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Safe
-import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Constants
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.CCL.Transducer.Emission.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Decision
-import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Data.CCL.Transducer.Mode.Semantics
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact projective semantics of progressive arithmetic cursors

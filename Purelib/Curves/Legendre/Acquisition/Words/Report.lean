@@ -13,8 +13,6 @@ import Purelib.Curves.Legendre.FractionalWords.Periods
 import Purelib.Curves.Legendre.GuaranteedFold
 public import Purelib.Curves.Legendre.SeparatedWords
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Rational
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Core
 import Purelib.Approximation.Gaussian.Acquisition.State
@@ -29,7 +27,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

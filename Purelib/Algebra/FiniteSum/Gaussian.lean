@@ -6,8 +6,6 @@ import Purelib.Data.Gaussian.Sum
 import Purelib.Data.List.Fold
 import Purelib.Data.List.OfFn.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 /-! Ordered finite Gaussian sums in the original structural carrier. -/
 
 public section

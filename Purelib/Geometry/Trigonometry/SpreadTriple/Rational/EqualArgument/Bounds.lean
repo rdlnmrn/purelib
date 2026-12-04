@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
@@ -26,7 +25,7 @@ Exercise 7.9, as printed, is false for obtuse triangles; the second section
 records a fully executable rational counterexample to both claimed bounds.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Trigonometry.SpreadTriple.Rational.EqualArgument.Bounds
 

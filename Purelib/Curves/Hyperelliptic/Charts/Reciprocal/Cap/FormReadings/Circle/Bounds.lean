@@ -314,6 +314,155 @@ theorem separationCeiling_nonnegative {data : Polynomials differential} {base : 
       (rootLower_positive (cap := cap)).le (add_nonneg (cached.slope_nonnegative nonzero) (by decide))
       (add_nonneg rootSlope (by decide)))) (by decide)
 
+end Bounds
+
+end Polynomials
+
+open Fraction.Order
+open Polynomials.Bounds (rootCeiling rootCeiling_nonnegative rootLower rootLower_positive)
+
+/-- The finite uniform ceiling for an exact scalar quotient and the original regular cap root. -/
+@[expose] def quotientSeparationScale (numeratorUpper numeratorSlope : Fraction.Rational)
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial) : Fraction.Rational :=
+  16 * Quotient.quotientBound 1 (2 * (1 + numeratorUpper)) (rootCeiling bounds)
+    (rootLower (cap := cap)) (numeratorSlope + 1)
+    (32 * bounds.bound * Norm.Power.differenceFactor 1 (Primitives.degree curve) + 1) + 1
+
+/-- A nonnegative scalar magnitude and slope pay the nonnegative whole-form ceiling. -/
+theorem quotientSeparationScale_nonnegative {numeratorUpper numeratorSlope : Fraction.Rational}
+    (magnitude : 0 ≤ numeratorUpper) (slope : 0 ≤ numeratorSlope)
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial) :
+    0 ≤ quotientSeparationScale numeratorUpper numeratorSlope bounds := by
+  have rootSlope : 0 ≤ 32 * bounds.bound * Norm.Power.differenceFactor 1 (Primitives.degree curve) :=
+    Arithmetic.mul_nonneg_direct
+      (Arithmetic.mul_nonneg_direct (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le
+        bounds.bound_nonnegative)
+      (Norm.Power.differenceFactor_nonnegative (by decide : (0 : Fraction.Rational) ≤ 1) _)
+  exact add_nonneg (Arithmetic.mul_nonneg_direct (by decide)
+    (Quotient.ApproximationQuotientVariation.quotientBound_nonnegative (by decide)
+      (Arithmetic.mul_nonneg_direct (by decide) (add_nonneg (by decide) magnitude))
+      (rootCeiling_nonnegative bounds) (rootLower_positive (cap := cap)).le
+      (add_nonneg slope (by decide)) (add_nonneg rootSlope (by decide)))) (by decide)
+
+/-- Bound the actual quotient separation from finite scalar variation and the same retained regular-root bounds.
+
+The scalar estimates concern the exact two displayed numerators. Both root
+floors and the original sampler ceiling keep their supplied regular
+preparations. The same cap power map carries the spatial distance.
+-/
+theorem quotientSeparation_le {base : Canonical} (unitBound : Norm.Basic.normSq base ≤ 1)
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+    (actual : { value : RationalCurve // value = circle base }) (first last : Fraction.Rational)
+    {firstInside : collar.box.Contains (Primitives.point curve (actual.val.point first))}
+    {lastInside : collar.box.Contains (Primitives.point curve (actual.val.point last))}
+    (firstPrepared : Preparation cap (actual.val.point first) firstInside)
+    (lastPrepared : Preparation cap (actual.val.point last) lastInside)
+    (firstNumerator lastNumerator : Canonical)
+    {numeratorUpper numeratorSlope : Fraction.Rational}
+    (slopeNonnegative : 0 ≤ numeratorSlope)
+    (numeratorDifference : Norm.Basic.normSq (lastNumerator - firstNumerator) ≤
+      numeratorSlope * Norm.Basic.normSq (actual.val.point last - actual.val.point first))
+    (numeratorMagnitude : Norm.Basic.normSq firstNumerator ≤ numeratorUpper)
+    (firstLower : rootLower (cap := cap) ≤ firstPrepared.1.prepared.apart.certificate.lowerSq)
+    (lastLower : rootLower (cap := cap) ≤ lastPrepared.1.prepared.apart.certificate.lowerSq)
+    (samplerBound : (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound ≤
+      rootCeiling bounds)
+    (accuracy : Fraction.Rational) (accuracyNonnegative : 0 ≤ accuracy) :
+    Coefficient.quotientSeparationBound bounds firstPrepared lastPrepared firstNumerator lastNumerator accuracy ≤
+      quotientSeparationScale numeratorUpper numeratorSlope bounds *
+        (Norm.Basic.normSq (actual.val.point last - actual.val.point first) + accuracy) := by
+  let movement := Norm.Basic.normSq (actual.val.point last - actual.val.point first)
+  let powerFactor := Norm.Power.differenceFactor 1 (Primitives.degree curve)
+  let rootSlope := 32 * bounds.bound * powerFactor
+  have movementNonnegative : 0 ≤ movement := Norm.Basic.normSq_nonneg _
+  have rootSlopeNonnegative : 0 ≤ rootSlope := Arithmetic.mul_nonneg_direct
+    (Arithmetic.mul_nonneg_direct
+      (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le bounds.bound_nonnegative)
+    (Norm.Power.differenceFactor_nonnegative (by decide : (0 : Fraction.Rational) ≤ 1) _)
+  have firstPointBound : Norm.Basic.normSq (actual.val.point first) ≤ 1 := by
+    rewrite [actual.property, point_normSq]
+    exact unitBound
+  have lastPointBound : Norm.Basic.normSq (actual.val.point last) ≤ 1 := by
+    rewrite [actual.property, point_normSq]
+    exact unitBound
+  have powerDifference := Norm.Power.difference_normSq_le lastPointBound firstPointBound
+    (Primitives.degree curve)
+  change Norm.Basic.normSq (Primitives.point curve (actual.val.point last) -
+    Primitives.point curve (actual.val.point first)) ≤ powerFactor * movement at powerDifference
+  rewrite [Norm.Basic.normSq_eq_canonical] at powerDifference
+  have rootDifference := Arithmetic.mul_le_mul_of_nonneg_left_direct powerDifference
+    (Arithmetic.mul_nonneg_direct (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le
+      bounds.bound_nonnegative)
+  have numeratorMovement : Norm.Basic.normSq (lastNumerator - firstNumerator) + accuracy ≤
+      (numeratorSlope + 1) * (movement + accuracy) := by
+    have augmented := Arithmetic.add_le_add_direct
+      (Arithmetic.add_le_add_direct numeratorDifference
+        (Fraction.Order.Basic.le_refl accuracy))
+      (add_nonneg (Arithmetic.mul_nonneg_direct slopeNonnegative accuracyNonnegative)
+        movementNonnegative)
+    rewrite [_root_.add_zero] at augmented
+    exact augmented.trans_eq (by ring1)
+  have rootMovement :
+      32 * bounds.bound * Canonical.normSq (Primitives.point curve (actual.val.point last) -
+        Primitives.point curve (actual.val.point first)) + accuracy ≤
+      (rootSlope + 1) * (movement + accuracy) := by
+    have augmented := Arithmetic.add_le_add_direct
+      (Arithmetic.add_le_add_direct rootDifference
+        (Fraction.Order.Basic.le_refl accuracy))
+      (add_nonneg (Arithmetic.mul_nonneg_direct rootSlopeNonnegative accuracyNonnegative)
+        movementNonnegative)
+    rewrite [_root_.add_zero] at augmented
+    exact augmented.trans_eq (by dsimp only [rootSlope]; ring1)
+  have numeratorSampler :
+      (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound ≤
+        (2 * (1 + numeratorUpper)) := by
+    change 2 * (1 + Norm.Basic.normSq firstNumerator) ≤ _
+    exact Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl (1 : Fraction.Rational))
+        numeratorMagnitude) (by decide)
+  have commonLower : rootLower (cap := cap) ≤
+      Name.Coherent.Division.SampleEquivalence.commonLower
+        lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart :=
+    Fraction.Order.Basic.le_min lastLower firstLower
+  have numeratorRequestNonnegative :
+      0 ≤ Norm.Basic.normSq (lastNumerator - firstNumerator) + accuracy :=
+    add_nonneg (Norm.Basic.normSq_nonneg _) accuracyNonnegative
+  have rootRequestNonnegative :
+      0 ≤ 32 * bounds.bound * Canonical.normSq (Primitives.point curve (actual.val.point last) -
+        Primitives.point curve (actual.val.point first)) + accuracy :=
+    add_nonneg (Arithmetic.mul_nonneg_direct
+      (Arithmetic.mul_nonneg_direct
+        (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le bounds.bound_nonnegative)
+      (Canonical.normSq_nonneg _)) accuracyNonnegative
+  have firstStage := Quotient.quotientBound_antitone_lowerSq (numeratorSlope := 1)
+    (by decide : (0 : Fraction.Rational) ≤ 1)
+    (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound_nonneg
+    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound_nonneg
+    numeratorRequestNonnegative rootRequestNonnegative (rootLower_positive (cap := cap)) commonLower
+  have secondStage := Quotient.quotientBound_mono (slope := 1) (by decide : (0 : Fraction.Rational) ≤ 1)
+    (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound_nonneg
+    numeratorRequestNonnegative rootRequestNonnegative (rootLower_positive (cap := cap))
+    numeratorSampler samplerBound numeratorMovement rootMovement
+    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound_nonneg
+  have estimate := Arithmetic.add_le_add_direct
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct (firstStage.trans secondStage)
+      (Fraction.Cast.Order.natCast_pos_direct (n := 16) (by decide)).le) (Fraction.Order.Basic.le_refl accuracy)
+  have enlarged := Arithmetic.add_le_add_direct estimate movementNonnegative
+  rewrite [_root_.add_zero] at enlarged
+  exact enlarged.trans_eq (by
+    change _ = (16 * Quotient.quotientBound 1 (2 * (1 + numeratorUpper)) (rootCeiling bounds)
+      (rootLower (cap := cap)) (numeratorSlope + 1) (rootSlope + 1) + 1) * (movement + accuracy)
+    unfold Quotient.quotientBound
+    simp only [Fraction.Field.div_eq_mul_inv_direct]
+    ring1)
+
+namespace Polynomials.Bounds
+
+variable {differential : OddPowerDifferential curve.polynomial}
+
 /-- Actual cached coefficients obey the derived common spatial-and-accuracy ceiling.
 
 Both original numerical root guards retain their own parents and floors.
@@ -340,98 +489,14 @@ theorem separation_le {data : Polynomials differential} {base : Canonical}
     (accuracy : Fraction.Rational) (accuracyNonnegative : 0 ≤ accuracy) :
     Coefficient.separationBound bounds firstCoefficient lastCoefficient accuracy ≤
       cached.separationCeiling bounds *
-        (Norm.Basic.normSq (actual.val.point last - actual.val.point first) + accuracy) := by
-  let movement := Norm.Basic.normSq (actual.val.point last - actual.val.point first)
-  let powerFactor := Norm.Power.differenceFactor 1 (Primitives.degree curve)
-  let rootSlope := 32 * bounds.bound * powerFactor
-  have movementNonnegative : 0 ≤ movement := Norm.Basic.normSq_nonneg _
-  have slopeNonnegative := cached.slope_nonnegative nonzero
-  have rootSlopeNonnegative : 0 ≤ rootSlope := Arithmetic.mul_nonneg_direct
-    (Arithmetic.mul_nonneg_direct
-      (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le bounds.bound_nonnegative)
-    (Norm.Power.differenceFactor_nonnegative (by decide : (0 : Fraction.Rational) ≤ 1) _)
-  have numeratorDifference := cached.numerator_difference_le nonzero degreeBound actual first last
-    firstCoefficient lastCoefficient
-  have firstPointBound : Norm.Basic.normSq (actual.val.point first) ≤ 1 := by
-    rewrite [actual.property, point_normSq]
-    exact unitBound
-  have lastPointBound : Norm.Basic.normSq (actual.val.point last) ≤ 1 := by
-    rewrite [actual.property, point_normSq]
-    exact unitBound
-  have powerDifference := Norm.Power.difference_normSq_le lastPointBound firstPointBound
-    (Primitives.degree curve)
-  change Norm.Basic.normSq (Primitives.point curve (actual.val.point last) -
-    Primitives.point curve (actual.val.point first)) ≤ powerFactor * movement at powerDifference
-  rewrite [Norm.Basic.normSq_eq_canonical] at powerDifference
-  have rootDifference := Arithmetic.mul_le_mul_of_nonneg_left_direct powerDifference
-    (Arithmetic.mul_nonneg_direct (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le
-      bounds.bound_nonnegative)
-  have numeratorMovement : Norm.Basic.normSq (lastCoefficient.numerator - firstCoefficient.numerator) + accuracy ≤
-      (cached.slope + 1) * (movement + accuracy) := by
-    have augmented := Arithmetic.add_le_add_direct
-      (Arithmetic.add_le_add_direct numeratorDifference
-        (Fraction.Order.Basic.le_refl accuracy))
-      (add_nonneg (Arithmetic.mul_nonneg_direct slopeNonnegative accuracyNonnegative)
-        movementNonnegative)
-    rewrite [_root_.add_zero] at augmented
-    exact augmented.trans_eq (by ring1)
-  have rootMovement :
-      32 * bounds.bound * Canonical.normSq (Primitives.point curve (actual.val.point last) -
-        Primitives.point curve (actual.val.point first)) + accuracy ≤
-      (rootSlope + 1) * (movement + accuracy) := by
-    have augmented := Arithmetic.add_le_add_direct
-      (Arithmetic.add_le_add_direct rootDifference
-        (Fraction.Order.Basic.le_refl accuracy))
-      (add_nonneg (Arithmetic.mul_nonneg_direct rootSlopeNonnegative accuracyNonnegative)
-        movementNonnegative)
-    rewrite [_root_.add_zero] at augmented
-    exact augmented.trans_eq (by dsimp only [rootSlope]; ring1)
-  have numeratorSampler :
-      (Name.Sampling.approximation (Coherence.exact firstCoefficient.numerator).name).centerBound ≤
-        cached.numeratorCeiling := by
-    change 2 * (1 + Norm.Basic.normSq firstCoefficient.numerator) ≤ _
-    exact Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl (1 : Fraction.Rational))
-        (cached.numerator_norm_le nonzero degreeBound actual first firstCoefficient)) (by decide)
-  have commonLower : rootLower (cap := cap) ≤
-      Name.Coherent.Division.SampleEquivalence.commonLower
-        lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart :=
-    Fraction.Order.Basic.le_min lastLower firstLower
-  have numeratorRequestNonnegative :
-      0 ≤ Norm.Basic.normSq (lastCoefficient.numerator - firstCoefficient.numerator) + accuracy :=
-    add_nonneg (Norm.Basic.normSq_nonneg _) accuracyNonnegative
-  have rootRequestNonnegative :
-      0 ≤ 32 * bounds.bound * Canonical.normSq (Primitives.point curve (actual.val.point last) -
-        Primitives.point curve (actual.val.point first)) + accuracy :=
-    add_nonneg (Arithmetic.mul_nonneg_direct
-      (Arithmetic.mul_nonneg_direct
-        (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le bounds.bound_nonnegative)
-      (Canonical.normSq_nonneg _)) accuracyNonnegative
-  have firstStage := Quotient.quotientBound_antitone_lowerSq (numeratorSlope := 1)
-    (by decide : (0 : Fraction.Rational) ≤ 1)
-    (Name.Sampling.approximation (Coherence.exact firstCoefficient.numerator).name).centerBound_nonneg
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound_nonneg
-    numeratorRequestNonnegative rootRequestNonnegative (rootLower_positive (cap := cap)) commonLower
-  have secondStage := Quotient.quotientBound_mono (slope := 1) (by decide : (0 : Fraction.Rational) ≤ 1)
-    (Name.Sampling.approximation (Coherence.exact firstCoefficient.numerator).name).centerBound_nonneg
-    numeratorRequestNonnegative rootRequestNonnegative (rootLower_positive (cap := cap))
-    numeratorSampler samplerBound numeratorMovement rootMovement
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound_nonneg
-  have estimate := Arithmetic.add_le_add_direct
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct (firstStage.trans secondStage)
-      (Fraction.Cast.Order.natCast_pos_direct (n := 16) (by decide)).le) (Fraction.Order.Basic.le_refl accuracy)
-  have enlarged := Arithmetic.add_le_add_direct estimate movementNonnegative
-  rewrite [_root_.add_zero] at enlarged
-  exact enlarged.trans_eq (by
-    change _ = (16 * Quotient.quotientBound 1 cached.numeratorCeiling (rootCeiling bounds)
-      (rootLower (cap := cap)) (cached.slope + 1) (rootSlope + 1) + 1) * (movement + accuracy)
-    unfold Quotient.quotientBound
-    simp only [Fraction.Field.div_eq_mul_inv_direct]
-    ring1)
+        (Norm.Basic.normSq (actual.val.point last - actual.val.point first) + accuracy) :=
+  quotientSeparation_le unitBound bounds actual first last firstPrepared lastPrepared
+    firstCoefficient.numerator lastCoefficient.numerator (cached.slope_nonnegative nonzero)
+    (cached.numerator_difference_le nonzero degreeBound actual first last firstCoefficient lastCoefficient)
+    (cached.numerator_norm_le nonzero degreeBound actual first firstCoefficient)
+    firstLower lastLower samplerBound accuracy accuracyNonnegative
 
-end Bounds
-
-end Polynomials
+end Polynomials.Bounds
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle
 

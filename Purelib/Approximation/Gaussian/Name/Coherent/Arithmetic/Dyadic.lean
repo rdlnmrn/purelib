@@ -23,7 +23,6 @@ public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Dyadic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Nat.Basic
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic

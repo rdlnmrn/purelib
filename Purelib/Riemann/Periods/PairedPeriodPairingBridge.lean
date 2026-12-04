@@ -529,7 +529,7 @@ theorem pairedPart_eq_zero {word : List (OrientedEdge lifted.vertices.count)}
   unfold pairedPart
   apply (sumFin_congr ?_).trans sumFin_zero
   intro index
-  rw [integral.paired_eq, side, Bool.or_true, if_pos rfl]
+  rw [integral.paired_eq, side, Bool.or_true, ite_eq_left rfl]
   ring1
 
 open Purelib.Curves
@@ -602,7 +602,7 @@ theorem chordValues_eq_zero_of_paired_zero
   apply (sumFin_congr ?_).trans sumFin_zero
   intro column
   by_cases side : lifted.cutBoundaryWord.alphabet.oneSided column
-  · rw [integral.paired_eq, side, Bool.or_true, if_pos rfl]
+  · rw [integral.paired_eq, side, Bool.or_true, ite_eq_left rfl]
     ring1
   · rw [zero column (Bool.eq_false_iff.mpr side)]
     ring1
@@ -703,7 +703,7 @@ theorem chordValues_congr (integral : Cut.IntegralPairing.CutBoundaryWord
   apply sumFin_congr
   intro column
   by_cases side : lifted.cutBoundaryWord.alphabet.oneSided column
-  · rw [integral.paired_eq, side, Bool.or_true, if_pos rfl]
+  · rw [integral.paired_eq, side, Bool.or_true, ite_eq_left rfl]
     ring1
   · rw [agree column (Bool.eq_false_iff.mpr side)]
 

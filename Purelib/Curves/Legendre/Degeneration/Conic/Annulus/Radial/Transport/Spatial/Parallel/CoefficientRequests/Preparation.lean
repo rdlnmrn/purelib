@@ -1,32 +1,14 @@
 module
 
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.Ring
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Periods.Jets.Source
-import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
-import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
-import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Data.Rat.Bounds.Quarter
-import Purelib.Integration.Program.Gaussian.Approximation
-import Purelib.Integration.Program.Gaussian.Name
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
-import Purelib.Data.List.OfFn.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Partition
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.Nat.List.Maximum
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Polynomial.Dense.Power
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -41,14 +23,9 @@ import Purelib.Approximation.Rational.Geometric.Search
 
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 
-import Purelib.Riemann.Readings.UniformPreparedRequests
-
 import Purelib.Polynomial.Dense.Arithmetic
 
-import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
-
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Shared original coefficient requests along retained parallel moves
 
 One materialized bank determines common model and scalar stages before a
@@ -96,7 +73,7 @@ variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Geometry reading targetReading leg.regular payment}
 variable {oldFirst oldLast : Canonical}
 variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
@@ -273,7 +250,7 @@ def ofCell (cached : PrimitiveTarget bounds original count)
     (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest)
     (prepared : Preparation bounds cached cache forms initialAccuracy modelFloor scalarFloor
       target positive sourceAccuracy) (depth : Nat) (scalarAccuracy : AccuracyRequest)
-    (accuracy_eq : scalarAccuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth)
+    (accuracy_eq : scalarAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
     (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth)
     (base : Model (forms.get 0) pointReading scalarAccuracy)
     (rootRequest : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
@@ -390,8 +367,8 @@ request record or nominal parent is introduced.
   Σ requested : {actual : Source.Request cache commonFloor sourceAccuracy.tolerance //
       actual = cache.request commonFloor sourceAccuracy.tolerance sourceAccuracy.positive},
   let scalarAccuracy : AccuracyRequest :=
-    ⟨Geometric.Basic.quarterRadius initialAccuracy.tolerance commonDepth,
-      Geometric.Basic.quarterRadius_pos initialAccuracy.positive commonDepth⟩
+    ⟨quarterRadius initialAccuracy.tolerance commonDepth,
+      quarterRadius_pos initialAccuracy.positive commonDepth⟩
   Σ base : {actual : Model (forms.get 0) pointReading scalarAccuracy //
       actual = Model.build (forms.get 0) pointReading leg.regular scalarAccuracy},
   Σ primitives : {actual : CoefficientPrimitives bounds cached requested.val //
@@ -445,8 +422,8 @@ private def coefficientRequestsAt (cached : PrimitiveTarget bounds original coun
   let commonDepth := selections.maximum (fun _ selected => selected.2.stage)
   let requested := prepared.2.1.val
   let scalarAccuracy : AccuracyRequest :=
-    ⟨Geometric.Basic.quarterRadius initialAccuracy.tolerance commonDepth,
-      Geometric.Basic.quarterRadius_pos initialAccuracy.positive commonDepth⟩
+    ⟨quarterRadius initialAccuracy.tolerance commonDepth,
+      quarterRadius_pos initialAccuracy.positive commonDepth⟩
   let base : Model (forms.get 0) pointReading scalarAccuracy :=
     Model.build (forms.get 0) pointReading leg.regular scalarAccuracy
   let primitives : CoefficientPrimitives bounds cached requested := prepared.2.2.val
@@ -543,7 +520,7 @@ def ScalarPoint.coefficientRequests (retained : Anchored bounds original count)
     (prepared : CoefficientRequests.Preparation bounds retained.target cache forms initialAccuracy
       modelFloor scalarFloor target positive sourceAccuracy)
     (depth : Nat) (scalarAccuracy : AccuracyRequest)
-    (accuracy_eq : scalarAccuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth)
+    (accuracy_eq : scalarAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
     (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth)
     (base : Model (forms.get 0) pointReading scalarAccuracy) :
     CoefficientRequests.Acquired bounds retained pointReading point cache forms initialAccuracy
@@ -623,7 +600,7 @@ private def acquireRow (retained : Anchored bounds original count)
     (prepared : Preparation bounds retained.target cache forms initialAccuracy
       modelFloor scalarFloor target positive sourceAccuracy)
     (depth : Nat) (scalarAccuracy : AccuracyRequest)
-    (accuracy_eq : scalarAccuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth)
+    (accuracy_eq : scalarAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
     (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth)
     (piece : Piece (forms.get 0) leg.actual scalarAccuracy)
     (remaining : List (Piece (forms.get 0) leg.actual scalarAccuracy))

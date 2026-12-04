@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
@@ -72,7 +71,7 @@ theorem prior_value
             SewingRetraction.wordValue value
               ((BranchArea.PairedRows.cons row tail).get
               earlier).row.a.closed.indexed else 0) = 0 :=
-          (FiniteSum.Fin.sumFin_congr (fun earlier => if_neg (Nat.not_lt_zero earlier.val))).trans
+          (FiniteSum.Fin.sumFin_congr (fun earlier => ite_eq_right (Nat.not_lt_zero earlier.val))).trans
             FiniteSum.Fin.sumFin_zero
         exact (congrArg (SewingRetraction.wordValue value prior.indexed + ·) zero).trans
           (Gaussian.Basic.add_zero _ ) |>.symm
@@ -83,15 +82,15 @@ theorem prior_value
         change SewingRetraction.wordValue value (prior.indexed ++ row.a.closed.indexed) + _ =
           SewingRetraction.wordValue value prior.indexed + ((if 0 < index.val + 1 then
             SewingRetraction.wordValue value row.a.closed.indexed else 0) + _)
-        rw [SewingRetraction.wordValue_append, if_pos (Nat.zero_lt_succ _)]
+        rw [SewingRetraction.wordValue_append, ite_eq_left (Nat.zero_lt_succ _)]
         have equal := FiniteSum.Fin.sumFin_congr (fun earlier : Fin rest.length =>
           (show (if earlier.val < index.val then SewingRetraction.wordValue value (tail.get
             earlier).row.a.closed.indexed else 0) =
               (if earlier.val + 1 < index.val + 1 then SewingRetraction.wordValue value
                 (tail.get earlier).row.a.closed.indexed else 0) from by
             by_cases before : earlier.val < index.val
-            · rw [if_pos before, if_pos (Nat.add_lt_add_right before 1)]
-            · rw [if_neg before, if_neg (fun later => before (Nat.lt_of_add_lt_add_right later))]))
+            · rw [ite_eq_left before, ite_eq_left (Nat.add_lt_add_right before 1)]
+            · rw [ite_eq_right before, ite_eq_right (fun later => before (Nat.lt_of_add_lt_add_right later))]))
         rw [equal, Gaussian.Basic.add_assoc]
         rfl
 end PairedRows

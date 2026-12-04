@@ -1,13 +1,10 @@
 module
 
 public import Purelib.Approximation.Rational.QuadraticTarget.Basic
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Nat.SquareThreshold.Basic
 public import Purelib.Data.Nat.SquareThreshold.Resource
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Rounding.Floor
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -38,8 +35,6 @@ RFAP-I Newton state are deliberately outside this module.
 -/
 
 namespace Purelib.Approximation.Rational.QuadraticTarget.Resource
-open Purelib.Data.Gaussian
-open Purelib.Data.GaussianInt
 
 /-- Ceiling supplied to the residual-target square scan. -/
 def targetCeiling (coefficient target :
@@ -52,19 +47,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Approximation.Rational.QuadraticTarget.Resource
-open Purelib.Data.Gaussian
-open Purelib.Data.GaussianInt
 
 /-- The explicit comparison budget for the target's square-threshold computation.
 
@@ -80,19 +63,7 @@ end
 section
 @[expose] public section
 
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Approximation.Rational.QuadraticTarget.Resource
-open Purelib.Data.Gaussian
-open Purelib.Data.GaussianInt
 
 /-- The target denominator has the exact predecessor/successor square bracket advertised in the paper. -/
 theorem targetDenominator_bracket (coefficient target :

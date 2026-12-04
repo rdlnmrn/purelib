@@ -15,7 +15,7 @@ operation, so none of these declarations uses permutations, finite sums, or a
 global enumeration.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Algebra
 

@@ -24,12 +24,10 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowBranchWind
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.Reversal
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

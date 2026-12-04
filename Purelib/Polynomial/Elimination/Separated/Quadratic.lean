@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Cast
 public import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Square
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -19,6 +18,8 @@ checker before becoming an original normalized-cofactor certificate.
 public section
 
 namespace Purelib.Polynomial.Elimination.Separated.Quadratic
+
+set_option backward.match.sparseCases false
 
 open Purelib.Data
 open Purelib.Data.Rat

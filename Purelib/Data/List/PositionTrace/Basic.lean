@@ -2,7 +2,6 @@ module
 
 meta import Purelib.Elab.Deriving.Repr
 meta import Purelib.Elab.ConstructiveInjectivity
-import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Finite position traces

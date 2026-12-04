@@ -31,13 +31,9 @@ import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Core
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Signed

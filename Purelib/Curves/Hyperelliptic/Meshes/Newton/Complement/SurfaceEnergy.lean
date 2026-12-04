@@ -16,7 +16,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.ObservationL
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CenteredPerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
@@ -34,12 +33,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.FaceEnergy
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -167,7 +164,7 @@ theorem remaining_exterior_readback {assemblies : SynchronizedSurfaceRequests.Sh
   | true =>
       change FiniteSum.Fin.sumFin (fun sheet : Fin 2 => ((faces.get sheet).get position).exterior) = _
       rw [FiniteSum.Fin.sumFin_congr (scalar position)]
-      simp only [FiniteSum.Fin.sumFin_add, FiniteSum.Fin.sumFin_sub, PerimeterSamples.sideSum, if_pos (rfl : true =
+      simp only [FiniteSum.Fin.sumFin_add, FiniteSum.Fin.sumFin_sub, PerimeterSamples.sideSum, ite_eq_left (rfl : true =
         true), -eq_self, -iff_self]
       rfl
 

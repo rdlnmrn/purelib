@@ -8,7 +8,6 @@ import Purelib.Measure.BinaryPrefix.Distribution.Consistency
 import Purelib.Measure.BinaryPrefix.Distribution.Variance
 import Purelib.Measure.Distribution.Kernel.Basic
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.RawParser.Truncation
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Measure.CCL.Truncation.Basic
@@ -17,7 +16,7 @@ import Purelib.Measure.Distribution.Expectation
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite-depth laws of CCL truncation points

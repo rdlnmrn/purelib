@@ -7,7 +7,6 @@ import Purelib.Data.Gaussian.Norm.Separation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
-import Purelib.System.IO
 
 /-!
 # Laurent deformations through collisions and changing support
@@ -19,6 +18,10 @@ guard even at the parameter where its coefficient vanishes.
 -/
 
 namespace TestPurelib.Polynomial.Laurent.Circle.Deformation
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Polynomial.Laurent

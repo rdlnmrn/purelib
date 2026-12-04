@@ -1,29 +1,17 @@
 module
 import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
-import Purelib.Integration.Polynomial.Gaussian.Partition.Source
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Partition.Unit.Common
-import Purelib.Integration.Partition.Unit.Normalize
 import Purelib.Integration.Polynomial.Gaussian.Partition.Compiled
 import Purelib.Integration.Polynomial.Gaussian.Partition.Ownership
 import Purelib.Integration.Polynomial.Gaussian.Partition.Request
-import Purelib.Integration.Polynomial.Gaussian.Partition.Segment
-import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
-import Purelib.CCL.Progressive.IntegrationPrograms
 import Purelib.Integration.Partition.Unit.Basic
-import Purelib.Examples.Integration.Polynomial.Gaussian.Transport.WorkedExamples
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Integration.CCL.Program
-import Purelib.Integration.Partition.Interval
 import Purelib.Integration.Partition.Ownership
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 
 /-! Regression checks for the retained integration polynomial gaussian partition contracts. -/
 

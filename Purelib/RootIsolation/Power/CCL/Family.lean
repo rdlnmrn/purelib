@@ -8,8 +8,6 @@ import Purelib.RootIsolation.FTA.Positive.CCL.Basic
 public import Purelib.RootIsolation.FTA.Positive.CCL.Build
 public import Purelib.RootIsolation.Power.Family
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part

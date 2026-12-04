@@ -6,7 +6,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.SquareClass.Basic
 public import Purelib.Algebra.Quaternion.Projective.UnitObstruction
 import Purelib.Data.List.Map
-import Purelib.Data.Vector.Boolean.Basic
+import Purelib.Data.Vector.Boolean
 import Purelib.LinearAlgebra.Span.Boolean.Basic
 import Purelib.LinearAlgebra.Span.Boolean.Search
 
@@ -17,7 +17,6 @@ import Purelib.NumberTheory.SquareClass.Rational.Span
 public import Purelib.Geometry.Rotations.Rational.Generators.Profile
 import Purelib.Geometry.Rotations.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -27,7 +26,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.NumberTheory.SquareClass.Rational.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

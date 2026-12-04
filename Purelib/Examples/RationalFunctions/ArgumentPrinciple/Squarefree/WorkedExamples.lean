@@ -13,8 +13,6 @@ public import Purelib.RationalFunctions.ArgumentPrinciple.General
 public import Purelib.RootIsolation.Squarefree.Observation.Certified
 public import Purelib.RootIsolation.Squarefree.Observation.Separation
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 open Purelib.Data

@@ -11,9 +11,7 @@ public import Purelib.Polynomial.Elimination.Separated.Resource.Data
 public import Purelib.RootIsolation.Resource.Input
 public import Purelib.RootIsolation.Subdivision.Raw.Resource
 public import Purelib.RootIsolation.Subdivision.Raw.Resource.Winding
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -61,14 +59,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.Resource.Budget
 
 /-- Take the larger coefficient-slot count of the original vertical and horizontal eliminants. -/
@@ -82,14 +72,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Resource.Budget
 
@@ -107,14 +89,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.Resource.Budget
 
 /-- Multiply the original per-round safe-cut operation budget by the computed subdivision depth. -/
@@ -127,14 +101,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Resource.Budget
 
@@ -153,14 +119,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Resource.Budget
 
@@ -189,14 +147,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.Resource.Budget
 
 /-- Combine the retained core calculation envelope with the original safe-evaluation magnitude budget. -/
@@ -211,14 +161,6 @@ end
 section
 @[expose] public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.Resource.Budget
 
 /-- Compute the natural bit width of the original combined calculation magnitude budget. -/
@@ -230,14 +172,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Resource.Budget
 

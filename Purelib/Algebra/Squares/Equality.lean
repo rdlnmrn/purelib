@@ -4,7 +4,6 @@ public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Algebra.Field.ExplicitField
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 section

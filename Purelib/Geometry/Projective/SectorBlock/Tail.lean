@@ -8,17 +8,14 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Geometry.Projective.Line.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -37,8 +34,6 @@ open Purelib.Geometry.Projective.Line
 
 open Purelib.Geometry.Projective.Line.Basic
 
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.SectorBlock.Tail
 
@@ -53,9 +48,6 @@ structure CompatibleTail (sector :
   /-- The value satisfies the selected sector predicate. -/ holds : sector.Holds value
 
 end Purelib.Geometry.Projective.SectorBlock.Tail
-end
-end
-
 end
 
 section
@@ -225,8 +217,6 @@ end
 
 end
 
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.SectorBlock
 
@@ -248,9 +238,6 @@ namespace Tail.affine
 end Tail.affine
 
 end Purelib.Geometry.Projective.SectorBlock
-end
-end
-
 end
 
 section

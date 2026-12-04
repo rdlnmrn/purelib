@@ -17,6 +17,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.GetD
 import Purelib.Data.List.Reverse
 import Purelib.Data.Nat.Subtraction
+import Purelib.Data.Nat.Induction
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -56,6 +57,7 @@ open Purelib
 open Purelib.Algebra.Field
 
 open Purelib.Data
+open Purelib.Data.Nat
 
 open Purelib.Data.Gaussian.Resource
 
@@ -316,9 +318,9 @@ private theorem erase_parameterConstant (value : WorkingGaussian) :
       fun equal => (congrArg Gaussian.Basic.value equal).trans
         Gaussian.Basic.value_zero⟩
   by_cases zero : value = 0
-  · rw [if_pos zero, if_pos (zeroIff.mpr zero)]
+  · rw [ite_eq_left zero, ite_eq_left (zeroIff.mpr zero)]
     exact (Map.map_zero_polynomial eraseEmbedding.toFun)
-  · rw [if_neg zero, if_neg (fun equal => zero (zeroIff.mp equal))]
+  · rw [ite_eq_right zero, ite_eq_right (fun equal => zero (zeroIff.mp equal))]
     exact (Map.map_constant eraseEmbedding.toFun) value
 
 /-- Erasure preserves the reference twice-parameter polynomial. -/
@@ -764,7 +766,7 @@ private theorem matrix_entry_correspondence (polynomial : WorkingPolynomial)
         (Fin.cast (dimensionIdentity polynomial) row)
         (Fin.cast (dimensionIdentity polynomial) column) := by
   have mapped := congrArg (fun matrix => matrix row column) (erase_separatedSylvester polynomial)
-  rw [Map.mapMatrix_apply] at mapped
+  erw [Map.mapMatrix_apply] at mapped
   change erasePolynomial (separatedSylvester polynomial row column) =
     Sylvester.separatedSylvester (erasePolynomial polynomial) row column at mapped
   exact (erase_identity (separatedSylvester polynomial row column)).symm.trans
@@ -887,7 +889,7 @@ private theorem signedRemainderChainFuel_succ_of_degreeCount_le :
             if division.remainder.isZero then [p, q]
             else p :: signedRemainderChainFuel 0 q
               (-division.remainder)) = [p]
-      rewrite [if_pos qZero]
+      rewrite [ite_eq_left qZero]
       exact Eq.refl _
   | succ fuel inductionHypothesis =>
       intro p q enough
@@ -904,14 +906,14 @@ private theorem signedRemainderChainFuel_succ_of_degreeCount_le :
             else p :: signedRemainderChainFuel fuel q
               (-division.remainder)
       by_cases qTrue : q.isZero = true
-      · rewrite [if_pos qTrue, if_pos qTrue]
+      · rewrite [ite_eq_left qTrue, ite_eq_left qTrue]
         exact Eq.refl _
-      · rewrite [if_neg qTrue, if_neg qTrue]
+      · rewrite [ite_eq_right qTrue, ite_eq_right qTrue]
         dsimp only
         by_cases remainderTrue : (DensePolynomial.divMod p q).remainder.isZero = true
-        · rewrite [if_pos remainderTrue, if_pos remainderTrue]
+        · rewrite [ite_eq_left remainderTrue, ite_eq_left remainderTrue]
           exact Eq.refl _
-        · rewrite [if_neg remainderTrue, if_neg remainderTrue]
+        · rewrite [ite_eq_right remainderTrue, ite_eq_right remainderTrue]
           apply congrArg (List.cons p)
           apply inductionHypothesis q (-((DensePolynomial.divMod p q).remainder))
           have qFalse : q.isZero = false :=
@@ -976,20 +978,20 @@ private theorem signedRemainderChainWF_eq (p q : WorkingPolynomial) :
         (-division.remainder)
   by_cases qTrue : q.isZero = true
   · have degreeZero := DensePolynomial.degreeCount_eq_zero_of_isZero qTrue
-    rewrite [degreeZero, signedRemainderChainFuel_zero, if_pos qTrue]
+    rewrite [degreeZero, signedRemainderChainFuel_zero, ite_eq_left qTrue]
     exact Eq.refl _
   · have qFalse : q.isZero = false :=
       Data.Bool.Decide.bool_eq_false_of_not_eq_true q.isZero qTrue
     have degreePositive := DensePolynomial.degreeCount_pos_of_isZero_false qFalse
     obtain ⟨qDegree, degreeEq⟩ :=
       Nat.exists_eq_succ_of_ne_zero degreePositive.ne'
-    rewrite [degreeEq, signedRemainderChainFuel_succ, if_neg qTrue, if_neg qTrue]
+    rewrite [degreeEq, signedRemainderChainFuel_succ, ite_eq_right qTrue, ite_eq_right qTrue]
     dsimp only
     by_cases remainderTrue : (DensePolynomial.divMod p q).remainder.isZero = true
-    · rewrite [if_pos remainderTrue, if_pos remainderTrue]
+    · rewrite [ite_eq_left remainderTrue, ite_eq_left remainderTrue]
       exact Eq.refl _
     · have remainderDegree := DensePolynomial.divMod_remainder_degreeCount_lt p q qFalse
-      rewrite [if_neg remainderTrue, if_neg remainderTrue]
+      rewrite [ite_eq_right remainderTrue, ite_eq_right remainderTrue]
       apply congrArg (List.cons p)
       exact signedRemainderChainFuel_stable qDegree q
           (-((DensePolynomial.divMod p q).remainder)) (by
@@ -1031,8 +1033,8 @@ private theorem erase_signedRemainderChainWF (p q : WorkingPolynomial) :
       Sturm.signedRemainderChainWF
         (erasePolynomial p) (erasePolynomial q) := by
   generalize degreeEquation : q.degreeCount = degree
-  induction degree using Nat.strong_induction_on generalizing p q with
-  | h degree inductionHypothesis =>
+  induction degree using Induction.strong generalizing p q with
+  | step degree inductionHypothesis =>
       rw [signedRemainderChainWF_eq,
         Sturm.signedRemainderChainWF_eq]
       have zeroEqual : (erasePolynomial q).isZero = q.isZero :=
@@ -1157,10 +1159,10 @@ private theorem cauchyIndex2_eq (p q : Dense) (a b : Coordinate) :
   let chain := signedRemainderChain
     (canonicalPolynomial q) (canonicalPolynomial p)
   change (endpointVariation2 chain a : Int) - endpointVariation2 chain b = _
+  rw [Sturm.cauchyIndex2, Sturm.endpointVariation2_readback, Sturm.endpointVariation2_readback]
   rw [endpointVariation2, endpointVariation2,
     workingEvaluations_eq chain a, workingEvaluations_eq chain b,
     erase_canonical_signedRemainderChain]
-  rfl
 
 /-- The reference reduced and semantic rational carriers are definitionally identical. -/
 private theorem rational_carrier_correspondence : WorkingCoordinate = Coordinate := rfl
@@ -1203,9 +1205,11 @@ private theorem chain_program_correspondence (p q : Dense) :
     signedRemainderChain p q =
       Sturm.signedRemainderChain p q := rfl
 
-/-- The reference endpoint sign-variation program is definitionally the canonical program. -/
+/-- The reference endpoint sign-variation program equals the canonical endpoint reading. -/
 private theorem endpoint_program_correspondence (chain : List WorkingPolynomial) (point : Coordinate) :
-    endpointVariation2 chain point = Sturm.endpointVariation2 chain point := rfl
+    endpointVariation2 chain point = Sturm.endpointVariation2 chain point := by
+  rw [Sturm.endpointVariation2_readback]
+  rfl
 
 /-- The retained reference doubled Cauchy index equals the canonical index on the same ordered endpoints. -/
 private theorem retained_index_correspondence (p q : Dense) (a b : Coordinate) :

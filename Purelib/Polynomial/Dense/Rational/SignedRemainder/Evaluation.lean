@@ -5,8 +5,6 @@ public import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Pair.NoCommonZero
 
-import Mathlib.Data.List.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -20,7 +18,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Signed Euclidean chains over constructive fractions

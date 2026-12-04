@@ -6,8 +6,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Selection
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 import Purelib.RootIsolation.Residual.Global.Bounds
-import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -88,7 +86,7 @@ theorem ofEntry_higher (entry : PositiveEntry) (higher : 2 ≤ entry.part.polyno
     intro same
     exact (by decide +kernel : ¬ (2 : Nat) ≤ 1) (same ▸ higher)
   unfold ofEntry
-  rewrite [dif_neg notOne]
+  rewrite [dite_eq_right notOne]
   rfl
 
 /-- A higher factor equal to its original constructor retains that same original preparation. -/

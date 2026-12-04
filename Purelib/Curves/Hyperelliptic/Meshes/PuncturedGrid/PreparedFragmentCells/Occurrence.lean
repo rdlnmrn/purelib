@@ -125,6 +125,11 @@ end PrimitiveFragmentCell
 
 namespace PrimitiveFragmentCells
 
+section Occurrences
+
+variable {ambient : Geometry.Rational.Box}
+variable {grid : Polynomial.Geometry.Grid.ClearGrid curve.polynomial ambient}
+variable {axes : PrimitiveAxes grid}
 variable {parent : CenteredEdge curve differential}
 variable {partition : AxisPartition 0 1 (axes.parameters parent)}
 
@@ -136,6 +141,11 @@ variable {partition : AxisPartition 0 1 (axes.parameters parent)}
   | _, .cons first _, ⟨0, _⟩ => first
   | _, .cons _ remaining, ⟨index + 1, bounded⟩ =>
       fragmentAt remaining ⟨index, Nat.lt_of_succ_lt_succ bounded⟩
+
+end Occurrences
+
+variable {parent : CenteredEdge curve differential}
+variable {partition : AxisPartition 0 1 (axes.parameters parent)}
 
 /-- Read the identical already classified regular/hole payload at that same bounded fragment occurrence. -/
 @[expose] def classificationAt (faces : PuncturedFaces bank) :
@@ -152,6 +162,12 @@ end PrimitiveFragmentCells
 
 namespace LocatedPrimitiveSplits
 
+section Occurrences
+
+variable {ambient : Geometry.Rational.Box}
+variable {grid : Polynomial.Geometry.Grid.ClearGrid curve.polynomial ambient}
+variable {axes : PrimitiveAxes grid}
+
 /-- Read the same complete fragment-location spine at the original bounded parent occurrence. -/
 @[expose] def fragmentsAt : {parents : List (CenteredEdge curve differential)} →
     {splits : PrimitiveSplits axes parents} → (located : LocatedPrimitiveSplits axes splits) →
@@ -162,6 +178,8 @@ namespace LocatedPrimitiveSplits
   | _, _, .cons first _, ⟨0, _⟩ => first
   | _, _, .cons _ remaining, ⟨index + 1, bounded⟩ =>
       fragmentsAt remaining ⟨index, Nat.lt_of_succ_lt_succ bounded⟩
+
+end Occurrences
 
 /-- Read the identical complete regular/hole product at that same original parent occurrence. -/
 @[expose] def classificationsAt (faces : PuncturedFaces bank) :

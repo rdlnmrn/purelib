@@ -10,7 +10,6 @@ import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Algebra.Field.Finite.Eleven
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Plane.Conic.QuadraticPart
 import Purelib.Tactic.Ring

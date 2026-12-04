@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Winding.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Geometry.Rational.Box.Refinement
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -10,7 +10,6 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -19,6 +18,7 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Prepared reciprocals of retained quantitative polynomial residuals
 
@@ -246,7 +246,7 @@ theorem scale_nonnegative {original : Residual polynomial channel} {prepared : P
 theorem bound {original : Residual polynomial channel} {prepared : Prepared channel}
     (cache : Reciprocal original prepared) (index : Nat) :
     normSq (cache.annihilator.eval (cache.result.sample index)) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius cache.scale index := by
+      quarterRadius cache.scale index := by
   rw [cache.annihilator_eq, cache.result_sample, Reciprocal.eval polynomial (cache.nonzero index),
     Data.Gaussian.Norm.Basic.normSq_mul, Data.Gaussian.Power.normSq_pow]
   have inverseBound : normSq ((cache.tail.sample index)⁻¹) ≤ (prepared.apart.certificate.lowerSq / 4)⁻¹ := by
@@ -256,19 +256,19 @@ theorem bound {original : Residual polynomial channel} {prepared : Prepared chan
   have powerBound := Order.Arithmetic.pow_le_pow_direct
     (Data.Gaussian.Norm.Basic.normSq_nonneg _) inverseBound (polynomial.natDegree + 1)
   have inputBound : normSq (polynomial.eval (cache.tail.sample index)) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius cache.input.scale index := by
+      quarterRadius cache.input.scale index := by
     have tailSample := congrArg (fun source : GeometricApproximation => source.sample index) cache.tail_eq
     rw [tailSample]
     exact (cache.input.bound (cache.comparison.leftIndex + index)).trans
-      (Approximation.Rational.Geometric.Basic.quarterRadius_antitone cache.input.scale_nonnegative (by omega0))
+      (quarterRadius_antitone cache.input.scale_nonnegative (by omega0))
   have multiplied := Order.Arithmetic.mul_le_mul_direct powerBound inputBound
     (Data.Gaussian.Norm.Basic.normSq_nonneg _)
     (Order.Arithmetic.pow_nonneg_direct
       (Fraction.Order.Field.inv_pos_direct
         (Data.Rat.Bounds.Quarter.quarter_pos prepared.apart.certificate.positive)).le _)
   exact multiplied.trans_eq (by
-    rw [scale, cache.residualScale_eq, Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
-      Approximation.Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [scale, cache.residualScale_eq, quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow]
     ring1)
 
 /-- Read the retained reciprocal numerical certificate on the actual original prepared quotient channel.

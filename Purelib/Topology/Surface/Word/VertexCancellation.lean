@@ -13,7 +13,6 @@ import Purelib.Topology.Surface.Word.SignedWord
 import Purelib.Topology.Surface.Word.Surgery
 public import Purelib.Topology.Surface.Word.VertexRotation
 import Purelib.Topology.Surface.Word.Vertices
-import Purelib.Topology.Surface.Chord.WordVertexTrace
 public import Purelib.Topology.Surface.Word.ZeroReduction
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -119,7 +118,7 @@ private theorem joined_pivot (inside : Vertices.WordVertexRealization chord.insi
     (outside : Vertices.WordVertexRealization chord.outside rightSize) :
     ChordWord.joinedEdges chord inside outside chord.index = ⟨outside.anchor.natAdd leftSize, inside.anchor.castAdd
       rightSize⟩ := by
-  rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+  rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
 
 /-- Every inside occurrence reads its original edge through the left disjoint-bank embedding. -/
 private theorem joined_inside (inside : Vertices.WordVertexRealization chord.inside leftSize)
@@ -128,7 +127,7 @@ private theorem joined_inside (inside : Vertices.WordVertexRealization chord.ins
     (letter : SignedWord.SignedGenerator count) (member : letter ∈ chord.inside) :
     ChordWord.joinedEdges chord inside outside letter.index = OrientedEdge.map (Fin.castAdd rightSize) (inside.edges
       letter.index) := by
-  rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, if_neg (chord.tail_avoids unique letter
+  rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right (chord.tail_avoids unique letter
     (List.mem_append_left _ member)),
     ChordWord.insideUsed_of_mem chord letter member]
   rfl
@@ -141,7 +140,7 @@ private theorem joined_outside (inside : Vertices.WordVertexRealization chord.in
     (letter : SignedWord.SignedGenerator count) (member : letter ∈ chord.outside) :
     ChordWord.joinedEdges chord inside outside letter.index = OrientedEdge.map (Fin.natAdd leftSize) (outside.edges
       letter.index) := by
-  rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, if_neg (chord.tail_avoids unique letter
+  rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right (chord.tail_avoids unique letter
     (List.mem_append_right _ member)),
     ChordWord.insideUnused_of_outside chord unique balanced letter member]
   rfl
@@ -268,7 +267,7 @@ private theorem joinMap_left {target : Nat} (left : Fin leftSize → Fin target)
     (vertex : Fin leftSize) : ChordWord.joinMap left right (vertex.castAdd rightSize) = left vertex := by
   unfold ChordWord.joinMap
   change (if below : vertex.val < leftSize then left ⟨vertex.val, below⟩ else _) = left vertex
-  rw [dif_pos vertex.isLt]
+  rw [dite_eq_left vertex.isLt]
 
 /-- The combined map reads an embedded right vertex through its original right map. -/
 private theorem joinMap_right {target : Nat} (left : Fin leftSize → Fin target) (right : Fin rightSize → Fin target)
@@ -276,7 +275,7 @@ private theorem joinMap_right {target : Nat} (left : Fin leftSize → Fin target
   unfold ChordWord.joinMap
   change (if below : leftSize + vertex.val < leftSize then _ else
     right ⟨leftSize + vertex.val - leftSize, _⟩) = right vertex
-  rw [dif_neg (show ¬leftSize + vertex.val < leftSize by omega)]
+  rw [dite_eq_right (show ¬leftSize + vertex.val < leftSize by omega)]
   congr 1
   exact Fin.ext (Subtraction.add_sub_cancel_left _ _)
 
@@ -306,9 +305,9 @@ original anchor and every ordered signed-edge occurrence. -/
           (inside.anchor.castAdd rightSize)) = _
         rw [ChordWord.joinMap_left, ChordWord.joinMap_right, left.anchor_eq, right.anchor_eq]
         rfl
-      · rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, if_neg pivot]
+      · rw [ChordWord.joinedEdges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right pivot]
         cases used : ChordWord.insideUsed chord letter.index
-        · rw [if_neg Bool.false_ne_true]
+        · rw [ite_eq_right Bool.false_ne_true]
           have outsideMember : letter ∈ chord.outside := by
             rcases Membership.mem_cons.mp member with same | rest
             · exact (pivot (congrArg SignedGenerator.index same)).elim
@@ -324,7 +323,7 @@ original anchor and every ordered signed-edge occurrence. -/
             (ChordWord.joinMap _ _ ((outside.edges letter.index).finish.natAdd leftSize)) = _
           rw [ChordWord.joinMap_right, ChordWord.joinMap_right]
           exact readback
-        · rw [if_pos rfl]
+        · rw [ite_eq_left rfl]
           obtain ⟨entry, entryMember, indexEq⟩ := ChordWord.insideUsed_member chord letter.index used
           have readback := left.edge_eq entry entryMember
           change OrientedEdge.mk (ChordWord.joinMap _ _ ((inside.edges letter.index).start.castAdd rightSize))

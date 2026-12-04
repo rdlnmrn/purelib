@@ -3,14 +3,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Operations
-import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Content.Lp.Natural
 import Purelib.Measure.Content.Lp.L2
 import Purelib.Measure.Content.Lp.L1
@@ -28,7 +24,7 @@ quantity.  Normalized conditioning evaluates the same powered integrands by
 the existing rational conditional mean.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

@@ -6,11 +6,9 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Mathlib.Data.Int.Cast.Defs
@@ -78,8 +76,8 @@ private theorem indicator_sum (selected : Fin count) (value : Fin count → Gaus
   apply (FiniteSum.Fin.sumFin_congr ?_).trans (FiniteSum.Fin.sumFin_ite_eq selected value)
   intro index
   by_cases same : index = selected
-  · rw [if_pos same, if_pos same, one_mul]
-  · rw [if_neg same, if_neg same, zero_mul]
+  · rw [ite_eq_left same, ite_eq_left same, one_mul]
+  · rw [ite_eq_right same, ite_eq_right same, zero_mul]
 
 /-- Summing all selected-vertex primitive area tests gives twice the original antisymmetric edge value.
 
@@ -166,7 +164,7 @@ theorem coefficient_nodup (selected : Stokes.OrientedEdge count) (word : List (S
   | nil =>
       have absent : selected ∉ ([] : List (Stokes.OrientedEdge count)) := fun member => nomatch member
       have absentReverse : selected.reverse ∉ ([] : List (Stokes.OrientedEdge count)) := fun member => nomatch member
-      rw [coefficient, if_neg absent, if_neg absentReverse]
+      rw [coefficient, ite_eq_right absent, ite_eq_right absentReverse]
       rfl
   | cons head tail ih =>
       obtain ⟨fresh, tailUnique⟩ := List.pairwise_cons.mp unique
@@ -178,8 +176,8 @@ theorem coefficient_nodup (selected : Stokes.OrientedEdge count) (word : List (S
           fun same => (congrArg OrientedEdge.reverse same).trans (OrientedEdge.reverse_reverse selected)⟩
       unfold edgeCoefficient
       by_cases same : head.reverse = selected
-      · rw [if_pos same, if_pos (reversed.mp same)]; ring1
-      · rw [if_neg same, if_neg (fun equal => same (reversed.mpr equal))]; ring1
+      · rw [ite_eq_left same, ite_eq_left (reversed.mp same)]; ring1
+      · rw [ite_eq_right same, ite_eq_right (fun equal => same (reversed.mpr equal))]; ring1
 
 /-- In a duplicate-free edge word, coefficient one means the selected orientation occurs and its reverse does not.
 
@@ -191,16 +189,16 @@ theorem coefficient_eq_one_iff (selected : Stokes.OrientedEdge count) (word : Li
   rw [coefficient_nodup selected word unique]
   by_cases forward : selected ∈ word
   · by_cases backward : selected.reverse ∈ word
-    · rw [if_pos forward, if_pos backward]
+    · rw [ite_eq_left forward, ite_eq_left backward]
       exact ⟨fun impossible => False.elim ((by decide : ((1 : Int) - 1) ≠ 1) impossible),
         fun both => False.elim (both.2 backward)⟩
-    · rw [if_pos forward, if_neg backward]
+    · rw [ite_eq_left forward, ite_eq_right backward]
       exact ⟨fun _ => ⟨forward, backward⟩, fun _ => rfl⟩
   · by_cases backward : selected.reverse ∈ word
-    · rw [if_neg forward, if_pos backward]
+    · rw [ite_eq_right forward, ite_eq_left backward]
       exact ⟨fun impossible => False.elim ((by decide : ((0 : Int) - 1) ≠ 1) impossible),
         fun both => False.elim (forward both.1)⟩
-    · rw [if_neg forward, if_neg backward]
+    · rw [ite_eq_right forward, ite_eq_right backward]
       exact ⟨fun impossible => False.elim ((by decide : ((0 : Int) - 0) ≠ 1) impossible),
         fun both => False.elim (forward both.1)⟩
 
@@ -228,16 +226,18 @@ private theorem gaussian_int_re (value : Int) :
   | negSucc value => rw [IntCast.cast_negSucc, Gaussian.Basic.neg_re,
       Cast.natCast_re, IntCast.cast_negSucc]
 
-/-- Equality of all finite primitive area tests implies equality of every original integer edge coefficient.
+/-- Equality under all antisymmetric edge valuations preserves each signed integer coefficient.
 
 The selected signed edge reading is antisymmetric. Its Gaussian real
-coordinate recovers the integer coefficient through injective rational casts. -/
-theorem coefficient_eq {first last : List (Stokes.OrientedEdge count)}
-    (areas : ∀ points : Fin count → Stokes.PrimitivePoint, Stokes.edgeListArea points first = Stokes.edgeListArea points
-      last)
+coordinate recovers the integer coefficient through injective rational casts.
+-/
+theorem coefficient_eq_of_values {first last : List (Stokes.OrientedEdge count)}
+    (values : ∀ value : Stokes.OrientedEdge count → Gaussian.Basic.Canonical,
+      (∀ edge, value edge.reverse = -value edge) →
+        SewingRetraction.wordValue value first = SewingRetraction.wordValue value last)
     (selected : Stokes.OrientedEdge count) : coefficient selected first = coefficient selected last := by
   apply Fraction.Cast.Compatibility.intCast_injective_direct
-  have same := wordValue_eq areas (fun edge => (edgeCoefficient selected edge : Gaussian.Basic.Canonical)) (by
+  have same := values (fun edge => (edgeCoefficient selected edge : Gaussian.Basic.Canonical)) (by
     intro edge
     rw [edgeCoefficient_reverse]
     exact IntCast.neg (edgeCoefficient selected edge))
@@ -245,6 +245,13 @@ theorem coefficient_eq {first last : List (Stokes.OrientedEdge count)}
   have realParts := congrArg Gaussian.Basic.Canonical.re same
   rw [gaussian_int_re, gaussian_int_re] at realParts
   exact realParts
+
+/-- Equality of all finite primitive area tests implies equality of every original integer edge coefficient. -/
+theorem coefficient_eq {first last : List (Stokes.OrientedEdge count)}
+    (areas : ∀ points : Fin count → Stokes.PrimitivePoint, Stokes.edgeListArea points first = Stokes.edgeListArea points
+      last)
+    (selected : Stokes.OrientedEdge count) : coefficient selected first = coefficient selected last :=
+  coefficient_eq_of_values (wordValue_eq areas) selected
 
 /-- The triangulation's occurrence certificate gives exact integer incidence, even when its displayed boundary still
 contains retracings.

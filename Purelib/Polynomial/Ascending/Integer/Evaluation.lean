@@ -5,7 +5,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Polynomial.Ascending.Integer.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -16,7 +15,7 @@ open Purelib.Algebra
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # The finite Goh--Wildberger spread-cyclotomic factorization

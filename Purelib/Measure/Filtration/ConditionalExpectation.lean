@@ -1,9 +1,6 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
-import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Partition.ConditionalExpectation
 import Purelib.Measure.Distribution.Partition.Positive
@@ -11,12 +8,10 @@ import Purelib.Measure.Distribution.Partition.Refinement
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Filtration.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
-section
 section
 public section
 
@@ -119,21 +114,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Finite first-crossing maximal inequality
-
-A displayed list of rational observables has explicit first-crossing events
-at every positive threshold.  These events are disjoint.  If each crossing
-value transfers its restricted integral to one nonnegative terminal
-observable, finite subadditivity and disjoint additivity give the sharp
-Doob-style L1 maximal inequality.  The transfer property is explicit data;
-there is no unbounded time, stopping-time space, or optional-limit theorem.
--/
 
 namespace Purelib.Measure
 
@@ -153,7 +135,8 @@ theorem conditionalExpectationValues_extend {α : Type}
       earlier.conditionalExpectationValues value ++
         [fine.conditionalExpectation value] := by
   simp only [-eq_self, -iff_self, conditionalExpectationValues, partitions, Map.map_append,
-    List.map_cons, List.map_nil]; try rfl
+    List.map_cons, List.map_nil]
+  rfl
 
 end Filtration
 

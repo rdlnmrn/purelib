@@ -32,7 +32,9 @@ open Purelib.Integration.Polynomial.Gaussian.Partition.Continuous.Observation.In
   original → SegmentIndependent.original, originalResult → SegmentIndependent.originalResult,
   computation → SegmentIndependent.computation, computationOptional → SegmentIndependent.computationOptional,
   computation_original → SegmentIndependent.computation_original,
-  computationOptional_original → SegmentIndependent.computationOptional_original
+  computationOptional_original → SegmentIndependent.computationOptional_original,
+  computationUsing → SegmentIndependent.computationUsing,
+  computationUsing_original → SegmentIndependent.computationUsing_original
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 
 set_option genInjectivity false in
@@ -119,158 +121,117 @@ instance {left right : Source.PolynomialPath} (alignment : Alignment left right)
       | inl question => exact .inl (SegmentIndependent.original left right question)
       | inr question => exact .inr (original tail question)
 
-/-- Forward one aligned head request while retaining both original source owners. -/
-@[expose] def headHandler {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
+/-- Check a head occurrence without losing a missing enclosing reply. -/
+private def headQuery {OuterQuestion OuterReply Error : Type}
+    {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
     (tail : Alignment leftTail rightTail) (leftReal : RealState (left :: leftTail))
     (rightReal : RealState (right :: rightTail)) (leftImaginary : ImaginaryState (left :: leftTail))
     (rightImaginary : ImaginaryState (right :: rightTail))
+    (embed : Failure (@Alignment.cons left right _ _ tail) leftReal rightReal leftImaginary rightImaginary → Error)
+    (query : Query (@Alignment.cons left right _ _ tail) → Protocol OuterQuestion OuterReply
+      (Except Error (Option (Reply (@Alignment.cons left right _ _ tail)))))
     (question : SegmentIndependent.Query) :
-    Program (Query (@Alignment.cons left right leftTail rightTail tail))
-      (Reply (@Alignment.cons left right leftTail rightTail tail))
-      (Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-        leftReal rightReal leftImaginary rightImaginary)
-        (SegmentIndependent.Reply left right)) := by
-  change Program (Sum SegmentIndependent.Query (Query tail))
-    (Sum (SegmentIndependent.Reply left right) (Reply tail)) _
-  exact .request (.inl question) fun reply => match reply with
-    | .inl value => .pure (.ok value)
-    | .inr _ => .pure (.error (.inl (.inl question)))
+    Protocol OuterQuestion OuterReply (Except Error (Option (SegmentIndependent.Reply left right))) :=
+  (query (.inl question)).map fun returned => match returned with
+    | .error invalid => .error invalid
+    | .ok none => .ok none
+    | .ok (some (.inl reply)) => .ok (some reply)
+    | .ok (some (.inr _)) => .error (embed (.inl (.inl question)))
 
-/-- Forward one aligned tail request while retaining the completed head comparison. -/
-@[expose] def tailHandler {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
+/-- Check a tail occurrence while retaining its actual completed head comparison. -/
+private def tailQuery {OuterQuestion OuterReply Error : Type}
+    {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
     (tail : Alignment leftTail rightTail) (leftReal : RealState (left :: leftTail))
     (rightReal : RealState (right :: rightTail)) (leftImaginary : ImaginaryState (left :: leftTail))
     (rightImaginary : ImaginaryState (right :: rightTail))
-    (head : SegmentIndependent.Result left right leftReal.1 rightReal.1
-      leftImaginary.1 rightImaginary.1) (question : Query tail) :
-    Program (Query (@Alignment.cons left right leftTail rightTail tail))
-      (Reply (@Alignment.cons left right leftTail rightTail tail))
-      (Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-        leftReal rightReal leftImaginary rightImaginary) (Reply tail)) := by
-  change Program (Sum SegmentIndependent.Query (Query tail))
-    (Sum (SegmentIndependent.Reply left right) (Reply tail)) _
-  exact .request (.inr question) fun reply => match reply with
-    | .inl _ => .pure (.error (.inr (head, .inl question)))
-    | .inr value => .pure (.ok value)
+    (embed : Failure (@Alignment.cons left right _ _ tail) leftReal rightReal leftImaginary rightImaginary → Error)
+    (query : Query (@Alignment.cons left right _ _ tail) → Protocol OuterQuestion OuterReply
+      (Except Error (Option (Reply (@Alignment.cons left right _ _ tail)))))
+    (head : SegmentIndependent.Result left right leftReal.1 rightReal.1 leftImaginary.1 rightImaginary.1)
+    (question : Query tail) :
+    Protocol OuterQuestion OuterReply (Except Error (Option (Reply tail))) :=
+  (query (.inr question)).map fun returned => match returned with
+    | .error invalid => .error invalid
+    | .ok none => .ok none
+    | .ok (some (.inl _)) => .error (embed (.inr (head, .inl question)))
+    | .ok (some (.inr reply)) => .ok (some reply)
 
-/-- Forward an aligned head request and pass a missing outer reply to the segment computation. -/
-@[expose] def optionalHeadHandler {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
-    (tail : Alignment leftTail rightTail) (leftReal : RealState (left :: leftTail))
-    (rightReal : RealState (right :: rightTail)) (leftImaginary : ImaginaryState (left :: leftTail))
-    (rightImaginary : ImaginaryState (right :: rightTail))
-    (question : SegmentIndependent.Query) :
-    Program (Query (@Alignment.cons left right leftTail rightTail tail))
-      (Option (Reply (@Alignment.cons left right leftTail rightTail tail)))
-      (Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-        leftReal rightReal leftImaginary rightImaginary)
-        (Option (SegmentIndependent.Reply left right))) := by
-  change Program (Sum SegmentIndependent.Query (Query tail))
-    (Option (Sum (SegmentIndependent.Reply left right) (Reply tail))) _
-  exact .request (.inl question) fun returned => match returned with
-    | none => .pure (.ok none)
-    | some (.inl value) => .pure (.ok (some value))
-    | some (.inr _) => .pure (.error (.inl (.inl question)))
+/-- Compare original aligned occurrences through finite checked requests.
 
-/-- Forward an aligned tail request while retaining the completed head and missing outer replies. -/
-@[expose] def optionalTailHandler {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
-    (tail : Alignment leftTail rightTail) (leftReal : RealState (left :: leftTail))
-    (rightReal : RealState (right :: rightTail)) (leftImaginary : ImaginaryState (left :: leftTail))
-    (rightImaginary : ImaginaryState (right :: rightTail))
-    (head : SegmentIndependent.Result left right leftReal.1 rightReal.1
-      leftImaginary.1 rightImaginary.1) (question : Query tail) :
-    Program (Query (@Alignment.cons left right leftTail rightTail tail))
-      (Option (Reply (@Alignment.cons left right leftTail rightTail tail)))
-      (Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-        leftReal rightReal leftImaginary rightImaginary) (Option (Reply tail))) := by
-  change Program (Sum SegmentIndependent.Query (Query tail))
-    (Option (Sum (SegmentIndependent.Reply left right) (Reply tail))) _
-  exact .request (.inr question) fun returned => match returned with
-    | none => .pure (.ok none)
-    | some (.inl _) => .pure (.error (.inr (head, .inl question)))
-    | some (.inr value) => .pure (.ok (some value))
+The error embedding retains every completed head when the tail fails. Reply
+checking preserves a missing enclosing reply separately from another segment
+occurrence, and a successful head passes its actual common readings onward. -/
+def computationWithQuery {OuterQuestion OuterReply Error : Type} :
+    ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+      (leftReal : RealState left) (rightReal : RealState right)
+      (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+      (_embed : Failure alignment leftReal rightReal leftImaginary rightImaginary → Error)
+      (_query : Query alignment → Protocol OuterQuestion OuterReply (Except Error (Option (Reply alignment))))
+      (_cached : Cache alignment leftReal rightReal leftImaginary rightImaginary),
+      Protocol OuterQuestion OuterReply
+        (Except Error (Result alignment leftReal rightReal leftImaginary rightImaginary))
+  | _, _, .nil, _, _, _, _, _, _, _ => .pure (.ok ())
+  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary,
+      embed, query, cached =>
+    (SegmentIndependent.computationUsing left right leftReal.1 rightReal.1
+      leftImaginary.1 rightImaginary.1 (headQuery tail leftReal rightReal leftImaginary rightImaginary embed query)
+      cached.1 cached.2.1).bind fun returned =>
+      match returned with
+      | .error invalid => .pure (.error invalid)
+      | .ok (.error invalid) => .pure (.error (embed (.inl (.inr invalid))))
+      | .ok (.ok head) =>
+        (computationWithQuery tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2
+          (fun invalid => embed (.inr (head, .inr invalid)))
+          (tailQuery tail leftReal rightReal leftImaginary rightImaginary embed query head) cached.2.2).map
+            fun result => result.map fun rest => (head, rest)
 
-
-/-- The actual checked head execution before continuing the remaining aligned path. -/
-abbrev HeadExecution {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
-    (leftReal : RealState (left :: leftTail)) (rightReal : RealState (right :: rightTail))
-    (leftImaginary : ImaginaryState (left :: leftTail)) (rightImaginary : ImaginaryState (right :: rightTail))
-    (HeadReply : Type) :=
-  Basic.Execution SegmentIndependent.Query HeadReply
-    (Except (SegmentIndependent.Failure left right leftReal.1 rightReal.1)
-      (SegmentIndependent.Result left right leftReal.1 rightReal.1
-        leftImaginary.1 rightImaginary.1))
-
-/-- Continue the actual retained head execution with the supplied tail program. -/
-@[expose] def afterHeadWith {left right : PolynomialSegment} {leftTail rightTail : Source.PolynomialPath}
-    {HeadReply TailReply OuterReply : Type}
-    (tail : Alignment leftTail rightTail) (leftReal : RealState (left :: leftTail))
-    (rightReal : RealState (right :: rightTail)) (leftImaginary : ImaginaryState (left :: leftTail))
-    (rightImaginary : ImaginaryState (right :: rightTail))
-    (tailProgram : Program (Query tail) TailReply
-      (Except (Failure tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2)
-        (Result tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2)))
-    (forwardTail : SegmentIndependent.Result left right leftReal.1 rightReal.1
-      leftImaginary.1 rightImaginary.1 → Query tail →
-        Program (Query (@Alignment.cons left right leftTail rightTail tail)) OuterReply
-          (Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-            leftReal rightReal leftImaginary rightImaginary) TailReply))
-    (returned : Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-      leftReal rightReal leftImaginary rightImaginary)
-        (HeadExecution leftReal rightReal leftImaginary rightImaginary HeadReply)) :
-    Program (Query (@Alignment.cons left right leftTail rightTail tail)) OuterReply
-      (Except (Failure (@Alignment.cons left right leftTail rightTail tail)
-        leftReal rightReal leftImaginary rightImaginary)
-        (Result (@Alignment.cons left right leftTail rightTail tail)
-          leftReal rightReal leftImaginary rightImaginary)) :=
-  match returned with
-  | .error invalid => .pure (.error invalid)
-  | .ok execution => match execution.value with
-    | .error invalid => .pure (.error (.inl (.inr invalid)))
-    | .ok head => (tailProgram.substituteChecked (forwardTail head)).map fun returned =>
-          match returned with
-          | .error invalid => .error invalid
-          | .ok execution => match execution.value with
-            | .error invalid => .error (.inr (head, .inr invalid))
-            | .ok result => .ok (head, result)
-
-
-/-- Compare each aligned segment in original order using its actual source states and cached readings. -/
-@[expose] def computation : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+/-- Forward finite comparison requests while separating transport from semantic failure. -/
+@[expose] def computationUsing {OuterQuestion OuterReply Transport : Type}
+    {left right : Source.PolynomialPath} (alignment : Alignment left right)
     (leftReal : RealState left) (rightReal : RealState right)
-    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right),
-    Cache alignment leftReal rightReal leftImaginary rightImaginary →
-      Program (Query alignment) (Reply alignment)
-        (Except (Failure alignment leftReal rightReal leftImaginary rightImaginary)
-          (Result alignment leftReal rightReal leftImaginary rightImaginary))
-  | _, _, .nil, _, _, _, _, _ => .pure (.ok ())
-  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary, cached =>
-      ((SegmentIndependent.computation left right leftReal.1 rightReal.1
-          leftImaginary.1 rightImaginary.1 cached.1 cached.2.1).substituteChecked
-            (headHandler tail leftReal rightReal leftImaginary rightImaginary)).bind
-              (afterHeadWith tail leftReal rightReal leftImaginary rightImaginary
-                (computation tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2)
-                (tailHandler tail leftReal rightReal leftImaginary rightImaginary))
+    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary)
+    (forward : Query alignment → Protocol OuterQuestion OuterReply
+      (Except Transport (Option (Reply alignment)))) :
+    Protocol OuterQuestion OuterReply (Except Transport
+      (Except (Failure alignment leftReal rightReal leftImaginary rightImaginary)
+        (Result alignment leftReal rightReal leftImaginary rightImaginary))) :=
+  (computationWithQuery alignment leftReal rightReal leftImaginary rightImaginary Sum.inr
+    (fun question => (forward question).map fun result => result.mapError Sum.inl) cached).map fun returned =>
+      match returned with
+      | .error (.inl invalid) => .error invalid
+      | .error (.inr invalid) => .ok (.error invalid)
+      | .ok result => .ok (.ok result)
 
-/-- Compare aligned segments while retaining a missing enclosing-operation reply as a local failure.
-
-The same source and completed-head branches are used by `computation`; missing
-outer replies reach the actual segment operation and preserve prior comparisons. -/
-@[expose] def computationOptional : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+/-- Decode supplied replies through the same finite aligned comparison. -/
+@[expose] def computationWith {OuterReply : Type}
+    {left right : Source.PolynomialPath} (alignment : Alignment left right)
     (leftReal : RealState left) (rightReal : RealState right)
-    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right),
-    Cache alignment leftReal rightReal leftImaginary rightImaginary →
-      Program (Query alignment) (Option (Reply alignment))
-        (Except (Failure alignment leftReal rightReal leftImaginary rightImaginary)
-          (Result alignment leftReal rightReal leftImaginary rightImaginary))
-  | _, _, .nil, _, _, _, _, _ => .pure (.ok ())
-  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary, cached =>
-      ((SegmentIndependent.computationOptional left right leftReal.1 rightReal.1
-          leftImaginary.1 rightImaginary.1 cached.1 cached.2.1).substituteChecked
-            (optionalHeadHandler tail leftReal rightReal leftImaginary rightImaginary)).bind
-              (afterHeadWith tail leftReal rightReal leftImaginary rightImaginary
-                (computationOptional tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2)
-                (optionalTailHandler tail leftReal rightReal leftImaginary rightImaginary))
+    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary)
+    (decode : OuterReply → Option (Reply alignment)) :
+    Protocol (Query alignment) OuterReply
+      (Except (Failure alignment leftReal rightReal leftImaginary rightImaginary)
+        (Result alignment leftReal rightReal leftImaginary rightImaginary)) :=
+  (computationUsing alignment leftReal rightReal leftImaginary rightImaginary cached
+    (Transport := Empty) (fun question => (Protocol.query question).map fun reply => .ok (decode reply))).map
+      fun returned => match returned with
+        | .error impossible => nomatch impossible
+        | .ok result => result
 
+/-- Compare every aligned occurrence using its actual saved common readings. -/
+@[expose] def computation {left right : Source.PolynomialPath} (alignment : Alignment left right)
+    (leftReal : RealState left) (rightReal : RealState right)
+    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary) :=
+  computationWith alignment leftReal rightReal leftImaginary rightImaginary cached some
+
+/-- Preserve a missing enclosing reply as the actual segment's typed failure. -/
+@[expose] def computationOptional {left right : Source.PolynomialPath} (alignment : Alignment left right)
+    (leftReal : RealState left) (rightReal : RealState right)
+    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary) :=
+  computationWith alignment leftReal rightReal leftImaginary rightImaginary cached id
 
 /-- Canonical common readings for every original aligned segment occurrence. -/
 @[expose] def originalResult : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
@@ -294,109 +255,133 @@ outer replies reach the actual segment operation and preserve prior comparisons.
       (some result.1.real, some result.1.imaginary,
         cacheOf tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 result.2)
 
-/-- A repeated optional comparison with every actual retained common value makes no source request. -/
-theorem computationOptional_reused : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
-    (leftReal : RealState left) (rightReal : RealState right)
-    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
-    (result : Result alignment leftReal rightReal leftImaginary rightImaginary),
-    computationOptional alignment leftReal rightReal leftImaginary rightImaginary
-        (cacheOf alignment leftReal rightReal leftImaginary rightImaginary result) = .pure (.ok result)
-  | _, _, .nil, _, _, _, _, result => by cases result; rfl
-  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary, result => by
-      cases result with
-      | mk head rest =>
-        cases head with
-        | mk real imaginary =>
-          change (((SegmentIndependent.computationOptional left right leftReal.1 rightReal.1
-              leftImaginary.1 rightImaginary.1 (some real) (some imaginary)).substituteChecked
-                (optionalHeadHandler tail leftReal rightReal leftImaginary rightImaginary)).bind
-                  (afterHeadWith tail leftReal rightReal leftImaginary rightImaginary
-                    (computationOptional tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2
-                      (cacheOf tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 rest))
-                    (optionalTailHandler tail leftReal rightReal leftImaginary rightImaginary))) = _
-          rw [computationOptional_reused tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 rest]
+/-- Sufficient retained comparisons return the actual result and an empty trace. -/
+theorem computationWithQuery_reused {OuterQuestion OuterReply Error : Type} :
+    ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+      (leftReal : RealState left) (rightReal : RealState right)
+      (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+      (embed : Failure alignment leftReal rightReal leftImaginary rightImaginary → Error)
+      (query : Query alignment → Protocol OuterQuestion OuterReply (Except Error (Option (Reply alignment))))
+      (result : Result alignment leftReal rightReal leftImaginary rightImaginary)
+      (oracle : OuterQuestion → OuterReply),
+      (computationWithQuery alignment leftReal rightReal leftImaginary rightImaginary embed query
+        (cacheOf alignment leftReal rightReal leftImaginary rightImaginary result)).run oracle = ⟨.ok result, []⟩
+  | _, _, .nil, _, _, _, _, _, _, result, _ => by cases result; rfl
+  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary,
+      embed, query, result, oracle => by
+    cases result with
+    | mk head rest =>
+      cases head with
+      | mk real imaginary =>
+        have remaining := computationWithQuery_reused tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2
+          (fun invalid => embed (.inr (⟨real, imaginary⟩, .inr invalid)))
+          (tailQuery tail leftReal rightReal leftImaginary rightImaginary embed query ⟨real, imaginary⟩) rest oracle
+        simp only [cacheOf, computationWithQuery]
+        apply Basic.Execution.ext
+        · rw [Protocol.bind_run_value]
+          change ((computationWithQuery tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 _ _
+            (cacheOf tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 rest)).map _ |>.run oracle).value = _
+          rw [Protocol.map_run_value, remaining]
+          rfl
+        · rw [Protocol.bind_run_trace]
+          change [] ++ ((computationWithQuery tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 _ _
+            (cacheOf tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 rest)).map _ |>.run oracle).trace = []
+          rw [Protocol.map_run_trace, remaining]
           rfl
 
-/-- Original source replies return the complete ordered comparisons of both original paths. -/
-theorem computation_original : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+/-- A repeated comparison reuses all returned common readings without a source request. -/
+theorem computationOptional_reused {left right : Source.PolynomialPath} (alignment : Alignment left right)
     (leftReal : RealState left) (rightReal : RealState right)
     (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
-    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary),
-    ((computation alignment leftReal rightReal leftImaginary rightImaginary cached).protocol.run
-      (original alignment)).value = .ok (originalResult alignment leftReal rightReal leftImaginary rightImaginary)
-  | _, _, .nil, _, _, _, _, _ => rfl
-  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary, cached => by
-      change ((((SegmentIndependent.computation left right leftReal.1 rightReal.1
-          leftImaginary.1 rightImaginary.1 cached.1 cached.2.1).substituteChecked
-            (headHandler tail leftReal rightReal leftImaginary rightImaginary)).bind
-              (afterHeadWith tail leftReal rightReal leftImaginary rightImaginary
-                (computation tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2)
-                (tailHandler tail leftReal rightReal leftImaginary rightImaginary))).protocol.run
-                  (original (@Alignment.cons left right _ _ tail))).value = _
-      rw [Program.bind_execution, Protocol.bind_run_value]
-      have head := Program.substituteChecked_value (headHandler tail leftReal rightReal leftImaginary rightImaginary)
-        (SegmentIndependent.computation left right leftReal.1 rightReal.1
-          leftImaginary.1 rightImaginary.1 cached.1 cached.2.1)
-        (original (@Alignment.cons left right _ _ tail))
-        (SegmentIndependent.original left right) (by intro; rfl)
-      rw [head]
-      dsimp only [afterHeadWith]
-      rw [SegmentIndependent.computation_original]
-      dsimp only
-      rw [Program.map_execution, Protocol.map_run_value]
-      have rest := Program.substituteChecked_value
-        (tailHandler tail leftReal rightReal leftImaginary rightImaginary
-          (SegmentIndependent.originalResult left right leftReal.1 rightReal.1
-            leftImaginary.1 rightImaginary.1))
-        (computation tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2)
-        (original (@Alignment.cons left right _ _ tail)) (original tail) (by intro; rfl)
-      rw [rest]
-      dsimp only
-      rw [computation_original tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2]
-      rfl
+    (result : Result alignment leftReal rightReal leftImaginary rightImaginary)
+    (oracle : Query alignment → Option (Reply alignment)) :
+    (computationOptional alignment leftReal rightReal leftImaginary rightImaginary
+      (cacheOf alignment leftReal rightReal leftImaginary rightImaginary result)).run oracle = ⟨.ok result, []⟩ := by
+  unfold computationOptional computationWith computationUsing
+  apply Basic.Execution.ext
+  · rw [Protocol.map_run_value, Protocol.map_run_value, computationWithQuery_reused]
+  · rw [Protocol.map_run_trace, Protocol.map_run_trace, computationWithQuery_reused]
 
-/-- Original optional source replies return both complete ordered path comparisons. -/
-theorem computationOptional_original : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+/-- Original checked replies return all original ordered common readings. -/
+theorem computationWithQuery_original {OuterQuestion OuterReply Error : Type} :
+    ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)
+      (leftReal : RealState left) (rightReal : RealState right)
+      (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+      (embed : Failure alignment leftReal rightReal leftImaginary rightImaginary → Error)
+      (query : Query alignment → Protocol OuterQuestion OuterReply (Except Error (Option (Reply alignment))))
+      (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary)
+      (oracle : OuterQuestion → OuterReply)
+      (_agrees : ∀ question, ((query question).run oracle).value = .ok (some (original alignment question))),
+      ((computationWithQuery alignment leftReal rightReal leftImaginary rightImaginary embed query cached).run
+        oracle).value = .ok (originalResult alignment leftReal rightReal leftImaginary rightImaginary)
+  | _, _, .nil, _, _, _, _, _, _, _, _, _ => rfl
+  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary,
+      embed, query, cached, oracle, agrees => by
+    unfold computationWithQuery
+    rw [Protocol.bind_run_value]
+    have head := SegmentIndependent.computationUsing_original left right leftReal.1 rightReal.1
+      leftImaginary.1 rightImaginary.1
+      (headQuery tail leftReal rightReal leftImaginary rightImaginary embed query) cached.1 cached.2.1 oracle
+      (by
+        intro question
+        unfold headQuery
+        rewrite [Protocol.map_run_value]
+        erw [agrees (.inl question)]
+        rfl)
+    rw [head]
+    dsimp only
+    rw [Protocol.map_run_value]
+    rw [computationWithQuery_original tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2
+      (fun invalid => embed (.inr (SegmentIndependent.originalResult left right leftReal.1 rightReal.1
+        leftImaginary.1 rightImaginary.1, .inr invalid)))
+      (tailQuery tail leftReal rightReal leftImaginary rightImaginary embed query
+        (SegmentIndependent.originalResult left right leftReal.1 rightReal.1 leftImaginary.1 rightImaginary.1))
+      cached.2.2 oracle (by
+        intro question
+        unfold tailQuery
+        rewrite [Protocol.map_run_value]
+        erw [agrees (.inr question)]
+        rfl)]
+    rfl
+
+/-- Original forwarding preserves the complete returned ordered comparison. -/
+theorem computationUsing_original {OuterQuestion OuterReply Transport : Type}
+    {left right : Source.PolynomialPath} (alignment : Alignment left right)
     (leftReal : RealState left) (rightReal : RealState right)
     (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
-    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary),
-    ((computationOptional alignment leftReal rightReal leftImaginary rightImaginary cached).protocol.run
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary)
+    (forward : Query alignment → Protocol OuterQuestion OuterReply
+      (Except Transport (Option (Reply alignment))))
+    (oracle : OuterQuestion → OuterReply)
+    (agrees : ∀ question, ((forward question).run oracle).value = .ok (some (original alignment question))) :
+    ((computationUsing alignment leftReal rightReal leftImaginary rightImaginary cached forward).run oracle).value =
+      .ok (.ok (originalResult alignment leftReal rightReal leftImaginary rightImaginary)) := by
+  unfold computationUsing
+  rw [Protocol.map_run_value, computationWithQuery_original alignment leftReal rightReal leftImaginary
+    rightImaginary _ _ cached oracle (by intro question; rw [Protocol.map_run_value, agrees]; rfl)]
+
+/-- Original replies recover both original ordered path comparisons. -/
+theorem computation_original {left right : Source.PolynomialPath} (alignment : Alignment left right)
+    (leftReal : RealState left) (rightReal : RealState right)
+    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary) :
+    ((computation alignment leftReal rightReal leftImaginary rightImaginary cached).run
+      (original alignment)).value = .ok (originalResult alignment leftReal rightReal leftImaginary rightImaginary) := by
+  unfold computation computationWith
+  rw [Protocol.map_run_value, computationUsing_original alignment leftReal rightReal leftImaginary
+    rightImaginary cached _ (original alignment) (by intro; rfl)]
+
+/-- Original optional replies recover the same complete ordered path comparisons. -/
+theorem computationOptional_original {left right : Source.PolynomialPath} (alignment : Alignment left right)
+    (leftReal : RealState left) (rightReal : RealState right)
+    (leftImaginary : ImaginaryState left) (rightImaginary : ImaginaryState right)
+    (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary) :
+    ((computationOptional alignment leftReal rightReal leftImaginary rightImaginary cached).run
       (fun question => some (original alignment question))).value =
-        .ok (originalResult alignment leftReal rightReal leftImaginary rightImaginary)
-  | _, _, .nil, _, _, _, _, _ => rfl
-  | _, _, @Alignment.cons left right _ _ tail, leftReal, rightReal, leftImaginary, rightImaginary, cached => by
-      change ((((SegmentIndependent.computationOptional left right leftReal.1 rightReal.1
-          leftImaginary.1 rightImaginary.1 cached.1 cached.2.1).substituteChecked
-            (optionalHeadHandler tail leftReal rightReal leftImaginary rightImaginary)).bind
-              (afterHeadWith tail leftReal rightReal leftImaginary rightImaginary
-                (computationOptional tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2)
-                (optionalTailHandler tail leftReal rightReal leftImaginary rightImaginary))).protocol.run
-                  (fun question => some (original (@Alignment.cons left right _ _ tail) question))).value = _
-      rw [Program.bind_execution, Protocol.bind_run_value]
-      have head := Program.substituteChecked_value
-        (optionalHeadHandler tail leftReal rightReal leftImaginary rightImaginary)
-        (SegmentIndependent.computationOptional left right leftReal.1 rightReal.1
-          leftImaginary.1 rightImaginary.1 cached.1 cached.2.1)
-        (fun question => some (original (@Alignment.cons left right _ _ tail) question))
-        (fun question => some (SegmentIndependent.original left right question))
-        (by intro; rfl)
-      rw [head]
-      dsimp only [afterHeadWith]
-      rw [SegmentIndependent.computationOptional_original]
-      dsimp only
-      rw [Program.map_execution, Protocol.map_run_value]
-      have rest := Program.substituteChecked_value
-        (optionalTailHandler tail leftReal rightReal leftImaginary rightImaginary
-          (SegmentIndependent.originalResult left right leftReal.1 rightReal.1
-            leftImaginary.1 rightImaginary.1))
-        (computationOptional tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2)
-        (fun question => some (original (@Alignment.cons left right _ _ tail) question))
-        (fun question => some (original tail question)) (by intro; rfl)
-      rw [rest]
-      dsimp only
-      rw [computationOptional_original tail leftReal.2 rightReal.2 leftImaginary.2 rightImaginary.2 cached.2.2]
-      rfl
-
+      .ok (originalResult alignment leftReal rightReal leftImaginary rightImaginary) := by
+  unfold computationOptional computationWith
+  rw [Protocol.map_run_value, computationUsing_original alignment leftReal rightReal leftImaginary
+    rightImaginary cached _ (fun question => some (original alignment question)) (by intro; rfl)]
 
 /-- Original replies outside the actual common-point trace preserve the complete execution. -/
 theorem payload_erasure {left right : Source.PolynomialPath} (alignment : Alignment left right)
@@ -406,10 +391,10 @@ theorem payload_erasure {left right : Source.PolynomialPath} (alignment : Alignm
     (oracle : Query alignment → Reply alignment)
     (payload : Payload) (outside : Payload → Query alignment → Reply alignment) :
     let program := computation alignment leftReal rightReal leftImaginary rightImaginary cached
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace (outside payload)) =
-      program.protocol.run oracle := by
+    program.run (Boundary.Trace.overlay (program.run oracle).trace (outside payload)) =
+      program.run oracle := by
   let program := computation alignment leftReal rightReal leftImaginary rightImaginary cached
-  exact program.protocol.annotation_erasure oracle payload outside
+  exact program.annotation_erasure oracle payload outside
 
 /-- Exact replay preserves all actual aligned occurrences, common readings and typed failures. -/
 theorem replay {left right : Source.PolynomialPath} (alignment : Alignment left right)
@@ -418,9 +403,9 @@ theorem replay {left right : Source.PolynomialPath} (alignment : Alignment left 
     (cached : Cache alignment leftReal rightReal leftImaginary rightImaginary)
     (oracle : Query alignment → Reply alignment) :
     let program := computation alignment leftReal rightReal leftImaginary rightImaginary cached
-    program.protocol.replayExact (program.protocol.run oracle).trace = .ok (program.protocol.run oracle).value := by
+    program.replayExact (program.run oracle).trace = .ok (program.run oracle).value := by
   let program := computation alignment leftReal rightReal leftImaginary rightImaginary cached
-  exact program.protocol.replayExact_run oracle
+  exact program.replayExact_run oracle
 
 /-- Sum the actual real-coordinate widths and common-point budgets in aligned path order. -/
 @[expose] def realBudget : ∀ {left right : Source.PolynomialPath} (alignment : Alignment left right)

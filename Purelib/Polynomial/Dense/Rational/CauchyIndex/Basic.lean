@@ -5,9 +5,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Polynomial.Dense.Rational.Extensionality
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
@@ -50,6 +50,26 @@ public theorem cauchyIndex2_normalize (p q : Dense) (a b : Fraction.Rational) :
   unfold Sturm.cauchyIndex2
   rw [Variation.endpointVariation2_signedRemainderChain_normalize,
     Variation.endpointVariation2_signedRemainderChain_normalize]
+
+/-- Equal actual polynomial values preserve the same doubled Cauchy program at both original ordered endpoints.
+
+The finite rational evaluation grid identifies the normalized coefficient
+tables. Normalization preserves each retained signed-remainder reading,
+so this equality uses no root enumeration or proposed index value.
+-/
+public theorem cauchyIndex2_eq_of_eval_eq (p q r s : Dense) (a b : Fraction.Rational)
+    (first : ∀ point, p.eval point = r.eval point) (second : ∀ point, q.eval point = s.eval point) :
+    Sturm.cauchyIndex2 p q a b = Sturm.cauchyIndex2 r s a b := by
+  have normalized (left right : Dense) (same : ∀ point, left.eval point = right.eval point) :
+      left.normalize = right.normalize := by
+    apply Extensionality.rational_normalized_eq_of_eval_eq
+      (DensePolynomial.normalize_normalize left) (DensePolynomial.normalize_normalize right)
+    intro point
+    exact (DensePolynomial.eval_normalize left point).trans
+      ((same point).trans (DensePolynomial.eval_normalize right point).symm)
+  exact (cauchyIndex2_normalize p q a b).symm.trans
+    ((congrArg₂ (fun left right => Sturm.cauchyIndex2 left right a b)
+      (normalized p r first) (normalized q s second)).trans (cauchyIndex2_normalize r s a b))
 
 /-- Negating the denominator negates the doubled Cauchy index.
 
@@ -129,5 +149,33 @@ public theorem cauchyIndex2_reverse (p q : Dense) (a b : Fraction.Rational) :
     Sturm.cauchyIndex2 p q b a = -Sturm.cauchyIndex2 p q a b := by
   simp only [Sturm.cauchyIndex2]
   ring1
+
+/-- Two retained scalar-constant coefficient tables have zero doubled Cauchy index at any endpoints.
+
+The original signed-remainder chain has at most one step. Every actual
+branch retains one or both constant tables, so its two finite endpoint
+variations agree without constructing a path cover or scanner.
+-/
+public theorem cauchyIndex2_constants (first second lower upper : Fraction.Rational) :
+    Sturm.cauchyIndex2 (DensePolynomial.constant first) (DensePolynomial.constant second) lower upper = 0 := by
+  have chain : Basic.Sturm.signedRemainderChain (DensePolynomial.constant second) (DensePolynomial.constant first) =
+      if (DensePolynomial.constant first).isZero then [DensePolynomial.constant second]
+      else [DensePolynomial.constant second, DensePolynomial.constant first] := by
+    change Basic.Sturm.signedRemainderChainFuel (DensePolynomial.constant first).degreeCount
+      (DensePolynomial.constant second) (DensePolynomial.constant first) = _
+    rewrite [← Basic.Sturm.signedRemainderChainFuel_stable 1 _ _
+      (DensePolynomial.degreeCount_constant_le_one first), Basic.Sturm.signedRemainderChainFuel_succ]
+    split
+    · rfl
+    · dsimp only [Basic.Sturm.signedRemainderChainFuel_zero]
+      split <;> rfl
+  dsimp only [Sturm.cauchyIndex2]
+  rewrite [chain]
+  split
+  all_goals
+    rewrite [Variation.Sturm.endpointVariation2_readback, Variation.Sturm.endpointVariation2_readback]
+    dsimp only [List.map]
+    simp only [DensePolynomial.eval_constant, -eq_self, -iff_self]
+    ring1
 
 end Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic

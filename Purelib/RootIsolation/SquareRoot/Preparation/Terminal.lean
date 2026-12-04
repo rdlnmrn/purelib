@@ -10,7 +10,6 @@ import Purelib.RootIsolation.SquareRoot.Owner.Transport
 
 public import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -130,14 +129,14 @@ corresponding checker failure. -/
           match TerminalAcquisition.attempt segment within
             request.endpoint nextOwner remaining with
           | .declined failure => .declined (by
-              rw [Subdivision.trySteps, dif_pos ordered, dif_pos cachedSmall]
+              rw [Subdivision.trySteps, dite_eq_left ordered, dite_eq_left cachedSmall]
               dsimp only
               rw [failure])
           | .accepted tail => .accepted
               { subdivision := Subdivision.nextCached segment within left
                   owner request cached ordered cachedSmall small tail.subdivision
                 success := by
-                  rw [Subdivision.trySteps, dif_pos ordered, dif_pos
+                  rw [Subdivision.trySteps, dite_eq_left ordered, dite_eq_left
                     cachedSmall]
                   dsimp only
                   rw [tail.success]
@@ -151,8 +150,8 @@ corresponding checker failure. -/
                       segment within left owner request cached
                       cachedSmall small) tail.subdivision).symm }
         else .declined (by
-            rw [Subdivision.trySteps, dif_pos ordered, dif_neg cachedSmall])
-      else .declined (by rw [Subdivision.trySteps, dif_neg ordered])
+            rw [Subdivision.trySteps, dite_eq_left ordered, dite_eq_right cachedSmall])
+      else .declined (by rw [Subdivision.trySteps, dite_eq_right ordered])
 
 end TerminalAcquisition
 

@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -15,12 +15,10 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Owners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates
 public import Purelib.Riemann.Normalization.InverseModelRootRequests
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence
@@ -33,11 +31,11 @@ import Purelib.Riemann.Normalization.InverseModelRootChannels
 import Purelib.Riemann.Normalization.InverseModelRootSamples
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Gaussian.Name
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
@@ -79,7 +77,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives in
 advertised residual bound. -/
 theorem disk_residual_bound (sample : Primitives.Sample cap differential index box)
     (inside : Reciprocal.Bounds.InDisk curve.polynomial point) :
-    Data.Gaussian.Norm.Basic.normSq (sample.inverse.residual.eval point) ≤ Geometric.Basic.quarterRadius (1 /
+    Data.Gaussian.Norm.Basic.normSq (sample.inverse.residual.eval point) ≤ quarterRadius (1 /
       256) index := by
   rw [sample.inverse_eq]
   exact Data.disk_refine_residual cap index inside

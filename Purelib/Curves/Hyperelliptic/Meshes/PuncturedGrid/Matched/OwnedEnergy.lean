@@ -3,7 +3,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -33,7 +32,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.Vertical
 import Purelib.Riemann.Integration.RectangularMatchedCenteredPerimeters
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -58,7 +56,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Integration.RectangularMatchedCornerReadback
 
 open Purelib.Riemann.Readings.RectangularMatchedObservationSides
 

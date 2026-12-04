@@ -6,7 +6,7 @@ import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Tangent
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Riemann.RootContinuation.FixedRootBoxPath
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
@@ -26,7 +26,6 @@ namespace TestPurelib.Curves.Legendre.ParallelOddPowerReadback
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Approximation
 open Purelib.Riemann.RootContinuation
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Legendre

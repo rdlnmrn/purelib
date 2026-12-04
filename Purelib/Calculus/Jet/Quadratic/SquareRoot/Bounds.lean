@@ -185,11 +185,14 @@ theorem inverseCertificate_factor_le {coefficientCeiling sourceFloor targetFloor
       firstNonnegative lastNonnegative
       firstNonzero lastNonzero sumNonzero unit firstResidual lastResidual).factor ≤
     inverseCeiling coefficientCeiling sourceFloor targetFloor sumFloor firstFactor lastFactor := by
-  let root := certificate first last radicand increment coefficient firstFactor lastFactor
-    firstNonnegative lastNonnegative
-    firstNonzero sumNonzero unit firstResidual lastResidual
-  let remainder := remainderFactor first last coefficient firstFactor lastFactor
-  have remainderNonnegative : 0 ≤ remainder := root.factor_nonneg
+  have factorEq := inverseCertificate_factor first last radicand increment coefficient
+    firstFactor lastFactor firstNonnegative lastNonnegative
+    firstNonzero lastNonzero sumNonzero unit firstResidual lastResidual
+  have remainderNonnegative :
+      0 ≤ remainderFactor first last coefficient firstFactor lastFactor :=
+    (certificate first last radicand increment coefficient firstFactor lastFactor
+      firstNonnegative lastNonnegative firstNonzero sumNonzero unit
+      firstResidual lastResidual).factor_nonneg
   have sourceInverse := Norm.Reciprocal.normSq_le sourcePositive sourceLower
   have targetInverse := Norm.Reciprocal.normSq_le targetPositive targetLower
   have sourceSquare := Arithmetic.pow_le_pow_direct
@@ -204,29 +207,42 @@ theorem inverseCertificate_factor_le {coefficientCeiling sourceFloor targetFloor
     exact Arithmetic.mul_le_mul_direct numerator sourceInverse (Norm.Basic.normSq_nonneg _)
       ((Arithmetic.mul_nonneg_direct (Norm.Basic.normSq_nonneg half)
         (Norm.Basic.normSq_nonneg coefficient)).trans numerator)
-  have sensitivityBound := Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct slopeBound remainderBound)
-    (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
-  have sensitivityNonnegative := Arithmetic.mul_nonneg_direct
-    (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
-    (Arithmetic.add_le_add_direct
-      (Norm.Basic.normSq_nonneg (half * coefficient * first⁻¹)) remainderNonnegative)
-  have sensitivitySquare := Arithmetic.pow_le_pow_direct sensitivityNonnegative sensitivityBound 2
-  have firstTerm := Arithmetic.mul_le_mul_direct sourceSquare remainderBound remainderNonnegative
-    (Arithmetic.pow_nonneg_direct (Fraction.Order.Field.inv_pos_direct sourcePositive).le 2)
-  have reciprocalFactor := Arithmetic.mul_le_mul_direct sourceSquare targetInverse
-    (Norm.Basic.normSq_nonneg _)
-    (Arithmetic.pow_nonneg_direct (Fraction.Order.Field.inv_pos_direct sourcePositive).le 2)
-  have reciprocalNonnegative := Arithmetic.mul_nonneg_direct
+  have bound := scalarBound sourceSquare targetInverse remainderBound slopeBound
     (Arithmetic.pow_nonneg_direct (Norm.Basic.normSq_nonneg first⁻¹) 2)
-    (Norm.Basic.normSq_nonneg last⁻¹)
-  have lastTerm := Arithmetic.mul_le_mul_direct reciprocalFactor sensitivitySquare
-    (Arithmetic.pow_nonneg_direct sensitivityNonnegative 2)
-    (reciprocalNonnegative.trans reciprocalFactor)
-  rewrite [inverseCertificate_factor]
-  exact Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct firstTerm lastTerm)
-    (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
+    (Norm.Basic.normSq_nonneg last⁻¹) remainderNonnegative
+    (Norm.Basic.normSq_nonneg (half * coefficient * first⁻¹))
+    (Arithmetic.pow_nonneg_direct (Fraction.Order.Field.inv_pos_direct sourcePositive).le 2)
+  exact Eq.mp (congrArg (fun factor : Fraction.Rational =>
+    factor ≤ inverseCeiling coefficientCeiling sourceFloor targetFloor sumFloor firstFactor lastFactor)
+    factorEq.symm) bound
+where
+  /-- Bound the inverse-composition factor from its nonnegative scalar inputs and their ceilings. -/
+  scalarBound {source target remainder slope sourceBound targetBound remainderBound slopeBound :
+      Fraction.Rational}
+      (sourceLe : source ≤ sourceBound) (targetLe : target ≤ targetBound)
+      (remainderLe : remainder ≤ remainderBound) (slopeLe : slope ≤ slopeBound)
+      (sourceNonnegative : 0 ≤ source) (targetNonnegative : 0 ≤ target)
+      (remainderNonnegative : 0 ≤ remainder) (slopeNonnegative : 0 ≤ slope)
+      (sourceBoundNonnegative : 0 ≤ sourceBound) :
+      2 * (source * remainder + source * target * (2 * (slope + remainder)) ^ 2) ≤
+        2 * (sourceBound * remainderBound +
+          sourceBound * targetBound * (2 * (slopeBound + remainderBound)) ^ 2) := by
+    have twoNonnegative : (0 : Fraction.Rational) ≤ 2 := by decide +kernel
+    have sensitivityLe := Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (Arithmetic.add_le_add_direct slopeLe remainderLe) twoNonnegative
+    have sensitivityNonnegative := Arithmetic.mul_nonneg_direct twoNonnegative
+      (Arithmetic.add_le_add_direct slopeNonnegative remainderNonnegative)
+    have sensitivitySquare := Arithmetic.pow_le_pow_direct sensitivityNonnegative sensitivityLe 2
+    have firstTerm :=
+      Arithmetic.mul_le_mul_direct sourceLe remainderLe remainderNonnegative sourceBoundNonnegative
+    have reciprocalFactor :=
+      Arithmetic.mul_le_mul_direct sourceLe targetLe targetNonnegative sourceBoundNonnegative
+    have reciprocalNonnegative := Arithmetic.mul_nonneg_direct sourceNonnegative targetNonnegative
+    have lastTerm := Arithmetic.mul_le_mul_direct reciprocalFactor sensitivitySquare
+      (Arithmetic.pow_nonneg_direct sensitivityNonnegative 2)
+      (reciprocalNonnegative.trans reciprocalFactor)
+    exact Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (Arithmetic.add_le_add_direct firstTerm lastTerm) twoNonnegative
 
 end OriginalCertificate
 

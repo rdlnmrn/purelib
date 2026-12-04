@@ -7,7 +7,6 @@ import Purelib.Data.GaussianInt.Embedding
 public import Purelib.Data.GaussianInt.Power
 public import Purelib.Data.Gaussian.Power
 public import Purelib.Data.GaussianInt.Fraction.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data
@@ -19,7 +18,7 @@ open Purelib.Data.Gaussian.Basic
 open Purelib.Data.GaussianInt.Fraction.Basic
 
 section
-@[expose] public section
+public section
 namespace Purelib.Data.GaussianInt.Fraction.Scale
 
 /-- Scaling only a displayed Gaussian denominator by a power of gamma scales its exact
@@ -61,7 +60,7 @@ end Purelib.Data.GaussianInt.Fraction.Scale
 end
 
 section
-@[expose] public section
+public section
 namespace Purelib.Data.GaussianInt.Fraction.Scale
 
 /-- Scaling only a displayed Gaussian numerator by a power of gamma scales its exact

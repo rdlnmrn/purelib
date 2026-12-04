@@ -1,13 +1,9 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Banks.Circuit
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Refinement.Program
 public import Purelib.Integration.Program.Gaussian.Concatenation.Uniform
-import Purelib.Data.List.Append
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 

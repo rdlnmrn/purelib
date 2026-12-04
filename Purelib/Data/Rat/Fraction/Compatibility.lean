@@ -19,7 +19,7 @@ and compare the original quotients without selecting alternative representatives
 open Purelib.Data.Rat
 open scoped Purelib.Data.Nat
 
-@[expose] public section
+public section
 
 namespace Purelib.CCL.Transcendental.Coherence
 
@@ -265,3 +265,33 @@ private theorem two_mul_half (target :
       Fraction.Field.div_mul_cancel_of_ne target 2 (by decide)
 
 end Purelib.Polynomial.Clearance.Box.Boundary.Basic.BoundaryClearance
+
+end
+
+public section
+
+namespace Purelib.Data.Rat.Fraction.Compatibility
+
+open Purelib.Data.Rat.Fraction (Rational)
+
+/-- Twice a rational half recovers its original value. -/
+theorem twice_half (value : Rational) : 2 * (value / 2) = value := by
+  calc
+    _ = (value / 2) * 2 := by ring1
+    _ = value := Fraction.Field.div_mul_cancel_of_ne value 2 (by decide)
+
+/-- Complementary rational half-sums recover the original value. -/
+theorem complementary_halves (value other : Rational) :
+    (2 * value - other) / 2 + other / 2 = value := by
+  apply Fraction.Field.mul_right_cancel_of_ne (show (2 : Rational) ≠ 0 by decide)
+  calc
+    _ = ((2 * value - other) / 2) * 2 + (other / 2) * 2 := by ring1
+    _ = (2 * value - other) + other := by
+      rewrite [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide),
+        Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]
+      rfl
+    _ = _ := by ring1
+
+end Purelib.Data.Rat.Fraction.Compatibility
+
+end

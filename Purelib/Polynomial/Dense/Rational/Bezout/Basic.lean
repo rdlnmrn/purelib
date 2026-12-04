@@ -4,7 +4,6 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Dense.Rational.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Multiplication.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -170,18 +169,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite Taylor orientation for coordinate polynomials
-
-A coordinate polynomial is embedded coefficientwise into the existing
-Gaussian-polynomial Taylor program.  Restricting that finite program to the
-degenerate real box over a rational interval gives a square-root-free Taylor
-bound for the original coordinate polynomial.  The intended consumer is the
-squarefree Sturm-event classifier: a displayed rational zero in a sufficiently
-small cell has an oriented endpoint crossing, without a root set, an ordered
-completion, or a mean-value theorem.
--/
-
 namespace Purelib.RootIsolation.Sturm.CoordinateTaylor
 
 /-! ## A uniform squarefree root-orientation width -/
@@ -192,19 +179,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Gcd-reduced constructive Sturm root counts
-
-A univariate curve event is represented by the signed remainder chain of a
-polynomial and its derivative after their executable common gcd has been
-divided out.  This module packages that reduction using only the finite dense
-Euclidean program.  It also constructs one bounded-search cut avoiding every
-member of the reduced chain.
-
-The doubled count is an integer endpoint-variation difference.  No roots,
-ordered closure, or set of parameter values is formed.
--/
 
 namespace Purelib.RootIsolation.Sturm.RootCount
 end Purelib.RootIsolation.Sturm.RootCount

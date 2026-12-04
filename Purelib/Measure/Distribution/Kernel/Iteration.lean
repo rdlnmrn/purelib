@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
@@ -164,20 +162,6 @@ end Purelib.Measure
 end
 
 section
-/-!
-# Stationary finite dynamics and occupation averages
-
-A finite transition preserves a displayed rational law when one exact step is
-evaluation-equivalent to the original law.  This module proves preservation
-at every supplied finite horizon and computes the exact expectation of a
-finite Markov-path occupation count and frequency.  A final Chebyshev theorem
-isolates the remaining dynamical input as the exact variance of that finite
-occupation frequency.
-
-This is a finite quantitative mean-ergodic interface, not an asymptotic
-ergodic theorem: every path, horizon, event, expectation, and variance is
-displayed finite rational data.
--/
 
 @[expose] public section
 

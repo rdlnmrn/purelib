@@ -84,7 +84,7 @@ theorem boundProcess_zero (source : Fraction.Rational → Fraction.Rational) (in
   have notPositive : ¬ 0 < interval.signedLength := by rw [zero]; decide
   have notNegative : ¬ interval.signedLength < 0 := by rw [zero]; decide
   unfold boundProcess
-  rw [dif_neg notPositive, dif_neg notNegative]
+  rw [dite_eq_right notPositive, dite_eq_right notNegative]
 
 /-- A positively oriented interval uses its exact positive displacement. -/
 theorem boundProcess_positive (source : Fraction.Rational → Fraction.Rational) (interval : Partition.Interval)
@@ -92,7 +92,7 @@ theorem boundProcess_positive (source : Fraction.Rational → Fraction.Rational)
     boundProcess source interval modulus =
       (Continuous.producer modulus).boundProcess.scalePositive interval.signedLength positive := by
   unfold boundProcess
-  rw [dif_pos positive]
+  rw [dite_eq_left positive]
 
 /-- A negatively oriented interval uses the negation of its positive displacement magnitude. -/
 theorem boundProcess_negative (source : Fraction.Rational → Fraction.Rational) (interval : Partition.Interval)
@@ -101,7 +101,7 @@ theorem boundProcess_negative (source : Fraction.Rational → Fraction.Rational)
     boundProcess source interval modulus =
       ((Continuous.producer modulus).boundProcess.scalePositive (-interval.signedLength) positive).neg := by
   unfold boundProcess
-  rw [dif_neg (not_lt_of_ge negative.le), dif_pos negative]
+  rw [dite_eq_right (not_lt_of_ge negative.le), dite_eq_left negative]
 
 end Purelib.Integration.SourceFrontier.Continuous.Affine
 

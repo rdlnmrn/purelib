@@ -1,6 +1,5 @@
 module
 import Purelib.LinearAlgebra.Matrix.Permutation
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Norm.Basic
@@ -8,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Blocks
 import Purelib.LinearAlgebra.Matrix.Schur
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
@@ -26,14 +24,13 @@ open Purelib
 
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
-@[expose] public section
+public section
 
 /-! Quantitative retention of a successful pivot branch in the canonical conjugate-weighted inverse. -/
 namespace Purelib.LinearAlgebra.Matrix.Inverse.InverseAggregateLower
 
 open Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 
-open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {count size : Nat} {matrix : Square size}
   (branches : Fin count → ScaledInverse matrix)
@@ -60,8 +57,8 @@ theorem
   apply PivotedScaledInverse.coordinateSum_mono
   intro index
   by_cases same : index = selected
-  · rw [if_pos same]
-  · rw [if_neg same]
+  · rw [ite_eq_left same]
+  · rw [ite_eq_right same]
     exact Basic.normSq_nonneg _
 
 /-- A nonnegative lower bound for one branch norm yields its square as a lower bound for the aggregate norm. -/

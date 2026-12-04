@@ -32,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryComponents
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -126,9 +125,11 @@ theorem radicalValue_eq (weights : HandleCoordinates.CutBank.HandleVector cut)
   apply FiniteSum.Fin.sumFin_congr
   intro index
   rw [(data.remainders.get index).value_eq value anti]
-  by_cases used : index ∈ Handle.Basic.handleIndices cut.normal.pivots
-  · rw [if_pos used, if_pos used, mul_zero]
-  · rw [if_neg used, if_neg used]
+  refine Decidable.byCases (dec := Handle.Basic.decideHandleIndex cut.normal.pivots index) ?_ ?_
+  · intro used
+    rw [ite_eq_left used, ite_eq_left used, mul_zero]
+  · intro unused
+    rw [ite_eq_right unused, ite_eq_right unused]
 
 /-- The original a-row physical correction read from the retained radical and boundary-loop caches. -/
 def aPhysicalValue {index : Fin genus} (row :

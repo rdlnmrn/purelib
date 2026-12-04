@@ -21,6 +21,7 @@ open Purelib
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 /-- Multiplying the actual negated right channel agrees operationally with negating the actual original product. -/
@@ -32,8 +33,10 @@ def neg_right (left right : CoherentNamed) :
   let source := first.mul second.neg
   let target := (first.mul second).neg
   have forms : source.form.terms = target.form.terms := by
-    dsimp only [source, target, first, second]
-    simp only [Normalized.mul_form, Normalized.neg_form, Normalized.atom_form, -eq_self, -iff_self]
+    let atom (index : Fin 2) : Sparse Purelib.Data.Gaussian.Basic.Canonical 2 :=
+      Sparse.atom index
+    change ((atom 0).mul (atom 1).neg).terms =
+      ((atom 0).mul (atom 1)).neg.terms
     decide +kernel
   exact source.compare target forms
 

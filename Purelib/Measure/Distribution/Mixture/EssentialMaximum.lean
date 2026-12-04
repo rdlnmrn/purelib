@@ -1,24 +1,12 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
-import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Operations
 
 public import Purelib.Measure.Distribution.Mixture.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Content
 import Purelib.Measure.Content.EssentialMaximum.Operations
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Distribution.EssentialMaximum.Basic
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
@@ -69,22 +57,22 @@ theorem mixture_essentialMaximumMagnitude {α : Type}
     by_cases rightZero : weight.complement = 0
     · rw [right.toContent.scale_essentialMaximumMagnitude_of_eq_zero
         weight.complement weight.complement_nonnegative rightZero value]
-      simp only [-eq_self, -iff_self, if_pos leftZero, if_pos rightZero]
+      simp only [-eq_self, -iff_self, ite_eq_left leftZero, ite_eq_left rightZero]
       rfl
     · rw [right.toContent.scale_essentialMaximumMagnitude_of_ne
         weight.complement weight.complement_nonnegative rightZero value]
-      simp only [-eq_self, -iff_self, if_pos leftZero, if_neg rightZero]
+      simp only [-eq_self, -iff_self, ite_eq_left leftZero, ite_eq_right rightZero]
       rfl
   · rw [left.toContent.scale_essentialMaximumMagnitude_of_ne
       weight.coefficient weight.nonnegative leftZero value]
     by_cases rightZero : weight.complement = 0
     · rw [right.toContent.scale_essentialMaximumMagnitude_of_eq_zero
         weight.complement weight.complement_nonnegative rightZero value]
-      simp only [-eq_self, -iff_self, if_neg leftZero, if_pos rightZero]
+      simp only [-eq_self, -iff_self, ite_eq_right leftZero, ite_eq_left rightZero]
       rfl
     · rw [right.toContent.scale_essentialMaximumMagnitude_of_ne
         weight.complement weight.complement_nonnegative rightZero value]
-      simp only [-eq_self, -iff_self, if_neg leftZero, if_neg rightZero]
+      simp only [-eq_self, -iff_self, ite_eq_right leftZero, ite_eq_right rightZero]
       rfl
 
 /-- A mixture's essential maximum is bounded by the maximum of the two original component maxima. -/
@@ -97,16 +85,16 @@ theorem mixture_essentialMaximumMagnitude_le {α : Type}
   rw [left.mixture_essentialMaximumMagnitude right weight value]
   apply Fraction.Order.Basic.max_le
   · by_cases zero : weight.coefficient = 0
-    · simp only [-eq_self, -iff_self, if_pos zero]
+    · simp only [-eq_self, -iff_self, ite_eq_left zero]
       exact (left.essentialMaximumMagnitude_nonnegative value).trans
         (Fraction.Order.Basic.le_max_left _ _)
-    · simp only [-eq_self, -iff_self, if_neg zero]
+    · simp only [-eq_self, -iff_self, ite_eq_right zero]
       exact Fraction.Order.Basic.le_max_left _ _
   · by_cases zero : weight.complement = 0
-    · simp only [-eq_self, -iff_self, if_pos zero]
+    · simp only [-eq_self, -iff_self, ite_eq_left zero]
       exact (right.essentialMaximumMagnitude_nonnegative value).trans
         (Fraction.Order.Basic.le_max_right _ _)
-    · simp only [-eq_self, -iff_self, if_neg zero]
+    · simp only [-eq_self, -iff_self, ite_eq_right zero]
       exact Fraction.Order.Basic.le_max_right _ _
 
 /-- When both mixing coefficients are positive, the mixture's essential maximum equals the maximum of the original
@@ -120,7 +108,7 @@ theorem mixture_essentialMaximumMagnitude_eq_max {α : Type}
       max (left.essentialMaximumMagnitude value)
         (right.essentialMaximumMagnitude value) := by
   rw [left.mixture_essentialMaximumMagnitude right weight value]
-  simp only [-eq_self, -iff_self, if_neg coefficientPositive.ne', if_neg complementPositive.ne']
+  simp only [-eq_self, -iff_self, ite_eq_right coefficientPositive.ne', ite_eq_right complementPositive.ne']
   rfl
 
 /-- A zero left mixing coefficient leaves the original right-law essential maximum. -/
@@ -134,7 +122,7 @@ theorem mixture_essentialMaximumMagnitude_of_coefficient_eq_zero
     rw [MixingWeight.complement, coefficientZero]
     decide
   rw [left.mixture_essentialMaximumMagnitude right weight value]
-  simp only [-eq_self, -iff_self, if_pos coefficientZero, if_neg complementNonzero]
+  simp only [-eq_self, -iff_self, ite_eq_left coefficientZero, ite_eq_right complementNonzero]
   exact Fraction.Order.Basic.max_eq_right (right.essentialMaximumMagnitude_nonnegative value)
 
 /-- A unit left mixing coefficient leaves the original left-law essential maximum. -/
@@ -151,7 +139,7 @@ theorem mixture_essentialMaximumMagnitude_of_coefficient_eq_one
     rw [MixingWeight.complement, coefficientOne]
     ring1
   rw [left.mixture_essentialMaximumMagnitude right weight value]
-  simp only [-eq_self, -iff_self, if_neg coefficientNonzero, if_pos complementZero]
+  simp only [-eq_self, -iff_self, ite_eq_right coefficientNonzero, ite_eq_left complementZero]
   exact Fraction.Order.Basic.max_eq_left (left.essentialMaximumMagnitude_nonnegative value)
 
 /-- A mixture's essential distance is bounded by the maximum of the two original component essential distances. -/

@@ -37,6 +37,71 @@ public theorem mul_assoc (first second third : Nat) :
   | succ third ih =>
       rw [Nat.mul_succ, Nat.mul_succ, left_distrib, ih]
 
+/-- Compute the power of two at a natural exponent by doubling a retained accumulator.
+
+The exponent decreases by its immediate predecessor and each recursive step
+adds the accumulated value to itself.
+-/
+@[expose] public def twoPow (exponent : Nat) : Nat :=
+  loop exponent 1
+where
+  /-- Double the accumulator once for each remaining binary place. -/
+  loop : Nat → Nat → Nat
+    | 0, value => value
+    | remaining + 1, value => loop remaining (value + value)
+
+/-- Doubling through the remaining exponent scales the initial accumulator. -/
+private theorem twoPow_loop_eq (exponent value : Nat) :
+    twoPow.loop exponent value = value * Nat.pow 2 exponent := by
+  induction exponent generalizing value with
+  | zero => exact (Nat.mul_one value).symm
+  | succ exponent ih =>
+      change twoPow.loop exponent (value + value) = value * (Nat.pow 2 exponent * 2)
+      calc
+        _ = (value + value) * Nat.pow 2 exponent := ih (value + value)
+        _ = value * Nat.pow 2 exponent + value * Nat.pow 2 exponent := right_distrib _ _ _
+        _ = (value * Nat.pow 2 exponent) * 2 := (Nat.mul_two _).symm
+        _ = value * (Nat.pow 2 exponent * 2) := mul_assoc _ _ _
+
+/-- The computed power agrees pointwise with the original natural power of two. -/
+public theorem twoPow_eq (exponent : Nat) : twoPow exponent = Nat.pow 2 exponent :=
+  (twoPow_loop_eq exponent 1).trans (Nat.one_mul _)
+
+/-- Subtract a power of two from a natural request with truncation at zero.
+
+The accumulator only doubles below the request, and the loop returns zero
+as soon as the accumulated power reaches or exceeds it. -/
+@[expose] public def subTwoPow (requested exponent : @& Nat) : Nat :=
+  loop exponent requested 1
+where
+  /-- Subtract the accumulated power or double it at the next remaining binary place. -/
+  loop : Nat → (requested : @& Nat) → Nat → Nat
+    | 0, requested, value => requested - value
+    | remaining + 1, requested, value =>
+        if requested ≤ value then 0 else loop remaining requested (value + value)
+
+/-- Starting the bounded loop at a width scales that width by the remaining power. -/
+private theorem subTwoPow_loop_eq (exponent requested value : Nat) :
+    subTwoPow.loop exponent requested value = requested - value * Nat.pow 2 exponent := by
+  induction exponent generalizing value with
+  | zero =>
+      change requested - value = requested - value * 1
+      rw [Nat.mul_one]
+  | succ exponent ih =>
+      change (if requested ≤ value then 0 else subTwoPow.loop exponent requested (value + value)) =
+        requested - value * (Nat.pow 2 exponent * 2)
+      by_cases covered : requested ≤ value
+      · rw [ite_eq_left covered]
+        exact (Nat.sub_eq_zero_of_le
+          (Nat.le_trans covered (Nat.le_mul_of_pos_right value (Nat.two_pow_pos (exponent + 1))))).symm
+      · rw [ite_eq_right covered, ih, right_distrib, ← Nat.mul_two, mul_assoc]
+
+/-- The bounded computation agrees with exact truncated subtraction at every request and exponent. -/
+public theorem subTwoPow_eq (requested exponent : Nat) :
+    subTwoPow requested exponent = requested - Nat.pow 2 exponent := by
+  change subTwoPow.loop exponent requested 1 = requested - Nat.pow 2 exponent
+  rw [subTwoPow_loop_eq, Nat.one_mul]
+
 /-- Multiplying a natural predecessor subtracts one copy of the right factor. -/
 private theorem pred_mul (left right : Nat) :
     left.pred * right = left * right - right := by

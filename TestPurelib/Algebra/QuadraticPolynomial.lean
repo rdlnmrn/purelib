@@ -114,8 +114,8 @@ private theorem split_norm_obstructed :
     | .admitted _ => False
     | .undefined _ => False
   unfold Expression.Inverse.check
-  rewrite [dif_neg (show split.denominator.eval 0 ≠ 0 from by decide +kernel),
-    dif_pos (show (Expression.prepareInverse split).norm.eval 0 = 0 from by decide +kernel)]
+  rewrite [dite_eq_right (show split.denominator.eval 0 ≠ 0 from by decide +kernel),
+    dite_eq_left (show (Expression.prepareInverse split).norm.eval 0 = 0 from by decide +kernel)]
   exact True.intro
 
 /-- A displayed quotient with an original cancelled zero at the coordinate zero. -/
@@ -145,7 +145,7 @@ private theorem cancelled_source_undefined :
     | .admitted _ => False
     | .normObstructed _ _ => False
   unfold Expression.Inverse.check
-  rewrite [dif_pos (show cancelled.denominator.eval 0 = 0 from by decide +kernel)]
+  rewrite [dite_eq_left (show cancelled.denominator.eval 0 = 0 from by decide +kernel)]
   exact True.intro
 
 end TestPurelib.Algebra.QuadraticPolynomial

@@ -27,7 +27,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 set_option genInjectivity false in
 /-- Local primitive comparisons following the exact original lifted path and original ordered integration cells.
@@ -88,6 +88,7 @@ theorem errorTerms_sum (chain : Cells endpoint localBound endpointBound cells pa
       change (0 : Basic.Canonical) = endpoint point - endpoint point - 0
       ring1
   | cons cell lifted start_eq finish_eq comparison local_le start_le finish_le tail ih =>
+      rewrite [Path.Basic.PathModel.integralSample_cons]
       change endpoint _ - endpoint _ - cell.integralSample + Norm.Sum.Basic.gaussianSum tail.errorTerms =
         endpoint _ - endpoint _ - (cell.integralSample + (Path.Basic.PathModel.mk _).integralSample)
       rw [ih]

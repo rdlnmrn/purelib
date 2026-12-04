@@ -20,22 +20,18 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedBoundaryClosure
-import Init.Data.List.Lemmas
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -173,9 +169,9 @@ variable {collar : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExte
     (lastParent positive)
     (firstParent positive)
   · dsimp only [PairedParentCharts.ChartParent, PairedClosedBoundary.firstParent, PairedClosedBoundary.lastParent]
-    convert same using 1; rfl
+    convert same using 1
   · dsimp only [PairedParentCharts.ChartParent, PairedClosedBoundary.firstParent, PairedClosedBoundary.lastParent]
-    convert link using 1; rfl
+    convert link using 1
 
 set_option genInjectivity false in
 /-- The retained closing junction of the original parent boundary, with an explicit empty-bank case. -/

@@ -1,6 +1,6 @@
 --- a/Init/Data/UInt/Basic.lean
 +++ b/Init/Data/UInt/Basic.lean
-@@ -767,7 +767,14 @@
+@@ -778,7 +778,14 @@
  /-- Converts an `Int` to a `USize` by taking the (non-negative remainder of the division by `2 ^ numBits`. -/
  def USize.ofInt (x : Int) : USize := ofNat (x % 2 ^ System.Platform.numBits).toNat
  

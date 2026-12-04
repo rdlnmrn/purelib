@@ -2,6 +2,7 @@ module
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
+import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -16,7 +17,6 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name
 
@@ -30,6 +30,7 @@ open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent
+open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Provenance
@@ -191,6 +192,48 @@ end
 end
 
 public section
+
+/-- Negating the original first factor negates the actual retained product operationally.
+
+Original distributivity and additive cancellation compare the two same
+input processes. No reciprocal, completed value or replacement sampler is
+selected by this comparison.
+-/
+def coherentNeg_mul (left right : CoherentNamed) :
+    NamedEquivalent (CoherentNamed.mul (CoherentNamed.neg left) right).name
+      (CoherentNamed.neg (CoherentNamed.mul left right)).name := by
+  let product := CoherentNamed.mul left right
+  let negativeProduct := CoherentNamed.mul (CoherentNamed.neg left) right
+  have cancel : NamedEquivalent (CoherentNamed.add product negativeProduct).name
+      (CoherentNamed.Coherence.exact 0).name :=
+    (Distributive.coherentAdd_mul_right left (CoherentNamed.neg left) right).symm.trans
+      ((Congruence.coherentMul_respects (CoherentNamed.add left (CoherentNamed.neg left))
+        (CoherentNamed.Coherence.exact 0)
+        right right (Neg.coherentAdd_neg_right left) (NamedEquivalent.refl right.name)).trans
+        (coherentMul_zero_left right))
+  exact Gaussian.Coherent.Additive.equivalent_neg_of_add_zero product negativeProduct cancel
+
+/-- Multiplication by the exact scalar two is the actual operational sum of two copies of the same coherent input.
+
+Finite distributivity expands two into the sum of the original exact unit
+names. The original input process remains shared in both products and
+both summands; no alternate sampler or completed value is selected.
+-/
+def coherentMul_two_left (value : CoherentNamed) :
+    NamedEquivalent (CoherentNamed.mul (CoherentNamed.Coherence.exact 2) value).name
+      (CoherentNamed.add value value).name := by
+  let one := CoherentNamed.Coherence.exact 1
+  let two := CoherentNamed.Coherence.exact 2
+  have two_eq : NamedEquivalent (CoherentNamed.add one one).name two.name :=
+    Eq.ndrec (motive := fun scalar : Data.Gaussian.Basic.Canonical =>
+      NamedEquivalent (CoherentNamed.add one one).name (CoherentNamed.Coherence.exact scalar).name)
+      (Exact.Arithmetic.exact_add 1 1) (show (1 : Data.Gaussian.Basic.Canonical) + 1 = 2 by decide)
+  exact (Congruence.coherentMul_respects two (CoherentNamed.add one one) value value
+    two_eq.symm (NamedEquivalent.refl value.name)).trans
+    ((Distributive.coherentAdd_mul_right one one value).trans
+      (Sum.Congruence.coherentAdd_respects (CoherentNamed.mul one value) value
+        (CoherentNamed.mul one value) value (coherentMul_one_left value) (coherentMul_one_left value)))
+
 
 /-- Negating an exact scalar factor agrees with stateful negation of the original product channel. -/
 def coherentMul_neg_left_constant (coefficient : Data.Gaussian.Basic.Canonical)

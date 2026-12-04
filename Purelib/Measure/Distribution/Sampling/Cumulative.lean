@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Measure.Distribution.Sampling.Basic
@@ -10,7 +9,6 @@ import Purelib.Data.List.Map
 
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Sampling.Family
 public import Purelib.Measure.Event.RationalGrid
 import Purelib.Data.Rat.Fraction.Order.Basic

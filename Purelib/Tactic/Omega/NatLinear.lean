@@ -1,13 +1,10 @@
 module
 
-public import Init.Data.Nat.Linear
+public import Init.Data.Nat.Internal.Linear
 import Purelib.Data.Nat.Addition
 import Purelib.Data.Nat.Subtraction
 
 import Purelib.Data.Nat.Multiplication
-import Lean.Elab.Tactic.Omega
-meta import Lean.Elab.Tactic.Omega.Frontend
-meta import Lean.Elab.Tactic.Omega.OmegaM
 
 section
 
@@ -43,7 +40,7 @@ end Purelib.Tactic.QuotientFreeOmega
 
 namespace Purelib.Tactic.Omega.NatLinear
 
-open Nat.Linear in
+open Nat.Internal.Linear in
 open Purelib.Data.Nat in
 /-- Natural expression conversion retains denotation with its displayed coefficient and polynomial tail.
 
@@ -132,7 +129,7 @@ theorem natExpr_denote_toPoly_go (context : Context) (expression : Expr) :
               polynomial.denote context
           rw [Nat.mul_zero, Nat.mul_zero, Nat.zero_add]
 
-open Nat.Linear in
+open Nat.Internal.Linear in
 open Purelib.Tactic in
 /-- Converting a natural linear expression to its finite polynomial preserves its denotation in every displayed context.
 -/
@@ -146,7 +143,7 @@ theorem natExpr_denote_toPoly (context : Context) (expression : Expr) :
 
 end Purelib.Tactic.Omega.NatLinear
 
-open Nat.Linear
+open Nat.Internal.Linear
 open Purelib.Data.Nat
 open Purelib.Tactic
 

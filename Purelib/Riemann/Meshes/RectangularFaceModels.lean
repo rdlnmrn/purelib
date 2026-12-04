@@ -9,12 +9,9 @@ import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Vector.Basic
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Riemann.Branches.RectangularSheetGauge
 
 import Purelib.Topology.Grid.Signs
@@ -23,6 +20,7 @@ public import Purelib.Riemann.Integration.RectangularRefinementSigns
 public import Purelib.Riemann.Normalization.TransportedFaceInverseModels
 public import Purelib.Riemann.Normalization.InverseRootComparison
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -250,7 +248,7 @@ theorem origin_mismatch (patch : RectangularPatch bounds source geometry)
     Data.Gaussian.Norm.Basic.normSq (1 - root * ((Branches.RectangularSheetGauge.Transitions.oriented
       (patch.sheets.refine index).transitions (patch.sheets.refine index).gauge).ready 0 0).model.value.eval
         (geometry.box 0 0).anchor) ≤
-      Rational.Geometric.Basic.quarterRadius (1 / 256) (2 + index) + 16 * rootError := by
+      quarterRadius (1 / 256) (2 + index) + 16 * rootError := by
   rw [Branches.RectangularSheetGauge.Transitions.oriented, Branches.RectangularSheetGauge.Bank.orient_value,
     patch.refine_origin]
   change Data.Gaussian.Norm.Basic.normSq (1 - root * ((patch.models.refine index).ready 0 0).model.value.eval _) ≤ _

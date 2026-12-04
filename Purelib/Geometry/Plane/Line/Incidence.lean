@@ -8,7 +8,7 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -283,15 +283,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, §12.2: the circumcenter formula
-
-The source abbreviates its coordinate numerators with the six-term
-antisymmetric bracket `[uv]⁻₁₂₃`.  We expose that polynomial directly and use
-it to define the printed circumcenter.  The proof compares its two fractions
-with the explicit intersection of two perpendicular bisectors.
--/
-
 namespace Purelib.Geometry.Plane.Line.Incidence
 
 variable {K : Type*} [ExplicitField K]
@@ -310,14 +301,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 10: the isosceles median
-
-The line in Theorem 67 is represented by its vertex and its displayed
-intersection with the opposite side.  This keeps all three conditions—altitude,
-median, and equal-spread vertex bisector—finite and executable.
--/
 
 namespace Purelib.Geometry.Plane.Line.Incidence
 
@@ -340,15 +323,6 @@ theorem lineThrough_parallel_of_contains [DecidableEq K]
 end Purelib.Geometry.Plane.Line.Incidence
 
 end
-
-section
-/-!
-# Divine Proportions, §§5.5–5.7: quadrea and four-point identities
-
-These results are polynomial identities over arbitrary constructive explicit
-fields.  Characteristic two is excluded only when a zero square factor must
-be cancelled or when the source divides by two.
--/
 
 @[expose] public section
 
@@ -400,7 +374,5 @@ def FourCollinear (first second third fourth : Point K) :
     line.Contains first ∧ line.Contains second ∧
       line.Contains third ∧ line.Contains fourth
 end Purelib.Geometry.Plane.Line.Incidence
-
-end
 
 end

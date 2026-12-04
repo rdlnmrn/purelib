@@ -6,8 +6,7 @@ import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field
 
-section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11: triangle proportions
@@ -84,20 +83,9 @@ end Purelib.Algebra
 
 end
 
-end
-
 section
-/-!
-# Divine Proportions, Chapter 1 finite calculation
 
-The introductory `4,5,7` triangle is recorded entirely through its three
-quadrances.  Its Archimedes value is the common numerator in the three spread
-ratios, so Exercise 1.1 reduces to two exact finite fraction calculations.
-Exercise 1.2 asks the reader to inspect other books; it makes no mathematical
-claim to encode in Lean.
--/
-
-@[expose] public section
+public section
 
 namespace Purelib.Algebra.Field.Ratio
 
@@ -145,14 +133,7 @@ end
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 7 worked examples
-
-This module records the exact rational calculation of Example 7.2 and the
-fully executable finite-field calculation of Example 7.3.
--/
+public section
 
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterSeven
 
@@ -198,16 +179,7 @@ end formalisations.DivineProportions.Chapters.Examples.ChapterSeven
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 7 field-fragment examples
-
-The book's two complex examples need only one explicitly supplied element
-`i` satisfying `i²=-1`.  Keeping that finite field fragment abstract makes the
-same proofs usable in admissible finite fields and in the constructive
-Gaussian rationals; no completed complex carrier is introduced.
--/
+public section
 
 namespace formalisations.DivineProportions.Chapters.Examples
 
@@ -255,15 +227,7 @@ end formalisations.DivineProportions.Chapters.Examples
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 6 worked examples
-
-The numerical examples use the project's executable constructive rational
-field.  Every equality below reduces to finite integer arithmetic; no decimal
-or completed-real interpretation is involved.
--/
+public section
 
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterSix
 
@@ -309,14 +273,7 @@ end formalisations.DivineProportions.Chapters.Examples.ChapterSix
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 10 rational examples
-
-The two examples below retain the source's literal rational coordinates.  All
-side matches and spread matches are explicit finite permutation witnesses.
--/
+public section
 
 namespace formalisations.DivineProportions.Chapters.Examples.ChapterTen
 

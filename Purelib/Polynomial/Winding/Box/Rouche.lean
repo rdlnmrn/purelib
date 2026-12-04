@@ -28,7 +28,6 @@ import Purelib.Polynomial.Dense.Rational.Pair.ConjugateProduct
 public import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Winding.Edge.Rouche
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
@@ -48,7 +47,6 @@ open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
 
-section
 section
 @[expose] public section
 
@@ -87,21 +85,8 @@ end Purelib.Polynomial.Winding.Box.Rouche
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Choice-free finite winding transfer under boundary dominance
-
-The pointwise conjugate of a polynomial value is represented only along one
-displayed affine path, as the coordinate pair `(A,-B)`.  It is never promoted
-to a global polynomial in the complex variable.  Finite Cauchy-product cells
-then compare that conjugate path with the sum path, while the constructive
-half-plane theorem makes their product contribution telescope on a box.
--/
 
 namespace Purelib.Polynomial.Winding.Box.Rouche
 
@@ -153,21 +138,8 @@ end Purelib.Polynomial.Winding.Box.Rouche
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Choice-free finite winding transfer under boundary dominance
-
-The pointwise conjugate of a polynomial value is represented only along one
-displayed affine path, as the coordinate pair `(A,-B)`.  It is never promoted
-to a global polynomial in the complex variable.  Finite Cauchy-product cells
-then compare that conjugate path with the sum path, while the constructive
-half-plane theorem makes their product contribution telescope on a box.
--/
 
 namespace Purelib.Polynomial.Winding.Box.Rouche
 
@@ -248,21 +220,8 @@ end Purelib.Polynomial.Winding.Box.Rouche
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Choice-free finite winding transfer under boundary dominance
-
-The pointwise conjugate of a polynomial value is represented only along one
-displayed affine path, as the coordinate pair `(A,-B)`.  It is never promoted
-to a global polynomial in the complex variable.  Finite Cauchy-product cells
-then compare that conjugate path with the sum path, while the constructive
-half-plane theorem makes their product contribution telescope on a box.
--/
 
 namespace Purelib.Polynomial.Winding.Box.Rouche
 
@@ -281,24 +240,8 @@ end Purelib.Polynomial.Winding.Box.Rouche
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Winding.Box.Rouche
 open Purelib.Data.Gaussian

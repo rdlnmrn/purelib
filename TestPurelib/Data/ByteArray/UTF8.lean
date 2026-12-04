@@ -1,12 +1,13 @@
 module
 
 -- Kernel fixtures must reduce the original private byte-decision computation.
-import all Purelib.Data.ByteArray.Basic
+import Purelib.Data.ByteArray.Basic
 -- Kernel fixtures must reduce the retained decoder's private scalar/byte loops.
-import all Purelib.Data.ByteArray.UTF8
+import Purelib.Data.ByteArray.UTF8
 -- Kernel fixtures must reduce the otherwise opaque certified String conversion.
-import all Purelib.Data.String.Basic
+import Purelib.Data.String.Basic
 import Purelib.System.IO
+import Init.Data.String.Basic
 
 /-!
 # Certified UTF8 byte boundaries
@@ -18,6 +19,12 @@ a replacement character, or an original generic String equality instance.
 -/
 
 namespace TestPurelib.Data.ByteArray.UTF8
+
+/-- Zero retains its known natural value through the original byte readback. -/
+example : (0 : UInt8).toNat = 0 := rfl
+
+/-- The largest byte retains its known natural value through the original readback. -/
+example : (255 : UInt8).toNat = 255 := rfl
 
 open Purelib
 
@@ -213,6 +220,20 @@ private def listReference : List UInt8 → List UInt8 → Bool
     | .isTrue _ => true
     | .isFalse _ => false)
 
+/-- Observe the pinned standard packed-byte comparator in a host diagnostic.
+
+Only its runtime Bool is read. This independent observation supplies no equality
+certificate or mathematical decision to the retained kernel fixtures. -/
+@[noinline] private unsafe def standardDecision (left right : _root_.ByteArray) : IO Bool :=
+  pure (_root_.ByteArray.beq left right)
+
+/-- Observe the pinned standard strict UTF8 validator in a host diagnostic.
+
+The original standard runtime primitive supplies only a comparison Bool. Its
+result never constructs or proves the project's retained validity predicate. -/
+@[noinline] private unsafe def standardValidity (bytes : _root_.ByteArray) : IO Bool :=
+  pure (_root_.ByteArray.validateUTF8 bytes)
+
 /-- Force the complete certified UTF8 conversion through an opaque IO timing boundary. -/
 @[noinline] private def certifiedDecode (bytes : _root_.ByteArray) : IO (Option String) :=
   pure (fromUTF8? bytes)
@@ -223,14 +244,16 @@ private def timed {α : Type} (action : IO α) : IO (α × Nat) := do
   let result ← action
   return (result, (← IO.monoNanosNow) - start)
 
-/-- Check native byte decisions and certified scalar boundaries against independent finite inputs.
+/-- Compare executable byte decisions and UTF8 boundaries with independent host observations.
 
 Every byte value is compared on separately materialized arrays. Fixed unequal
-lengths and first, interior and last mismatches exercise negative decisions;
-one-byte inputs check the ASCII bound, and every two-byte input compares the
-native validity result with the retained structural decoder. Scalar boundary
-fixtures preserve the exact accepted and malformed UTF8 byte contract. -/
-public def check : IO Unit := do
+lengths and first, interior and last mismatches exercise negative decisions.
+One-byte inputs retain the explicit ASCII bound; every two-byte input compares
+the project decision with the pinned standard runtime validator. These host
+observations produce diagnostics only; kernel fixtures retain their own proofs. -/
+public unsafe def check : IO Unit := do
+  unless (0 : UInt8).toNat = 0 && (255 : UInt8).toNat = 255 do
+    throw (IO.userError "standard UInt8 natural readback changed a byte boundary")
   for value in List.range 256 do
     let left := materialize [value]
     unless (← originalDecision left (materialize [value])) do
@@ -239,10 +262,15 @@ public def check : IO Unit := do
       throw (IO.userError "owned native byte comparison accepted a changed byte")
     unless (← originalValidity left) == decide (value < 128) do
       throw (IO.userError "owned native UTF8 validity changed a one-byte decision")
+    unless (← standardDecision left (materialize [value])) &&
+        !(← standardDecision left (materialize [(value + 1) % 256])) do
+      throw (IO.userError "standard runtime byte comparison disagreed with a one-byte fixture")
+    unless (← originalValidity left) == (← standardValidity left) do
+      throw (IO.userError "owned UTF8 validity disagreed with the standard one-byte validator")
   for value in List.range 65536 do
     let bytes := materialize [value / 256, value % 256]
-    unless (← originalValidity bytes) == (Data.ByteArray.UTF8.decode? bytes).isSome do
-      throw (IO.userError "owned native UTF8 validity disagreed with the original two-byte decoder")
+    unless (← originalValidity bytes) == (← standardValidity bytes) do
+      throw (IO.userError "owned UTF8 validity disagreed with the standard two-byte validator")
   let pairs : List (List Nat × List Nat × Bool) :=
     [([], [], true), ([0], [], false), ([], [0], false), ([0, 0], [0], false),
       ([0, 255, 127], [0, 255, 127], true), ([0, 255, 127], [1, 255, 127], false),
@@ -250,25 +278,37 @@ public def check : IO Unit := do
   for (left, right, expected) in pairs do
     unless (← originalDecision (materialize left) (materialize right)) == expected do
       throw (IO.userError "owned native byte comparison changed an independent boundary fixture")
+    unless (← standardDecision (materialize left) (materialize right)) == expected do
+      throw (IO.userError "standard runtime byte comparison disagreed with an independent boundary fixture")
   let valid := [[], [0, 65, 127], [0xc2, 0x80], [0xdf, 0xbf], [0xe0, 0xa0, 0x80],
     [0xed, 0x9f, 0xbf], [0xee, 0x80, 0x80], [0xef, 0xbf, 0xbf],
     [0xf0, 0x90, 0x80, 0x80], [0xf4, 0x8f, 0xbf, 0xbf],
     [65, 0xc2, 0x80, 0xe0, 0xa0, 0x80, 0xf4, 0x8f, 0xbf, 0xbf, 0]]
   for input in valid do
     unless accepted input do throw (IO.userError "owned native UTF8 conversion changed valid original bytes")
+    let bytes := materialize input
+    unless (← standardValidity bytes) do
+      throw (IO.userError "standard runtime validator rejected a valid UTF8 boundary fixture")
+    let some text ← certifiedDecode bytes |
+      throw (IO.userError "owned UTF8 conversion rejected a valid boundary during runtime comparison")
+    unless (← standardDecision text.toByteArray bytes) do
+      throw (IO.userError "owned UTF8 conversion changed bytes under the standard runtime comparison")
   let invalid := [[0x80], [0xc1, 0xbf], [0xe0, 0x9f, 0xbf], [0xed, 0xa0, 0x80], [0xed, 0xbf, 0xbf],
     [0xf0, 0x8f, 0xbf, 0xbf], [0xf4, 0x90, 0x80, 0x80], [0xff], [0xc2], [0xe0, 0xa0], [0xf0, 0x90, 0x80],
     [0xc2, 65], [0xe0, 0xa0, 65], [0xf0, 0x90, 0x80, 65], [65, 0xff, 66]]
   for input in invalid do
     unless rejected input do throw (IO.userError "owned native UTF8 conversion accepted malformed original bytes")
+    if (← standardValidity (materialize input)) then
+      throw (IO.userError "standard runtime validator accepted a malformed UTF8 boundary fixture")
   Purelib.System.IO.println "owned native byte decisions and exact UTF8 boundaries passed"
 
 /-- Compare the actual retained file bytes and time their complete certified UTF8 conversion.
 
 Two independent binary reads provide equal packed arrays without a shared
 pointer shortcut. Both byte-comparison orders are measured, and every result
-and decoded byte record is checked outside its timed interval. -/
-public def profile (path : System.FilePath) : IO Unit := do
+and decoded byte record is checked outside its timed interval. Independent
+standard runtime Bools compare those same retained arrays after each round. -/
+public unsafe def profile (path : System.FilePath) : IO Unit := do
   let left ← IO.FS.readBinFile path
   let right ← IO.FS.readBinFile path
   unless left.size = right.size do throw (IO.userError "retained file changed between independent reads")
@@ -283,6 +323,11 @@ public def profile (path : System.FilePath) : IO Unit := do
     let some text := decoded | throw (IO.userError "retained original file has invalid UTF8")
     unless (← originalDecision text.toByteArray left) do
       throw (IO.userError "certified conversion changed the retained original file bytes")
+    unless (← standardDecision left right) && (← standardDecision right left) &&
+        (← standardDecision text.toByteArray left) do
+      throw (IO.userError "standard runtime comparison disagreed on the retained original file bytes")
+    unless (← standardValidity left) do
+      throw (IO.userError "standard runtime validator rejected the retained original file")
     Purelib.System.IO.println s!"byte-array-profile: round {round}; bytes {left.size}; \
       production_ns {firstTime}; reference_ns {referenceTime}; \
       reverse_reference_ns {reverseReferenceTime}; reverse_production_ns {reverseTime}; \

@@ -3,10 +3,8 @@ module
 public import Purelib.Data.Fin.Bijection.Cycle
 public import Purelib.RootIsolation.Progressive.Chamber.Path.Transport
 import Purelib.Data.Fin.Bijection.Iteration
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Nat.Divisibility.Witness
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic
 

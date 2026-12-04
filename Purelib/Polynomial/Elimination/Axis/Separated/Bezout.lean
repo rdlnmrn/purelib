@@ -17,7 +17,6 @@ public import Purelib.Polynomial.Elimination.Axis.Separated.Eliminant
 public import Purelib.Polynomial.Elimination.Separated.Bezout.Normalized
 import Purelib.Polynomial.Elimination.Separated.Scalar
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

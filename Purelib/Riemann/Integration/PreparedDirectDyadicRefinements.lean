@@ -21,16 +21,15 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsBoundsPart1
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsBoundsPart2
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsBoundsPart3
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsBoundsPart4
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsTryBounds
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsNormSqBounds
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsPreparedBounds
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsPathBounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic

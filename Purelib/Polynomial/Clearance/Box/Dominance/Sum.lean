@@ -20,7 +20,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Path.Majorant
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -42,7 +41,6 @@ open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
 
-section
 section
 @[expose] public section
 
@@ -105,24 +103,8 @@ end Purelib.Polynomial.Clearance.Box.Dominance.Sum
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
 
 namespace Purelib.Polynomial.Clearance.Box.Dominance.Sum
 open Purelib.Data.Gaussian
@@ -148,18 +130,7 @@ end Purelib.Polynomial.Clearance.Box.Dominance.Sum
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Choice-free finite winding transfer under boundary dominance
-
-The pointwise conjugate of a polynomial value is represented only along one
-displayed affine path, as the coordinate pair `(A,-B)`.  It is never promoted
-to a global polynomial in the complex variable.  Finite Cauchy-product cells
-then compare that conjugate path with the sum path, while the constructive
-half-plane theorem makes their product contribution telescope on a box.
--/
 
 namespace Purelib.Polynomial.Clearance.Box.Dominance.Sum
 
@@ -194,7 +165,5 @@ namespace Purelib.Polynomial.Clearance.Box.Dominance.Sum
                 ⟨box.xLower, box.xUpper, box.x_valid⟩)))) := by
   rfl
 end Purelib.Polynomial.Clearance.Box.Dominance.Sum
-
-end
 
 end

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Polynomial.Geometry.ClearPath
 
 /-! # Original complete head and budget of a retained single-segment trace

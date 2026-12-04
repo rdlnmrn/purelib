@@ -107,8 +107,8 @@ private theorem shift_normalize (count : Nat) (polynomial : InverseRootPolynomia
 private theorem shift_zero_index (polynomial : InverseRootPolynomial.Polynomial) : DensePolynomial.shift 0 polynomial =
   polynomial.normalize := by
   by_cases zero : polynomial.isZero = true
-  · rw [DensePolynomial.shift, if_pos zero, DensePolynomial.normalize_eq_zero_of_isZero zero]
-  · rw [DensePolynomial.shift, if_neg zero]
+  · rw [DensePolynomial.shift, ite_eq_left zero, DensePolynomial.normalize_eq_zero_of_isZero zero]
+  · rw [DensePolynomial.shift, ite_eq_right zero]
     apply DensePolynomial.ext
     simp only [List.replicate_zero, Append.append_nil, -eq_self, -iff_self]
     rfl
@@ -206,11 +206,20 @@ theorem lap_winding (cap : ReciprocalInnerInverse.Data curve collar) :
       (HyperellipticReciprocal.originOrder curve : Int) := by
   have equal : (ClearPath.rawWinding (Boundary.lap collar)) = Winding.Box.Basic.quadrupledBoxWinding
     (HyperellipticReciprocal.polynomial curve) collar.box := by
-    unfold Boundary.lap Boundary.bottom Boundary.right Boundary.top Boundary.left
-    simp only [ClearPath.rawWinding, ClearSegment.rawWinding_eq_coordinateWinding,
-      ClearSegment.coordinateWinding]
-    rw [Winding.Box.Basic.quadrupledBoxWinding_eq]
-    ring1
+    have bottom := ClearSegment.rawWinding_eq_coordinateWinding (Boundary.bottom collar)
+    have right := ClearSegment.rawWinding_eq_coordinateWinding (Boundary.right collar)
+    have top := ClearSegment.rawWinding_eq_coordinateWinding (Boundary.top collar)
+    have left := ClearSegment.rawWinding_eq_coordinateWinding (Boundary.left collar)
+    have edges := congrArg₂ Int.add bottom
+      (congrArg₂ Int.add right (congrArg₂ Int.add top (congrArg (fun winding : Int => winding + 0) left)))
+    have sum (bottom right top left : Int) :
+        bottom + (right + (top + (left + 0))) = bottom + right + top + left := by ring1
+    have ordered := sum
+      (ClearSegment.coordinateWinding (Boundary.bottom collar))
+      (ClearSegment.coordinateWinding (Boundary.right collar))
+      (ClearSegment.coordinateWinding (Boundary.top collar))
+      (ClearSegment.coordinateWinding (Boundary.left collar))
+    exact edges.trans (ordered.trans (Winding.Box.Basic.quadrupledBoxWinding_eq _ _).symm)
   exact equal.trans (polynomial_winding cap)
 
 /-- The selected one- or two-lap cap boundary has raw winding eight times the original reciprocal origin order. -/

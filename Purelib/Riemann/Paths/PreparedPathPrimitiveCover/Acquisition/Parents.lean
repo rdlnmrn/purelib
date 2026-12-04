@@ -7,6 +7,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Covered centered parents of the same actual paid acquisition
 
 The original paid Segment supplies its identical subdivision, primitive
@@ -29,7 +30,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredSegment CoveredParents)

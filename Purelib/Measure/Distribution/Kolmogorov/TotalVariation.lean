@@ -15,7 +15,6 @@ public import Purelib.Measure.Distribution.TotalVariation.Basic
 import Purelib.Measure.Distribution.Kolmogorov.Equivalence
 import Purelib.Measure.Distribution.Consolidation
 import Purelib.Measure.Distribution.Cumulative.TotalVariation
-import Purelib.Data.List.Event
 import Purelib.Measure.SignedContent.Variation.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -24,7 +23,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact finite Kolmogorov distance

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Range
 public import Purelib.Polynomial.Clearance.Box.Region
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

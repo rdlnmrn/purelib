@@ -3,15 +3,17 @@ import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
+import Purelib.Curves.Legendre.Monodromy
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.PeriodMonodromy
 public import Purelib.Curves.Legendre.Periods.Positive.Enclosure
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.Curves.Legendre.Periods.Fibre
@@ -97,6 +99,57 @@ def guaranteed_transport {parameter :
       (data.periods path 1).name :=
   Curves.Legendre.Acquisition.Automatic.Periods.Ready.transport
     data path (Positive.guaranteed positivity path.word)
+
+/-- Construct both nonconstant standard-loop denominator preparations directly from a single positive imaginary
+enclosure on the period ratio. -/
+def standardReadyOfEnclosure {tau : CoherentNamed}
+    (enclosure : Positive.Basic.PositiveEnclosure tau) :
+    PeriodMonodromy.StandardReady tau where
+  one :=
+    Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive.prepare
+      enclosure Monodromy.onePeriodMatrix (by
+        rw [Monodromy.onePeriodMatrix_explicit]
+        exact Or.inl (by decide))
+  infinity :=
+    Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive.prepare
+      enclosure Monodromy.infinityPeriodMatrix (by
+        rw [Monodromy.infinityPeriodMatrix_explicit]
+        exact Or.inl (by decide))
+
+/-- Derive both standard-loop denominator preparations unconditionally from pointwise positivity of the normalized
+period matrix. -/
+def standardReadyOfPeriodPositivity {parameter : Data.Gaussian.Basic.Canonical}
+    {frame : Paths.Frame parameter}
+    (data : PeriodMonodromy.NormalizedData frame)
+    (positivity : PeriodMatrix.PointwisePositivity data.normalized) :
+    PeriodMonodromy.StandardReady data.ratio :=
+  standardReadyOfEnclosure (Enclosure.enclosureOfPeriodPositivity data positivity)
+
+/-- Construct the productive standard-loop monodromy certificate directly from pointwise period positivity without
+caller-supplied denominator preparations. -/
+def productiveCertificateOfPeriodPositivity {parameter : Data.Gaussian.Basic.Canonical}
+    {frame : Paths.Frame parameter}
+    {loops : Monodromy.StandardLoops frame}
+    (data : PeriodMonodromy.Data loops)
+    (positivity : PeriodMatrix.PointwisePositivity data.base.normalized) :
+    PeriodMonodromy.ProductiveCertificate data
+      (standardReadyOfPeriodPositivity data.base positivity).one
+      (standardReadyOfPeriodPositivity data.base positivity).infinity :=
+  PeriodMonodromy.productiveCertificateOfReady data
+    (standardReadyOfPeriodPositivity data.base positivity)
+
+/-- Arbitrary-loop productive period transport directly from pointwise period positivity, requiring no caller-supplied
+enclosure or denominator preparations. -/
+def guaranteed_transport_ofPeriodPositivity {parameter : Data.Gaussian.Basic.Canonical}
+    {frame : Paths.Frame parameter}
+    (data : PeriodMonodromy.NormalizedData frame)
+    (positivity : PeriodMatrix.PointwisePositivity data.normalized)
+    (path : Paths.Path frame frame) :
+    Gaussian.Equivalence.NamedEquivalent
+      (CoherentNamed.mul (data.periods path 0)
+        (guaranteedOfPeriodPositivity data positivity path.word).output).name
+      (data.periods path 1).name :=
+  Ready.transport data path (guaranteedOfPeriodPositivity data positivity path.word)
 
 end Purelib.Curves.Legendre.Acquisition.Automatic.Periods
 

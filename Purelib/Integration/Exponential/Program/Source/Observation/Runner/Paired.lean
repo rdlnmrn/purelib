@@ -89,51 +89,50 @@ abbrev Execution := Basic.Execution (Full.Question input) (Full.Reply input)
 @[expose] def pairedPoints (execution : Execution input) : List (PairedPoint input) :=
   (returnedPoints input execution).map fun point => ⟨point, ⟨returnedSample input point, rfl⟩⟩
 
-/-- Forward one original runner request and retain the exact returned reply. -/
-@[expose] def forward (question : Full.Question input) :
-    Program (Full.Question input) (Full.Reply input) (Except Empty (Full.Reply input)) :=
-  .request question fun reply => .pure (.ok reply)
-
 /-- Observe the original production runner and retain every source point used for its paired samples.
 
 The original execution drives all branch decisions and retains failures. The
 paired points are extracted from its actual replies in their original order;
 constructing their Gaussian samples performs no additional source requests. -/
-@[expose] def computation : Program (Full.Question input) (Full.Reply input)
+@[expose] def computation : Protocol (Full.Question input) (Full.Reply input)
     (Except Empty (Execution input × List (PairedPoint input))) :=
-  ((Full.computation input).substituteChecked (forward input)).map fun result =>
-    result.map fun execution => (execution, pairedPoints input execution)
+  ((Full.computation input).record).map fun execution =>
+    .ok (execution, pairedPoints input execution)
+
+/-- Every oracle retains the exact original execution, paired points and ordered trace. -/
+theorem computation_run (oracle : Full.Question input → Full.Reply input) :
+    let execution := (Full.computation input).run oracle
+    (computation input).run oracle =
+      ⟨.ok (execution, pairedPoints input execution), execution.trace⟩ := by
+  apply Basic.Execution.ext
+  · unfold computation
+    rw [Protocol.map_run_value, Protocol.record_run_value]
+  · unfold computation
+    rw [Protocol.map_run_trace, Protocol.record_run_trace]
 
 /-- Original execution returns the same complete runner execution and its actual returned source points. -/
 theorem computation_original :
-    let execution := (Full.computation input).protocol.run (Full.originalReply input)
-    ((computation input).protocol.run (Full.originalReply input)).value =
+    let execution := (Full.computation input).run (Full.originalReply input)
+    ((computation input).run (Full.originalReply input)).value =
       .ok (execution, pairedPoints input execution) := by
   unfold computation
-  rw [Program.map_execution, Protocol.map_run_value]
-  have success : ∀ question, ((forward input question).protocol.run (Full.originalReply input)).value =
-      .ok (Full.originalReply input question) := by
-    intro question
-    rfl
-  rw [Program.substituteChecked_value (forward input) (Full.computation input)
-    (Full.originalReply input) (Full.originalReply input) success]
-  rfl
+  rw [Protocol.map_run_value, Protocol.record_run_value]
 
 /-- Exact replay retains the complete original runner and its original paired-point occurrences. -/
 theorem computation_replay :
-    let execution := (Full.computation input).protocol.run (Full.originalReply input)
-    (computation input).protocol.replayExact ((computation input).protocol.run (Full.originalReply input)).trace =
+    let execution := (Full.computation input).run (Full.originalReply input)
+    (computation input).replayExact ((computation input).run (Full.originalReply input)).trace =
       .ok (.ok (execution, pairedPoints input execution)) := by
-  rw [(computation input).protocol.replayExact_run, computation_original]
+  rw [(computation input).replayExact_run, computation_original]
 
 /-- Changes outside the actual original runner requests preserve the complete result and trace. -/
 theorem computation_payload_erasure {Payload : Type} (payload : Payload)
     (outside : Payload → Full.Question input → Full.Reply input) :
     let program := computation input
-    program.protocol.run
-      (Boundary.Trace.overlay (program.protocol.run (Full.originalReply input)).trace (outside payload)) =
-      program.protocol.run (Full.originalReply input) :=
-  (computation input).protocol.annotation_erasure (Full.originalReply input) payload outside
+    program.run
+      (Boundary.Trace.overlay (program.run (Full.originalReply input)).trace (outside payload)) =
+      program.run (Full.originalReply input) :=
+  (computation input).annotation_erasure (Full.originalReply input) payload outside
 
 /-- The retained selected Gaussian samples satisfy the actual common-point squared-norm bound. -/
 theorem selected_normSq_le_actual (result : Full.Result input) :

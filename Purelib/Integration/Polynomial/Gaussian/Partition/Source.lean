@@ -1,6 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
+public import Purelib.Data.Gaussian.Norm.Sum.Basic
 
 section
 @[expose] public section
@@ -31,3 +32,18 @@ def sourceSample :
 end Purelib.Integration.Polynomial.Gaussian.Partition.Source
 
 end
+
+public section
+
+namespace Purelib.Integration.Polynomial.Gaussian.Partition.Source
+
+open Purelib.Data.Gaussian.Norm.Sum
+
+/-- The same retained polynomial path sample is the original Gaussian sum of its ordered segment readings. -/
+theorem sourceSample_eq_gaussianSum (source : PolynomialPath) :
+    sourceSample source = Basic.gaussianSum (source.map (fun segment => segment.integralSample)) := by
+  induction source with
+  | nil => rfl
+  | cons segment remaining ih => exact congrArg (segment.integralSample + ·) ih
+
+end Purelib.Integration.Polynomial.Gaussian.Partition.Source

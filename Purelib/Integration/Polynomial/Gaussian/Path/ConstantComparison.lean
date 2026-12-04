@@ -123,7 +123,7 @@ theorem integralSample_eq_reference_add_error {reference : Basic.Canonical} :
       induction comparison with
       | nil =>
           apply Basic.ext <;>
-            simp only [Basic.PathModel.integralSample, List.foldr_nil,
+            simp only [Basic.PathModel.integralSample_eq_foldr, List.foldr_nil,
               Basic.PathModel.displacementSum,
               Basic.zero_mul,
               Basic.PathModel.weightedErrorSum, Basic.add_re, Basic.add_im, Basic.zero_re, Basic.zero_im] <;> ring1
@@ -145,7 +145,7 @@ theorem integralSample_eq_reference_add_error {reference : Basic.Canonical} :
               change coefficient.im - reference.im = error.im at imaginaryIdentity
               rw [← imaginaryIdentity]
               ring1
-          rw [Basic.PathModel.integralSample, List.foldr_cons,
+          rw [Basic.PathModel.integralSample_cons,
             Cell.Basic.CellModel.integralSample_constant cell coefficient polynomial_eq]
           change cell.displacement * coefficient +
               (Basic.PathModel.mk cells).integralSample =

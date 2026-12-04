@@ -10,12 +10,13 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Data.List.DependentProduct
-import Purelib.Approximation.AccuracyRequest
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.AccuracyRequest
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Requested roots on the actual retained spatial-parent Point banks
 
 The supplied completed move, primitive and covered-parent caches remain
@@ -53,7 +54,7 @@ variable {first : Fraction.Rational} {times : List Fraction.Rational}
 variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
 variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
 variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : step ^ 2 ≤ quarterRadius 1 7}
 variable {geometries : Geometries readings leg.regular step steps payment}
 variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
 variable {source : Owner ((Paths.polynomial parameter).eval

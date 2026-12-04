@@ -1,9 +1,7 @@
 module
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
-import Purelib.Data.List.Flatten
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -18,7 +16,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Basic (Canonical)

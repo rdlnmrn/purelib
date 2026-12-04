@@ -2,7 +2,6 @@ module
 
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Integration.RectangularMatchedPerimeter
 public import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
 public import Purelib.Riemann.Paths.RectangularMatchedSideTrace
 import Purelib.Riemann.Periods.CenteredBilinearPath
@@ -23,7 +22,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Exact retained endpoints of whole matched traces. -/
 namespace Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh

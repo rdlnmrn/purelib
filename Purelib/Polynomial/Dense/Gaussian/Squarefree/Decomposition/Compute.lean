@@ -9,13 +9,10 @@ public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Data.Bool.Decide
 public import Purelib.Data.List.Map
 public import Purelib.Data.List.Fold
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.GroupWithZero.Nat
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
@@ -25,7 +22,6 @@ import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 
 public section
 
@@ -109,40 +105,43 @@ whose strictly smaller degrees bound the two recursive constructions. -/
           cofactor.natDegree < divisor.natDegree + cofactor.natDegree :=
             Nat.lt_add_of_pos_left divisorPositive
           _ = p.natDegree := degreeBalance
+      let combine (leftDecomposition : Decomposition divisor)
+          (rightDecomposition : Decomposition cofactor) : Decomposition p := by
+        exact
+          { factors := leftDecomposition.factors ++ rightDecomposition.factors
+            factorsNonempty := by
+              cases factorsEquation : leftDecomposition.factors with
+              | nil => exact
+                  (leftDecomposition.factorsNonempty factorsEquation).elim
+              | cons factor factors =>
+                  intro impossible
+                  cases impossible
+            evalIdentity := by
+              intro point
+              calc
+                p.eval point = divisor.eval point * cofactor.eval point :=
+                  common.leftIdentity point
+                _ = (Basic.factorProduct leftDecomposition.factors).eval point *
+                      (Basic.factorProduct rightDecomposition.factors).eval point
+                        := by
+                    rw [← leftDecomposition.evalIdentity,
+                      ← rightDecomposition.evalIdentity]
+                _ = (Basic.factorProduct
+                      (leftDecomposition.factors ++
+                        rightDecomposition.factors)).eval point :=
+                  (Basic.factorProduct_append_eval _ _ point).symm
+            degreeSum := by
+              rw [Map.map_append,
+                Fold.sum_append Nat.zero_add Nat.add_assoc,
+                leftDecomposition.degreeSum, rightDecomposition.degreeSum]
+              exact degreeBalance }
       let leftDecomposition := Compute.decomposeNormalized
         divisor
         common.result.normalized common.nonzero common.positiveDegree
       let rightDecomposition := Compute.decomposeNormalized
         cofactor
         common.result.pFactorNormalized cofactorNonzero cofactorPositive
-      exact
-        { factors := leftDecomposition.factors ++ rightDecomposition.factors
-          factorsNonempty := by
-            cases factorsEquation : leftDecomposition.factors with
-            | nil => exact
-                (leftDecomposition.factorsNonempty factorsEquation).elim
-            | cons factor factors =>
-                intro impossible
-                cases impossible
-          evalIdentity := by
-            intro point
-            calc
-              p.eval point = divisor.eval point * cofactor.eval point :=
-                common.leftIdentity point
-              _ = (Basic.factorProduct leftDecomposition.factors).eval point *
-                    (Basic.factorProduct rightDecomposition.factors).eval point
-                      := by
-                  rw [← leftDecomposition.evalIdentity,
-                    ← rightDecomposition.evalIdentity]
-              _ = (Basic.factorProduct
-                    (leftDecomposition.factors ++
-                      rightDecomposition.factors)).eval point :=
-                (Basic.factorProduct_append_eval _ _ point).symm
-          degreeSum := by
-            rw [Map.map_append,
-              Fold.sum_append Nat.zero_add Nat.add_assoc,
-              leftDecomposition.degreeSum, rightDecomposition.degreeSum]
-            exact degreeBalance }
+      exact combine leftDecomposition rightDecomposition
 termination_by p.natDegree
 decreasing_by
   all_goals first | exact divisorProper | exact cofactorProper

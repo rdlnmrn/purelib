@@ -14,8 +14,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
-import Purelib.Approximation.Gaussian.Process.Conjugation
-import Purelib.Approximation.Gaussian.Process.Addition
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Add
 import Purelib.Approximation.Gaussian.Enclosure.Residual
 public import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
@@ -211,7 +209,7 @@ theorem inspect_prepared {left right : CoherentNamed} (sources : Source left × 
       some (fromBalls sources (sources.1.ball.add sources.2.ball) rfl separated) := by
   unfold inspect Attempt.prepared
   dsimp only
-  rewrite [dif_pos separated]
+  rewrite [dite_eq_left separated]
   rfl
 
 /-- A currently nonseparating combined enclosure returns no preparation and retains its failed finite test. -/
@@ -220,7 +218,7 @@ theorem inspect_inconclusive {left right : CoherentNamed} (sources : Source left
     (inspect sources).prepared = none := by
   unfold inspect Attempt.prepared
   dsimp only
-  rewrite [dif_neg failed]
+  rewrite [dite_eq_right failed]
   rfl
 
 set_option genInjectivity false in

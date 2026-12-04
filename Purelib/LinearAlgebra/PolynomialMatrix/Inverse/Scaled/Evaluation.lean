@@ -13,7 +13,6 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Block
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Compute
 import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 

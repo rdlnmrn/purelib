@@ -20,7 +20,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborCons
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.NeighborUniqueness
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid

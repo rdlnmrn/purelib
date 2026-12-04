@@ -18,7 +18,6 @@ import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 public import Purelib.RootIsolation.Curve.Event.Profile.Classification
 public import Purelib.RootIsolation.Curve.Event.Profile.Complete.Basic
-import Purelib.RootIsolation.Curve.Event.Profile.Complete.ScalarBounds
 import Purelib.RootIsolation.Curve.Event.Profile.Sign
 import Purelib.RootIsolation.Curve.Event.Profile.Complete.Residual
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

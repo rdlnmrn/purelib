@@ -7,7 +7,6 @@ public import Purelib.Geometry.Projective.Hermitian.Boundary.Description
 public import Purelib.Geometry.Projective.Hermitian.Formula.Basic
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 public import Init.Data.List.Find
-import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Geometry.Projective.Hermitian.Basic
 

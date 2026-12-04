@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.String.Basic
 import Purelib.Data.Nat.Multiplication
 
 /-!

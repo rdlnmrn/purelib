@@ -1,4 +1,7 @@
 module
+import Purelib.Data.Gaussian.Constants
+import Purelib.Approximation.Gaussian.Arithmetic.Mul
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Sampling
 public import Purelib.Riemann.Periods.PeriodMatrix
 public import Purelib.Approximation.Gaussian.Coherent.Additive
@@ -303,6 +306,146 @@ def coherentSub_equivalent_geometricSub (left right : CoherentNamed)
   let target := leftSource.add negative
   sub_agreesWith left right leftSource rightSource negative target leftEquivalent rightEquivalent
     (fun _ => rfl) (fun _ => rfl)
+
+end Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
+
+end
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
+
+open Data.Gaussian
+
+/-- The same retained conjugate trace and imaginary projection reconstruct their original source stream. -/
+private def traceImaginaryReconstruction (source trace imaginary halfTrace imaginarySource reconstructed :
+    GeometricApproximation)
+    (traceOriginal : trace = source.add source.conj)
+    (imaginaryOriginal : imaginary = (GeometricApproximation.exact
+      Constants.inverseTwoI).mul (source.sub source.conj))
+    (halfTraceOriginal : halfTrace = (GeometricApproximation.exact Constants.half).mul trace)
+    (imaginarySourceOriginal : imaginarySource =
+      (GeometricApproximation.exact Constants.imaginaryUnit).mul imaginary)
+    (reconstructedOriginal : reconstructed = halfTrace.add imaginarySource) :
+    NamedEquivalent (PeriodMatrix.geometricNamed source).name (PeriodMatrix.geometricNamed reconstructed).name :=
+  PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+    source reconstructed (by
+      intro index
+      rewrite [reconstructedOriginal, GeometricApproximation.add_sample, halfTraceOriginal, imaginarySourceOriginal,
+        GeometricApproximation.mul_sample, GeometricApproximation.mul_sample,
+        GeometricApproximation.exact_sample, GeometricApproximation.exact_sample,
+        traceOriginal, imaginaryOriginal, GeometricApproximation.add_sample,
+        GeometricApproximation.conj_sample, GeometricApproximation.mul_sample,
+        GeometricApproximation.exact_sample, GeometricApproximation.sub_sample,
+        GeometricApproximation.conj_sample]
+      exact (Constants.trace_imaginary_reconstruct (source.sample index)).symm)
+
+/-- A retained source is half its actual conjugate trace plus i times its actual imaginary reading.
+
+The three geometric caches and their original constructor equations remain
+separate. Genuine completed comparisons identify both component readings;
+finite scalar reconstruction derives the source relation without requiring
+zero trace. The supplied result keeps its exact stateful constructor equation.
+No source program, output head, fold or finite primitive is recomputed.
+-/
+def coherentFromParts_ofObservations
+    (sourceOutput traceOutput angularOutput result : CoherentNamed)
+    (source trace imaginary : GeometricApproximation)
+    (traceOriginal : trace = source.add source.conj)
+    (imaginaryOriginal : imaginary = (GeometricApproximation.exact
+      Constants.inverseTwoI).mul (source.sub source.conj))
+    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed source).name)
+    (traceCompared : NamedEquivalent (PeriodMatrix.geometricNamed trace).name traceOutput.name)
+    (imaginaryCompared : NamedEquivalent (PeriodMatrix.geometricNamed imaginary).name angularOutput.name)
+    (resultOriginal : result = CoherentNamed.add
+      (CoherentNamed.mul (Coherence.exact Constants.half) traceOutput)
+      (CoherentNamed.mul (Coherence.exact Constants.imaginaryUnit) angularOutput)) :
+    NamedEquivalent sourceOutput.name result.name := by
+  let halfValue := Coherence.exact Constants.half
+  let imaginaryUnit := Coherence.exact Constants.imaginaryUnit
+  let traceValue := PeriodMatrix.geometricNamed trace
+  let imaginaryValue := PeriodMatrix.geometricNamed imaginary
+  let halfTraceValue := CoherentNamed.mul halfValue traceValue
+  let imaginaryProduct := CoherentNamed.mul imaginaryUnit imaginaryValue
+  let halfTrace := (GeometricApproximation.exact Constants.half).mul trace
+  let imaginarySource := (GeometricApproximation.exact Constants.imaginaryUnit).mul imaginary
+  let reconstructed := halfTrace.add imaginarySource
+  have reconstruct := traceImaginaryReconstruction source trace imaginary halfTrace imaginarySource reconstructed
+    traceOriginal imaginaryOriginal rfl rfl rfl
+  have halfCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+    halfValue traceValue (GeometricApproximation.exact Constants.half) trace
+    (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl traceValue.name)
+  have imaginaryProductCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+    imaginaryUnit imaginaryValue (GeometricApproximation.exact Constants.imaginaryUnit) imaginary
+    (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl imaginaryValue.name)
+  have sumCompared := coherentAdd_equivalent_geometricAdd halfTraceValue imaginaryProduct
+    halfTrace imaginarySource halfCompared imaginaryProductCompared
+  have halfOutput := Arithmetic.Product.Congruence.coherentMul_respects
+    halfValue halfValue traceValue traceOutput (NamedEquivalent.refl halfValue.name) traceCompared
+  have imaginaryOutput := Arithmetic.Product.Congruence.coherentMul_respects
+    imaginaryUnit imaginaryUnit imaginaryValue angularOutput
+    (NamedEquivalent.refl imaginaryUnit.name) imaginaryCompared
+  have components := Congruence.coherentAdd_respects
+    halfTraceValue (CoherentNamed.mul halfValue traceOutput)
+    imaginaryProduct (CoherentNamed.mul imaginaryUnit angularOutput) halfOutput imaginaryOutput
+  have actual := sourceCompared.trans (reconstruct.trans (sumCompared.symm.trans components))
+  exact actual.trans (by
+    cases resultOriginal
+    exact NamedEquivalent.refl _)
+
+/-- A retained source with zero conjugate trace is i times its retained imaginary reading.
+
+The actual geometric source, its conjugate sum and its inverse-twice-i
+projection stay distinct supplied caches with their original constructor
+equations. Finite scalar reconstruction and the completed trace and
+imaginary comparisons derive the actual source-output relation. The
+resulting stateful product is also supplied with its original equation;
+no source, program, head, output fold or finite primitive is reconstructed.
+-/
+def coherentFromImaginary_ofObservations
+    (sourceOutput angularOutput result : CoherentNamed)
+    (source trace imaginary : GeometricApproximation)
+    (traceOriginal : trace = source.add source.conj)
+    (imaginaryOriginal : imaginary = (GeometricApproximation.exact
+      Constants.inverseTwoI).mul (source.sub source.conj))
+    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed source).name)
+    (traceZero : NamedEquivalent (PeriodMatrix.geometricNamed trace).name (Coherence.exact 0).name)
+    (imaginaryCompared : NamedEquivalent (PeriodMatrix.geometricNamed imaginary).name angularOutput.name)
+    (resultOriginal : result = CoherentNamed.mul
+      (Coherence.exact Constants.imaginaryUnit) angularOutput) :
+    NamedEquivalent sourceOutput.name result.name := by
+  let halfValue := Coherence.exact Constants.half
+  let imaginaryUnit := Coherence.exact Constants.imaginaryUnit
+  let traceValue := PeriodMatrix.geometricNamed trace
+  let imaginaryValue := PeriodMatrix.geometricNamed imaginary
+  let halfTraceValue := CoherentNamed.mul halfValue traceValue
+  let imaginaryProduct := CoherentNamed.mul imaginaryUnit imaginaryValue
+  let halfTrace := (GeometricApproximation.exact Constants.half).mul trace
+  let imaginarySource := (GeometricApproximation.exact Constants.imaginaryUnit).mul imaginary
+  let reconstructed := halfTrace.add imaginarySource
+  have reconstruct := traceImaginaryReconstruction source trace imaginary halfTrace imaginarySource reconstructed
+    traceOriginal imaginaryOriginal rfl rfl rfl
+  have halfCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+    halfValue traceValue (GeometricApproximation.exact Constants.half) trace
+    (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl traceValue.name)
+  have imaginaryProductCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+    imaginaryUnit imaginaryValue (GeometricApproximation.exact Constants.imaginaryUnit) imaginary
+    (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl imaginaryValue.name)
+  have sumCompared := coherentAdd_equivalent_geometricAdd halfTraceValue imaginaryProduct
+    halfTrace imaginarySource halfCompared imaginaryProductCompared
+  have halfZero := (Arithmetic.Product.Congruence.coherentMul_respects
+    halfValue halfValue traceValue (Coherence.exact 0) (NamedEquivalent.refl halfValue.name) traceZero).trans
+    (Arithmetic.Mul.coherentMul_zero_right halfValue)
+  have productCompared := Arithmetic.Product.Congruence.coherentMul_respects
+    imaginaryUnit imaginaryUnit imaginaryValue angularOutput
+    (NamedEquivalent.refl imaginaryUnit.name) imaginaryCompared
+  have cancelled := (Congruence.coherentAdd_respects halfTraceValue (Coherence.exact 0)
+    imaginaryProduct (CoherentNamed.mul imaginaryUnit angularOutput) halfZero productCompared).trans
+    (Arithmetic.Add.coherentAdd_zero_left (CoherentNamed.mul imaginaryUnit angularOutput))
+  have actual := sourceCompared.trans (reconstruct.trans (sumCompared.symm.trans cancelled))
+  exact actual.trans (by
+    cases resultOriginal
+    exact NamedEquivalent.refl _)
 
 end Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 

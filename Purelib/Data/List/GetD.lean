@@ -16,6 +16,81 @@ namespace Purelib.Data.List
 
 universe u v
 
+/-- Reading a bounded retained prefix reads the same original list occurrence. -/
+public theorem getElem_take {Alpha : Type u} (values : List Alpha) (count index : Nat)
+    (prefixBound : index < (values.take count).length) (originalBound : index < values.length) :
+    (values.take count)[index]'prefixBound = values[index]'originalBound := by
+  induction values generalizing count index with
+  | nil => exact False.elim (Nat.not_lt_zero index originalBound)
+  | cons first remaining retained =>
+      cases count with
+      | zero => exact False.elim (Nat.not_lt_zero index prefixBound)
+      | succ count =>
+          cases index with
+          | zero => rfl
+          | succ index =>
+              exact retained count index (Nat.lt_of_succ_lt_succ prefixBound)
+                (Nat.lt_of_succ_lt_succ originalBound)
+
+/-- Reading a bounded retained suffix reads the same original occurrence at its exact drop offset. -/
+public theorem getElem_drop {Alpha : Type u} (values : List Alpha) (count index : Nat)
+    (suffixBound : index < (values.drop count).length) (originalBound : count + index < values.length) :
+    (values.drop count)[index]'suffixBound = values[count + index]'originalBound := by
+  induction values generalizing count index with
+  | nil => exact False.elim (Nat.not_lt_zero (count + index) originalBound)
+  | cons first remaining retained =>
+      cases count with
+      | zero => exact getElem_congr rfl (Nat.zero_add index).symm suffixBound
+      | succ count =>
+          have shifted : (count + 1) + index = (count + index) + 1 := Nat.succ_add count index
+          have shiftedBound : (count + index) + 1 < (first :: remaining).length := by
+            rewrite [← shifted]
+            exact originalBound
+          have tailBound : count + index < remaining.length := Nat.lt_of_succ_lt_succ shiftedBound
+          have originalRead : (first :: remaining)[(count + index) + 1]'shiftedBound =
+              remaining[count + index]'tailBound := rfl
+          have suffix_eq : (first :: remaining).drop (count + 1) = remaining.drop count := List.drop_succ_cons
+          have tailSuffixBound : index < (remaining.drop count).length := by
+            rewrite [← suffix_eq]
+            exact suffixBound
+          exact (getElem_congr suffix_eq rfl suffixBound).trans
+            ((retained count index tailSuffixBound tailBound).trans
+              (originalRead.symm.trans (getElem_congr rfl shifted.symm shiftedBound)))
+
+/-- The final bounded coordinate of a nonempty original list reads its last entry with the original head fallback. -/
+public theorem getElem_last_cons {Alpha : Type u} (head : Alpha) : ∀ tail : List Alpha,
+    (head :: tail)[tail.length]'(Nat.lt_succ_self tail.length) = tail.getLastD head
+  | [] => rfl
+  | next :: remaining => by
+      rewrite [List.getLastD_cons]
+      exact getElem_last_cons next remaining
+
+/-- Appending a nonempty retained suffix reads its actual final entry for every original fallback. -/
+public theorem getLastD_append_cons {Alpha : Type u} (left : List Alpha) (head : Alpha)
+    (tail : List Alpha) (fallback : Alpha) :
+    (left ++ head :: tail).getLastD fallback = tail.getLastD head := by
+  induction left generalizing fallback with
+  | nil => exact List.getLastD_cons
+  | cons first remaining retained =>
+      change (first :: (remaining ++ head :: tail)).getLastD fallback = _
+      rewrite [List.getLastD_cons]
+      exact retained first
+
+/-- A coordinate whose successor equals the original list length reads its last entry.
+
+The retained bound excludes an empty list. The successor equality identifies
+the actual final coordinate, independently of the supplied fallback. -/
+public theorem getElem_eq_getLastD {Alpha : Type u} (values : List Alpha) (index : Nat)
+    (bound : index < values.length) (last : index + 1 = values.length) (fallback : Alpha) :
+    values[index]'bound = values.getLastD fallback := by
+  cases values with
+  | nil => exact False.elim (Nat.not_lt_zero index bound)
+  | cons head tail =>
+      have same : index = tail.length := Nat.succ.inj last
+      cases same
+      rewrite [List.getLastD_cons]
+      exact getElem_last_cons head tail
+
 /-- Enumerate the bounded positions of the original finite list in their original order. -/
 @[expose] public def indices {Alpha : Type u} : (values : List Alpha) → List (Fin values.length)
   | [] => []
@@ -181,7 +256,7 @@ public theorem getElem?_eq_getElem {Alpha : Type u} (values : List Alpha)
 
 The equality changes only the displayed list and its length certificate. The same
 natural coordinate reads the original retained value after that transport. -/
-public theorem at_cast {Alpha : Type} {first last : List Alpha} (equal : first = last) (index : Fin first.length) :
+public theorem at_cast {Alpha : Type u} {first last : List Alpha} (equal : first = last) (index : Fin first.length) :
     last[(Fin.cast (congrArg List.length equal) index).val]'
       (Fin.cast (congrArg List.length equal) index).isLt = first[index.val]'index.isLt := by
   cases equal

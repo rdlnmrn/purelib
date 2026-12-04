@@ -1,30 +1,20 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedSideRemainders
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -139,27 +129,27 @@ private theorem transition_eq (p : Prop) [Decidable p] (a b : Bool) (x y : Data.
   have falseTrue : ¬(false = true) := by intro equal; cases equal
   have trueFalse : ¬(true = false) := by intro equal; cases equal
   by_cases present : p
-  · rw [if_pos present]
+  · rw [ite_eq_left present]
     cases a with
     | false =>
         cases b with
         | false =>
-            rw [if_neg (fun h => falseTrue h.2.1), if_neg (fun h => falseTrue h.2.1)]
+            rw [ite_eq_right (fun h => falseTrue h.2.1), ite_eq_right (fun h => falseTrue h.2.1)]
             dsimp only [SelectedSides.transition, SelectedSides.value, Bool.and, Bool.not]
-            rw [if_neg falseTrue, if_neg falseTrue]
+            rw [ite_eq_right falseTrue, ite_eq_right falseTrue]
         | true =>
-            rw [if_neg (fun h => falseTrue h.2.1), if_pos ⟨present, rfl, rfl⟩]
+            rw [ite_eq_right (fun h => falseTrue h.2.1), ite_eq_left ⟨present, rfl, rfl⟩]
             rfl
     | true =>
         cases b with
         | false =>
-            rw [if_pos ⟨present, rfl, rfl⟩, if_neg (fun h => falseTrue h.2.1)]
+            rw [ite_eq_left ⟨present, rfl, rfl⟩, ite_eq_right (fun h => falseTrue h.2.1)]
             rfl
         | true =>
-            rw [if_neg (fun h => trueFalse h.2.2), if_neg (fun h => trueFalse h.2.2)]
+            rw [ite_eq_right (fun h => trueFalse h.2.2), ite_eq_right (fun h => trueFalse h.2.2)]
             dsimp only [SelectedSides.transition, SelectedSides.value, Bool.and, Bool.not]
-            rw [if_neg falseTrue, if_neg falseTrue]
-  · rw [if_neg present, if_neg (fun h => present h.1), if_neg (fun h => present h.1)]
+            rw [ite_eq_right falseTrue, ite_eq_right falseTrue]
+  · rw [ite_eq_right present, ite_eq_right (fun h => present h.1), ite_eq_right (fun h => present h.1)]
     ring1
 
 /-- Taking the opposite geometric side twice restores the original side. -/
@@ -212,8 +202,8 @@ private theorem transition_sum (keep : Fin faces.regulars.length → Bool)
     by_cases selected : side.Matches (faces.regulars[next.val]'next.isLt).cell.box
       (faces.regulars[p.val]'p.isLt).cell.box ∧
         keep p = true ∧ keep next = false
-    · rw [if_pos selected, if_pos ⟨matching.mp selected.1, selected.2⟩]
-    · rw [if_neg selected, if_neg (fun h => selected ⟨matching.mpr h.1, h.2⟩)]
+    · rw [ite_eq_left selected, ite_eq_left ⟨matching.mp selected.1, selected.2⟩]
+    · rw [ite_eq_right selected, ite_eq_right (fun h => selected ⟨matching.mpr h.1, h.2⟩)]
   exact split.trans (congrArg (fun value => outgoingSum keep values side - value) reverseSum)
 
 /-- The retained selected boundary splits into actual physical sides and regular selection interfaces. -/

@@ -25,7 +25,6 @@ import Purelib.Data.Gaussian.Components.Basic
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
@@ -153,15 +152,15 @@ private theorem sum_unique {Alpha : Type} {count : Nat} (key : Alpha → Fin cou
   | [], _, found => by obtain ⟨_, member, _⟩ := found; cases member
   | head :: tail, unique, found => by
       by_cases same : key head = index
-      · rw [CellBoundary.sumValues, if_pos same]
+      · rw [CellBoundary.sumValues, ite_eq_left same]
         have tailZero : CellBoundary.sumValues (fun entry => if key entry = index then value else 0) tail = 0 := by
           rw [CellBoundary.sumValues_congr _ (fun _ => 0) tail (by
             intro entry member
             have different : key entry ≠ index := fun equal =>
               (List.pairwise_cons.mp unique).1 entry member (same.trans equal.symm)
-            rw [if_neg different]), CellBoundary.sumValues_zero]
+            rw [ite_eq_right different]), CellBoundary.sumValues_zero]
         rw [tailZero, add_zero]
-      · rw [CellBoundary.sumValues, if_neg same, zero_add]
+      · rw [CellBoundary.sumValues, ite_eq_right same, zero_add]
         apply sum_unique key index value tail
           (List.pairwise_cons.mp unique).2
         obtain ⟨entry, member, equal⟩ := found
@@ -320,11 +319,11 @@ private theorem hole_sum (grid : NewtonGrid preparation target radius) (index : 
       intro hole _
       by_cases same : hole.index = index
       · have inside : hole.cell.box.Refines (grid.bands.box index) := by rw [← same]; exact grid.hole_refines_band hole
-        rw [if_pos inside, if_pos same, hole.cell_eq, same]
+        rw [ite_eq_left inside, ite_eq_left same, hole.cell_eq, same]
         rfl
       · have outside : ¬hole.cell.box.Refines (grid.bands.box index) := fun inside => same (grid.hole_index hole index
           inside)
-        rw [if_neg outside, if_neg same])]
+        rw [ite_eq_right outside, ite_eq_right same])]
   exact Faces.sum_unique (fun hole => hole.index) index _ grid.faces.holes
     grid.faces.holes_pairwise (grid.faces.hole_complete index)
 

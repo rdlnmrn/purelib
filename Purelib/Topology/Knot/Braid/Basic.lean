@@ -119,6 +119,28 @@ The crossing sign does not alter this finite endpoint permutation. -/
         (generator.permutation.forward index) = index :=
   Transposition.swapIndices_involutive generator.left generator.right index
 
+/-- A generator endpoint permutation maps its lower strand `left` to `right`. -/
+@[simp] theorem permutation_left {strands : Nat} (generator : Generator strands) :
+    generator.permutation.forward generator.left = generator.right := by
+  change Transposition.swapIndices generator.left generator.right generator.left = generator.right
+  unfold Transposition.swapIndices
+  rw [ite_eq_left rfl]
+
+/-- A generator endpoint permutation maps its upper strand `right` to `left`. -/
+@[simp] theorem permutation_right {strands : Nat} (generator : Generator strands) :
+    generator.permutation.forward generator.right = generator.left := by
+  change Transposition.swapIndices generator.left generator.right generator.right = generator.left
+  unfold Transposition.swapIndices
+  rw [ite_eq_right generator.left_ne_right.symm, ite_eq_left rfl]
+
+/-- A generator endpoint permutation fixes every strand other than `left` and `right`. -/
+theorem permutation_other {strands : Nat} (generator : Generator strands) {index : Fin strands}
+    (neLeft : index ≠ generator.left) (neRight : index ≠ generator.right) :
+    generator.permutation.forward index = index := by
+  change Transposition.swapIndices generator.left generator.right index = index
+  unfold Transposition.swapIndices
+  rw [ite_eq_right neLeft, ite_eq_right neRight]
+
 /-- Reverse the crossing sign while retaining the adjacent strand index. -/
 @[expose] def reverse {strands : Nat} (generator : Generator strands) :
     Generator strands :=
@@ -169,19 +191,7 @@ end Purelib.Topology.Knot.Braid
 end
 
 section
-section
 public section
-
-/-!
-# Finite torus braids
-
-This file constructs the positive braid
-`(σ₁ · … · σₚ₋₁)^q` as an executable finite word on `p`
-strands.  It is the combinatorial braid predicted for the algebraic
-singularity `z^p = w^q`.  The construction exposes exact crossing count,
-writhe, and endpoint permutation iteration without invoking a completed
-curve or a topological quotient.
--/
 
 namespace Purelib.Topology.Knot.Braid.Generator
 
@@ -195,11 +205,7 @@ open Purelib.Topology.Knot.Braid
     Generator strands :=
   { index := index
     sign := .positive }
-section
-end
 
 end Purelib.Topology.Knot.Braid.Generator
-
-end
 
 end

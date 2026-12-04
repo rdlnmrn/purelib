@@ -3,7 +3,7 @@ import Purelib.Algebra.Ring.Multiplication
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -39,7 +38,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ComparisonBounds
 import Purelib.Data.Gaussian.Field
@@ -59,7 +57,7 @@ public section
 open Purelib
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalPrimitiveGlue
@@ -95,7 +93,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples (Data Sample
 open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
@@ -137,7 +135,7 @@ theorem coefficient_error (sample : Sample comparison capSample) (source :
     (between : edge.left.parameter ≤ parameter ∧ parameter ≤ edge.right.parameter) :
     Norm.Basic.normSq (source.coefficient.eval (parent.edge.point parameter) + (parent.edge.point
       parameter)⁻¹ ^ 2 *
-      (Derivative.derivative sample.pullback.value).eval (parent.edge.point parameter)⁻¹) ≤
+      (Polynomial.Dense.Derivative.derivative sample.pullback.value).eval (parent.edge.point parameter)⁻¹) ≤
       quarterRadius (2 * (comparison.sourceScale + comparison.disk.scale)) index := by
   have boundary := data.boundary.point ⟨edge.left.inside.1.trans between.1, between.2.trans edge.right.inside.2⟩
   have inverseInside := ReciprocalExteriorCollar.inverse_inDisk curve boundary
@@ -146,7 +144,7 @@ theorem coefficient_error (sample : Sample comparison capSample) (source :
     exact (Arithmetic.pow_le_pow_direct (Norm.Basic.normSq_nonneg _)
       (Reciprocal.Bounds.disk_unit_bound inverseInside) 2).trans_eq (_root_.one_pow _)
   have capBound := Sample.derivative_error sample parameter between
-  rewrite [Sample.coefficient_eq sample, sub_eq_add_neg, neg_neg] at capBound
+  rewrite [Sample.coefficient_eq sample, Basic.Canonical.sub_eq_add_neg, neg_neg] at capBound
   exact (combine (Sample.source_error sample source
     parameter between) capBound multiplier).trans_eq
     (by simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]; ring1)
@@ -189,7 +187,7 @@ theorem comparison_error (sample : Sample comparison capSample) (source :
         (parent.edge.point parameter)⁻¹ ^ 2 *
         (GCD.derivative (-sample.pullback.value)).eval (parent.edge.point parameter)⁻¹) ≤
         quarterRadius (2 * (comparison.sourceScale + comparison.disk.scale)) index := by
-    rewrite [GCD.derivative, Derivative.eval_derivative_neg, Algebra.Ring.Multiplication.mul_neg,
+    rewrite [GCD.derivative, Polynomial.Dense.Derivative.eval_derivative_neg, Algebra.Ring.Multiplication.mul_neg,
       sub_eq_add_neg, neg_neg]
     exact coefficient_error sample source parameter
       inside

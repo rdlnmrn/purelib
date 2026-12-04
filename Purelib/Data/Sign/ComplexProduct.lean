@@ -160,6 +160,45 @@ public theorem compatible_right_denominator_zero
   revert compatible
   cases A <;> cases B <;> cases C <;> cases E <;> cases H <;> decide
 
+/-- A compatible zero imaginary coordinate restricts the real-coordinate factor product.
+
+With both factor imaginary signs nonzero, the two opposite imaginary summands
+force the real factor product to be zero or the negated imaginary factor product. -/
+private theorem real_factor_zero_or_neg_of_imag_zero
+    (A B C D : Sign) (BNonzero : B ≠ zero) (DNonzero : D ≠ zero)
+    (compatible : Sign.SumCompatible (Sign.mul A D) (Sign.mul B C) zero) :
+    Sign.mul A C = zero ∨ Sign.mul A C = Sign.neg (Sign.mul B D) := by
+  revert compatible
+  cases B <;> cases D
+  · cases A <;> cases C <;> decide
+  · exact (DNonzero rfl).elim
+  · cases A <;> cases C <;> decide
+  · exact (BNonzero rfl).elim
+  · exact (BNonzero rfl).elim
+  · exact (BNonzero rfl).elim
+  · cases A <;> cases C <;> decide
+  · exact (DNonzero rfl).elim
+  · cases A <;> cases C <;> decide
+
+/-- A compatible real-axis product has the negated product of its imaginary input signs.
+
+The two factor imaginary signs are nonzero. Vanishing of the compatible
+imaginary product then determines this exact real product sign, without
+choosing any scalar representative of the input signs. -/
+public theorem real_eq_neg_mul_of_imag_zero
+    (A B C D E : Sign)
+    (BNonzero : B ≠ zero) (DNonzero : D ≠ zero)
+    (compatible : Sign.ComplexProductCompatible A B C D E zero) :
+    E = Sign.neg (Sign.mul B D) := by
+  have real := compatible.1
+  rcases Sign.real_factor_zero_or_neg_of_imag_zero A B C D BNonzero DNonzero compatible.2 with
+    zeroProduct | negProduct
+  · rewrite [zeroProduct] at real
+    exact real
+  · rewrite [negProduct] at real
+    cases productSign : Sign.neg (Sign.mul B D) <;>
+      rewrite [productSign] at real <;> exact real
+
 /-- A compatible zero imaginary product has nonzero real sign when both factor imaginary signs are nonzero.
 
 The two factor imaginary signs are nonzero, and their compatible imaginary
@@ -169,8 +208,8 @@ public theorem real_nonzero_of_imag_zero
     (A B C D E : Sign)
     (BNonzero : B ≠ zero) (DNonzero : D ≠ zero)
     (compatible : Sign.ComplexProductCompatible A B C D E zero) : E ≠ zero := by
-  revert compatible BNonzero DNonzero
-  cases A <;> cases B <;> cases C <;> cases D <;> cases E <;> decide
+  rewrite [Sign.real_eq_neg_mul_of_imag_zero A B C D E BNonzero DNonzero compatible]
+  exact Sign.neg_ne_zero (Sign.mul_ne_zero BNonzero DNonzero)
 
 /-- A compatible product with a real-axis left factor has coordinates AC and AD.
 

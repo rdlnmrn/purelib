@@ -4,13 +4,12 @@ public import Purelib.Data.Gaussian.Power
 
 public import Purelib.Data.GaussianInt.Constants
 public import Purelib.Data.GaussianInt.Power
-import Mathlib.Algebra.Group.Nat.Defs
 
 open Purelib.Data.Gaussian
 
 open Purelib.Data.Gaussian.Basic
 
-@[expose] public section
+public section
 namespace Purelib.Data.GaussianInt
 
 /-- The quadrance of the explicit nth power of one plus the imaginary unit is two to that

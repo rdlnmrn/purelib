@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # The dyadic grid of the second prepared quartic connector cell
@@ -29,16 +29,7 @@ end Purelib.Data.Rat.Fraction.Order.DyadicMesh
 end
 
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the third prepared quartic connector cell
-
-The third outer horizontal cell retains the terminal box of the second cell.
-Its preparation estimate uses one certified leaf of the finite radicand scan,
-and its depth-three grid uses reduced rational representatives for the exact
-quadratic boundary checks.
--/
+public section
 
 namespace Purelib.Data.Rat.Fraction.Order.DyadicMesh
 

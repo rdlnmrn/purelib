@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Expectation
@@ -9,7 +8,7 @@ public import Purelib.Measure.Weighted.AlmostEverywhere
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Equality away from displayed zero weight

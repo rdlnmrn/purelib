@@ -14,7 +14,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.GroupWithZero.NeZero
 import Mathlib.Order.Lattice
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.List.Replicate
@@ -152,7 +151,7 @@ public theorem leadingMonomial_add_lowerTerms_eq_normalize
   simp only [List.length_cons, List.Replicate.length_replicate, tailLength]
   have maximum : max (p.natDegree + 1) p.natDegree = p.natDegree + 1 :=
     (Nat.Order.max_eq_natMax _ _).trans
-      (Nat.max_def.trans (if_neg (Nat.not_succ_le_self p.natDegree)))
+      (Nat.max_def.trans (ite_eq_right (Nat.not_succ_le_self p.natDegree)))
   rewrite [maximum, Nat.sub_self, Nat.Subtraction.add_sub_cancel_left]
   change ((List.zipWith (· + ·)
       (p.leadingCoeff :: List.replicate p.natDegree 0)

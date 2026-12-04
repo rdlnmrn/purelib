@@ -6,7 +6,6 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 public import Purelib.LinearAlgebra.Vector.Unit
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 section
@@ -47,18 +46,18 @@ The finite recursion preserves the original handle order and evaluates both stru
 private theorem cast_indicator (predicate : Prop) [Decidable predicate] :
     ((if predicate then 1 else 0 : Int) : K) = if predicate then 1 else 0 := by
   by_cases truth : predicate
-  · rw [if_pos truth, if_pos truth, Int.cast_one]
-  · rw [if_neg truth, if_neg truth, Ring.IntCast.cast_zero]
+  · rw [ite_eq_left truth, ite_eq_left truth, Int.cast_one]
+  · rw [ite_eq_right truth, ite_eq_right truth, Ring.IntCast.cast_zero]
 
 /-- The indicator of a conjunction is the product of its two indicators. -/
 private theorem indicator_and (first last : Prop) [Decidable first] [Decidable last] :
     (if first ∧ last then 1 else 0 : K) = (if first then 1 else 0) * (if last then 1 else 0) := by
   by_cases left : first
-  · rw [if_pos left]
+  · rw [ite_eq_left left]
     by_cases right : last
-    · rw [if_pos right, if_pos ⟨left, right⟩, one_mul]
-    · rw [if_neg right, if_neg (fun both => right both.2), mul_zero]
-  · rw [if_neg left, if_neg (fun both => left both.1), zero_mul]
+    · rw [ite_eq_left right, ite_eq_left ⟨left, right⟩, one_mul]
+    · rw [ite_eq_right right, ite_eq_right (fun both => right both.2), mul_zero]
+  · rw [ite_eq_right left, ite_eq_right (fun both => left both.1), zero_mul]
 
 open Purelib.LinearAlgebra.Alternating in
 /-- The bilinear form of a handle-entry matrix equals its recursive handle pairing.
@@ -86,17 +85,7 @@ end Purelib.LinearAlgebra.Alternating.Handle.Pairing
 
 end
 
-section
 public section
-
-/-!
-# Constructive integral row spanning from a retained unit normal form
-
-Only the finitely many unused-coordinate kernel tests are required.
-Transform the requested row, solve each disjoint unit handle, and apply
-the retained transpose changes backwards. All coefficients are integers;
-there is no field division, search, quotient, or choice of a preimage.
--/
 
 namespace Purelib.LinearAlgebra.Alternating.Handle.Pairing
 
@@ -115,11 +104,10 @@ theorem handlePairing_right_unused (raw : List (Handle.Basic.PivotIndices n)) (v
       have last : pair.2 ≠ column := fun same => unused (same ▸ List.mem_cons_of_mem _ List.mem_cons_self)
       have tail : column ∉ Handle.Basic.handleIndices rest := fun member => unused (List.mem_cons_of_mem _
         (List.mem_cons_of_mem _ member))
-      rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, if_neg last, if_neg first, ih
+      rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, ite_eq_right last,
+        ite_eq_right first, ih
         tail]
       ring1
 end Purelib.LinearAlgebra.Alternating.Handle.Pairing
-
-end
 
 end

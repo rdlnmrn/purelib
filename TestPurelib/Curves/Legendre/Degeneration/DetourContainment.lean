@@ -1,7 +1,13 @@
 module
 
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
+import Purelib.Riemann.Paths.ClearBoxPaths
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Complete original moved-Route constructor
 
 Import-all reduces the original unexposed Geometry.detour body solely for
@@ -34,7 +40,7 @@ variable {lastInside : FixedRootBoxPath.Inside last}
 
 variable {reading : Reading actual first firstInside} {targetReading : Reading actual last lastInside}
 variable {regular : parameter ≠ criticalValue site}
-variable {payment : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 namespace Geometry
 

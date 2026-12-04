@@ -1,7 +1,5 @@
 module
 
-import Purelib.System.IO.Reference
-
 import Purelib.System.IO
 -- Reduce Init.Util.dbgTrace only in the native source-call probes, preserving
 -- the original logical process equations while marking compiled callbacks.
@@ -27,7 +25,6 @@ import Purelib.Data.CCL.Transducer.Emission.Residual
 import Purelib.Data.CCL.Transducer.Emission.Step
 import Purelib.Data.CCL.Transducer.Machine.Preparation
 import Purelib.Data.CCL.Transducer.Machine.History
-import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Data.CCL.Transducer.Mode.Observation
 import TestPurelib.Approximation.Gaussian.Observation.Enclosure
@@ -249,6 +246,51 @@ private def sameObservation {source current : Process} {route : Process.Route so
     decide (left.observation.ball.radiusSq = right.observation.ball.radiusSq) &&
     decide (left.observation.witness.val = right.observation.witness.val)
 
+/-- The original positive target for the finite source-request fixture. -/
+private def sourceRequestTarget : {value : Fraction.Rational // 0 < value} :=
+  ⟨1 / Fraction.Cast.fromInt 64,
+    Fraction.Order.Field.div_pos_direct (by decide)
+      (show (0 : Fraction.Rational) < Fraction.Cast.fromInt 64 by decide)⟩
+
+/-- The original one-unit request with its checked positivity witness. -/
+private def initialRequest : Request := Request.ofPositive 1 (by decide)
+
+/-- Decide equality of the original request targets with their original proof transport.
+
+Only the retained rational targets determine the branch. Equal targets retain
+the original request records; positivity proofs do not supply another value. -/
+private def requestEquality : DecidableEq Request := fun left right =>
+  if same : left.targetSq = right.targetSq then
+    .isTrue (by cases left; cases right; cases same; rfl)
+  else .isFalse (fun equal => same (congrArg Request.targetSq equal))
+
+/-- The original equality decision for the fixture's supplied unit states. -/
+private def unitEquality : DecidableEq Unit :=
+  fun left right => .isTrue (Subsingleton.elim left right)
+
+/-- The original positive quarter target retained by the chronological history fixture. -/
+private def historyQuarter : {value : Fraction.Rational // 0 < value} :=
+  ⟨1 / Fraction.Cast.fromInt 4, Fraction.Order.Field.div_pos_direct (by decide) (by decide)⟩
+
+/-- The original positive sixteenth target retained by the chronological history fixture. -/
+private def historySixteenth : {value : Fraction.Rational // 0 < value} :=
+  ⟨1 / Fraction.Cast.fromInt 16, Fraction.Order.Field.div_pos_direct (by decide) (by decide)⟩
+
+/-- The typed read, replacement and update actions for one retained host store.
+
+These actions administer the same stored value. Mathematical input construction,
+cache-key validation and certificate transport remain in the conditional callers. -/
+private abbrev StorageActions (α : Type) :=
+  IO α × (α → IO Unit) × ((α → α) → IO Unit)
+
+/-- Allocate the typed actions for one initialized host store at each requested carrier. -/
+private abbrev AllocateStore := (α : Type) → α → IO (StorageActions α)
+
+/-- Retain one initialized host reference and forward only its original storage operations. -/
+private unsafe def allocateHostStore (α : Type) (initial : α) : IO (StorageActions α) := do
+  let stored ← IO.mkRef initial
+  pure (ST.Ref.get stored, stored.set, ST.Ref.modify stored)
+
 /-- Execute fresh and cached original source handlers through one retained chart route.
 
 The source-state view compares the actual returned data with the original pure
@@ -256,79 +298,77 @@ refinement. Cached handlers check the complete original state/target key before
 transporting their retained receipt. Flushed markers distinguish handler work
 from state reconstruction and observation-cache lifting.
 -/
-private def checkSourceRequest {source current : Process} (name : String)
+private def checkSourceRequest (allocate : AllocateStore) {source current : Process} (name : String)
     (route : Process.Route source current) (before : current.State) (view : source.State → Fraction.Rational)
     (stateEquality : DecidableEq source.State) : IO Unit := do
-  let target : Fraction.Rational := 1 / Fraction.Cast.fromInt 64
-  have positive : 0 < target :=
-    Fraction.Order.Field.div_pos_direct (by decide)
-      (show (0 : Fraction.Rational) < Fraction.Cast.fromInt 64 by decide)
+  let target := sourceRequestTarget.val
+  have positive : 0 < target := sourceRequestTarget.property
   let original := route.refine before target positive
   let expected := view (route.sourceState original.state)
   System.IO.println s!"SOURCE_ROUTE {name} BASELINE_READY {expected.den} {original.observation.ball.radiusSq.den}"
-  let storedBefore ← System.IO.mkRef before
-  let requests ← System.IO.mkRef ([] : List (Fraction.Rational × Fraction.Rational))
+  let storedBefore ← allocate _ before
+  let requests ← allocate _ ([] : List (Fraction.Rational × Fraction.Rational))
   sourcePhase name "CONSTRUCT_BEGIN"
-  let context ← System.IO.Ref.get storedBefore
+  let context ← storedBefore.1
   let question := route.request context target positive
   System.IO.println s!"SOURCE_ROUTE {name} CONSTRUCT_VALUE {question.sourceTarget.den}"
   sourcePhase name "CONSTRUCT_END"
   let sourceBefore := route.sourceState context
   let expectedRequests := [(view sourceBefore, question.sourceTarget)]
   sourcePhase name "STATE_FRESH_BEGIN"
-  let stateBefore ← System.IO.Ref.get storedBefore
+  let stateBefore ← storedBefore.1
   let state ← route.refineStateWith (fun state epsilon certificate => do
-    System.IO.Ref.modify requests (fun earlier => earlier ++ [(view state, epsilon)])
+    requests.2.2 (fun earlier => earlier ++ [(view state, epsilon)])
     pure ⟨source.refine state epsilon certificate, rfl⟩) stateBefore target positive
   unless decide (view (route.sourceState state.val) = expected) &&
-      decide ((← System.IO.Ref.get requests) = expectedRequests) do
+      decide ((← requests.1) = expectedRequests) do
     throw (IO.userError "state-only routing changed the original source state, target or handler count")
   sourcePhase name "STATE_FRESH_END"
   sourcePhase name "FULL_FRESH_BEGIN"
-  requests.set []
-  let fullBefore ← System.IO.Ref.get storedBefore
+  requests.2.1 []
+  let fullBefore ← storedBefore.1
   let full ← route.refineWith (fun state epsilon certificate => do
-    System.IO.Ref.modify requests (fun earlier => earlier ++ [(view state, epsilon)])
+    requests.2.2 (fun earlier => earlier ++ [(view state, epsilon)])
     pure ((Process.Route.input : Process.Route source source).refine state epsilon certificate))
     fullBefore target positive
   unless decide (view (route.sourceState full.state) = expected) && sameObservation full original &&
-      decide ((← System.IO.Ref.get requests) = expectedRequests) do
+      decide ((← requests.1) = expectedRequests) do
     throw (IO.userError "observed routing changed the original state, cache, target or handler count")
   sourcePhase name "FULL_FRESH_END"
   let saved := (Process.Route.input : Process.Route source source).refine sourceBefore
     question.sourceTarget question.sourcePositive
-  let storedReply ← System.IO.mkRef saved
+  let storedReply ← allocate _ saved
   System.IO.println s!"SOURCE_ROUTE {name} CACHE_READY {saved.observation.ball.radiusSq.den} {(view saved.state).den}"
   let cachedHandler (state : source.State) (epsilon : Fraction.Rational) (certificate : 0 < epsilon) :
       IO (Process.Route.Refinement (Process.Route.input : Process.Route source source) state epsilon certificate) := do
-    System.IO.Ref.modify requests (fun earlier => earlier ++ [(view state, epsilon)])
+    requests.2.2 (fun earlier => earlier ++ [(view state, epsilon)])
     match stateEquality state sourceBefore with
     | .isTrue stateEq =>
       if targetEq : epsilon = question.sourceTarget then
-        let retained ← System.IO.Ref.get storedReply
+        let retained ← storedReply.1
         pure (by cases stateEq; cases targetEq; exact retained)
       else throw (IO.userError "cached source target does not match its retained request")
     | .isFalse _ => throw (IO.userError "cached source input state does not match its retained request")
   sourcePhase name "STATE_CACHED_BEGIN"
-  requests.set []
-  let cachedBefore ← System.IO.Ref.get storedBefore
+  requests.2.1 []
+  let cachedBefore ← storedBefore.1
   let cachedState ← route.refineStateWith (fun state epsilon certificate => do
     let reply ← cachedHandler state epsilon certificate
     pure ⟨reply.state, reply.stateEq⟩) cachedBefore target positive
   unless decide (view (route.sourceState cachedState.val) = expected) &&
-      decide ((← System.IO.Ref.get requests) = expectedRequests) do
+      decide ((← requests.1) = expectedRequests) do
     throw (IO.userError "cached state-only routing changed its original request or returned state")
   sourcePhase name "STATE_CACHED_END"
   sourcePhase name "FULL_CACHED_BEGIN"
-  requests.set []
-  let cachedFullBefore ← System.IO.Ref.get storedBefore
+  requests.2.1 []
+  let cachedFullBefore ← storedBefore.1
   let cachedFull ← route.refineWith cachedHandler cachedFullBefore target positive
   unless decide (view (route.sourceState cachedFull.state) = expected) && sameObservation cachedFull original &&
-      decide ((← System.IO.Ref.get requests) = expectedRequests) do
+      decide ((← requests.1) = expectedRequests) do
     throw (IO.userError "cached observed routing changed its original request, state or observation")
   sourcePhase name "FULL_CACHED_END"
   sourcePhase name "FINISH_CACHED_BEGIN"
-  let retained ← System.IO.Ref.get storedReply
+  let retained ← storedReply.1
   let finished := question.finish retained
   unless decide (view (route.sourceState finished.state) = expected) && sameObservation finished original do
     throw (IO.userError "retained source completion changed its original state or observation")
@@ -346,37 +386,38 @@ The positive-radius source retains each requested scalar in its state. The
 inverse case uses the original selected-sector transition and its actual next
 route, including its apart-state and normalization parents.
 -/
-public def sourceRefinementRequests : IO Unit := do
+private def sourceRefinementRequestsWith (allocate : AllocateStore) : IO Unit := do
   let source := markedSource looseProcess
-  let before := Request.ofPositive 1 (by decide)
-  let equality : DecidableEq source.State := fun left right => by
-    exact if same : left.targetSq = right.targetSq then
-      .isTrue (by cases left; cases right; cases same; rfl)
-    else .isFalse (fun equal => same (congrArg Request.targetSq equal))
+  let before := initialRequest
+  let equality : DecidableEq source.State := (requestEquality : DecidableEq Request)
   let view : source.State → Fraction.Rational := fun state => state.targetSq
-  checkSourceRequest "input" (.input : Process.Route source source) before view equality
+  checkSourceRequest allocate "input" (.input : Process.Route source source) before view equality
   let up := Process.Gamma.Upscale.upscaledProcess source before 3
   let upBefore := Process.Gamma.Upscale.upscaledInitial source before 3
   let upRoute : Process.Route source up := .upscale (.input : Process.Route source source) before 3
-  checkSourceRequest "upscale" upRoute upBefore view equality
-  checkSourceRequest "downscale" (.downscale (.input : Process.Route source source) before)
+  checkSourceRequest allocate "upscale" upRoute upBefore view equality
+  checkSourceRequest allocate "downscale" (.downscale (.input : Process.Route source source) before)
     (Process.Gamma.Downscale.unaryScaledInitial source before) view equality
   let sector := Sector.select (⟨1, 0⟩ : Basic.Canonical)
-  checkSourceRequest "residual" (.residual (.input : Process.Route source source) before sector)
+  checkSourceRequest allocate "residual" (.residual (.input : Process.Route source source) before sector)
     (Process.Sector.Residual.residualInitial source before sector) view equality
   let residual := Process.Sector.Residual.residualProcess up upBefore sector
   let residualBefore := Process.Sector.Residual.residualInitial up upBefore sector
   let residualRoute : Process.Route source residual := .residual upRoute upBefore sector
-  checkSourceRequest "composite" (.downscale residualRoute residualBefore)
+  checkSourceRequest allocate "composite" (.downscale residualRoute residualBefore)
     (Process.Gamma.Downscale.unaryScaledInitial residual residualBefore) view equality
   let inverseSource := markedSource (Process.exact (⟨1, 1 / 2⟩ : Basic.Canonical))
   let first := Emission.Initial.prepare ⟨inverseSource, ()⟩ .input
   let second := Emission.Step.prepare first.emission.next first.route
   unless containsInverse second.route do
     throw (IO.userError "the original selected-sector fixture did not retain its actual inverse route")
-  checkSourceRequest "inverse" second.route second.emission.next.state (fun _ => 0)
-    (fun left right => .isTrue (@Subsingleton.elim Unit inferInstance left right))
+  checkSourceRequest allocate "inverse" second.route second.emission.next.state (fun _ => 0)
+    unitEquality
   IO.print "source refinement requests: all owned charts retained exact requests and single-call handlers\n"
+
+/-- Run the original source-request fixtures with separately allocated host storage. -/
+public unsafe def sourceRefinementRequests : IO Unit :=
+  sourceRefinementRequestsWith allocateHostStore
 
 /-- One retained state-only reply keyed by its exact original source state and positive accuracy. -/
 private abbrev SavedState (source : Process) :=
@@ -388,51 +429,81 @@ private abbrev SavedObservation (source : Process) :=
   (before : source.State) × (target : { value : Fraction.Rational // 0 < value }) ×
     Process.Route.Refinement (.input : Process.Route source source) before target.val target.property
 
+/-- Construct the complete original state reply and retain its exact source-state/target key. -/
+private def savedState (source : Process) (before : source.State)
+    (target : Fraction.Rational) (positive : 0 < target) : SavedState source :=
+  ⟨before, ⟨target, positive⟩, ⟨source.refine before target positive, rfl⟩⟩
+
+/-- Construct the complete original observed reply at its same source-state/target key. -/
+private def savedObservation (source : Process) (before : source.State)
+    (target : Fraction.Rational) (positive : 0 < target) : SavedObservation source :=
+  ⟨before, ⟨target, positive⟩, (.input : Process.Route source source).refine before target positive⟩
+
+/-- Check a saved state key and transport its exact original refinement witness.
+
+The original source-state check precedes the positive-target check. A mismatch
+retains its original diagnostic and never returns an unverified replacement. -/
+private def restoreState (source : Process) (equality : DecidableEq source.State)
+    (before : source.State) (target : Fraction.Rational) (positive : 0 < target)
+    (saved : SavedState source) :
+    Except String {state : source.State // state = source.refine before target positive} :=
+  match equality before saved.1 with
+  | .isFalse _ => .error "state-only replay changed its original source state"
+  | .isTrue stateEq =>
+      if targetEq : target = saved.2.1.val then
+        .ok (by cases stateEq; cases targetEq; exact saved.2.2)
+      else .error "state-only replay changed its original positive accuracy target"
+
+/-- Check an observed reply's original key before transporting its complete certificate.
+
+The saved observation keeps its original source and positive target. Both
+key checks retain the original failure order and diagnostic strings. -/
+private def restoreObservation (source : Process) (equality : DecidableEq source.State)
+    (before : source.State) (target : Fraction.Rational) (positive : 0 < target)
+    (saved : SavedObservation source) :
+    Except String (Process.Route.Refinement (.input : Process.Route source source) before target positive) :=
+  match equality before saved.1 with
+  | .isFalse _ => .error "observed replay changed its original source state"
+  | .isTrue stateEq =>
+      if targetEq : target = saved.2.1.val then
+        .ok (by cases stateEq; cases targetEq; exact saved.2.2)
+      else .error "observed replay changed its original positive accuracy target"
+
 /-- Collect the exact original replies separately for state-only and observed source requests. -/
-private def collectingHandlers (source : Process) (states : IO.Ref (List (SavedState source)))
-    (observations : IO.Ref (List (SavedObservation source))) :
+private def collectingHandlers (source : Process) (states : StorageActions (List (SavedState source)))
+    (observations : StorageActions (List (SavedObservation source))) :
     Process.Route.StateHandler IO source × Process.Route.Handler IO source :=
   let stateHandler (before : source.State) (target : Fraction.Rational) (positive : 0 < target) :
       IO { state : source.State // state = source.refine before target positive } := do
-    let reply := (⟨source.refine before target positive, rfl⟩ :
-      { state : source.State // state = source.refine before target positive })
-    System.IO.Ref.modify states (fun earlier => earlier ++ [⟨before, ⟨target, positive⟩, reply⟩])
-    pure reply
+    let saved := savedState source before target positive
+    states.2.2 (fun earlier => earlier ++ [saved])
+    pure saved.2.2
   let handler (before : source.State) (target : Fraction.Rational) (positive : 0 < target) :
       IO (Process.Route.Refinement (.input : Process.Route source source) before target positive) := do
-    let reply := (.input : Process.Route source source).refine before target positive
-    System.IO.Ref.modify observations (fun earlier => earlier ++ [⟨before, ⟨target, positive⟩, reply⟩])
-    pure reply
+    let saved := savedObservation source before target positive
+    observations.2.2 (fun earlier => earlier ++ [saved])
+    pure saved.2.2
   (stateHandler, handler)
 
 /-- Consume the saved ordered replies after checking their same original source states and positive targets. -/
 private def cachedHandlers (source : Process) (equality : DecidableEq source.State)
-    (states : IO.Ref (List (SavedState source))) (observations : IO.Ref (List (SavedObservation source))) :
+    (states : StorageActions (List (SavedState source)))
+    (observations : StorageActions (List (SavedObservation source))) :
     Process.Route.StateHandler IO source × Process.Route.Handler IO source :=
   let cachedState (before : source.State) (target : Fraction.Rational) (positive : 0 < target) :
       IO { state : source.State // state = source.refine before target positive } := do
-    match ← System.IO.Ref.get states with
+    match ← states.1 with
     | [] => throw (IO.userError "state-only replay exhausted its exact original reply store")
     | saved :: rest =>
-        states.set rest
-        match equality before saved.1 with
-        | .isFalse _ => throw (IO.userError "state-only replay changed its original source state")
-        | .isTrue stateEq =>
-            if targetEq : target = saved.2.1.val then
-              pure (by cases stateEq; cases targetEq; exact saved.2.2)
-            else throw (IO.userError "state-only replay changed its original positive accuracy target")
+        states.2.1 rest
+        IO.ofExcept (restoreState source equality before target positive saved)
   let cachedObservation (before : source.State) (target : Fraction.Rational) (positive : 0 < target) :
       IO (Process.Route.Refinement (.input : Process.Route source source) before target positive) := do
-    match ← System.IO.Ref.get observations with
+    match ← observations.1 with
     | [] => throw (IO.userError "observed replay exhausted its exact original reply store")
     | saved :: rest =>
-        observations.set rest
-        match equality before saved.1 with
-        | .isFalse _ => throw (IO.userError "observed replay changed its original source state")
-        | .isTrue stateEq =>
-            if targetEq : target = saved.2.1.val then
-              pure (by cases stateEq; cases targetEq; exact saved.2.2)
-            else throw (IO.userError "observed replay changed its original positive accuracy target")
+        observations.2.1 rest
+        IO.ofExcept (restoreObservation source equality before target positive saved)
   (cachedState, cachedObservation)
 
 /-- Check complete preparation identity and its executable original next-state and observation readbacks. -/
@@ -457,7 +528,7 @@ Separate reply stores preserve state-only inverse setup. Replay consumes the
 same ordered requests and checks both original states and positive targets;
 no source callback is available to repair a mismatching cache entry.
 -/
-private def checkHandledEmission {source : Process} (name : String) (mode : Mode)
+private def checkHandledEmission (allocate : AllocateStore) {source : Process} (name : String) (mode : Mode)
     (route : Process.Route source mode.process) (equality : DecidableEq source.State) (expected : Nat) : IO Unit := do
   let original := Emission.Step.prepare mode route
   let machine : Machine := ⟨mode, [], []⟩
@@ -466,15 +537,15 @@ private def checkHandledEmission {source : Process} (name : String) (mode : Mode
   System.IO.println s!"SOURCE_ROUTE {name} BASELINE_READY {original.emission.bits.length} \
     {original.observation.ball.radiusSq.den} {original.observation.witness.val.re.num} \
     {originalBit.result.2.emitted.length} {originalBit.observation.ball.radiusSq.den}"
-  let states ← System.IO.mkRef ([] : List (SavedState source))
-  let observations ← System.IO.mkRef ([] : List (SavedObservation source))
+  let states ← allocate _ ([] : List (SavedState source))
+  let observations ← allocate _ ([] : List (SavedObservation source))
   let (stateHandler, handler) := collectingHandlers source states observations
   sourcePhase name "EMISSION_FRESH_BEGIN"
   Emission.Step.withPreparation stateHandler handler mode route fun prepared same =>
     checkHandledPreparation prepared original equality expected same
   sourcePhase name "EMISSION_FRESH_END"
-  let savedStates ← System.IO.Ref.get states
-  let savedObservations ← System.IO.Ref.get observations
+  let savedStates ← states.1
+  let savedObservations ← observations.1
   unless savedStates.length == (if expected == 7 then 1 else 0) &&
       savedObservations.length == (if expected == 7 then 2 else 1) do
     throw (IO.userError "handled emission changed the ordered state-only and observed request counts")
@@ -482,11 +553,11 @@ private def checkHandledEmission {source : Process} (name : String) (mode : Mode
   sourcePhase name "EMISSION_CACHED_BEGIN"
   Emission.Step.withPreparation cachedState cachedObservation mode route fun prepared same =>
     checkHandledPreparation prepared original equality expected same
-  unless (← System.IO.Ref.get states).isEmpty && (← System.IO.Ref.get observations).isEmpty do
+  unless (← states.1).isEmpty && (← observations.1).isEmpty do
     throw (IO.userError "emission replay left an original source request unconsumed")
   sourcePhase name "EMISSION_CACHED_END"
-  states.set savedStates
-  observations.set savedObservations
+  states.2.1 savedStates
+  observations.2.1 savedObservations
   sourcePhase name "MACHINE_CACHED_BEGIN"
   Machine.Step.withPreparation cachedState cachedObservation machine route observation fun prepared same => do
     let bound : { value : Machine.Step.Prepared source machine // value = originalBit } := ⟨prepared, same⟩
@@ -498,7 +569,7 @@ private def checkHandledEmission {source : Process} (name : String) (mode : Mode
         decide (bound.val.observation.ball.radiusSq = originalBit.observation.ball.radiusSq) &&
         decide (bound.val.observation.witness.val = originalBit.observation.witness.val) do
       throw (IO.userError "handled bit changed its original result, queue, observation or source payment")
-  unless (← System.IO.Ref.get states).isEmpty && (← System.IO.Ref.get observations).isEmpty do
+  unless (← states.1).isEmpty && (← observations.1).isEmpty do
     throw (IO.userError "bit replay left an original source request unconsumed")
   sourcePhase name "MACHINE_CACHED_END"
 
@@ -510,22 +581,19 @@ private def markedMode : Mode → Mode
   | .residual current => .residual { current with process := markedSource current.process }
 
 /-- Check every original emission phase, exact inverse setup and pending queue through retained source handlers. -/
-public def handledEmissions : IO Unit := do
-  let unitEquality : DecidableEq Unit := fun left right => .isTrue (Subsingleton.elim left right)
-  checkHandledEmission "initial" (markedMode (.initial ⟨Process.exact 0, ()⟩)) .input unitEquality 3
-  checkHandledEmission "low" (markedMode low) .input unitEquality 3
-  checkHandledEmission "initial-high" (markedMode (loop .initialHigh)) .input unitEquality 3
-  checkHandledEmission "loop" (markedMode (loop .loop)) .input unitEquality 3
-  checkHandledEmission "zero-residual" (markedMode zeroResidual) .input unitEquality 3
-  checkHandledEmission "small-residual" (markedMode nonzeroResidual) .input unitEquality 3
+private def handledEmissionsWith (allocate : AllocateStore) : IO Unit := do
+  checkHandledEmission allocate "initial" (markedMode (.initial ⟨Process.exact 0, ()⟩)) .input unitEquality 3
+  checkHandledEmission allocate "low" (markedMode low) .input unitEquality 3
+  checkHandledEmission allocate "initial-high" (markedMode (loop .initialHigh)) .input unitEquality 3
+  checkHandledEmission allocate "loop" (markedMode (loop .loop)) .input unitEquality 3
+  checkHandledEmission allocate "zero-residual" (markedMode zeroResidual) .input unitEquality 3
+  checkHandledEmission allocate "small-residual" (markedMode nonzeroResidual) .input unitEquality 3
   let loose := markedSource looseProcess
-  let equality : DecidableEq loose.State := fun left right =>
-    if same : left.targetSq = right.targetSq then .isTrue (by cases left; cases right; cases same; rfl)
-    else .isFalse (fun sameState => same (congrArg Request.targetSq sameState))
-  checkHandledEmission "positive-radius" (.initial ⟨loose, Request.ofPositive 1 (by decide)⟩) .input equality 3
+  let equality : DecidableEq loose.State := (requestEquality : DecidableEq Request)
+  checkHandledEmission allocate "positive-radius" (.initial ⟨loose, initialRequest⟩) .input equality 3
   let source := markedSource (Process.exact (⟨1, 1 / 2⟩ : Basic.Canonical))
   let first := Emission.Initial.prepare ⟨source, ()⟩ .input
-  checkHandledEmission "routed-inverse" first.emission.next first.route unitEquality 7
+  checkHandledEmission allocate "routed-inverse" first.emission.next first.route unitEquality 7
   let queuedSource := markedSource (Process.exact 0)
   let machine := Machine.initial queuedSource ()
   let initialObservation := (Process.Route.input : Process.Route queuedSource queuedSource).observe ()
@@ -545,6 +613,10 @@ public def handledEmissions : IO Unit := do
         throw (IO.userError "handled pending bit lost its original bit, queue or zero source payment")
   sourcePhase "pending" "QUEUE_END"
   IO.print "handled emissions: original modes, inverse setup, exact cached requests and pending queue agree\n"
+
+/-- Run the original handled-emission fixtures with separately allocated host reply stores. -/
+public unsafe def handledEmissions : IO Unit :=
+  handledEmissionsWith allocateHostStore
 
 /-- Read the exact ordered bit/refinement requests without discarding repeated targets or occurrences. -/
 private def actionData (actions : List Machine.Action) : List (Bool × Fraction.Rational) :=
@@ -579,7 +651,7 @@ accuracy request. Replay checks every original source state and target in
 order. The same final cached witness realizes the retained chronological
 observations without another source callback.
 -/
-private def checkHistoryRequests (name : String) (source : Process) (before : source.State)
+private def checkHistoryRequests (allocate : AllocateStore) (name : String) (source : Process) (before : source.State)
     (equality : DecidableEq source.State) (expected : Basic.Canonical) (inverse : Bool) : IO Unit := do
   let machine := Machine.initial source before
   let cursor := Machine.Semantics.Basic.ExactCursor.initial source before
@@ -588,18 +660,18 @@ private def checkHistoryRequests (name : String) (source : Process) (before : so
   let history := Machine.History.start initial
   have historySource : history.current.source = source :=
     congrArg Machine.Snapshot.source (Machine.History.start_current initial)
-  let quarter : Fraction.Rational := 1 / Fraction.Cast.fromInt 4
-  have quarterPositive : 0 < quarter := Fraction.Order.Field.div_pos_direct (by decide) (by decide)
-  let sixteenth : Fraction.Rational := 1 / Fraction.Cast.fromInt 16
-  have sixteenthPositive : 0 < sixteenth := Fraction.Order.Field.div_pos_direct (by decide) (by decide)
+  let quarter := historyQuarter.val
+  have quarterPositive : 0 < quarter := historyQuarter.property
+  let sixteenth := historySixteenth.val
+  have sixteenthPositive : 0 < sixteenth := historySixteenth.property
   let originalFirst := history.request 1 (by decide) 3
   let originalSecond := originalFirst.request quarter quarterPositive 4
   let originalThird := originalSecond.request sixteenth sixteenthPositive 0
   System.IO.println s!"SOURCE_ROUTE {name} BASELINE_READY {originalThird.sourceCalls} \
     {originalThird.current.ball.radiusSq.den} {originalThird.current.observation.witness.val.re.num} \
     {originalThird.snapshots.length}"
-  let states ← System.IO.mkRef ([] : List (SavedState source))
-  let observations ← System.IO.mkRef ([] : List (SavedObservation source))
+  let states ← allocate _ ([] : List (SavedState source))
+  let observations ← allocate _ ([] : List (SavedObservation source))
   let run (stateHandler : Process.Route.StateHandler IO source) (handler : Process.Route.Handler IO source) :
       IO Unit :=
     let answer := Machine.History.withRequest (initial := initial) (α := Unit) stateHandler handler
@@ -630,31 +702,32 @@ private def checkHistoryRequests (name : String) (source : Process) (before : so
   sourcePhase name "REQUEST_FRESH_BEGIN"
   run stateHandler handler
   sourcePhase name "REQUEST_FRESH_END"
-  if inverse && (← System.IO.Ref.get states).isEmpty then
+  if inverse && (← states.1).isEmpty then
     throw (IO.userError "the original selected-sector history did not exercise its real inverse setup")
-  unless !(← System.IO.Ref.get observations).isEmpty do
+  unless !(← observations.1).isEmpty do
     throw (IO.userError "the original history did not retain its real observed refinement requests")
   let (cachedState, cachedObservation) := cachedHandlers source equality states observations
   sourcePhase name "REQUEST_CACHED_BEGIN"
   run cachedState cachedObservation
-  unless (← System.IO.Ref.get states).isEmpty && (← System.IO.Ref.get observations).isEmpty do
+  unless (← states.1).isEmpty && (← observations.1).isEmpty do
     throw (IO.userError "history replay left an original ordered source reply unconsumed")
   sourcePhase name "REQUEST_CACHED_END"
 
 /-- Check original persistent bit/cylinder requests through exact handlers and complete chronological cache replay. -/
-public def handledHistories : IO Unit := do
-  let unitEquality : DecidableEq Unit := fun left right => .isTrue (Subsingleton.elim left right)
-  checkHistoryRequests "history-zero" (markedSource (Process.exact 0)) () unitEquality 0 false
-  checkHistoryRequests "history-one" (markedSource (Process.exact 1)) () unitEquality 1 false
-  checkHistoryRequests "history-two" (markedSource (Process.exact 2)) () unitEquality 2 false
+private def handledHistoriesWith (allocate : AllocateStore) : IO Unit := do
+  checkHistoryRequests allocate "history-zero" (markedSource (Process.exact 0)) () unitEquality 0 false
+  checkHistoryRequests allocate "history-one" (markedSource (Process.exact 1)) () unitEquality 1 false
+  checkHistoryRequests allocate "history-two" (markedSource (Process.exact 2)) () unitEquality 2 false
   let selected : Basic.Canonical := ⟨1, 1 / 2⟩
-  checkHistoryRequests "history-inverse" (markedSource (Process.exact selected)) () unitEquality selected true
+  checkHistoryRequests allocate "history-inverse" (markedSource (Process.exact selected)) () unitEquality selected true
   let source := markedSource looseProcess
-  let equality : DecidableEq source.State := fun left right =>
-    if same : left.targetSq = right.targetSq then .isTrue (by cases left; cases right; cases same; rfl)
-    else .isFalse (fun sameState => same (congrArg Request.targetSq sameState))
-  checkHistoryRequests "history-positive-radius" source (Request.ofPositive 1 (by decide)) equality 0 false
+  let equality : DecidableEq source.State := (requestEquality : DecidableEq Request)
+  checkHistoryRequests allocate "history-positive-radius" source initialRequest equality 0 false
   IO.print "handled histories: original persistent requests, all chronological caches and exact source replay agree\n"
+
+/-- Run the original chronological-history fixtures with separately allocated host reply stores. -/
+public unsafe def handledHistories : IO Unit :=
+  handledHistoriesWith allocateHostStore
 
 /-- Find an actual pending sector queue by bounded traversal of the original exact bit controller. -/
 private def queued : Nat → Machine → Except String Machine

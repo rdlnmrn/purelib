@@ -101,7 +101,10 @@ private def boundary : PolygonStokes.BoundaryCycleDecomposition BoundaryContract
 private def withInterior : Topology.Surface.Boundary.BoundaryContraction boundary ([0, 1, 2, 3, 4,
   5, 6,
   7] : List (Fin 9)) :=
-  BoundaryContraction.build boundary _ 7 (by decide) (by decide) (by
+  BoundaryContraction.build boundary _ 7
+    (@of_decide_eq_true _
+      (@Purelib.Data.List.Membership.decideEq _ (instDecidableEqFin 9) 7 _) rfl)
+    (@of_decide_eq_true _ (@List.nodupDecidable _ (instDecidableEqFin 9) _) rfl) (by
     intro vertex member
     have retained : vertex ∈ ([0, 1, 2, 3, 4, 5] : List (Fin 9)) := member
     exact (Purelib.Data.List.Membership.mem_append
@@ -144,7 +147,10 @@ example : ∀ vertex ∈ ([0, 1, 2, 3, 4, 5, 6, 7] : List (Fin 9)),
 private def annulusVertices : Topology.Surface.Boundary.BoundaryContraction boundary ([0, 1, 2, 3,
   4, 5] :
   List (Fin 9)) :=
-  BoundaryContraction.build boundary _ 0 (by decide) (by decide) (by
+  BoundaryContraction.build boundary _ 0
+    (@of_decide_eq_true _
+      (@Purelib.Data.List.Membership.decideEq _ (instDecidableEqFin 9) 0 _) rfl)
+    (@of_decide_eq_true _ (@List.nodupDecidable _ (instDecidableEqFin 9) _) rfl) (by
     intro vertex member
     exact member)
 

@@ -24,9 +24,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.NumberTheory.Approximation.Best.Consecutive.Basic
 import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Pair
-import Purelib.NumberTheory.Approximation.Dirichlet.Window.SourceBound
 import Purelib.Tactic.Ring
 
 open Purelib.Data

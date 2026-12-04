@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 import Purelib.RootIsolation.Progressive.Chamber.State.Request
 public import Purelib.RootIsolation.Progressive.Chamber.State.Extraction
 import Purelib.RootIsolation.Progressive.Chamber.State.Reading

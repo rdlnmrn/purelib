@@ -7,15 +7,9 @@ import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Insert
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
-import Purelib.Polynomial.Dense.Multiplication
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic

@@ -5,6 +5,7 @@ import Purelib.Data.Gaussian.Scale
 import Purelib.Polynomial.Ascending.Gaussian.Coefficient
 public import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 public import Purelib.Polynomial.Ascending.Gaussian.RationalEmbedding.Basic
+public import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 import Purelib.Polynomial.Ascending.Rational.Basic
 import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 public import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
@@ -19,7 +20,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Embedding finite rational coefficient tables in Gaussian polynomials
@@ -95,3 +96,21 @@ theorem ofRational_coefficientwise {left right
 end Purelib.Polynomial.Ascending.Gaussian.RationalEmbedding.Evaluation
 
 end
+
+public section
+
+namespace Purelib.Polynomial.Ascending.Gaussian.RationalEmbedding.Evaluation
+
+/-- The original coefficient embedding and reversal read the original rational table at the same Gaussian point. -/
+theorem toDense_eval (polynomial : RationalPolynomial) (point : Gaussian.Basic.Canonical) :
+    (Dense.Evaluation.toDense (Basic.ofRational polynomial)).eval point =
+      Ascending.Rational.GaussianEvaluation.eval polynomial point :=
+  (Dense.Evaluation.toDense_eval (Basic.ofRational polynomial) point).trans (eval_ofRational polynomial point)
+
+/-- The same original embedded and reversed table maps a real parameter to its original scalar polynomial value. -/
+theorem toDense_eval_scalar (polynomial : RationalPolynomial) (time : Fraction.Rational) :
+    (Dense.Evaluation.toDense (Basic.ofRational polynomial)).eval (Gaussian.RationalEmbedding.ComplexLog.scalar time) =
+      Gaussian.RationalEmbedding.ComplexLog.scalar (Ascending.Rational.Evaluation.scalarEval time polynomial) :=
+  (toDense_eval polynomial _).trans (Ascending.Rational.GaussianEvaluation.eval_scalar time polynomial)
+
+end Purelib.Polynomial.Ascending.Gaussian.RationalEmbedding.Evaluation

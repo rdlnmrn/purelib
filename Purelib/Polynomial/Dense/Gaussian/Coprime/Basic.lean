@@ -6,10 +6,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.GCD
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.GCD
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.GroupWithZero.NeZero

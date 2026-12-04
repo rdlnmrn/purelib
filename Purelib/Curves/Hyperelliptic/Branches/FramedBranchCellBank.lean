@@ -23,7 +23,6 @@ import Init.Data.List.OfFn
 import Purelib.Data.List.OfFn.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample

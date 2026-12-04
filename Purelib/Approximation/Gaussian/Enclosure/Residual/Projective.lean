@@ -8,8 +8,6 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Projective.Chordal.DyadicTail
 import Purelib.Geometry.Projective.Line.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib

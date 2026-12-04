@@ -4,9 +4,8 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 public import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Retained original-quarter spatial cover steps
 
 An ordered endpoint list drives original requested-time Reading caches from
@@ -91,7 +90,7 @@ end QueryCache
 /-- Every original consecutive parameter edge pays the same depth-seven squared-width allowance. -/
 @[expose] def WidthPayments (current : Endpoint) (targets : List Endpoint) : Prop :=
   ∀ edge ∈ parameterEdgesFrom current targets,
-    (edge.right.parameter - edge.left.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7
+    (edge.right.parameter - edge.left.parameter) ^ 2 ≤ quarterRadius 1 7
 
 namespace Steps
 
@@ -106,7 +105,7 @@ unrelated dependent discrimination of their complete cached objects.
     (current : Endpoint) → ReadingAt actual current → OwnerAt site parameter unitQuarter positive current → Type 1
   | [] => fun _ _ _ => PUnit
   | target :: targets => fun current reading sourceOwner =>
-      PSigma fun payment : (target.parameter - current.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 =>
+      PSigma fun payment : (target.parameter - current.parameter) ^ 2 ≤ quarterRadius 1 7 =>
         Σ targetReading : { retained : ReadingAt actual target // QueryCache actual target retained },
           Σ geometry : Geometry reading targetReading.val regular payment,
             Σ covered : Covered geometry sourceOwner,
@@ -145,7 +144,7 @@ Covered caches directly. It consumes their existing factories' data rather
 than rebuilding either factory inside the recursive quarter assembly.
 -/
 @[expose] def cons {target : Endpoint} {targetReading : ReadingAt actual target}
-    {payment : (target.parameter - current.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (target.parameter - current.parameter) ^ 2 ≤ quarterRadius 1 7}
     (queried : QueryCache actual target targetReading)
     (geometry : Geometry reading targetReading regular payment) (covered : Covered geometry sourceOwner)
     (tail : Steps actual regular target targetReading covered.finishOwner targets) :
@@ -180,7 +179,7 @@ theorem nextReading_eq {target : Endpoint}
 
 /-- Retaining a completed first step preserves its identical complete target Reading. -/
 theorem cons_nextReading {target : Endpoint} {targetReading : ReadingAt actual target}
-    {payment : (target.parameter - current.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (target.parameter - current.parameter) ^ 2 ≤ quarterRadius 1 7}
     (queried : QueryCache actual target targetReading)
     (geometry : Geometry reading targetReading regular payment) (covered : Covered geometry sourceOwner)
     (remaining : Steps actual regular target targetReading covered.finishOwner targets) :
@@ -188,7 +187,7 @@ theorem cons_nextReading {target : Endpoint} {targetReading : ReadingAt actual t
 
 /-- Retaining a completed first step preserves its identical entire original Geometry cache. -/
 theorem cons_headGeometry {target : Endpoint} {targetReading : ReadingAt actual target}
-    {payment : (target.parameter - current.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (target.parameter - current.parameter) ^ 2 ≤ quarterRadius 1 7}
     (queried : QueryCache actual target targetReading)
     (geometry : Geometry reading targetReading regular payment) (covered : Covered geometry sourceOwner)
     (remaining : Steps actual regular target targetReading covered.finishOwner targets) :
@@ -196,7 +195,7 @@ theorem cons_headGeometry {target : Endpoint} {targetReading : ReadingAt actual 
 
 /-- Retaining a completed first step preserves its identical entire original Covered cache. -/
 theorem cons_headCovered {target : Endpoint} {targetReading : ReadingAt actual target}
-    {payment : (target.parameter - current.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (target.parameter - current.parameter) ^ 2 ≤ quarterRadius 1 7}
     (queried : QueryCache actual target targetReading)
     (geometry : Geometry reading targetReading regular payment) (covered : Covered geometry sourceOwner)
     (remaining : Steps actual regular target targetReading covered.finishOwner targets) :
@@ -204,7 +203,7 @@ theorem cons_headCovered {target : Endpoint} {targetReading : ReadingAt actual t
 
 /-- Retaining a completed first step preserves the actual tail and its exact reading/owner handoff indices. -/
 theorem cons_tail {target : Endpoint} {targetReading : ReadingAt actual target}
-    {payment : (target.parameter - current.parameter) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (target.parameter - current.parameter) ^ 2 ≤ quarterRadius 1 7}
     (queried : QueryCache actual target targetReading)
     (geometry : Geometry reading targetReading regular payment) (covered : Covered geometry sourceOwner)
     (remaining : Steps actual regular target targetReading covered.finishOwner targets) :

@@ -1,16 +1,16 @@
 module
 import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Geometry.Rational.Box.Sum
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Riemann.Normalization.InverseRootComparison
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -43,6 +43,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Geometry.Rational.Box.Square.Centered
 
 open Purelib.Data.Rat.Fraction.Order
@@ -348,7 +349,7 @@ private theorem directTransport_box {source target : Basic.Canonical} (owner : O
   by_cases same : source = target
   · subst target
     unfold ExactQuadraticOwnerClearance.reservedTransport
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
   · exact (ExactQuadraticOwnerClearance.reservedTransportAmbientCache owner targetNonzero (by
       simpa only [Norm.Basic.normSq_eq_canonical]
         using small) 0
@@ -635,6 +636,36 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Riemann.Normalization
+/-- The original alignment scale is positive. -/
+theorem alignmentScale_positive : (0 : Fraction.Rational) < 1 / 256 :=
+  Fraction.Order.Field.div_pos_direct (numerator := 1) (denominator := 256) (by decide)
+    (Fraction.Cast.Order.natCast_pos_direct (n := 256) (Nat.zero_lt_succ 255))
+
+/-- The original alignment and maximal residual sum to the exact half-cap. -/
+theorem maximum_mismatch_eq : (1 / 256 : Fraction.Rational) + 16 * (1 / 4096) = 1 / 128 := by
+  have nonzero : (4096 : Fraction.Rational) ≠ 0 :=
+    (Fraction.Cast.Order.natCast_lt_direct (Nat.zero_lt_succ 4095)).ne'
+  have aligned := Fraction.Field.div_mul_cancel_of_ne 1 256
+    (Fraction.Cast.Order.natCast_lt_direct (Nat.zero_lt_succ 255)).ne'
+  have residual := Fraction.Field.div_mul_cancel_of_ne 1 4096 nonzero
+  have halfCap := Fraction.Field.div_mul_cancel_of_ne 1 128
+    (Fraction.Cast.Order.natCast_lt_direct (Nat.zero_lt_succ 127)).ne'
+  apply Fraction.Field.mul_right_cancel_of_ne nonzero
+  calc
+    _ = (1 / 256 * 256 : Fraction.Rational) * 16 + 16 * (1 / 4096 * 4096) := by ring1
+    _ = (1 / 128 * 128 : Fraction.Rational) * 32 := by
+      rw [aligned, residual, halfCap]
+      ring1
+    _ = (1 / 128 : Fraction.Rational) * 4096 := by ring1
+
+/-- The original alignment and maximal relative residual together pay the refinement cap. -/
+theorem maximum_mismatch_le_cap : (1 / 256 : Fraction.Rational) + 16 * (1 / 4096) ≤ 1 / 64 := by
+  rw [maximum_mismatch_eq]
+  exact Fraction.Order.Field.div_le_div_of_nonneg_left_direct (left := 64) (right := 128)
+    (by decide : (0 : Fraction.Rational) ≤ 1)
+    (Fraction.Cast.Order.natCast_pos_direct (n := 64) (Nat.zero_lt_succ 63))
+    (Fraction.Cast.Order.natCast_le_direct (m := 64) (n := 128) (by decide))
+
 /-- The refined original inverse-root model has a geometric mismatch bound against every root possible at the retained
 residual state.
 
@@ -646,7 +677,7 @@ theorem polynomial_mismatch (sample : Point patch point) (inside : patch.box.Con
     (possible : sample.certificate.value.name.process.Possible (sample.residualState error positive) root)
     (index : Nat) :
     normSq (1 - root * (patch.base.refine index).value.eval point) <=
-      Geometric.Basic.quarterRadius (1 / 256) index + 16 * error := by
+      quarterRadius (1 / 256) index + 16 * error := by
   rw [← Norm.Basic.normSq_eq_canonical]
   apply (InverseRootComparison.Model.refine_mismatch_bound patch.base.model) point (patch.box_refines.contains inside)
     root positive.le
@@ -656,7 +687,7 @@ theorem polynomial_mismatch (sample : Point patch point) (inside : patch.box.Con
   · calc
       _ <= (1 / 256 : Fraction.Rational) + 16 * (1 / 4096) := add_le_add le_rfl
         (Arithmetic.mul_le_mul_of_nonneg_left_direct small (by decide))
-      _ <= 1 / 64 := by decide +kernel
+      _ <= 1 / 64 := maximum_mismatch_le_cap
 
 /-- Bound the refined polynomial's squared error against the reciprocal of a possible retained root.
 
@@ -668,7 +699,7 @@ theorem polynomial_inverse_error (sample : Point patch point) (inside : patch.bo
     (possible : sample.certificate.value.name.process.Possible (sample.residualState error positive) root)
     (index : Nat) :
     normSq ((patch.base.refine index).value.eval point - inv root) <=
-      (Geometric.Basic.quarterRadius (1 / 256) index + 16 * error) / patch.rootLower := by
+      (quarterRadius (1 / 256) index + 16 * error) / patch.rootLower := by
   have rootPositive := patch.rootLower_positive.trans_le (sample.candidate_lower _ possible)
   have rootNonzero : root ≠ 0 := by
     intro zero
@@ -681,7 +712,7 @@ theorem polynomial_inverse_error (sample : Point patch point) (inside : patch.bo
     calc
       _ <= (1 / 256 : Fraction.Rational) + 16 * (1 / 4096) := add_le_add le_rfl
         (Arithmetic.mul_le_mul_of_nonneg_left_direct small (by decide))
-      _ <= 1 / 64 := by decide +kernel
+      _ <= 1 / 64 := maximum_mismatch_le_cap
   have comparison := (InverseRootComparison.Model.refine_inverse_error patch.base.model) point
     (patch.box_refines.contains inside)
     root rootNonzero positive.le (by
@@ -692,7 +723,8 @@ theorem polynomial_inverse_error (sample : Point patch point) (inside : patch.bo
     with_unfolding_all exact (Field.inv_eq root).symm
   rw [inverse_eq] at comparison
   exact comparison.trans (Field.div_le_div_of_nonneg_left_direct
-    (add_nonneg (Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+    (add_nonneg (quarterRadius_nonneg (scale := 1 / 256)
+      alignmentScale_positive.le index)
       (Arithmetic.mul_nonneg_direct (by decide) positive.le))
     patch.rootLower_positive (sample.candidate_lower _ possible))
 
@@ -701,17 +733,25 @@ end Point
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- The indexed quarter-radius relative root error starting at one four-thousand-ninety-sixth. -/
-@[expose] def relativeRootError (index : Nat) : Fraction.Rational := Geometric.Basic.quarterRadius (1 / 4096) index
+@[expose] def relativeRootError (index : Nat) : Fraction.Rational := quarterRadius (1 / 4096) index
 
 section
 open Purelib.Approximation.Rational
+open Purelib.Data.Rat
+/-- The original starting quarter-radius for the relative residual is positive. -/
+theorem relativeRootError_base_positive : (0 : Fraction.Rational) < 1 / 4096 :=
+  Fraction.Order.Field.div_pos_direct (numerator := 1) (denominator := 4096) (by decide)
+    (Fraction.Cast.Order.natCast_pos_direct (n := 4096) (Nat.zero_lt_succ 4095))
+
 /-- Every scheduled relative root error is strictly positive. -/
 theorem relativeRootError_positive (index : Nat) : 0 < relativeRootError index :=
-  Geometric.Basic.quarterRadius_pos (by decide +kernel) index
+  quarterRadius_pos (scale := 1 / 4096)
+    relativeRootError_base_positive index
 
 /-- Every scheduled relative root error is at most one four-thousand-ninety-sixth. -/
 theorem relativeRootError_small (index : Nat) : relativeRootError index <= 1 / 4096 :=
-  Geometric.Basic.quarterRadius_le_scale (by decide +kernel) index
+  quarterRadius_le_scale (scale := 1 / 4096)
+    relativeRootError_base_positive.le index
 
 end
 
@@ -743,14 +783,14 @@ open Purelib.Data.Rat in
 /-- The scheduled alignment and relative root-error terms combine into the retained inverse-error quarter-radius scale.
 -/
 private theorem combined_error_eq (patch : ContinuedNeighborhood polynomial count) (index : Nat) :
-    (Geometric.Basic.quarterRadius (1 / 256) index + 16 * relativeRootError index) / patch.rootLower =
-      Geometric.Basic.quarterRadius patch.inverseErrorScale index := by
+    (quarterRadius (1 / 256) index + 16 * relativeRootError index) / patch.rootLower =
+      quarterRadius patch.inverseErrorScale index := by
   have scalar : (1 / 256 : Fraction.Rational) + 16 * (1 / 4096) = 1 / 128 := by
     change (1 / (256 : Nat) : Fraction.Rational) + (16 : Nat) * (1 / (4096 : Nat)) = 1 / (128 : Nat)
     rw [Fraction.Cast.natCast_eq_fromInt 256, Fraction.Cast.natCast_eq_fromInt 16,
       Fraction.Cast.natCast_eq_fromInt 4096, Fraction.Cast.natCast_eq_fromInt 128]
     decide +kernel
-  simp only [relativeRootError, inverseErrorScale, Geometric.Basic.quarterRadius_eq_mul_pow]
+  simp only [relativeRootError, inverseErrorScale, quarterRadius_eq_mul_pow]
   exact combine_geometric_scalars (1 / 256) (1 / 4096) (1 / 128) patch.rootLower
     ((1 / 4 : Fraction.Rational) ^ index) scalar
 
@@ -813,7 +853,7 @@ theorem reading_inverse_error (sample : Point patch point) (inside : patch.box.C
     (index : Nat) {root : Basic.Canonical}
     (possible : sample.certificate.value.name.process.Possible (sample.readingState index) root) :
     normSq ((patch.base.refine index).value.eval point - inv root) <=
-      Geometric.Basic.quarterRadius patch.inverseErrorScale index := by
+      quarterRadius patch.inverseErrorScale index := by
   rw [<- combined_error_eq]
   exact sample.polynomial_inverse_error inside _ (relativeRootError_positive index)
     (relativeRootError_small index) possible index
@@ -830,7 +870,7 @@ open Purelib.Data.Rat
 /-- The selected index makes the retained inverse-error quarter-radius strictly smaller than the positive target. -/
 theorem requestIndex_accurate (patch : ContinuedNeighborhood polynomial count) (target : Fraction.Rational)
     (positive : 0 < target) :
-    Geometric.Basic.quarterRadius patch.inverseErrorScale (patch.requestIndex target) < target :=
+    quarterRadius patch.inverseErrorScale (patch.requestIndex target) < target :=
   Geometric.Search.firstQuarterBelow_accurate _ patch.inverseErrorScale_positive.le 0 target positive
 
 end

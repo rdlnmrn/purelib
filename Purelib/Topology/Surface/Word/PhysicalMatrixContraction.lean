@@ -8,7 +8,6 @@ import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Data.Gaussian.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic

@@ -109,6 +109,7 @@ def boxes {index : (Source sourceUnit degree degreeTwo).Index}
     rewrite [bridges.move.property, bridges.rebase.property, bridges.robust.property]
     rfl⟩
 
+attribute [local irreducible] Purelib.Polynomial.Power.Gaussian.rootPolynomial in
 set_option genInjectivity false in
 /-- The actual source owner, complete matching and selected robust source used by the original three bridges.
 

@@ -25,7 +25,6 @@ import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Riemann.RootContinuation.NewtonGlobalCornerBoundary
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.SurfaceEnergy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedEvaluationPartition
 import Init.Data.Fin.Basic
@@ -35,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
@@ -202,10 +200,10 @@ private theorem remaining_exterior_split :
   cases ObservationLower.remainingFaceMask excision position with
   | false =>
       simp only [-eq_self, -iff_self, SelectedSides.value,
-        if_neg (by decide : ¬ false = true)]
+        ite_eq_right (by decide : ¬ false = true)]
       rfl
   | true =>
-      simp only [-eq_self, -iff_self, SelectedSides.value, if_pos rfl]
+      simp only [-eq_self, -iff_self, SelectedSides.value, ite_eq_left rfl]
       ring1
 
 /-- The actual complement exterior equals the centered paired contribution, centered boundary and retained corner

@@ -3,15 +3,11 @@ import Purelib.Algebra.Quadratic.Ternary.Basic
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Algebra.Quadratic.Ternary.Minkowski
 import Purelib.Data.Rat.Fraction.Basic
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.LinearAlgebra.Coordinates3.Vector
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

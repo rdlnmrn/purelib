@@ -8,7 +8,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Geometry.Plane.Isometry.Basic (PlaneIsometry)
@@ -29,7 +28,7 @@ equations at the origin and the two coordinate points recovers twice each
 coordinate; the explicit inverse of two then cancels that factor.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Plane.Isometry.Basic.PlaneIsometry
 

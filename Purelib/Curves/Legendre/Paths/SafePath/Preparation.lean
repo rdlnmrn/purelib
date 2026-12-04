@@ -573,13 +573,13 @@ theorem checkPrepareAxes_word_length_le (size : Nat) (points : Fin (size + 1) �
     | .inr _ => True := by
   unfold checkPrepareAxes
   by_cases atZero : points 0 = 0
-  · rewrite [dif_pos atZero]
+  · rewrite [dite_eq_left atZero]
     exact True.intro
-  · rewrite [dif_neg atZero]
+  · rewrite [dite_eq_right atZero]
     by_cases atOne : points 0 = 1
-    · rewrite [dif_pos atOne]
+    · rewrite [dite_eq_left atOne]
       exact True.intro
-    · rewrite [dif_neg atOne]
+    · rewrite [dite_eq_right atOne]
       cases checkAxisSegments size points axes with
       | inl original =>
           calc
@@ -603,7 +603,7 @@ theorem checkPrepareAxes_safety (size : Nat) (points : Fin (size + 1) → Gaussi
     | .inr (.inl _) => False
     | .inr (.inr collision) => checkAxisSegments size points axes = .inr collision := by
   unfold checkPrepareAxes
-  rewrite [dif_neg nonzero, dif_neg notOne]
+  rewrite [dite_eq_right nonzero, dite_eq_right notOne]
   cases checkAxisSegments size points axes with
   | inl original => rfl
   | inr collision => rfl

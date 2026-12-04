@@ -6,7 +6,6 @@ import Purelib.Geometry.Rotations.Ternary.Lorentz.Orientation
 import Purelib.Geometry.Rotations.Ternary.Cayley.HalfTurn
 import Purelib.Geometry.Quadratic.Ternary.Spread
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Algebra.Field.Squares
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.Tactic.Ring
@@ -117,7 +116,7 @@ Its original recovered anchor quadrance gives the half-twist equation for the sa
 
 /-- A prescribed non-half-turn Lorentz rotation exists exactly when its retained axis square condition has a root. -/
 theorem prescribedAxisRotation_exists_iff [DecidableEq K] (axis : Vector3 K) (amount : K)
-    (axisNonNull : (Form.lorentz oneNonzero).quadrance axis ≠ 0) (_amountNonzero : amount ≠ 0)
+    (axisNonNull : (Form.lorentz oneNonzero).quadrance axis ≠ 0)
     (amountNotOne : amount ≠ 1) (twoNonzero : (2 : K) ≠ 0) :
     Nonempty (PrescribedAxisRotation oneNonzero axis amount) ↔
       Nonempty (Witness.NonzeroSquare (prescribedAxisSquareValue oneNonzero axis amount)) := by

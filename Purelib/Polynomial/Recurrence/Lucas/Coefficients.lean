@@ -119,7 +119,7 @@ theorem
           ExerciseEightThirteen.IntegerPolynomial.lucasCoefficients_length
           index]
       rewrite [Nat.max_def]
-      rewrite [if_neg (by omega0 : ¬ index + 1 + 1 + 1 ≤ index + 1)]
+      rewrite [ite_eq_right (by omega0 : ¬ index + 1 + 1 + 1 ≤ index + 1)]
       rfl
 
 /-- Every positive-index Lucas coefficient list is monic.  Together with the

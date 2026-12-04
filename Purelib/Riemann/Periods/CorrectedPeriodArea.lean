@@ -7,7 +7,6 @@ public import Purelib.Integration.Energy.Polygon
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Topology.Surface.Boundary.NormalFormArea
@@ -15,8 +14,6 @@ import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 public import Purelib.Topology.Surface.Sewing.NormalFormCycles
-import Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
-import Purelib.Topology.Surface.Word.NormalFormMagnitude
 public import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 import Purelib.Tactic.Ring
 

@@ -41,7 +41,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
@@ -278,7 +277,7 @@ private theorem subdivisionRoots_heq {ambient : Box} {start finish : Basic.Canon
       simp only [CenteredPathChain.dataOfCanonicalSubdivision_next]
       unfold subdivisionRoots PreparedBankRootChains.subdivisionRootChain
       dsimp only [canonicalCenterStates]
-      rw [changeStartStored_eq, parentEntry_self, parentJoin_self]
+      rw (config := {transparency := .default}) [changeStartStored_eq, parentEntry_self, parentJoin_self]
       let edge := edgeOfStep curve source segment within left owner request cached ordered small sheet
       exact cons_heq curve source ⟨edge, CenterState.canonical edge⟩
         (CenteredPathChain.dataOfCanonicalSubdivision_parents curve source segment within sheet remaining)

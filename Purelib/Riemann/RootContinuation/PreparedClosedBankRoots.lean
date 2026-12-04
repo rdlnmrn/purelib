@@ -11,13 +11,10 @@ import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Riemann.Readings.PreparedBoundaryGluing

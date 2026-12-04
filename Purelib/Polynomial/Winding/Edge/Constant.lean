@@ -73,8 +73,8 @@ theorem gaussianConstant_edge_winding_zero
     unfold Dense.Rational.CauchyIndex.Basic.Sturm.cauchyIndex2
     rw [Dense.Rational.SignedRemainder.Basic.Sturm.signedRemainderChain,
       Dense.Rational.SignedRemainder.Basic.Sturm.signedRemainderChainWF_eq]
-    rw [secondZero, if_pos rfl]
-    simp only [-eq_self, -iff_self, Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2,
+    rw [secondZero, ite_eq_left rfl]
+    simp only [-eq_self, -iff_self, Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2_readback,
       List.map_cons, List.map_nil, DensePolynomial.eval_constant]
     omega0
   · have secondNonzero : (DensePolynomial.constant c.re).isZero = false := by
@@ -88,7 +88,8 @@ theorem gaussianConstant_edge_winding_zero
     rw [Dense.Rational.CauchyIndex.Basic.Sturm.cauchyIndex2,
       Dense.Rational.SignedRemainder.Basic.signedRemainderChain_eq_pair_of_second_degreeCount_one
         secondNonzero secondCount]
-    simp only [-eq_self, -iff_self, Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2, List.map_cons,
+    simp only [-eq_self, -iff_self, Dense.Rational.SignedRemainder.Variation.Sturm.endpointVariation2_readback,
+      List.map_cons,
       List.map_nil,
       DensePolynomial.eval_constant]
     omega0

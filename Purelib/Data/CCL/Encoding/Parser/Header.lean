@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.CCL.Encoding.Parser.Semantics.State
 import Purelib.Data.List.Fold
-import Purelib.Data.List.Append
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 import Purelib.Tactic.QuotientFreeOmega
 

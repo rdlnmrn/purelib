@@ -3,6 +3,7 @@ module
 public import Purelib.Riemann.Paths.ClearBoxPaths
 public import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Geometry.Rational.Box.Segment
+import Purelib.Polynomial.Geometry.ClearPath.Containment
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Geometry.Rational.Affine.Segment.Convex
 import Purelib.Data.Gaussian.Norm.Basic
@@ -88,7 +89,7 @@ theorem pointAt_first {start middle finish : Canonical} (route : Route polynomia
       unfold pointAt pointOn
       change (if time ≤ (1 / 2 : Fraction.Rational) then first.pointAt (2 * time)
         else second.pointAt (2 * time - 1)) = _
-      rewrite [if_pos before]
+      rewrite [ite_eq_left before]
       rfl
 
 /-- The second half of a two-edge Route reads its SAME original second edge with the positive doubled parameter. -/
@@ -102,7 +103,7 @@ theorem pointAt_second {start middle finish : Canonical} (route : Route polynomi
       unfold pointAt pointOn
       change (if time ≤ (1 / 2 : Fraction.Rational) then first.pointAt (2 * time)
         else second.pointAt (2 * time - 1)) = _
-      rewrite [if_neg after]
+      rewrite [ite_eq_right after]
       rfl
 
 /-- The SAME two retained edges meet at their exact original corner at the shared half parameter. -/
@@ -153,7 +154,7 @@ theorem pointAt_zero {start finish : Canonical} (route : Route polynomial box st
                   unfold pointAt pointOn
                   change (if (0 : Fraction.Rational) ≤ 1 / 2 then head.pointAt (2 * 0)
                     else second.pointAt (2 * 0 - 1)) = _
-                  rewrite [if_pos (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1 / 2),
+                  rewrite [ite_eq_left (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1 / 2),
                     show (2 * 0 : Fraction.Rational) = 0 by ring1]
                   exact head.pointAt_zero
               | cons third rest =>
@@ -176,7 +177,7 @@ theorem pointAt_one {start finish : Canonical} (route : Route polynomial box sta
                   unfold pointAt pointOn
                   change (if (1 : Fraction.Rational) ≤ 1 / 2 then head.pointAt (2 * 1)
                     else second.pointAt (2 * 1 - 1)) = _
-                  rewrite [if_neg (of_decide_eq_true rfl : ¬(1 : Fraction.Rational) ≤ 1 / 2),
+                  rewrite [ite_eq_right (of_decide_eq_true rfl : ¬(1 : Fraction.Rational) ≤ 1 / 2),
                     show (2 * 1 - 1 : Fraction.Rational) = 1 by ring1]
                   exact second.pointAt_one
               | cons third rest =>
@@ -201,13 +202,43 @@ theorem pointAt_contains {start finish : Canonical} (route : Route polynomial bo
                   change box.Contains (if time ≤ (1 / 2 : Fraction.Rational) then head.pointAt (2 * time)
                     else second.pointAt (2 * time - 1))
                   by_cases before : time ≤ 1 / 2
-                  · rewrite [if_pos before]
+                  · rewrite [ite_eq_left before]
                     exact head.pointAt_contains within.head _ (first_time_inside inside before)
-                  · rewrite [if_neg before]
+                  · rewrite [ite_eq_right before]
                     exact second.pointAt_contains within.tail.head _ (second_time_inside inside before)
               | cons third rest =>
                   change Nat.succ (Nat.succ (Nat.succ rest.segmentCount)) ≤ 2 at short
                   omega0
+
+/-- A bounded original route parameter gives a point of its literal retained ordered edge list. -/
+private theorem pointAt_mem {start finish : Canonical} (route : Route polynomial box start finish)
+    {time : Fraction.Rational} (inside : 0 ≤ time ∧ time ≤ 1) :
+    route.path.ContainsPoint (route.pointAt time) := by
+  cases route with
+  | mk path within short =>
+      cases path with
+      | nil point => unfold pointAt pointOn ClearPath.ContainsPoint; rfl
+      | cons head tail =>
+          cases tail with
+          | nil finish => exact Or.inl ⟨time, inside, rfl⟩
+          | cons second remaining =>
+              cases remaining with
+              | nil finish =>
+                  by_cases before : time ≤ (1 / 2 : Fraction.Rational)
+                  · exact Or.inl ⟨2 * time, first_time_inside inside before, pointAt_first _ head second rfl before⟩
+                  · exact Or.inr (Or.inl ⟨2 * time - 1, second_time_inside inside before,
+                      pointAt_second _ head second rfl before⟩)
+              | cons third rest =>
+                  change Nat.succ (Nat.succ (Nat.succ rest.segmentCount)) ≤ 2 at short
+                  exact False.elim (Nat.not_succ_le_zero rest.segmentCount
+                    (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ short)))
+
+/-- Any box containing the retained route vertices contains every unit parameter readback. -/
+theorem pointAt_contains_of_inBox {start finish : Canonical} (route : Route polynomial box start finish)
+    {target : Box} (contained : route.path.InBox target)
+    {time : Fraction.Rational} (inside : 0 ≤ time ∧ time ≤ 1) :
+    target.Contains (route.pointAt time) :=
+  contained.containsPoint (pointAt_mem route inside)
 
 /-- The original Route's endpoint chord uses its unchanged source and target with their positive unit parameter. -/
 @[expose] def chord {start finish : Canonical} (_route : Route polynomial box start finish)
@@ -478,12 +509,12 @@ theorem build_pointAt_axes (clearance : Polynomial.Clearance.Box.Region.RegionCl
         by_cases before : time ≤ 1 / 2
         · apply Or.inl
           dsimp only [pointAt, pointOn]
-          rewrite [if_pos before]
+          rewrite [ite_eq_left before]
           change start.im + (2 * time) * (start.im - start.im) = start.im
           ring1
         · apply Or.inr
           dsimp only [pointAt, pointOn]
-          rewrite [if_neg before]
+          rewrite [ite_eq_right before]
           change finish.re + (2 * time - 1) * (finish.re - finish.re) = finish.re
           ring1
 
@@ -499,7 +530,7 @@ theorem build_pointAt_horizontal (clearance : Polynomial.Clearance.Box.Region.Re
     rfl
   next different =>
     dsimp only
-    rewrite [dif_pos sameHeight]
+    rewrite [dite_eq_left sameHeight]
     change start.im + time * (finish.im - start.im) = start.im
     rewrite [sameHeight]
     ring1

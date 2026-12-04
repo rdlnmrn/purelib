@@ -7,7 +7,6 @@ import Purelib.Data.CCL.Encoding.Parser.Constraint
 import Purelib.Data.CCL.Encoding.Parser.Semantics.Basic
 import Purelib.Data.CCL.Encoding.Parser.State
 import Purelib.Data.CCL.Encoding.Parser.Syntax
-import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.SignTest
@@ -23,11 +22,9 @@ import Purelib.Geometry.Projective.Homography.Basic
 import Purelib.Geometry.Projective.Homography.Identity
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

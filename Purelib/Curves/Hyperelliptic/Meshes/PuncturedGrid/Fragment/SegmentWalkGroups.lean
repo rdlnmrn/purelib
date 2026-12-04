@@ -38,14 +38,12 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Readings.PreparedBoundaryGluing
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.RootIsolation.State.WindingOne.Basic
-meta import Mathlib.Tactic.Linter.Lint
 public import Purelib.Polynomial.Geometry.Grid.AxisChainCoherence
 
 public section

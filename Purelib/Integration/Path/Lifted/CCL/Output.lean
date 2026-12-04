@@ -16,7 +16,7 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite sheet-aware paths for period integration

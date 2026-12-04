@@ -3,7 +3,6 @@ module
 public import Purelib.Approximation.Gaussian.Observation.Continuation
 import Purelib.Data.List.All
 import Purelib.Data.List.Filter
-import Purelib.Data.List.Membership
 
 /-!
 # Exact checking of imported enclosure transcripts

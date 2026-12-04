@@ -1,5 +1,4 @@
 module
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -13,7 +12,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBl
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.SourceIntervals
 import Purelib.Riemann.Integration.PreparedParentAxisLocation
@@ -33,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
@@ -148,7 +145,8 @@ theorem occurrence_parent_handoff
     before after _ consecutive
   intro parent member
   have ordered := BoundaryAxisLocation.source_parent_ordered occurrence member
-  simpa only [forward, SourceBlockParameters.signedAxis, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+  simpa only [forward, SourceBlockParameters.signedAxis, ite_eq_left (rfl : true = true),
+    ite_eq_right Bool.false_ne_true,
     -eq_self, -iff_self] using ordered
 
 /-- Physical order runs backwards through the retained parents on a reversed occurrence. A crossing uses parameters zero
@@ -172,7 +170,7 @@ theorem reverse_occurrence_parent_handoff
     have separated := ParentCache.parents_separated occurrence.compared.entered.cache project
       (fun parent member => (ordered parent member).le) before.index after.index backwards
     have opposite := Fraction.Order.Arithmetic.neg_le_neg_direct separated
-    simp only [project, SourceBlockParameters.signedAxis, if_neg Bool.false_ne_true, neg_neg, -eq_self, -iff_self]
+    simp only [project, SourceBlockParameters.signedAxis, ite_eq_right Bool.false_ne_true, neg_neg, -eq_self, -iff_self]
       at opposite
     have physical : beforePhysical.lower < afterPhysical.upper :=
       beforePhysical.ordered.trans_le (consecutive.symm.trans_le afterPhysical.ordered.le)
@@ -184,7 +182,7 @@ theorem reverse_occurrence_parent_handoff
   · have separated := ParentCache.parents_separated occurrence.compared.entered.cache project
       (fun parent member => (ordered parent member).le) after.index before.index next
     have opposite := Fraction.Order.Arithmetic.neg_le_neg_direct separated
-    simp only [project, SourceBlockParameters.signedAxis, if_neg Bool.false_ne_true, neg_neg, -eq_self, -iff_self]
+    simp only [project, SourceBlockParameters.signedAxis, ite_eq_right Bool.false_ne_true, neg_neg, -eq_self, -iff_self]
       at opposite
     have endpoints := before.handoff_of_separated after consecutive opposite
     change before.lastParameter = 0 ∧ after.firstParameter = 1 at endpoints

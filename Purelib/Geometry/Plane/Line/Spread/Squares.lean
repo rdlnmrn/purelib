@@ -1,7 +1,6 @@
 module
 
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Squares
 import Purelib.Geometry.Plane.Line.Basic
@@ -23,7 +22,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Line.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §6.9: vertex bisectors

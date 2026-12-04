@@ -17,15 +17,12 @@ import Purelib.RootIsolation.CCL.Persistent.Controller.Basic
 public import Purelib.RootIsolation.CCL.Persistent.Dispatch.Basic
 import Purelib.RootIsolation.CCL.Persistent.Next.Strict
 import Purelib.RootIsolation.CCL.Persistent.Sample.Basic
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 import Purelib.RootIsolation.CCL.Persistent.Terminal.Prepare
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.CCL.Encoding.Parser.Next
 import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Data.Rat.Fraction
@@ -39,7 +36,6 @@ import Purelib.Geometry.Projective.Homography.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Evaluation.Decision
 import Purelib.RootIsolation.Curve.Boundary.Analysis
 import Purelib.RootIsolation.Curve.Boundary.Inspection
@@ -117,19 +113,23 @@ finite-boundary refinements to the dispatcher input. -/
     rw [Next.Strict.StableNext.state_word,
       prepared.word_eq])
 
-/-- The exact dependent input tuple for finite boundary dispatch.
+set_option genInjectivity false in
+/-- The exact dependent input bundle for finite boundary dispatch.
 
 It retains the prepared same-word state, positive denominator certificate, unresolved form multiset, sign cache and
 complete coverage of both original child formulas. -/
--- The explicit dependent tuple already used by the finite recursion compiler.
-@[expose] def FiniteDispatchInput {p :
-  CoefficientPolynomial} {ambient : Box}
-    (current : State p ambient) :=
-  PSigma fun prepared : SourcePersistentDispatchPreparedAlias current =>
-  PSigma fun _denominator : Basic.DenominatorCertificate prepared =>
-  PSigma fun unresolved : List Hermitian.HermitianForm =>
-  PSigma fun overrides : List (Hermitian.Formula.Box.FormOverride prepared.state.numerical.box) =>
-  ∀ (bit : Bool) (atom : Atom),
+structure FiniteDispatchInput {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) where
+  /-- The prepared same-word state with its box refinement and continuation witness. -/
+  prepared : SourcePersistentDispatchPreparedAlias current
+  /-- Positive denominator lower bound on the current prepared box. -/
+  denominator : Basic.DenominatorCertificate prepared
+  /-- Multiset of unresolved Hermitian forms remaining from both child formulas. -/
+  unresolved : List Hermitian.HermitianForm
+  /-- Cached positive box-sign overrides on the prepared box. -/
+  overrides : List (Hermitian.Formula.Box.FormOverride prepared.state.numerical.box)
+  /-- Every atom of either child formula is either unresolved or cached in `overrides`. -/
+  covered : ∀ (bit : Bool) (atom : Atom),
       atom ∈ (Formula.inputIncrementalAdvanceFormula
         (Data.CCL.Encoding.Parser.State.parse prepared.state.word) bit).atoms →
       atom.form ∈ unresolved ∨
@@ -224,7 +224,7 @@ form certificate to the cache and erases one unresolved occurrence. -/
                       exact equal.symm
                     change Hermitian.Formula.Box.findFormOverride
                       (stability :: refinedOverrides) other.form ≠ none
-                    rewrite [Hermitian.Formula.Box.findFormOverride, dif_pos headEqual]
+                    rewrite [Hermitian.Formula.Box.findFormOverride, dite_eq_left headEqual]
                     intro impossible
                     cases impossible
                   · left
@@ -246,7 +246,7 @@ form certificate to the cache and erases one unresolved occurrence. -/
                     simpa only [sameWord, -eq_self, -iff_self] using lower }
               exact dispatchFinite degreePositive track
                 ⟨nextPrepared, nextDenominator, nextUnresolved, nextOverrides, nextCovered⟩
-termination_by input.2.2.1.length
+termination_by input.unresolved.length
 decreasing_by
   exact Data.List.Erase.length_eraseForm_lt atomUnresolved
 end Purelib.RootIsolation.CCL.Persistent.Dispatch.Finite

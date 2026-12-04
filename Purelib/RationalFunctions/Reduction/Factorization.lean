@@ -10,7 +10,7 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite cancellation for displayed rational functions

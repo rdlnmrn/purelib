@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.NatCast
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -38,7 +37,6 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -49,6 +47,7 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Approximation
@@ -113,7 +112,7 @@ theorem Refinement.paired_boundary_bound (refinement :
     Gaussian.Norm.Basic.normSq (Topology.Polygon.Stokes.edgeListArea (fun vertex =>
       Periods.ReciprocalCapBilinearBounds.pairedValue sample otherSample (refinement.coordinates vertex))
       parameters.mesh.mesh.triangulation.boundary) ≤
-        Basic.quarterRadius (128^2 * 64 * Periods.ReciprocalCapBilinearBounds.bilinearScale left
+        quarterRadius (128^2 * 64 * Periods.ReciprocalCapBilinearBounds.bilinearScale left
           right) depth := by
   have nonnegative : (0 : Fraction.Rational) ≤ 64 := by decide +kernel
   have localBound (face : Fin (Rectangle.Partition.PreparedBoxTriangulation.boxTriangles
@@ -125,7 +124,7 @@ theorem Refinement.paired_boundary_bound (refinement :
           (parameters.mesh.mesh.triangulation.faces face).second))
         (Periods.ReciprocalCapBilinearBounds.pairedValue sample otherSample (refinement.coordinates
           (parameters.mesh.mesh.triangulation.faces face).third))) ≤
-      Periods.ReciprocalCapBilinearBounds.bilinearScale left right * (Basic.quarterRadius 64 depth)^3
+      Periods.ReciprocalCapBilinearBounds.bilinearScale left right * (quarterRadius 64 depth)^3
         := by
     have inside := refinement.inside face
     have distance := refinement.distances member face
@@ -133,16 +132,16 @@ theorem Refinement.paired_boundary_bound (refinement :
       (Charts.Reciprocal.Disk.RegularBounds.boundingBox_contains inside.1)
       (Charts.Reciprocal.Disk.RegularBounds.boundingBox_contains inside.2.1)
       (Charts.Reciprocal.Disk.RegularBounds.boundingBox_contains inside.2.2)
-      (Basic.quarterRadius_nonneg nonnegative depth)
-      (Basic.quarterRadius_le_scale nonnegative depth) distance.1 distance.2
+      (quarterRadius_nonneg nonnegative depth)
+      (quarterRadius_le_scale nonnegative depth) distance.1 distance.2
   rw [← parameters.mesh.mesh.triangulation.wedgeSum_eq_boundaryArea]
   have estimate := Gaussian.Norm.Sum.Indexed.normSq_sumFin_le_count_mul_sumFin _ _ localBound
   rw [CapBilinear.sum_constant] at estimate
   have count : (((Rectangle.Partition.PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length :
     Nat) : Fraction.Rational) *
-      Basic.quarterRadius 64 depth = 128 := by
+      quarterRadius 64 depth = 128 := by
     rw [parameters.mesh.faceCount_eq, Algebra.NatCast.mul, Algebra.NatCast.pow, Nat.cast_ofNat, Nat.cast_ofNat,
-      Basic.quarterRadius]
+      quarterRadius]
     have denominator : (4 : Fraction.Rational)^depth ≠ 0 := (Fraction.Order.Arithmetic.pow_pos_direct (by decide)
       depth).ne'
     calc
@@ -152,13 +151,13 @@ theorem Refinement.paired_boundary_bound (refinement :
   calc
     _ = ((((Rectangle.Partition.PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length : Nat) :
       Fraction.Rational) *
-        Basic.quarterRadius 64 depth)^2 * Periods.ReciprocalCapBilinearBounds.bilinearScale left
-          right * Basic.quarterRadius 64 depth := by ring1
-    _ = 128^2 * Periods.ReciprocalCapBilinearBounds.bilinearScale left right * Basic.quarterRadius 64
+        quarterRadius 64 depth)^2 * Periods.ReciprocalCapBilinearBounds.bilinearScale left
+          right * quarterRadius 64 depth := by ring1
+    _ = 128^2 * Periods.ReciprocalCapBilinearBounds.bilinearScale left right * quarterRadius 64
       depth := by
       rw [count]
     _ = _ := by
-      simp only [Basic.quarterRadius, Fraction.Field.div_eq_mul_inv_direct, -eq_self, -iff_self];
+      simp only [quarterRadius, Fraction.Field.div_eq_mul_inv_direct, -eq_self, -iff_self];
       ring1
 
 set_option genInjectivity false in
@@ -177,7 +176,7 @@ structure PairedPolynomialSample (refinement : CapRefinement.Refinement
     Topology.Polygon.Stokes.edgeListArea values parameters.mesh.mesh.triangulation.boundary
   /-- The computed finite squared-norm error bound. -/ error : Fraction.Rational
   /-- The error is the original geometric quarter-radius expression at the retained depth. -/ error_eq : error =
-    Basic.quarterRadius (128^2 * 64 * Periods.ReciprocalCapBilinearBounds.bilinearScale left right)
+    quarterRadius (128^2 * 64 * Periods.ReciprocalCapBilinearBounds.bilinearScale left right)
     depth
   /-- The squared norm of the cached boundary area fits the computed error. -/ bounded :
     Gaussian.Norm.Basic.normSq area ≤ error
@@ -209,7 +208,7 @@ def build (refinement : CapRefinement.Refinement geometry coarse parameters)
   have valuesEq (vertex) : values vertex = Periods.ReciprocalCapBilinearBounds.pairedValue sample otherSample
     (refinement.coordinates vertex) := Vector.Basic.vectorOfFn_apply _ vertex
   let area := Topology.Polygon.Stokes.edgeListArea values parameters.mesh.mesh.triangulation.boundary
-  refine ⟨values, valuesEq, area, rfl, Basic.quarterRadius (128^2 * 64 *
+  refine ⟨values, valuesEq, area, rfl, quarterRadius (128^2 * 64 *
     Periods.ReciprocalCapBilinearBounds.bilinearScale left right) depth, rfl, ?_⟩
   have equal : area = Topology.Polygon.Stokes.edgeListArea (fun vertex =>
     Periods.ReciprocalCapBilinearBounds.pairedValue sample otherSample (refinement.coordinates vertex))
@@ -238,7 +237,7 @@ structure PairedRequest (left : Charts.Reciprocal.Cap.EnergyBounds sample) (righ
   /-- The shared radial mesh parameters at the retained depth. -/ parameters : Path.Dyadic.RadialTriangles.Parameters
     depth
   /-- The computed error at the retained depth. -/ error : Fraction.Rational
-  /-- The computed error equals the scaled quarter radius. -/ error_eq : error = Basic.quarterRadius
+  /-- The computed error equals the scaled quarter radius. -/ error_eq : error = quarterRadius
     scale depth
   /-- The computed error is strictly below the supplied target. -/ accurate : error < target
 
@@ -262,7 +261,7 @@ def build (left : Charts.Reciprocal.Cap.EnergyBounds sample) (right :
       (Periods.ReciprocalCapBilinearBounds.bilinearScale_nonnegative left right)
   let depth := Search.firstQuarterBelow scale minimum target
   exact ⟨scale, rfl, depth, rfl, Search.firstQuarterBelow_ge scale minimum target,
-    Path.Dyadic.RadialTriangles.Parameters.build depth, Basic.quarterRadius scale depth, rfl,
+    Path.Dyadic.RadialTriangles.Parameters.build depth, quarterRadius scale depth, rfl,
     Search.firstQuarterBelow_accurate scale nonnegative minimum target positive⟩
 
 set_option genInjectivity false in

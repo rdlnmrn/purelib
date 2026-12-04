@@ -4,7 +4,7 @@ import Purelib.Approximation.Gaussian.Exponential.Horner.Basic
 import Purelib.Approximation.Gaussian.Exponential.Horner.Bounds
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Exponential.Taylor.Integral
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -16,7 +16,6 @@ import Purelib.Polynomial.Ascending.Gaussian.Integral
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -32,9 +31,8 @@ open Purelib.Approximation.Gaussian.Exponential.Horner
 
 open Purelib.Approximation.Gaussian.Exponential.Taylor
 
-open Purelib.Approximation.Rational
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Gaussian
 
@@ -61,7 +59,7 @@ theorem later_reading_close {earlier later :
   Nat} (order : earlier ≤ later)
     {parameter : Fraction.Rational} (nonnegative : 0 ≤ parameter) (bounded : parameter ≤ 1) :
     Norm.Basic.normSq (Evaluation.eval (polynomial later) ⟨parameter, 0⟩ -
-      Evaluation.eval (polynomial earlier) ⟨parameter, 0⟩) ≤ Geometric.Basic.quarterRadius 10 earlier := by
+      Evaluation.eval (polynomial earlier) ⟨parameter, 0⟩) ≤ quarterRadius 10 earlier := by
   rw [eval_polynomial, eval_polynomial]
   have unit : Norm.Basic.normSq
       (⟨parameter, 0⟩ : Canonical) ≤ 1 := by
@@ -76,7 +74,7 @@ scale-ten quarter-radius allowance. -/
 theorem integral_later_close {earlier later :
   Nat} (order : earlier ≤ later) :
     Norm.Basic.normSq (Integral.definiteIntegral (polynomial later) 0 1 -
-      Integral.definiteIntegral (polynomial earlier) 0 1) ≤ Geometric.Basic.quarterRadius 10 earlier := by
+      Integral.definiteIntegral (polynomial earlier) 0 1) ≤ quarterRadius 10 earlier := by
   rw [integral_polynomial, integral_polynomial]
   have cancellation :
       Sample.sample 1 (later + 1) - 1 - (Sample.sample 1 (earlier + 1) - 1) =

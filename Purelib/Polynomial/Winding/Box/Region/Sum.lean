@@ -4,7 +4,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Winding.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Int.Order
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.List.Fold

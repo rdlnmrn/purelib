@@ -4,8 +4,6 @@ public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Range.Shifted
 public import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
 import Purelib.Data.Gaussian.Norm.Weighted
 import Purelib.Data.Gaussian.RationalEmbedding.Bounds
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

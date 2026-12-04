@@ -1,0 +1,18 @@
+--- a/Lean/Elab/StructInst.lean
++++ b/Lean/Elab/StructInst.lean
+@@ -9,6 +9,7 @@
+ public import Lean.Meta.Structure
+ public import Lean.Elab.App
+ public import Lean.Elab.StructInstHint
++import Lean.ExtraModUses
+ 
+ public section
+ 
+@@ -1134,6 +1135,7 @@
+       modify fun s => { s with instMVars := s.instMVars.push e.mvarId! }
+       return ← loop
+     else if let some (.const tacticDecl ..) := autoParam? then
++      recordExtraModUseFromDecl tacticDecl (isMeta := true)
+       match evalSyntaxConstant (← getEnv) (← getOptions) tacticDecl with
+       | .error err       => throwError err
+       | .ok tacticSyntax =>

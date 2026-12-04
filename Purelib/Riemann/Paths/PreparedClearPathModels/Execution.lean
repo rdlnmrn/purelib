@@ -1,12 +1,12 @@
 module
 public import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Data.Nat.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 namespace Purelib.Riemann.Paths.PreparedClearPathModels.PreparedPath.DyadicBank
@@ -14,7 +14,6 @@ namespace Purelib.Riemann.Paths.PreparedClearPathModels.PreparedPath.DyadicBank
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Riemann.Branches
-open Purelib.Approximation.Rational
 
 set_option genInjectivity false in
 /-- The original per-segment execution route, retained unchanged during continuation. -/
@@ -79,7 +78,7 @@ namespace Segment
 @[expose] def ofVariation (head : Geometry.ClearPath.ClearSegment polynomial ambient start middle)
     (within : head.WithinAmbient) (owner : Owner (polynomial.eval start))
     (depth : Nat) (rootDiameter : Fraction.Rational) (positive : 0 < rootDiameter)
-    (below : Geometric.Basic.quarterRadius
+    (below : quarterRadius
       (ClearSheetContinuation.variationBound head zeroEndpoint.parameter oneEndpoint.parameter) depth <
       PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor head zeroEndpoint oneEndpoint
         (ownerAtStart head owner) depth rootDiameter positive) : Segment depth rootDiameter positive head within
@@ -127,7 +126,7 @@ end Segment
     (head : Geometry.ClearPath.ClearSegment polynomial ambient start middle)
     (owner : Owner (polynomial.eval start)) (depth : Nat) (rootDiameter : Fraction.Rational)
     (positive : 0 < rootDiameter) : Prop :=
-  Geometric.Basic.quarterRadius (ClearSheetContinuation.variationBound head
+  quarterRadius (ClearSheetContinuation.variationBound head
     zeroEndpoint.parameter oneEndpoint.parameter) depth <
   PreparedSheetContinuation.Subdivision.dyadicMeshPredictedClearanceFloor head zeroEndpoint oneEndpoint
     (ownerAtStart head owner) depth rootDiameter positive
@@ -136,7 +135,7 @@ end Segment
 @[reducible, expose] def UniformGuard
     (head : Geometry.ClearPath.ClearSegment polynomial ambient start middle)
     (depth : Nat) (rootDiameter : Fraction.Rational) : Prop :=
-  Geometric.Basic.quarterRadius (ClearSheetContinuation.variationBound head
+  quarterRadius (ClearSheetContinuation.variationBound head
     zeroEndpoint.parameter oneEndpoint.parameter) depth <
   PreparedSheetContinuation.uniformPreparedClearanceFloor head rootDiameter
 
@@ -633,11 +632,11 @@ theorem executeBounded_originalPrepared (policy : Policy) (depth : Nat)
             | mk result bound =>
               cases result <;> dsimp only [Outcome.prepend, Outcome.prepared?] at agreement ⊢
               all_goals rw [← agreement]
-              all_goals rfl
+              rfl
       | predicted =>
           by_cases below : PredictedGuard head owner depth rootDiameter positive
           · simp only [boundedOutcome, executeHead, originalPrepared, ClearanceCheckedDyadic.execute?,
-              PredictedGuard, dif_pos below]
+              PredictedGuard, dite_eq_left below]
             have agreement := ih within.tail
               (completeSegmentOfVariation head within.head owner depth rootDiameter positive below).finishOwner
             simp only [executeBounded, originalPrepared] at agreement
@@ -664,12 +663,12 @@ theorem executeBounded_originalPrepared (policy : Policy) (depth : Nat)
                       (fun prepared => some (cons head tail owner within.head _ prepared)) equality
                   · cases agreement
           · simp only [boundedOutcome, executeHead, originalPrepared, ClearanceCheckedDyadic.execute?,
-              PredictedGuard, dif_neg below]
+              PredictedGuard, dite_eq_right below]
             rfl
       | uniform =>
           by_cases below : UniformGuard head depth rootDiameter
           · simp only [boundedOutcome, executeHead, originalPrepared, ClearanceCheckedDyadic.executeUniform?,
-              UniformGuard, dif_pos below]
+              UniformGuard, dite_eq_left below]
             let predicted := lt_of_lt_of_le below
               (PreparedSheetContinuation.Subdivision.uniformPreparedClearanceFloor_le_dyadicPredicted
                 head zeroEndpoint oneEndpoint (ownerAtStart head owner) depth rootDiameter positive)
@@ -699,13 +698,13 @@ theorem executeBounded_originalPrepared (policy : Policy) (depth : Nat)
                       (fun prepared => some (cons head tail owner within.head _ prepared)) equality
                   · cases agreement
           · simp only [boundedOutcome, executeHead, originalPrepared, ClearanceCheckedDyadic.executeUniform?,
-              UniformGuard, dif_neg below]
+              UniformGuard, dite_eq_right below]
             rfl
       | mesh =>
           by_cases below : PreparedSheetContinuation.Subdivision.DyadicMeshSafe head zeroEndpoint oneEndpoint
             (ownerAtStart head owner) depth rootDiameter positive
           · simp only [boundedOutcome, executeHead, originalPrepared, ClearanceCheckedDyadic.executeMeshSafe?,
-              dif_pos below]
+              dite_eq_left below]
             have agreement := ih within.tail
               (CompleteSegment.ofSafeDyadic head within.head owner depth rootDiameter positive below).finishOwner
             simp only [executeBounded, originalPrepared] at agreement
@@ -732,7 +731,7 @@ theorem executeBounded_originalPrepared (policy : Policy) (depth : Nat)
                       (fun prepared => some (cons head tail owner within.head _ prepared)) equality
                   · cases agreement
           · simp only [boundedOutcome, executeHead, originalPrepared, ClearanceCheckedDyadic.executeMeshSafe?,
-              dif_neg below]
+              dite_eq_right below]
             rfl
 
 /-- A failed actual head acquisition has attempted exactly one segment; it is never a budget suspension. -/
@@ -745,7 +744,8 @@ theorem executeHead_failed_consumed (policy : Policy)
     reason.consumed = 1 := by
   cases policy <;> dsimp only [executeHead] at failed
   all_goals split at failed
-  all_goals cases failed <;> rfl
+  all_goals cases failed
+  all_goals rfl
 
 /-- A cached successful head survives resumption unchanged, and only the dependent tail is continued. -/
 theorem Execution.resume_prepend_outcome {policy : Policy} {depth : Nat}

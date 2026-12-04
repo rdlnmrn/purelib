@@ -78,16 +78,41 @@ caches. The underlying physical segment is never replaced by a chart witness.
 
 namespace Reading
 
+/-- Retain both completed factor queries, their transported Owners and the exact stored product. -/
+private def ofCompleted (completed : Segment budgets segment within) (time : Fraction.Rational)
+    (inside : FixedRootBoxPath.Inside time)
+    (normalQuery : NormalQuery completed time)
+    (normalQuery_eq : NormalQueryCache completed time inside normalQuery)
+    (unitQuery : UnitQuery completed time)
+    (unitQuery_eq : UnitQueryCache completed time inside unitQuery)
+    (normal : SquareRootContinuationChain.Owner
+      (Clearance.normalizedRadicand site parameter (segment.pointAt time)))
+    (normal_eq : normal = Owner.Transport.castOwnerParameter (completed.normal_point time) normalQuery.owner)
+    (unit : SquareRootContinuationChain.Owner ((unitPolynomial site).eval (segment.pointAt time)))
+    (unit_eq : unit = Owner.Transport.castOwnerParameter (completed.unit_point time) unitQuery.owner)
+    (values : Values site parameter (segment.pointAt time) unit normal)
+    (values_eq : values = Values.build unit normal) : Reading completed time inside :=
+  ⟨⟨normalQuery, normalQuery_eq⟩,
+    ⟨⟨unitQuery, unitQuery_eq⟩, ⟨⟨normal, normal_eq⟩, ⟨⟨unit, unit_eq⟩, ⟨values, values_eq⟩⟩⟩⟩⟩
+
 /-- Query both retained original factors once and cache their actual Owners and full product. -/
 def build (completed : Segment budgets segment within) (time : Fraction.Rational)
     (inside : FixedRootBoxPath.Inside time) : Reading completed time inside :=
-  let normalQuery := completed.preparedNormal.read time inside
-  let unitQuery := completed.preparedUnit.read time inside
-  let normal := Owner.Transport.castOwnerParameter (completed.normal_point time) normalQuery.owner
-  let unit := Owner.Transport.castOwnerParameter (completed.unit_point time) unitQuery.owner
-  let values := Values.build unit normal
-  ⟨⟨normalQuery, by unfold NormalQueryCache; rfl⟩,
-    ⟨⟨unitQuery, by unfold UnitQueryCache; rfl⟩, ⟨⟨normal, rfl⟩, ⟨⟨unit, rfl⟩, ⟨values, rfl⟩⟩⟩⟩⟩
+  let normalQuery : NormalQuery completed time := completed.preparedNormal.read time inside
+  let unitQuery : UnitQuery completed time := completed.preparedUnit.read time inside
+  let normal : SquareRootContinuationChain.Owner
+      (Clearance.normalizedRadicand site parameter (segment.pointAt time)) :=
+    Owner.Transport.castOwnerParameter (source := completed.normal.point time)
+      (target := Clearance.normalizedRadicand site parameter (segment.pointAt time))
+      (completed.normal_point time) normalQuery.owner
+  let unit : SquareRootContinuationChain.Owner ((unitPolynomial site).eval (segment.pointAt time)) :=
+    Owner.Transport.castOwnerParameter (source := completed.unit.point time)
+      (target := (unitPolynomial site).eval (segment.pointAt time)) (completed.unit_point time) unitQuery.owner
+  let values : Values site parameter (segment.pointAt time) unit normal :=
+    Values.build (site := site) (parameter := parameter) (point := segment.pointAt time) unit normal
+  ofCompleted completed time inside
+    normalQuery (by unfold NormalQueryCache; rfl) unitQuery (by unfold UnitQueryCache; rfl)
+    normal rfl unit rfl values rfl
 
 variable {completed : Segment budgets segment within} {time : Fraction.Rational}
 variable {inside : FixedRootBoxPath.Inside time}

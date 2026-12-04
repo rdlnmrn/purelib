@@ -1,12 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Scale
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Mathlib.Data.Nat.Cast.Defs
 

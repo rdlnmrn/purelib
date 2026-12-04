@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Polynomial.Dense.Evaluation
 meta import Purelib.Elab.ConstructiveInjectivity
 

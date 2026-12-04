@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.List.Append
 import Purelib.Data.Fin.Two
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
@@ -16,12 +15,10 @@ import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
 public import Purelib.Curves.Legendre.Conventions
 import Purelib.Topology.Surface.CellularHomology
 public import Purelib.Curves.Legendre.Paths
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Surface.CellularHomology.GenusOne.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
 

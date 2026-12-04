@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Event.Family
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Event
@@ -80,7 +79,7 @@ theorem indicatorWeightedSum_eq_zero_of_unionEvents_false
   | event :: remaining, unionFalse => by
       cases selected : event item
       · simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons, Distribution.indicator,
-          selected, zero_mul, zero_add]; try rfl
+          selected, zero_mul, zero_add]
         apply indicatorWeightedSum_eq_zero_of_unionEvents_false
         simpa only [-eq_self, -iff_self, unionEvents, unionEvent, selected, Bool.false_or]
           using unionFalse

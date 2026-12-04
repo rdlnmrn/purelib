@@ -3,8 +3,6 @@ module
 public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Samples
 public import Purelib.Polynomial.Dense.Roots.Tower.Reading.Sources.Radial
 public import Purelib.Polynomial.Dense.Roots.Tower.Reading.Sampled.Radial
-import Purelib.Polynomial.Dense.Roots.Tower.Reading.Realization.Roots
-import Purelib.Data.Gaussian.Norm.Bounds
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

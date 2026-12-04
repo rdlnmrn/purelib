@@ -4,7 +4,6 @@ import Purelib.Algebra.Semiring.Normalization
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Algebra.Ring.IntCast
-import Purelib.Data.Int.Arithmetic
 import Purelib.Data.List.Map
 import Purelib.Data.List.Range.Basic
 import Purelib.Data.List.Append
@@ -19,11 +18,9 @@ import Purelib.Polynomial.Recurrence.Spread.Coefficients.Formula
 public import Purelib.Polynomial.Recurrence.Spread.Coefficients.Recurrence
 
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Int.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
-import Mathlib.Data.List.Basic
 
 open Purelib.Polynomial.Dense.Rational.AscendingInteger
 

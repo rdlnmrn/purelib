@@ -13,9 +13,10 @@ attribute [local instance high] Group.Negation.subNegZeroMonoid
 /-- Build a commutative ring from its left identities and a displayed subtraction.
 
 Associativity, left additive inverses, commutative multiplication and left
-distributivity determine the remaining ring laws. Scalar multiplication,
-powers and casts retain the standard recursive operations of the minimal-
-axiom construction; subtraction is the supplied operation with its equation.
+distributivity determine the remaining ring laws. Natural powers and
+scalar multiplication use the original structural recursions directly,
+with the same zero and successor equations. Casts retain their class
+defaults; subtraction is the supplied operation with its equation.
 The original additive group is retained as the ring's parent. -/
 @[expose, reducible] public def commRingOfAxioms {R : Type*}
     [Add R] [Mul R] [Neg R] [Zero R] [One R]
@@ -60,6 +61,7 @@ The original additive group is retained as the ring's parent. -/
   have mulZero : ∀ value : R, value * 0 = 0 := fun value =>
     (mulComm value 0).trans (zeroMul value)
   exact {
+    npow := npowRec
     add_comm := addComm
     left_distrib := leftDistrib
     right_distrib := rightDistrib

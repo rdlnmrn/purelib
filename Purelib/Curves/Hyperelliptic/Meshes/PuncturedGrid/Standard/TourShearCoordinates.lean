@@ -19,12 +19,10 @@ import Purelib.Topology.Surface.Sewing.CutIntersection
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCombinations
-import Init.Data.Bool
 import Init.Data.Int.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -36,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourSpanning
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -213,14 +210,14 @@ def cutCoordinates (shear : IntersectionBank.BShear bank target weights) :
     dsimp only [physical, row]
     rw [Data.Vector.Basic.vectorOfFn_apply, (bank.rows.get target).span.b.physical_eq]
     cases side : lifted.cutBoundaryWord.alphabet.oneSided column
-    · simp only [if_neg (show (false : Bool) ≠ true from fun h => Bool.noConfusion h), -eq_self, -iff_self]
+    · simp only [ite_eq_right (show (false : Bool) ≠ true from fun h => Bool.noConfusion h), -eq_self, -iff_self]
       have zero : sumFin (fun index => weights index * (bank.rows.get index).span.a.physical column) = 0 := by
         apply (FiniteSum.Fin.sumFin_congr ?_).trans FiniteSum.Fin.sumFin_zero
         intro index
         rw [(bank.rows.get index).span.a.physical_eq, side]
         exact mul_zero _
       rw [zero, zero_add]
-    · simp only [if_pos (rfl : true = true), Data.Vector.Basic.vectorOfFn_apply, -eq_self, -iff_self]
+    · simp only [ite_eq_left (rfl : true = true), Data.Vector.Basic.vectorOfFn_apply, -eq_self, -iff_self]
       congr 1
       exact FiniteSum.Fin.sumFin_congr (fun index => by rw [(bank.rows.get index).span.a.physical_eq, side]; rfl)
   have equation (column : Fin lifted.cutBoundaryWord.alphabet.count) :

@@ -6,7 +6,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -16,19 +16,17 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 
-import Purelib.RootIsolation.SquareRoot.Preparation.Handoff.Trace
 public import Purelib.Riemann.Paths.PreparedTraceClearance
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Clearance.Pair.Cover.Prepare
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Components
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -81,9 +79,9 @@ structure PreparedTraceBudget {polynomial :
   /-- The cache equals the original trace-clearance builder on that segment. -/ clearance_eq : clearance =
     PreparedTraceClearance.build segment
   /-- The retained positive uniform squared-norm lower bound for original root readings. -/ lower : Fraction.Rational
-  /-- The lower bound is the exact maximum of the capped segment and cached coordinate-clearance bounds. -/ lower_eq :
+  /-- The lower bound is the maximum of the capped segment and cached coordinate-clearance bounds. -/ lower_eq :
     lower = max (min 1 (segment.clearanceBound / 4))
-    (min 1 (clearance.cover.coordinateFloor / 2))
+    (clearance.cover.coordinateFloor / 2)
   /-- The retained root-reading lower bound is strictly positive. -/ lower_positive : 0 < lower
   /-- The retained positive original root-diameter request. -/ rootDiameter : Fraction.Rational
   /-- The diameter equals the retained lower bound divided by 1024. -/ rootDiameter_eq : rootDiameter = lower / 1024
@@ -105,7 +103,7 @@ structure PreparedTraceBudget {polynomial :
   /-- The retained dyadic depth selected to meet both original clearance and movement targets. -/ depth : Nat
   /-- The cached original geometric variation at the retained depth. -/ leafVariation : Fraction.Rational
   /-- The cache equals the original variation's exact quarter-radius schedule at that depth. -/ leafVariation_eq :
-    leafVariation = Geometric.Basic.quarterRadius variation depth
+    leafVariation = quarterRadius variation depth
   /-- The retained leaf variation is strictly below both original clearance and movement bounds. -/ leafSmall :
     leafVariation < min clearanceFloor movementBudget
 
@@ -131,7 +129,7 @@ def build (segment : Geometry.ClearPath.ClearSegment polynomial ambient start fi
     PreparedTraceBudget segment left right := by
   let clearance := PreparedTraceClearance.build segment
   let lower : Fraction.Rational := max (min 1 (segment.clearanceBound / 4))
-    (min 1 (clearance.cover.coordinateFloor / 2))
+    (clearance.cover.coordinateFloor / 2)
   have lowerPositive : 0 < lower := (Fraction.Order.Basic.lt_min (by decide)
     (Fraction.Order.Field.div_pos_direct segment.clearanceBound_positive (by decide))).trans_le
       (Fraction.Order.Basic.le_max_left _ _)
@@ -164,7 +162,7 @@ def build (segment : Geometry.ClearPath.ClearSegment polynomial ambient start fi
       variation := variation
       variation_eq := rfl
       depth := depth
-      leafVariation := Geometric.Basic.quarterRadius variation depth
+      leafVariation := quarterRadius variation depth
       leafVariation_eq := rfl
       leafSmall := Geometric.Search.firstQuarterBelow_accurate variation
         (ClearSheetContinuation.variationBound_nonneg segment _ _) 0 target
@@ -175,7 +173,7 @@ open Purelib.Data.Rat in
 open Purelib.Riemann.RootContinuation in
 /-- Every sample of an original root owner along the retained segment satisfies the cached trace lower bound.
 
-The original segment and cached coordinate clearances supply the two capped lower bounds. The same owner reading
+The original segment and cached coordinate clearances supply the two lower bounds. The same owner reading
 satisfies both through its retained square-root certificate and the exact polynomial evaluation along the segment. -/
 theorem root_lower (budget : PreparedTraceBudget segment left right)
     (parameter : Fraction.Rational) (inside : 0 ≤ parameter ∧ parameter ≤ 1)
@@ -195,7 +193,6 @@ theorem root_lower (budget : PreparedTraceBudget segment left right)
     exact Fraction.Order.Basic.le_min (Fraction.Order.Basic.min_le_left _ _) ((Fraction.Order.Basic.min_le_right _
       _).trans quarterLower)
   · apply le_trans _ (Fraction.Order.Basic.le_max_right _ _)
-    apply (Fraction.Order.Basic.min_le_right _ _).trans
     apply (Fraction.Order.Field.div_le_iff_pos (by decide : (0 : Fraction.Rational) < 2)).mpr
     rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide : (2 : Fraction.Rational) ≠ 0)]
     exact budget.clearance.coordinate_le parameter inside
@@ -263,7 +260,7 @@ supplied bounds. -/
 theorem dyadicRequests_fit_of_variation (budget : PreparedTraceBudget segment left right)
     (ordered : left.parameter ≤ right.parameter) (depth : Nat) (diameter : Fraction.Rational)
     (positive : 0 < diameter) (small : diameter ≤ budget.rootDiameter)
-    (movement : Geometric.Basic.quarterRadius budget.variation depth ≤ budget.movementBudget) :
+    (movement : quarterRadius budget.variation depth ≤ budget.movementBudget) :
     budget.RequestsFit left
       (PreparedSheetContinuation.Subdivision.dyadicRequests depth left right diameter positive) := by
   rw [budget.variation_eq] at movement

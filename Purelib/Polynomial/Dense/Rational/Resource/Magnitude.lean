@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Resource.List
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Resource
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Algebra.Field.Resource.Magnitude
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

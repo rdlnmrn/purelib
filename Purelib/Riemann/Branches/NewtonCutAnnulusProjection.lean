@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Riemann.Meshes.GridLiftedFaceSelection
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 
@@ -33,12 +32,10 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
-import Purelib.Data.Gaussian.Field
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Mathlib.Data.Nat.Basic
-import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Subtraction
 
@@ -120,7 +117,7 @@ The natural index subtraction recovers the unchanged tail position, preserving
 the predicate and the retained face list. -/
 private theorem faceMask_four {Face : Type} (keep : Face → Bool) (face : Face) (faces : List Face) (index : Nat) :
     faceMask keep (face :: faces) (index + 4) = faceMask keep faces index := by
-  rw [faceMask, if_neg (by omega), Subtraction.add_sub_cancel_right]
+  rw [faceMask, ite_eq_right (by omega), Subtraction.add_sub_cancel_right]
 
 /-- At a valid triangle position, the repeated mask reads its face index divided by four.
 
@@ -131,14 +128,14 @@ private theorem faceMask_get {Face : Type} (keep : Face → Bool) : ∀ (faces :
   | [], _, inside => (Nat.not_lt_zero _ inside).elim
   | face :: faces, index, inside => by
       by_cases first : index < 4
-      · rw [faceMask, if_pos first]
+      · rw [faceMask, ite_eq_left first]
         simp only [show index / 4 = 0 by omega, List.getElem_cons_zero, -eq_self]
         rfl
       · have next : (index - 4) / 4 < faces.length := by
           change index / 4 < faces.length + 1 at inside
           have := Nat.le_of_not_gt first
           omega
-        rw [faceMask, if_neg first, faceMask_get keep faces (index - 4) next]
+        rw [faceMask, ite_eq_right first, faceMask_get keep faces (index - 4) next]
         simp only [show index / 4 = (index - 4) / 4 + 1 by omega, List.getElem_cons_succ, -eq_self]
         rfl
 
@@ -188,7 +185,7 @@ private theorem select_weighted (keep : RegularFace bank → Bool) (value : Orie
       · have selected := congrArg
           (fun result : Selection vertices edges keep (face :: faces) => sumValues value
             result.selected.triangles)
-          (show select keep (.cons zero one tail) = _ from dif_pos kept)
+          (show select keep (.cons zero one tail) = _ from dite_eq_left kept)
         rw [selected]
         change _ = sumFin (fun index : Fin (tail.triangles.length + 4) =>
           if faceMask keep (face :: faces) index.val then value (triangles (.cons zero one tail))[index.val] else 0)
@@ -197,13 +194,13 @@ private theorem select_weighted (keep : RegularFace bank → Bool) (value : Orie
           ((if keep face then value zero.quad.secondTriangle else 0) +
           ((if keep face then value one.quad.firstTriangle else 0) +
           ((if keep face then value one.quad.secondTriangle else 0) + _)))
-        rw [if_pos kept, if_pos kept, if_pos kept, if_pos kept]
+        rw [ite_eq_left kept, ite_eq_left kept, ite_eq_left kept, ite_eq_left kept]
         exact congrArg (fun remaining => value zero.quad.firstTriangle + (value zero.quad.secondTriangle +
           (value one.quad.firstTriangle + (value one.quad.secondTriangle + remaining)))) (rest.trans shifted.symm)
       · have selected := congrArg
           (fun result : Selection vertices edges keep (face :: faces) => sumValues value
             result.selected.triangles)
-          (show select keep (.cons zero one tail) = _ from dif_neg kept)
+          (show select keep (.cons zero one tail) = _ from dite_eq_right kept)
         rw [selected]
         change _ = sumFin (fun index : Fin (tail.triangles.length + 4) =>
           if faceMask keep (face :: faces) index.val then value (triangles (.cons zero one tail))[index.val] else 0)
@@ -212,7 +209,7 @@ private theorem select_weighted (keep : RegularFace bank → Bool) (value : Orie
           ((if keep face then value zero.quad.secondTriangle else 0) +
           ((if keep face then value one.quad.firstTriangle else 0) +
           ((if keep face then value one.quad.secondTriangle else 0) + _)))
-        rw [if_neg kept, if_neg kept, if_neg kept, if_neg kept,
+        rw [ite_eq_right kept, ite_eq_right kept, ite_eq_right kept, ite_eq_right kept,
           Basic.zero_add, Basic.zero_add, Basic.zero_add, Basic.zero_add]
         exact rest.trans shifted.symm
 

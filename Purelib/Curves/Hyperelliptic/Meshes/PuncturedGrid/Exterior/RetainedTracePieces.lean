@@ -34,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -154,17 +153,25 @@ theorem first_along (mesh : ObservationMesh cuts box) (side : GridSide)
         side))[i.val]'i.isLt).lower := by
   cases side with
   | bottom =>
-    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).first.re = _; rw
-      [(RectangularPerimeterTraces.bottomSelfSide mesh).first_eq]; rfl
+    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).first.re = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.bottomSelfSide mesh).first_eq]
+    rfl
   | top =>
-    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).first.re = _; rw
-      [(RectangularPerimeterTraces.topSelfSide mesh).first_eq]; rfl
+    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).first.re = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.topSelfSide mesh).first_eq]
+    rfl
   | left =>
-    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).first.im = _; rw
-      [(RectangularPerimeterTraces.leftSelfSide mesh).first_eq]; rfl
+    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).first.im = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.leftSelfSide mesh).first_eq]
+    rfl
   | right =>
-    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).first.im = _; rw
-      [(RectangularPerimeterTraces.rightSelfSide mesh).first_eq]; rfl
+    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).first.im = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.rightSelfSide mesh).first_eq]
+    rfl
 
 /-- The selected original segment ends at its retained axis interval's upper coordinate. -/
 theorem last_along (mesh : ObservationMesh cuts box) (side : GridSide)
@@ -180,17 +187,25 @@ theorem last_along (mesh : ObservationMesh cuts box) (side : GridSide)
         side))[i.val]'i.isLt).upper := by
   cases side with
   | bottom =>
-    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).last.re = _; rw
-      [(RectangularPerimeterTraces.bottomSelfSide mesh).last_eq]; rfl
+    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).last.re = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.bottomSelfSide mesh).last_eq]
+    rfl
   | top =>
-    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).last.re = _; rw
-      [(RectangularPerimeterTraces.topSelfSide mesh).last_eq]; rfl
+    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).last.re = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.topSelfSide mesh).last_eq]
+    rfl
   | left =>
-    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).last.im = _; rw
-      [(RectangularPerimeterTraces.leftSelfSide mesh).last_eq]; rfl
+    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).last.im = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.leftSelfSide mesh).last_eq]
+    rfl
   | right =>
-    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).last.im = _; rw
-      [(RectangularPerimeterTraces.rightSelfSide mesh).last_eq]; rfl
+    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).last.im = _
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.rightSelfSide mesh).last_eq]
+    rfl
 
 /-- The selected original segment starts at the retained side's fixed transverse coordinate. -/
 theorem first_across (mesh : ObservationMesh cuts box) (side : GridSide)
@@ -204,17 +219,25 @@ theorem first_across (mesh : ObservationMesh cuts box) (side : GridSide)
       box side := by
   cases side with
   | bottom =>
-    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).first.im = box.yLower; rw
-      [(RectangularPerimeterTraces.bottomSelfSide mesh).first_eq]; exact mesh.y_first
+    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).first.im = box.yLower
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.bottomSelfSide mesh).first_eq]
+    exact mesh.y_first
   | top =>
-    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).first.im = box.yUpper; rw
-      [(RectangularPerimeterTraces.topSelfSide mesh).first_eq]; exact mesh.y_last
+    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).first.im = box.yUpper
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.topSelfSide mesh).first_eq]
+    exact mesh.y_last
   | left =>
-    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).first.re = box.xLower; rw
-      [(RectangularPerimeterTraces.leftSelfSide mesh).first_eq]; exact mesh.x_first
+    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).first.re = box.xLower
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.leftSelfSide mesh).first_eq]
+    exact mesh.x_first
   | right =>
-    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).first.re = box.xUpper; rw
-      [(RectangularPerimeterTraces.rightSelfSide mesh).first_eq]; exact mesh.x_last
+    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).first.re = box.xUpper
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.rightSelfSide mesh).first_eq]
+    exact mesh.x_last
 
 /-- The selected original segment ends at the retained side's fixed transverse coordinate. -/
 theorem last_across (mesh : ObservationMesh cuts box) (side : GridSide)
@@ -228,17 +251,25 @@ theorem last_across (mesh : ObservationMesh cuts box) (side : GridSide)
       side := by
   cases side with
   | bottom =>
-    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).last.im = box.yLower; rw
-      [(RectangularPerimeterTraces.bottomSelfSide mesh).last_eq]; exact mesh.y_first
+    change ((RectangularPerimeterTraces.bottomSelfSide mesh).pieces i).last.im = box.yLower
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.bottomSelfSide mesh).last_eq]
+    exact mesh.y_first
   | top =>
-    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).last.im = box.yUpper; rw
-      [(RectangularPerimeterTraces.topSelfSide mesh).last_eq]; exact mesh.y_last
+    change ((RectangularPerimeterTraces.topSelfSide mesh).pieces i).last.im = box.yUpper
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.topSelfSide mesh).last_eq]
+    exact mesh.y_last
   | left =>
-    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).last.re = box.xLower; rw
-      [(RectangularPerimeterTraces.leftSelfSide mesh).last_eq]; exact mesh.x_first
+    change ((RectangularPerimeterTraces.leftSelfSide mesh).pieces i).last.re = box.xLower
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.leftSelfSide mesh).last_eq]
+    exact mesh.x_first
   | right =>
-    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).last.re = box.xUpper; rw
-      [(RectangularPerimeterTraces.rightSelfSide mesh).last_eq]; exact mesh.x_last
+    change ((RectangularPerimeterTraces.rightSelfSide mesh).pieces i).last.re = box.xUpper
+    rewrite (config := {transparency := .default})
+      [(RectangularPerimeterTraces.rightSelfSide mesh).last_eq]
+    exact mesh.x_last
 
 /-- The selected cached segment retains the original unit dyadic parameter list at the mesh depth. -/
 theorem parameters_eq {mesh : ObservationMesh cuts box} (traces :
@@ -250,18 +281,22 @@ theorem parameters_eq {mesh : ObservationMesh cuts box} (traces :
       i).parameters vertex = DyadicTrace.indexed 0
       (DyadicTrace.tail mesh.depth 0 1) vertex := by
   cases side with
-  | bottom => dsimp only
-    [RetainedPerimeterPiece.trace, -eq_self,
-    -iff_self]; rw [traces.bottom.segments_eq]; exact Data.Vector.Basic.vectorOfFn_apply _ _
-  | top => dsimp only
-    [RetainedPerimeterPiece.trace, -eq_self,
-    -iff_self]; rw [traces.top.segments_eq]; exact Data.Vector.Basic.vectorOfFn_apply _ _
-  | left => dsimp only
-    [RetainedPerimeterPiece.trace, -eq_self,
-    -iff_self]; rw [traces.left.segments_eq]; exact Data.Vector.Basic.vectorOfFn_apply _ _
-  | right => dsimp only
-    [RetainedPerimeterPiece.trace, -eq_self,
-    -iff_self]; rw [traces.right.segments_eq]; exact Data.Vector.Basic.vectorOfFn_apply _ _
+  | bottom =>
+    dsimp only [RetainedPerimeterPiece.trace, -eq_self, -iff_self]
+    rewrite (config := {transparency := .default}) [traces.bottom.segments_eq]
+    exact Data.Vector.Basic.vectorOfFn_apply _ _
+  | top =>
+    dsimp only [RetainedPerimeterPiece.trace, -eq_self, -iff_self]
+    rewrite (config := {transparency := .default}) [traces.top.segments_eq]
+    exact Data.Vector.Basic.vectorOfFn_apply _ _
+  | left =>
+    dsimp only [RetainedPerimeterPiece.trace, -eq_self, -iff_self]
+    rewrite (config := {transparency := .default}) [traces.left.segments_eq]
+    exact Data.Vector.Basic.vectorOfFn_apply _ _
+  | right =>
+    dsimp only [RetainedPerimeterPiece.trace, -eq_self, -iff_self]
+    rewrite (config := {transparency := .default}) [traces.right.segments_eq]
+    exact Data.Vector.Basic.vectorOfFn_apply _ _
 
 /-- Every original cached perimeter trace step is nondecreasing in its retained parameter. -/
 theorem increasing {mesh : ObservationMesh cuts box} (traces :
@@ -322,8 +357,8 @@ theorem sourceAcross_side (occurrence : SurfaceOccurrence regular domains differ
     simp only [SurfaceOccurrence.sourceVertical, SurfaceOccurrence.sideEndpoints, side, backward,
       RetainedPerimeterPiece.across,
         RectangleEdge.coordinates, GridSide.kind,
-      Bool.not_false, Bool.not_true, SourceIntervals.axisCoordinate, if_neg (show (false : Bool) ≠ true from
-        Bool.noConfusion), if_pos (show (true : Bool) = true from rfl), -eq_self, -iff_self] <;> rfl
+      Bool.not_false, Bool.not_true, SourceIntervals.axisCoordinate, ite_eq_right (show (false : Bool) ≠ true from
+        Bool.noConfusion), ite_eq_left (show (true : Bool) = true from rfl), -eq_self, -iff_self] <;> rfl
 
 end SurfacePreparation.ClosedBoundaryComparison
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedTracePieces.LiftedPuncturedGrid.ExteriorProgram

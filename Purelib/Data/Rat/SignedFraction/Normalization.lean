@@ -6,9 +6,6 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Basic
 public import Purelib.Data.Rat.SignedFraction.Basic
 
-import Mathlib.Order.Basic
-import Mathlib.Order.Lattice
-
 open Purelib.Data
 
 open Purelib.Data.Rat
@@ -129,21 +126,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized rational arithmetic
-
-This module retains the reduction-aware size and step accounting API.  The
-underlying semantic type is now itself the canonical reduced record, so
-`value` and `ofRational` no longer erase to or select from a quotient.
-
-Addition first removes the gcd shared by the two denominators.  Multiplication
-cross-cancels numerator/denominator pairs before forming either product.
-Inversion swaps the already coprime components.  Multiplication is reduced
-by cross-cancellation alone; addition's remaining gcd uses only the shared
-denominator factor.  Reducedness certificates are retained as erased proofs,
-not reconstructed by a redundant final gcd.
--/
 
 namespace Purelib.Data.Rat.SignedFraction.Normalization
 

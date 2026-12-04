@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.GroupWithZero.NeZero
 
 open Purelib.Data
@@ -14,7 +13,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Affine substitution of the Gaussian coordinate polynomial

@@ -13,10 +13,8 @@ import Purelib.Riemann.Paths.RectangularSegmentSplitting
 public import Purelib.Riemann.Paths.RectangularVerticalTraceLengths
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
-import Purelib.Riemann.Integration.RectangularPerimeterLengths
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions

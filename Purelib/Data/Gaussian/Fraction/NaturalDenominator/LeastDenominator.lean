@@ -5,8 +5,6 @@ public import Purelib.Data.Nat.LCM
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Constants
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Data.Gaussian.Basic
 
 open Purelib.Data.Nat
@@ -57,18 +55,6 @@ end
 section
 public section
 
-/-!
-# Sharpness witnesses for the denominator-height obstruction
-
-For every positive coefficient scale `S`, positive common denominator `D`,
-and degree `d`, the displayed monomial `(1/S) Z^d` evaluated at `1/D`
-attains equality in the lower residual bound.  Thus the unit constant and the
-exponents of both `S²` and `H^d` cannot be uniformly improved using only
-these displayed parameters.
--/
-
-section
-
 namespace Purelib.Data.Gaussian.Fraction.NaturalDenominator.LeastDenominator
 open Purelib.Data.Gaussian.Fraction.NaturalDenominator in
 /-- The canonical zero Gaussian value has common coordinate denominator one. -/
@@ -81,7 +67,5 @@ theorem coefficientDenominator_zero :
   rw [Constants.representative_zero]
   exact LCM.lcm_one_right 1
 end Purelib.Data.Gaussian.Fraction.NaturalDenominator.LeastDenominator
-
-end
 
 end

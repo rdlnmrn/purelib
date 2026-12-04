@@ -73,8 +73,8 @@ public theorem eventIndex2_eq_of_stable
       unfold eventIndex2
       repeat first
         | rewrite [leftEndpointIndex2]
-        | rewrite [if_pos qZero]
-        | rewrite [if_neg q'Zero]
+        | rewrite [ite_eq_left qZero]
+        | rewrite [ite_eq_right q'Zero]
       ring1
   · by_cases q'Zero : Q' = zero
     · have p'Nonzero : P' ≠ zero := second.1.resolve_right (fun h => h q'Zero)
@@ -86,14 +86,14 @@ public theorem eventIndex2_eq_of_stable
       unfold eventIndex2
       repeat first
         | rewrite [leftEndpointIndex2]
-        | rewrite [if_neg qZero]
-        | rewrite [if_pos q'Zero]
+        | rewrite [ite_eq_right qZero]
+        | rewrite [ite_eq_left q'Zero]
       ring1
     · unfold eventIndex2
       repeat first
         | rewrite [leftEndpointIndex2]
-        | rewrite [if_neg qZero]
-        | rewrite [if_neg q'Zero]
+        | rewrite [ite_eq_right qZero]
+        | rewrite [ite_eq_right q'Zero]
       ring1
 
 /-- A formal zero denominator and stable nonzero numerator represent exactly the change

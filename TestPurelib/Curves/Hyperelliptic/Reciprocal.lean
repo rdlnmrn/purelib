@@ -3,7 +3,6 @@ module
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootOwners
 import Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne
 import Purelib.Riemann.Periods.PeriodCurves
-import Purelib.Data.Rat.Fraction.Cast
 
 namespace TestPurelib.Curves.Hyperelliptic.Reciprocal
 

@@ -39,7 +39,7 @@ theorem rootName_zero_eq_cached (edge : PreparedEdge curve differential) :
       (PreparedSheetContinuation.samePointSmall source)
       (PreparedSheetContinuation.transportReserve edge.segment edge.left edge.request) = source := by
     unfold ExactQuadraticOwnerClearance.reservedTransport
-    exact dif_pos rfl
+    exact dite_eq_left rfl
   have same := congrArg (fun owner => ownerRootName owner.parameterNonzero owner) fixed
   exact same.trans (congrArg (fun owner => ownerRootName owner.parameterNonzero owner)
     edge.cached.preparedOwner_eq).symm

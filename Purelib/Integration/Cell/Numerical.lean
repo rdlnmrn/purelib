@@ -1,7 +1,7 @@
 module
 public import Purelib.Integration.Cell.Source
 public import Purelib.Integration.Partition.Length
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Approximation.Bound.Process
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -130,7 +130,7 @@ theorem observeWith_eq (source : Fraction.Rational → BoundProcess)
 theorem previousAt_point {source : Fraction.Rational → BoundProcess} (retained : NumericalPoint source) :
     retained.previousAt retained.point = retained.state := by
   unfold previousAt
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- The actual cached point reading meets its own original width request. -/
 theorem reading_width_lt {source : Fraction.Rational → BoundProcess} (retained : NumericalPoint source) :
@@ -262,7 +262,7 @@ theorem selectSaved_reuse {source : Fraction.Rational → BoundProcess} (retaine
     (accurate : retained.reading.width < request.tolerance) :
     selectSaved retained point request = .reuse retained same accurate := by
   unfold selectSaved
-  rw [dif_pos same, dif_pos accurate]
+  rw [dite_eq_left same, dite_eq_left accurate]
 
 /-- A matching point with an insufficient reading selects its exact retained predecessor. -/
 theorem selectSaved_request {source : Fraction.Rational → BoundProcess} (retained : NumericalPoint source)
@@ -270,14 +270,14 @@ theorem selectSaved_request {source : Fraction.Rational → BoundProcess} (retai
     (inaccurate : ¬ retained.reading.width < request.tolerance) :
     selectSaved retained point request = .request (retained.previousAt point) := by
   unfold selectSaved
-  rw [dif_pos same, dif_neg inaccurate]
+  rw [dite_eq_left same, dite_eq_right inaccurate]
 
 /-- A changed rational tag selects the initial state of that tag's original point process. -/
 theorem selectSaved_new_tag {source : Fraction.Rational → BoundProcess} (retained : NumericalPoint source)
     (point : Fraction.Rational) (request : AccuracyRequest) (different : point ≠ retained.point) :
     selectSaved retained point request = .request (source point).initial := by
   unfold selectSaved previousAt
-  rw [dif_neg different, dif_neg different]
+  rw [dite_eq_right different, dite_eq_right different]
 
 /-- Select a sufficient saved or newly requested point observation at the supplied rational tag.
 
@@ -433,7 +433,7 @@ theorem findSufficient_head {source : Fraction.Rational → BoundProcess}
   change (if same : retained.point = point then
     if accurate : retained.reading.width < request.tolerance then some ⟨retained, same, accurate⟩
     else findSufficient remaining point request else findSufficient remaining point request) = _
-  rw [dif_pos same, dif_pos accurate]
+  rw [dite_eq_left same, dite_eq_left accurate]
 
 /-- A matching first point is selected for continuation when no sufficient point was found. -/
 theorem findTag_head {source : Fraction.Rational → BoundProcess}
@@ -441,7 +441,7 @@ theorem findTag_head {source : Fraction.Rational → BoundProcess}
     (point : Fraction.Rational) (same : retained.point = point) :
     findTag (retained :: remaining) point = some ⟨retained, same⟩ := by
   change (if same : retained.point = point then some ⟨retained, same⟩ else findTag remaining point) = _
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 /-- Select the first sufficient saved point, or the first saved point at the original tag. -/
 @[expose] def bankCandidate {source : Fraction.Rational → BoundProcess} (cached : List (NumericalPoint source))

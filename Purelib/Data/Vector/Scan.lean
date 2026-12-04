@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.Vector.Basic
 import Purelib.Data.Fin
-meta import Mathlib.Tactic.Linter.Lint
 meta import Mathlib.Tactic.TypeStar
 
 public section

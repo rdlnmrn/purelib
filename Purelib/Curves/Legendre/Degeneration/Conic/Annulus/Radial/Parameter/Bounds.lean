@@ -7,7 +7,6 @@ import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Sum
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Tactic.Ring
 
 /-! # Original fixed-point parameter windows and uniform root bounds

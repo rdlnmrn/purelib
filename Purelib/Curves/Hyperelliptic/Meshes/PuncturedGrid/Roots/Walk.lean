@@ -1,8 +1,6 @@
 module
 public import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
@@ -15,11 +13,9 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Riemann.Meshes.PuncturedGridBoundary
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Curves.Hyperelliptic.Branches
 

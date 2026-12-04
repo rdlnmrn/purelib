@@ -5,8 +5,6 @@ public import Purelib.Computation.Machine.Numerical.Cached
 import Purelib.Computation.Machine.Numerical.Simulation
 import Purelib.Computation.Query.Path
 import Purelib.Data.List.GetD
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
 
 /-!
 # Cached source execution for first-order numerical observers
@@ -105,7 +103,7 @@ def answer {process : Gaussian.Process} {initial : process.State} {state : Obser
                 (congrArg₂ List.append context.pastEq (congrArg (fun entry => [entry]) exchangeEq)) }
           replyEq := result.occurrence.answerEq.symm.trans
             (congrArg (Observation.Source.answer process initial) questionEq) }
-  | recall index entry =>
+  | «recall» index entry =>
       have projected :
           (Data.List.getElem? context.recording.occurrences index).map Observation.Source.Occurrence.exchange =
             some entry := by

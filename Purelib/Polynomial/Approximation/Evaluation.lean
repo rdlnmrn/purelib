@@ -1,13 +1,8 @@
 module
-import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 public import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic

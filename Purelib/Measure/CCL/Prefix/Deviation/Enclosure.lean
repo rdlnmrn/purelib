@@ -10,11 +10,9 @@ import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.CCL.Prefix.Enclosure
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.Function.Rat.Distance
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Distribution.Expectation

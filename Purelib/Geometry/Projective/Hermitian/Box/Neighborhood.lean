@@ -113,9 +113,9 @@ def signNeighborhoodOfSample {forms : List HermitianForm} {outer : Rational.Box}
     rcases List.Map.mem_map.mp member with ⟨form, formMember, equal⟩
     rewrite [← equal]
     by_cases zero : form.IsZero
-    · rewrite [guardedSignDistanceSq, if_pos zero]
+    · rewrite [guardedSignDistanceSq, ite_eq_left zero]
       decide
-    · rewrite [guardedSignDistanceSq, if_neg zero]
+    · rewrite [guardedSignDistanceSq, ite_eq_right zero]
       exact signDistanceSq_pos form outer sample.point (sample.regular form formMember zero)
   let distanceSq := Rat.List.Minimum.positiveMinimum clearances
   have distancePositive : 0 < distanceSq := Rat.List.Minimum.positiveMinimum_pos clearances allPositive
@@ -139,7 +139,7 @@ def signNeighborhoodOfSample {forms : List HermitianForm} {outer : Rational.Box}
   have clearanceMember : guardedSignDistanceSq form outer sample.point ∈ clearances :=
     List.Map.mem_map_of_mem (f := fun retained => guardedSignDistanceSq retained outer sample.point) member
   have payment := Rat.List.Minimum.positiveMinimum_le_of_mem clearanceMember
-  rewrite [guardedSignDistanceSq, if_neg nonzero] at payment
+  rewrite [guardedSignDistanceSq, ite_eq_right nonzero] at payment
   have diagonal : box.diagonalSq < 4 * signDistanceSq form outer sample.point :=
     (Neighborhood.innerBox_diagonalSq_lt sample.inside distancePositive).trans_le
       (Arithmetic.mul_le_mul_of_nonneg_left_direct payment (by decide))

@@ -1,6 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 
@@ -23,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -94,10 +94,10 @@ private theorem side_sum (hole : Fin base.faces.holes.length) (side : GridSide)
     unfold HoleComponentCorrection.holeSideValue
     by_cases same : p = position
     · subst p
-      rw [if_pos matching, if_pos rfl]
+      rw [ite_eq_left matching, ite_eq_left rfl]
     · have absent : ¬ side.Matches base.faces.regulars[p.val].cell.box base.faces.holes[hole.val].cell.box :=
         fun found => same (HoleSideSelection.hole_side_unique hole p position found matching)
-      rw [if_neg absent, if_neg same]
+      rw [ite_eq_right absent, ite_eq_right same]
   rw [FiniteSum.Fin.sumFin_congr equal]
   exact FiniteSum.Fin.sumFin_ite_eq position values
 
@@ -116,6 +116,11 @@ def fourSideHoleCorrection (perimeters : Matched.FacePerimeters (request := requ
   FiniteSum.Fin.sumFin (fun sheet => TriangleReadings.bilinearArea left right (lifted.mesh.triangleIndex
     adjacent.left.position sheet false) +
     TriangleReadings.bilinearArea left right (lifted.mesh.triangleIndex adjacent.bottom.position sheet true))
+
+section
+
+-- Keep scalar fast paths folded while comparing the retained four-side sum.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
 
 /-- The original full hole correction equals its four retained adjacent-face readback. -/
 theorem holeCorrection_eq_fourSides (perimeters : Matched.FacePerimeters (request := request) cache.normalize i
@@ -143,5 +148,7 @@ theorem holeCorrection_eq_fourSides (perimeters : Matched.FacePerimeters (reques
     adjacent.left.matching.reverse,
     HoleFourSideCorrection.side_sum hole .top adjacent.bottom.position _
       adjacent.bottom.matching.reverse]
+
+end
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleFourSideCorrection

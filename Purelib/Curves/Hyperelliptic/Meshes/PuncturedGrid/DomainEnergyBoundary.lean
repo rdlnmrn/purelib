@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rectangle.Partition.PreparedPartitionBoundary
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Topology.PreparedSurfaceCoercivity

@@ -1,12 +1,11 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.OfFn.Basic
-public import Purelib.Approximation.Rational.Grid.Interior
+public import Purelib.Data.Rat.Grid.Interior
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Nonzero.Search.List
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -24,9 +23,9 @@ the first nonzero evaluation with its original finite index and bounds.
 open Purelib
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.Approximation.Rational
 open Purelib.Data.List
 open Purelib.Polynomial.Dense.Rational.Nonzero
+open Purelib.Polynomial.Dense.Rational
 
 namespace Purelib.Polynomial.Dense.Rational.Nonzero.Search.Interval
 
@@ -40,7 +39,7 @@ exact finite-list exhaustion and every actual candidate evaluation.
 @[expose] public def interiorSearch (p : Dense.Rational.Basic.CoordinatePolynomial) (a b : Fraction.Rational)
     (degreeBound : Nat) : Search.List.Scan p (Grid.Interior.interiorCandidates a b degreeBound) :=
   let spacing := Grid.Interior.interiorStep a b degreeBound
-  let prepared := Dense.Rational.Evaluation.prepare p.coeffs
+  let prepared := Evaluation.prepare p.coeffs
   Search.List.scanOfFn prepared
     (fun index : Fin (degreeBound + 1) => Grid.Interior.point a spacing index)
 
@@ -49,10 +48,10 @@ public theorem interiorSearch_eq (p : Dense.Rational.Basic.CoordinatePolynomial)
     (degreeBound : Nat) :
     interiorSearch p a b degreeBound =
       Search.List.scan p (Grid.Interior.interiorCandidates a b degreeBound) :=
-  (Search.List.scanOfFn_eq (Dense.Rational.Evaluation.prepare p.coeffs)
+  (Search.List.scanOfFn_eq (Evaluation.prepare p.coeffs)
     (fun index : Fin (degreeBound + 1) =>
       Grid.Interior.point a (Grid.Interior.interiorStep a b degreeBound) index)).trans
-    (Search.List.scanWithPrepared_eq (Dense.Rational.Evaluation.prepare p.coeffs)
+    (Search.List.scanWithPrepared_eq (Evaluation.prepare p.coeffs)
       (Grid.Interior.interiorCandidates a b degreeBound))
 
 /-- Select the first original interior nonroot without constructing unused rational values.
@@ -64,15 +63,32 @@ result. Its point-only consumer needs no rational normalization; requesting
 @[expose] public def interiorSearchResult (p : Dense.Rational.Basic.CoordinatePolynomial)
     (a b : Fraction.Rational) (degreeBound : Nat) : Option Fraction.Rational :=
   let spacing := Grid.Interior.interiorStep a b degreeBound
-  let prepared := Dense.Rational.Evaluation.prepare p.coeffs
+  let prepared := Evaluation.prepare p.coeffs
   Search.List.firstNonzeroOfFn prepared
     (fun index : Fin (degreeBound + 1) => Grid.Interior.point a spacing index)
+
+/-- Select the same first nonzero candidate using an already prepared coefficient table. -/
+@[expose] public def interiorSearchResultWith (p : Dense.Rational.Basic.CoordinatePolynomial)
+    (prepared : Evaluation.Prepared p.coeffs)
+    (a b : Fraction.Rational) (degreeBound : Nat) : Option Fraction.Rational :=
+  let spacing := Grid.Interior.interiorStep a b degreeBound
+  Search.List.firstNonzeroOfFn prepared
+    (fun index : Fin (degreeBound + 1) => Grid.Interior.point a spacing index)
+
+/-- Every certified table yields the original complete point selection. -/
+public theorem interiorSearchResultWith_eq (p : Dense.Rational.Basic.CoordinatePolynomial)
+    (prepared : Evaluation.Prepared p.coeffs) (a b : Fraction.Rational) (degreeBound : Nat) :
+    interiorSearchResultWith p prepared a b degreeBound = interiorSearchResult p a b degreeBound := by
+  cases prepared with
+  | mk cleared same =>
+    cases same
+    rfl
 
 /-- Projected interval selection has exactly the full scan's first result or finite exhaustion. -/
 public theorem interiorSearchResult_eq (p : Dense.Rational.Basic.CoordinatePolynomial)
     (a b : Fraction.Rational) (degreeBound : Nat) :
     interiorSearchResult p a b degreeBound = (interiorSearch p a b degreeBound).result :=
-  Search.List.firstNonzeroOfFn_eq (Dense.Rational.Evaluation.prepare p.coeffs)
+  Search.List.firstNonzeroOfFn_eq (Evaluation.prepare p.coeffs)
     (fun index : Fin (degreeBound + 1) =>
       Grid.Interior.point a (Grid.Interior.interiorStep a b degreeBound) index)
 
@@ -118,6 +134,27 @@ interval and degree bound; unused rational evaluation values are not needed.
   (interiorSearchResult p a b degreeBound).get (by
     rewrite [interiorSearchResult_eq]
     exact interiorSearch_isSome p degreeBound less nonzero degree)
+
+/-- Select the original interior point using its retained coefficient preparation. -/
+@[expose] public def interiorSearchValueWith (p : Dense.Rational.Basic.CoordinatePolynomial)
+    (prepared : Evaluation.Prepared p.coeffs) {a b : Fraction.Rational}
+    (degreeBound : Nat) (less : a < b) (nonzero : p.isZero = false)
+    (degree : p.natDegree ≤ degreeBound) : Fraction.Rational :=
+  (interiorSearchResultWith p prepared a b degreeBound).get (by
+    rewrite [interiorSearchResultWith_eq, interiorSearchResult_eq]
+    exact interiorSearch_isSome p degreeBound less nonzero degree)
+
+/-- The retained table selects exactly the original interior point. -/
+public theorem interiorSearchValueWith_eq (p : Dense.Rational.Basic.CoordinatePolynomial)
+    (prepared : Evaluation.Prepared p.coeffs) {a b : Fraction.Rational}
+    (degreeBound : Nat) (less : a < b) (nonzero : p.isZero = false)
+    (degree : p.natDegree ≤ degreeBound) :
+    interiorSearchValueWith p prepared degreeBound less nonzero degree =
+      interiorSearchValue p degreeBound less nonzero degree := by
+  cases prepared with
+  | mk cleared same =>
+    cases same
+    rfl
 
 /-- The projected selected point equals the complete scan's original successful readback. -/
 public theorem interiorSearchValue_eq_get (p : Dense.Rational.Basic.CoordinatePolynomial)

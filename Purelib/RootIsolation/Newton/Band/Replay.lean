@@ -8,7 +8,6 @@ import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.RootIsolation.Newton.Band.Build
 public import Purelib.RootIsolation.Newton.Band.Prepare
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -23,7 +22,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-! Complete the original Newton-band and winding-state constructors around
 a restored exact local extraction. No different cut or track is selected. -/

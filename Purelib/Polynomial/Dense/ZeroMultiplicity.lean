@@ -6,7 +6,6 @@ import Purelib.Data.List.Reverse
 import Purelib.Data.List.Append
 import Purelib.Data.List.Replicate
 import Purelib.Data.List.DropWhile.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # Exact zero-root multiplicity in the original dense coefficient table
@@ -92,7 +91,7 @@ public theorem shift_zeroCore {polynomial : DensePolynomial K}
     (nonzero : polynomial.isZero = false) :
     shift polynomial.zeroMultiplicity polynomial.zeroCore = polynomial.normalize := by
   apply ext
-  rewrite [shift, if_neg (fun zero =>
+  rewrite [shift, ite_eq_right (fun zero =>
     Bool.noConfusion ((zeroCore_nonzero nonzero).symm.trans zero)),
     zeroCore_normalized nonzero]
   exact zeroCore_coefficients polynomial
@@ -158,7 +157,7 @@ public theorem zeroMultiplicity_shift (polynomial : DensePolynomial K)
     (nonzero : polynomial.isZero = false) (count : Nat) :
     (shift count polynomial).zeroMultiplicity = polynomial.zeroMultiplicity + count := by
   change (TrimTrailing.trailingPart (shift count polynomial).normalize.coeffs).length = _
-  rewrite [normalize_shift, shift, if_neg (fun zero => Bool.noConfusion (nonzero.symm.trans zero))]
+  rewrite [normalize_shift, shift, ite_eq_right (fun zero => Bool.noConfusion (nonzero.symm.trans zero))]
   exact trailingPart_length_append_replicate polynomial.normalize.coeffs count
 
 /-- A coefficient table with a nonzero constant has no trailing zero coefficients. -/

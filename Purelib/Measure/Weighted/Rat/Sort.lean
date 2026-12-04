@@ -64,13 +64,13 @@ private theorem mem_insertByValue_source
       exact Or.inl (Membership.mem_singleton.mp member)
   | head :: remaining, member => by
       by_cases before : atom.item ≤ head.item
-      · rw [insertByValue, if_pos before] at member
+      · rw [insertByValue, ite_eq_left before] at member
         rcases Membership.mem_cons.mp member with equal | member
         · exact Or.inl equal
         · rcases Membership.mem_cons.mp member with equal | tail
           · exact Or.inr (Membership.mem_cons.mpr (Or.inl equal))
           · exact Or.inr (Membership.mem_cons.mpr (Or.inr tail))
-      · rw [insertByValue, if_neg before] at member
+      · rw [insertByValue, ite_eq_right before] at member
         rcases Membership.mem_cons.mp member with equal | tail
         · exact Or.inr (Membership.mem_cons.mpr (Or.inl equal))
         · rcases mem_insertByValue_source atom candidate tail with
@@ -116,14 +116,14 @@ private theorem insertByValue_sorted
   | head :: remaining, sorted => by
       rcases sorted with ⟨headLower, tailSorted⟩
       by_cases before : atom.item ≤ head.item
-      · rw [insertByValue, if_pos before]
+      · rw [insertByValue, ite_eq_left before]
         refine ⟨?_, ⟨headLower, tailSorted⟩⟩
         intro candidate member
         rcases Membership.mem_cons.mp member with equal | tail
         · rw [equal]
           exact before
         · exact before.trans (headLower candidate tail)
-      · rw [insertByValue, if_neg before]
+      · rw [insertByValue, ite_eq_right before]
         refine ⟨?_, insertByValue_sorted atom tailSorted⟩
         apply lowerBound_insertByValue head.item atom
         · exact (Fraction.Order.Arithmetic.lt_of_not_ge_direct before).le
@@ -145,8 +145,8 @@ private theorem insertByValue_eventWeight
   | [] => rfl
   | head :: remaining => by
       by_cases before : atom.item ≤ head.item
-      · rw [insertByValue, if_pos before]
-      · rw [insertByValue, if_neg before]
+      · rw [insertByValue, ite_eq_left before]
+      · rw [insertByValue, ite_eq_right before]
         simp only [-eq_self, -iff_self, eventWeight, insertByValue_eventWeight]
         ring1
 
@@ -159,8 +159,8 @@ private theorem insertByValue_totalWeight
   | [] => rfl
   | head :: remaining => by
       by_cases before : atom.item ≤ head.item
-      · rw [insertByValue, if_pos before]
-      · rw [insertByValue, if_neg before]
+      · rw [insertByValue, ite_eq_left before]
+      · rw [insertByValue, ite_eq_right before]
         simp only [-eq_self, -iff_self, totalWeight, insertByValue_totalWeight]
         ring1
 

@@ -9,7 +9,6 @@ import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Basic
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Distance.Power
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic

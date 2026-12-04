@@ -6,7 +6,6 @@ public import Purelib.Geometry.Plane.Point.Finite.Grid
 import Purelib.Geometry.Plane.Point.Quadrance
 public import Purelib.Algebra.Field.Finite.Eleven
 public import Purelib.Algebra.Field.Finite.Thirteen
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 section

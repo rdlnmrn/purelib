@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
-import Purelib.Curves.Hyperelliptic.Branches.Cuts
+import Purelib.Data.Nat.Multiplication
 import Purelib.Riemann.Branches.ClearSheetContinuation
 
 public import Purelib.Riemann.Branches.PreparedSheetContinuation
@@ -53,7 +53,8 @@ abbrev Cursor := List Frame
 /-- Count the pending target endpoints by summing two to each retained frame depth. -/
 @[expose] def count : Cursor → Nat
   | [] => 0
-  | frame :: rest => 2 ^ frame.depth + DyadicRequestCursor.count rest
+  | frame :: rest => Data.Nat.Multiplication.twoPow frame.depth +
+    DyadicRequestCursor.count rest
 
 /-- Read the exact pending cursor endpoints as continuation requests at the supplied positive root diameter. -/
 @[expose] def requests (diameter : Coordinate) (positive : 0 < diameter) (cursor :
@@ -70,7 +71,8 @@ theorem requests_length (diameter : Coordinate) (positive : 0 < diameter) (curso
   | nil => rfl
   | cons frame rest ih =>
       simp only [endpoints, Data.List.Append.length_append,
-        dyadicTargets_length, DyadicRequestCursor.count, ih, -eq_self]
+        dyadicTargets_length, DyadicRequestCursor.count,
+        Data.Nat.Multiplication.twoPow_eq, ih, -eq_self]
       rfl
 
 set_option genInjectivity false in
@@ -86,6 +88,17 @@ structure Head (diameter : Coordinate) (positive : 0 < diameter) (cursor :
 
 constructive_injectivity Head
 
+/-- Splitting the first frame at its own midpoint preserves the exact ordered pending request list. -/
+theorem requests_splitFirst (diameter : Coordinate) (positive : 0 < diameter)
+    (depth : Nat) (left right : Endpoint) (rest : Cursor) :
+    let middle : Endpoint := ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+    requests diameter positive (⟨depth + 1, left, right⟩ :: rest) =
+      requests diameter positive (⟨depth, left, middle⟩ :: ⟨depth, middle, right⟩ :: rest) := by
+  let middle : Endpoint := ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+  exact congrArg (requestsAtDiameter diameter positive)
+    (Data.List.Append.append_assoc (dyadicTargets depth left middle)
+      (dyadicTargets depth middle right) (endpoints rest))
+
 /-- Descend the first retained dyadic frame to expose its next request while retaining the remaining frames.
 
 Each subdivision preserves the exact endpoint witnesses and requested diameter; the returned decomposition links this
@@ -99,12 +112,9 @@ head and remaining cursor to the original request stream. -/
         midpoint_inside left.inside right.inside⟩
       let head := DyadicRequestCursor.expose diameter positive depth left middle
         (⟨depth, middle, right⟩ :: rest)
-      ⟨head.request, head.remaining, by
-        change requestsAtDiameter diameter positive
-          ((dyadicTargets depth left middle ++ dyadicTargets depth middle right) ++
-            endpoints rest) = _
-        rw [Data.List.Append.append_assoc]
-        exact head.equation⟩
+      ⟨head.request, head.remaining,
+        (requests_splitFirst diameter positive depth left right rest).trans head.equation⟩
+termination_by structural depth _ _ _ => depth
 
 /-- The remaining cursor count plus its removed head equals the original count.
 
@@ -177,8 +187,6 @@ namespace Purelib.Integration.Path.Dyadic.DyadicRequestCursor
 
 open Purelib.Riemann.Branches
 open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint StepRequest)
-open Purelib.Curves.Hyperelliptic.Branches.Cuts
-  (connectorAt_start_eval_ne_zero connectorAt_finish_eval_ne_zero)
 
 /-- Descend the original leftmost subdivision branch to its first target endpoint. -/
 @[expose] def firstDyadicEndpoint : Nat → Endpoint → Endpoint → Endpoint
@@ -199,8 +207,8 @@ theorem firstDyadicEndpoint_eq (depth : Nat) (left right : Endpoint) :
 
 /-- Compute the requested initial prefix of original dyadic target endpoints without expanding the unused suffix.
 
-The recursion retains the original endpoints and subtracts the exact left-subtree size before visiting a needed right
-subtree. -/
+The recursion retains the original endpoints. The right-subtree request subtracts
+the left-subtree size, stopping the size computation once it covers the request. -/
 @[expose] def firstDyadicEndpoints : Nat → Nat → Endpoint → Endpoint → List Endpoint
   | _, 0, _, _ => []
   | 0, _ + 1, _, right => [right]
@@ -209,8 +217,8 @@ subtree. -/
         ⟨Riemann.Branches.ClearSheetContinuation.midpoint left.parameter right.parameter,
           Riemann.Branches.ClearSheetContinuation.midpoint_inside left.inside right.inside⟩
       DyadicRequestCursor.firstDyadicEndpoints depth (count + 1) left middle ++
-        DyadicRequestCursor.firstDyadicEndpoints depth (count + 1 - 2 ^ depth) middle
-          right
+        DyadicRequestCursor.firstDyadicEndpoints depth
+          (Data.Nat.Multiplication.subTwoPow (count + 1) depth) middle right
 
 /-- The directly computed original endpoint prefix equals taking that count from the canonical target list. -/
 theorem firstDyadicEndpoints_eq (depth count : Nat) (left right : Endpoint) :
@@ -229,11 +237,13 @@ theorem firstDyadicEndpoints_eq (depth count : Nat) (left right : Endpoint) :
       cases count with
       | zero => rfl
       | succ count =>
-          rw [firstDyadicEndpoints,
+          rw (config := {transparency := .default}) [firstDyadicEndpoints,
             ClearSheetContinuation.Subdivision.dyadicTargets,
             Data.List.Append.take_append_direct,
-              ClearSheetContinuation.Subdivision.dyadicTargets_length,
-            ih, ih]
+            ClearSheetContinuation.Subdivision.dyadicTargets_length,
+            Data.Nat.Multiplication.subTwoPow_eq]
+          dsimp only
+          exact congrArg₂ List.append (ih _ _ _) (ih _ _ _)
 end Purelib.Integration.Path.Dyadic.DyadicRequestCursor
 
 end

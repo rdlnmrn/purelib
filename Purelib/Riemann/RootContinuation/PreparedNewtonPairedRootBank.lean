@@ -23,7 +23,6 @@ import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore

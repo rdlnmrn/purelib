@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -37,7 +36,6 @@ import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartSources
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Mathlib.Algebra.Ring.Defs

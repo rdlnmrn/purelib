@@ -1,14 +1,16 @@
 module
 
 public import Purelib.Curves.Legendre.Paths.AxisSegment
-public import Purelib.Curves.Legendre.Periods.Jets.Connection.Euler
+public import Purelib.Curves.Legendre.Periods.Jets.Connection.Variation
 public import Purelib.Calculus.Linear.Euler.Blocks
-import Purelib.Data.Gaussian.Scale
-import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Calculus.Linear.Euler.Forward
+import Purelib.Calculus.Linear.Euler.Reverse
 import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Recurrence.Affine.Constant
+import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 /-! # Independent connection execution on whole safe Legendre axes
@@ -36,6 +38,7 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Data.Vector (zipWith)
 open Purelib.LinearAlgebra (Matrix)
+open Purelib.LinearAlgebra.Matrix (matrixOfFn matrixOfFn_apply matrix_ext)
 open Purelib.LinearAlgebra.Gaussian
 
 variable {start finish : Canonical} (segment : AxisSegment start finish)
@@ -76,20 +79,194 @@ theorem connectionMatrix_le (fraction : Rational) (nonnegative : 0 ≤ fraction)
 theorem connectionCoefficientCeiling_nonnegative : 0 ≤ safe.connectionCoefficientCeiling :=
   mul_nonneg_direct (Norm.Basic.normSq_nonneg (finish - start)) safe.connectionMatrixCeiling_nonnegative
 
+/-- A natural grid index through its final vertex gives a fraction in the closed unit interval. -/
+private theorem gridFraction_in_unit (count index : Nat) (positive : 0 < count) (before : index ≤ count) :
+    0 ≤ (index : Rational) / (count : Rational) ∧ (index : Rational) / (count : Rational) ≤ 1 := by
+  have denominator := Cast.Order.natCast_pos_direct (n := count) positive
+  exact ⟨Order.Field.div_nonneg_direct (Cast.Order.natCast_le_direct (m := 0) (n := index) (Nat.zero_le index))
+      denominator.le,
+    (Order.Field.div_le_iff_pos denominator).mpr
+      ((Cast.Order.natCast_le_direct (m := index) (n := count) before).trans_eq
+        (Field.one_mul _).symm)⟩
+
 /-- Every actual finite grid coefficient is bounded by the same precomputed whole-axis ceiling. -/
 theorem connectionCoefficients_le (count : Nat) (positive : 0 < count) (index : Nat) (before : index < count) :
     Norm.matrix (segment.connectionCoefficients count index) ≤ safe.connectionCoefficientCeiling := by
-  have denominator := Cast.Order.natCast_pos_direct (n := count) positive
-  have nonnegative : (0 : Rational) ≤ (index : Rational) / (count : Rational) :=
-    Order.Field.div_nonneg_direct (Cast.Order.natCast_le_direct (m := 0) (n := index) (Nat.zero_le index))
-      denominator.le
-  have unit : (index : Rational) / (count : Rational) ≤ 1 :=
-    (Order.Field.div_le_iff_pos denominator).mpr
-      ((Cast.Order.natCast_le_direct (m := index) (n := count) (Nat.le_of_lt before)).trans_eq
-        (Field.one_mul _).symm)
+  have unit := gridFraction_in_unit count index positive (Nat.le_of_lt before)
   exact (Connection.alongMatrix_norm _ _).trans_le
-    (mul_le_mul_of_nonneg_left_direct (safe.connectionMatrix_le _ nonnegative unit)
+    (mul_le_mul_of_nonneg_left_direct (safe.connectionMatrix_le _ unit.1 unit.2)
       (Norm.Basic.normSq_nonneg (finish - start)))
+
+/-- Compute the squared-norm variation factor for this safe axis's actual directional coefficients.
+
+The two whole-axis singular-value clearances and the fixed displacement
+determine the factor before choosing any coefficient sample or Euler grid.
+-/
+@[expose] def connectionCoefficientDifferenceFactor : Rational :=
+  Connection.matrixDifferenceFactor safe.avoidsZero.bound safe.avoidsOne.bound *
+    Norm.Basic.normSq (finish - start) ^ 2
+
+/-- The directional coefficients at two original axis fractions differ by at most the paid squared displacement.
+
+Both fractions may come from any finite grid on this axis, including the
+terminal vertex. The original whole-axis clearances apply at both points.
+-/
+theorem connectionCoefficientsAt_difference_le (first last : Rational)
+    (firstNonnegative : 0 ≤ first) (firstUnit : first ≤ 1)
+    (lastNonnegative : 0 ≤ last) (lastUnit : last ≤ 1) :
+    Norm.matrix (matrixOfFn (fun row column =>
+      Connection.alongMatrix (segment.pointAt first) (finish - start) row column -
+        Connection.alongMatrix (segment.pointAt last) (finish - start) row column)) ≤
+      safe.connectionCoefficientDifferenceFactor * (first - last) ^ 2 := by
+  let firstClearance := ParameterClearance.ofAxisSegmentPoint safe first firstNonnegative firstUnit
+  let lastClearance := ParameterClearance.ofAxisSegmentPoint safe last lastNonnegative lastUnit
+  have bound := Connection.alongMatrix_difference_le (finish - start)
+    safe.avoidsZero.positive safe.avoidsOne.positive
+    firstClearance.zeroLower lastClearance.zeroLower firstClearance.oneLower lastClearance.oneLower
+  have movement : segment.pointAt first - segment.pointAt last = scale (first - last) (finish - start) := by
+    rewrite [segment.pointAt_eq_scale first, segment.pointAt_eq_scale last]
+    apply Basic.ext
+    · simp only [Basic.sub_re, Basic.add_re, Scale.scale_re]
+      ring1
+    · simp only [Basic.sub_im, Basic.add_im, Scale.scale_im]
+      ring1
+  exact bound.trans_eq (by
+    rewrite [movement, normSq_scale]
+    unfold connectionCoefficientDifferenceFactor
+    ring1)
+
+/-- The actual coefficient readings on two grids of this same axis obey the whole-axis variation estimate. -/
+theorem connectionCoefficients_difference_le (firstCount lastCount : Nat)
+    (firstPositive : 0 < firstCount) (lastPositive : 0 < lastCount) (firstIndex lastIndex : Nat)
+    (firstBefore : firstIndex ≤ firstCount) (lastBefore : lastIndex ≤ lastCount) :
+    Norm.matrix (matrixOfFn (fun row column =>
+      segment.connectionCoefficients firstCount firstIndex row column -
+        segment.connectionCoefficients lastCount lastIndex row column)) ≤
+      safe.connectionCoefficientDifferenceFactor *
+        ((firstIndex : Rational) / (firstCount : Rational) - (lastIndex : Rational) / (lastCount : Rational)) ^ 2 :=
+  let first := gridFraction_in_unit firstCount firstIndex firstPositive firstBefore
+  let last := gridFraction_in_unit lastCount lastIndex lastPositive lastBefore
+  safe.connectionCoefficientsAt_difference_le _ _ first.1 first.2 last.1 last.2
+
+/-- A backward connection step at the original right endpoint has the derived quadratic local error.
+
+Both coefficients are the actual directional matrices at the displayed
+forward and reverse fractions. Each uses its own whole-axis ceiling,
+and the original two-point coefficient estimate pays their signed sum.
+The squared-norm defect is bounded by a constant times the fourth power
+of the original cell width.
+-/
+theorem reverseConnectionStep_defect_le (first last : Rational)
+    (firstNonnegative : 0 ≤ first) (firstUnit : first ≤ 1)
+    (lastNonnegative : 0 ≤ last) (lastUnit : last ≤ 1) (values : Vec Canonical 2) :
+    Norm.vector (Euler.defect
+      (Connection.alongMatrix (segment.reverse.pointAt (1 - last)) (start - finish)) (last - first)
+      (Euler.step (Connection.alongMatrix (segment.pointAt first) (finish - start)) (last - first) values) values) ≤
+      (2 * (2 * safe.connectionCoefficientDifferenceFactor +
+        4 * safe.reverse.connectionCoefficientCeiling * safe.connectionCoefficientCeiling) *
+          Norm.vector values) * (last - first) ^ 4 := by
+  let forward := Connection.alongMatrix (segment.pointAt first) (finish - start)
+  let backward := Connection.alongMatrix (segment.reverse.pointAt (1 - last)) (start - finish)
+  have reversePoint : segment.reverse.pointAt (1 - last) = segment.pointAt last := by
+    rewrite [segment.pointAt_reverse, show 1 - (1 - last) = last by ring1]
+    rfl
+  have reverseNonnegative : 0 ≤ 1 - last := sub_nonneg_direct lastUnit
+  have reverseUnit : 1 - last ≤ 1 :=
+    (sub_le_sub_direct (Data.Rat.Fraction.Order.Basic.le_refl (1 : Rational)) lastNonnegative).trans_eq (by ring1)
+  have forwardBound : Norm.matrix forward ≤ safe.connectionCoefficientCeiling :=
+    (Connection.alongMatrix_norm _ _).trans_le (mul_le_mul_of_nonneg_left_direct
+      (safe.connectionMatrix_le first firstNonnegative firstUnit) (Norm.Basic.normSq_nonneg _))
+  have backwardBound : Norm.matrix backward ≤ safe.reverse.connectionCoefficientCeiling :=
+    (Connection.alongMatrix_norm _ _).trans_le (mul_le_mul_of_nonneg_left_direct
+      (safe.reverse.connectionMatrix_le (1 - last) reverseNonnegative reverseUnit)
+      (Norm.Basic.normSq_nonneg _))
+  have cancellation : Matrix.add forward backward =
+      matrixOfFn (fun row column => forward row column -
+        Connection.alongMatrix (segment.pointAt last) (finish - start) row column) := by
+    apply matrix_ext
+    intro row column
+    rewrite [Matrix.add_apply, matrixOfFn_apply]
+    dsimp only [backward]
+    rewrite [reversePoint,
+      Connection.alongMatrix_apply (segment.pointAt last) (start - finish) row column,
+      Connection.alongMatrix_apply (segment.pointAt last) (finish - start) row column]
+    ring1
+  have variation : Norm.matrix (Matrix.add forward backward) ≤
+      safe.connectionCoefficientDifferenceFactor * (last - first) ^ 2 := by
+    rewrite [cancellation, show (last - first) ^ 2 = (first - last) ^ 2 by ring1]
+    exact safe.connectionCoefficientsAt_difference_le first last firstNonnegative firstUnit lastNonnegative lastUnit
+  have bound := Euler.reverseStep_defect_le forward backward (last - first) _ _ _ values
+    forwardBound backwardBound variation
+  exact bound.trans_eq (by
+    change (2 * ((2 : Rational) * _ + (2 : Rational) ^ 2 * _ * _) * Norm.vector values) * _ = _
+    ring1)
+
+/-- The rational fraction of the complementary natural grid index is the original time reversed. -/
+private theorem gridFraction_complement (count index : Nat) (positive : 0 < count) (before : index ≤ count) :
+    1 - ((count - index : Nat) : Rational) / (count : Rational) = (index : Rational) / (count : Rational) := by
+  have denominator := (Cast.Order.natCast_pos_direct (n := count) positive).ne'
+  have summed : ((count - index : Nat) : Rational) + (index : Rational) = (count : Rational) :=
+    (Cast.natCast_add_direct (count - index) index).symm.trans
+      (congrArg (fun value : Nat => (value : Rational)) (Nat.sub_add_cancel before))
+  apply Field.mul_right_cancel_of_ne denominator
+  calc
+    _ = (count : Rational) - (((count - index : Nat) : Rational) / (count : Rational)) * (count : Rational) := by
+      ring1
+    _ = (count : Rational) - ((count - index : Nat) : Rational) := by
+      rewrite [Field.div_mul_cancel_of_ne _ _ denominator]
+      rfl
+    _ = (index : Rational) := by rewrite [← summed]; ring1
+    _ = _ := (Field.div_mul_cancel_of_ne _ _ denominator).symm
+
+/-- Consecutive natural grid positions differ by exactly the original reciprocal grid width. -/
+private theorem gridFraction_succ_difference (count index : Nat) (positive : 0 < count) :
+    (((index + 1 : Nat) : Rational) / (count : Rational)) - (index : Rational) / (count : Rational) =
+      1 / (count : Rational) := by
+  let denominator := (count : Rational)
+  have nonzero := (Cast.Order.natCast_pos_direct (n := count) positive).ne'
+  apply Field.mul_right_cancel_of_ne nonzero
+  calc
+    _ = ((((index + 1 : Nat) : Rational) / denominator) * denominator) -
+        (((index : Rational) / denominator) * denominator) := by ring1
+    _ = ((index + 1 : Nat) : Rational) - (index : Rational) := by
+      rewrite [Field.div_mul_cancel_of_ne _ _ nonzero, Field.div_mul_cancel_of_ne _ _ nonzero]
+      rfl
+    _ = 1 := by
+      rewrite [Cast.natCast_add_direct]
+      change (index : Rational) + 1 - (index : Rational) = 1
+      ring1
+    _ = _ := (Field.div_mul_cancel_of_ne _ _ nonzero).symm
+
+/-- The actual reverse grid step at an index has a paid defect against its original forward step.
+
+The paired forward step starts at `count - (index + 1)` and the reverse step
+starts at the same geometric point as the original forward step's end.
+Both coefficients come from their respective original safe axes and the
+same displayed positive grid count.
+-/
+theorem reverseConnectionCoefficients_defect_le (count index : Nat) (positive : 0 < count)
+    (before : index < count) (values : Vec Canonical 2) :
+    Norm.vector (Euler.defect (segment.reverse.connectionCoefficients count index) (1 / (count : Rational))
+      (Euler.step (segment.connectionCoefficients count (count - (index + 1))) (1 / (count : Rational)) values)
+      values) ≤
+      (2 * (2 * safe.connectionCoefficientDifferenceFactor +
+        4 * safe.reverse.connectionCoefficientCeiling * safe.connectionCoefficientCeiling) *
+          Norm.vector values) * (1 / (count : Rational)) ^ 4 := by
+  let earlier := count - (index + 1)
+  let later := count - index
+  have earlierUnit := gridFraction_in_unit count earlier positive (Nat.sub_le _ _)
+  have laterUnit := gridFraction_in_unit count later positive (Nat.sub_le _ _)
+  have next : earlier + 1 = later := by unfold earlier later; omega0
+  have width : (later : Rational) / (count : Rational) - (earlier : Rational) / (count : Rational) =
+      1 / (count : Rational) := by
+    rewrite [← next]
+    exact gridFraction_succ_difference count earlier positive
+  have complement : 1 - (later : Rational) / (count : Rational) = (index : Rational) / (count : Rational) :=
+    gridFraction_complement count index positive (Nat.le_of_lt before)
+  have bound := safe.reverseConnectionStep_defect_le ((earlier : Rational) / (count : Rational))
+    ((later : Rational) / (count : Rational)) earlierUnit.1 earlierUnit.2 laterUnit.1 laterUnit.2 values
+  rewrite [width, complement] at bound
+  exact bound
 
 /-- The actual selected coarse/fine counts and independently computed Euler endpoint with their whole factories.
 
@@ -104,19 +281,48 @@ bound. The endpoint retains the full execution on that same grid.
     {value : Vec Canonical 2 // value = Euler.trace (segment.connectionCoefficients count.val)
       (fun _ => 1 / (count.val : Rational)) initial count.val}
 
+/-- Execute the original axis from an already retained whole-axis interval selection.
+
+The original selector's value and equation remain the first cache. The
+actual positive fine count is computed from that value before the
+endpoint executes on the same grid.
+-/
+def prepareConnectionFromCoarse
+    (coarse : {value : Nat // value = Euler.intervalCount 2 safe.connectionCoefficientCeiling
+      safe.connectionCoefficientCeiling_nonnegative})
+    (refinement : Nat) (positive : 0 < refinement) (initial : Vec Canonical 2) :
+    safe.ConnectionPreparation refinement initial :=
+  let count := coarse.val * refinement
+  have coarsePositive : 0 < coarse.val := Eq.mpr (congrArg (fun count : Nat => 0 < count) coarse.property)
+    (Euler.intervalCount_positive 2 _ _)
+  let coefficients := segment.connectionCoefficients count
+  let widths := fun _ : Nat => 1 / (count : Rational)
+  let value := Euler.traceForward coefficients widths initial count
+  ⟨coarse, ⟨count, rfl, Nat.mul_pos coarsePositive positive⟩,
+    ⟨value, Euler.traceForward_eq coefficients widths initial count⟩⟩
+
 /-- Construct the independent axis connection endpoint from its actual clearances and a positive refinement.
 
 The original interval selector runs once. The fine count is retained
-before one original Euler execution; each original coefficient matrix is
-materialized once per step. No root acquisition or period reading occurs.
+before one original Euler execution. Each original coefficient matrix is
+materialized once per step.
 -/
 def prepareConnection (refinement : Nat) (positive : 0 < refinement) (initial : Vec Canonical 2) :
     safe.ConnectionPreparation refinement initial :=
   let coarse := Euler.intervalCount 2 safe.connectionCoefficientCeiling
     safe.connectionCoefficientCeiling_nonnegative
-  let count := coarse * refinement
-  let value := Euler.trace (segment.connectionCoefficients count) (fun _ => 1 / (count : Rational)) initial count
-  ⟨⟨coarse, rfl⟩, ⟨count, rfl, Nat.mul_pos (Euler.intervalCount_positive 2 _ _) positive⟩, ⟨value, rfl⟩⟩
+  safe.prepareConnectionFromCoarse ⟨coarse, rfl⟩ refinement positive initial
+
+/-- Using the already retained interval selection is exactly the original ordinary axis factory. -/
+theorem prepareConnectionFromCoarse_eq
+    (coarse : {value : Nat // value = Euler.intervalCount 2 safe.connectionCoefficientCeiling
+      safe.connectionCoefficientCeiling_nonnegative})
+    (refinement : Nat) (positive : 0 < refinement) (initial : Vec Canonical 2) :
+    safe.prepareConnectionFromCoarse coarse refinement positive initial =
+      safe.prepareConnection refinement positive initial := by
+  unfold prepareConnection
+  exact congrArg (fun cached => safe.prepareConnectionFromCoarse cached refinement positive initial)
+    (Subtype.ext coarse.property)
 
 namespace ConnectionPreparation
 

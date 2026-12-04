@@ -18,7 +18,7 @@
  
  theorem of_concat_eq_concat {as bs : List α} {a b : α} (h : as.concat a = bs.concat b) : as = bs ∧ a = b := by
    match as, bs with
-@@ -622,7 +622,7 @@
+@@ -613,7 +613,7 @@
    induction as with
    | nil => rfl
    | cons a as ih =>
@@ -27,7 +27,7 @@
  
  instance : Std.LawfulIdentity (α := List α) (· ++ ·) [] where
    left_id := nil_append
-@@ -630,13 +630,13 @@
+@@ -621,13 +621,13 @@
  
  @[simp, grind =] theorem length_append {as bs : List α} : (as ++ bs).length = as.length + bs.length := by
    induction as with
@@ -44,7 +44,7 @@
  
  grind_pattern append_assoc => (as ++ bs) ++ cs where
    as =/= []; bs =/= []; cs =/= []
-@@ -648,10 +648,10 @@
+@@ -639,10 +639,10 @@
  
  -- Arguments are explicit as there is often ambiguity inferring the arguments.
  theorem append_cons (as : List α) (b : α) (bs : List α) : as ++ b :: bs = as ++ [b] ++ bs := by
@@ -57,7 +57,7 @@
  
  theorem reverseAux_eq_append {as bs : List α} : reverseAux as bs = reverseAux as [] ++ bs := by
    induction as generalizing bs with
-@@ -711,8 +711,8 @@
+@@ -703,8 +703,8 @@
  
  @[simp, grind =] theorem length_replicate {n : Nat} {a : α} : (replicate n a).length = n := by
    induction n with
@@ -66,5 +66,5 @@
 +  | zero => rfl
 +  | succ n ih => exact congrArg Nat.succ ih
  
- /-! ## Additional functions -/
+ /-! ## Runtime re-implementations of basic `List` operations using `@[csimp]` -/
  

@@ -19,7 +19,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Inspection
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Small
 
-@[expose] public section
+public section
 
 /-!
 Bounded and gap-directed division of exact, small and zero inputs.

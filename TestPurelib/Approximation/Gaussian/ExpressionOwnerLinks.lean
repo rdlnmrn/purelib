@@ -84,67 +84,71 @@ private meta def checkLinks : IO Unit := do
           throw (IO.userError "the returned attempt did not retain the actual supplied second source coordinates")
     | none => throw (IO.userError "the supplied original second occurrence was discarded")
 
+/-- Check original-source evidence attached to an already compiled common-owner input. -/
+private meta def checkCompiledAnnotation (input : Annotated) : IO Unit := do
+  match input.provenance with
+  | some (.quadratic original) =>
+      let owner := original.admission.realization
+      let first := original.evidence
+      let scalar := Realization.Sidecar.constant owner 2 2 (by
+        rewrite [original.admission.coefficient_eq]
+        rfl)
+      let second := first.add scalar
+      let environment : Fin 2 → Annotated := fun index =>
+        if index.val = 0 then Annotated.opaque input.channel else Annotated.opaque second.source
+      let normalized := (Expr.mul (.atom 0) (.atom 1)).normalize environment
+      let basis := Binding.read normalized.bindings ⟨0, by change 0 < 2; exact Nat.zero_lt_succ 1⟩
+      let secondSource : Realization.Sidecar owner second.source := second.transport (by
+        rewrite [second.source_eq]
+        exact NamedEquivalent.refl _)
+      let supplied : (index : Fin normalized.bindings.length) →
+          Option (Realization.Sidecar owner (Binding.channels normalized.bindings index)) := by
+        intro index
+        change Fin 2 at index
+        refine Fin.cases ?_ ?_ index
+        · change Option (Realization.Sidecar owner input.channel)
+          exact some first
+        · intro tail
+          refine Fin.cases ?_ (fun impossible => Fin.elim0 impossible) tail
+          change Option (Realization.Sidecar owner second.source)
+          exact some secondSource
+      let links := Binding.RealizationLinks.ofEvidence owner normalized.bindings supplied
+      let origin : Purelib.Approximation.Gaussian.Provenance.Quadratic.Sidecar basis.channel := by
+        have entries : normalized.bindings =
+            [⟨.atom 0, environment 0, rfl⟩, ⟨.atom 1, environment 1, rfl⟩] := by
+          dsimp only [normalized, Expr.normalize, Compiled.normalize]
+          rewrite [Expr.retain_mul, dite_eq_right (by decide :
+            (Expr.atom (0 : Fin 2) : Expr 2) ≠ Expr.atom 1)]
+          simp only [Expr.retain_atom, Compiled.bindings, Construction.bindings, -eq_self, -iff_self]
+          rfl
+        have atZero : (bound : 0 < normalized.bindings.length) →
+            Purelib.Approximation.Gaussian.Provenance.Quadratic.Sidecar
+              (Binding.read normalized.bindings ⟨0, bound⟩).channel := by
+          rewrite [entries]
+          intro bound
+          dsimp only [Binding.read, Binding.channel]
+          simp only [List.getElem_cons_zero, -eq_self, -iff_self]
+          dsimp only [environment, Annotated.opaque]
+          rewrite [ite_eq_left (show (0 : Fin 2).val = 0 from rfl)]
+          exact original
+        exact atZero (by change 0 < 2; exact Nat.zero_lt_succ 1)
+      let checked := normalized.inspectRealizationWith origin.admission.realization origin.admission.coefficient_eq
+        basis origin.evidence links
+      let annotated := Normalized.RealizationCheck.annotate (normalized := normalized) (basis := basis) origin checked
+      match annotated.provenance with
+      | some (.quadratic result) =>
+          unless result.coordinates.re = 5 ∧ result.coordinates.im = 4 ∧ result.admission.parameter = 2 do
+            throw (IO.userError "common-owner annotation changed its original coordinates or root admission")
+      | _ => throw (IO.userError "checked common-owner interpretation did not attach original-source evidence")
+  | _ => throw (IO.userError "the original input did not retain its admitted root owner")
+
 /-- A checked common-owner result attaches original-source provenance using its original supplied root admission. -/
 private meta def checkAnnotation : IO Unit := do
   for sheet in ([0, 1] : List (Fin 2)) do
     let root := SquareRootSidecar.isolated 2 sheet
     let rootEnvironment : Fin 1 → Annotated := fun _ => ⟨root.1, some (.squareRoot root.2)⟩
     let input := (Expr.add (.rational 1) (.atom 0)).compile rootEnvironment
-    match input.provenance with
-    | some (.quadratic original) =>
-        let owner := original.admission.realization
-        let first := original.evidence
-        let scalar := Realization.Sidecar.constant owner 2 2 (by
-          rewrite [original.admission.coefficient_eq]
-          rfl)
-        let second := first.add scalar
-        let environment : Fin 2 → Annotated := fun index =>
-          if index.val = 0 then Annotated.opaque input.channel else Annotated.opaque second.source
-        let normalized := (Expr.mul (.atom 0) (.atom 1)).normalize environment
-        let basis := Binding.read normalized.bindings ⟨0, by change 0 < 2; exact Nat.zero_lt_succ 1⟩
-        let secondSource : Realization.Sidecar owner second.source := second.transport (by
-          rewrite [second.source_eq]
-          exact NamedEquivalent.refl _)
-        let supplied : (index : Fin normalized.bindings.length) →
-            Option (Realization.Sidecar owner (Binding.channels normalized.bindings index)) := by
-          intro index
-          change Fin 2 at index
-          refine Fin.cases ?_ ?_ index
-          · change Option (Realization.Sidecar owner input.channel)
-            exact some first
-          · intro tail
-            refine Fin.cases ?_ (fun impossible => Fin.elim0 impossible) tail
-            change Option (Realization.Sidecar owner second.source)
-            exact some secondSource
-        let links := Binding.RealizationLinks.ofEvidence owner normalized.bindings supplied
-        let origin : Purelib.Approximation.Gaussian.Provenance.Quadratic.Sidecar basis.channel := by
-          have entries : normalized.bindings =
-              [⟨.atom 0, environment 0, rfl⟩, ⟨.atom 1, environment 1, rfl⟩] := by
-            dsimp only [normalized, Expr.normalize, Compiled.normalize]
-            rewrite [Expr.retain_mul, dif_neg (by decide :
-              (Expr.atom (0 : Fin 2) : Expr 2) ≠ Expr.atom 1)]
-            simp only [Expr.retain_atom, Compiled.bindings, Construction.bindings, -eq_self, -iff_self]
-            rfl
-          have atZero : (bound : 0 < normalized.bindings.length) →
-              Purelib.Approximation.Gaussian.Provenance.Quadratic.Sidecar
-                (Binding.read normalized.bindings ⟨0, bound⟩).channel := by
-            rewrite [entries]
-            intro bound
-            dsimp only [Binding.read, Binding.channel]
-            simp only [List.getElem_cons_zero, -eq_self, -iff_self]
-            dsimp only [environment, Annotated.opaque]
-            rewrite [if_pos (show (0 : Fin 2).val = 0 from rfl)]
-            exact original
-          exact atZero (by change 0 < 2; exact Nat.zero_lt_succ 1)
-        let checked := normalized.inspectRealizationWith origin.admission.realization origin.admission.coefficient_eq
-          basis origin.evidence links
-        let annotated := Normalized.RealizationCheck.annotate (normalized := normalized) (basis := basis) origin checked
-        match annotated.provenance with
-        | some (.quadratic result) =>
-            unless result.coordinates.re = 5 ∧ result.coordinates.im = 4 ∧ result.admission.parameter = 2 do
-              throw (IO.userError "common-owner annotation changed its original coordinates or root admission")
-        | _ => throw (IO.userError "checked common-owner interpretation did not attach original-source evidence")
-    | _ => throw (IO.userError "the original input did not retain its admitted root owner")
+    checkCompiledAnnotation input
 
 #eval checkAnnotation
 

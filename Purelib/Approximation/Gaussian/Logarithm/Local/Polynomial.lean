@@ -22,9 +22,7 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Mathlib.Data.Nat.Cast.Basic
 
 section
 public section
@@ -223,13 +221,13 @@ theorem eval_localLog (z : Basic.Canonical) : ∀ depth,
 theorem localLog_zero_constant : ∀ depth,
     Basic.coefficient (localLog depth) 0 = 0
   | 0 => by
-      rw [localLog, Monomial.coefficient_monomial, if_neg
+      rw [localLog, Monomial.coefficient_monomial, ite_eq_right
         Nat.zero_ne_one]
   | depth + 1 => by
       rw [localLog, Basic.coefficient_add,
         Local.Polynomial.localLog_zero_constant depth,
         Monomial.coefficient_monomial,
-        if_neg ((fun impossible => Nat.noConfusion impossible)),
+        ite_eq_right ((fun impossible => Nat.noConfusion impossible)),
         Fraction.Field.zero_add]
 
 /-- Every coefficient of the finite local-logarithm polynomial is nonnegative. -/

@@ -3,7 +3,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Relations
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 
@@ -14,7 +13,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Line.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Examples 14.11 and 14.12

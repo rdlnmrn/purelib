@@ -19,7 +19,6 @@ public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Event.PairSafe
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Sign.CauchyIndex.Event
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring

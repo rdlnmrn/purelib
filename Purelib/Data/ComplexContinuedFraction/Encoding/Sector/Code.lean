@@ -6,7 +6,6 @@ public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.List.BinaryPrefix.Basic
 public import Purelib.Data.List.BinaryPrefix.Decision
 
-import Mathlib.Order.Basic
 meta import Purelib.Elab.Deriving.Repr
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -48,17 +47,6 @@ open Purelib.Data.ComplexContinuedFraction.Encoding in
 end Sector
 
 end Purelib.Data.ComplexContinuedFraction.Encoding.Sector
-
-/-!
-# Finite raw-prefix parser over constructive Gaussian fractions
-
-The completed-block encoder is not enough for a persistent root name: a
-request may stop inside a unary header or after only one or two sector bits.
-This module records exactly that unfinished syntax, the finite decoder
-product, and the finite list of already completed block constraints.  It is
-the state needed by the box/CCL next-bit controller; no stream, completion,
-or collection of compatible points is formed.
--/
 
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 
@@ -238,16 +226,6 @@ end
 
 end Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 
-/-!
-# Finite candidates for a local CCL terminal
-
-A represented value can stop immediately before the third sector bit only
-when its normalized tail is exactly one of the two sector representatives
-compatible with the already-read two-bit fragment.  This module makes those
-two candidates explicit.  It is the bounded replacement for repeatedly
-excluding arbitrary rational terminal samples.
--/
-
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code.Boundary
 
 open Purelib.Data.ComplexContinuedFraction.Encoding
@@ -277,14 +255,6 @@ theorem sectorCandidate_one_child
     | exact False.elim (by revert member; decide)
 
 end Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code.Boundary
-
-/-!
-# Affine semantics of constructive raw-parser states
-
-Parser constraints are evaluated on the current affine tail.  These finite
-algebraic lemmas prove that decoder homographies compose in parser order and
-that completing a raw block preserves the represented original input.
--/
 
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 

@@ -307,7 +307,7 @@ def extend {fine : Geometry.Grid.ClearGrid polynomial ambient} (bank : RootEdgeB
       apply Data.List.Flatten.mem_flatMap.mpr
       refine ⟨⟨line, member⟩, Data.List.Attach.mem_attach _ _, ?_⟩
       change RootEdgeEntry.build newFrames edge ∈ (if key ∈ keys then [] else [RootEdgeEntry.build newFrames edge])
-      rewrite [if_neg present]
+      rewrite [ite_eq_right present]
       exact Data.List.Membership.mem_cons.mpr (Or.inl rfl)
   · intro interval adjacent line member
     let key := (Components.Basic.point line.coordinate interval.lower.coordinate,
@@ -325,7 +325,7 @@ def extend {fine : Geometry.Grid.ClearGrid polynomial ambient} (bank : RootEdgeB
       apply Data.List.Flatten.mem_flatMap.mpr
       refine ⟨⟨line, member⟩, Data.List.Attach.mem_attach _ _, ?_⟩
       change RootEdgeEntry.build newFrames edge ∈ (if key ∈ keys then [] else [RootEdgeEntry.build newFrames edge])
-      rewrite [if_neg present]
+      rewrite [ite_eq_right present]
       exact Data.List.Membership.mem_cons.mpr (Or.inl rfl)
 
 /-- The extended bank stores the SAME complete transported old prefix before all genuinely new positive-edge work. -/

@@ -241,7 +241,7 @@ theorem scalar_injective (cyclic : Cyclic generator) {left right : K}
   change Multiplication.scaleIdentity left cyclic.origin cyclic.origin =
     Multiplication.scaleIdentity right cyclic.origin cyclic.origin at scalarEntry
   rewrite [Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply,
-    if_pos rfl, if_pos rfl] at scalarEntry
+    ite_eq_left rfl, ite_eq_left rfl] at scalarEntry
   exact scalarEntry
 
 end Element

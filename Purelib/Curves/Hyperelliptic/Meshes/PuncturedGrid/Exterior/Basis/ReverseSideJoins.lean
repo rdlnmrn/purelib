@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparat
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.SourceSampleResampling
 import Purelib.Integration.Path.NoisyPathArea
@@ -34,7 +33,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SideJoins
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.GroupedReverseChains
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -48,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Basic
@@ -201,7 +198,8 @@ theorem horizontalJunctions_decreasing : (junction).Decreasing := open Data.Rat 
     width
   have translated := Fraction.Order.Arithmetic.add_le_add_direct step
     (le_refl ((junction).fragment.parameters edge.castSucc))
-  simpa only [Path.Dyadic.SourceSampleResampling.parameterStep, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+  simpa only [Path.Dyadic.SourceSampleResampling.parameterStep, ite_eq_left (rfl : true = true),
+    ite_eq_right Bool.false_ne_true,
     sub_add_cancel, zero_add, -eq_self, -iff_self] using translated
 
 variable (position : Fin (left.boundaryColumns + 1))
@@ -306,7 +304,8 @@ theorem verticalJunctions_decreasing : (junction).Decreasing := open Data.Rat in
     width
   have translated := Fraction.Order.Arithmetic.add_le_add_direct step
     (le_refl ((junction).fragment.parameters edge.castSucc))
-  simpa only [Path.Dyadic.SourceSampleResampling.parameterStep, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+  simpa only [Path.Dyadic.SourceSampleResampling.parameterStep, ite_eq_left (rfl : true = true),
+    ite_eq_right Bool.false_ne_true,
     sub_add_cancel, zero_add, -eq_self, -iff_self] using translated
 
 variable (position : Fin (left.boundaryRows + 1))

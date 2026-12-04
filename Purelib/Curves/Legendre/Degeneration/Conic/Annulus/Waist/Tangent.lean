@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
 public import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Tangent
 import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

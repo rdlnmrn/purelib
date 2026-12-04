@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Resolution
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Subdivision
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Signs
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Reduced
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

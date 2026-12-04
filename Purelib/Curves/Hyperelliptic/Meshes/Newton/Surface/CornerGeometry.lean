@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainConjugateExterior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
@@ -133,7 +132,8 @@ theorem junction_corner (partition : NewtonObservationSurfacePartition.SurfacePa
       rw [← PieceIndices.rows_eq partition];
       exact Nat.succ_lt_succ row.isLt)
   cases right <;> cases above <;>
-    simp only [-eq_self, -iff_self, if_neg (show (false : Bool) ≠ true by decide), if_pos (rfl : (true : Bool) = true),
+    simp only [-eq_self, -iff_self, ite_eq_right (show (false : Bool) ≠ true by decide),
+      ite_eq_left (rfl : (true : Bool) = true),
       Bool.not_false, Bool.not_true, PieceIndices.piece_box partition,
       PreparedRectangleCuts.corner, PreparedRectangleCuts.intervalBox,
         junctionPoint]

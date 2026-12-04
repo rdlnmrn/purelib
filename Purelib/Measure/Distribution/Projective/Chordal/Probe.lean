@@ -5,7 +5,6 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Measure.Distribution.Moments.Lp
@@ -16,7 +15,7 @@ import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction
 
 section
-@[expose] public section
+public section
 
 /-!
 # A nonconstant root-free CCL probe

@@ -6,7 +6,6 @@ public import Purelib.Geometry.Rational.Box.Resource
 public import Purelib.Polynomial.Clearance.Box.Grid.Four.Elimination
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.Polynomial.Elimination.Axis.Cuts
 import Purelib.Polynomial.Elimination.Axis.Cuts.Resource
 
 import Purelib.Polynomial.Clearance.Box.Grid.Four.Basic

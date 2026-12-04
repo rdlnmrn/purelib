@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Recurrence.Mode
-public import Purelib.Approximation.Rational.Contraction
+public import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Algebra.Binomial.Bounds
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Power
@@ -9,10 +9,10 @@ public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric
 /-!
 # Finite quantitative bounds for original generalized modes
 
@@ -33,13 +33,12 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Nat.Choose
 open Purelib.Algebra
 open Purelib.Data.Rat.Rounding
-open Purelib.Approximation.Rational
 
 /-- Above startup, mode quadrance is its squared Pascal coefficient times the root quadrance power. -/
 theorem normSq_entry (point : Canonical) (order index : Nat) (afterStartup : order ≤ index) :
     Norm.Basic.normSq (entry point order index) =
       (Pascal.choose index order : Rational) ^ 2 * Norm.Basic.normSq point ^ (index - order) := by
-  rw [entry, if_pos afterStartup, Norm.Basic.normSq_mul, Power.normSq_pow]
+  rw [entry, ite_eq_left afterStartup, Norm.Basic.normSq_mul, Power.normSq_pow]
   rw [Purelib.Data.Gaussian.Cast.natCast_normSq]
 
 /-- A nonnegative radius and positive radius gap give a finite binomial envelope for the original mode.
@@ -85,7 +84,7 @@ theorem entry_envelope {point : Canonical} {radius rate : Rational}
           (Nat.mul_comm index 2)
         rewrite [powers]
         exact Field.mul_comm _ _
-  · rewrite [entry, if_neg afterStartup, Norm.Basic.normSq_zero]
+  · rewrite [entry, ite_eq_right afterStartup, Norm.Basic.normSq_zero]
     exact Order.Arithmetic.mul_nonneg_direct (Order.Arithmetic.sq_nonneg_direct _)
       (Order.Arithmetic.pow_nonneg_direct (Order.Arithmetic.sq_nonneg_direct rate) index)
 
@@ -150,7 +149,7 @@ structure Inside (ceiling : Rational) (order : Nat) (epsilon : Rational) where
   /-- The computed original sufficient finite contraction depth. -/
   index : Nat
   /-- The original bounded contraction search consumes these same retained values. -/
-  index_eq : index = Contraction.rateDepth (rate ^ 2) coefficient epsilon
+  index_eq : index = Depth.rateDepth (rate ^ 2) coefficient epsilon
   /-- Every later finite original mode reading pays the same requested quadrance. -/
   bound : ∀ (point : Canonical), Norm.Basic.normSq point ≤ ceiling →
     ∀ later, index ≤ later → Norm.Basic.normSq (entry point order later) ≤ epsilon
@@ -166,7 +165,7 @@ namespace Inside
   let rate := quadranceRadius radius
   let gap := rate - radius
   let coefficient := (1 / gap ^ order) ^ 2
-  let index := Contraction.rateDepth (rate ^ 2) coefficient epsilon
+  let index := Depth.rateDepth (rate ^ 2) coefficient epsilon
   { radius, radius_eq := rfl, rate, rate_eq := rfl, gap, gap_eq := rfl
     coefficient, coefficient_eq := rfl, index, index_eq := rfl
     bound := by
@@ -184,7 +183,7 @@ namespace Inside
           exact (show rate ^ 2 = rate * rate by ring1).trans_le
             (scaled.trans_eq (Field.mul_one_direct _))
         exact bounded.trans_lt rateLess
-      have sufficient := Contraction.rateDepth_tail (Order.Arithmetic.sq_nonneg_direct rate) squareLess
+      have sufficient := Depth.rateDepth_tail (Order.Arithmetic.sq_nonneg_direct rate) squareLess
         (Order.Arithmetic.sq_nonneg_direct (1 / gap ^ order)) epsilonPositive later laterBound
       exact envelope.trans ((Field.mul_comm _ _).trans_le sufficient) }
 
@@ -199,7 +198,7 @@ end Inside
 
 /-- The original zero-root mode vanishes at every finite index strictly after its own startup coordinate. -/
 theorem zero_after (order index : Nat) (later : order < index) : entry (0 : Canonical) order index = 0 := by
-  rewrite [entry_zero_root, if_neg (Nat.ne_of_gt later)]
+  rewrite [entry_zero_root, ite_eq_right (Nat.ne_of_gt later)]
   rfl
 
 /-- Exact zero-root windows retain their same single startup coordinate and vanish afterward. -/
@@ -230,7 +229,7 @@ theorem outside_lower {point coefficient : Canonical} {gap floor : Rational}
   have oneLe : (1 : Rational) ≤ 1 + gap := by
     exact (show (1 : Rational) = 1 + 0 by ring1).trans_le
       (Order.Arithmetic.add_le_add_direct (le_refl _) gapNonnegative)
-  have growth := Contraction.power_linear_lower oneLe extra
+  have growth := Depth.power_linear_lower oneLe extra
   rewrite [show (1 + gap) - 1 = gap by ring1] at growth
   have oneGapNonnegative : 0 ≤ (1 : Rational) + gap := (by decide : (0 : Rational) ≤ 1).trans oneLe
   have powers := Order.Arithmetic.pow_le_pow_direct oneGapNonnegative pointBound extra

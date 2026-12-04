@@ -10,7 +10,6 @@ import Purelib.Data.GaussianInt.Pair.LinearCombination
 import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.NumberTheory.Approximation.Best.Error
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Embedding
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.GaussianInt.Fraction.Basic

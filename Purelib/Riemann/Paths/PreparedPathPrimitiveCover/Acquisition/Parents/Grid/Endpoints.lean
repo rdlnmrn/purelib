@@ -10,9 +10,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Exact endpoint occurrences in the retained paid grid fragments
 
 Each endpoint reader retains the original partition endpoint and finite
@@ -28,7 +28,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents.GridFragments
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

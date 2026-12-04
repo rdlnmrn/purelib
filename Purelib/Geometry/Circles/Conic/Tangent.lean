@@ -12,10 +12,8 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -30,7 +28,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Point
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 19: tangent lines and conics

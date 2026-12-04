@@ -7,9 +7,7 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Res
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Cache
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate.Derivative
 public import Purelib.Calculus.Jet.Quadratic.Perturbation
-import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Field.ExplicitField
@@ -202,6 +200,84 @@ private theorem residual_factor_nonnegative (primitive : OddPowerDifferential ra
       (Bounds.Box.denseHornerNormBounds_nonneg (GCD.derivative primitive.numerator) box).1)
     (Arithmetic.pow_nonneg_direct (Fraction.Order.Field.inv_pos_direct positive).le _)
 
+/-- Assemble the exact three retained readings with their paid quadratic comparison.
+
+The supplied observations retain their original complete cache values.
+Their bounds and comparison witnesses are assembled with the same
+quadratic perturbation constructor. The constructor certifies exact
+readback of both supplied endpoint caches.
+-/
+def fromReadings
+    (scalar : Taylor.Expansion polynomial primitive box inverseBox window side first last source target accuracy
+      sourceSample targetSample)
+    (specification : Specification polynomial primitive)
+    (sourceValues : specification.Values first source.value source.apart)
+    (targetValue : CoherentNamed)
+    (firstInside : box.Contains first) (sourceFloor targetFloor : Fraction.Rational)
+    (unit : Norm.Basic.normSq (last - first) ≤ 1)
+    (sourceValue : SourceReading (polynomial := polynomial) (primitive := primitive) (first := first)
+      (source := source) (accuracy := accuracy) (sourceSample := sourceSample)
+      sourceValues.primitiveValue sourceFloor)
+    (targetReading : TargetReading (polynomial := polynomial) (primitive := primitive) (last := last)
+      (target := target) (accuracy := accuracy) (targetSample := targetSample) targetValue targetFloor)
+    (derivative : DerivativeReading (first := first) (source := source) (accuracy := accuracy)
+      (sourceSample := sourceSample) specification sourceValues.derivative sourceFloor) :
+    { retained : Expansion scalar specification sourceValues targetValue sourceFloor targetFloor //
+      retained.sourceValue = sourceValue ∧ retained.targetReading = targetReading } := by
+  have sourcePositive := sourceValue.positive
+  have targetPositive := targetReading.positive
+  let baseFactor := Cache.allowanceFactor primitive first source sourceFloor
+  let outputFactor := Cache.allowanceFactor primitive last target targetFloor
+  let slopeFactor := 2 * (Cache.allowanceFactor specification.differential first source sourceFloor +
+    Residual.factor primitive box sourceFloor)
+  have baseBound : Norm.Basic.normSq (sourceValue.reading - scalar.certificate.base) ≤
+      baseFactor * Norm.Basic.normSq (last - first) ^ 2 := by
+    rewrite [scalar.base_eq]
+    exact reading_le primitive sourceValue scalar.accuracy_eq
+  have outputBound : Norm.Basic.normSq (targetReading.reading - scalar.certificate.output) ≤
+      outputFactor * Norm.Basic.normSq (last - first) ^ 2 := by
+    rewrite [scalar.output_eq]
+    exact reading_le primitive targetReading scalar.accuracy_eq
+  have derivativeBound := reading_le specification.differential derivative scalar.accuracy_eq
+  have residualBound := scalar_slope_le scalar specification firstInside sourcePositive
+    (sourceValue.lower sourceSample.observation.witness_possible)
+  have slopeBound : Norm.Basic.normSq (derivative.reading - scalar.certificate.slope) ≤
+      slopeFactor * Norm.Basic.normSq (last - first) ^ 2 := by
+    calc
+      _ ≤ 2 * (Norm.Basic.normSq (derivative.reading -
+          OddPower.Observation.scalarReading specification.differential first sourceSample.observation) +
+        Norm.Basic.normSq
+          (OddPower.Observation.scalarReading specification.differential first sourceSample.observation -
+            scalar.certificate.slope)) := Norm.Bounds.normSq_sub_le_via _ _ _
+      _ ≤ 2 * (Cache.allowanceFactor specification.differential first source sourceFloor *
+          Norm.Basic.normSq (last - first) ^ 2 + Residual.factor primitive box sourceFloor *
+            Norm.Basic.normSq (last - first) ^ 2) :=
+        Arithmetic.mul_le_mul_of_nonneg_left_direct
+          (Arithmetic.add_le_add_direct derivativeBound residualBound) (by decide +kernel)
+      _ = _ := by dsimp only [slopeFactor]; ring1
+  have baseNonnegative := Cache.allowanceFactor_nonnegative primitive first source sourcePositive
+  have outputNonnegative := Cache.allowanceFactor_nonnegative primitive last target targetPositive
+  have twoNonnegative : (0 : Fraction.Rational) ≤ 2 := by decide +kernel
+  have sumNonnegative := Arithmetic.add_le_add_direct
+    (Cache.allowanceFactor_nonnegative specification.differential first source sourcePositive)
+    (residual_factor_nonnegative primitive box sourcePositive)
+  have slopeNonnegative : 0 ≤ slopeFactor :=
+    Arithmetic.mul_nonneg_direct twoNonnegative sumNonnegative
+  let certificate := scalar.certificate.perturb sourceValue.reading targetReading.reading derivative.reading
+    baseFactor outputFactor slopeFactor baseNonnegative outputNonnegative slopeNonnegative unit
+    baseBound outputBound slopeBound
+  let retained : Expansion scalar specification sourceValues targetValue sourceFloor targetFloor :=
+    { sourceValue := sourceValue
+      targetReading := targetReading
+      derivative := derivative
+      derivative_le := slopeBound
+      certificate := certificate
+      base_eq := rfl
+      output_eq := rfl
+      slope_eq := rfl
+      factor_eq := rfl }
+  exact ⟨retained, rfl, rfl⟩
+
 /-- Construct the three original arithmetic observations and pay their actual finite primitive expansion.
 
 The source primitive and derivative use the supplied original evaluator
@@ -234,55 +310,8 @@ def build
   let derivative := Cache.request specification.differential first source.value source.apart
     sourceSample.state sourceSample.observation sourceSample.observation_eq accuracy sourceValues.derivative
     sourceValues.derivative_eq sourceFloor sourcePositive sourceLower
-  let baseFactor := Cache.allowanceFactor primitive first source sourceFloor
-  let outputFactor := Cache.allowanceFactor primitive last target targetFloor
-  let slopeFactor := 2 * (Cache.allowanceFactor specification.differential first source sourceFloor +
-    Residual.factor primitive box sourceFloor)
-  have baseBound : Norm.Basic.normSq (sourceValue.reading - scalar.certificate.base) ≤
-      baseFactor * Norm.Basic.normSq (last - first) ^ 2 := by
-    rewrite [scalar.base_eq]
-    exact reading_le primitive sourceValue scalar.accuracy_eq
-  have outputBound : Norm.Basic.normSq (targetReading.reading - scalar.certificate.output) ≤
-      outputFactor * Norm.Basic.normSq (last - first) ^ 2 := by
-    rewrite [scalar.output_eq]
-    exact reading_le primitive targetReading scalar.accuracy_eq
-  have derivativeBound := reading_le specification.differential derivative scalar.accuracy_eq
-  have residualBound := scalar_slope_le scalar specification firstInside sourcePositive
-    (sourceLower sourceSample.observation.witness_possible)
-  have slopeBound : Norm.Basic.normSq (derivative.reading - scalar.certificate.slope) ≤
-      slopeFactor * Norm.Basic.normSq (last - first) ^ 2 := by
-    calc
-      _ ≤ 2 * (Norm.Basic.normSq (derivative.reading -
-          OddPower.Observation.scalarReading specification.differential first sourceSample.observation) +
-        Norm.Basic.normSq
-          (OddPower.Observation.scalarReading specification.differential first sourceSample.observation -
-            scalar.certificate.slope)) := Norm.Bounds.normSq_sub_le_via _ _ _
-      _ ≤ 2 * (Cache.allowanceFactor specification.differential first source sourceFloor *
-          Norm.Basic.normSq (last - first) ^ 2 + Residual.factor primitive box sourceFloor *
-            Norm.Basic.normSq (last - first) ^ 2) :=
-        Arithmetic.mul_le_mul_of_nonneg_left_direct
-          (Arithmetic.add_le_add_direct derivativeBound residualBound) (by decide +kernel)
-      _ = _ := by dsimp only [slopeFactor]; ring1
-  have baseNonnegative := Cache.allowanceFactor_nonnegative primitive first source sourcePositive
-  have outputNonnegative := Cache.allowanceFactor_nonnegative primitive last target targetPositive
-  have slopeNonnegative : 0 ≤ slopeFactor :=
-    Arithmetic.mul_nonneg_direct (by decide +kernel)
-      (Arithmetic.add_le_add_direct
-        (Cache.allowanceFactor_nonnegative specification.differential first source sourcePositive)
-        (residual_factor_nonnegative primitive box sourcePositive))
-  let certificate := scalar.certificate.perturb sourceValue.reading targetReading.reading derivative.reading
-    baseFactor outputFactor slopeFactor baseNonnegative outputNonnegative slopeNonnegative unit
-    baseBound outputBound slopeBound
-  exact
-    { sourceValue := sourceValue
-      targetReading := targetReading
-      derivative := derivative
-      derivative_le := slopeBound
-      certificate := certificate
-      base_eq := rfl
-      output_eq := rfl
-      slope_eq := rfl
-      factor_eq := rfl }
+  exact (fromReadings scalar specification sourceValues targetValue firstInside sourceFloor targetFloor
+    unit sourceValue targetReading derivative).val
 
 namespace Expansion
 

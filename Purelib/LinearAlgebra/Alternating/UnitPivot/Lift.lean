@@ -1,11 +1,9 @@
 module
 
 import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.UnitPivot
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Shear.Integral.Lift
-import Mathlib.Tactic.Linter.Lint
 import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
 
 open Purelib

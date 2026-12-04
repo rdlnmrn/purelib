@@ -46,8 +46,9 @@ open Purelib.Polynomial.Ascending in
 @[simp] theorem exactSamplePath_integralSample
   (value : Basic.Canonical) :
     (exactSamplePath value).integralSample = value := by
-  unfold exactSamplePath Basic.PathModel.integralSample Basic.CellModel.exact
-    Basic.CellModel.integralSample Basic.CellModel.displacement
+  unfold exactSamplePath
+  rewrite [Basic.PathModel.integralSample_eq_foldr]
+  unfold Basic.CellModel.exact Basic.CellModel.integralSample Basic.CellModel.displacement
   simp only [List.foldr_cons, List.foldr_nil,
     Gaussian.Integral.definiteIntegral_constant]
   apply Basic.ext <;>
@@ -67,7 +68,8 @@ Its retained cell allowance is zero, and the original weighted aggregation prese
   (value : Basic.Canonical) :
     (exactSamplePath value).aggregateAllowance = 0 := by
   unfold exactSamplePath Basic.PathModel.aggregateAllowance
-    Basic.PathModel.totalWeightedAllowance Basic.CellModel.exact Basic.CellModel.weightedAllowance
+  rewrite [Basic.PathModel.totalWeightedAllowance_eq_foldr]
+  unfold Basic.CellModel.exact Basic.CellModel.weightedAllowance
   simp only [List.foldr_cons, List.foldr_nil,
     Fraction.Field.mul_zero_direct,
     Fraction.Field.zero_add, -eq_self, -iff_self]

@@ -29,7 +29,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Band.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.RootIsolation.Track.Basic
@@ -46,7 +45,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Data.Rat.Fraction
 import Purelib.RootIsolation.Newton.Band.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Geometry.Rational.Box.Refinement

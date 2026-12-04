@@ -67,31 +67,6 @@ structure Result where
 
 constructive_injectivity Result
 
-/-- Reuse an already certified common value or observe the original common-point computation. -/
-@[expose] def comparison {leftSource rightSource : Fraction.Rational → Fraction.Rational}
-    (leftFrontier : SourceFrontier leftSource) (rightFrontier : SourceFrontier rightSource)
-    (cached : Option (Comparison.Observation.Certified leftFrontier rightFrontier)) :
-    Program Comparison.Observation.Query (Comparison.Observation.Reply leftSource rightSource)
-      (Except Comparison.Observation.Failure (Comparison.Observation.Certified leftFrontier rightFrontier)) :=
-  match cached with
-  | some saved => .pure (.ok saved)
-  | none => Comparison.Observation.certifiedComputation leftFrontier rightFrontier
-
-/-- Original replies return the exact original certified common readings. -/
-theorem comparison_original {leftSource rightSource : Fraction.Rational → Fraction.Rational}
-    (leftFrontier : SourceFrontier leftSource) (rightFrontier : SourceFrontier rightSource)
-    (cached : Option (Comparison.Observation.Certified leftFrontier rightFrontier)) :
-    ((comparison leftFrontier rightFrontier cached).protocol.run
-      (Comparison.Observation.originalReply leftSource rightSource)).value =
-        .ok ⟨commonReadings leftFrontier rightFrontier, rfl⟩ := by
-  cases cached with
-  | none => exact Comparison.Observation.certified_original leftFrontier rightFrontier
-  | some saved =>
-      change Except.ok saved = Except.ok ⟨commonReadings leftFrontier rightFrontier, rfl⟩
-      apply congrArg Except.ok
-      apply Subtype.ext
-      exact saved.property
-
 /-- Answer each original coordinate and source owner with its exact finite point. -/
 @[expose] def original : Query → Reply left right
   | .inl question =>
@@ -99,68 +74,126 @@ theorem comparison_original {leftSource rightSource : Fraction.Rational → Frac
   | .inr question =>
       .inr (Comparison.Observation.originalReply (projectedIm left).eval (projectedIm right).eval question)
 
-/-- Decode a real-coordinate reply, distinguishing a missing outer reply from the wrong coordinate. -/
-@[expose] def realHandlerWith {OuterReply : Type} (decode : OuterReply → Option (Reply left right))
+/-- Reuse the actual certified common reading or acquire it through finite checked replies.
+
+The common-point owner assembles the comparison from the actual returned
+readings. The supplied protocol retains their ordered outer exchanges;
+transport and source-validation failures remain distinct. -/
+@[expose] def comparisonUsing {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {OuterQuestion OuterReply Error : Type}
+    (handler : Comparison.Observation.Query → Protocol OuterQuestion OuterReply
+      (Except Error (Comparison.Observation.Reply leftSource rightSource)))
+    (leftFrontier : SourceFrontier leftSource) (rightFrontier : SourceFrontier rightSource)
+    (cached : Option (Comparison.Observation.Certified leftFrontier rightFrontier)) :
+    Protocol OuterQuestion OuterReply
+      (Except Error (Except Comparison.Observation.Failure
+        (Comparison.Observation.Certified leftFrontier rightFrontier))) :=
+  match cached with
+  | some saved => .pure (.ok (.ok saved))
+  | none => (Comparison.Observation.certifiedWith handler id leftFrontier rightFrontier).map fun returned =>
+      returned.map Basic.Execution.value
+
+/-- Original source answers recover the complete original certified common readings. -/
+theorem comparisonUsing_original {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {OuterQuestion OuterReply Error : Type}
+    (handler : Comparison.Observation.Query → Protocol OuterQuestion OuterReply
+      (Except Error (Comparison.Observation.Reply leftSource rightSource)))
+    (leftFrontier : SourceFrontier leftSource) (rightFrontier : SourceFrontier rightSource)
+    (cached : Option (Comparison.Observation.Certified leftFrontier rightFrontier))
+    (oracle : OuterQuestion → OuterReply)
+    (agrees : ∀ question, ((handler question).run oracle).value =
+      .ok (Comparison.Observation.originalReply leftSource rightSource question)) :
+    ((comparisonUsing handler leftFrontier rightFrontier cached).run oracle).value =
+      .ok (.ok ⟨commonReadings leftFrontier rightFrontier, rfl⟩) := by
+  cases cached with
+  | some saved =>
+      change Except.ok (Except.ok saved) = Except.ok (Except.ok ⟨commonReadings leftFrontier rightFrontier, rfl⟩)
+      apply congrArg Except.ok
+      apply congrArg Except.ok
+      apply Subtype.ext
+      exact saved.property
+  | none =>
+      change ((Comparison.Observation.certifiedWith handler id leftFrontier rightFrontier).run oracle).value.map
+        Basic.Execution.value = _
+      exact Comparison.Observation.certifiedWith_answer handler id leftFrontier rightFrontier oracle
+        (fun point => .inl (Comparison.Observation.originalPoint leftSource point))
+        (fun point => .inr (Comparison.Observation.originalPoint rightSource point))
+        (Comparison.Observation.originalPoint leftSource) (Comparison.Observation.originalPoint rightSource)
+        (fun point => agrees (.inl point)) (fun _ => rfl) (fun _ => rfl)
+        (fun point => agrees (.inr point)) (fun _ => rfl) (fun _ => rfl)
+
+/-- Forward a real common-point query and check its enclosing coordinate operation. -/
+@[expose] def realHandlerUsing {OuterQuestion OuterReply Transport : Type}
+    (forward : Query → Protocol OuterQuestion OuterReply (Except Transport (Option (Reply left right))))
     (question : Comparison.Observation.Query) :
-    Program Query OuterReply (Except (Failure left right leftReal rightReal)
+    Protocol OuterQuestion OuterReply (Except (Sum Transport (Failure left right leftReal rightReal))
       (Comparison.Observation.Reply (projected left).eval (projected right).eval)) :=
-  .request (.inl question) fun returned => match decode returned with
-    | none => .pure (.error (.realOuter question))
-    | some (.inl point) => .pure (.ok point)
-    | some (.inr _) => .pure (.error (.realOwner question))
+  (forward (.inl question)).map fun returned => match returned with
+    | .error invalid => .error (.inl invalid)
+    | .ok none => .error (.inr (.realOuter question))
+    | .ok (some (.inl point)) => .ok point
+    | .ok (some (.inr _)) => .error (.inr (.realOwner question))
 
-/-- Decode an imaginary reply while retaining the completed real comparison. -/
-@[expose] def imaginaryHandlerWith {OuterReply : Type} (decode : OuterReply → Option (Reply left right))
+/-- Forward an imaginary query while retaining the actual completed real comparison. -/
+@[expose] def imaginaryHandlerUsing {OuterQuestion OuterReply Transport : Type}
+    (forward : Query → Protocol OuterQuestion OuterReply (Except Transport (Option (Reply left right))))
     (real : RealCommon left right leftReal rightReal) (question : Comparison.Observation.Query) :
-    Program Query OuterReply (Except (Failure left right leftReal rightReal)
+    Protocol OuterQuestion OuterReply (Except (Sum Transport (Failure left right leftReal rightReal))
       (Comparison.Observation.Reply (projectedIm left).eval (projectedIm right).eval)) :=
-  .request (.inr question) fun returned => match decode returned with
-    | none => .pure (.error (.imaginaryOuter real question))
-    | some (.inl _) => .pure (.error (.imaginaryOwner real question))
-    | some (.inr point) => .pure (.ok point)
+  (forward (.inr question)).map fun returned => match returned with
+    | .error invalid => .error (.inl invalid)
+    | .ok none => .error (.inr (.imaginaryOuter real question))
+    | .ok (some (.inl _)) => .error (.inr (.imaginaryOwner real question))
+    | .ok (some (.inr point)) => .ok point
 
-/-- Display a real query and reject a reply for the other coordinate. -/
-@[expose] def realHandler (question : Comparison.Observation.Query) :=
-  realHandlerWith left right leftReal rightReal some question
+/-- Compare the original coordinate frontiers through supplied finite checked replies.
 
-/-- Display an imaginary query while retaining the completed real comparison. -/
-@[expose] def imaginaryHandler (real : RealCommon left right leftReal rightReal)
-    (question : Comparison.Observation.Query) :=
-  imaginaryHandlerWith left right leftReal rightReal some real question
+The real comparison completes before any imaginary request. Cache hits use
+the actual retained common readings; every failure stops at its original
+query, and imaginary failures retain the completed real comparison. -/
+@[expose] def computationUsing {OuterQuestion OuterReply Transport : Type}
+    (forward : Query → Protocol OuterQuestion OuterReply (Except Transport (Option (Reply left right))))
+    (realCache : Option (RealCommon left right leftReal rightReal))
+    (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) :
+    Protocol OuterQuestion OuterReply (Except Transport (Except (Failure left right leftReal rightReal)
+      (Result left right leftReal rightReal leftImaginary rightImaginary))) :=
+  Protocol.bind (comparisonUsing (realHandlerUsing left right leftReal rightReal forward)
+    leftReal.1 rightReal.1 realCache) fun first => match first with
+    | .error (.inl invalid) => .pure (.error invalid)
+    | .error (.inr invalid) => .pure (.ok (.error invalid))
+    | .ok (.error invalid) => .pure (.ok (.error (.real invalid)))
+    | .ok (.ok real) =>
+        Protocol.map (fun returned => match returned with
+          | .error (.inl invalid) => .error invalid
+          | .error (.inr invalid) => .ok (.error invalid)
+          | .ok (.error invalid) => .ok (.error (.imaginary real invalid))
+          | .ok (.ok imaginary) => .ok (.ok ⟨real, imaginary⟩))
+        (comparisonUsing (imaginaryHandlerUsing left right leftReal rightReal forward real)
+          leftImaginary.1 rightImaginary.1 imaginaryCache)
 
-/-- Compare the original coordinate frontiers using a supplied finite reply decoder.
-
-The decoder only identifies whether an enclosing operation supplied a reply;
-the actual common-source decisions and failure branches remain shared. -/
+/-- Compare coordinate frontiers using a finite enclosing-operation reply decoder. -/
 @[expose] def computationWith {OuterReply : Type} (decode : OuterReply → Option (Reply left right))
     (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) :
-    Program Query OuterReply (Except (Failure left right leftReal rightReal)
+    Protocol Query OuterReply (Except (Failure left right leftReal rightReal)
       (Result left right leftReal rightReal leftImaginary rightImaginary)) :=
-  ((comparison leftReal.1 rightReal.1 realCache).substituteChecked
-    (realHandlerWith left right leftReal rightReal decode)).bind fun first => match first with
-    | .error invalid => .pure (.error invalid)
-    | .ok execution => match execution.value with
-      | .error invalid => .pure (.error (.real invalid))
-      | .ok real =>
-          ((comparison leftImaginary.1 rightImaginary.1 imaginaryCache).substituteChecked
-            (imaginaryHandlerWith left right leftReal rightReal decode real)).map fun result => match result with
-              | .error invalid => .error invalid
-              | .ok execution => match execution.value with
-                | .error invalid => .error (.imaginary real invalid)
-                | .ok imaginary => .ok ⟨real, imaginary⟩
+  (computationUsing left right leftReal rightReal leftImaginary rightImaginary (Transport := Empty)
+    (fun question => (Protocol.query question).map fun returned => .ok (decode returned)) realCache imaginaryCache).map
+      fun returned => match returned with
+        | .error impossible => nomatch impossible
+        | .ok result => result
 
-/-- Compare the actual independently owned coordinate frontiers through their common-point requests. -/
+/-- Compare actual independently owned coordinate frontiers through their common-point requests. -/
 @[expose] def computation (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) :
-    Program Query (Reply left right) (Except (Failure left right leftReal rightReal)
+    Protocol Query (Reply left right) (Except (Failure left right leftReal rightReal)
       (Result left right leftReal rightReal leftImaginary rightImaginary)) :=
   computationWith left right leftReal rightReal leftImaginary rightImaginary some realCache imaginaryCache
 
 /-- Observe the same branches when an enclosing operation can return no coordinate reply. -/
 @[expose] def computationOptional (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) :
-    Program Query (Option (Reply left right)) (Except (Failure left right leftReal rightReal)
+    Protocol Query (Option (Reply left right)) (Except (Failure left right leftReal rightReal)
       (Result left right leftReal rightReal leftImaginary rightImaginary)) :=
   computationWith left right leftReal rightReal leftImaginary rightImaginary id realCache imaginaryCache
 
@@ -168,62 +201,71 @@ the actual common-source decisions and failure branches remain shared. -/
 @[expose] def originalResult : Result left right leftReal rightReal leftImaginary rightImaginary :=
   ⟨⟨commonReadings leftReal.1 rightReal.1, rfl⟩, ⟨commonReadings leftImaginary.1 rightImaginary.1, rfl⟩⟩
 
+/-- Matching original forwarded replies recover both original coordinate comparisons. -/
+theorem computationUsing_original {OuterQuestion OuterReply Transport : Type}
+    (forward : Query → Protocol OuterQuestion OuterReply (Except Transport (Option (Reply left right))))
+    (realCache : Option (RealCommon left right leftReal rightReal))
+    (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary))
+    (oracle : OuterQuestion → OuterReply)
+    (agrees : ∀ question, ((forward question).run oracle).value = .ok (some (original left right question))) :
+    ((computationUsing left right leftReal rightReal leftImaginary rightImaginary forward
+      realCache imaginaryCache).run oracle).value =
+        .ok (.ok (originalResult left right leftReal rightReal leftImaginary rightImaginary)) := by
+  have realAnswers : ∀ question,
+      ((realHandlerUsing left right leftReal rightReal forward question).run oracle).value =
+        .ok (Comparison.Observation.originalReply (projected left).eval (projected right).eval question) := by
+    intro question
+    unfold realHandlerUsing
+    rw [Protocol.map_run_value, agrees]
+    rfl
+  let real : RealCommon left right leftReal rightReal := ⟨commonReadings leftReal.1 rightReal.1, rfl⟩
+  have imaginaryAnswers : ∀ question,
+      ((imaginaryHandlerUsing left right leftReal rightReal forward real question).run oracle).value =
+        .ok (Comparison.Observation.originalReply (projectedIm left).eval (projectedIm right).eval question) := by
+    intro question
+    unfold imaginaryHandlerUsing
+    rw [Protocol.map_run_value, agrees]
+    rfl
+  unfold computationUsing
+  rw [Protocol.bind_run_value,
+    comparisonUsing_original _ leftReal.1 rightReal.1 realCache oracle realAnswers]
+  dsimp only
+  rw [Protocol.map_run_value,
+    comparisonUsing_original _ leftImaginary.1 rightImaginary.1 imaginaryCache oracle imaginaryAnswers]
+  rfl
+
+/-- Both retained common readings complete without forwarding any source query. -/
+theorem computationUsing_reused {OuterQuestion OuterReply Transport : Type}
+    (forward : Query → Protocol OuterQuestion OuterReply (Except Transport (Option (Reply left right))))
+    (real : RealCommon left right leftReal rightReal)
+    (imaginary : ImaginaryCommon left right leftImaginary rightImaginary) :
+    computationUsing left right leftReal rightReal leftImaginary rightImaginary forward (some real) (some imaginary) =
+      .pure (.ok (.ok ⟨real, imaginary⟩)) := rfl
+
 /-- Original replies recover both complete original common readings. -/
 theorem computation_original (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) :
-    ((computation left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache).protocol.run
+    ((computation left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache).run
       (original left right)).value =
         .ok (originalResult left right leftReal rightReal leftImaginary rightImaginary) := by
   unfold computation computationWith
-  rw [Program.bind_execution, Protocol.bind_run_value]
-  have first := Program.substituteChecked_value (realHandlerWith left right leftReal rightReal some)
-    (comparison leftReal.1 rightReal.1 realCache) (original left right)
-    (Comparison.Observation.originalReply (projected left).eval (projected right).eval) (by intro question; rfl)
-  rw [first]
-  dsimp only
-  rw [comparison_original]
-  dsimp only
-  rw [Program.map_execution, Protocol.map_run_value]
-  have second := Program.substituteChecked_value
-    (imaginaryHandlerWith left right leftReal rightReal some ⟨commonReadings leftReal.1 rightReal.1, rfl⟩)
-    (comparison leftImaginary.1 rightImaginary.1 imaginaryCache) (original left right)
-    (Comparison.Observation.originalReply (projectedIm left).eval (projectedIm right).eval) (by intro question; rfl)
-  rw [second]
-  dsimp only
-  rw [comparison_original]
-  rfl
+  rw [Protocol.map_run_value, computationUsing_original left right leftReal rightReal leftImaginary rightImaginary
+    _ realCache imaginaryCache (original left right) (by intro; rfl)]
 
 /-- Original optional replies recover the same complete common readings. -/
 theorem computationOptional_original (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) :
-    let program := computationOptional left right leftReal rightReal leftImaginary rightImaginary
-      realCache imaginaryCache
-    (program.protocol.run (fun question => some (original left right question))).value =
-      .ok (originalResult left right leftReal rightReal leftImaginary rightImaginary) := by
+    ((computationOptional left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache).run
+      (fun question => some (original left right question))).value =
+        .ok (originalResult left right leftReal rightReal leftImaginary rightImaginary) := by
   unfold computationOptional computationWith
-  dsimp only
-  rw [Program.bind_execution, Protocol.bind_run_value]
-  have first := Program.substituteChecked_value (realHandlerWith left right leftReal rightReal id)
-    (comparison leftReal.1 rightReal.1 realCache) (fun question => some (original left right question))
-    (Comparison.Observation.originalReply (projected left).eval (projected right).eval) (by intro question; rfl)
-  rw [first]
-  dsimp only
-  rw [comparison_original]
-  dsimp only
-  rw [Program.map_execution, Protocol.map_run_value]
-  have second := Program.substituteChecked_value
-    (imaginaryHandlerWith left right leftReal rightReal id ⟨commonReadings leftReal.1 rightReal.1, rfl⟩)
-    (comparison leftImaginary.1 rightImaginary.1 imaginaryCache) (fun question => some (original left right question))
-    (Comparison.Observation.originalReply (projectedIm left).eval (projectedIm right).eval) (by intro question; rfl)
-  rw [second]
-  dsimp only
-  rw [comparison_original]
-  rfl
+  rw [Protocol.map_run_value, computationUsing_original left right leftReal rightReal leftImaginary rightImaginary
+    _ realCache imaginaryCache (fun question => some (original left right question)) (by intro; rfl)]
 
 /-- Reusing both certified common comparisons makes no source request. -/
 theorem computation_reused (real : RealCommon left right leftReal rightReal)
     (imaginary : ImaginaryCommon left right leftImaginary rightImaginary) (oracle : Query → Reply left right) :
-    ((computation left right leftReal rightReal leftImaginary rightImaginary (some real) (some imaginary)).protocol.run
+    ((computation left right leftReal rightReal leftImaginary rightImaginary (some real) (some imaginary)).run
       oracle).trace = [] := rfl
 
 /-- The actual real common readings pay for the two original segment samples. -/
@@ -262,19 +304,19 @@ theorem replay (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary))
     (oracle : Query → Reply left right) :
     let program := computation left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache
-    program.protocol.replayExact (program.protocol.run oracle).trace = .ok (program.protocol.run oracle).value := by
+    program.replayExact (program.run oracle).trace = .ok (program.run oracle).value := by
   let program := computation left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache
-  exact program.protocol.replayExact_run oracle
+  exact program.replayExact_run oracle
 
 /-- Replies outside the actual coordinate requests preserve the complete result and ordered trace. -/
 theorem payload_erasure (realCache : Option (RealCommon left right leftReal rightReal))
     (imaginaryCache : Option (ImaginaryCommon left right leftImaginary rightImaginary)) {Payload : Type}
     (payload : Payload) (outside : Payload → Query → Reply left right) :
     let program := computation left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run (original left right)).trace (outside payload)) =
-      program.protocol.run (original left right) := by
+    program.run (Boundary.Trace.overlay (program.run (original left right)).trace (outside payload)) =
+      program.run (original left right) := by
   let program := computation left right leftReal rightReal leftImaginary rightImaginary realCache imaginaryCache
-  exact program.protocol.annotation_erasure (original left right) payload outside
+  exact program.annotation_erasure (original left right) payload outside
 
 end Purelib.Integration.Polynomial.Gaussian.Partition.Continuous.Observation.Independent
 

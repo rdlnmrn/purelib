@@ -49,17 +49,17 @@ theorem projection_apply (selected : Tag → Bool) (word : List Tag) (values : V
       rewrite [projection_at]
       by_cases same : column = index
       · cases same
-        rewrite [if_pos rfl]
+        rewrite [ite_eq_left rfl]
         by_cases chosen : selected (word[index.val]'index.isLt) = true
-        · rewrite [if_pos chosen, if_pos chosen, if_pos rfl, one_mul]
+        · rewrite [ite_eq_left chosen, ite_eq_left chosen, ite_eq_left rfl, one_mul]
           rfl
-        · rewrite [if_neg chosen, if_neg chosen, zero_mul, if_pos rfl]
+        · rewrite [ite_eq_right chosen, ite_eq_right chosen, zero_mul, ite_eq_left rfl]
           rfl
-      · rewrite [if_neg same]
+      · rewrite [ite_eq_right same]
         by_cases chosen : selected (word[column.val]'column.isLt) = true
-        · rewrite [if_pos chosen, if_neg (Ne.symm same), zero_mul]
+        · rewrite [ite_eq_left chosen, ite_eq_right (Ne.symm same), zero_mul]
           rfl
-        · rewrite [if_neg chosen, zero_mul]
+        · rewrite [ite_eq_right chosen, zero_mul]
           rfl
     _ = _ := sumFin_ite_eq index _
 
@@ -105,27 +105,28 @@ theorem inversePower_zero (inverses : Tag → K) (selected : Tag → Bool) (word
   intro row column
   rewrite [inversePower_at, projection_at]
   by_cases chosen : selected (word[column.val]'column.isLt) = true
-  · rewrite [if_pos chosen, if_pos chosen]
+  · rewrite [ite_eq_left chosen, ite_eq_left chosen]
     by_cases same : row = column
     · cases same
-      rewrite [if_pos rfl, if_pos (Nat.le_refl _), Nat.sub_self, inverseEntry, if_pos rfl, if_pos rfl]
+      rewrite [ite_eq_left rfl, ite_eq_left (Nat.le_refl _), Nat.sub_self, inverseEntry, ite_eq_left rfl,
+        ite_eq_left rfl]
       rfl
-    · rewrite [if_neg same]
+    · rewrite [ite_eq_right same]
       by_cases tags : word[row.val]'row.isLt = word[column.val]'column.isLt
-      · rewrite [if_pos tags]
+      · rewrite [ite_eq_left tags]
         by_cases ordered : occurrences.orders row ≤ occurrences.orders column
-        · rewrite [if_pos ordered, inverseEntry]
+        · rewrite [ite_eq_left ordered, inverseEntry]
           have different : occurrences.orders column - occurrences.orders row ≠ 0 := by
             intro zero
             have equal : occurrences.orders row = occurrences.orders column := by omega0
             exact same (occurrences.eq_of_tag_order_eq row column tags equal)
-          rewrite [if_neg different]
+          rewrite [ite_eq_right different]
           rfl
-        · rewrite [if_neg ordered]
+        · rewrite [ite_eq_right ordered]
           rfl
-      · rewrite [if_neg tags]
+      · rewrite [ite_eq_right tags]
         rfl
-  · rewrite [if_neg chosen, if_neg chosen]
+  · rewrite [ite_eq_right chosen, ite_eq_right chosen]
     rfl
 
 /-- Multiplication by the same original transition removes one selected inverse step.
@@ -145,19 +146,19 @@ theorem inversePower_step (roots inverses : Tag → K) (selected : Tag → Bool)
   intro row column
   rewrite [mul_transition, inversePower_at, inversePower_at]
   by_cases chosen : selected (word[column.val]'column.isLt) = true
-  · rewrite [if_pos chosen, if_pos chosen]
+  · rewrite [ite_eq_left chosen, ite_eq_left chosen]
     by_cases tags : word[row.val]'row.isLt = word[column.val]'column.isLt
-    · rewrite [if_pos tags, if_pos tags]
+    · rewrite [ite_eq_left tags, ite_eq_left tags]
       cases previous : occurrences.predecessors column with
       | none =>
           have zero := occurrences.none_zero column previous
           change (if occurrences.orders row ≤ occurrences.orders column then _ else 0) * _ + 0 = _
           rewrite [zero]
           by_cases first : occurrences.orders row = 0
-          · rewrite [first, if_pos (Nat.le_refl 0), Nat.sub_self, add_zero]
+          · rewrite [first, ite_eq_left (Nat.le_refl 0), Nat.sub_self, add_zero]
             exact inverseEntry_step_zero _ _ (units column chosen) steps
           · have later : ¬occurrences.orders row ≤ 0 := by omega0
-            rewrite [if_neg later, zero_mul, add_zero, if_neg later]
+            rewrite [ite_eq_right later, zero_mul, add_zero, ite_eq_right later]
             rfl
       | some prior =>
           have facts := occurrences.some_spec column prior previous
@@ -166,13 +167,13 @@ theorem inversePower_step (roots inverses : Tag → K) (selected : Tag → Bool)
           have tagsPrior : word[row.val]'row.isLt = word[prior.val]'prior.isLt := tags.trans facts.2.1.symm
           change (if occurrences.orders row ≤ occurrences.orders column then _ else 0) * _ +
             inversePower inverses selected word occurrences (steps + 1) row prior = _
-          rewrite [inversePower_at, if_pos chosenPrior, if_pos tagsPrior, facts.2.1]
+          rewrite [inversePower_at, ite_eq_left chosenPrior, ite_eq_left tagsPrior, facts.2.1]
           by_cases equal : occurrences.orders row = occurrences.orders column
           · have atColumn : occurrences.orders row ≤ occurrences.orders column := equal.le
             have afterPrior : ¬occurrences.orders row ≤ occurrences.orders prior := by
               have next := facts.2.2
               omega0
-            rewrite [if_pos atColumn, if_pos atColumn, if_neg afterPrior, equal, Nat.sub_self, add_zero]
+            rewrite [ite_eq_left atColumn, ite_eq_left atColumn, ite_eq_right afterPrior, equal, Nat.sub_self, add_zero]
             exact inverseEntry_step_zero _ _ (units column chosen) steps
           · by_cases before : occurrences.orders row < occurrences.orders column
             · have atColumn := Nat.le_of_lt before
@@ -183,15 +184,15 @@ theorem inversePower_step (roots inverses : Tag → K) (selected : Tag → Bool)
                   (occurrences.orders prior - occurrences.orders row) + 1 := by
                 have next := facts.2.2
                 omega0
-              rewrite [if_pos atColumn, if_pos atColumn, if_pos atPrior, distance]
+              rewrite [ite_eq_left atColumn, ite_eq_left atColumn, ite_eq_left atPrior, distance]
               exact inverseEntry_step _ _ (units column chosen) _ steps
             · have afterColumn : ¬occurrences.orders row ≤ occurrences.orders column := by omega0
               have afterPrior : ¬occurrences.orders row ≤ occurrences.orders prior := by
                 have next := facts.2.2
                 omega0
-              rewrite [if_neg afterColumn, if_neg afterColumn, if_neg afterPrior, zero_mul, zero_add]
+              rewrite [ite_eq_right afterColumn, ite_eq_right afterColumn, ite_eq_right afterPrior, zero_mul, zero_add]
               rfl
-    · rewrite [if_neg tags, if_neg tags, zero_mul]
+    · rewrite [ite_eq_right tags, ite_eq_right tags, zero_mul]
       cases previous : occurrences.predecessors column with
       | none => exact add_zero 0
       | some prior =>
@@ -202,9 +203,9 @@ theorem inversePower_step (roots inverses : Tag → K) (selected : Tag → Bool)
             intro same
             exact tags (same.trans facts.2.1)
           change 0 + inversePower inverses selected word occurrences (steps + 1) row prior = 0
-          rewrite [inversePower_at, if_pos chosenPrior, if_neg other, zero_add]
+          rewrite [inversePower_at, ite_eq_left chosenPrior, ite_eq_right other, zero_add]
           rfl
-  · rewrite [if_neg chosen, if_neg chosen, zero_mul]
+  · rewrite [ite_eq_right chosen, ite_eq_right chosen, zero_mul]
     cases previous : occurrences.predecessors column with
     | none => exact add_zero 0
     | some prior =>
@@ -213,7 +214,7 @@ theorem inversePower_step (roots inverses : Tag → K) (selected : Tag → Bool)
           intro same
           exact chosen ((congrArg selected facts.2.1).symm.trans same)
         change 0 + inversePower inverses selected word occurrences (steps + 1) row prior = 0
-        rewrite [inversePower_at, if_neg other, zero_add]
+        rewrite [inversePower_at, ite_eq_right other, zero_add]
         rfl
 
 /-- The selected finite inverse power cancels the same original transition power to its actual projector. -/
@@ -267,20 +268,20 @@ theorem inversePower_bound {floor epsilon : Rational} (word : List Tag)
     Norm.Basic.normSq (inversePower inverses selected word occurrences steps row column) ≤ epsilon := by
   rewrite [inversePower_at]
   by_cases chosen : selected (word[column.val]'column.isLt) = true
-  · rewrite [if_pos chosen]
+  · rewrite [ite_eq_left chosen]
     by_cases tags : word[row.val]'row.isLt = word[column.val]'column.isLt
-    · rewrite [if_pos tags]
+    · rewrite [ite_eq_left tags]
       by_cases ordered : occurrences.orders row ≤ occurrences.orders column
-      · rewrite [if_pos ordered, reciprocals _ chosen]
+      · rewrite [ite_eq_left ordered, reciprocals _ chosen]
         have distance : occurrences.orders column - occurrences.orders row < word.length :=
           (Nat.sub_le _ _).trans_lt ((occurrences.order_le column).trans_lt column.isLt)
         exact request.bound (roots (word[column.val]'column.isLt)) (pointBound _ chosen)
           ⟨_, distance⟩ steps later
-      · rewrite [if_neg ordered, Norm.Basic.normSq_zero]
+      · rewrite [ite_eq_right ordered, Norm.Basic.normSq_zero]
         exact request.epsilonPositive.le
-    · rewrite [if_neg tags, Norm.Basic.normSq_zero]
+    · rewrite [ite_eq_right tags, Norm.Basic.normSq_zero]
       exact request.epsilonPositive.le
-  · rewrite [if_neg chosen, Norm.Basic.normSq_zero]
+  · rewrite [ite_eq_right chosen, Norm.Basic.normSq_zero]
     exact request.epsilonPositive.le
 
 end Purelib.Polynomial.Recurrence.Mode.Hermite.Shift

@@ -74,7 +74,7 @@ the original Gaussian unit cell remain visible. The proof uses the actual
 source frontier and its finite polynomial primitive comparison for every
 coefficient list, including constants and higher degrees. -/
 theorem integral_contains (polynomial : Dense.Rational.Basic.CoordinatePolynomial)
-    (request : Purelib.Approximation.AccuracyRequest) :
+    (request : Purelib.Data.Rat.AccuracyRequest) :
     (integralBound (integrate polynomial request).frontier.cells).Contains
       (Gaussian.Continuous.model (gaussian polynomial)).integralSample.re :=
   Gaussian.Continuous.model_sample_contains_of_eq (gaussian polynomial) (integrate polynomial request).frontier
@@ -82,7 +82,7 @@ theorem integral_contains (polynomial : Dense.Rational.Basic.CoordinatePolynomia
 
 /-- Every computed rational polynomial enclosure also contains the original rational cell's exact integral sample. -/
 theorem rational_cell_contains (polynomial : Dense.Rational.Basic.CoordinatePolynomial)
-    (request : Purelib.Approximation.AccuracyRequest) :
+    (request : Purelib.Data.Rat.AccuracyRequest) :
     (integralBound (integrate polynomial request).frontier.cells).Contains
       (rationalCell polynomial).integralSample.re := by
   have result := integral_contains polynomial request

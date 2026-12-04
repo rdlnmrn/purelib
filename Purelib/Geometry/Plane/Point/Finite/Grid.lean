@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup

@@ -2,8 +2,6 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Basic
 public import Purelib.Data.Gaussian.Field
-import Purelib.Polynomial.Dense.Arithmetic
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Data
 

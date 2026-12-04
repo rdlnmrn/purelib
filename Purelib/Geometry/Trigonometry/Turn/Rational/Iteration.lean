@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Trigonometry.Turn.Composition
 public import Purelib.Geometry.Trigonometry.Turn.Rational.Basic

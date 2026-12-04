@@ -25,7 +25,6 @@ attribute [local instance 2000] Purelib.Data.Nat.successorNeZero
   Purelib.Data.Nat.successorAtLeastTwo
   Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
-section
 public section
 
 /-!
@@ -63,30 +62,12 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, §12.1: the Extended spread law
-
-The book proves the result by introducing the three side midpoints and then
-solving an auxiliary triangle.  Here the same finite content is exposed by a
-stronger polynomial lemma: a triangle with a displayed common-quadrance center
-satisfies `quadrea * circumquadrance = Q₁ * Q₂ * Q₃`.  Combining that identity
-with Quadrea spread gives the final reciprocal, while the ordinary Spread law
-gives the other two equalities.
-
-No generic-position choice among the midpoints is needed, and all divisions
-are guarded by explicit nonzero certificates.
--/
 
 section
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
-
-section
 
 namespace Purelib.Geometry.Plane.Line.Quadrance
 /-- Distinct endpoints of a non-null line have nonzero quadrance. -/
@@ -103,19 +84,8 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Theorem 98: polygon corner triangles
-
-The source construction uses only three successive polygon vertices and the
-three finite reflections relating them.  `PolygonTriangleConfiguration`
-stores precisely that finite window; no polygon indexed by all integers is
-introduced.
--/
 
 section
 
@@ -138,16 +108,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §5.4: quadrance to a line
-
-Both results are proved directly from the finite coordinate formulas.  They
-therefore apply unchanged to finite fields, subject only to the displayed
-nonzero denominators.
--/
 
 section
 
@@ -221,17 +182,8 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Chapter 6: spread, cross, and twist
-
-The ratio notions carry explicit non-null/non-perpendicular certificates for
-their denominators.  They are otherwise ordinary finite field expressions.
--/
 
 section
 
@@ -252,15 +204,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §§6.4–6.7: triangle ratio theorems
-
-The book's quotient identities are retained exactly.  Every cancellation is
-backed by a displayed non-null side or a characteristic hypothesis.
--/
 
 section
 
@@ -278,8 +222,6 @@ public theorem quadrance_ne_zero_of_line_nonNull [DecidableEq K]
     ((Geometry.Plane.Line.Quadrance.null_line_iff_quadrance_zero first second distinct).2 quadranceZero)
 
 end Purelib.Geometry.Trigonometry.TriangleRatios
-
-end
 
 end
 

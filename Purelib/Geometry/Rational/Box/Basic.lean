@@ -2,10 +2,8 @@ module
 
 public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-meta import Mathlib.Tactic.Linter.Lint
 import Mathlib.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -43,6 +41,9 @@ structure Box where
 constructive_injectivity Box
 
 namespace Box
+
+/-- The original closed rational unit square retains its four exact endpoints and constructive order certificates. -/
+def unit : Box := ⟨0, 1, 0, 1, by decide, by decide⟩
 
 /-- Both coordinate intervals of the box have strictly positive length. -/
 def Proper (B : Box) : Prop :=

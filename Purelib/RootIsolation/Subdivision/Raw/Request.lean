@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Contraction
+public import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -8,7 +8,6 @@ import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.RootIsolation.State.Raw
 public import Purelib.RootIsolation.Subdivision.Raw.Iteration.Forward
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds
@@ -45,7 +44,7 @@ namespace Purelib.RootIsolation.Subdivision.Raw.Request
 def refinementDepth
     {p : CoefficientPolynomial} {ambient : Box}
     (state : RawWindingState p ambient) (threshold : Fraction.Rational) : Nat :=
-  Approximation.Rational.Contraction.geometricDepth
+  Data.Rat.Geometric.Depth.geometricDepth
     state.box.diagonalSq threshold
 
 /-- Total finite refinement to a requested positive squared diagonal. -/
@@ -78,7 +77,7 @@ theorem refineTo_diagonalSq_le
       powerBound state.box.diagonalSq_nonneg
   exact raw.trans (scaledPower.trans (by
     simpa only [depth, refinementDepth] using
-      Approximation.Rational.Contraction.geometricDepth_sufficient
+      Data.Rat.Geometric.Depth.geometricDepth_sufficient
         state.box.diagonalSq_nonneg thresholdPositive))
 
 /-- The finite raw-subdivision request refines the original input box. -/

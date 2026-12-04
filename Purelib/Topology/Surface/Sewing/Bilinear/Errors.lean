@@ -7,7 +7,6 @@ import Purelib.Data.List.OfFn.Basic
 
 public import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
@@ -16,7 +15,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Topology.Surface.Sewing.Bilinear.Samples
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Data.Gaussian.Basic
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic

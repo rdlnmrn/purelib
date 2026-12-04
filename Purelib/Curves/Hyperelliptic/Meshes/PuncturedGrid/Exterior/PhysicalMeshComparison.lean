@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalSourceRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Polynomial.Dense.Basic
@@ -126,8 +125,10 @@ theorem accurate (entries : request.Readings cache)
     basis.Accurate polynomials depth entries.samples := by
   intro first second i
   have bound := (((entries.get first).get second).get i).accurate selected evaluated later spatial
-  simpa only [samples,
-    Vector.DependentVector.ofFn_get, -eq_self, -iff_self] using bound
+  dsimp only [samples]
+  rewrite (config := {transparency := .default})
+    [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+  exact bound
 
 /-- Assemble the physical basis matrix with internally proved occurrence
 accuracy, using the already retained samples and query-refined source bank. -/

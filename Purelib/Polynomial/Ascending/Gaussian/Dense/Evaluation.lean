@@ -13,11 +13,13 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.Fold
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 public import Purelib.Polynomial.Ascending.Gaussian.Evaluation
+public import Purelib.Polynomial.Ascending.Gaussian.Derivative
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
+import Purelib.Algebra.NatCast
 
 open Purelib.Data
 
@@ -339,3 +341,44 @@ theorem eval_normalized_prefix (polynomial : DensePolynomial Gaussian.Basic.Cano
 end Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 
 end
+
+public section
+
+namespace Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
+
+/-- Weighted coefficient differentiation reads the same finite value-and-derivative Horner state. -/
+private theorem derivativeFrom_jet (point : Gaussian.Basic.Canonical) :
+    ∀ (coefficients : List Gaussian.Basic.Canonical) (degree : Nat),
+      Ascending.Gaussian.Evaluation.evalCoeffs (Derivative.derivativeFrom degree coefficients) point =
+        (degree : Gaussian.Basic.Canonical) * (jet coefficients point).1 + point * (jet coefficients point).2
+  | [], _ => by
+      change 0 = _ * 0 + _ * 0
+      rewrite [Gaussian.Basic.mul_zero, Gaussian.Basic.mul_zero, Gaussian.Basic.zero_add]
+      rfl
+  | coefficient :: remaining, degree => by
+      rewrite [Derivative.derivativeFrom, Ascending.Gaussian.Evaluation.evalCoeffs_cons,
+        derivativeFrom_jet point remaining (degree + 1), jet_cons, Purelib.Algebra.NatCast.add, Nat.cast_one]
+      ring1
+
+/-- The actual Horner derivative state agrees with evaluation of the original degree-weighted coefficient derivative. -/
+theorem jet_derivative (polynomial : CoefficientPolynomial) (point : Gaussian.Basic.Canonical) :
+    (jet polynomial.coefficients point).2 =
+      Ascending.Gaussian.Evaluation.eval (Derivative.derivative polynomial) point := by
+  cases polynomial with
+  | mk coefficients =>
+      cases coefficients with
+      | nil => rfl
+      | cons coefficient remaining =>
+          change (jet (coefficient :: remaining) point).2 =
+            Ascending.Gaussian.Evaluation.evalCoeffs (Derivative.derivativeFrom 1 remaining) point
+          rewrite [jet_cons, derivativeFrom_jet]
+          change _ = 1 * (jet remaining point).1 + point * (jet remaining point).2
+          ring1
+
+/-- The same original coefficient reversal preserves the actual finite polynomial derivative reading. -/
+theorem toDense_derivative (polynomial : CoefficientPolynomial) (point : Gaussian.Basic.Canonical) :
+    (Dense.Gaussian.GCD.derivative (toDense polynomial)).eval point =
+      Ascending.Gaussian.Evaluation.eval (Derivative.derivative polynomial) point :=
+  (toDense_derivative_eval polynomial point).trans (jet_derivative polynomial point)
+
+end Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation

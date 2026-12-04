@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Riemann.Periods.PeriodTheorem
-import Purelib.Riemann.Periods.CurveFirstBilinearRelation
-import Purelib.Riemann.BilinearRelations.Certificate
+public import Purelib.Riemann.Periods.CurveFirstBilinearRelation
+public import Purelib.Riemann.BilinearRelations.Certificate
 
 /-!
 # Riemann theorem navigation

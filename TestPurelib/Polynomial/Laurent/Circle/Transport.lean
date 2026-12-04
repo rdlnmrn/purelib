@@ -14,6 +14,10 @@ nonreal coefficients and a retained implicit-zero domain guard.
 
 namespace TestPurelib.Polynomial.Laurent.Circle.Transport
 
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
+
 open Purelib
 open Polynomial.Laurent.Basic (LaurentPolynomial)
 open Polynomial.Laurent.Normalization (Normalized)

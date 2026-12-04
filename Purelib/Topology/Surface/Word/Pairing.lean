@@ -10,7 +10,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 
 public import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring

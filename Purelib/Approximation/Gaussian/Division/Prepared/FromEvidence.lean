@@ -16,7 +16,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Process.Apart.Preparation (ApartState)
 

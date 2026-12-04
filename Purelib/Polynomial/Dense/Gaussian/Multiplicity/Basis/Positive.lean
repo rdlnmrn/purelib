@@ -10,7 +10,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.CoprimeRelation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 import Purelib.Tactic.Ring
@@ -216,29 +215,5 @@ theorem positiveEntries_ne_nil_of_basisDegree_positive
   rw [zero] at positive
   exact Nat.lt_irrefl 0 positive
 end Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
-
-end
-
-public section
-
-/-!
-# Box-only general-polynomial isolation after squarefree preprocessing
-
-This is the Paper-I general-polynomial layer.  It computes the exact
-pairwise-coprime positive multiplicity basis and runs the standalone box
-theorem once for every displayed basis factor.  No finite-name or cylinder
-module is imported.
--/
-
-end
-
-public section
-
-/-!
-# General-polynomial finite isolation after squarefree preprocessing
-
-This CCL-2 extension adds finite CCL data to the box-only general-polynomial
-layer in `Purelib.RootIsolation.Isolation.GeneralBoxFTA`.
--/
 
 end

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -192,11 +192,11 @@ theorem
     simpa only [leafWidth] using
       Bounds.degenerateProductLeafWidth_pos left right realIdentity
         imagIdentity
-  let depth := Approximation.Rational.Contraction.geometricDepth (root.upper - root.lower) (leafWidth / 2)
+  let depth := Data.Rat.Geometric.Depth.geometricDepth (root.upper - root.lower) (leafWidth / 2)
   have geometric : (2 / 3 : Fraction.Rational) ^ depth *
       (root.upper - root.lower) ≤ leafWidth / 2 := by
     simpa only [depth] using
-      (Approximation.Rational.Contraction.geometricDepth_sufficient
+      (Data.Rat.Geometric.Depth.geometricDepth_sufficient
         (width := root.upper - root.lower) (epsilon := leafWidth / 2)
         (show 0 ≤ root.upper - root.lower from
           (Fraction.Order.Arithmetic.sub_pos_direct proper).le)

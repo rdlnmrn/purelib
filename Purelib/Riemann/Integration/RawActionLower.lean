@@ -13,7 +13,7 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-@[expose] public section
+public section
 
 /-! Quantitative A-period separation from homogeneous raw coercivity and a finite B-action bound. -/
 namespace Purelib.Riemann.Integration.RawActionLower

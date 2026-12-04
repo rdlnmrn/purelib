@@ -13,15 +13,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartSche
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectorBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergySamples
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEndpointReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
@@ -272,12 +269,9 @@ theorem lastReading_chart : {intervals : List
         requests readings chain nonempty).reading.coordinate
   | _, .nil, _, _, _, _, _, nonempty => False.elim (nonempty rfl)
   | _, .cons _ .nil, _, readings, _, _, chain, _ => by
-      simp only [-eq_self, -iff_self,
-        CommonTraceReadback.Readings.lastChartValue,
-        lastReading,
-        Owners.EndpointView.rootReading_coordinate,
-        ReadingView.coordinate_eq]
-      rfl
+      rw (config := {transparency := .default})
+        [CommonTraceReadback.Readings.lastChartValue, lastReading,
+          Owners.EndpointView.rootReading_coordinate, ReadingView.coordinate_eq]
   | _, .cons _ (.cons next remaining), _, readings, _, _, chain, _ =>
 
         lastReading_chart
@@ -362,7 +356,8 @@ theorem lastReading_radial : {intervals : List
         requests readings chain nonempty).reading.coordinate
   | _, .nil, _, _, _, _, _, _, _, nonempty => False.elim (nonempty rfl)
   | _, .cons _ .nil, _, readings, energies, samples, _, _, chain, _ => by
-      rw [CommonTraceReadback.EnergySamples.lastPotential, samples.1.last_eq,
+      rw (config := {transparency := .default})
+        [CommonTraceReadback.EnergySamples.lastPotential, samples.1.last_eq,
         energies.1.property,
         lastReading,
         Owners.EndpointView.rootReading_coordinate,
@@ -393,7 +388,7 @@ theorem lastReading_inside : {intervals : List
         requests readings chain nonempty).reading.coordinate)
   | _, .nil, _, _, _, _, _, _, nonempty => False.elim (nonempty rfl)
   | _, .cons _ .nil, _, readings, inside, _, _, chain, _ => by
-      rw [lastReading,
+      rw (config := {transparency := .default}) [lastReading,
         Owners.EndpointView.rootReading_coordinate,
         ReadingView.coordinate_eq]
       exact inside.2.1

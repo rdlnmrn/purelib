@@ -7,7 +7,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 
 section
-@[expose] public section
+public section
 
 /-!
 # Expectations of finitely enclosed observables

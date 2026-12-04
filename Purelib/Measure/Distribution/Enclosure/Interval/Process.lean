@@ -3,11 +3,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Weighted.Enclosure.Process
-import Purelib.Measure.Classified.Process
 import Purelib.Measure.Classified.Interval
 public import Purelib.Measure.Classified.FixedLawProcess
 public import Purelib.Measure.Distribution.Enclosure.Interval
-import Purelib.Measure.Content.Density.Aligned
 import Purelib.Measure.Event.RationalOrder
 import Purelib.Measure.Classified.Soundness
 import Purelib.Measure.Classified.Split

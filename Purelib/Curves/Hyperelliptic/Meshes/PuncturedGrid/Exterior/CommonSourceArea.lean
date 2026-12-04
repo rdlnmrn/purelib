@@ -1,8 +1,5 @@
 module
 import Purelib.Algebra.Group.Basic
-import Purelib.Data.List.Map
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Flatten
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -34,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonPrepared
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -50,7 +46,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentJoins
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -157,7 +152,8 @@ theorem source_centering_bound (sample :
     sample.parents comparisons
     request.schedule.joins request.closing branch (request.joins_later plans later) (request.closing_later plans later)
   dsimp only at bounded
-  rw [Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.right
+  rw (config := {transparency := .default})
+    [Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.right
     (Paths.PreparedScheduledPrimitivePaths.RootClosedState.spatialDepth program.period.initial
     (Integration.PreparedRefinementProgramCore.standardDifferentials genus) periodStage)] at bounded
   have paid := Charts.Reciprocal.Disk.Basis.SourceRibbonBudget.ribbon_paid basis

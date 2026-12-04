@@ -3,9 +3,7 @@ public import Mathlib.Algebra.Ring.Int.Defs
 public import Purelib.Data.Nat.Coprime.Basic
 public import Purelib.Data.Nat.GCD.Extended
 
-import Mathlib.Algebra.Order.Ring.Defs
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
 -- The exposed quotient certificate retains these arithmetic proof fields.
 import Purelib.Data.Int.Arithmetic
 public import Purelib.Data.Nat.Division

@@ -1,4 +1,6 @@
 module
+import Init.Data.Nat.Lemmas
+import Purelib.Data.List.Membership
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Finite.Five
 public import Purelib.Algebra.Field.Finite.Five.Presentation
@@ -26,6 +28,8 @@ section
 # Constructive finite-field rotation enumeration
 
 Problem 69 asks for counts over a displayed odd finite field.  This module
+import Init.Data.Nat.Lemmas
+import Purelib.Data.List.Membership
 provides the executable layer used by those counts.  Projective points are not
 obtained from a `Fintype` or a quotient: the four standard first-nonzero
 coordinate charts are listed directly, and representatives whose four-square
@@ -33,6 +37,7 @@ norm vanishes are removed by a finite test.
 -/
 
 namespace Purelib.Examples.Geometry.Rotations.FieldCounting
+open Purelib.Data.List
 
 open Purelib.Examples
 
@@ -64,13 +69,27 @@ def presentation :
   Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation F3 where
   eqDecidable := inferInstance
   carrier := [0, 1, 2]
-  carrierNodup := by decide
-  carrierComplete := by decide +revert
+  carrierNodup := by decide +kernel
+  carrierComplete := by
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _
+      (fun value => Membership.decideEq value _)) ?_
+    decide +kernel
   squareValues := [0, 1]
-  squareValuesNodup := by decide
-  squareValuesComplete := by decide +revert
+  squareValuesNodup := by decide +kernel
+  squareValuesComplete := by
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _
+      (fun value => Membership.decideEq (value ^ 2) _)) ?_
+    decide +kernel
   squareRoot := cachedSquareRoot
-  squareRoot_spec := by decide +revert
+  squareRoot_spec := by
+    have roots : ∀ value : Fin 3, value ∉ ([0, 1] : List (Fin 3)) ∨
+        cachedSquareRoot value ^ 2 = value := by
+      refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _ (fun value =>
+        @instDecidableOr _ _ (@instDecidableNot _ (Membership.decideEq value _))
+          (instDecidableEqFin 3 _ _))) ?_
+      decide +kernel
+    intro value member
+    exact (roots value).elim (fun absent => False.elim (absent member)) id
   squareCount := by decide
   twoNonzero := by decide
 
@@ -245,13 +264,27 @@ def presentation :
   Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation F7 where
   eqDecidable := inferInstance
   carrier := [0, 1, 2, 3, 4, 5, 6]
-  carrierNodup := by decide
-  carrierComplete := by decide +revert
+  carrierNodup := by decide +kernel
+  carrierComplete := by
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _
+      (fun value => Membership.decideEq value _)) ?_
+    decide +kernel
   squareValues := [0, 1, 2, 4]
-  squareValuesNodup := by decide
-  squareValuesComplete := by decide +revert
+  squareValuesNodup := by decide +kernel
+  squareValuesComplete := by
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _
+      (fun value => Membership.decideEq (value ^ 2) _)) ?_
+    decide +kernel
   squareRoot := cachedSquareRoot
-  squareRoot_spec := by decide +revert
+  squareRoot_spec := by
+    have roots : ∀ value : Fin 7, value ∉ ([0, 1, 2, 4] : List (Fin 7)) ∨
+        cachedSquareRoot value ^ 2 = value := by
+      refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _ (fun value =>
+        @instDecidableOr _ _ (@instDecidableNot _ (Membership.decideEq value _))
+          (instDecidableEqFin 7 _ _))) ?_
+      decide +kernel
+    intro value member
+    exact (roots value).elim (fun absent => False.elim (absent member)) id
   squareCount := by decide
   twoNonzero := by decide
 

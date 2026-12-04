@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Map
@@ -43,8 +43,7 @@ import Purelib.Tactic.Ring
 public section
 
 open Purelib
-open Purelib.Approximation.Rational
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily
@@ -203,7 +202,8 @@ theorem Evaluation.SharedPair.conjugate_area_unsigned (shared : Evaluation.Share
       have original (parameter : Coordinate) : shared.values parameter =
         capValues (parent := parent) sample otherSample parameter := by
         apply congrArg₂ PrimitivePoint.mk <;>
-          simp only [shared.first_eq, shared.second_eq, bit, if_neg (show ¬ (false = true) from by decide), -eq_self,
+          simp only [shared.first_eq, shared.second_eq, bit,
+            ite_eq_right (show ¬ (false = true) from by decide), -eq_self,
             -iff_self] <;> rfl
       have points (parameter : Coordinate) := congrArg conjugateFirst
         (original parameter)
@@ -213,7 +213,7 @@ theorem Evaluation.SharedPair.conjugate_area_unsigned (shared : Evaluation.Share
           ⟨-(capValues (parent := parent) sample otherSample parameter).left,
             -(capValues (parent := parent) sample otherSample parameter).right⟩ := by
         apply congrArg₂ PrimitivePoint.mk <;>
-          simp only [capValues, shared.first_eq, shared.second_eq, bit, if_pos (Eq.refl true),
+          simp only [capValues, shared.first_eq, shared.second_eq, bit, ite_eq_left (Eq.refl true),
             DensePolynomial.eval_neg, -eq_self, -iff_self] <;> rfl
       have points (parameter : Coordinate) : conjugateFirst
         (shared.values parameter) =

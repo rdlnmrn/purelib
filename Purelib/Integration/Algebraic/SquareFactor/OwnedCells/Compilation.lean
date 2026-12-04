@@ -22,6 +22,8 @@ open Purelib.Computation.Query
 
 namespace Compilation
 
+universe u v w
+
 variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.Request}
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
   {data : PathInput.Data prepared segment} {safe : data.Safe}
@@ -102,77 +104,45 @@ end Realization
   | _ :: _, .first question => .first (Edge.Observation.answer _ question)
   | _ :: _, .later question => .later (answer question)
 
-/-- Forward the current original cell's request and reject an actual wrong-position reply. -/
-private def firstHandler (edge : Edge safe) (remaining : List (Edge safe)) (question : Edge.Observation.Question) :
-    Program (Question (edge :: remaining)) (Reply (edge :: remaining))
-      (Except Invalidity (Edge.Observation.Reply edge)) :=
-  (Program.query (.first question)).map fun reply =>
-    match reply with
-    | .first cached => .ok cached
-    | .later _ => .error .expectedFirst
-
-/-- Forward a later original request without changing its owner or reconstructing its cached edge. -/
-private def laterHandler (edge : Edge safe) (remaining : List (Edge safe)) (question : Question remaining) :
-    Program (Question (edge :: remaining)) (Reply (edge :: remaining)) (Except Invalidity (Reply remaining)) :=
-  (Program.query (.later question)).map fun reply =>
-    match reply with
-    | .first _ => .error .expectedLater
-    | .later cached => .ok cached
-
-/-- Compile the current original cell from its same retained root and coefficient caches. -/
-private def firstCell (edge : Edge safe) (remaining : List (Edge safe)) :
-    Program (Question (edge :: remaining)) (Reply (edge :: remaining))
-      (Except Invalidity (Edge.Observation.Realization edge)) :=
-  ((Edge.Observation.program edge).substituteChecked (firstHandler edge remaining)).map fun result =>
-    match result with
-    | .error invalid => .error invalid
-    | .ok executed => executed.value.mapError Invalidity.cell
-
 /-- Assemble the cached current cell and already compiled tail with their original defining identities. -/
 private def prepend (edge : Edge safe) (remaining : List (Edge safe))
     (head : Edge.Observation.Realization edge) (tail : Realization remaining) : Realization (edge :: remaining) :=
   ⟨Cell.ofModel edge head.val head.property :: tail.val,
     congrArg₂ List.cons (Cell.ofModel_eq_compileEdge edge head.val head.property) tail.property⟩
 
-/-- Compile every original retained edge in order, stopping on the first actual invalid reply.
+/-- Compile every retained edge through finite monadic source requests in its original order.
 
-The returned cells use the original cached-model constructor. Substitution
-retains each intermediate query construction, so later composition exposes
-all source calls without rerunning an edge to obtain its log or certificate.
+A wrong-position reply stops the current forwarding boundary. Original cell
+invalidity is retained under its exact list position, and each successful
+cell is assembled from the actual cached model before compiling the tail.
 -/
-def program : (edges : List (Edge safe)) →
-    Program (Question edges) (Reply edges) (Except Invalidity (Realization edges))
-  | [] => .pure (.ok ⟨[], rfl⟩)
-  | edge :: remaining => (firstCell edge remaining).bind fun result =>
-      match result with
-      | .error invalid => .pure (.error invalid)
-      | .ok head => ((program remaining).substituteChecked (laterHandler edge remaining)).map fun result =>
-          match result with
-          | .error invalid => .error invalid
-          | .ok executed =>
-              match executed.value with
-              | .error invalid => .error (.later invalid)
-              | .ok tail => .ok (prepend edge remaining head tail)
-
-/-- Transport an already built compilation along equality of its original retained edge-list owner. -/
-@[expose] def castEdges {edges other : List (Edge safe)} (same : edges = other)
-    (construction : Program (Question edges) (Reply edges) (Except Invalidity (Realization edges))) :
-    Program (Question other) (Reply other) (Except Invalidity (Realization other)) := by
-  cases same
-  exact construction
+def compileUsing {m : Type 1 → Type v} [Monad m] : (edges : List (Edge safe)) →
+    (Question edges → m (Reply edges)) → m (Except Invalidity (Realization edges))
+  | [], _ => pure (.ok ⟨[], rfl⟩)
+  | edge :: remaining, read =>
+      let firstRead : Edge.Observation.Question → ExceptT Invalidity m (Edge.Observation.Reply edge) :=
+        fun question => ExceptT.mk ((fun reply => match reply with
+          | .first cached => .ok cached
+          | .later _ => .error .expectedFirst) <$> read (.first question))
+      (Edge.Observation.modelUsing edge firstRead).run >>= fun result =>
+        match result with
+        | .error invalid => pure (.error invalid)
+        | .ok (.error invalid) => pure (.error (.cell invalid))
+        | .ok (.ok head) =>
+            let laterRead : Question remaining → ExceptT Invalidity m (Reply remaining) :=
+              fun question => ExceptT.mk ((fun reply => match reply with
+                | .first _ => .error .expectedLater
+                | .later cached => .ok cached) <$> read (.later question))
+            (compileUsing remaining laterRead).run >>= fun result =>
+              match result with
+              | .error invalid => pure (.error invalid)
+              | .ok (.error invalid) => pure (.error (.later invalid))
+              | .ok (.ok tail) => pure (.ok (prepend edge remaining head tail))
 
 /-- Compile the original ordered cells with every root and polynomial reading recorded. -/
 def compile (edges : List (Edge safe)) :
-    Protocol (Question edges) (Reply edges) (Except Invalidity (Realization edges)) := (program edges).protocol
-
-/-- The current original handler retains precisely its original model under the original displayed replies. -/
-private theorem firstCell_value (edge : Edge safe) (remaining : List (Edge safe)) :
-    ((firstCell edge remaining).protocol.run answer).value = .ok ⟨edge.model, rfl⟩ := by
-  rewrite [firstCell, Program.map_execution, Protocol.map_run_value,
-    Program.substituteChecked_value _ _ _ (Edge.Observation.answer edge) (fun _ => rfl)]
-  dsimp only
-  rewrite [Edge.Observation.program_value]
-  rfl
+    Protocol (Question edges) (Reply edges) (Except Invalidity (Realization edges)) :=
+  compileUsing edges Protocol.query
 
 /-- A successful realization retains exactly the original cached ordered cell list. -/
 private theorem realization_eq {edges : List (Edge safe)} (actual : Realization edges) :
@@ -182,27 +152,54 @@ private theorem realization_eq {edges : List (Edge safe)} (actual : Realization 
       cases same
       rfl
 
-/-- Every retained edge list compiles to its exact original cached cells under the original actual source replies. -/
-private theorem program_value_spec (edges : List (Edge safe)) :
-    ((program edges).protocol.run answer).value = .ok ⟨compileEdges edges, rfl⟩ := by
-  induction edges with
-  | nil => rfl
-  | cons edge remaining induction =>
-      rewrite [program, Program.bind_execution, Protocol.bind_run_value, firstCell_value]
-      dsimp only
-      rewrite [Program.map_execution, Protocol.map_run_value,
-        Program.substituteChecked_value _ _ _ answer (fun _ => rfl)]
-      dsimp only
-      rewrite [induction]
-      exact congrArg Except.ok (realization_eq _)
+/-- Canonical replies through any monadic success interpretation retain the exact original compiled cells. -/
+theorem compileUsing_returns {m : Type 1 → Type v} [Monad m] (laws : Protocol.Returns m) :
+    (edges : List (Edge safe)) → (read : Question edges → m (Reply edges)) →
+    (∀ question, laws.Holds (read question) (answer question)) →
+    laws.Holds (compileUsing edges read) (.ok ⟨compileEdges edges, rfl⟩)
+  | [], _, _ => laws.pure (Except.ok (ε := Invalidity) (⟨[], rfl⟩ : Realization []))
+  | edge :: remaining, read, correct => by
+      let firstRead : Edge.Observation.Question → ExceptT Invalidity m (Edge.Observation.Reply edge) :=
+        fun question => ExceptT.mk ((fun reply => match reply with
+          | .first cached => .ok cached
+          | .later _ => .error .expectedFirst) <$> read (.first question))
+      have firstCorrect : ∀ question,
+          (laws.exceptT Invalidity).Holds (firstRead question) (Edge.Observation.answer edge question) :=
+        fun question => laws.map (fun (reply : Reply (edge :: remaining)) => (match reply with
+          | .first cached => .ok cached
+          | .later _ => .error .expectedFirst : Except Invalidity (Edge.Observation.Reply edge)))
+          (correct (.first question))
+      have first := Edge.Observation.modelUsing_returns (laws.exceptT Invalidity) edge firstRead firstCorrect
+      apply laws.bind first
+      let laterRead : Question remaining → ExceptT Invalidity m (Reply remaining) :=
+        fun question => ExceptT.mk ((fun reply => match reply with
+          | .first _ => .error .expectedLater
+          | .later cached => .ok cached) <$> read (.later question))
+      have laterCorrect : ∀ question,
+          (laws.exceptT Invalidity).Holds (laterRead question) (answer question) :=
+        fun question => laws.map (fun (reply : Reply (edge :: remaining)) => (match reply with
+          | .first _ => .error .expectedLater
+          | .later cached => .ok cached : Except Invalidity (Reply remaining))) (correct (.later question))
+      have later := compileUsing_returns (laws.exceptT Invalidity) remaining laterRead laterCorrect
+      apply laws.bind later
+      exact (congrArg (Except.ok (ε := Invalidity)) (realization_eq
+        (prepend edge remaining ⟨edge.model, rfl⟩ ⟨compileEdges remaining, rfl⟩))) ▸
+          laws.pure (Except.ok (ε := Invalidity)
+            (prepend edge remaining ⟨edge.model, rfl⟩ ⟨compileEdges remaining, rfl⟩))
 
 /-- Original callback replies preserve the complete original ordered compiled-cell result. -/
 theorem compile_value (edges : List (Edge safe)) :
-    ((compile edges).run answer).value = .ok ⟨compileEdges edges, rfl⟩ := program_value_spec edges
+    ((compile edges).run answer).value = .ok ⟨compileEdges edges, rfl⟩ :=
+  compileUsing_returns (Protocol.Returns.ofRun answer) edges Protocol.query (fun _ => rfl)
 
-/-- The expandable original construction retains its exact ordered compiled cells and cache identity. -/
-theorem program_value (edges : List (Edge safe)) :
-    ((program edges).protocol.run answer).value = .ok ⟨compileEdges edges, rfl⟩ := program_value_spec edges
+/-- Correct checked forwarding preserves the original compiled cells in a larger protocol. -/
+theorem compileUsing_checked_value {OuterQuestion : Type u} {OuterReply : Type w} {Error : Type 1}
+    (edges : List (Edge safe))
+    (read : Question edges → ExceptT Error (Protocol OuterQuestion OuterReply) (Reply edges))
+    (oracle : OuterQuestion → OuterReply)
+    (correct : ∀ question, ((read question).run.run oracle).value = .ok (answer question)) :
+    ((compileUsing edges read).run.run oracle).value = .ok (.ok ⟨compileEdges edges, rfl⟩) :=
+  compileUsing_returns ((Protocol.Returns.ofRun oracle).exceptT Error) edges read correct
 
 /-- The whole compilation retains the original cells and every actual ordered callback receipt. -/
 theorem compile_execution (edges : List (Edge safe)) :

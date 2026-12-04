@@ -4,8 +4,8 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Su
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original vertex requests for a retained subdivision comparison
 
 New observation acquisitions compute the actual local accuracy from the
@@ -21,7 +21,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -61,9 +60,8 @@ theorem defined (row : Row) : ∀ {firstPoint lastPoint : Canonical}
     {lastOwner : Owner ((Paths.polynomial parameter).eval lastPoint)}
     (path : OwnerPath (Paths.polynomial parameter) firstPoint firstOwner lastPoint lastOwner),
     Primitive.Defined
-      (row.expression parameter) path
-  | _, _, _, _, .nil point owner => Row.defined parameter point row owner
-  | firstPoint, _, firstOwner, _, .cons _ tail => ⟨Row.defined parameter firstPoint row firstOwner, defined row tail⟩
+      (row.expression parameter) path :=
+  Primitive.Defined.ofPointwise (fun point owner => Row.defined parameter point row owner)
 
 namespace Request
 

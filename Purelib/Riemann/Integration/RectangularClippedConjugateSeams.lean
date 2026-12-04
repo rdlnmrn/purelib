@@ -19,7 +19,7 @@ import Purelib.Tactic.Ring
 public import Purelib.Riemann.Readings.RectangularSeamBounds
 public import Purelib.Riemann.Readings.RectangularObservationAssembly
 
-@[expose] public section
+public section
 
 /-! Corrected energy seams retain their endpoint and corner terms. The
 conjugate component obeys the same finite trace bounds at every depth. -/

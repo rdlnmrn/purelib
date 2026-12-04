@@ -56,14 +56,14 @@ public theorem essentialMaximumMagnitudeOn_congr {α : Type}
           else max (Distance.rationalSeparation (right atom.item) 0)
             (essentialMaximumMagnitudeOn right remaining))
       by_cases zero : atom.weight = 0
-      · exact (if_pos zero).trans (ih.trans (if_pos zero).symm)
+      · exact (ite_eq_left zero).trans (ih.trans (ite_eq_left zero).symm)
       · have headEqual := congrArg (fun value => Distance.rationalSeparation value 0)
           (pointwise atom.item)
-        exact (if_neg zero).trans
+        exact (ite_eq_right zero).trans
           ((congrArg (fun head => max head (essentialMaximumMagnitudeOn left remaining))
             headEqual).trans
             ((congrArg (fun tail => max (Distance.rationalSeparation (right atom.item) 0)
-              tail) ih).trans (if_neg zero).symm))
+              tail) ih).trans (ite_eq_right zero).symm))
 
 /-- The computed essential maximum magnitude is nonnegative.
 
@@ -75,9 +75,9 @@ public theorem essentialMaximumMagnitudeOn_nonnegative {α : Type}
   | [] => Basic.le_refl 0
   | atom :: remaining => by
       by_cases zero : atom.weight = 0
-      · rw [essentialMaximumMagnitudeOn, if_pos zero]
+      · rw [essentialMaximumMagnitudeOn, ite_eq_left zero]
         exact essentialMaximumMagnitudeOn_nonnegative value remaining
-      · rw [essentialMaximumMagnitudeOn, if_neg zero]
+      · rw [essentialMaximumMagnitudeOn, ite_eq_right zero]
         exact Basic.Compatibility.le_trans _ _ _
           (essentialMaximumMagnitudeOn_nonnegative value remaining)
           (Basic.le_max_right _ _)
@@ -100,7 +100,7 @@ public theorem essentiallyBoundedByOn_essentialMaximumMagnitudeOn {α : Type}
           by_cases zero : atom.weight = 0
           · exact Or.inl zero
           · apply Or.inr
-            rw [essentialMaximumMagnitudeOn, if_neg zero]
+            rw [essentialMaximumMagnitudeOn, ite_eq_right zero]
             exact Basic.le_max_left _ _
       | tail _ tailMember =>
           cases essentiallyBoundedByOn_essentialMaximumMagnitudeOn value
@@ -109,9 +109,9 @@ public theorem essentiallyBoundedByOn_essentialMaximumMagnitudeOn {α : Type}
           | inr bound =>
               apply Or.inr
               by_cases headZero : atom.weight = 0
-              · rw [essentialMaximumMagnitudeOn, if_pos headZero]
+              · rw [essentialMaximumMagnitudeOn, ite_eq_left headZero]
                 exact bound
-              · rw [essentialMaximumMagnitudeOn, if_neg headZero]
+              · rw [essentialMaximumMagnitudeOn, ite_eq_right headZero]
                 exact Basic.Compatibility.le_trans _ _ _ bound (Basic.le_max_right _ _)
 
 /-- Any nonnegative essential magnitude ceiling bounds the computed maximum on the retained list.
@@ -130,13 +130,13 @@ public theorem essentialMaximumMagnitudeOn_le {α : Type}
       have tailLe := essentialMaximumMagnitudeOn_le value ceiling
         ceilingNonnegative remaining tailBounded
       by_cases zero : atom.weight = 0
-      · rw [essentialMaximumMagnitudeOn, if_pos zero]
+      · rw [essentialMaximumMagnitudeOn, ite_eq_left zero]
         exact tailLe
       · have headLe : Distance.rationalSeparation (value atom.item) 0 ≤ ceiling := by
           cases bounded atom (List.Mem.head remaining) with
           | inl impossible => exact (zero impossible).elim
           | inr bound => exact bound
-        rw [essentialMaximumMagnitudeOn, if_neg zero]
+        rw [essentialMaximumMagnitudeOn, ite_eq_right zero]
         exact Basic.max_le headLe tailLe
 
 /-- Nonnegative density weighting preserves an essential magnitude bound on the same retained payloads.
@@ -192,15 +192,15 @@ public theorem essentialMaximumMagnitudeOn_append {α : Type}
           (essentialMaximumMagnitudeOn value right)
       have tailEqual := essentialMaximumMagnitudeOn_append value remaining right
       by_cases zero : atom.weight = 0
-      · exact (if_pos zero).trans
+      · exact (ite_eq_left zero).trans
           (tailEqual.trans (congrArg (fun left => max left
-            (essentialMaximumMagnitudeOn value right)) (if_pos zero)).symm)
-      · exact (if_neg zero).trans
+            (essentialMaximumMagnitudeOn value right)) (ite_eq_left zero)).symm)
+      · exact (ite_eq_right zero).trans
           ((congrArg (fun tail => max (Distance.rationalSeparation (value atom.item) 0)
             tail) tailEqual).trans
             ((Basic.max_assoc _ _ _).symm.trans
               (congrArg (fun left => max left (essentialMaximumMagnitudeOn value right))
-                (if_neg zero)).symm))
+                (ite_eq_right zero)).symm))
 
 /-- Mapping payloads pulls the observable back along the same retained map.
 
@@ -222,10 +222,10 @@ public theorem essentialMaximumMagnitudeOn_mapAtoms {α β : Type}
             (essentialMaximumMagnitudeOn (fun item => value (function item)) remaining))
       have tailEqual := essentialMaximumMagnitudeOn_mapAtoms function value remaining
       by_cases zero : atom.weight = 0
-      · exact (if_pos zero).trans (tailEqual.trans (if_pos zero).symm)
-      · exact (if_neg zero).trans
+      · exact (ite_eq_left zero).trans (tailEqual.trans (ite_eq_left zero).symm)
+      · exact (ite_eq_right zero).trans
           ((congrArg (fun tail => max (Distance.rationalSeparation (value (function atom.item)) 0)
-            tail) tailEqual).trans (if_neg zero).symm)
+            tail) tailEqual).trans (ite_eq_right zero).symm)
 
 /-- A factor equal to zero makes the scaled list's essential maximum magnitude zero.
 
@@ -243,7 +243,7 @@ public theorem essentialMaximumMagnitudeOn_scaleAtoms_of_eq_zero {α : Type}
           essentialMaximumMagnitudeOn value (scaleAtoms factor nonnegative remaining)
           else max (Distance.rationalSeparation (value atom.item) 0)
             (essentialMaximumMagnitudeOn value (scaleAtoms factor nonnegative remaining))) = 0
-      exact (if_pos scaledZero).trans
+      exact (ite_eq_left scaledZero).trans
         (essentialMaximumMagnitudeOn_scaleAtoms_of_eq_zero value factor nonnegative factorZero remaining)
 
 /-- A nonzero nonnegative weight factor preserves the exact essential maximum magnitude.
@@ -270,11 +270,11 @@ public theorem essentialMaximumMagnitudeOn_scaleAtoms_of_ne {α : Type}
         nonnegative factorNonzero remaining
       by_cases atomZero : atom.weight = 0
       · have scaledZero : factor * atom.weight = 0 := by rw [atomZero, mul_zero]
-        exact (if_pos scaledZero).trans (tailEqual.trans (if_pos atomZero).symm)
+        exact (ite_eq_left scaledZero).trans (tailEqual.trans (ite_eq_left atomZero).symm)
       · have productNonzero := Fraction.Field.mul_ne_zero_direct factorNonzero atomZero
-        exact (if_neg productNonzero).trans
+        exact (ite_eq_right productNonzero).trans
           ((congrArg (fun tail => max (Distance.rationalSeparation (value atom.item) 0)
-            tail) tailEqual).trans (if_neg atomZero).symm)
+            tail) tailEqual).trans (ite_eq_right atomZero).symm)
 
 /-- Taking pointwise magnitude first leaves the computed essential maximum magnitude unchanged.
 
@@ -295,14 +295,14 @@ public theorem essentialMaximumMagnitudeOn_magnitude {α : Type}
             (essentialMaximumMagnitudeOn value remaining))
       have tailEqual := essentialMaximumMagnitudeOn_magnitude value remaining
       by_cases zero : atom.weight = 0
-      · exact (if_pos zero).trans (tailEqual.trans (if_pos zero).symm)
+      · exact (ite_eq_left zero).trans (tailEqual.trans (ite_eq_left zero).symm)
       · have headEqual := Distance.rationalSeparation_zero_of_nonneg
           (Distance.rationalSeparation_nonneg (value atom.item) 0)
-        exact (if_neg zero).trans
+        exact (ite_eq_right zero).trans
           ((congrArg (fun head => max head
             (essentialMaximumMagnitudeOn (fun item => Distance.rationalSeparation (value item) 0) remaining))
             headEqual).trans
             ((congrArg (fun tail => max (Distance.rationalSeparation (value atom.item) 0) tail)
-              tailEqual).trans (if_neg zero).symm))
+              tailEqual).trans (ite_eq_right zero).symm))
 
 end Purelib.Measure

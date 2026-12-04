@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
@@ -31,7 +30,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -63,7 +61,6 @@ import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRadialRibbon
 
@@ -208,10 +205,10 @@ theorem chartPoint_readback (branch : HyperellipticReciprocal.originOrder curve 
   apply congrArg₂ PrimitivePoint.mk
   · change reading.firstChart.value = evaluated.samples.firstCap.primitive.value.eval reading.first.coordinate
     have value := reading.firstChart.value_eq
-    rw [branch, if_neg (by decide : (1 : Nat) ≠ 0)] at value
+    rw [branch, ite_eq_right (by decide : (1 : Nat) ≠ 0)] at value
     exact value
   · have value := reading.otherChart.value_eq
-    rw [branch, if_neg (by decide : (1 : Nat) ≠ 0), ← reading.coordinate_eq] at value
+    rw [branch, ite_eq_right (by decide : (1 : Nat) ≠ 0), ← reading.coordinate_eq] at value
     exact value
 
 /-- The geometric clearance was paid before either primitive polynomial or root coordinate was sampled. Every retained

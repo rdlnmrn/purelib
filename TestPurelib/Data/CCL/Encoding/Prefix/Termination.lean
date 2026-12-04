@@ -6,7 +6,6 @@ import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.GaussianInt.Cancellation
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.List.BinaryPrefix.Decision
-import Purelib.Data.List.Range.Basic
 import Purelib.Geometry.Projective.Line.Gaussian
 
 /-!

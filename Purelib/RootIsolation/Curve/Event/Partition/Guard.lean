@@ -7,7 +7,6 @@ import Purelib.Polynomial.Dense.Rational.Product.List
 import Purelib.RationalFunctions.Curve.Basic
 public import Purelib.RationalFunctions.Curve.Box.Guard
 public import Purelib.RootIsolation.Sturm.Event.Guard
-import Mathlib.Data.List.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation

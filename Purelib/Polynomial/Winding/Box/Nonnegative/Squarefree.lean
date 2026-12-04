@@ -9,7 +9,6 @@ import Purelib.RootIsolation.Nonnegativity.Sequence
 import Purelib.RootIsolation.State.Negative
 import Purelib.RootIsolation.Track.Packing
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 

@@ -6,7 +6,6 @@ import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.CCL.Transducer.Replay.Machine.Basic
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Machine
 import Purelib.Computation.Query.Computation
-import Purelib.Computation.Query.Program
 
 /-!
 # Retained integration observations
@@ -55,29 +54,13 @@ end Observation
 
 namespace Observation.Basic
 
-/-- Start replay at the original selected reading and retain it alongside the advanced machine.
-
-An invalid selected reply remains a source failure, and machine failures remain explicit without fabricating an
-observation. -/
-@[expose] public def continueObservationProgram (control : Control) (count : Nat) :
-    Except InvalidReply Reading → QueryProgram (Except ReplayFailure Observation)
-  | .error error => .pure (.error (.source error))
-  | .ok selected =>
-      (Machine.advanceProgram control (.initial selected.index) count).map fun result =>
-        result.map fun machine => ⟨selected, machine⟩
-
-/-- Request the original integration reading and continue its retained replay machine for the requested bit count.
-
-The original request-reading computation is bound to the same selected
-reply continuation and requested finite bit count. -/
-@[expose] public def computationProgram (control : Control) (request : Request) (count : Nat) :
-    QueryProgram (Except ReplayFailure Observation) :=
-  (requestReadingProgram control request).bind (continueObservationProgram control count)
-
 /-- Execute the original selected-reading continuation through its retained query construction. -/
 @[expose] public def continueObservation (control : Control) (count : Nat) :
     Except InvalidReply Reading → QueryComputation (Except ReplayFailure Observation) :=
-  fun selected => (continueObservationProgram control count selected).protocol
+  fun selected => match selected with
+    | .error error => .pure (.error (.source error))
+    | .ok reading => (Machine.advance control (.initial reading.index) count).map fun result =>
+        result.map fun machine => ⟨reading, machine⟩
 
 /-- Selected-reading execution preserves the original source failure or exact advanced observation and query trace. -/
 public theorem continueObservation_run (control : Control) (count : Nat) (selected : Except InvalidReply Reading)
@@ -87,21 +70,32 @@ public theorem continueObservation_run (control : Control) (count : Nat) (select
       | .error error => .pure (.error (.source error))
       | .ok selected => (Machine.advance control (.initial selected.index) count).map fun result =>
           result.map fun machine => (⟨selected, machine⟩ : Observation)) :
-        QueryComputation (Except ReplayFailure Observation)).run oracle := by
-  cases selected with
-  | error error => rfl
-  | ok selected => exact Program.map_execution _ _ oracle
+        QueryComputation (Except ReplayFailure Observation)).run oracle := rfl
 
 /-- Execute the shared observation construction selected by the original request and finite bit count. -/
 @[expose] public def computation (control : Control) (request : Request) (count : Nat) :
     QueryComputation (Except ReplayFailure Observation) :=
-  (computationProgram control request count).protocol
+  (requestReading control request).bind (continueObservation control count)
+
+/-- Run the selected reading and finite replay using the actual state returned by model acquisition.
+
+The selected reading is acquired first. The requested bit count bounds replay;
+each subsequent source read receives the state returned by its predecessor. -/
+@[expose] public def computationUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
+    (control : Control) (request : Request)
+    (count : Nat) (reader : Nat → State → Protocol Question Reply (Except Error (CachedModel × State)))
+    (state : State) : Protocol Question Reply (Except Error (Except ReplayFailure Observation × State)) :=
+  (requestReadingUsing control request reader state).bind fun result => match result with
+  | .error error => Protocol.pure (.error error)
+  | .ok (.error error, next) => Protocol.pure (.ok (.error (.source error), next))
+  | .ok (.ok selected, next) =>
+      (Machine.advanceUsing control reader count (.initial selected.index) next).map fun returned =>
+        returned.map fun (machine, final) => (machine.map fun value => ⟨selected, value⟩, final)
 
 /-- Observation execution consumes its original selected reply once and retains the complete ordered model-query log. -/
 public theorem computation_run (control : Control) (request : Request) (count : Nat) (oracle : Nat → CachedModel) :
     (computation control request count).run oracle =
-      ((requestReading control request).bind (continueObservation control count)).run oracle :=
-  Program.bind_execution _ _ oracle
+      ((requestReading control request).bind (continueObservation control count)).run oracle := rfl
 
 end Observation.Basic
 

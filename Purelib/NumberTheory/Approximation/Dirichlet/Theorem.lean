@@ -23,7 +23,6 @@ import Purelib.NumberTheory.Approximation.Dirichlet.Window.IndexOne.Bounds
 public import Purelib.NumberTheory.Approximation.Dirichlet.Window.IndexTwo.Optimal
 import Purelib.NumberTheory.Approximation.Dirichlet.Window.SourceBound
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -115,10 +114,10 @@ theorem selectDenominatorMaximum_mem
           by_cases selectedLeCandidate :
               Best.Error.denominatorQuadrance recursiveSelected ≤
                 Best.Error.denominatorQuadrance candidate
-          · simp only [recursive, if_pos selectedLeCandidate] at selection
+          · simp only [recursive, ite_eq_left selectedLeCandidate] at selection
             cases selection
             exact List.mem_cons_self
-          · simp only [recursive, if_neg selectedLeCandidate] at selection
+          · simp only [recursive, ite_eq_right selectedLeCandidate] at selection
             cases selection
             exact List.mem_cons_of_mem _ (inductionHypothesis recursive)
 
@@ -138,9 +137,9 @@ theorem selectDenominatorMaximum_eq_none_iff (list : List GaussianInt.Pair.Basic
         | some selected =>
             by_cases selectedLeCandidate :
                 Best.Error.denominatorQuadrance selected ≤ Best.Error.denominatorQuadrance candidate
-            · simp only [recursive, if_pos selectedLeCandidate] at impossible
+            · simp only [recursive, ite_eq_left selectedLeCandidate] at impossible
               cases impossible
-            · simp only [recursive, if_neg selectedLeCandidate] at impossible
+            · simp only [recursive, ite_eq_right selectedLeCandidate] at impossible
               cases impossible
       · intro impossible
         cases impossible
@@ -170,7 +169,7 @@ theorem selectDenominatorMaximum_ge_of_mem
           by_cases recursiveLeHead :
               Best.Error.denominatorQuadrance recursiveSelected ≤
                 Best.Error.denominatorQuadrance head
-          · simp only [recursive, if_pos recursiveLeHead] at selection
+          · simp only [recursive, ite_eq_left recursiveLeHead] at selection
             have selectedIdentity : head = selected := Option.some.inj selection
             subst selected
             rcases Data.List.Membership.mem_cons.mp member with headIdentity | remainingMember
@@ -178,7 +177,7 @@ theorem selectDenominatorMaximum_ge_of_mem
               exact le_rfl
             · exact (inductionHypothesis recursive remainingMember).trans
                 recursiveLeHead
-          · simp only [recursive, if_neg recursiveLeHead] at selection
+          · simp only [recursive, ite_eq_right recursiveLeHead] at selection
             have selectedIdentity : recursiveSelected = selected :=
               Option.some.inj selection
             subst selected

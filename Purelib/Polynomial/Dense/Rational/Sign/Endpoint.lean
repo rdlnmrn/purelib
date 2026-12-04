@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 import Purelib.Data.Rat.Interval.Radius
-import Purelib.Data.Rat.Fraction.Order.PositiveMul
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -93,7 +92,7 @@ root Lipschitz bound to certify its strict local margin. -/
       p.eval endpoint ^ 2 /
         (Bounds.Lipschitz.denseEvalSqLipschitzBound p root + 1) := by
     rw [endpointRadius]
-    simpa only [endpointStabilityRadiusSq, if_neg nonzero] using radius
+    simpa only [endpointStabilityRadiusSq, ite_eq_right nonzero] using radius
   have rootMargin : Bounds.Lipschitz.denseEvalSqLipschitzBound p root *
       Interval.Radius.sampleRadiusSq interval endpoint < p.eval endpoint ^ 2 :=
     Data.Rat.Bounds.Scale.coefficient_mul_lt_of_radius_lt_div_add_one

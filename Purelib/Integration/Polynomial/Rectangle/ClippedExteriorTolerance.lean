@@ -6,9 +6,7 @@ public import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Approximation.Rational.Budget.Weighted
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.RectangularClippedSeamBounds
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic

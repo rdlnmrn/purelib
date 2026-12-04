@@ -3,8 +3,6 @@ module
 public import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Gaussian.Sequence.Name
-import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Data.Gaussian.Basic

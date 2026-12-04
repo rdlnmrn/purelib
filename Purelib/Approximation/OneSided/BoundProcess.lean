@@ -3,8 +3,6 @@ import Purelib.Data.Rat.Fraction
 
 public import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.OneSided.Basic
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Approximation.OneSided.Located
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 

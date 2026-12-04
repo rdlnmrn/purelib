@@ -8,13 +8,11 @@ import Purelib.LinearAlgebra.Coordinates3.Vector
 
 public import Purelib.LinearAlgebra.Coordinates3.Antisymmetric
 public import Purelib.Geometry.Rotations.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field

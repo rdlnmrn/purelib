@@ -2,13 +2,13 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.Numerical
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
 public import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Shared
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RequestedFragments
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
@@ -36,7 +36,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularSharedPrimitives
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.RootPathTransport.Numerical
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -62,6 +61,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes (DomainMeshBudget DomainMeshReadings)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets.BranchCellBank (DomainScalarBudget)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentSums (SplitReadings FragmentSum)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
@@ -104,6 +104,8 @@ variable {forward : CoveredTracedPath upper.acquired.outward.path
   (upper.acquired.faceFrame.owners upper.acquired.entry.sheet)}
 variable {lowerParents : ParentCache lower differential parentSheet}
 variable {upperParents : ParentCache forward differential parentSheet}
+variable {fragments : Nat} {scalarTarget : Rational}
+variable {scalar : DomainScalarBudget retained.compared.domain differential fragments scalarTarget}
 
 namespace PrimitiveFragmentCell.RegularRequest.UpperEndpoint.CommonReadings
 
@@ -159,8 +161,9 @@ empty numerical parent words and preserve stationary or repeated points.
     value = splits.1.val.append splits.2.val},
   Σ points : {value : List Canonical // value = joined.val.points ++
     (retained.compared.split.points ++ [fragment.first, location.face.cell.box.anchor, fragment.last])},
-  Σ shared : {value : DomainMeshBudget retained.compared.domain differential points.val tolerance //
-    value = DomainMeshBudget.build retained.compared.domain differential points.val tolerance positive},
+  Σ shared : {value : DomainMeshBudget retained.compared.domain differential points.val
+      (Aggregate.perTerm scalarTarget fragments / 64) //
+    value = scalar.meshBudget points.val},
   {value : FragmentAccuracy shared.val.globalBounds retained.compared.domain.steps
       (joined.val.pieceCount + retained.compared.split.count) (tolerance / 16) //
     value =
@@ -179,7 +182,8 @@ retained domain. Splits, joined bank, point occurrences, mesh budget and
 raised actual-count budget are each materialized once before requests.
 -/
 def build (tolerance : Rational) (positive : 0 < tolerance) :
-    Preparation (lowerParents := lowerParents) (upperParents := upperParents) tolerance positive :=
+    Preparation (lowerParents := lowerParents) (upperParents := upperParents)
+  (scalar := scalar) tolerance positive :=
   let left := ParentSplits.build retained.compared.domain.cuts lowerParents.parents (fun edge member =>
     ⟨retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).first_inside,
       retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).last_inside⟩)
@@ -189,7 +193,7 @@ def build (tolerance : Rational) (positive : 0 < tolerance) :
   let joined := left.append right
   let points := joined.points ++
     (retained.compared.split.points ++ [fragment.first, location.face.cell.box.anchor, fragment.last])
-  let shared := DomainMeshBudget.build retained.compared.domain differential points tolerance positive
+  let shared := scalar.meshBudget points
   let initial := FragmentAccuracy.build shared.globalBounds retained.compared.domain.steps
     (joined.pieceCount + retained.compared.split.count) (tolerance / 16)
     (Order.Field.div_pos_direct positive (by decide))
@@ -198,7 +202,8 @@ def build (tolerance : Rational) (positive : 0 < tolerance) :
   ⟨⟨⟨left, rfl⟩, ⟨right, rfl⟩⟩, ⟨joined, rfl⟩, ⟨points, rfl⟩, ⟨shared, rfl⟩, ⟨budget, rfl⟩⟩
 
 variable {tolerance : Rational} {positive : 0 < tolerance}
-variable (prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents) tolerance positive)
+variable (prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents)
+  (scalar := scalar) tolerance positive)
 
 /-- Read the same original lower split bank. -/
 def left : ParentSplits retained.compared.domain.cuts lowerParents.parents := prepared.1.1.val
@@ -214,7 +219,8 @@ def joined : ParentSplits retained.compared.domain.cuts (lowerParents.parents ++
 def points : List Canonical := prepared.2.2.1.val
 
 /-- Read the complete original mesh and scalar-majorant cache on that point list. -/
-def shared : DomainMeshBudget retained.compared.domain differential prepared.points tolerance :=
+def shared : DomainMeshBudget retained.compared.domain differential prepared.points
+    (Aggregate.perTerm scalarTarget fragments / 64) :=
   prepared.2.2.2.1.val
 
 /-- Read the computed actual-total-count fragment budget. -/
@@ -235,9 +241,8 @@ theorem right_eq : prepared.right = ParentSplits.build retained.compared.domain.
         retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).last_inside⟩) :=
   prepared.1.2.property
 
-/-- The same original mesh-budget factory owns every retained shared mesh and scalar majorant. -/
-theorem shared_eq : prepared.shared = DomainMeshBudget.build retained.compared.domain differential
-    prepared.points tolerance positive := prepared.2.2.2.1.property
+/-- The shared mesh consumes the given original scalar certificate on its actual point list. -/
+theorem shared_eq : prepared.shared = scalar.meshBudget prepared.points := prepared.2.2.2.1.property
 
 /-- The whole fragment budget is selected after the actual split counts and raised to the actual shared mesh stage. -/
 theorem budget_eq : prepared.budget =
@@ -311,6 +316,12 @@ theorem later : prepared.shared.accuracy.index ≤ prepared.budget.grid.index :=
     (prepared.joined.pieceCount + retained.compared.split.count) (tolerance / 16) => value.grid.index) factory
   exact (Data.Nat.Order.le_max_left _ _).trans_eq indexEq.symm
 
+/-- The common reading stage also dominates the original scalar certificate's grid stage. -/
+theorem scalar_later : scalar.certificate.grid.index ≤ prepared.budget.grid.index := by
+  have indexEq := congrArg (fun value : DomainMeshBudget retained.compared.domain differential prepared.points
+    (Aggregate.perTerm scalarTarget fragments / 64) => value.accuracy.index) prepared.shared_eq
+  exact (scalar.grid_index.symm.trans indexEq.symm).le.trans prepared.later
+
 /-- The actual lower count is at most the full two-row and physical-fragment count. -/
 theorem left_count_le : prepared.left.pieceCount ≤ prepared.joined.pieceCount + retained.compared.split.count := by
   have joinedCount := (congrArg ParentSplits.pieceCount prepared.joined_eq).trans
@@ -332,7 +343,8 @@ end Preparation
 section Acquired
 
 variable {tolerance : Rational} {positive : 0 < tolerance}
-variable {prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents) tolerance positive}
+variable {prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents)
+  (scalar := scalar) tolerance positive}
 variable {lowerEq : lower = CoveredTracedPath.build retained.compared.acquired.inward.path
   retained.compared.acquired.inward.within
   (retained.compared.acquired.pointFrame.owners retained.compared.acquired.selected.index)}

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage
-import Purelib.Data.List.Append
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Admission
 
 /-! # Original bank occurrences and their retained global source preparations

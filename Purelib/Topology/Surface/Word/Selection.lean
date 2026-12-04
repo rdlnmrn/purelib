@@ -2,6 +2,8 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
+-- The exposed cut retains the pointwise equality for its original take worker.
+public import Purelib.Data.List.Prefix.Take
 -- Exposed finite searches retain the bounded-index absence certificate in their public bodies.
 public import Purelib.Data.Fin
 import Purelib.Data.Int.Arithmetic
@@ -66,7 +68,8 @@ the first matching split. -/
         ⟨[], remaining, by rw [List.nil_append, same]⟩
       else
         let tail := Purelib.Topology.Surface.Word.Selection.SignedGenerator.locate needle remaining (by
-          rw [Purelib.Topology.Surface.Word.SignedWord.SignedGenerator.occurrences, if_neg same, zero_add] at positive;
+          rw [Purelib.Topology.Surface.Word.SignedWord.SignedGenerator.occurrences, ite_eq_right same,
+            zero_add] at positive;
           exact positive)
         ⟨head :: tail.before, tail.after, by rw [List.cons_append, ← tail.equation]⟩
 
@@ -189,6 +192,48 @@ The selected letter starts the rotated word, followed by the retained suffix and
 end SignedGenerator.Occurrence
 
 set_option genInjectivity false in
+/-- A contiguous block retains the same original word's exact prefix and suffix.
+
+Unlike a selected single letter, the block may contain several ordered
+occurrences. Its equation identifies those actual occurrences without a
+second path or graph owner.
+-/
+structure WordBlock (block word : List (SignedWord.SignedGenerator count)) where
+  /-- The original prefix before the retained block. -/
+  before : List (SignedWord.SignedGenerator count)
+  /-- The original suffix after the retained block. -/
+  after : List (SignedWord.SignedGenerator count)
+  /-- The same original word is the retained prefix, block and suffix. -/
+  equation : word = before ++ (block ++ after)
+
+constructive_injectivity WordBlock
+
+/-- Compute a contiguous original block from its original offset and requested length.
+
+The retained lists are literal take/drop pieces of the supplied word. The
+constructor retains their exact decomposition even when the request extends
+past its finite end.
+-/
+@[expose] def WordBlock.cut (word : List (SignedWord.SignedGenerator count)) (offset length : Nat) :
+    Σ' block : List (SignedWord.SignedGenerator count), WordBlock block word :=
+  let remaining := word.drop offset
+  ⟨remaining.takeTR length,
+    ⟨word.takeTR offset, remaining.drop length, by
+      rw [Prefix.Take.takeTR_eq_take, Prefix.Take.takeTR_eq_take]
+      exact (List.take_append_drop offset word).symm.trans
+        (congrArg (fun tail => word.take offset ++ tail) (List.take_append_drop length remaining).symm)⟩⟩
+
+/-- The completed cut retains the original ordered block, prefix and suffix.
+
+The requested offset and length select the same take and drop pieces of the
+supplied word, including requests extending past its finite end. -/
+theorem WordBlock.cut_readback (word : List (SignedWord.SignedGenerator count)) (offset length : Nat) :
+    let cut := WordBlock.cut word offset length
+    cut.1 = (word.drop offset).take length ∧
+      cut.2.before = word.take offset ∧ cut.2.after = (word.drop offset).drop length :=
+  ⟨Prefix.Take.takeTR_eq_take (word.drop offset) length, Prefix.Take.takeTR_eq_take word offset, rfl⟩
+
+set_option genInjectivity false in
 /-- A displayed generator pair with its original inside and outside word segments.
 
 The two retained segments separate opposite orientations of the displayed generator and determine the ordered chord
@@ -236,7 +281,7 @@ theorem tail_avoids (chord : Selection.ChordWord count)
   have same : (⟨letter.index, letter.reversed⟩ : SignedWord.SignedGenerator count) = letter := by cases letter; rfl
   rw [same, chord.occurrences] at bounded
   intro equal
-  rw [if_pos equal] at bounded
+  rw [ite_eq_left equal] at bounded
   omega
 
 /-- Both retained segments have zero coefficients at the displayed chord generator.
@@ -278,7 +323,7 @@ theorem pairing_row (chord : Selection.ChordWord count)
     Pairing.pairingAt, Pairing.totalAt, SignedGenerator.coefficient_self, zero,
     Surgery.totalAt_zero_of _ _ inside, Surgery.totalAt_zero_of _ _ outside,
     Surgery.pairingAt_zero_of _ _ _ inside, Surgery.pairingAt_zero_of _ _ _ outside, -eq_self]
-  rw [if_neg (show false ≠ true from by intro same; cases same), if_pos (Eq.refl true)]
+  rw [ite_eq_right (show false ≠ true from by intro same; cases same), ite_eq_left (Eq.refl true)]
   simp only [zero_mul, mul_zero, zero_add, add_zero, Purelib.Data.Int.Arithmetic.sub_zero, one_mul, neg_mul, -eq_self]
   omega
 
@@ -360,7 +405,8 @@ The returned chord retains the actual inside and outside segments and its precis
     rw [SignedGenerator.total_eq_counts] at closed
     have preserved := located.rotation.occurrences (⟨index, true⟩ : SignedWord.SignedGenerator count)
     change SignedGenerator.occurrences ⟨index, true⟩ (⟨index, false⟩ :: rest) = _ at preserved
-    rw [SignedGenerator.occurrences, if_neg (by intro equal; have := congrArg SignedGenerator.reversed equal; cases
+    rw [SignedGenerator.occurrences,
+      ite_eq_right (by intro equal; have := congrArg SignedGenerator.reversed equal; cases
       this), zero_add] at preserved
     omega
   let finish := Selection.SignedGenerator.locate ⟨index, true⟩ rest negative

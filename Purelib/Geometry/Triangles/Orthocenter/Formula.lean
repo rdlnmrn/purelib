@@ -3,7 +3,6 @@ module
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.Ratio
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Construction
 import Purelib.Geometry.Plane.Line.Incidence
@@ -13,7 +12,7 @@ public import Purelib.Geometry.Triangles.Orthocenter.Basic
 import Purelib.LinearAlgebra.Alternating.Bracket.Fin3
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 section

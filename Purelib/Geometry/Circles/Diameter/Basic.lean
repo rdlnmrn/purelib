@@ -1,6 +1,5 @@
 module
 public import Purelib.Curves.Plane.Conic.LineIntersection
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Geometry.Circles.Conic.Basic
@@ -13,9 +12,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -84,14 +81,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §16.1: diameters
-
-The source's midpoint proof of Theorem 103 requires a non-null diameter side,
-the same visible hypothesis as the already formalized midpoint-uniqueness
-theorem.  The statement below exposes that characteristic-dependent omission.
--/
 
 namespace Purelib.Curves.Plane.Conic
 

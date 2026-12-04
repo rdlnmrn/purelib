@@ -11,7 +11,6 @@ import Purelib.Data.Rat.Fraction
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Process.Addition
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Gaussian.Field

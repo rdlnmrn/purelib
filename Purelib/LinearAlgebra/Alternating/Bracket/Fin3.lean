@@ -85,15 +85,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, §12.2: the circumcenter formula
-
-The source abbreviates its coordinate numerators with the six-term
-antisymmetric bracket `[uv]⁻₁₂₃`.  We expose that polynomial directly and use
-it to define the printed circumcenter.  The proof compares its two fractions
-with the explicit intersection of two perpendicular bisectors.
--/
-
 namespace Purelib.LinearAlgebra.Alternating.Bracket.Fin3
 
 variable {K : Type*} [ExplicitField K]

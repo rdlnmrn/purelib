@@ -5,6 +5,7 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Physical.Spine.Distance
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # An actual paid spatial Block on one SAME old curved piece
 
 The original scalar piece and complete cached target query remain inputs.
@@ -23,7 +24,6 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 namespace Spatial
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
@@ -62,7 +62,7 @@ root handoffs from the supplied sourceOwner and input agreement.
 -/
 @[expose] def Block : Type 1 :=
   PSigma fun _incidence : target.parameter = piece.span.upper =>
-    PSigma fun payment : (target.parameter - piece.span.lower) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 =>
+    PSigma fun payment : (target.parameter - piece.span.lower) ^ 2 ≤ quarterRadius 1 7 =>
       Σ geometry : { value : Geometry piece.source queried.val regular payment //
           value = Geometry.build piece.source queried.val regular payment },
         { block : Steps.Acquisition.Block
@@ -80,9 +80,9 @@ namespace Block
 
 /-- Construct one actual paid Block on unchanged cached old source/target queries and exact original span incidence. -/
 def build (incidence : target.parameter = piece.span.upper)
-    (width : piece.span.width ^ 2 ≤ Geometric.Basic.quarterRadius 1 7) :
+    (width : piece.span.width ^ 2 ≤ quarterRadius 1 7) :
     Block (regular := regular) piece queried sourceOwner agreement :=
-  have payment : (target.parameter - piece.span.lower) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 := by
+  have payment : (target.parameter - piece.span.lower) ^ 2 ≤ quarterRadius 1 7 := by
     rewrite [incidence]
     exact width
   let geometry := Geometry.build piece.source queried.val regular payment
@@ -102,7 +102,7 @@ include retained
 theorem incidence : target.parameter = piece.span.upper := retained.1
 
 /-- Read the original actual depth-seven sharp-box width payment. -/
-theorem payment : (target.parameter - piece.span.lower) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7 := retained.2.1
+theorem payment : (target.parameter - piece.span.lower) ^ 2 ≤ quarterRadius 1 7 := retained.2.1
 
 /-- Read the SAME actual sharp Geometry retaining both complete old queries and the literal physical Route. -/
 @[expose] def geometry : Geometry piece.source queried.val regular retained.payment := retained.2.2.1.val
@@ -144,7 +144,7 @@ theorem width_eq : (piece.span.lower - target.parameter) ^ 2 = piece.span.width 
 /-- An internally chosen sufficient chart width pays actual whole-source distances on this SAME stored paid Route. -/
 theorem pointBound (physical : AccuracyRequest)
     (width : piece.span.width ^ 2 ≤
-      Geometric.Basic.quarterRadius 1 (Geometry.widthMinimum site parameter physical)) :
+      quarterRadius 1 (Geometry.widthMinimum site parameter physical)) :
     Polynomial.Geometry.ClearPath.PointBound
       (Transport.Spatial.coordinate site parameter 2 quarter positive piece.span.lower)
       physical.tolerance retained.geometry.route.path :=
@@ -163,7 +163,7 @@ model/query or constant polynomial for the original cached one.
 -/
 theorem source_distanceBound (physical : AccuracyRequest)
     (width : piece.span.width ^ 2 ≤
-      Geometric.Basic.quarterRadius 1 (Geometry.widthMinimum site parameter physical))
+      quarterRadius 1 (Geometry.widthMinimum site parameter physical))
     (sources : Spine.Sources
       (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet) (targets := targets)
       (fun {_start _finish} segment =>

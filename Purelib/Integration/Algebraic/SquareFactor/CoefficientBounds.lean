@@ -13,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Algebraic.SquareFactor.PathInput
 public import Purelib.Riemann.Branches.SquareRootSheets
 import Purelib.Polynomial.Dense.Evaluation

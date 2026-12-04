@@ -17,7 +17,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Bounded finite charts for CCL branch boundaries

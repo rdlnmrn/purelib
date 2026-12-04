@@ -1,6 +1,5 @@
 module
 public import Purelib.Curves.Plane.Conic.LineIntersection
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Geometry.Circles.Conic.Basic
@@ -13,9 +12,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -42,7 +39,7 @@ proof here stays constructive: two cleared square identities show directly
 that equal-radius points with null separation would force the radius to vanish.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -190,15 +187,7 @@ end
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, §16.2: subtended spreads
-
-The Extended spread law supplies the fixed cleared ratio on a circle.  A
-second finite determinant identity for the two radius vectors converts that
-ratio into the source's `S₂(s) = 4s(1-s)` formula.
--/
+public section
 
 namespace Purelib.Curves.Plane.Conic
 

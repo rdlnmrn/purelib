@@ -2,7 +2,6 @@ module
 
 import Purelib.Algebra.Field.Squares
 public import Purelib.Geometry.Trigonometry.Spread.Triple
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Space.Cube.Boundary
 import Mathlib.Algebra.Group.Defs
@@ -11,7 +10,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Data.Fin.Bijection.Basic
-import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Data.Fin.Bijection
 

@@ -7,9 +7,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Coprime.CoordinatePower
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Mathlib.Algebra.Field.Defs
 import Mathlib.Algebra.GroupWithZero.Basic
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic

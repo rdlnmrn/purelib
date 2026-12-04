@@ -1,11 +1,12 @@
 module
 public import Purelib.Data.Rat.Interval.Bisection
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric
 /-!
 # Finite removal of a rational increment remainder
 
@@ -111,9 +112,9 @@ theorem remove_quadratic (value : Fraction.Rational → Fraction.Rational) (inte
   have positive : 0 < gap := Arithmetic.sub_pos_direct contrary
   have scaleNonnegative : 0 ≤ remainder * (first - last) ^ 2 :=
     Arithmetic.mul_nonneg_direct nonnegative (Arithmetic.sq_nonneg_direct _)
-  let depth := Contraction.geometricDepth (remainder * (first - last) ^ 2) (gap / 2)
+  let depth := Depth.geometricDepth (remainder * (first - last) ^ 2) (gap / 2)
   have small : (2 / 3 : Fraction.Rational) ^ depth * (remainder * (first - last) ^ 2) ≤ gap / 2 :=
-    Contraction.geometricDepth_sufficient scaleNonnegative
+    Depth.geometricDepth_sufficient scaleNonnegative
       (Fraction.Order.Field.div_pos_direct positive (by decide))
   have halfLt : gap / 2 < gap := Fraction.Order.Field.half_lt_self positive
   have approximation := at_depth value interval linear remainder nonnegative localBound depth

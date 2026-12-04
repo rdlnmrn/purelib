@@ -3,9 +3,6 @@ import Purelib.Tactic.Ring
 
 import Purelib.Data.Int.Arithmetic
 
-import Lean.Elab.Tactic.Omega
-meta import Lean.Elab.Tactic.Omega.Frontend
-meta import Lean.Elab.Tactic.Omega.OmegaM
 public import Purelib.Tactic.Omega.Coefficients
 
 section

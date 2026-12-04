@@ -7,8 +7,6 @@ public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisiti
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
@@ -207,8 +205,15 @@ def CombinedTransition (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix) 
     (head : HeadPreparation tau matrix) (tail : FoldPreparations (tailInput tau matrix head) remaining)
     (state : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining))) :
     CombinedTransition tau matrix remaining head tail state :=
-  let result := Acquisition.Step.step state.matrix tau state.search
-  ⟨⟨state, rfl⟩, ⟨⟨result, rfl⟩, ⟨combinedNext tau matrix remaining head tail state result, rfl⟩⟩⟩
+  let actual : { value : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)) //
+      value = state } := ⟨state, rfl⟩
+  let result : { value : Acquisition.Step.StepResult actual.val.matrix tau actual.val.search //
+      value = Acquisition.Step.step actual.val.matrix tau actual.val.search } :=
+    ⟨Acquisition.Step.step actual.val.matrix tau actual.val.search, rfl⟩
+  let next : { value : State.Cursor tau (matrix :: remaining) //
+      value = combinedNext tau matrix remaining head tail actual.val result.val } :=
+    ⟨combinedNext tau matrix remaining head tail actual.val result.val, rfl⟩
+  ⟨actual, result, next⟩
 
 /-- Execute the selected original branch and return its complete next cursor.
 

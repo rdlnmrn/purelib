@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Polynomial.Ascending.Integer.Basic
 public import Purelib.Polynomial.Ascending.Integer.Products
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

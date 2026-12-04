@@ -1,0 +1,5 @@
+{:lint-as {purelib.testing/with-temp clojure.core/let
+           babashka.fs/with-temp-dir clojure.core/let}
+ :ns-groups [{:pattern "^(purelib\\.test\\..*|.*-test)$"
+              :name purelib-tests}]
+ :config-in-ns {purelib-tests {:linters {:namespace-name-mismatch {:level :off}}}}}

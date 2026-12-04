@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Nat.Order
-import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten
 import Purelib.Data.Gaussian.Basic
@@ -38,18 +36,15 @@ import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.RegionAggregate
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.OrderedBoundary
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -108,7 +103,7 @@ private theorem incoming_sum {count : Nat} (value : Fin count → Fin 2 → Gaus
   induction labels generalizing sheet with
   | nil => rfl
   | cons head tail ih =>
-      rw [CellBoundary.sumValues, incoming, if_pos rfl,
+      rw [CellBoundary.sumValues, incoming, ite_eq_left rfl,
         OrderedBranchPolygons.alternatingArea]
       apply congrArg (value head sheet + ·)
       have read : CellBoundary.sumValues (fun index => value index (incoming (head :: tail) sheet index))
@@ -118,7 +113,7 @@ private theorem incoming_sum {count : Nat} (value : Fin count → Fin 2 → Gaus
         apply CellBoundary.sumValues_congr
         intro index member
         have different : index ≠ head := fun equal => (List.pairwise_cons.mp unique).1 index member equal.symm
-        rw [incoming, if_neg different]
+        rw [incoming, ite_eq_right different]
       exact read.trans (ih (List.pairwise_cons.mp unique).2 _)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :

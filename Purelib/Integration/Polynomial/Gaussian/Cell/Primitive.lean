@@ -7,12 +7,10 @@ public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Geometry.Rational.Affine
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Comparison
-import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
 import Purelib.Polynomial.Ascending.Gaussian.Arithmetic
 import Purelib.Polynomial.Ascending.Gaussian.Integral
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Data.List.Reverse
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

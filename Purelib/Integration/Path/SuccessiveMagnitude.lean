@@ -11,7 +11,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction

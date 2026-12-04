@@ -6,7 +6,7 @@ import Purelib.Tactic.Ring
 open Purelib.Algebra.Field (ExplicitField)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 23: physics applications

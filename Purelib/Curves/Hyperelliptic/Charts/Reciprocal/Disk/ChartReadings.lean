@@ -26,9 +26,7 @@ import Purelib.Riemann.RootContinuation.SquareRootProvenance
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Endpoints
 import Init.ByCases
-import Init.Data.Nat.MinMax
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -39,7 +37,6 @@ import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Owners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -167,7 +164,7 @@ through the corresponding multiplication or polynomial evaluation. -/
       sample).toApproximation.toNamed := by
   by_cases regular : HyperellipticReciprocal.originOrder curve = 0
   · rw [chartPrimitive, chartApproximation]
-    rw [if_pos regular, if_pos regular]
+    rw [ite_eq_left regular, ite_eq_left regular]
     exact CoherentEvaluation.mul_agrees overlap.coordinate.prepared.denominator
       (Horner.polynomialEval sample.primitive.value (exact point))
       (.ofNamed overlap.coordinate.prepared.denominator.name) (.exact (sample.primitive.value.eval point))
@@ -175,7 +172,7 @@ through the corresponding multiplication or polynomial evaluation. -/
       ((Horner.polynomialEval_exact sample.primitive.value point).trans
         (CoherentEvaluation.exact_agrees _))
   · rw [chartPrimitive, chartApproximation]
-    rw [if_neg regular, if_neg regular]
+    rw [ite_eq_right regular, ite_eq_right regular]
     exact CoherentEvaluation.evaluate_agrees sample.primitive.value overlap.coordinate.prepared.denominator
       (.ofNamed overlap.coordinate.prepared.denominator.name) (CoherentEvaluation.named_agrees _)
 
@@ -269,11 +266,11 @@ comparison certificates at the same supplied error target. -/
     rw [reading.coordinate_eq]
     by_cases regular : HyperellipticReciprocal.originOrder curve = 0
     · rw [chartApproximation]
-      rw [if_pos regular, if_pos regular, GeometricApproximation.mul_sample,
+      rw [ite_eq_left regular, ite_eq_left regular, GeometricApproximation.mul_sample,
         GeometricApproximation.ofNamed_sample,
         GeometricApproximation.exact_sample]
     · rw [chartApproximation]
-      rw [if_neg regular, if_neg regular, Evaluation.evaluate_sample,
+      rw [ite_eq_right regular, ite_eq_right regular, Evaluation.evaluate_sample,
         GeometricApproximation.ofNamed_sample]
   have indices := request.stage_eq ▸ later
   have accurate : Data.Gaussian.Norm.Basic.normSq (reading.value - value) < target := by

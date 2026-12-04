@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Mul
 public import Purelib.Approximation.Gaussian.Request.Basic
@@ -12,7 +11,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring

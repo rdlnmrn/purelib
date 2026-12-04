@@ -23,13 +23,11 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -139,7 +137,11 @@ theorem combinedError_eq {stage : Nat} {cache : RegularMeshes.Numerics domains s
   unfold combinedError
   dsimp only
   rw [BilinearCombination.edgeListArea_combination, ObservationPieces.localBoundary_combination]
-  simp only [ClippedRequest.pairError, mul_sub, FiniteSum.Fin.sumFin_sub, -eq_self, -iff_self]
+  dsimp only [ClippedRequest.pairError]
+  rewrite [FiniteSum.Fin.sumFin_congr (fun first : Fin genus =>
+    FiniteSum.Fin.sumFin_congr (fun second : Fin genus => mul_sub (left first * right second) _ _)),
+    FiniteSum.Fin.sumFin_congr (fun _ : Fin genus => FiniteSum.Fin.sumFin_sub _ _),
+    FiniteSum.Fin.sumFin_sub]
   rfl
 
 /-- Summing actual ownership discrepancies over both sheets and all faces preserves their exact original coefficient

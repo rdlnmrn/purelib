@@ -3,7 +3,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -12,10 +12,8 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Paths.PathArea
 public import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -24,6 +22,7 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 
 public section
@@ -202,16 +201,16 @@ theorem dyadic_area_bound (values : List Stokes.PrimitivePoint) (depth : Nat)
     (count : values.length = 2 ^ depth) {density movement : Coordinate}
     (densityNonnegative : 0 ≤ density) (movementNonnegative : 0 ≤ movement)
     (bounded : ∀ value ∈ values,
-      Bounded value (density * Geometric.Basic.quarterRadius movement depth)) :
+      Bounded value (density * quarterRadius movement depth)) :
     Data.Gaussian.Norm.Basic.normSq (area values) ≤ 4 * (density * movement)^2 := by
   have estimate := area_bound values (Fraction.Order.Arithmetic.mul_nonneg_direct densityNonnegative
-    (Geometric.Basic.quarterRadius_nonneg movementNonnegative depth)) bounded
+    (quarterRadius_nonneg movementNonnegative depth)) bounded
   rw [count] at estimate
   have cancel : (((2 ^ depth : Nat) : Coordinate)^2 *
-      (density * Geometric.Basic.quarterRadius movement depth)) = density * movement := by
+      (density * quarterRadius movement depth)) = density * movement := by
     calc
       _ = density * (((2 ^ depth : Nat) : Coordinate) *
-        (((2 ^ depth : Nat) : Coordinate) * Geometric.Basic.quarterRadius movement depth)) := by
+        (((2 ^ depth : Nat) : Coordinate) * quarterRadius movement depth)) := by
           ring1
       _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
   rwa [cancel] at estimate

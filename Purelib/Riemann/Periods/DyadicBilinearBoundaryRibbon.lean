@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Affine
 public import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions

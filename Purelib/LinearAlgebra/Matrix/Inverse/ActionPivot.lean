@@ -1,27 +1,23 @@
 module
-import Purelib.LinearAlgebra.Matrix.Permutation
+public import Purelib.LinearAlgebra.Matrix.Permutation
 import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Norm.Basic
+public import Purelib.Algebra.FiniteSum.Fin
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Fraction.Field
+public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.LinearAlgebra.Matrix.Blocks
-import Purelib.LinearAlgebra.Matrix.Multiplication
+public import Purelib.Data.Vector.Basic
+public import Purelib.LinearAlgebra.Gaussian.Norm
+public import Purelib.LinearAlgebra.Matrix.Basic
+public import Purelib.LinearAlgebra.Matrix.Blocks
+public import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Fin.Permutation
-import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
-public import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.LinearAlgebra.Matrix.Inverse.SchurActionLower
+public import Purelib.Data.Fin.Permutation
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian
@@ -35,9 +31,7 @@ open Purelib.Algebra
 open Purelib
 open Purelib.Data.Rat
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
-open Purelib.Riemann
-
-open Purelib.Data.Rat.Fraction.Compatibility
+open Purelib.LinearAlgebra.Gaussian.Norm (coefficientNormSq)
 
 /-- Find an entry meeting a rational threshold or certify the strict finite-sum bound.
 
@@ -85,16 +79,16 @@ theorem exists_entry_ge_mean {count : Nat} (values : Fin (count + 1) → Fractio
 /-- An action lower bound bounds the squared norm of the first matrix row.
 
 The estimate is obtained by evaluating the supplied coefficient inequality on the first coordinate unit. -/
-theorem first_row_norm_lower {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (lower :
+theorem first_row_norm_lower {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1)) (lower :
   Fraction.Rational)
-    (coercive : ∀ coefficients, lower * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (coercive : ∀ coefficients, lower * coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients matrix)) :
     lower ≤ FiniteSum.Fin.sumFin (fun column => Norm.Basic.normSq (matrix 0 column)) := by
-  let unit : Gaussian.Energy.GaussianVector (size + 1) := .cons 1 (Data.Vector.Basic.vectorOfFn fun
+  let unit : Data.Vector Basic.Canonical (size + 1) := .cons 1 (Data.Vector.Basic.vectorOfFn fun
     _ => 0)
-  have norm : Readings.PreparedObservationCoercivity.coefficientNormSq unit = 1 := by
-    unfold Readings.PreparedObservationCoercivity.coefficientNormSq
+  have norm : coefficientNormSq unit = 1 := by
+    unfold coefficientNormSq
     rw [FiniteSum.Fin.sumFin_succ]
     change Basic.Canonical.normSq 1 + FiniteSum.Fin.sumFin (fun index : Fin size =>
       Basic.Canonical.normSq (Data.Vector.Basic.vectorOfFn (fun _ : Fin size => (0 :
@@ -106,9 +100,8 @@ theorem first_row_norm_lower {size : Nat} (matrix : Gaussian.Energy.GaussianMatr
       rfl
     rw [zero]
     decide
-  have read (column : Fin (size + 1)) : Gaussian.Energy.periodCombination unit matrix column = matrix 0
+  have read (column : Fin (size + 1)) : SquareMatrix.Multiplication.vectorMatrix unit matrix column = matrix 0
     column := by
-    unfold Gaussian.Energy.periodCombination
     rw [Multiplication.vectorMatrix_apply, FiniteSum.Fin.sumFin_succ]
     change 1 * matrix 0 column + FiniteSum.Fin.sumFin (fun index : Fin size => Data.Vector.Basic.vectorOfFn (fun _ : Fin
       size => (0 : Basic.Canonical)) index * matrix index.succ column) = _
@@ -126,10 +119,10 @@ theorem first_row_norm_lower {size : Nat} (matrix : Gaussian.Energy.GaussianMatr
 /-- An action lower bound yields a first-row entry with a quantitative squared-norm bound.
 
 The bound is divided by the exact positive matrix dimension. -/
-theorem exists_first_row_pivot {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (lower :
+theorem exists_first_row_pivot {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1)) (lower :
   Fraction.Rational)
-    (coercive : ∀ coefficients, lower * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (coercive : ∀ coefficients, lower * coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients matrix)) :
     ∃ column, lower / ((size + 1 : Nat) : Fraction.Rational) ≤ Norm.Basic.normSq (matrix 0
       column) :=
@@ -137,33 +130,32 @@ theorem exists_first_row_pivot {size : Nat} (matrix : Gaussian.Energy.GaussianMa
     matrix lower coercive)
 
 /-- Swapping matrix columns permutes the coordinates of its row-vector action. -/
-theorem swapColumns_action {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (pivot : Fin
+theorem swapColumns_action {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1)) (pivot : Fin
   (size + 1))
-    (coefficients : Gaussian.Energy.GaussianVector (size + 1)) (column : Fin (size + 1)) :
-    Gaussian.Energy.periodCombination coefficients (SquareMatrix.Permutation.swapColumns
-      matrix pivot) column = Gaussian.Energy.periodCombination coefficients matrix
+    (coefficients : Data.Vector Basic.Canonical (size + 1)) (column : Fin (size + 1)) :
+    SquareMatrix.Multiplication.vectorMatrix coefficients (SquareMatrix.Permutation.swapColumns
+      matrix pivot) column = SquareMatrix.Multiplication.vectorMatrix coefficients matrix
       (Data.Fin.swapZero pivot column) := by
-  unfold Gaussian.Energy.periodCombination
   rw [Multiplication.vectorMatrix_apply, Multiplication.vectorMatrix_apply]
   exact FiniteSum.Fin.sumFin_congr (fun row => congrArg (fun value : Basic.Canonical => coefficients row *
     value)
     (SquareMatrix.Permutation.swapColumns_apply matrix pivot row column))
 
 /-- A column pivot preserves the squared norm of every row-vector action. -/
-theorem swapColumns_action_norm {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (pivot :
+theorem swapColumns_action_norm {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1)) (pivot :
   Fin (size + 1))
-    (coefficients : Gaussian.Energy.GaussianVector (size + 1)) :
-    Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (coefficients : Data.Vector Basic.Canonical (size + 1)) :
+    coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients (SquareMatrix.Permutation.swapColumns matrix pivot)) =
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients matrix) := by
   apply (FiniteSum.Fin.sumFin_congr (fun column => congrArg Basic.Canonical.normSq
     (swapColumns_action matrix pivot coefficients column))).trans
     (Data.Fin.sumFin_swapZero pivot (fun column => Basic.Canonical.normSq
-      (Gaussian.Energy.periodCombination coefficients matrix column)))
+      (SquareMatrix.Multiplication.vectorMatrix coefficients matrix column)))
 
 /-- A pivot using the first row only swaps the selected column with the first column. -/
-theorem pivotMatrix_zero {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (pivot : Fin
+theorem pivotMatrix_zero {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1)) (pivot : Fin
   (size + 1)) :
     SquareMatrix.Permutation.pivotMatrix matrix 0 pivot =
       SquareMatrix.Permutation.swapColumns matrix pivot := by
@@ -177,11 +169,11 @@ theorem pivotMatrix_zero {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (
     by_cases zero : row = 0
     · cases zero
       rfl
-    · rw [Data.Fin.swapZero, if_neg zero, if_neg zero]
+    · rw [Data.Fin.swapZero, ite_eq_right zero, ite_eq_right zero]
   rw [fixed]
 
 /-- Read the leading entry after pivoting a selected first-row column. -/
-theorem pivotMatrix_zero_head {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1)) (pivot :
+theorem pivotMatrix_zero_head {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1)) (pivot :
   Fin (size + 1)) :
     Blocks.head (SquareMatrix.Permutation.pivotMatrix matrix 0 pivot) = matrix 0 pivot :=
       by
@@ -191,14 +183,14 @@ theorem pivotMatrix_zero_head {size : Nat} (matrix : Gaussian.Energy.GaussianMat
     Data.Fin.swapZero_zero]
 
 /-- A first-row column pivot preserves the supplied action lower bound. -/
-theorem pivotMatrix_zero_action_lower {size : Nat} (matrix : Gaussian.Energy.GaussianMatrix (size + 1))
+theorem pivotMatrix_zero_action_lower {size : Nat} (matrix : SquareMatrix Basic.Canonical (size + 1))
   (pivot : Fin (size + 1)) (lower : Fraction.Rational)
-    (coercive : ∀ coefficients, lower * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (coercive : ∀ coefficients, lower * coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients matrix))
-    (coefficients : Gaussian.Energy.GaussianVector (size + 1)) :
-    lower * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ≤
-      Readings.PreparedObservationCoercivity.coefficientNormSq (Gaussian.Energy.periodCombination
+    (coefficients : Data.Vector Basic.Canonical (size + 1)) :
+    lower * coefficientNormSq coefficients ≤
+      coefficientNormSq (SquareMatrix.Multiplication.vectorMatrix
       coefficients (SquareMatrix.Permutation.pivotMatrix matrix 0 pivot)) := by
   rw [pivotMatrix_zero, swapColumns_action_norm]
   exact coercive coefficients

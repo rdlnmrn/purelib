@@ -18,13 +18,11 @@ import Purelib.Geometry.Rotations.Axis.Recovery
 public import Purelib.Geometry.Rotations.Orientation.Handedness
 import Purelib.Geometry.Rotations.Spread
 import Purelib.LinearAlgebra.Coordinates3.Vector
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Tactic.Ring
 
@@ -299,7 +297,7 @@ theorem halfSpread_prescribedAnchor (axis : Coordinates3.Vector K)
 /-- Theorem 65's existence equivalence, with every square witness retained as finite data. -/
 theorem prescribedAxisRotation_exists_iff
     (axis : Coordinates3.Vector K) (spread : K)
-    (axisNonNull : axis.quadrance ≠ 0) (_spreadNonzero : spread ≠ 0)
+    (axisNonNull : axis.quadrance ≠ 0)
     (spreadNotOne : spread ≠ 1) (twoNonzero : (2 : K) ≠ 0) :
     Nonempty (PrescribedAxisRotation axis spread) ↔
       Nonempty (Witness.NonzeroSquare (prescribedAxisSquareValue axis spread)) := by

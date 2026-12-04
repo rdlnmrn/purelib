@@ -74,20 +74,20 @@ theorem original_first_coefficient (coordinate : Fin 2) (point root : Canonical)
   rcases Purelib.Data.Fin.Two.finTwo_cases coordinate with equal | equal
   · subst coordinate
     unfold Specification.valueNumerator
-    rewrite [if_pos rfl, Dense.Gaussian.Evaluation.constantOnePolynomial_eval]
+    rewrite [ite_eq_left rfl, Dense.Gaussian.Evaluation.constantOnePolynomial_eval]
     unfold firstReading
     unfold Specification.firstDerivativeNumerator
-    rewrite [if_pos rfl, Polynomials.basePolynomial_eval]
+    rewrite [ite_eq_left rfl, Polynomials.basePolynomial_eval]
     change (1 * 1) * (SquareRoot.half * Polynomials.baseValue point * root⁻¹ ^ 3) =
       SquareRoot.half * (point * (point - 1)) * root⁻¹ ^ 3
     unfold Polynomials.baseValue
     ring1
   · subst coordinate
     unfold Specification.valueNumerator
-    rewrite [if_neg (by decide : (1 : Fin 2) ≠ 0), Dense.Gaussian.Evaluation.coordinatePolynomial_eval]
+    rewrite [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), Dense.Gaussian.Evaluation.coordinatePolynomial_eval]
     unfold firstReading
     unfold Specification.firstDerivativeNumerator
-    rewrite [if_neg (by decide : (1 : Fin 2) ≠ 0), Polynomials.weightedBasePolynomial_eval]
+    rewrite [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), Polynomials.weightedBasePolynomial_eval]
     change (1 * point) * (SquareRoot.half * Polynomials.baseValue point * root⁻¹ ^ 3) =
       SquareRoot.half * (point * (point * (point - 1))) * root⁻¹ ^ 3
     unfold Polynomials.baseValue
@@ -204,10 +204,10 @@ theorem original_second_coefficient (coordinate : Fin 2) (point root : Canonical
   rcases Purelib.Data.Fin.Two.finTwo_cases coordinate with equal | equal
   · subst coordinate
     unfold Specification.firstDerivativeNumerator
-    rewrite [if_pos rfl, Polynomials.basePolynomial_eval]
+    rewrite [ite_eq_left rfl, Polynomials.basePolynomial_eval]
     unfold secondReading
     unfold Specification.secondDerivativeNumerator
-    rewrite [if_pos rfl, Polynomials.squaredBasePolynomial_eval]
+    rewrite [ite_eq_left rfl, Polynomials.squaredBasePolynomial_eval]
     change (SquareRoot.half * (point * (point - 1))) *
         ((SquareRoot.half * Polynomials.baseValue point * root⁻¹ ^ 3) * (3 * root⁻¹ ^ 2)) =
       Cast.LegendrePeriodJets.realGaussian (3 / 4) * (point * (point - 1)) ^ 2 * root⁻¹ ^ 5
@@ -217,10 +217,10 @@ theorem original_second_coefficient (coordinate : Fin 2) (point root : Canonical
       _ = _ := by rewrite [three_quarters]; rfl
   · subst coordinate
     unfold Specification.firstDerivativeNumerator
-    rewrite [if_neg (by decide : (1 : Fin 2) ≠ 0), Polynomials.weightedBasePolynomial_eval]
+    rewrite [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), Polynomials.weightedBasePolynomial_eval]
     unfold secondReading
     unfold Specification.secondDerivativeNumerator
-    rewrite [if_neg (by decide : (1 : Fin 2) ≠ 0), Polynomials.weightedSquaredBasePolynomial_eval]
+    rewrite [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), Polynomials.weightedSquaredBasePolynomial_eval]
     change (SquareRoot.half * (point * (point * (point - 1)))) *
         ((SquareRoot.half * Polynomials.baseValue point * root⁻¹ ^ 3) * (3 * root⁻¹ ^ 2)) =
       Cast.LegendrePeriodJets.realGaussian (3 / 4) * (point * (point * (point - 1)) ^ 2) * root⁻¹ ^ 5

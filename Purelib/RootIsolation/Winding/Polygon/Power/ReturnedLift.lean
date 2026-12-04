@@ -7,7 +7,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Nat.Divisibility.Witness
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Rational.Polygon.Chain
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 import Purelib.Polynomial.Winding.Polygon.Basic
@@ -86,21 +85,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Winding.Polygon.Power.ReturnedLift
 

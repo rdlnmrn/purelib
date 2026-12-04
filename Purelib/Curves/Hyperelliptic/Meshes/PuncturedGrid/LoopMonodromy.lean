@@ -24,15 +24,11 @@ import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.RootContinuation.SquareRootReconditioning
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
 public import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Init.Core
-import Init.Data.Bool
 import Init.Data.Int.Basic
 import Init.Prelude
-import Init.SimpLemmas
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -45,7 +41,6 @@ import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 
@@ -196,13 +191,13 @@ auxiliary path is executed. -/
       by_cases even : winding % 2 = 0
       · have negative : decide (winding % 2 ≠ 0) = false := decide_eq_false (by intro opposite; exact opposite even)
         unfold OwnerLoopMonodromy.windingSheet at equality
-        rewrite [if_pos even] at equality
-        rewrite [negative, if_neg (by intro impossible; cases impossible)]
+        rewrite (config := {transparency := .default}) [ite_eq_left even] at equality
+        rewrite [negative]
         exact equality
       · have positive : decide (winding % 2 ≠ 0) = true := decide_eq_true even
         unfold OwnerLoopMonodromy.windingSheet at equality
-        rewrite [if_neg even] at equality
-        rewrite [positive, if_pos (Eq.refl true)]
+        rewrite (config := {transparency := .default}) [ite_eq_right even] at equality
+        rewrite [positive]
         exact equality }
 
 /-- Canonical preparation is available, but geometry consumers with retained or generated traces use `ofTraced` without
@@ -230,7 +225,7 @@ equality of attached labels. -/
     owner.parameterNonzero owner monodromy.traced.finishOwner
     (by
       have assignment := monodromy.assignment
-      rewrite [even, if_neg (by intro impossible; cases impossible)] at assignment
+      rewrite [even] at assignment
       exact assignment)
 
 /-- A retained odd loop cannot return an operationally equivalent original owner channel. -/

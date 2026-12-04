@@ -7,7 +7,6 @@ public import Purelib.Polynomial.Clearance.Circle.Factor
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Product
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Polynomial.Dense.Leading
-import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

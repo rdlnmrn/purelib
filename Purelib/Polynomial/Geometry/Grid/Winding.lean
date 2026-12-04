@@ -188,7 +188,8 @@ theorem horizontalWalk_winding (grid : ClearGrid polynomial ambient) (start fini
       startMember finishMember lineMember).path =
       (Sides.horizontalEdge polynomial y start finish).doubledWinding := by
   dsimp only [Walks.horizontalWalk]
-  rw [Walk.castEndpoints_winding,
+  rw [Walk.castEndpoints_winding]
+  rw (config := {transparency := .default}) [
     Walk.horizontalAxis_winding,
     (AxisWalks.lookup y grid.horizontal lineMember).coordinate_eq]
 
@@ -202,7 +203,8 @@ theorem verticalWalk_winding (grid : ClearGrid polynomial ambient) (x start fini
       lineMember startMember finishMember).path =
       (Sides.verticalEdge polynomial x start finish).doubledWinding := by
   dsimp only [Walks.verticalWalk]
-  rw [Walk.castEndpoints_winding,
+  rw [Walk.castEndpoints_winding]
+  rw (config := {transparency := .default}) [
     Walk.verticalAxis_winding,
     (AxisWalks.lookup x grid.vertical lineMember).coordinate_eq]
 

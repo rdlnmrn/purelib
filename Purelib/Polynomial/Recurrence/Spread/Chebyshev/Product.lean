@@ -4,7 +4,6 @@ public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Chebyshev
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -13,7 +12,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, remaining Chapter 8 exercises

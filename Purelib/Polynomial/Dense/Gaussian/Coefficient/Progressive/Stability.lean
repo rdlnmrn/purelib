@@ -1,6 +1,5 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Curves.Plane.Conic.Center
@@ -11,16 +10,13 @@ import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.DirectionProduct
 public import Purelib.Geometry.Plane.Line.Intersection
 import Purelib.Geometry.Plane.Line.Relations
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field
 

@@ -15,7 +15,6 @@ import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 import Init.Core
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Partial.Requirement
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Control.FiniteRunner.Progress
 import Purelib.LinearAlgebra.Matrix.Basic

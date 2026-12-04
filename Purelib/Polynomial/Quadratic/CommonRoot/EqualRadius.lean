@@ -8,7 +8,7 @@ open Purelib.Algebra.Field
 
 open Purelib.Polynomial
 
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 2.8–2.9

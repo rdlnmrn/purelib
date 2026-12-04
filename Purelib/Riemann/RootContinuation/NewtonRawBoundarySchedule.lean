@@ -33,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Topology.NewtonRawSewingSchedule
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Data.Vector.Dependent
@@ -43,8 +42,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Data.Gaussian.Field
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionBankCompatibility
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisSourceCuts
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic

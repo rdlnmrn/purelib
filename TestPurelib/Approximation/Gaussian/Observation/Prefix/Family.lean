@@ -4,7 +4,6 @@ import Purelib.Approximation.Gaussian.Observation.Prefix.Family
 import Purelib.Approximation.Gaussian.Observation.Prefix.Observer.Source
 import Purelib.Approximation.Gaussian.Observation.Prefix.Check
 import TestPurelib.Approximation.Gaussian.Observation.Prefix
-import Purelib.Data.Rat.Fraction.Cast
 
 /-! # Distinct finite rational continuations preserve one complete adaptive numerical execution -/
 

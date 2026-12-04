@@ -2,13 +2,12 @@ module
 public import Purelib.System.IO
 import Purelib.Data.String.Basic
 public import Purelib.Data.List.Control
-public import Purelib.Data.List.ToString
+public import Init.Data.ToString.Extra
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.CCL.Progressive.IntegrationPrograms
 import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.Nat.Schedule.PositiveStride
-import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 public import Purelib.Integration.Exponential.Equivalence.Policy
 import Purelib.Integration.Exponential.Geometry.Policy
@@ -16,7 +15,16 @@ import Purelib.Integration.Exponential.Program
 public import TestPurelib.Integration.Exponential.Program.Source
 public import TestPurelib.Integration.Exponential.Program.Source.Numerical
 public import TestPurelib.Integration.Exponential.Real
+public import TestPurelib.Integration.Cell.Numerical.Refinement
+public import TestPurelib.Approximation.Gaussian.Process.Coordinate
+public import TestPurelib.Integration.Cell.Source
+public import TestPurelib.Integration.Cell.Source.Exceptional
+public import TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
+public import TestPurelib.Integration.Step.Reciprocal
 public import TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous
+public import TestPurelib.Integration.Replay.Expansion
+public import TestPurelib.RootIsolation.SquareRoot.Newton.Observation
+public import TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion
 import Purelib.Integration.Exponential.Selection
 import Purelib.Integration.Exponential.Selection.Cache
 import Purelib.Integration.Polynomial.Gaussian.Partition.Request
@@ -36,7 +44,6 @@ import Init.System.IOError
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.CCL.Output
@@ -64,10 +71,11 @@ open Purelib.Integration
 
 set_option backward.match.sparseCases false
 
-open scoped Purelib.Data.String Purelib.Data.List
+open scoped Purelib.Data.List
 
 open Purelib
 
+open TestPurelib.Integration
 open TestPurelib.Integration.Exponential
 
 open Purelib.CCL.Progressive
@@ -210,9 +218,11 @@ corrupted or unused replies. -/
       | _ => throw (IO.userError "zero-bit resume did not reject an unused reply")
   | [] => throw (IO.userError "saved enclosure query is absent")
   let finish ← IO.monoMsNow
+  let word := Data.String.intercalate ", " (replayed.word.map toString)
+  let queries := Data.String.intercalate ", " (recorded.trace.map fun entry => toString entry.query)
   report
-    s!"{label}: passed in {finish - start} ms; word={replayed.word}, queries={recorded.trace.map (·.query)}, saved \
-      pending bits={earlier.observation.machine.pending.length}"
+    s!"{label}: passed in {finish - start} ms; word=[{word}], queries=[{queries}], \
+      saved pending bits={earlier.observation.machine.pending.length}"
 
 /-- The cached exact integration program for a constant Gaussian polynomial on the unit segment. -/
 @[expose] def exact (value : Gaussian) : CachedProgram :=
@@ -286,14 +296,27 @@ the universal guarantee. -/
       report s!"exponential comparison: 1/{denominator} passed at ({comparison.leftIndex}, {comparison.rightIndex})"
     else throw (IO.userError "invalid comparison test target")
 
-/-- Run the finite selector-cache, exact, polynomial, exponential and synchronized-comparison regressions. -/
+/-- Check actual exceptional, effective-region and reciprocal source procedures. -/
+@[expose] def sourceRanges : IO Unit := do
+  Cell.Source.Exceptional.run
+  Cell.Source.Exceptional.Piecewise.run
+  TestPurelib.Integration.Step.Reciprocal.run
+
+/-- Run finite integration and Newton expansion, selector-cache and numerical replay regressions. -/
 @[expose] def main : IO Unit := do
+  TestPurelib.Integration.Replay.Expansion.run
+  TestPurelib.RootIsolation.SquareRoot.Newton.Observation.run
+  TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion.run
+  Cell.Numerical.Refinement.run
   Program.Source.run
   Program.Source.Numerical.run
   Real.run
   Real.runPaired
   Real.runPairedHistory
+  TestPurelib.Approximation.Gaussian.Process.Coordinate.run
   TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous.run
+  Cell.Source.runFiniteCache
+  sourceRanges
   selectionCaches
   let request : Request := ⟨0, 1, by decide⟩
   runCase "empty prefix" (exact 0) request 0 0
@@ -310,10 +333,14 @@ the universal guarantee. -/
 
 end IntegrationReplayRegression
 
-/-- Run the complete integration replay regression suite or only selector-cache checks. -/
+/-- Run the complete integration replay regression suite or one selected group. -/
 @[expose] def main (arguments : List String) : IO Unit :=
   match arguments with
   | [] => IntegrationReplayRegression.main
+  | ["replay-expansion"] => TestPurelib.Integration.Replay.Expansion.run
+  | ["newton-expansion"] => do
+      TestPurelib.RootIsolation.SquareRoot.Newton.Observation.run
+      TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion.run
   | ["selections"] => IntegrationReplayRegression.selectionCaches
   | ["sources"] => do
       Program.Source.run
@@ -322,6 +349,10 @@ end IntegrationReplayRegression
   | ["exponential-paired"] => Real.runPaired
   | ["exponential-paired-history"] => Real.runPairedHistory
   | ["polynomial-sources"] => TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous.run
+  | ["coordinate-owner"] => TestPurelib.Approximation.Gaussian.Process.Coordinate.run
+  | ["source-ranges"] => IntegrationReplayRegression.sourceRanges
+  | ["source-cache"] => Cell.Source.runFiniteCache
+  | ["numerical-cache"] => Cell.Numerical.Refinement.run
   | _ => throw (IO.userError "usage: integration_replay_regression \
-      [selections|sources|exponential-real|exponential-paired|\
-      exponential-paired-history|polynomial-sources]")
+      [replay-expansion|newton-expansion|selections|sources|exponential-real|exponential-paired|\
+      exponential-paired-history|polynomial-sources|coordinate-owner|source-ranges|source-cache|numerical-cache]")

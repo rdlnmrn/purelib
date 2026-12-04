@@ -80,7 +80,7 @@ give equal endpoint variation readings, including zero real or Gaussian coordina
       rw [Rational.SignedRemainder.Basic.Sturm.signedRemainderChain,
         Rational.SignedRemainder.Basic.Sturm.signedRemainderChainWF, secondCount]
       simp only [Rational.SignedRemainder.Basic.Sturm.signedRemainderChainFuel_zero,
-        Rational.SignedRemainder.Variation.Sturm.endpointVariation2,
+        Rational.SignedRemainder.Variation.Sturm.endpointVariation2_readback,
         List.map_cons, List.map_nil, Basic.DensePolynomial.eval_constant]
       exact Data.Int.Arithmetic.sub_eq_zero_of_eq rfl
     · have secondNonzero : (Basic.DensePolynomial.constant point.re).isZero = false := by
@@ -94,7 +94,7 @@ give equal endpoint variation readings, including zero real or Gaussian coordina
       rw [Rational.CauchyIndex.Basic.Sturm.cauchyIndex2,
         Rational.SignedRemainder.Basic.signedRemainderChain_eq_pair_of_second_degreeCount_one
           secondNonzero secondCount]
-      simp only [Rational.SignedRemainder.Variation.Sturm.endpointVariation2, List.map_cons, List.map_nil,
+      simp only [Rational.SignedRemainder.Variation.Sturm.endpointVariation2_readback, List.map_cons, List.map_nil,
         Basic.DensePolynomial.eval_constant]
       exact Data.Int.Arithmetic.sub_eq_zero_of_eq rfl
 

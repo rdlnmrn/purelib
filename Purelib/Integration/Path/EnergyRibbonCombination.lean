@@ -8,7 +8,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Indexed
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic

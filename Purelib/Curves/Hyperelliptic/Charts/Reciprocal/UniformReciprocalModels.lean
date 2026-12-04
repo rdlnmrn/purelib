@@ -4,7 +4,7 @@ import Purelib.Algebra.Semiring.Normalization
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -20,30 +20,24 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Approximation.Budget.SquaredVariationRadius
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.PreparedBoundarySegments
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples
-import Purelib.Riemann.Integration.UniformPreparedPrimitives
 import Purelib.Riemann.Readings.SeededPrimitiveBounds
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
@@ -59,13 +53,13 @@ import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Normalization.InverseRootComparison
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
 
 open Purelib.Approximation.Budget
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Branches
 
@@ -191,7 +185,7 @@ The radius is computed from the original polynomial slope and seed ceiling and i
     Bounds.Box.denseLipschitzBound_pos _ _, radius, rfl,
     SquaredVariationRadius.squaredVariationRadius_positive _ _⟩
   change ((patch.neighborhood count).base.model.refine 2).bound ≤ 1 / 256
-  rw [Model.refine_bound, Geometric.Basic.quarterRadius_eq_mul_pow]
+  rw [Model.refine_bound, quarterRadius_eq_mul_pow]
   exact (Arithmetic.mul_le_mul_of_nonneg_right_direct
     (patch.neighborhood count).base.model.bound_small (by
         decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans_eq (by decide +kernel)

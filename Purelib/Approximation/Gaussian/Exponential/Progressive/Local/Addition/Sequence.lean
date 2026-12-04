@@ -15,7 +15,7 @@ import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -23,19 +23,18 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -126,10 +125,10 @@ theorem dynamicExpProductErrorScale_nonneg :
     (Name.approximation left leftDomain).sample index *
       (Name.approximation right rightDomain).sample
         index
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     dynamicExpProductErrorScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       dynamicExpProductErrorScale_nonneg
   later_close := by
     intro earlier later order
@@ -143,18 +142,18 @@ theorem dynamicExpProductErrorScale_nonneg :
         Basic.normSq
             ((leftSource.sample later - leftSource.sample earlier) *
               rightSource.sample later) ≤
-          Basic.quarterRadius
+          quarterRadius
               Budget.errorScale earlier * 10 := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct leftMovement
         (rightSource.sample_bounded later) (Basic.normSq_nonneg _)
-        (Basic.quarterRadius_nonneg
+        (quarterRadius_nonneg
           Budget.errorScale_nonneg _)
     have secondTerm :
         Basic.normSq
             (leftSource.sample earlier *
               (rightSource.sample later - rightSource.sample earlier)) ≤
-          10 * Basic.quarterRadius
+          10 * quarterRadius
             Budget.errorScale earlier := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct
@@ -174,7 +173,7 @@ theorem dynamicExpProductErrorScale_nonneg :
     change Basic.normSq
         (leftSource.sample later * rightSource.sample later -
           leftSource.sample earlier * rightSource.sample earlier) ≤
-      Basic.quarterRadius
+      quarterRadius
         dynamicExpProductErrorScale
           earlier
     rw [identity]
@@ -193,17 +192,17 @@ theorem dynamicExpProductErrorScale_nonneg :
                 (rightSource.sample later - rightSource.sample earlier))) :=
         Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
-          (Basic.quarterRadius
+          (quarterRadius
                 Budget.errorScale earlier * 10 +
-            10 * Basic.quarterRadius
+            10 * quarterRadius
               Budget.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add firstTerm secondTerm) (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           dynamicExpProductErrorScale
             earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         unfold
           dynamicExpProductErrorScale
         ring1
@@ -292,7 +291,7 @@ theorem dynamicInputSum_later_close (left right : Named)
     Basic.normSq
         (dynamicInputSum left right later -
           dynamicInputSum left right earlier) ≤
-      Basic.quarterRadius 16 earlier := by
+      quarterRadius 16 earlier := by
   have leftMovement :=
     Process.Sampling.witnessAt_later_close
       left.process left.state order
@@ -327,13 +326,13 @@ theorem dynamicInputSum_later_close (left right : Named)
               Exp.inputSample right earlier)) :=
       Bounds.normSq_add_le_two _ _
     _ ≤ 2 *
-        (Basic.quarterRadius 4 earlier +
-          Basic.quarterRadius 4 earlier) :=
+        (quarterRadius 4 earlier +
+          quarterRadius 4 earlier) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct
         (add_le_add leftMovement rightMovement) (by decide)
-    _ = Basic.quarterRadius 16 earlier := by
-      rw [Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]
+    _ = quarterRadius 16 earlier := by
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       ring1
 
 /-- The rational error scale combining exponential truncation with sensitivity to the dynamic input sum. -/
@@ -353,10 +352,10 @@ theorem dynamicExpSumErrorScale_nonneg : 0 ≤
     ApproximationData where
   sample index := Horner.Sample.sample
     (dynamicInputSum left right index) index
-  radiusSq := Basic.quarterRadius
+  radiusSq := quarterRadius
     dynamicExpSumErrorScale
   radiusSq_nonneg :=
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       dynamicExpSumErrorScale_nonneg
   later_close := by
     intro earlier later order
@@ -378,7 +377,7 @@ theorem dynamicExpSumErrorScale_nonneg : 0 ≤
     change Basic.normSq
         (Horner.Sample.sample laterInput later -
           Horner.Sample.sample earlierInput earlier) ≤
-      Basic.quarterRadius
+      quarterRadius
         dynamicExpSumErrorScale earlier
     calc
       Basic.normSq
@@ -393,20 +392,20 @@ theorem dynamicExpSumErrorScale_nonneg : 0 ≤
                 Horner.Sample.sample earlierInput earlier)) :=
         Bounds.normSq_sub_le_via _ _ _
       _ ≤ 2 *
-          (Basic.quarterRadius 10 earlier +
-            16 * Basic.quarterRadius 16 earlier) :=
+          (quarterRadius 10 earlier +
+            16 * quarterRadius 16 earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add truncation
             (inputEffect.trans
               (Arithmetic.mul_le_mul_of_nonneg_left_direct
                 inputMovement (by decide))))
           (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           dynamicExpSumErrorScale earlier
             := by
-        rw [Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow,
-          Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         unfold dynamicExpSumErrorScale
         ring1
   refineIndex current target _ :=

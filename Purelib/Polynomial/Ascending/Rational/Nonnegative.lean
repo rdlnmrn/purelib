@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Ascending.Rational.Composition
 import Purelib.Polynomial.Ascending.Rational.Convolution
 import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 

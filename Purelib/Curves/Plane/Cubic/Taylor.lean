@@ -6,12 +6,10 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Curves.Plane.Cubic.Basic
 -- Exposed Taylor coefficients retain these original natural numeral certificates.
 public import Purelib.Data.Nat.Order
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 /-!

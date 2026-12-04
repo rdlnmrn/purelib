@@ -173,9 +173,9 @@ theorem transpose_power (matrix : SquareMatrix K dimension) (exponent : Nat) :
       rewrite [power_zero, power_zero, Rectangular.transpose_apply,
         Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply]
       by_cases same : row = column
-      · rewrite [if_pos same, if_pos same.symm]
+      · rewrite [ite_eq_left same, ite_eq_left same.symm]
         rfl
-      · rewrite [if_neg same, if_neg (fun reverse => same reverse.symm)]
+      · rewrite [ite_eq_right same, ite_eq_right (fun reverse => same reverse.symm)]
         rfl
   | succ exponent previous =>
       change Rectangular.transpose (Rectangular.mul (power matrix exponent) matrix) = _

@@ -28,7 +28,7 @@ open Purelib.Approximation
 theorem truncated_eq_of_above (count : Nat) (point : Fraction.Rational)
     (above : 1 / (count : Fraction.Rational) < point) : truncated count point = value point := by
   unfold truncated
-  rw [if_neg above.2]
+  rw [ite_eq_right above.2]
 
 /-- A constant rational reading is enclosed by any positive variation budget. -/
 private theorem constant_variation (reading variation : Fraction.Rational) (positive : 0 < variation) :
@@ -72,7 +72,7 @@ mesh radius supplies the requested local variation. -/
       by_cases firstBelow : first ≤ 1 / (count : Fraction.Rational)
       · by_cases secondBelow : second ≤ 1 / (count : Fraction.Rational)
         · unfold truncated
-          rw [if_pos firstBelow, if_pos secondBelow]
+          rw [ite_eq_left firstBelow, ite_eq_left secondBelow]
         · have tailBefore := Fraction.Order.Arithmetic.lt_of_not_ge_direct secondBelow
           exact (noTail ⟨firstBelow, tailBefore.le⟩).elim
       · have firstAbove := Fraction.Order.Arithmetic.lt_of_not_ge_direct firstBelow

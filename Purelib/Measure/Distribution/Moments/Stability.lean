@@ -4,7 +4,6 @@ public import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Distance.Power
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Lp.L1
 public import Purelib.Measure.Distribution.Moments.Basic
@@ -16,7 +15,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Uniform stability of finite rational variance

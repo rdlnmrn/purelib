@@ -1,11 +1,9 @@
 module
 
-public import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Data.Gaussian.Field
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -19,6 +17,7 @@ public import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -262,16 +261,16 @@ open Purelib.Approximation in
 open Purelib.Data in
 /-- The bound after finite refinement is the initial bound times the corresponding power of one quarter. -/
 theorem refine_bound (model : Model polynomial box) (index : Nat) :
-    (model.refine index).bound = Rational.Geometric.Basic.quarterRadius model.bound index := by
+    (model.refine index).bound = quarterRadius model.bound index := by
   induction index with
   | zero =>
       rw [refine,
-        Rational.Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+        quarterRadius_eq_mul_pow, pow_zero,
         Rat.Fraction.Field.mul_one_direct]
   | succ index inductionHypothesis =>
       rw [refine, step_bound,
         inductionHypothesis]
-      simp only [Rational.Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ,
+      simp only [quarterRadius_eq_mul_pow, pow_succ,
         Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.one_mul]
       ring1
 
@@ -283,7 +282,7 @@ The evaluated error uses the same retained source polynomial and refined value c
 theorem refine_residualBound (model : Model polynomial box) (index : Nat)
     (point : Gaussian.Basic.Canonical) (inside : box.Contains point) :
     normSq (1 - polynomial.eval point * ((model.refine index).value.eval point) ^ 2) <=
-      Rational.Geometric.Basic.quarterRadius model.bound index := by
+      quarterRadius model.bound index := by
   rw [<- (model.refine index).residual_eq, <- model.refine_bound]
   exact (model.refine index).residualBound point inside
 

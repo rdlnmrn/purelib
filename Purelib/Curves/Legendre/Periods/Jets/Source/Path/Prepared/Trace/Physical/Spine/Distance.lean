@@ -4,8 +4,8 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Ph
 public import Purelib.Polynomial.Geometry.ClearPath.Distance
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Distance
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Query
-import Purelib.Data.List.Membership
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source-query distance payments through the retained acquisition spine
 
 The proof follows the SAME original ClearPath, paid Segment and source-family
@@ -21,7 +21,6 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace
 namespace Sources
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -44,20 +43,26 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEq
 /-- Every literal source-model query point of every actual retained paid edge obeys one whole-source distance bound. -/
 @[expose] def DistanceBound (center : Canonical) (bound : Rational)
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) :
-    {start finish : Canonical} → (path : ClearPath (Paths.polynomial parameter) ambient start finish) →
+      AccuracyRequest)
+    {start finish : Canonical} (path : ClearPath (Paths.polynomial parameter) ambient start finish) :
     (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
     (retained : Acquisition.Spine width path within owner) →
     Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
-      (targets := targets) width path within owner retained → Prop
-  | _, _, .nil _, _, _, _, _ => True
-  | _, _, .cons _head tail, within, _owner, retained, sources =>
+      (targets := targets) width path within owner retained → Prop :=
+  ClearPath.rec
+    (motive := fun start _finish path =>
+      (within : path.WithinAmbient) → (owner : Owner ((Paths.polynomial parameter).eval start)) →
+      (retained : Acquisition.Spine width path within owner) →
+      Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+        (targets := targets) width path within owner retained → Prop)
+    (fun _point _within _owner _retained _sources => True)
+    (fun {_start _middle _finish} _head _tail following within _owner retained sources =>
       (∀ index : Fin sources.1.covered.parents.length, ∀ fraction : Rational,
         0 ≤ fraction ∧ fraction ≤ 1 →
           Norm.Basic.normSq (center -
             (sources.2.1.entry index).preparation.cell.models.coordinate.point fraction) ≤ bound) ∧
-        DistanceBound center bound width tail within.tail retained.1.traced.finishOwner retained.2 sources.2.2
-termination_by structural _ _ path _ _ _ _ => path
+        following within.tail retained.1.traced.finishOwner retained.2 sources.2.2)
+    path
 
 /-- Carry the actual original path payment through the SAME stored parent/source and finish-owner handoff spines. -/
 theorem distanceBound (center : Canonical) (bound : Rational)
@@ -68,16 +73,20 @@ theorem distanceBound (center : Canonical) (bound : Rational)
       (retained : Acquisition.Spine width path within owner)
       (sources : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
         (targets := targets) width path within owner retained),
-      ClearPath.PointBound center bound path → DistanceBound center bound width path within owner retained sources
-  | _, _, .nil _, _, _, _, _, _ => True.intro
-  | _, _, .cons _head tail, within, _owner, retained, sources, paid => by
+      ClearPath.PointBound center bound path →
+        DistanceBound center bound width path within owner retained sources := by
+  intro start finish path
+  induction path with
+  | nil _point =>
+      intro _within _owner _retained _sources _paid
+      exact True.intro
+  | @cons _start _middle _finish _head _tail ih =>
+      intro within _owner retained sources paid
       constructor
       · intro index fraction inside
         rewrite [(sources.2.1.entry index).queryPoint_eq fraction]
         exact sources.1.point_distance_le paid.1 _ (List.getElem_mem index.isLt) fraction inside
-      · exact distanceBound center bound width tail within.tail retained.1.traced.finishOwner retained.2
-          sources.2.2 paid.2
-termination_by structural _ _ path _ _ _ _ _ => path
+      · exact ih within.tail retained.1.traced.finishOwner retained.2 sources.2.2 paid.2
 
 variable {center : Canonical} {bound : Rational}
 variable {width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →

@@ -3,7 +3,7 @@ module
 import Purelib.Algebra.Field.Resource.Magnitude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Resource
-import all Purelib.Data.Gaussian.Resource.List
+import Purelib.Data.Gaussian.Resource.List
 
 import Purelib.Data.Gaussian.Resource.Model
 import Purelib.Data.List.Map
@@ -17,7 +17,6 @@ import Purelib.Polynomial.Dense.Resource
 public import Purelib.Polynomial.Elimination.Separated.Resource.Reflection
 public import Purelib.Polynomial.Elimination.Separated.Scalar
 import Purelib.Polynomial.Elimination.Separated.Sylvester
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Basic
@@ -65,15 +64,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
-
 namespace Purelib.Polynomial.Elimination.Separated.Resource.Scalar
 
 /-- Every coefficient of the retained Gaussian scalar lies within the source-computed magnitude envelope. -/
@@ -101,15 +91,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Resource.Scalar
 

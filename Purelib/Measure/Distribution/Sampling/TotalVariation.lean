@@ -8,18 +8,15 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Product.TotalVariation
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Pushforward.TotalVariation
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Product and finite-sample total variation bounds

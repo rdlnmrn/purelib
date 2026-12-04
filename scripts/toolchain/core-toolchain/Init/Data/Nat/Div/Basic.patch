@@ -13,7 +13,7 @@
 -      simp only [and_self, ↓reduceIte, *]
 -      congr 1
 +    next hLe =>
-+      rewrite [if_pos ⟨hPos, hLe⟩]
++      rewrite [ite_eq_left ⟨hPos, hLe⟩]
 +      apply congrArg (fun quotient : Nat => quotient + 1)
        apply div.go.fuel_congr
 -    next =>
@@ -21,45 +21,65 @@
 -  next =>
 -    simp only [false_and, ↓reduceIte, *]
 +    next hNotLe =>
-+      rewrite [if_neg (fun guard => hNotLe guard.2)]
++      rewrite [ite_eq_right (fun guard => hNotLe guard.2)]
 +      rfl
 +  next hNotPos =>
-+    rewrite [if_neg (fun guard => hNotPos guard.1)]
++    rewrite [ite_eq_right (fun guard => hNotPos guard.1)]
 +    rfl
  
- /--
- An induction principle customized for reasoning about the recursion pattern of natural number
-@@ -71,27 +73,47 @@
+ @[deprecated div_eq_ite (since := "2026-07-20")]
+ theorem div_eq (x y : Nat) : x / y = if 0 < y ∧ y ≤ x then (x - y) / y + 1 else 0 :=
+@@ -73,29 +75,62 @@
+ decreasing_by apply div_rec_lemma; assumption
+ 
  theorem div_le_self (n k : Nat) : n / k ≤ n := by
-   induction n using Nat.strongRecOn with
-   | ind n ih =>
--    rw [div_eq]
+-  induction n using Nat.strongRecOn with
+-  | ind n ih =>
+-    rw [div_eq_ite]
 -    -- Note: manual split to avoid Classical.em which is not yet defined
-+    rewrite [div_eq]
-     cases (inferInstance : Decidable (0 < k ∧ k ≤ n)) with
+-    cases (inferInstance : Decidable (0 < k ∧ k ≤ n)) with
 -    | isFalse h => simp [h]
++  have step : ∀ current, (∀ previous, previous < current → previous / k ≤ previous) →
++      current / k ≤ current := by
++    intro current lower
++    rewrite [div_eq_ite]
++    cases (inferInstance : Decidable (0 < k ∧ k ≤ current)) with
 +    | isFalse h =>
-+      rewrite [if_neg h]
-+      exact Nat.zero_le n
++      rewrite [ite_eq_right h]
++      exact Nat.zero_le current
      | isTrue h =>
 -      suffices (n - k) / k + 1 ≤ n by simp [h, this]
-+      rewrite [if_pos h]
++      rewrite [ite_eq_left h]
        have ⟨hK, hKN⟩ := h
-       have hSub : n - k < n := sub_lt (Nat.lt_of_lt_of_le hK hKN) hK
-       have : (n - k) / k ≤ n - k := ih (n - k) hSub
+-      have hSub : n - k < n := sub_lt (Nat.lt_of_lt_of_le hK hKN) hK
+-      have : (n - k) / k ≤ n - k := ih (n - k) hSub
++      have hSub : current - k < current := sub_lt (Nat.lt_of_lt_of_le hK hKN) hK
++      have : (current - k) / k ≤ current - k := lower (current - k) hSub
        exact succ_le_of_lt (Nat.lt_of_le_of_lt this hSub)
++  have bounded : ∀ bound, ∀ previous, previous < bound → previous / k ≤ previous := by
++    intro bound
++    induction bound with
++    | zero =>
++      intro previous impossible
++      exact False.elim (Nat.not_lt_zero previous impossible)
++    | succ bound inductionHypothesis =>
++      intro previous below
++      cases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ below) with
++      | inl equal => exact equal.symm ▸ step bound inductionHypothesis
++      | inr smaller => exact inductionHypothesis previous smaller
++  exact step n (bounded n)
  
  theorem div_lt_self {n k : Nat} (hLtN : 0 < n) (hLtK : 1 < k) : n / k < n := by
--  rw [div_eq]
-+  rewrite [div_eq]
+-  rw [div_eq_ite]
++  rewrite [div_eq_ite]
    cases (inferInstance : Decidable (0 < k ∧ k ≤ n)) with
 -  | isFalse h => simp [hLtN, h]
 +  | isFalse h =>
-+    rewrite [if_neg h]
++    rewrite [ite_eq_right h]
 +    exact hLtN
    | isTrue h =>
 -    suffices (n - k) / k + 1 < n by simp [h, this]
-+    rewrite [if_pos h]
++    rewrite [ite_eq_left h]
      have ⟨_, hKN⟩ := h
 -    have : (n - k) / k ≤ n - k := div_le_self (n - k) k
 -    have := Nat.add_le_of_le_sub hKN this
@@ -87,46 +107,46 @@
  
  /--
  Division of two divisible natural numbers. Division by `0` returns `0`.
-@@ -135,13 +157,15 @@
+@@ -139,13 +174,15 @@
    next =>
      rw [Nat.modCore.go]
      split
 -    next =>
 -      simp only [and_self, ↓reduceIte, *]
 +    next hle =>
-+      rewrite [if_pos ⟨‹0 < y›, hle⟩]
++      rewrite [ite_eq_left ⟨‹0 < y›, hle⟩]
        apply modCore.go.fuel_congr
 -    next =>
 -      simp only [and_false, ↓reduceIte, *]
 -  next =>
 -    simp only [false_and, ↓reduceIte, *]
 +    next hle =>
-+      rewrite [if_neg (fun h => hle h.2)]
++      rewrite [ite_eq_right (fun h => hle h.2)]
 +      rfl
 +  next hpos =>
-+    rewrite [if_neg (fun h => hpos h.1)]
++    rewrite [ite_eq_right (fun h => hpos h.1)]
 +    rfl
  
  protected theorem modCore_eq_mod (n m : Nat) : Nat.modCore n m = n % m := by
    change Nat.modCore n m = Nat.mod n m
-@@ -245,9 +269,13 @@
-  rw [div_eq a, if_pos]; constructor <;> assumption
+@@ -253,9 +290,13 @@
+  rw [div_eq_ite a, ite_eq_left]; constructor <;> assumption
  
  theorem mod_add_div (m k : Nat) : m % k + k * (m / k) = m := by
--  induction m, k using mod.inductionOn with rw [div_eq, mod_eq]
+-  induction m, k using mod.inductionOn with rw [div_eq_ite, mod_eq_ite]
 -  | base x y h => simp [h]
 -  | ind x y h IH => simp [h]; rw [Nat.mul_succ, ← Nat.add_assoc, IH, Nat.sub_add_cancel h.2]
-+  induction m, k using mod.inductionOn with rewrite [div_eq, mod_eq]
++  induction m, k using mod.inductionOn with rewrite [div_eq_ite, mod_eq_ite]
 +  | base x y h =>
-+    rewrite [if_neg h, if_neg h, Nat.mul_zero]
++    rewrite [ite_eq_right h, ite_eq_right h, Nat.mul_zero]
 +    exact Nat.add_zero x
 +  | ind x y h IH =>
-+    rewrite [if_pos h, if_pos h, Nat.mul_succ, ← Nat.add_assoc, IH]
++    rewrite [ite_eq_left h, ite_eq_left h, Nat.mul_succ, ← Nat.add_assoc, IH]
 +    exact Nat.sub_add_cancel h.2
  
  theorem mod_def (m k : Nat) : m % k = m - k * (m / k) := by
    rw [Nat.sub_eq_of_eq_add]
-@@ -299,9 +327,21 @@
+@@ -307,9 +348,12 @@
    apply (le_div_iff_mul_le (Nat.mul_pos kpos npos)).1
    apply Nat.le_refl
  
@@ -135,19 +155,10 @@
 -  | _, _+1 => (le_div_iff_mul_le (Nat.succ_pos _)).1 (Nat.le_refl _)
 +theorem div_mul_le_self : ∀ (m n : Nat), m / n * n ≤ m := by
 +  intro m n
-+  induction m using Nat.strongRecOn with
-+  | ind m ih =>
-+    rewrite [div_eq]
-+    cases (inferInstance : Decidable (0 < n ∧ n ≤ m)) with
-+    | isFalse h =>
-+      rewrite [if_neg h, Nat.zero_mul]
-+      exact Nat.zero_le m
-+    | isTrue h =>
-+      rewrite [if_pos h, Nat.add_one_mul]
-+      have smaller : m - n < m := sub_lt (Nat.lt_of_lt_of_le h.1 h.2) h.1
-+      have bound := Nat.add_le_add_right (ih (m - n) smaller) n
-+      rewrite [Nat.sub_add_cancel h.2] at bound
-+      exact bound
++  have contained : n * (m / n) ≤ m % n + n * (m / n) := Nat.le_add_left _ _
++  rewrite [mod_add_div] at contained
++  rewrite [Nat.mul_comm (m / n) n]
++  exact contained
  
  theorem div_lt_iff_lt_mul (Hk : 0 < k) : x / k < y ↔ x < y * k := by
    rw [← Nat.not_le, ← Nat.not_le]; exact not_congr (le_div_iff_mul_le Hk)

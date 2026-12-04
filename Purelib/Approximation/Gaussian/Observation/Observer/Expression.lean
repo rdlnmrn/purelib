@@ -3,11 +3,9 @@ module
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 public import Purelib.Data.List.GetD
 public import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.List.Append
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 
 /-!
 # Finite numerical observer expressions

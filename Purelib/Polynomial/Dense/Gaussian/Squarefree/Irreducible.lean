@@ -14,7 +14,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Multiplication
 
 open Purelib.Polynomial
 

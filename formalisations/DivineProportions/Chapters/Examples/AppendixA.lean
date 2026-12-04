@@ -1,6 +1,5 @@
 module
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction
 
 section

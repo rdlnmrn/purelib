@@ -9,6 +9,9 @@ import Purelib.Polynomial.Elimination.Separated.Scalar
 import scripts.checkpoint.Integration
 import Init.Core
 import Init.Data.Fin.Lemmas
+import Purelib.Algebra.Modular.Fin
+import Purelib.Algebra.Group.Basic
+import Purelib.Algebra.Ring.Basic
 
 namespace TestPurelib.Polynomial.Dense.Rational.Evaluation
 
@@ -18,6 +21,7 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational
 open Purelib.Polynomial.Dense.Rational.Evaluation
 open IntegrationCheckpoint
+open Purelib.Algebra.Modular.Fin (finCommRing)
 
 example : (prepare ([1 / 2, -3 / 2, 1] : List Rational)).isZero 1 = true := by
   decide +kernel
@@ -45,6 +49,117 @@ example : (Polynomial.Dense.Integer.Homogeneous.modularEval 7 1 2
     (([1, -3, 2] : List Int).map fun value => (Fin.intCast value : Fin 7))).val = 3 := by
   decide +kernel
 
+/-- The actual power field retains the original unit at exponent zero. -/
+example {modulus : Nat} [NeZero modulus] (value : Fin modulus) :
+    (finCommRing modulus).npow 0 value = (1 : Fin modulus) := rfl
+
+/-- The actual power field multiplies its retained predecessor result by the same residue. -/
+example {modulus : Nat} [NeZero modulus] (exponent : Nat) (value : Fin modulus) :
+    (finCommRing modulus).npow (exponent + 1) value =
+      Fin.mul ((finCommRing modulus).npow exponent value) value := rfl
+
+/-- The actual scalar field retains the original zero at count zero. -/
+example {modulus : Nat} [NeZero modulus] (value : Fin modulus) :
+    (finCommRing modulus).nsmul 0 value = (0 : Fin modulus) := rfl
+
+/-- The actual scalar field adds the same residue after its retained predecessor result. -/
+example {modulus : Nat} [NeZero modulus] (count : Nat) (value : Fin modulus) :
+    (finCommRing modulus).nsmul (count + 1) value =
+      Fin.add ((finCommRing modulus).nsmul count value) value := rfl
+
+/-- The actual power field returns the complete zero residue in the one-element carrier. -/
+example : (finCommRing 1).npow 0 (0 : Fin 1) = (0 : Fin 1) := by decide +kernel
+
+/-- The actual scalar field returns the complete zero residue in the one-element carrier. -/
+example : (finCommRing 1).nsmul 5 (0 : Fin 1) = (0 : Fin 1) := by decide +kernel
+
+/-- The actual power field retains the complete modular unit for a nontrivial carrier. -/
+example : (finCommRing 7).npow 0 (3 : Fin 7) = (1 : Fin 7) := by decide +kernel
+
+/-- The actual power field computes a complete nontrivial fifth-power residue. -/
+example : (finCommRing 7).npow 5 (3 : Fin 7) = (5 : Fin 7) := by decide +kernel
+
+/-- The actual scalar field computes a complete nontrivial repeated-sum residue. -/
+example : (finCommRing 7).nsmul 4 (5 : Fin 7) = (6 : Fin 7) := by decide +kernel
+
+/- Finite residue class fields consumed by the original modular evaluation operations. -/
+namespace Residues
+
+open Purelib.Algebra
+
+/-- The original additive-group builder retains the finite residue operations. -/
+@[reducible] def additiveGroup : AddGroup (Fin 17) :=
+  Group.addGroupOfLeftAxioms Modular.Fin.fin_add_assoc Modular.Fin.fin_zero_add
+    Modular.Fin.fin_neg_add_cancel
+
+/-- The original ring builder retains its additive group and finite operations.
+
+The existing modular laws supply the same original addition, multiplication,
+zero, unit and negation. The supplied subtraction is addition after negation.
+No local or global algebra instance is installed by this retained value. -/
+@[reducible] def ring : CommRing (Fin 17) :=
+  Ring.commRingOfAxioms Modular.Fin.fin_add_assoc Modular.Fin.fin_zero_add
+    Modular.Fin.fin_neg_add_cancel Modular.Fin.fin_mul_assoc Modular.Fin.fin_mul_comm
+    Modular.Fin.fin_one_mul Modular.Fin.fin_left_distrib
+    (fun left right => left + -right) (fun _ _ => rfl)
+
+/-- Scale a finite residue through the original additive-group scalar field. -/
+public def groupScale (count : Nat) (value : Fin 17) : Fin 17 :=
+  @NSMul.nsmul (Fin 17) additiveGroup.toSubNegMonoid.toAddMonoid.toNSMul count value
+
+/-- Scale a finite residue through the ring's original retained additive parent. -/
+public def ringScale (count : Nat) (value : Fin 17) : Fin 17 :=
+  @NSMul.nsmul (Fin 17) ring.toRing.toSemiring.toAddCommMonoid.toAddMonoid.toNSMul
+    count value
+
+/-- Raise a finite residue through the ring's original multiplicative parent. -/
+public def ringPower (exponent : Nat) (value : Fin 17) : Fin 17 :=
+  @NPow.npow (Fin 17) ring.toRing.toSemiring.toMonoid.toNPow exponent value
+
+/-- The additive-group field is the same original structural scalar procedure. -/
+theorem groupScale_eq (count : Nat) (value : Fin 17) :
+    groupScale count value =
+      @nsmulRec (Fin 17) ⟨(0 : Fin 17)⟩ ⟨@Fin.add 17⟩ count value := (rfl)
+
+/-- The ring's additive parent retains the same original structural procedure. -/
+theorem ringScale_eq (count : Nat) (value : Fin 17) :
+    ringScale count value =
+      @nsmulRec (Fin 17) ⟨(0 : Fin 17)⟩ ⟨@Fin.add 17⟩ count value := (rfl)
+
+/-- The ring's power field retains the original unit and multiplication. -/
+theorem ringPower_eq (exponent : Nat) (value : Fin 17) :
+    ringPower exponent value =
+      @npowRec (Fin 17) ⟨(1 : Fin 17)⟩ ⟨@Fin.mul 17⟩ exponent value := (rfl)
+
+/-- Three additions through the original additive-group field give fifteen. -/
+theorem groupScale_three_five : groupScale 3 (5 : Fin 17) = (15 : Fin 17) := by
+  decide
+
+/-- Three additions through the retained ring parent give the same residue. -/
+theorem ringScale_three_five : ringScale 3 (5 : Fin 17) = (15 : Fin 17) := by
+  decide
+
+/-- The original power field gives the residue of five cubed modulo seventeen. -/
+theorem ringPower_three_five : ringPower 3 (5 : Fin 17) = (6 : Fin 17) := by
+  decide
+
+end Residues
+
+/-- The public integer accumulator reduces at a signed input and zero denominator. -/
+example : Polynomial.Dense.Integer.Homogeneous.homogeneousEval (-3) 0 [2, -7, 5] = 18 := by
+  decide +kernel
+
+/-- The public integer accumulator preserves leading zeros and a nontrivial denominator power. -/
+example : Polynomial.Dense.Integer.Homogeneous.homogeneousEval (-3) 2 [0, 2, -7, 5] = 160 := by
+  decide +kernel
+
+/-- Expand the original homogeneous polynomial independently of its accumulator. -/
+private def homogeneousExpansion (numerator : Int) (denominator : Nat) : List Int → Int
+  | [] => 0
+  | coefficient :: remaining =>
+      coefficient * numerator ^ remaining.length +
+        (denominator : Int) * homogeneousExpansion numerator denominator remaining
+
 /-- A vanishing residue keeps exact fallback for a nonzero constant. -/
 example : (match ((prepare ([7] : List Rational)).zeroTestUsing 7 [0] rfl 0).2 with
     | .isTrue _ => true
@@ -54,6 +169,24 @@ example : (match ((prepare ([7] : List Rational)).zeroTestUsing 7 [0] rfl 0).2 w
 /-- Read a retained numerator through an IO boundary so two forces stay separate native calls. -/
 @[noinline] private def readCached (cached : Thunk Int) : IO Int := pure cached.get
 
+/-- Check known complete residues from the actual returned finite-ring power and scalar fields.
+
+The one-element carrier and nontrivial modulo-seven results are mathematical
+expected values. The checks exercise the returned fields directly and supply
+no native proof or execution-policy admission.
+-/
+private def checkFiniteRingFields : IO Unit := do
+  unless (finCommRing 1).npow 0 (0 : Fin 1) = (0 : Fin 1) do
+    throw (IO.userError "finite ring power at exponent zero changed the modulus-one residue")
+  unless (finCommRing 1).nsmul 5 (0 : Fin 1) = (0 : Fin 1) do
+    throw (IO.userError "finite ring scalar multiplication changed the modulus-one residue")
+  unless (finCommRing 7).npow 0 (3 : Fin 7) = (1 : Fin 7) do
+    throw (IO.userError "finite ring power at exponent zero changed the modulo-seven unit")
+  unless (finCommRing 7).npow 5 (3 : Fin 7) = (5 : Fin 7) do
+    throw (IO.userError "finite ring fifth power of three changed its modulo-seven residue")
+  unless (finCommRing 7).nsmul 4 (5 : Fin 7) = (6 : Fin 7) do
+    throw (IO.userError "finite ring fourfold sum of five changed its modulo-seven residue")
+
 /-- Check exact rational values, ordered scans and endpoint sign variations.
 
 Fixed fractional and nonmonic tables include leading and all-zero inputs,
@@ -61,6 +194,7 @@ repeated coordinates, empty scans and all three endpoint signs. Runtime checks
 compare complete caches and original formulas without supplying native proofs.
 -/
 public def check : IO Unit := do
+  checkFiniteRingFields
   let multiple := Data.Rat.Fraction.Cast.fromInt ((2147483647 : Int) * 2 ^ 256)
   for coefficients in ([[], [0, 0], [1 / 2, -3 / 2, 1], [0, 0, 1 / 2, -1],
       [-3 / 5, 0, 12 / 5], [multiple], [multiple, -multiple]] : List (List Rational)) do
@@ -120,6 +254,8 @@ public def check : IO Unit := do
           for denominator in ([0, 1, 2, 11] : List Nat) do
             let actual := Polynomial.Dense.Integer.Homogeneous.modularEval modulus numerator denominator residues
             let original := Polynomial.Dense.Integer.Homogeneous.homogeneousEval numerator denominator coefficients
+            unless original = homogeneousExpansion numerator denominator coefficients do
+              throw (IO.userError "homogeneous accumulator changed the original integer expansion")
             unless actual = (Fin.intCast original : Fin modulus) do
               throw (IO.userError "shared modular accumulator changed an original homogeneous integer residue")
     else throw (IO.userError "homogeneous residue fixture supplied a zero modulus")

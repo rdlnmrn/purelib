@@ -9,7 +9,6 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Dense.Rational.Bezout.GCD
 import Purelib.Polynomial.Dense.Gaussian.Path.Axis
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-!

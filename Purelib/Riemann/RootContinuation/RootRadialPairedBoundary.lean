@@ -6,7 +6,7 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -33,6 +33,8 @@ import Purelib.Topology.Mesh.CoordinateTriangulation
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 public section
 
 /-! Cached paired polynomial samples on the actual bounded root fan.
@@ -57,7 +59,6 @@ open _root_.Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap (EnergyBounds)
 open Purelib.Riemann.Periods.ReciprocalCapBilinearBounds (pairedValue bilinearScale bilinear_triangle_bound)
 open Purelib.Integration.Path.Dyadic.RadialTriangles (Parameters)
 open Purelib.Riemann.RootContinuation.RootRadialRefinement (BoundedRefinement)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
     Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
@@ -97,8 +98,8 @@ theorem BoundedRefinement.paired_boundary_bound (refinement : BoundedRefinement 
     have distance := refinement.distances face
     exact bilinear_triangle_bound left right
       inside.1 inside.2.1 inside.2.2
-      (Geometric.Basic.quarterRadius_nonneg nonnegative depth)
-      (Geometric.Basic.quarterRadius_le_scale nonnegative depth) distance.1 distance.2
+      (quarterRadius_nonneg nonnegative depth)
+      (quarterRadius_le_scale nonnegative depth) distance.1 distance.2
   rw [← parameters.mesh.mesh.triangulation.wedgeSum_eq_boundaryArea]
   have estimate := Norm.Sum.Indexed.normSq_sumFin_le_count_mul_sumFin _ _ localBound
   rw [Algebra.FiniteSum.Fin.Rational.sum_constant] at estimate

@@ -12,7 +12,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Topology.Mesh.CoordinateTriangulation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Paths.OwnerTraceReadings

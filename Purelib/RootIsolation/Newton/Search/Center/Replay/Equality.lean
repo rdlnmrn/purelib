@@ -9,7 +9,6 @@ public import Purelib.RootIsolation.Newton.Search.Center.Basic
 import Purelib.RootIsolation.State.Raw
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.RootIsolation.Refinement.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 
@@ -24,7 +23,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact checked-refinement outputs from the same box

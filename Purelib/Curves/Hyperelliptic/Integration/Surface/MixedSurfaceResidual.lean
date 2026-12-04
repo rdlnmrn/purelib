@@ -17,8 +17,6 @@ import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.ValueStemRequests
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.ValueHoleRequests
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation

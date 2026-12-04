@@ -110,7 +110,7 @@ theorem successive_of_breaks_zero {alpha : Type} (position : alpha -> Nat) :
         by_cases equal : position first + 1 = position second
         · exact equal
         · change (if position first + 1 = position second then 0 else 1) = 0 at boundaryZero
-          rewrite [if_neg equal] at boundaryZero
+          rewrite [ite_eq_right equal] at boundaryZero
           exact Nat.noConfusion boundaryZero
       exact .cons first second remaining adjacent
         (successive_of_breaks_zero position (second :: remaining)

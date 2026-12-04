@@ -3,12 +3,9 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.QuarterTurn
 public import Purelib.Polynomial.Elimination.Separated.Scalar
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Polynomial

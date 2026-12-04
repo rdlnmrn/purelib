@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.CCL.Calculus.WeightedAggregateBudget
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors

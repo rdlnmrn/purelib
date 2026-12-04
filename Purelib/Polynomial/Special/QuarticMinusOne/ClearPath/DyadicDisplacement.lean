@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Fin
-import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Riemann.Periods.PeriodCurves
@@ -17,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.RootIsolation.SquareRoot.Subdivision.Dyadic
 open Purelib.Data.Fin.Cases
@@ -162,15 +159,6 @@ end
 section
 public section
 
-/-!
-# Generated sample certificates for the quartic B-backward connector
-
-This module connects the 128 generated rational root and quotient samples to
-the canonical centred edges already cached by the explicit B-backward bank.
-The prepared-cell accessors keep these proofs from reconstructing the
-dependent owner thread.
--/
-
 namespace Purelib.Polynomial.Special.QuarticMinusOne.ClearPath.DyadicDisplacement
 section BBackward
 
@@ -303,8 +291,6 @@ end
 
 section
 public section
-
-/-! # Generated sample certificates for the quartic B-forward connector -/
 
 namespace Purelib.Polynomial.Special.QuarticMinusOne.ClearPath.DyadicDisplacement
 section BForward

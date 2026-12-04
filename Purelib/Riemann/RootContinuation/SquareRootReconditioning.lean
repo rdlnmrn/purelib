@@ -34,7 +34,6 @@ import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Interior
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -344,8 +343,13 @@ The assignment's squared distance bound is at most eighteen times its radius squ
 one eighth of the original interior radius. -/
 private theorem assigned_band_distance_lt {parameter : Gaussian}
     (parameterNonzero : parameter ≠ 0) (owner : Owner parameter)
+    {output : RootIsolation.Exact.Basic.Output (rootPolynomial parameter)
+      (Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (rootPolynomial parameter))
+      (rootPolynomial parameter).natDegree}
+    (assigned : RootIsolation.Residual.Global.Assignment.AssignedResult (isolationInput parameterNonzero)
+      (sample parameterNonzero owner) (requestedRadius owner) output)
     {z : Gaussian}
-    (inside : (assignment parameterNonzero owner).state.box.Contains z) :
+    (inside : assigned.state.box.Contains z) :
     normSq (z - sample parameterNonzero owner) <
       owner.track.initial.clearance.residualInteriorRadius ^ 2 := by
   let radius := owner.track.initial.clearance.residualInteriorRadius
@@ -356,12 +360,12 @@ private theorem assigned_band_distance_lt {parameter : Gaussian}
   have radiusSquarePositive : 0 < radius ^ 2 :=
     Arithmetic.pow_pos_direct radiusPositive 2
   have assignedRadiusSquareLe :
-      (assignment parameterNonzero owner).radius ^ 2 ≤ epsilon ^ 2 :=
+      assigned.radius ^ 2 ≤ epsilon ^ 2 :=
     Arithmetic.pow_le_pow_direct
-      (assignment parameterNonzero owner).radiusPositive.le
-      (assignment parameterNonzero owner).radiusLeRequested 2
+      assigned.radiusPositive.le
+      assigned.radiusLeRequested 2
   have bandLe :
-      18 * (assignment parameterNonzero owner).radius ^ 2 ≤
+      18 * assigned.radius ^ 2 ≤
         18 * epsilon ^ 2 :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct
       assignedRadiusSquareLe (by decide)
@@ -383,8 +387,8 @@ private theorem assigned_band_distance_lt {parameter : Gaussian}
       _ = radius ^ 2 := by ring1
   calc
     normSq (z - sample parameterNonzero owner) ≤
-        18 * (assignment parameterNonzero owner).radius ^ 2 :=
-      by simpa only [Norm.Basic.normSq_eq_canonical] using (assignment parameterNonzero owner).bandNearSample z inside
+        18 * assigned.radius ^ 2 :=
+      by simpa only [Norm.Basic.normSq_eq_canonical] using assigned.bandNearSample z inside
     _ ≤ 18 * epsilon ^ 2 := bandLe
     _ < radius ^ 2 := scaledStrict
 
@@ -393,12 +397,17 @@ open Purelib.Data.Gaussian in
 
 The original residual-interior margins and the assigned band's coordinate bounds certify all four strict box
 inequalities. -/
-public theorem assignment_state_strict_owner {parameter : Gaussian}
-    (parameterNonzero : parameter ≠ 0) (owner : Owner parameter) :
-    (assignment parameterNonzero owner).state.box.StrictInterior
+public theorem assigned_state_strict_owner {parameter : Gaussian}
+    (parameterNonzero : parameter ≠ 0) (owner : Owner parameter)
+    {output : RootIsolation.Exact.Basic.Output (rootPolynomial parameter)
+      (Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (rootPolynomial parameter))
+      (rootPolynomial parameter).natDegree}
+    (assigned : RootIsolation.Residual.Global.Assignment.AssignedResult (isolationInput parameterNonzero)
+      (sample parameterNonzero owner) (requestedRadius owner) output) :
+    assigned.state.box.StrictInterior
       owner.track.initial.box := by
   let source := owner.track.initial.box
-  let localBox := (assignment parameterNonzero owner).state.box
+  let localBox := assigned.state.box
   let anchor := sample parameterNonzero owner
   let radius := owner.track.initial.clearance.residualInteriorRadius
   have margins := owner.track.initial.clearance.residualInteriorMargins
@@ -416,9 +425,9 @@ public theorem assignment_state_strict_owner {parameter : Gaussian}
   have upperInside : localBox.Contains upper :=
     ⟨localBox.x_valid, le_rfl, localBox.y_valid, le_rfl⟩
   have lowerBounds := signed_coordinate_bounds_of_normSq_lt_sq radiusPositive
-    (assigned_band_distance_lt parameterNonzero owner lowerInside)
+    (assigned_band_distance_lt parameterNonzero owner assigned lowerInside)
   have upperBounds := signed_coordinate_bounds_of_normSq_lt_sq radiusPositive
-    (assigned_band_distance_lt parameterNonzero owner upperInside)
+    (assigned_band_distance_lt parameterNonzero owner assigned upperInside)
   exact
     { left := by
         calc
@@ -472,6 +481,12 @@ public theorem assignment_state_strict_owner {parameter : Gaussian}
             convert shifted using 1 <;> ring1
           _ < source.yUpper := by
             simpa only [source, anchor, radius] using margins.2.2.2 }
+
+/-- The canonical assignment is strictly inside the original owner. -/
+public theorem assignment_state_strict_owner {parameter : Gaussian}
+    (parameterNonzero : parameter ≠ 0) (owner : Owner parameter) :
+    (assignment parameterNonzero owner).state.box.StrictInterior owner.track.initial.box :=
+  assigned_state_strict_owner parameterNonzero owner (assignment parameterNonzero owner)
 
 section
 open Purelib.Polynomial.Dense.Gaussian

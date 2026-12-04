@@ -57,9 +57,11 @@ private theorem negStateAt (process : Approximation.Gaussian.Process)
   induction index with
   | zero => rfl
   | succ index induction =>
-    rw [Process.Sampling.stateAt_succ,
-      Process.Sampling.stateAt_succ, induction]
-    rfl
+    refine (Process.Sampling.stateAt_succ process.neg start index).trans ?_
+    exact (congrArg (fun state : process.State =>
+      process.refine state (Process.Sampling.refinementTarget (index + 1))
+        (Process.Sampling.refinementTarget_pos (index + 1))) induction).trans
+      (Process.Sampling.stateAt_succ process start index).symm
 
 /-- Sampling the negated original channel yields the negation of its exact original sample. -/
 theorem neg_sample (input : CoherentNamed) (index : Nat) :

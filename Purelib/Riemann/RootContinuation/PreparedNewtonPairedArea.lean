@@ -47,7 +47,7 @@ open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement movement_nonnegative)
 open Purelib.Riemann.RootContinuation.NewtonBandDifferentials (DifferentialProfile)

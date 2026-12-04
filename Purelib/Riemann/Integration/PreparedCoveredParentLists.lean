@@ -5,7 +5,6 @@ import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
@@ -13,7 +12,6 @@ public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPrepar
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh

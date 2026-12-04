@@ -12,7 +12,7 @@ import Purelib.Riemann.Readings.SeededPrimitiveBounds
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 public import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
@@ -28,6 +28,8 @@ import Purelib.Riemann.Readings.PreparedObservationInterpolation
 public import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Integration.PreparedNumeratorVariation
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -60,8 +62,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.LinearAlgebra
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 namespace PrimitiveBasis
 
@@ -272,8 +272,8 @@ private theorem entry_le_sum {size : Nat} (values : Fin size → Coordinate)
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro entry
   by_cases equal : entry = row
-  · rw [if_pos equal]
-  · rw [if_neg equal]
+  · rw [ite_eq_left equal]
+  · rw [ite_eq_right equal]
     exact nonnegative entry
 
 /-- A finite sum of nonnegative rational entries is nonnegative. -/
@@ -403,7 +403,7 @@ theorem incrementScale_nonnegative (basis : PrimitiveBasis patch index count) (s
     (Arithmetic.mul_nonneg_direct basis.taylorScale_nonnegative
       (Arithmetic.sq_nonneg_direct _))
     (Arithmetic.mul_nonneg_direct
-      (Rational.Geometric.Basic.quarterRadius_nonneg basis.readingScale_nonnegative index)
+      (quarterRadius_nonneg basis.readingScale_nonnegative index)
         (normSq_nonneg _))
 
 open Purelib.Algebra in
@@ -493,7 +493,7 @@ theorem operational_increment_bound (basis : PrimitiveBasis patch index count) (
           quarterRadius basis.readingScale index * normSq (finish - start)) := by
   let distance := normSq (finish - start)
   let error := quarterRadius patch.inverseErrorScale index
-  have errorNonnegative : 0 ≤ error := Rational.Geometric.Basic.quarterRadius_nonneg patch.inverseErrorScale_positive.le
+  have errorNonnegative : 0 ≤ error := quarterRadius_nonneg patch.inverseErrorScale_positive.le
     index
   have localBounds : ∀ row : Fin count,
       normSq (coefficients row * ((basis.terms row).model.primitive.value.eval finish -

@@ -6,9 +6,7 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Stability
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -106,16 +104,7 @@ end Purelib.Measure
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Finite rational moment identities
-
-Variance and covariance are exact rational weighted sums on displayed finite
-distributions.  Their algebraic identities need only finite linearity and
-direct polynomial calculations.
--/
 
 namespace Purelib.Measure
 
@@ -333,8 +322,6 @@ end
 end Distribution
 
 end Purelib.Measure
-
-end
 
 end
 

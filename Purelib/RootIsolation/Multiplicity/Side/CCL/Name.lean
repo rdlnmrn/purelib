@@ -12,7 +12,6 @@ import Purelib.RootIsolation.Multiplicity.Side.Index
 import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side

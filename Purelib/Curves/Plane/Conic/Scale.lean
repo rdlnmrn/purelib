@@ -6,7 +6,6 @@ import Init.Prelude
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -61,15 +60,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §15.4 and Exercise 19.3: quadrolas
-
-A quadrola is given by one finite Archimedes polynomial in the two focal
-quadrances and its associated quadrance.  The apparent quartic terms cancel
-to an explicit conic.  Its gradient tangent satisfies the equal-spread
-reflection property by a denominator-cleared polynomial identity.
--/
 
 namespace Purelib.Curves.Plane.Conic.Scale
 

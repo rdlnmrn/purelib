@@ -14,7 +14,11 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
+public import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Approximation.Gaussian.Exponential.Name
+public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
+public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Inverse
+public import Purelib.Approximation.Gaussian.Name.Coherent
 
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 
@@ -132,16 +136,18 @@ theorem complex_log_bitstream_and_error (input :
   CCL.Contract.refined_bitstream_and_error (Name.complexLogOutput input chart) target positive count
 
 /-- Every positive accuracy and finite bit request for the supplied complex-logarithm chart satisfies the enclosure,
-prefix, length and exact-parser contract. -/
+monotone prefix extension across arbitrary ordered bit counts, exact length, and exact-parser contract. -/
 theorem complex_log_ccl_computable (input :
   Named)
     (chart : Chart input)
     (target : Fraction.Rational) (positive : 0 < target) (count : Nat) :
     ((Name.complexLogRequest input chart target positive).process.ball
         (Name.complexLogRequest input chart target positive).state).radiusSq < target ∧
-      (Name.complexLogRequest input chart target positive).machine.emitted.IsPrefix
+      (∀ {first second : Nat}, first ≤ second →
         (Advance.advance
-          (Name.complexLogRequest input chart target positive).machine count).emitted ∧
+          (Name.complexLogRequest input chart target positive).machine first).emitted.IsPrefix
+          (Advance.advance
+            (Name.complexLogRequest input chart target positive).machine second).emitted) ∧
       (Advance.advance
           (Name.complexLogRequest input chart target positive).machine count).emitted.length =
         count ∧
@@ -150,8 +156,16 @@ theorem complex_log_ccl_computable (input :
         (Name.complexLogRequest input chart target positive).state
         (Advance.advance
           (Name.complexLogRequest input chart target positive).machine count) :=
-  complex_log_bitstream_and_error input chart target positive
-    count
+  CCL.Contract.refined_bitstream_monotone_and_error (Name.complexLogOutput input chart)
+    target positive count
+
+/-- An anchored complex-logarithm chart satisfies the exponential right-inverse specification `exp(log(y)) ≈ y`. -/
+def anchored_log_exponential_inverse {input : Gaussian.Name.Coherent.CoherentNamed}
+    (branch : Anchored.AnchoredChart input) :
+    Gaussian.Equivalence.NamedEquivalent
+      (Gaussian.Exponential.Name.expOutput (Name.complexLogOutput input.name branch.chart))
+      input.name :=
+  Anchored.AnchoredChart.exponential_inverse branch
 end Purelib.Approximation.Gaussian.Logarithm.Chart.CCL.Output
 
 end

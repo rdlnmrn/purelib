@@ -31,11 +31,9 @@ import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.MatchedParameterReadback
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -53,7 +51,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -213,25 +210,25 @@ theorem horizontalPieces_first : (fragment).parameters 0 =
 theorem horizontalPieces_last : (fragment).parameters (Fin.last (fragment).vertices) =
     (blocks.get (Fin.cast left.boundaryColumns_eq column)).lastParameter := by
   dsimp only [PhysicalBanks.horizontalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.horizontalFragment_last _ _ _ _ _ _ _ _ _
 
 /-- The retained horizontal physical fragment retains the original source block's traversal orientation. -/
 theorem horizontalPieces_forward : (fragment).forward = forward := by
   dsimp only [PhysicalBanks.horizontalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The retained horizontal physical fragment contains the original physical trace's dyadic number of steps. -/
 theorem horizontalPieces_vertices : (fragment).vertices = RectangularDyadicPairedTrace.dyadicCount depth := by
   dsimp only [PhysicalBanks.horizontalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The retained horizontal physical fragment has source mesh width bounded by its actual physical dyadic depth. -/
 theorem horizontalPieces_sourceWidth : (fragment).sourceWidth ≤ (1 / 2 : Coordinate)^depth := by
   dsimp only [PhysicalBanks.horizontalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.horizontalFragment_sourceWidth _ _ _ _ _ _ _ _ _
 
 end
@@ -293,25 +290,25 @@ theorem verticalPieces_first : (fragment).parameters 0 =
 theorem verticalPieces_last : (fragment).parameters (Fin.last (fragment).vertices) =
     (blocks.get (Fin.cast left.boundaryRows_eq row)).lastParameter := by
   dsimp only [PhysicalBanks.verticalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.verticalFragment_last _ _ _ _ _ _ _ _ _
 
 /-- The retained vertical physical fragment retains the original source block's traversal orientation. -/
 theorem verticalPieces_forward : (fragment).forward = forward := by
   dsimp only [PhysicalBanks.verticalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The retained vertical physical fragment contains the original physical trace's dyadic number of steps. -/
 theorem verticalPieces_vertices : (fragment).vertices = RectangularDyadicPairedTrace.dyadicCount depth := by
   dsimp only [PhysicalBanks.verticalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   rfl
 
 /-- The retained vertical physical fragment has source mesh width bounded by its actual physical dyadic depth. -/
 theorem verticalPieces_sourceWidth : (fragment).sourceWidth ≤ (1 / 2 : Coordinate)^depth := by
   dsimp only [PhysicalBanks.verticalPieces]
-  rw [DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [DependentVector.ofFn_get]
   exact ParentBlock.verticalFragment_sourceWidth _ _ _ _ _ _ _ _ _
 
 end

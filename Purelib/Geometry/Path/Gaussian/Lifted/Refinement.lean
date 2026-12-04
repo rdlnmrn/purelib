@@ -55,19 +55,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Operational linearity of finite period programs
-
-This module records orientation reversal and path concatenation at the actual
-finite `PeriodProgram` layer.  It also exposes the already constructive
-cellular-boundary and exact-primitive cancellation theorems through one small
-interface used by family transport.
-
-The stronger `CertifiedPeriodProgram` contains local algebraic observations.
-Reversing those observations requires a new parameter-reversal certificate;
-it is intentionally not inferred merely from reversal of the geometric path.
--/
-
 namespace Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 
 /-! ## Concatenation -/

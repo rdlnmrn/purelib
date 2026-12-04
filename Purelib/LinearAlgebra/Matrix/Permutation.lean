@@ -172,10 +172,10 @@ theorem swapRows_swapColumns_scaleIdentity {size : Nat}
     Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply]
   by_cases equal : row = column
   · subst column
-    rewrite [if_pos (Eq.refl _), if_pos (Eq.refl _)]
+    rewrite [ite_eq_left (Eq.refl _), ite_eq_left (Eq.refl _)]
     exact Eq.refl _
-  · rewrite [if_neg equal]
-    rewrite [if_neg (fun swappedEqual =>
+  · rewrite [ite_eq_right equal]
+    rewrite [ite_eq_right (fun swappedEqual =>
       equal (swapZero_injective pivot swappedEqual))]
     exact Eq.refl _
 
@@ -196,10 +196,10 @@ theorem swapColumns_swapRows_scaleIdentity {size : Nat}
     Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply]
   by_cases equal : row = column
   · subst column
-    rewrite [if_pos (Eq.refl _), if_pos (Eq.refl _)]
+    rewrite [ite_eq_left (Eq.refl _), ite_eq_left (Eq.refl _)]
     exact Eq.refl _
-  · rewrite [if_neg equal]
-    rewrite [if_neg (fun swappedEqual =>
+  · rewrite [ite_eq_right equal]
+    rewrite [ite_eq_right (fun swappedEqual =>
       equal (swapZero_injective pivot swappedEqual))]
     exact Eq.refl _
 

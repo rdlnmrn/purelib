@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -42,13 +41,13 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest
 
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -165,7 +164,7 @@ structure AreaRequest (request : CommonRibbonFamily.CommonRibbonRequest regular
   /-- The cached geometric area allowance at the retained stage. -/ error :
     Normalization.InverseRootPolynomial.Coordinate
   /-- The cached error is the quarter-radius of the retained scale at its actual stage. -/ error_eq : error =
-    Basic.quarterRadius scale index
+    quarterRadius scale index
   /-- The retained geometric allowance is strictly below the original target. -/ accurate : error < target
 
 constructive_injectivity AreaRequest
@@ -197,7 +196,7 @@ constructive_injectivity AreaRequest
     densityNonnegative,
     scale, rfl, scaleNonnegative, index, rfl, (Data.Nat.Order.le_max_left ..).trans later, (Data.Nat.Order.le_max_right
       ..).trans later,
-    Basic.quarterRadius scale index, rfl, Search.firstQuarterBelow_accurate scale
+    quarterRadius scale index, rfl, Search.firstQuarterBelow_accurate scale
       scaleNonnegative _ target positive⟩
 
 variable {stage depth : Nat} {box otherBox : Rational.Box}
@@ -210,9 +209,9 @@ variable {stage depth : Nat} {box otherBox : Rational.Box}
 
 /-- The geometric quarter-radius is monotone in its rational scale at each fixed stage. -/
 private theorem quarter_mono {first last : Normalization.InverseRootPolynomial.Coordinate} (order : first ≤ last) (stage
-  : Nat) : Basic.quarterRadius first stage ≤ Basic.quarterRadius last stage :=
+  : Nat) : quarterRadius first stage ≤ quarterRadius last stage :=
   open Purelib.Data.Rat in by
-  rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct order (Arithmetic.pow_nonneg_direct
     (by decide) stage)
 
@@ -220,14 +219,14 @@ private theorem quarter_mono {first last : Normalization.InverseRootPolynomial.C
 theorem AreaRequest.entry_bounds (prepared : AreaRequest request)
     (entry : CommonRibbonFamily.CommonRibbonRequest.Entry request sample
       otherSample source otherSource depth) (member : entry ∈ evaluated.entries) :
-    entry.incrementError ≤ Basic.quarterRadius prepared.regularScale stage ∧ entry.incrementSlope ≤
+    entry.incrementError ≤ quarterRadius prepared.regularScale stage ∧ entry.incrementSlope ≤
       prepared.density := open Purelib in open Purelib.Data.Rat in by
   have retained : entry.plan ∈ request.plans := evaluated.plans_eq ▸ Data.List.Map.mem_map_of_mem member
   have bounds := regularMaximum_bounds retained
   rw [← prepared.regularScale_eq] at bounds
   have leftError := quarter_mono bounds.1 stage
   have rightError := quarter_mono bounds.2 stage
-  have errorSmall := Basic.quarterRadius_le_scale prepared.regularScale_nonnegative stage
+  have errorSmall := quarterRadius_le_scale prepared.regularScale_nonnegative stage
   have firstSource : data.sourceSlope ≤ prepared.sourceSlope := prepared.sourceSlope_eq ▸
     Basic.le_max_left ..
   have secondSource : otherData.sourceSlope ≤ prepared.sourceSlope := prepared.sourceSlope_eq ▸
@@ -253,11 +252,11 @@ theorem AreaRequest.entry_allowances (prepared : AreaRequest
   request)
     (entry : CommonRibbonFamily.CommonRibbonRequest.Entry request sample
       otherSample source otherSource depth) (member : entry ∈ evaluated.entries) :
-    entry.areaAllowance ≤ 16 * Basic.quarterRadius prepared.regularScale stage * prepared.density ∧
-    entry.totalAllowance ≤ Basic.quarterRadius prepared.regularScale stage ∧ entry.totalBound ≤
+    entry.areaAllowance ≤ 16 * quarterRadius prepared.regularScale stage * prepared.density ∧
+    entry.totalAllowance ≤ quarterRadius prepared.regularScale stage ∧ entry.totalBound ≤
       prepared.density := open Purelib.Data.Rat in by
   have bounds := prepared.entry_bounds entry member
-  have errorNonnegative := Basic.quarterRadius_nonneg prepared.regularScale_nonnegative stage
+  have errorNonnegative := quarterRadius_nonneg prepared.regularScale_nonnegative stage
   have localSlopeNonnegative : 0 ≤ entry.incrementSlope :=
     (data.sourceSlope_nonnegative.trans (Basic.le_max_left ..)).trans (Basic.le_max_left
       ..)
@@ -296,8 +295,8 @@ theorem AreaRequest.budget_bound (prepared : AreaRequest request)
       evaluated} (budget :
       Evaluation.SharedPair.BlockBudget
       shared) :
-    budget.error ≤ Basic.quarterRadius prepared.scale stage := open Purelib.Data.Rat in by
-  have errorNonnegative := Basic.quarterRadius_nonneg prepared.regularScale_nonnegative stage
+    budget.error ≤ quarterRadius prepared.scale stage := open Purelib.Data.Rat in by
+  have errorNonnegative := quarterRadius_nonneg prepared.regularScale_nonnegative stage
   have areaNonnegative := Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (show
     (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16 by decide) errorNonnegative)
     prepared.density_nonnegative
@@ -310,8 +309,8 @@ theorem AreaRequest.budget_bound (prepared : AreaRequest request)
     rw [Data.List.Map.length_map] at length
     exact budget.count_eq.trans (length.trans prepared.count_eq.symm)
   rw [count] at bound
-  exact bound.trans_eq (by rw [prepared.scale_eq, Basic.quarterRadius_eq_mul_pow,
-    Basic.quarterRadius_eq_mul_pow]; ring1)
+  exact bound.trans_eq (by rw [prepared.scale_eq, quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]; ring1)
 
 /-- At every sufficiently late stage the original block budget is strictly below the requested target. -/
 theorem AreaRequest.budget_accurate (prepared : AreaRequest

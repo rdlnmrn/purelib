@@ -190,32 +190,10 @@ end
 section
 @[expose] public section
 
-/-!
-# The finite Goh--Wildberger spread-cyclotomic factorization
-
-This file completes Exercise 8.13 without roots, completed fields, or an
-infinite polynomial family.  Ordinary cyclotomic factors are constructed by
-finite monic long division over the constructive rationals.  Their integer
-coefficients are reduced through the formal quadratic relation
-`a^2 = t*a - 1`, and the resulting norm is evaluated at `t = 2 - 4s`.
-
-The sole exceptional norm is `Phi_1`, whose norm is `4s`; this supplies the
-one global factor `4` in the spread--Lucas identity.  Cancellation is done
-only over the constructive rationals, after which the resulting integer
-coefficient identity is transported to every explicitly supplied field,
-including finite characteristic.
--/
-
-section
 namespace ExerciseEightThirteen.IntegerPolynomial
 
 variable {K : Type*} [ExplicitField K]
 
-section
-section
-
-end
-end
 end ExerciseEightThirteen.IntegerPolynomial
 
 section
@@ -240,13 +218,6 @@ namespace ExerciseEightThirteen.IntegerPolynomial
 
 variable {K : Type*} [ExplicitField K]
 
-section
-
-section
-
-end
-end
 end ExerciseEightThirteen.IntegerPolynomial
-end
 
 end

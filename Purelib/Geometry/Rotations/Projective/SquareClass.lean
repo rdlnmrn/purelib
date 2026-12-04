@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Geometry.Rotations.Basic
 import Purelib.Geometry.Rotations.Reflection
 import Purelib.LinearAlgebra.Coordinates3.Matrix
@@ -17,7 +16,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.Tactic.Ring
 

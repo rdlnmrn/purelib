@@ -4,7 +4,6 @@ public import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Robust.Histo
 public import Purelib.Geometry.CCL.Prefix.Path
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.List.Append
-import Purelib.Data.List.Membership
 
 open Purelib.Data.CCL.Encoding.Prefix
 

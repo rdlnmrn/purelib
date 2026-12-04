@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Meshes.GridLiftedFaceSelection
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -25,7 +24,6 @@ import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Riemann.RootContinuation.NewtonOriginalAnnularFaces
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
@@ -120,7 +118,8 @@ theorem triangleEdges_area (outer : OriginalAnnularFaces grid index) {inner : Me
       values.walk outer.window.boundary + values.walk region.hole.inwardBoundary := by
     rw [holeValue, ← balance]
     ring1
-  rw [(allLifted outer lifted).triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
+  rw (config := {transparency := .default})
+    [(allLifted outer lifted).triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
   have readback := Geometry.Grid.CellBoundary.sumValues_congr
     (fun face : RegularFace grid.shrunk.prepared.toBranchCellBank => lifted.edges.twoSheetArea lifted.vertices primitive
       face.boundary)

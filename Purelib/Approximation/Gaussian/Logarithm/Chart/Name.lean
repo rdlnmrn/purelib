@@ -8,6 +8,9 @@ import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Refinement
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 
 open Purelib.Approximation.Gaussian.Logarithm (Chart)
 
@@ -61,6 +64,39 @@ def named (input : Gaussian.Name.Basic.Named) (chart :
   Chart input) : Gaussian.Name.Basic.Named :=
   Named.add
     (localOutput input chart) chart.correction
+
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat.Fraction.Order
+
+/-- Every actual chart-output candidate obeys the original local and correction distance bounds.
+
+The addition process supplies its original local-logarithm and correction
+readings. Nine times the retained reduced-input bound controls the former;
+the supplied correction bound controls the latter at its original state.
+-/
+theorem possible_near (input : Gaussian.Name.Basic.Named) (chart : Chart input)
+    (center : Data.Gaussian.Basic.Canonical) (reducedBound correctionBound : Fraction.Rational)
+    (reduced : ∀ {candidate},
+      (Reduction.reduced input chart.factor chart.denominatorApart).process.Possible
+        (Reduction.reduced input chart.factor chart.denominatorApart).state candidate →
+      Norm.Basic.normSq candidate ≤ reducedBound)
+    (correction : ∀ {candidate}, chart.correction.process.Possible chart.correction.state candidate →
+      Norm.Basic.normSq (candidate - center) ≤ correctionBound)
+    {candidate : Data.Gaussian.Basic.Canonical}
+    (possible : (named input chart).process.Possible (named input chart).state candidate) :
+    Norm.Basic.normSq (candidate - center) ≤ 2 * (9 * reducedBound + correctionBound) := by
+  rcases possible with ⟨localValue, correctionValue, localPossible, correctionPossible, valueEq⟩
+  have displacement : candidate - center = localValue + (correctionValue - center) := by
+    rw [valueEq]
+    apply Data.Gaussian.Basic.ext <;>
+      simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im,
+        Data.Gaussian.Basic.add_re, Data.Gaussian.Basic.add_im] <;> ring1
+  rw [displacement]
+  exact (Norm.Bounds.normSq_add_le_two _ _).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (Arithmetic.add_le_add_direct (Local.Name.possible_normSq_le chart.reducedDisk reduced localPossible)
+        (correction correctionPossible)) (by decide))
+
 end Purelib.Approximation.Gaussian.Logarithm.Chart.Name
 
 end

@@ -1,13 +1,10 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Weighted.Basic
-import Purelib.Measure.Weighted.Event
 import Purelib.Measure.Weighted.Integral
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Operations
 import Purelib.Measure.Weighted.IntegralTransform

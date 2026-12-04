@@ -44,7 +44,7 @@ perturbation and retain its positive boundary-dominance margin.
     (ofForward owner certificate).cast rfl (by rw [one, certificate.at_one])
   else
     (ofForward owner (certificate.scaled time inside)).cast rfl
-      (by rw [OrientedRouche.polynomialAt, if_neg zero, if_neg one])
+      (by rw [OrientedRouche.polynomialAt, ite_eq_right zero, ite_eq_right one])
 
 /-- Every constructed interpolation bridge retains the exact original owner box. -/
 theorem ofInterpolation_box {base target : CoefficientPolynomial}
@@ -92,14 +92,14 @@ No squarefreeness or identification between distinct root ambients is inferred.
 theorem ownerAt_zero {left right : CoefficientPolynomial} (bridge : OwnerBridge left right)
     (inside : (0 : Rational) ≤ 0 ∧ (0 : Rational) ≤ 1) :
     Local.Transport.castOwner bridge.connection.at_zero (bridge.ownerAt 0 inside) = bridge.leftOwner := by
-  rw [ownerAt, dif_pos rfl]
+  rw [ownerAt, dite_eq_left rfl]
   exact Local.Transport.castOwner_inverse bridge.connection.at_zero.symm bridge.leftOwner
 
 /-- The unit-parameter owner is the complete original right owner after its endpoint index readback. -/
 theorem ownerAt_one {left right : CoefficientPolynomial} (bridge : OwnerBridge left right)
     (inside : (0 : Rational) ≤ 1 ∧ (1 : Rational) ≤ 1) :
     Local.Transport.castOwner bridge.connection.at_one (bridge.ownerAt 1 inside) = bridge.rightOwner := by
-  rw [ownerAt, dif_neg (by decide), dif_pos rfl]
+  rw [ownerAt, dite_eq_right (by decide), dite_eq_left rfl]
   exact Local.Transport.castOwner_inverse bridge.connection.at_one.symm bridge.rightOwner
 
 /-- Every rational-parameter owner retains the exact original bridge box. -/

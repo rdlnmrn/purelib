@@ -10,7 +10,6 @@ public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.Weighted.Event
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
@@ -95,15 +94,6 @@ end
 section
 public section
 
-/-!
-# Finite rational cumulative contents
-
-For a rational-valued finite distribution, cumulative probabilities are
-exact evaluations of executable order tests.  Monotonicity and interval-mass
-identities are finite Boolean-event calculations.  No continuity, supremum,
-or real-valued distribution function is introduced.
--/
-
 namespace Purelib.Measure
 
 section
@@ -158,16 +148,6 @@ end
 section
 public section
 
-/-!
-# Finite probability of rational-interval membership
-
-A rational enclosure for each displayed atom can certify that its value is
-inside a target rational interval, outside it, or still unresolved.  The
-resulting finite lower/upper sums enclose the exact probability for every
-explicit rational observable admitted by those enclosures.  Narrower source
-enclosures can only narrow the probability enclosure.
--/
-
 namespace Purelib.Measure
 
 open Purelib in
@@ -184,17 +164,6 @@ end
 section
 public section
 
-/-!
-# Finite first-crossing maximal inequality
-
-A displayed list of rational observables has explicit first-crossing events
-at every positive threshold.  These events are disjoint.  If each crossing
-value transfers its restricted integral to one nonnegative terminal
-observable, finite subadditivity and disjoint additivity give the sharp
-Doob-style L1 maximal inequality.  The transfer property is explicit data;
-there is no unbounded time, stopping-time space, or optional-limit theorem.
--/
-
 namespace Purelib.Measure
 
 open Purelib.Data.Rat in
@@ -208,15 +177,6 @@ end Purelib.Measure
 end
 
 section
-/-!
-# Quantile enclosures from finite CCL prefixes
-
-Two finite CCL threshold classifications certify a rational interval for an
-exact lower quantile of every displayed realization family.  The lower cut
-is justified by enough mass at or above it; the upper cut is justified by
-enough mass at or below it, expressed as a lower-threshold test of the
-negated probe.  No infimum or completed number is used.
--/
 
 public section
 
@@ -272,16 +232,6 @@ end
 section
 public section
 
-/-!
-# Constructive finite rational quantiles
-
-A rational-valued finite distribution admits an executable lower quantile at
-every displayed level in `(0, 1]`.  The implementation insertion-sorts the
-displayed atom table and performs a terminating weighted crossing search.
-The result is accompanied by the exact strict-lower and cumulative
-inequalities; no infimum, completed real line, or choice principle occurs.
--/
-
 namespace Purelib.Measure
 
 open Purelib.Data.Rat
@@ -318,17 +268,6 @@ end
 
 section
 public section
-
-/-!
-# Finite Scheffé identities
-
-Two nonnegative rational densities of expectation one define finite
-reweighted probability laws.  The executable event where the first density
-dominates the second attains their event-probability discrepancy.  Its mass is
-the integral of the positive density difference, which equals the negative
-part because both densities normalise.  Consequently atomic total variation
-is exactly half the original-law L1 density separation.
--/
 
 namespace Purelib.Measure
 

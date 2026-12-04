@@ -25,6 +25,34 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Fetch and cache JVM for repository tooling
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache-jdk: true
+
+      - name: Install Clojure CLI and Babashka
+        uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+          bb: 1.13.229
+
+      - name: Cache Clojure dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: clojure-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/clojure/deps.edn') }}
+
+      - name: Fetch pinned Clojure dependencies
+        working-directory: scripts/clojure
+        run: clojure -Srepro -P
+
+      - name: Install native tooling compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential
+
       # Restore only reusable artifacts, not profiling runs or old experiments.
       # The fallback retains the same dependencies and checked Core epoch.
       - name: Restore Lean and proof-check caches
@@ -39,17 +67,15 @@ jobs:
             .lake/frontend-toolchain
             .lake/lake-toolchain
             .lake/module-toolchain
-            .lake/nanoda-module-tools
             .lake/builtin-lint
             .lake/axiom-audit
-            .lake/nanoda-tools
-            .lake/nanoda-inputs
-            .lake/nanoda-native
-            .lake/nanoda-checked
             .lake/kernel-replay-tests
-          key: checks-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/toolchain/**', 'scripts/lean_module_data/**') }}-${{ github.sha }}
+            .lake/verification
+            .lake/completion-checkpoints/tooling
+            .external/modular-checkers
+          key: checks-v4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-${{ github.sha }}
           restore-keys: |
-            checks-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/toolchain/**', 'scripts/lean_module_data/**') }}-
+            checks-v4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-
 
       - name: Install Lean and fetch Mathlib artifacts
         uses: leanprover/lean-action@v1
@@ -61,28 +87,35 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
 
-      - name: Check out independent Rust checker
-        uses: actions/checkout@v4
-        with:
-          repository: ammkrn/nanoda_lib
-          ref: 418320295890faed83a96fd97907b12a3b6728c2
-          path: .external/nanoda
+      - name: Install the pinned Rust toolchain for con-ron
+        run: rustup toolchain install 1.95.0 --profile minimal
 
-      - name: Restore Rust compiler and checker caches
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: .external/nanoda -> target
-          cache-workspace-crates: true
-          key: nanoda-418320295890faed83a96fd97907b12a3b6728c2
-
-      - name: Build independent Rust checker
-        working-directory: .external/nanoda
-        run: cargo build --release --locked
-
-      - name: Run all completion checks
-        env:
-          NANODA_BIN: ${{ github.workspace }}/.external/nanoda/target/release/nanoda_bin
-        run: ./scripts/check-all.sh
+      - name: Run complete Lake verification without Python on PATH
+        shell: bash
+        run: |
+          tools="$RUNNER_TEMP/purelib-tools-without-python"
+          mkdir "$tools"
+          IFS=: read -r -a directories <<< "$PATH"
+          for directory in "${directories[@]}"; do
+            [[ -d "$directory" ]] || continue
+            for executable in "$directory"/*; do
+              [[ -f "$executable" && -x "$executable" ]] || continue
+              name=${executable##*/}
+              case "$name" in python*|pypy*|pip*) continue;; esac
+              [[ -e "$tools/$name" ]] || ln -s "$(realpath "$executable")" "$tools/$name"
+            done
+          done
+          export PATH="$tools"
+          if command -v python || command -v python3; then
+            echo 'Python unexpectedly remains on PATH' >&2
+            exit 1
+          fi
+          export TERM=dumb
+          ./scripts/run-lake.sh --prepare
+          supervisor=$(./scripts/run-lake.sh --print-supervisor)
+          jobs=$(nproc)
+          ./scripts/prepare-modular-checkers.sh --supervisor "$supervisor" --jobs "$((jobs < 100 ? jobs : 100))"
+          ./scripts/run-lake.sh --no-ansi build verify
 
       # Save after the full checks populate their own validated checkpoints.
       # Never lock an incomplete run into the immutable key for this revision.
@@ -98,14 +131,12 @@ jobs:
             .lake/frontend-toolchain
             .lake/lake-toolchain
             .lake/module-toolchain
-            .lake/nanoda-module-tools
             .lake/builtin-lint
             .lake/axiom-audit
-            .lake/nanoda-tools
-            .lake/nanoda-inputs
-            .lake/nanoda-native
-            .lake/nanoda-checked
             .lake/kernel-replay-tests
+            .lake/verification
+            .lake/completion-checkpoints/tooling
+            .external/modular-checkers
           key: ${{ steps.lean-cache.outputs.cache-primary-key }}
 
       - name: Retain completion logs and timings
@@ -113,6 +144,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: completion-checks
-          path: .lake/completion-checks/
+          path: |
+            .lake/verification/full/
+            .lake/module-times/
           include-hidden-files: true
           if-no-files-found: ignore

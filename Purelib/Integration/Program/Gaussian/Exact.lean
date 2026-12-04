@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -12,6 +12,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -27,7 +28,6 @@ coefficient before multiplication by the complex path displacement.
 namespace Purelib.Integration.Program.Gaussian.Basic
 namespace RefinementProgram
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
@@ -51,18 +51,18 @@ def exactPolynomial (start finish : Basic.Canonical)
       modelAllowance_le := by
         intro index
         change (1 : Fraction.Rational) * (Basic.Canonical.normSq cell.displacement * 0 + 0) <=
-          Geometric.Basic.quarterRadius 0 index
+          quarterRadius 0 index
         rw [Fraction.Field.mul_zero_direct,
           Fraction.Field.zero_add,
           Fraction.Field.mul_zero_direct,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
           Fraction.Field.zero_mul_direct]
       later_close := by
         intro earlier later order
         change Basic.Canonical.normSq (sample - sample) <=
-          Geometric.Basic.quarterRadius 0 earlier
+          quarterRadius 0 earlier
         rw [Basic.sub_self, Basic.Canonical.normSq_zero,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
           Fraction.Field.zero_mul_direct]
       centerBound := Basic.Canonical.normSq sample
       centerBound_nonneg := Basic.Canonical.normSq_nonneg sample

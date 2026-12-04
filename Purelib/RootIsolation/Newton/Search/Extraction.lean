@@ -15,7 +15,6 @@ import Purelib.RootIsolation.Newton.Search.Center.Basic
 import Purelib.RootIsolation.Newton.Search.Iteration
 import Purelib.RootIsolation.Refinement.Basic
 import Purelib.RootIsolation.State.Raw
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

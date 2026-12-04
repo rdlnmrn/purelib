@@ -1,7 +1,6 @@
 module
 public import Purelib.Integration.Cell.Source.Comparison
 import Purelib.Data.List.Map
-import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.Comparison
 import Purelib.Tactic.Ring
@@ -20,7 +19,6 @@ namespace Purelib.Integration.SourceFrontier
 
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
-open Purelib.Data.List.Rat.Linear
 
 namespace CommonReadings
 

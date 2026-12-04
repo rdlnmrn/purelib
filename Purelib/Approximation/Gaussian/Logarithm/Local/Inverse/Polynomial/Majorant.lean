@@ -19,12 +19,9 @@ import Purelib.Polynomial.Ascending.Rational.Nonnegative
 import Purelib.Polynomial.Ascending.Rational.Nonnegative.Evaluation
 import Purelib.Polynomial.Ascending.Rational.Truncation
 
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

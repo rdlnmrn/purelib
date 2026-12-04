@@ -3,17 +3,11 @@ module
 public import Purelib.Geometry.Rotations
 public import Purelib.Geometry.Quadratic.Space3.Ordered
 public import Purelib.Geometry.Rotations.Ternary.Euclidean
-import Purelib.Geometry.Rotations.Ternary.Cayley.Matrix
-import Purelib.Geometry.Rotations.Ternary.Cayley.Anchor
 public import Purelib.Geometry.Rotations.Ternary.Reflection.Factorization
 public import Purelib.Geometry.Rotations.Ternary.Cayley.Spread
-import Purelib.Geometry.Quadratic.Ternary.Spread
-import Purelib.Algebra.Quaternion.Matrix
-import Purelib.Algebra.Quaternion.SplitMatrix
 public import Purelib.Geometry.Rotations.Projective.Matrix
 public import Purelib.Geometry.Rotations.Axis.Finite
 public import Purelib.Geometry.Projective.Matrix.Finite
-import Purelib.Algebra.Quadratic.Pair.ImaginaryField
 public import Purelib.Examples.Geometry.Rotations.Caps
 public import Purelib.Examples.Geometry.Rotations.Reflections
 public import formalisations.RationalRotations.Chapters

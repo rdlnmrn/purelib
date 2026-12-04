@@ -4,7 +4,7 @@ import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.ExplicitOrder.Basic
 import Purelib.Algebra.Field.ExplicitOrder.Sign
-public import Purelib.Algebra.Quaternion.Ray.Basic
+public import Purelib.Algebra.Quaternion.Ray
 import Purelib.Geometry.Rotations.Cayley.Charts
 import Purelib.Geometry.Rotations.Projective.Action
 public import Purelib.Geometry.Rotations.Projective.Correspondence

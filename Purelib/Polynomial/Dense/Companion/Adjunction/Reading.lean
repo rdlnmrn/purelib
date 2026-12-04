@@ -85,7 +85,7 @@ theorem root_reading_of_two_le (adjunction : Adjunction polynomial) {function : 
     Cyclic.Element.evaluate function point adjunction.root = point := by
   have different : ¬1 = polynomial.natDegree := fun same => Nat.ne_of_lt degree same
   have error := adjunction.root_reading_error reading mapZero point
-  rewrite [if_neg different] at error
+  rewrite [ite_eq_right different] at error
   calc
     _ = (Cyclic.Element.evaluate function point adjunction.root - point) + point := by ring0
     _ = point := by rewrite [error, zero_add]; rfl
@@ -96,7 +96,7 @@ theorem root_reading_of_degree_one (adjunction : Adjunction polynomial) {functio
     (mapZero : function 0 = 0) (point : Canonical) (degree : polynomial.natDegree = 1) :
     Cyclic.Element.evaluate function point adjunction.root = point - reading.observed.eval point * inverseImage := by
   have error := adjunction.root_reading_error reading mapZero point
-  rewrite [if_pos degree.symm] at error
+  rewrite [ite_eq_left degree.symm] at error
   calc
     _ = (Cyclic.Element.evaluate function point adjunction.root - point) + point := by ring0
     _ = point - reading.observed.eval point * inverseImage := by rewrite [error]; ring0

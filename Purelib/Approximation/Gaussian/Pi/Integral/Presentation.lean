@@ -140,8 +140,7 @@ history returned by `History.requestRaw` is used directly for all observations. 
     | .accepted previous checked _ returned requested _ _ => by
       have refined : returned = named.name.process.refine previous target positive := by
         change returned = process.refine previous target positive
-        rw [refine_eq]
-        exact requested
+        exact requested.trans (refine_eq previous target positive).symm
       have observations := named_observations returned
       have accurate : (named.name.process.ball returned).radiusSq < target := by
         rw [refined]
@@ -223,7 +222,8 @@ public abbrev Display := {code : Code // Valid code}
   refine ⟨(History.display observation.lowerState, History.display observation.upperState), ?_⟩
   change (Source.boundProcess.bound (History.read (History.display observation.lowerState))).lower ≤
     (Source.boundProcess.bound (History.read (History.display observation.upperState))).upper
-  rw [History.read_display, History.read_display]
+  rewrite (config := {transparency := .default})
+    [History.read_display observation.lowerState, History.read_display observation.upperState]
   exact observation.ordered
 
 /-- Reading a quotation recovers the original states and proof-irrelevant observation. -/

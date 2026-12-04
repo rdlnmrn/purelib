@@ -4,13 +4,12 @@ public import Purelib.Topology.Mesh.CoordinateTriangulation
 public import Purelib.Topology.Mesh.TriangleCut
 public import Purelib.Geometry.Rational.Affine
 public import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Rational.Box.Segment
 public import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.List.Membership
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.Ring
@@ -43,13 +42,26 @@ open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing
 
 /-- The exact oriented affine-line reading; zero means incidence with that same line. -/
-def level (first last point : Canonical) : Rational :=
+@[expose] def level (first last point : Canonical) : Rational :=
   (last.re - first.re) * (point.im - first.im) -
     (last.im - first.im) * (point.re - first.re)
 
+/-- Read the exact scalar expression of the oriented line level. -/
+theorem level_eq (first last point : Canonical) :
+    level first last point = (last.re - first.re) * (point.im - first.im) -
+      (last.im - first.im) * (point.re - first.re) := (rfl)
+
 /-- Reverse only the sign convention when the opposite apex is selected. -/
-def reading (positive : Bool) (first last point : Canonical) : Rational :=
+@[expose] def reading (positive : Bool) (first last point : Canonical) : Rational :=
   if positive then level first last point else -level first last point
+
+/-- The positive-side reading is the original oriented line level. -/
+theorem reading_true (first last point : Canonical) :
+    reading true first last point = level first last point := (rfl)
+
+/-- The opposite-side reading is the negated original oriented line level. -/
+theorem reading_false (first last point : Canonical) :
+    reading false first last point = -level first last point := (rfl)
 
 /-- The same affine segment has the exact affine interpolation of its line readings. -/
 theorem reading_affine (positive : Bool) (first last start finish : Canonical) (time : Rational) :
@@ -64,12 +76,48 @@ theorem reading_affine (positive : Bool) (first last start finish : Canonical) (
     ring1
   cases positive with
   | false =>
-    simp only [-eq_self, -iff_self, reading, if_neg (by decide +kernel : (false : Bool) ≠ true)]
+    simp only [-eq_self, -iff_self, reading, ite_eq_right (by decide +kernel : (false : Bool) ≠ true)]
     rewrite [original]
     ring1
   | true =>
-    simp only [-eq_self, -iff_self, reading, if_pos (show (true : Bool) = true from rfl)]
+    simp only [-eq_self, -iff_self, reading, ite_eq_left (show (true : Bool) = true from rfl)]
     exact original
+
+/-- The reading of a normalized three-point affine combination is the same weighted sum.
+
+The original vertices and weights are used in the coordinatewise plane-point
+combination. The weights may have any signs, provided their sum is one.
+-/
+theorem reading_affineCombinationThree (positive : Bool) (first last a b c : Canonical)
+    (wa wb wc : Rational) (normalized : wa + wb + wc = 1) :
+    let point := Plane.Point.Affine.affineCombinationThree
+      wa (⟨a.re, a.im⟩ : Plane.Point Rational)
+      wb ⟨b.re, b.im⟩ wc ⟨c.re, c.im⟩
+    reading positive first last ⟨point.x, point.y⟩ =
+      wa * reading positive first last a + wb * reading positive first last b +
+        wc * reading positive first last c := by
+  have firstWeight : wa = 1 - wb - wc := by
+    calc
+      wa = (wa + wb + wc) - wb - wc := by ring1
+      _ = 1 - wb - wc := by rw [normalized]
+  have thirdTerm :
+      reading positive first last ⟨(Plane.Point.Affine.affineCombinationThree
+        wa (⟨a.re, a.im⟩ : Plane.Point Rational) wb ⟨b.re, b.im⟩ wc ⟨c.re, c.im⟩).x,
+        (Plane.Point.Affine.affineCombinationThree
+          wa (⟨a.re, a.im⟩ : Plane.Point Rational) wb ⟨b.re, b.im⟩ wc ⟨c.re, c.im⟩).y⟩ =
+        reading positive first last (Affine.line a (b - a) wb) +
+          wc * (reading positive first last c - reading positive first last a) := by
+    cases positive <;>
+      simp only [-eq_self, -iff_self, reading,
+        ite_eq_right (by decide +kernel : (false : Bool) ≠ true),
+          ite_eq_left (show (true : Bool) = true from rfl), level,
+        Plane.Point.Affine.affineCombinationThree, Affine.line, Gaussian.Basic.add_re,
+        Gaussian.Basic.add_im, Gaussian.Basic.mul_re, Gaussian.Basic.mul_im, Gaussian.Basic.sub_re,
+        Gaussian.Basic.sub_im, Gaussian.Cast.ofCoordinate_re, Gaussian.Cast.ofCoordinate_im] <;>
+      rw [firstWeight] <;> ring1
+  dsimp only
+  rw [thirdTerm, reading_affine, firstWeight]
+  ring1
 
 /-- Reversing the selected half-plane negates the same original line reading. -/
 theorem reading_opposite (positive : Bool) (first last point : Canonical) :
@@ -77,13 +125,13 @@ theorem reading_opposite (positive : Bool) (first last point : Canonical) :
   cases positive with
   | false =>
     change reading true first last point = -reading false first last point
-    simp only [-eq_self, -iff_self, reading, if_pos (show (true : Bool) = true from rfl),
-      if_neg (by decide +kernel : (false : Bool) ≠ true)]
+    simp only [-eq_self, -iff_self, reading, ite_eq_left (show (true : Bool) = true from rfl),
+      ite_eq_right (by decide +kernel : (false : Bool) ≠ true)]
     ring1
   | true =>
     change reading false first last point = -reading true first last point
-    simp only [-eq_self, -iff_self, reading, if_pos (show (true : Bool) = true from rfl),
-      if_neg (by decide +kernel : (false : Bool) ≠ true)]
+    simp only [-eq_self, -iff_self, reading, ite_eq_left (show (true : Bool) = true from rfl),
+      ite_eq_right (by decide +kernel : (false : Bool) ≠ true)]
     rfl
 
 /-- A zero selected-side reading is exact incidence on the same original affine line. -/
@@ -96,18 +144,28 @@ theorem reading_zero {positive : Bool} {first last point : Canonical}
       exact (show level first last point = -(-level first last point) by ring1).trans
         (negated.trans (by ring1))
 
+/-- Incidence on the original affine line gives zero reading on either side. -/
+theorem level_zero {positive : Bool} {first last point : Canonical}
+    (zero : level first last point = 0) : reading positive first last point = 0 := by
+  cases positive with
+  | true => exact zero
+  | false =>
+    change -level first last point = 0
+    rw [zero]
+    ring1
+
 /-- Read one literal original coordinate-corner occurrence. -/
 def corner (triangle : CoordinateTriangle) : Fin 3 → Canonical :=
   Fin.cases triangle.first (Fin.cases triangle.second (Fin.cases triangle.third Fin.elim0))
 
 /-- The original corner index of each actual cyclic occurrence. -/
-def cornerIndex : Fin 3 → Fin 3 → Fin 3 :=
+@[expose] def cornerIndex : Fin 3 → Fin 3 → Fin 3 :=
   Fin.cases (fun index => index)
     (Fin.cases (Fin.cases 1 (Fin.cases 2 (Fin.cases 0 Fin.elim0)))
       (Fin.cases (Fin.cases 2 (Fin.cases 0 (Fin.cases 1 Fin.elim0))) Fin.elim0))
 
 /-- Retain an original triangle in one of its three cyclic orientations. -/
-def rotate (triangle : CoordinateTriangle) : Fin 3 → CoordinateTriangle :=
+@[expose] def rotate (triangle : CoordinateTriangle) : Fin 3 → CoordinateTriangle :=
   Fin.cases triangle (Fin.cases ⟨triangle.second, triangle.third, triangle.first⟩
     (Fin.cases ⟨triangle.third, triangle.first, triangle.second⟩ Fin.elim0))
 
@@ -129,6 +187,14 @@ theorem rotate_corners (triangle : CoordinateTriangle) : ∀ turn index,
 
 /-- Cyclic orientation zero is the whole original triangle. -/
 theorem rotate_zero (triangle : CoordinateTriangle) : rotate triangle 0 = triangle := by rfl
+
+/-- Cyclic orientation one starts at the original second corner. -/
+theorem rotate_one (triangle : CoordinateTriangle) :
+    rotate triangle 1 = ⟨triangle.second, triangle.third, triangle.first⟩ := (rfl)
+
+/-- Cyclic orientation two starts at the original third corner. -/
+theorem rotate_two (triangle : CoordinateTriangle) :
+    rotate triangle 2 = ⟨triangle.third, triangle.first, triangle.second⟩ := (rfl)
 
 /-- A cyclic change of starting occurrence preserves the exact oriented area. -/
 theorem rotate_area (triangle : CoordinateTriangle) : ∀ turn,
@@ -165,22 +231,22 @@ abbrev Apex (first last : Canonical) (triangle : CoordinateTriangle) :=
         reading positive first last (rotate triangle turn).third ≤ 0}
 
 /-- Negating a negative canonical rational gives a positive one. -/
-private theorem negative_pos {value : Rational} (negative : value < 0) : 0 < -value := by
+theorem negative_pos {value : Rational} (negative : value < 0) : 0 < -value := by
   have zero : -(0 : Rational) = 0 := by ring1
   exact Eq.mp (congrArg (fun lower => lower < -value) zero) (Arithmetic.neg_lt_neg_direct negative)
 
 /-- Negating a nonnegative canonical rational gives a nonpositive one. -/
-private theorem nonnegative_neg {value : Rational} (nonnegative : 0 ≤ value) : -value ≤ 0 := by
+theorem nonnegative_neg {value : Rational} (nonnegative : 0 ≤ value) : -value ≤ 0 := by
   have zero : -(0 : Rational) = 0 := by ring1
   exact (Arithmetic.neg_le_neg_direct nonnegative).trans_eq zero
 
 /-- Negating a nonpositive canonical rational gives a nonnegative one. -/
-private theorem nonpositive_neg {value : Rational} (nonpositive : value ≤ 0) : 0 ≤ -value := by
+theorem nonpositive_neg {value : Rational} (nonpositive : value ≤ 0) : 0 ≤ -value := by
   have zero : -(0 : Rational) = 0 := by ring1
   exact Eq.mp (congrArg (fun lower => lower ≤ -value) zero) (Arithmetic.neg_le_neg_direct nonpositive)
 
 /-- Select an actual cyclic apex by finite scalar comparisons when both half-plane tests fail. -/
-private def findApex (first last : Canonical) (triangle : CoordinateTriangle)
+@[expose] def findApex (first last : Canonical) (triangle : CoordinateTriangle)
     (notUpper : ¬ (0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
       0 ≤ level first last triangle.third))
     (notLower : ¬ (level first last triangle.first ≤ 0 ∧ level first last triangle.second ≤ 0 ∧
@@ -232,7 +298,7 @@ abbrev Classification (first last : Canonical) (triangle : CoordinateTriangle) :
 All-on-line is explicit. Boundary ties belong to the selected closed half;
 only a genuine sign crossing selects an apex. This performs no root work.
 -/
-def classify (first last : Canonical) (triangle : CoordinateTriangle) : Classification first last triangle :=
+@[expose] def classify (first last : Canonical) (triangle : CoordinateTriangle) : Classification first last triangle :=
   if onLine : OnLine first last triangle then .inl ⟨(), onLine⟩
   else if upper : 0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
       0 ≤ level first last triangle.third then .inr (.inl ⟨true, upper, onLine⟩)
@@ -242,8 +308,87 @@ def classify (first last : Canonical) (triangle : CoordinateTriangle) : Classifi
       nonpositive_neg lower.2.1, nonpositive_neg lower.2.2⟩, onLine⟩)
   else .inr (.inr (findApex first last triangle upper lower))
 
+/-- All three zero levels select the on-line branch of the actual classifier. -/
+theorem classify_onLine {first last : Canonical} {triangle : CoordinateTriangle}
+    (onLine : OnLine first last triangle) :
+    classify first last triangle = .inl ⟨(), onLine⟩ := by
+  unfold classify
+  rw [dite_eq_left onLine]
+
+/-- A nontrivial triangle in the upper closed half selects that half, including boundary ties. -/
+theorem classify_upper {first last : Canonical} {triangle : CoordinateTriangle}
+    (onLine : ¬ OnLine first last triangle)
+    (upper : 0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
+      0 ≤ level first last triangle.third) :
+    ∃ half : {positive : Bool // InHalf positive first last triangle ∧ ¬ OnLine first last triangle},
+      classify first last triangle = .inr (.inl half) ∧ half.val = true := by
+  have half : InHalf true first last triangle := by
+    change 0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
+      0 ≤ level first last triangle.third
+    exact upper
+  refine ⟨⟨true, half, onLine⟩, ?_, rfl⟩
+  unfold classify
+  rw [dite_eq_right onLine, dite_eq_left upper]
+
+/-- A nontrivial triangle in the lower closed half selects that half, including boundary ties. -/
+theorem classify_lower {first last : Canonical} {triangle : CoordinateTriangle}
+    (onLine : ¬ OnLine first last triangle)
+    (upper : ¬ (0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
+      0 ≤ level first last triangle.third))
+    (lower : level first last triangle.first ≤ 0 ∧ level first last triangle.second ≤ 0 ∧
+      level first last triangle.third ≤ 0) :
+    ∃ half : {positive : Bool // InHalf positive first last triangle ∧ ¬ OnLine first last triangle},
+      classify first last triangle = .inr (.inl half) ∧ half.val = false := by
+  refine ⟨⟨false, ⟨nonpositive_neg lower.1, nonpositive_neg lower.2.1,
+    nonpositive_neg lower.2.2⟩, onLine⟩, ?_, rfl⟩
+  unfold classify
+  rw [dite_eq_right onLine, dite_eq_right upper, dite_eq_left lower]
+
+/-- Failure of both closed-half tests selects the actual dependent crossing apex.
+
+The witness is the apex returned by `classify`; its type retains its cyclic
+occurrence, selected side and all three strict/weak sign certificates.
+-/
+theorem classify_crossing {first last : Canonical} {triangle : CoordinateTriangle}
+    (onLine : ¬ OnLine first last triangle)
+    (upper : ¬ (0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
+      0 ≤ level first last triangle.third))
+    (lower : ¬ (level first last triangle.first ≤ 0 ∧ level first last triangle.second ≤ 0 ∧
+      level first last triangle.third ≤ 0)) :
+    ∃ apex : Apex first last triangle, classify first last triangle = .inr (.inr apex) := by
+  refine ⟨findApex first last triangle upper lower, ?_⟩
+  unfold classify
+  rw [dite_eq_right onLine, dite_eq_right upper, dite_eq_right lower]
+
+/-- When the first two levels are negative in a crossing, the classifier selects the third apex.
+
+The returned witness is the actual dependent apex, with cyclic turn two and
+positive side; its certificates remain attached to that same witness.
+-/
+theorem classify_crossing_third {first last : Canonical} {triangle : CoordinateTriangle}
+    (onLine : ¬ OnLine first last triangle)
+    (upper : ¬ (0 ≤ level first last triangle.first ∧ 0 ≤ level first last triangle.second ∧
+      0 ≤ level first last triangle.third))
+    (lower : ¬ (level first last triangle.first ≤ 0 ∧ level first last triangle.second ≤ 0 ∧
+      level first last triangle.third ≤ 0))
+    (firstNegative : ¬ 0 ≤ level first last triangle.first)
+    (secondNegative : ¬ 0 ≤ level first last triangle.second) :
+    ∃ apex : Apex first last triangle,
+      classify first last triangle = .inr (.inr apex) ∧ apex.1 = 2 ∧ apex.2.val = true := by
+  refine ⟨findApex first last triangle upper lower, ?_, ?_, ?_⟩
+  · unfold classify
+    rw [dite_eq_right onLine, dite_eq_right upper, dite_eq_right lower]
+  · unfold findApex
+    rw [dite_eq_right firstNegative, dite_eq_right secondNegative]
+  · unfold findApex
+    rw [dite_eq_right firstNegative, dite_eq_right secondNegative]
+
 /-- The exact fraction from a strict positive apex reading to a weak opposite endpoint. -/
-def fraction (first last : Rational) : Rational := first / (first - last)
+@[expose] def fraction (first last : Rational) : Rational := first / (first - last)
+
+/-- Read the actual crossing fraction as its rational quotient. -/
+theorem fraction_eq (first last : Rational) :
+    fraction first last = first / (first - last) := (rfl)
 
 /-- A genuine crossing fraction is positive and at most one, including its endpoint case. -/
 theorem fraction_bounds {first last : Rational} (positive : 0 < first) (opposite : last ≤ 0) :
@@ -269,31 +414,60 @@ theorem fraction_zero {first last : Rational} (positive : 0 < first) (opposite :
 The middle and final children triangulate the opposite quadrilateral on
 its literal diagonal. Endpoint coincidences are not removed.
 -/
-def childFactory (triangle : CoordinateTriangle) (firstCut lastCut : Canonical) :
+@[expose] def childFactory (triangle : CoordinateTriangle) (firstCut lastCut : Canonical) :
     CoordinateTriangle × CoordinateTriangle × CoordinateTriangle :=
   (⟨triangle.first, firstCut, lastCut⟩,
     ⟨firstCut, triangle.second, triangle.third⟩, ⟨firstCut, triangle.third, lastCut⟩)
 
+/-- The first child retains the original apex and both ordered cut points. -/
+theorem childFactory_first (triangle : CoordinateTriangle) (firstCut lastCut : Canonical) :
+    (childFactory triangle firstCut lastCut).1 = ⟨triangle.first, firstCut, lastCut⟩ := (rfl)
+
+/-- The second child retains the first cut point and both opposite corners. -/
+theorem childFactory_second (triangle : CoordinateTriangle) (firstCut lastCut : Canonical) :
+    (childFactory triangle firstCut lastCut).2.1 = ⟨firstCut, triangle.second, triangle.third⟩ := (rfl)
+
+/-- The third child retains the first cut point, last opposite corner and last cut point. -/
+theorem childFactory_third (triangle : CoordinateTriangle) (firstCut lastCut : Canonical) :
+    (childFactory triangle firstCut lastCut).2.2 = ⟨firstCut, triangle.third, lastCut⟩ := (rfl)
+
+set_option genInjectivity false in
 /-- Retain both original fraction computations, both actual affine points, and the complete sewn patch.
 
 The three children remain distinct occurrences. If a fraction is one, its
 point is the original endpoint and the corresponding zero-area child is
 retained explicitly; no root or observation equality follows from labels.
 -/
-abbrev CrossingCache (first last : Canonical) (triangle : CoordinateTriangle) (apex : Apex first last triangle) :=
-  Σ original : {value : CoordinateTriangle // value = rotate triangle apex.1},
-  Σ fractions : {value : Rational × Rational // value =
-    (fraction (reading apex.2.val first last original.val.first) (reading apex.2.val first last original.val.second),
-      fraction (reading apex.2.val first last original.val.first) (reading apex.2.val first last original.val.third))},
-  Σ points : {value : Canonical × Canonical // value =
-    (Affine.line original.val.first (original.val.second - original.val.first) fractions.val.1,
-      Affine.line original.val.first (original.val.third - original.val.first) fractions.val.2)},
-  Σ _children : {value : CoordinateTriangle × CoordinateTriangle × CoordinateTriangle //
-    value = childFactory original.val points.val.1 points.val.2},
-  {value : CutPatch TriangleCut.faces [0, 1, 2] TriangleCut.boundary // value = TriangleCut.build}
+structure CrossingCache (first last : Canonical) (triangle : CoordinateTriangle)
+    (apex : Apex first last triangle) where
+  /-- The whole retained cyclic copy of the original triangle. -/
+  original : CoordinateTriangle
+  /-- The retained original triangle is its exact cyclic occurrence. -/
+  original_eq : original = rotate triangle apex.1
+  /-- Both actual once-computed rational cut fractions. -/
+  fractions : Rational × Rational
+  /-- Both retained fractions are their actual original rational division factories. -/
+  fractions_eq : fractions =
+    (fraction (reading apex.2.val first last original.first) (reading apex.2.val first last original.second),
+      fraction (reading apex.2.val first last original.first) (reading apex.2.val first last original.third))
+  /-- Both actual once-computed affine intersection points. -/
+  points : Canonical × Canonical
+  /-- Both retained points are their exact original affine factories at the SAME cached fractions. -/
+  points_eq : points =
+    (Affine.line original.first (original.second - original.first) fractions.1,
+      Affine.line original.first (original.third - original.first) fractions.2)
+  /-- The complete ordered child-triangle product. -/
+  children : CoordinateTriangle × CoordinateTriangle × CoordinateTriangle
+  /-- The retained child product is its exact original ordered factory on those SAME cached points. -/
+  children_eq : children = childFactory original points.1 points.2
+  /-- The actual original sewn cut patch with its complete refined source bank. -/
+  patch : CutPatch TriangleCut.faces [0, 1, 2] TriangleCut.boundary
+  /-- The whole retained patch is the original two-seam constructor. -/
+  patch_eq : patch = TriangleCut.build
 
 /-- Compute each actual cut fraction and point once, then retain the original sewn patch once. -/
-def acquireCrossing (first last : Canonical) (triangle : CoordinateTriangle) (apex : Apex first last triangle) :
+@[expose] def acquireCrossing (first last : Canonical) (triangle : CoordinateTriangle)
+    (apex : Apex first last triangle) :
     CrossingCache first last triangle apex :=
   let original := rotate triangle apex.1
   let fractions :=
@@ -304,30 +478,12 @@ def acquireCrossing (first last : Canonical) (triangle : CoordinateTriangle) (ap
       Affine.line original.first (original.third - original.first) fractions.2)
   let children := childFactory original points.1 points.2
   let patch := TriangleCut.build
-  ⟨⟨original, rfl⟩, ⟨fractions, rfl⟩, ⟨points, rfl⟩, ⟨children, rfl⟩, ⟨patch, rfl⟩⟩
+  ⟨original, rfl, fractions, rfl, points, rfl, children, rfl, patch, rfl⟩
 
 namespace CrossingCache
 
 variable {first last : Canonical} {triangle : CoordinateTriangle} {apex : Apex first last triangle}
 variable (cached : CrossingCache first last triangle apex)
-
-/-- Read the whole retained cyclic copy of the original triangle. -/
-def original : CoordinateTriangle := cached.1.val
-
-/-- Read both actual once-computed rational cut fractions. -/
-def fractions : Rational × Rational := cached.2.1.val
-
-/-- Read both actual once-computed affine intersection points. -/
-def points : Canonical × Canonical := cached.2.2.1.val
-
-/-- Read the complete ordered child-triangle product. -/
-def children : CoordinateTriangle × CoordinateTriangle × CoordinateTriangle := cached.2.2.2.1.val
-
-/-- Read the actual original sewn cut patch with its complete refined source bank. -/
-def patch : CutPatch TriangleCut.faces [0, 1, 2] TriangleCut.boundary := cached.2.2.2.2.val
-
-/-- The retained original triangle is its exact cyclic occurrence. -/
-theorem original_eq : cached.original = rotate triangle apex.1 := cached.1.property
 
 /-- The whole original cyclic occurrence has exactly the old triangle's oriented area. -/
 theorem original_area :
@@ -336,26 +492,6 @@ theorem original_area :
   (congrArg (fun value : CoordinateTriangle =>
     coordinateTriangleArea value.first value.second value.third) cached.original_eq).trans
       (rotate_area triangle apex.1)
-
-/-- Both retained fractions are their actual original rational division factories. -/
-theorem fractions_eq : cached.fractions =
-    (fraction (reading apex.2.val first last cached.original.first)
-      (reading apex.2.val first last cached.original.second),
-      fraction (reading apex.2.val first last cached.original.first)
-        (reading apex.2.val first last cached.original.third)) := cached.2.1.property
-
-/-- Both retained points are their exact original affine factories at the SAME cached fractions. -/
-theorem points_eq : cached.points =
-    (Affine.line cached.original.first (cached.original.second - cached.original.first) cached.fractions.1,
-      Affine.line cached.original.first (cached.original.third - cached.original.first) cached.fractions.2) :=
-  cached.2.2.1.property
-
-/-- The retained child product is its exact original ordered factory on those SAME cached points. -/
-theorem children_eq : cached.children = childFactory cached.original cached.points.1 cached.points.2 :=
-  cached.2.2.2.1.property
-
-/-- The whole retained patch is the original two-seam constructor. -/
-theorem patch_eq : cached.patch = TriangleCut.build := cached.2.2.2.2.property
 
 /-- The retained cyclic apex has its actual strict/weak line readings. -/
 theorem readings : 0 < reading apex.2.val first last cached.original.first ∧
@@ -463,11 +599,11 @@ theorem sidePieces_bounds : ∀ piece ∈ cached.sidePieces,
           · exact (List.not_mem_nil member).elim
 
 /-- Read one of the three actual retained child occurrences without rebuilding it. -/
-def child : Fin 3 → CoordinateTriangle :=
+@[expose] def child : Fin 3 → CoordinateTriangle :=
   Fin.cases cached.children.1 (Fin.cases cached.children.2.1 (Fin.cases cached.children.2.2 Fin.elim0))
 
 /-- Read a retained original/cut coordinate at its literal five-slot occurrence. -/
-def coordinate : Fin 5 → Canonical :=
+@[expose] def coordinate : Fin 5 → Canonical :=
   Fin.cases cached.original.first (Fin.cases cached.points.1
     (Fin.cases cached.original.second (Fin.cases cached.original.third (Fin.cases cached.points.2 Fin.elim0))))
 
@@ -622,14 +758,22 @@ abbrev Classification.Work (first last : Canonical) (triangle : CoordinateTriang
   | .inr (.inr apex) =>
       {value : CrossingCache first last triangle apex // value = acquireCrossing first last triangle apex}
 
+set_option genInjectivity false in
 /-- Retain the whole original triangle, total classification and actual branch work with factory equations. -/
-abbrev Cut (first last : Canonical) (triangle : CoordinateTriangle) :=
-  Σ original : {value : CoordinateTriangle // value = triangle},
-  Σ branch : {value : Classification first last original.val // value = classify first last original.val},
-    Classification.Work first last original.val branch.val
+structure Cut (first last : Canonical) (triangle : CoordinateTriangle) where
+  /-- The complete original coordinate triangle retained in every alternative. -/
+  original : CoordinateTriangle
+  /-- The retained input is the whole original triangle. -/
+  original_eq : original = triangle
+  /-- The actual finite alternative; no scalar classifier is rerun. -/
+  classification : Classification first last original
+  /-- The stored alternative is the complete original finite classification factory. -/
+  classification_eq : classification = classify first last original
+  /-- The actual stored branch work, including the whole crossing cache where present. -/
+  work : Classification.Work first last original classification
 
 /-- Construct the total finite cut, retaining crossing work only in its genuine crossing branch. -/
-def build (first last : Canonical) (triangle : CoordinateTriangle) : Cut first last triangle := by
+@[expose] def build (first last : Canonical) (triangle : CoordinateTriangle) : Cut first last triangle := by
   let original := triangle
   let branch := classify first last original
   let work : Classification.Work first last original branch :=
@@ -645,30 +789,7 @@ def build (first last : Canonical) (triangle : CoordinateTriangle) : Cut first l
     | .inr (.inr apex) =>
         let cached := acquireCrossing first last original apex
         ⟨cached, rfl⟩
-  exact ⟨⟨original, rfl⟩, ⟨branch, rfl⟩, work⟩
-
-namespace Cut
-
-variable {first last : Canonical} {triangle : CoordinateTriangle} (cached : Cut first last triangle)
-
-/-- Read the complete original coordinate triangle retained in every alternative. -/
-def original : CoordinateTriangle := cached.1.val
-
-/-- The retained input is the whole original triangle. -/
-theorem original_eq : cached.original = triangle := cached.1.property
-
-/-- Read the actual finite alternative; no scalar classifier is rerun. -/
-def classification : Classification first last cached.original := cached.2.1.val
-
-/-- The stored alternative is the complete original finite classification factory. -/
-theorem classification_eq : cached.classification = classify first last cached.original := cached.2.1.property
-
-/-- Read the actual stored branch work, including the whole crossing cache where present. -/
-def work : Classification.Work first last cached.original cached.classification := by
-  unfold classification original
-  exact cached.2.2
-
-end Cut
+  exact ⟨original, rfl, branch, rfl, work⟩
 
 /-- A nonconstant affine rational reading has only one parameter with value zero. -/
 private theorem parameter_unique {first last before after : Rational} (distinct : first ≠ last)
@@ -801,15 +922,15 @@ variable {first last : Canonical} {triangle : CoordinateTriangle} {apex : Apex f
 variable (cached : CrossingCache first last triangle apex)
 
 /-- Read the stored fraction of the first or second original side occurrence. -/
-def time : Fin 2 → Rational :=
+@[expose] def time : Fin 2 → Rational :=
   Fin.cases cached.fractions.1 (Fin.cases cached.fractions.2 (fun impossible => nomatch impossible))
 
 /-- Read the stored Point coordinate of that SAME original side occurrence. -/
-def point : Fin 2 → Canonical :=
+@[expose] def point : Fin 2 → Canonical :=
   Fin.cases cached.points.1 (Fin.cases cached.points.2 (fun impossible => nomatch impossible))
 
 /-- Read the original opposite endpoint of that actual rotated side occurrence. -/
-def finish : Fin 2 → Canonical :=
+@[expose] def finish : Fin 2 → Canonical :=
   Fin.cases cached.original.second (Fin.cases cached.original.third (fun impossible => nomatch impossible))
 
 /-- The first occurrence reads the original first stored fraction. -/

@@ -9,9 +9,9 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.LogarithmState
 public import Purelib.Examples.Approximation.Gaussian.Logarithm.Chart.Partial.WorkedExamples
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
-import Purelib.Approximation.Relation.Refinement
-import Purelib.Approximation.Relation.Fibre
-import Purelib.Approximation.Relation.Selection
+import Purelib.Data.Relation.Refinement
+import Purelib.Data.Relation.Fibre
+import Purelib.Data.Relation.Selection
 
 open Purelib.Approximation.Gaussian.Logarithm.Relation.Basic
 

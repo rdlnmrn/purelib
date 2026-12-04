@@ -92,7 +92,6 @@ private theorem coefficientsClose_of_sameChannels :
       simp only [SameChannels, AllowancesLt] at same leftSmall rightSmall
       rcases same with ⟨channelEqual, tailSame⟩
       subst rightChannel
-      dsimp only [List.map_cons, Gaussian.List.Proximity.CoefficientsClose]
       constructor
       · have close := leftChannel.coherent.possible_close
           (leftChannel.name.process.witness leftState).property

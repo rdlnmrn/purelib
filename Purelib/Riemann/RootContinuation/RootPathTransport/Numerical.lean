@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 

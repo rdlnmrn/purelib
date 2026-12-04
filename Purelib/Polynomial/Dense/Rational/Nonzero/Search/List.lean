@@ -1,14 +1,12 @@
 module
 import Purelib.Data.Rat.Fraction
 import Init.Core
-import Init.Data.Fin.Lemmas
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Evaluation
 -- The exposed indexed scan retains the original finite-table decomposition proof.
 public import Purelib.Data.List.OfFn.Basic
 import Purelib.Polynomial.Dense.Rational.Roots.FiniteBound
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -118,9 +116,9 @@ public theorem firstNonzero_cons (p : Basic.CoordinatePolynomial) (x : Fraction.
     (remaining : List Fraction.Rational) :
     firstNonzero p (x :: remaining) = if p.eval x = 0 then firstNonzero p remaining else some x := by
   by_cases zero : p.eval x = 0
-  · rewrite [firstNonzero, scan, dif_pos zero, if_pos zero]
+  · rewrite [firstNonzero, scan, dite_eq_left zero, ite_eq_left zero]
     rfl
-  · rewrite [firstNonzero, scan, dif_neg zero, if_neg zero]
+  · rewrite [firstNonzero, scan, dite_eq_right zero, ite_eq_right zero]
     rfl
 
 /-- The exact retained evaluation count never exceeds the original finite candidate count. -/
@@ -129,10 +127,11 @@ public theorem scan_length_le (p : Basic.CoordinatePolynomial) (points : List Fr
   induction points with
   | nil => exact Nat.le_refl _
   | cons x remaining induction =>
-      rewrite [scan]
-      split
-      · exact Nat.succ_le_succ induction
-      · exact Nat.succ_le_succ (Nat.zero_le _)
+      by_cases zero : p.eval x = 0
+      · rewrite [scan, dite_eq_left zero]
+        exact Nat.succ_le_succ induction
+      · rewrite [scan, dite_eq_right zero]
+        exact Nat.succ_le_succ (Nat.zero_le _)
 
 /-- The tested candidates retain exactly an initial segment of the original ordered list. -/
 public theorem scan_prefix (p : Basic.CoordinatePolynomial) (points : List Fraction.Rational) :
@@ -140,11 +139,12 @@ public theorem scan_prefix (p : Basic.CoordinatePolynomial) (points : List Fract
   induction points with
   | nil => exact ⟨[], rfl⟩
   | cons x remaining induction =>
-      rewrite [scan]
-      split
-      · rcases induction with ⟨suffix, same⟩
+      by_cases zero : p.eval x = 0
+      · rewrite [scan, dite_eq_left zero]
+        rcases induction with ⟨suffix, same⟩
         exact ⟨suffix, congrArg (List.cons x) same⟩
-      · exact ⟨remaining, rfl⟩
+      · rewrite [scan, dite_eq_right zero]
+        exact ⟨remaining, rfl⟩
 
 /-- Every retained pair is an original candidate and its exact value under this same polynomial. -/
 public theorem scan_evaluation (p : Basic.CoordinatePolynomial) (points : List Fraction.Rational)
@@ -153,14 +153,15 @@ public theorem scan_evaluation (p : Basic.CoordinatePolynomial) (points : List F
   induction points with
   | nil => nomatch member
   | cons x remaining induction =>
-      rewrite [scan] at member
-      split at member
-      · cases member with
+      by_cases zero : p.eval x = 0
+      · rewrite [scan, dite_eq_left zero] at member
+        cases member with
         | head => exact ⟨List.Mem.head _, rfl⟩
         | tail _ retained =>
             have prior := induction retained
             exact ⟨List.Mem.tail _ prior.1, prior.2⟩
-      · cases member with
+      · rewrite [scan, dite_eq_right zero] at member
+        cases member with
         | head => exact ⟨List.Mem.head _, rfl⟩
         | tail _ impossible => nomatch impossible
 
@@ -203,13 +204,13 @@ public theorem scanWithPrepared_eq {p : Basic.CoordinatePolynomial}
       have valueEq : prepared.evaluate point = p.eval point := prepared.evaluate_eq point
       by_cases zero : p.eval point = 0
       · have preparedZero := valueEq.trans zero
-        rw [dif_pos preparedZero, dif_pos zero]
+        rw [dite_eq_left preparedZero, dite_eq_left zero]
         apply Scan.eq_of_data
         · exact congrArg (fun tail : Scan p remaining => tail.result) inductionHypothesis
         · exact congrArg₂ List.cons (congrArg (Prod.mk point) valueEq)
             (congrArg (fun tail : Scan p remaining => tail.evaluations) inductionHypothesis)
       · have preparedNonzero : prepared.evaluate point ≠ 0 := fun vanished => zero (valueEq.symm.trans vanished)
-        rw [dif_neg preparedNonzero, dif_neg zero]
+        rw [dite_eq_right preparedNonzero, dite_eq_right zero]
         apply Scan.eq_of_data
         · rfl
         · exact congrArg (fun value => [(point, value)]) valueEq
@@ -264,37 +265,41 @@ public theorem scanOfFnUsing_eq {p : Basic.CoordinatePolynomial}
           List.ofFn (fun index : Fin size => points index.succ) :=
         OfFn.Basic.ofFn_succ (function := points)
       rewrite [scanOfFnUsing]
-      cases decision : (prepared.zeroTestUsing modulus residues correct
-          (points ⟨0, Nat.zero_lt_succ size⟩)).2 with
-      | isTrue zero =>
-          dsimp only
-          rewrite [inductionHypothesis]
-          have valueZero := (prepared.evaluate_eq (points ⟨0, Nat.zero_lt_succ size⟩)).trans
-            ((prepared.numerator_zero_iff (points ⟨0, Nat.zero_lt_succ size⟩)).mp zero)
-          apply congrArg finish
-          apply Scan.eq_of_data
-          · dsimp only
-            rewrite [table, scanWithPrepared, dif_pos valueZero]
-            rfl
-          · dsimp only
-            rewrite [table, scanWithPrepared, dif_pos valueZero]
-            exact congrArg (fun value => (points ⟨0, Nat.zero_lt_succ size⟩, value) ::
-              (scanWithPrepared prepared
-                (List.ofFn (fun index : Fin size => points index.succ))).evaluations) valueZero.symm
-      | isFalse nonzero =>
-          have valueNonzero : prepared.evaluate (points ⟨0, Nat.zero_lt_succ size⟩) ≠ 0 := by
-            intro vanished
-            exact nonzero ((prepared.numerator_zero_iff _).mpr
+      dsimp only
+      by_cases zero : prepared.numerator (points ⟨0, Nat.zero_lt_succ size⟩) = 0
+      · have decision : (prepared.zeroTestUsing modulus residues correct
+            (points ⟨0, Nat.zero_lt_succ size⟩)).2 = isTrue zero := Subsingleton.elim _ _
+        rewrite [decision]
+        dsimp only
+        rewrite [inductionHypothesis]
+        have valueZero := (prepared.evaluate_eq (points ⟨0, Nat.zero_lt_succ size⟩)).trans
+          ((prepared.numerator_zero_iff (points ⟨0, Nat.zero_lt_succ size⟩)).mp zero)
+        apply congrArg finish
+        apply Scan.eq_of_data
+        · dsimp only
+          rewrite [table, scanWithPrepared, dite_eq_left valueZero]
+          rfl
+        · dsimp only
+          rewrite [table, scanWithPrepared, dite_eq_left valueZero]
+          exact congrArg (fun value => (points ⟨0, Nat.zero_lt_succ size⟩, value) ::
+            (scanWithPrepared prepared
+              (List.ofFn (fun index : Fin size => points index.succ))).evaluations) valueZero.symm
+      · have decision : (prepared.zeroTestUsing modulus residues correct
+            (points ⟨0, Nat.zero_lt_succ size⟩)).2 = isFalse zero := Subsingleton.elim _ _
+        rewrite [decision]
+        have valueNonzero : prepared.evaluate (points ⟨0, Nat.zero_lt_succ size⟩) ≠ 0 := by
+          intro vanished
+          exact zero ((prepared.numerator_zero_iff _).mpr
               ((prepared.evaluate_eq _).symm.trans vanished))
-          apply congrArg finish
-          apply Scan.eq_of_data
-          · dsimp only
-            rewrite [table, scanWithPrepared, dif_neg valueNonzero]
-            rfl
-          · dsimp only
-            rewrite [table, scanWithPrepared, dif_neg valueNonzero]
-            exact congrArg (fun value => [(points ⟨0, Nat.zero_lt_succ size⟩, value)])
-              ((prepared.evaluateNumerator_eq _ _ _).trans (prepared.evaluate_eq _).symm)
+        apply congrArg finish
+        apply Scan.eq_of_data
+        · dsimp only
+          rewrite [table, scanWithPrepared, dite_eq_right valueNonzero]
+          rfl
+        · dsimp only
+          rewrite [table, scanWithPrepared, dite_eq_right valueNonzero]
+          exact congrArg (fun value => [(points ⟨0, Nat.zero_lt_succ size⟩, value)])
+            ((prepared.evaluateNumerator_eq _ _ _).trans (prepared.evaluate_eq _).symm)
 
 /-- Retain the complete indexed scan, including each exact tested rational value.
 
@@ -391,10 +396,10 @@ public theorem firstNonzero_some_spec {p : Basic.CoordinatePolynomial} {points :
       nomatch found
   | cons candidate remaining inductionHypothesis =>
       by_cases candidateZero : p.eval candidate = 0
-      · rw [firstNonzero_cons, if_pos candidateZero] at found
+      · rw [firstNonzero_cons, ite_eq_left candidateZero] at found
         rcases inductionHypothesis found with ⟨member, nonzero⟩
         exact ⟨List.mem_cons_of_mem candidate member, nonzero⟩
-      · rw [firstNonzero_cons, if_neg candidateZero] at found
+      · rw [firstNonzero_cons, ite_eq_right candidateZero] at found
         have equal : candidate = x := Option.some.inj found
         cases equal
         exact ⟨List.Mem.head remaining, candidateZero⟩
@@ -419,16 +424,16 @@ public theorem firstNonzero_eq_none_iff (p : Basic.CoordinatePolynomial)
       constructor
       · intro search x member
         by_cases candidateZero : p.eval candidate = 0
-        · rw [firstNonzero_cons, if_pos candidateZero] at search
+        · rw [firstNonzero_cons, ite_eq_left candidateZero] at search
           cases member with
           | head => exact candidateZero
           | tail _ tailMember => exact inductionHypothesis.mp search x tailMember
-        · rw [firstNonzero_cons, if_neg candidateZero] at search
+        · rw [firstNonzero_cons, ite_eq_right candidateZero] at search
           nomatch search
       · intro allZero
         have candidateZero : p.eval candidate = 0 :=
           allZero candidate List.mem_cons_self
-        rw [firstNonzero_cons, if_pos candidateZero]
+        rw [firstNonzero_cons, ite_eq_left candidateZero]
         apply inductionHypothesis.mpr
         intro x member
         exact allZero x (List.mem_cons_of_mem candidate member)

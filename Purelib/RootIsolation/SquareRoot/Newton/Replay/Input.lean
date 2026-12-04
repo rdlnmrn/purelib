@@ -3,7 +3,6 @@ module
 import Purelib.Approximation.Gaussian.Grid.Replay
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Rounding.Floor
 public import Purelib.RootIsolation.Newton.Search.Replay.Input
 
@@ -11,9 +10,7 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Approximation.Gaussian.Grid.Nearest.Replay
 public import Purelib.Data.Gaussian.Inverse.Check
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Grid.Nearest.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

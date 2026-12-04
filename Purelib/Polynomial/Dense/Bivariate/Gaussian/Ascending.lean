@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Reverse
@@ -89,7 +88,7 @@ private theorem sumPrefix_evalLow (outer parameter : Gaussian.Basic.Canonical) :
               (fun _ : Fin (0 + extra) => (0 : Gaussian.Basic.Canonical)) := by
           apply FiniteSum.Fin.sumFin_congr
           intro row
-          rewrite [if_neg (Nat.not_lt_zero (row : Nat))]
+          rewrite [ite_eq_right (Nat.not_lt_zero (row : Nat))]
           exact Eq.refl _
         _ = 0 := FiniteSum.Fin.sumFin_zero
   | coefficient :: remaining, extra => by
@@ -98,7 +97,7 @@ private theorem sumPrefix_evalLow (outer parameter : Gaussian.Basic.Canonical) :
       rewrite [FiniteSum.Fin.sumFin_succ]
       have headInside : (0 : Nat) < (coefficient :: remaining).length :=
         Nat.zero_lt_succ remaining.length
-      rewrite [Fin.val_zero, if_pos headInside]
+      rewrite [Fin.val_zero, ite_eq_left headInside]
       change coefficient.eval parameter * outer ^ 0 +
           FiniteSum.Fin.sumFin
             (fun row : Fin (remaining.length + extra) =>
@@ -124,7 +123,7 @@ private theorem sumPrefix_evalLow (outer parameter : Gaussian.Basic.Canonical) :
         by_cases inside : (row : Nat) < remaining.length
         · have shifted : (row.succ : Nat) < remaining.length + 1 :=
             Nat.succ_lt_succ inside
-          rewrite [if_pos inside, if_pos shifted]
+          rewrite [ite_eq_left inside, ite_eq_left shifted]
           change (Data.List.getD remaining (row : Nat) 0).eval parameter *
               outer ^ ((row : Nat) + 1) =
             (Data.List.getD remaining (row : Nat) 0).eval parameter *
@@ -133,7 +132,7 @@ private theorem sumPrefix_evalLow (outer parameter : Gaussian.Basic.Canonical) :
           exact (mul_assoc _ _ _).symm
         · have shifted : ¬(row.succ : Nat) < remaining.length + 1 :=
             fun retained => inside (Nat.lt_of_succ_lt_succ retained)
-          rewrite [if_neg inside, if_neg shifted, zero_mul]
+          rewrite [ite_eq_right inside, ite_eq_right shifted, zero_mul]
           exact Eq.refl _
       rewrite [tailIdentity, FiniteSum.Fin.sumFin_mul_right,
         sumPrefix_evalLow outer parameter remaining extra, evalLow_cons]
@@ -174,9 +173,9 @@ theorem sumShifted_evalLow (outer parameter : Gaussian.Basic.Canonical) :
           apply FiniteSum.Fin.sumFin_congr
           intro row
           by_cases inside : (row : Nat) < coefficients.length
-          · rewrite [if_pos ⟨Nat.zero_le _, inside⟩, if_pos inside, Nat.sub_zero]
+          · rewrite [ite_eq_left ⟨Nat.zero_le _, inside⟩, ite_eq_left inside, Nat.sub_zero]
             exact Eq.refl _
-          · rewrite [if_neg (fun condition => inside condition.2), if_neg inside]
+          · rewrite [ite_eq_right (fun condition => inside condition.2), ite_eq_right inside]
             exact Eq.refl _
         _ = evalLow coefficients outer parameter := sumPrefix_evalLow outer parameter coefficients suffix
   | offset + 1, coefficients, suffix => by
@@ -185,7 +184,7 @@ theorem sumShifted_evalLow (outer parameter : Gaussian.Basic.Canonical) :
         exact (congrArg (· + suffix) (Nat.succ_add offset coefficients.length)).trans
           (Nat.succ_add (offset + coefficients.length) suffix)]
       rewrite [FiniteSum.Fin.sumFin_succ]
-      rewrite [if_neg (fun condition => Nat.not_succ_le_zero offset condition.1), zero_add]
+      rewrite [ite_eq_right (fun condition => Nat.not_succ_le_zero offset condition.1), zero_add]
       have upperIdentity : offset + 1 + coefficients.length =
           Nat.succ (offset + coefficients.length) := Nat.succ_add _ _
       have tailIdentity :
@@ -209,7 +208,7 @@ theorem sumShifted_evalLow (outer parameter : Gaussian.Basic.Canonical) :
               (row.succ : Nat) < offset + 1 + coefficients.length := by
             rewrite [upperIdentity]
             exact ⟨Nat.succ_le_succ inside.1, Nat.succ_lt_succ inside.2⟩
-          rewrite [if_pos inside, if_pos shifted]
+          rewrite [ite_eq_left inside, ite_eq_left shifted]
           rewrite [Fin.val_succ, Nat.succ_sub_succ]
           change (Data.List.getD coefficients ((row : Nat) - offset) 0).eval parameter *
               outer ^ ((row : Nat) + 1) =
@@ -223,7 +222,7 @@ theorem sumShifted_evalLow (outer parameter : Gaussian.Basic.Canonical) :
             rewrite [upperIdentity] at retained
             exact inside ⟨Nat.le_of_succ_le_succ retained.1,
               Nat.lt_of_succ_lt_succ retained.2⟩
-          rewrite [if_neg inside, if_neg shifted, zero_mul]
+          rewrite [ite_eq_right inside, ite_eq_right shifted, zero_mul]
           exact Eq.refl _
       rewrite [tailIdentity, FiniteSum.Fin.sumFin_mul_right,
         sumShifted_evalLow outer parameter offset coefficients suffix, pow_succ]

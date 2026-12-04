@@ -6,7 +6,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.RootIsolation.State.Raw
 
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Geometry.Rational

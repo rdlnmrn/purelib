@@ -1,10 +1,8 @@
 module
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 public import Purelib.Approximation.Gaussian.Process.Recipe.Basic
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Computation.Query.Computation
-import Purelib.Computation.Query.Program
 import Purelib.Computation.Query.Basic
 
 section
@@ -30,21 +28,22 @@ namespace Purelib.Approximation.Gaussian.Process.Recipe
 
 open Purelib.Approximation.Gaussian
 open Purelib.CCL.Progressive
-open Purelib.Computation.Query (Program Protocol)
+open Purelib.Computation.Query (Protocol)
 
-/-- Query the exact retained source stage and apply the supplied recipe to its checked ball reading.
-
-Invalid source replies remain explicit errors; successful readings retain the original recipe transformation. -/
-def ballProgram (control : IntegrationReplay.Control) (recipe
-  : Recipe) (index : Nat) :
-    IntegrationReplay.QueryProgram (Except IntegrationReplay.InvalidReply Enclosure.Ball.Data.BallData) :=
-  (IntegrationReplay.readProgram control index).map fun result =>
-    result.map (fun reading => recipe.transform (Enclosure.Ball.Data.BallData.ofBall reading.ball))
+/-- Transform one checked model reading while retaining its updated acquisition state. -/
+def ballUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
+    (control : IntegrationReplay.Control) (recipe : Recipe)
+    (reader : Nat → State → Protocol Question Reply (Except Error (IntegrationReplay.CachedModel × State)))
+    (index : Nat) (state : State) : Protocol Question Reply
+      (Except Error (Except IntegrationReplay.InvalidReply Enclosure.Ball.Data.BallData × State)) :=
+  (IntegrationReplay.readUsing control reader index state).map fun result => result.map fun (reading, next) =>
+    (reading.map fun value => recipe.transform (Enclosure.Ball.Data.BallData.ofBall value.ball), next)
 
 /-- Execute the retained recipe construction through its original protocol boundary. -/
 def ball (control : IntegrationReplay.Control) (recipe : Recipe) (index : Nat) :
     IntegrationReplay.QueryComputation (Except IntegrationReplay.InvalidReply Enclosure.Ball.Data.BallData) :=
-  (ballProgram control recipe index).protocol
+  (IntegrationReplay.read control index).map fun result =>
+    result.map fun reading => recipe.transform (Enclosure.Ball.Data.BallData.ofBall reading.ball)
 
 /-- Recipe execution transforms the original checked reading and preserves its complete ordered trace. -/
 theorem ball_run (control : IntegrationReplay.Control) (recipe : Recipe) (index : Nat)
@@ -52,7 +51,7 @@ theorem ball_run (control : IntegrationReplay.Control) (recipe : Recipe) (index 
     (ball control recipe index).run oracle =
       ((IntegrationReplay.read control index).map fun result =>
         result.map fun reading => recipe.transform (Enclosure.Ball.Data.BallData.ofBall reading.ball)).run oracle :=
-  Program.map_execution _ _ oracle
+  rfl
 
 /-- The recipe ball query records exactly the original requested index and its oracle reply. -/
 theorem ball_trace (control :

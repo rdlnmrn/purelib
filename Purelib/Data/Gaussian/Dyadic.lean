@@ -2,8 +2,7 @@ module
 import Purelib.Data.Nat.Subtraction
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Dyadic
@@ -13,9 +12,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -60,18 +59,6 @@ end Purelib.Data.Gaussian.Dyadic
 end
 
 public section
-
-/-!
-# Finite coherence of progressive transcendental outputs
-
-The local exponential and logarithm algorithms first build limit-free
-`Approximation` sidechannels.  Their CCL processes are therefore coherent by
-construction.  This module propagates that certificate through global dyadic
-range reduction, repeated squaring, and the finite correction arithmetic.
-
-These are statements about every finite rational process branch.  They do not
-assert that a completed exponential or logarithm value has been selected.
--/
 
 namespace Purelib.Data.Gaussian.Dyadic
 
@@ -181,13 +168,12 @@ theorem dyadicScale_eq_inversePower (exponent : Nat) (value : Basic.Canonical) :
 
 end
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 /-- The inverse dyadic Gaussian has the exact retained quarter-geometric squared norm. -/
 @[simp] theorem normSq_inverseDyadicAt (exponent : Nat) :
     Norm.Basic.normSq (inverseDyadicAt exponent) =
-      Geometric.Basic.quarterRadius 1 exponent := by
+      quarterRadius 1 exponent := by
   change (1 / (2 : Fraction.Rational) ^ exponent) ^ 2 + 0 ^ 2 =
     1 / (4 : Fraction.Rational) ^ exponent
   rw [show (0 : Fraction.Rational) ^ 2 = 0 by decide,
@@ -201,13 +187,12 @@ open Purelib.Data.Rat in
       rw [Fraction.Field.one_mul, ← Purelib.Algebra.Semiring.Normalization.product_pow]
       rw [show (2 : Fraction.Rational) * 2 = 4 by decide]
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 /-- Every inverse dyadic Gaussian has squared norm at most one. -/
 theorem normSq_inverseDyadicAt_le_one (exponent : Nat) :
     Norm.Basic.normSq (inverseDyadicAt exponent) ≤ 1 := by
   rw [normSq_inverseDyadicAt]
-  exact Geometric.Basic.quarterRadius_le_scale
+  exact quarterRadius_le_scale
     (by decide) exponent
 
 open Purelib.Data.Gaussian in

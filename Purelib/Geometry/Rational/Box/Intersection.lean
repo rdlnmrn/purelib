@@ -1,5 +1,4 @@
 module
-meta import Mathlib.Tactic.Linter.Lint
 public import Purelib.Geometry.Rational.Box.Refinement
 
 import Purelib.Geometry.Rational.Box.Basic

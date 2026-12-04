@@ -13,7 +13,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.DualWalks
 import Purelib.Topology.Mesh.QuadrilateralDual
-import Purelib.Riemann.Meshes.GridLiftedVertexConnections
 public import Purelib.Topology.Mesh.CornerWalks
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.PuncturedGridFaces

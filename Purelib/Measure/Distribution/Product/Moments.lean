@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 public import Purelib.Measure.Distribution.Kernel.Basic
@@ -13,7 +12,7 @@ import Purelib.Measure.Distribution.Product.Expectation
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Moments of explicit finite product distributions

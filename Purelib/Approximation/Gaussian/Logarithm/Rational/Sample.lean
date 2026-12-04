@@ -2,35 +2,33 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Rat.Logarithm.Horner.Basic
 import Purelib.Approximation.Rat.Logarithm.Horner.Bounds
 public import Purelib.Approximation.Rat.Logarithm.Horner.Sample
+public import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 import Purelib.Approximation.Rat.Logarithm.Reduction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Rat.Logarithm
 
 open Purelib.Approximation.Rat.Logarithm.Horner
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Gaussian
 
@@ -53,6 +51,8 @@ infinite series, or limit is introduced.
 -/
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Rational.Sample
+
+open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
 
 /-- Embed the finite rational logarithm Horner sample on the Gaussian real axis. -/
 def sample (x : Fraction.Rational) (index : Nat) :
@@ -93,7 +93,7 @@ theorem sample_later_close {x : Fraction.Rational}
     {earlier later : Nat} (order : earlier ≤ later) :
     Data.Gaussian.Norm.Basic.normSq (sample x later -
       sample x earlier) ≤
-      Geometric.Basic.quarterRadius 1 earlier := by
+      quarterRadius 1 earlier := by
   let extra := later - earlier
   have laterEq : earlier + extra = later := Data.Nat.Subtraction.add_sub_of_le order
   rw [← laterEq]
@@ -106,8 +106,8 @@ theorem sample_later_close {x : Fraction.Rational}
     _ ≤ (1 / 4 : Fraction.Rational) ^ earlier :=
       Horner.Bounds.horner_add_depth_close (Reduction.squaredArgument_nonneg x)
         (Reduction.squaredArgument_le_ninth halfLe leTwo) earlier extra 1 (by decide)
-    _ = Geometric.Basic.quarterRadius 1 earlier := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
+    _ = quarterRadius 1 earlier := by
+      rw [quarterRadius_eq_mul_pow,
         Fraction.Field.one_mul]
 
 /-- Every finite logarithm sample of an input between one half and two has squared norm at most four. -/
@@ -140,6 +140,46 @@ theorem sample_bounded {x : Fraction.Rational} (halfLe :
         innerSqNonnegative
         (by decide)
     _ = 4 := by decide
+/-- Real-coordinate inclusion commutes with the two original finite Horner recursions. -/
+private theorem horner_coordinate (argument : Fraction.Rational) (index depth : Nat) :
+    Local.Horner.Basic.horner (coordinate argument) index depth =
+      coordinate (Horner.Basic.horner argument index depth) := by
+  induction depth generalizing index with
+  | zero => rfl
+  | succ depth previous =>
+    rewrite [Local.Horner.Basic.horner_succ, Horner.Basic.horner_succ,
+      Local.Horner.Basic.step_eq, Horner.Basic.step_eq, previous (index + 1)]
+    change 1 + coordinate (Horner.Basic.Log.coefficient index) * coordinate argument *
+      coordinate (Horner.Basic.horner argument (index + 1) depth) =
+        coordinate (1 + Horner.Basic.Log.coefficient index * argument * Horner.Basic.horner argument (index + 1) depth)
+    rewrite [← coordinate_mul, ← coordinate_mul]
+    apply Purelib.Data.Gaussian.Basic.ext
+    · rfl
+    · change (0 : Fraction.Rational) + 0 = 0
+      decide
+
+/-- The real logarithm sample is the same original Gaussian Cayley sample at its actual reduced coordinate.
+
+Both finite programs use their original coefficient recurrence and depth.
+The identity transports their displayed rational tables through the real
+coordinate inclusion; it assumes no completed logarithm, integral or
+operational output comparison.
+-/
+theorem sample_eq_local (value : Fraction.Rational) (depth : Nat) :
+    sample value depth = Local.Horner.Sample.sample (coordinate (Reduction.reducedArgument value)) depth := by
+  rewrite [sample, Sample.sampleCoordinate_eq, Local.Horner.Sample.sample_eq,
+    Local.Horner.Sample.outputFactor_eq, Local.Horner.Sample.squaredArgument_eq]
+  have square : coordinate (Reduction.reducedArgument value) * coordinate (Reduction.reducedArgument value) =
+      coordinate (Reduction.squaredArgument value) := by
+    rewrite [← coordinate_mul]
+    exact congrArg coordinate (pow_two _).symm
+  rewrite [square, horner_coordinate]
+  change coordinate (Sample.outputFactor value * Horner.Basic.horner (Reduction.squaredArgument value) 1 depth) =
+    coordinate 2 * coordinate (Reduction.reducedArgument value) *
+      coordinate (Horner.Basic.horner (Reduction.squaredArgument value) 1 depth)
+  rewrite [← coordinate_mul, ← coordinate_mul]
+  rfl
+
 end Purelib.Approximation.Gaussian.Logarithm.Rational.Sample
 
 end

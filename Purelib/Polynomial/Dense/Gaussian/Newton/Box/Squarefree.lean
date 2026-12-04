@@ -39,15 +39,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Choice-free local Newton-square extraction
-
-A finite raw-winding subdivision first crosses explicit residual, protected
-boundary, displacement, and Taylor thresholds.  The exact rational Newton
-point then centers a strictly nested winding-one square.  No root is selected
-and no completed or infinite carrier is used.
--/
-
 namespace Purelib.RootIsolation.Newton.Extraction
 end Purelib.RootIsolation.Newton.Extraction
 
@@ -56,14 +47,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Choice-free refinement to a certified Newton point
-
-The raw nonzero-winding subdivision is iterated to a coefficient-computed
-positive diagonal threshold.  Its explicit contraction bound then supplies
-the small residual required by the finite Bézout derivative argument.
--/
-
 namespace Purelib.RootIsolation.Newton.Raw
 end Purelib.RootIsolation.Newton.Raw
 
@@ -71,16 +54,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Choice-free Newton winding transfer
-
-The finite Bézout certificate supplies a positive derivative margin at a
-small raw-winding source.  On a rational square centered at its exact Newton
-point, the affine term has winding four and explicit radial clearance.  The
-finite Horner Taylor scan bounds the remaining coefficient program, allowing
-one constructive Rouché transfer.
--/
 
 namespace Purelib.RootIsolation.Newton.Winding
 end Purelib.RootIsolation.Newton.Winding

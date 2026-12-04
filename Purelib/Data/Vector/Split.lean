@@ -49,14 +49,14 @@ theorem join_apply_take (bound : cut ≤ size) (first : Vec K cut) (second : Vec
     (index : Fin cut) :
     join bound first second ⟨index.val, Nat.lt_of_lt_of_le index.isLt bound⟩ = first index := by
   unfold join
-  rw [vectorOfFn_apply, dif_pos index.isLt]
+  rw [vectorOfFn_apply, dite_eq_left index.isLt]
 
 /-- Joined lookup after the cut consumes the original second block. -/
 theorem join_apply_drop (bound : cut ≤ size) (first : Vec K cut) (second : Vec K (size - cut))
     (index : Fin (size - cut)) :
     join bound first second ⟨cut + index.val, by have := index.isLt; omega0⟩ = second index := by
   unfold join
-  rw [vectorOfFn_apply, dif_neg (by change ¬cut + index.val < cut; omega0)]
+  rw [vectorOfFn_apply, dite_eq_right (by change ¬cut + index.val < cut; omega0)]
   congr 1
   apply Fin.ext
   change cut + index.val - cut = index.val

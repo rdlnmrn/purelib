@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -10,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Tactic.Ring
 import Purelib.Algebra.NatCast
 

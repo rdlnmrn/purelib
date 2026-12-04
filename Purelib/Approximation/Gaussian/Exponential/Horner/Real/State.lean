@@ -22,7 +22,7 @@ open Purelib.Data.Rat
 theorem source_eq_unit (point : Fraction.Rational) (unit : 0 ≤ point ∧ point ≤ 1) :
     source point = unitProcess point unit := by
   unfold source
-  exact dif_pos unit
+  exact dite_eq_left unit
 
 /-- Recover the exact retained Gaussian-coordinate state at a rational unit query. -/
 @[expose] def originalState (point : Fraction.Rational) (unit : 0 ≤ point ∧ point ≤ 1)

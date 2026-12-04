@@ -20,7 +20,6 @@ public import Purelib.Riemann.Meshes.GridLiftedFaceLocations
 import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.Topology.Mesh.QuadrilateralDual

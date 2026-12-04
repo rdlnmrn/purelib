@@ -5,13 +5,11 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Weighted
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.WeightedPathArea
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
@@ -43,7 +41,6 @@ open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 
-open Purelib.Data.Rat.Fraction.Compatibility
 variable {count : Nat}
 
 /-- The terminal-minus-initial cross-area defect between the two original primitive paths. -/

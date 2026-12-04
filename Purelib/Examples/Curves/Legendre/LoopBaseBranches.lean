@@ -27,7 +27,6 @@ public import Purelib.Riemann.Integration.PreparedRefinementPrograms
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Nat.Coprime.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -35,7 +34,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Clearance.Box.Line

@@ -5,9 +5,8 @@ public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Polynomial.Dense.Basic
+public import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -20,31 +19,16 @@ open Purelib.Geometry
 
 open Purelib.Geometry.Rational.Box.Square.Centered
 
-section
-@[expose] public section
+public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+/-! Refinement bounds for recentering rational squares. -/
 
 namespace Purelib.Geometry.Rational.Box.CenteredSquare
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- A small source box and a nearby proposed centre fit in the corresponding centred square. The proof checks the two
 displayed corners after a finite quadrance estimate. -/
-private theorem box_refines_centeredSquare_of_anchor_near
+theorem box_refines_centeredSquare_of_anchor_near
     {source : Box} {center : Basic.Canonical} {q r : Fraction.Rational}
     (qNonnegative : 0 ≤ q) (rNonnegative : 0 ≤ r)
     (sourceSmall : source.diagonalSq ≤ q ^ 2)
@@ -122,34 +106,9 @@ private theorem box_refines_centeredSquare_of_anchor_near
       ⟨source.x_valid, le_rfl, source.y_valid, le_rfl⟩)
   exact ⟨anchorInside.1, upperRightInside.2.1,
     anchorInside.2.2.1, upperRightInside.2.2.2⟩
-end Purelib.Geometry.Rational.Box.CenteredSquare
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.Geometry.Rational.Box.CenteredSquare
-open Purelib.Algebra.Polynomial.DensePolynomial
-open Purelib.Data.Gaussian
 
 /-- A radius-`r` square containing a displayed point lies in the radius-`2r` square centred at that point. -/
-private theorem centeredSquare_refines_double_at_member
+theorem centeredSquare_refines_double_at_member
     {center point : Basic.Canonical} {r : Fraction.Rational} (rNonnegative : 0 ≤ r)
     (inside :
       (Affine.centeredSquare center r rNonnegative).Contains point) :
@@ -181,6 +140,5 @@ private theorem centeredSquare_refines_double_at_member
         center.im + r = center.im - r + 2 * r := by ring1
         _ ≤ point.im + 2 * r :=
           add_le_add inside.2.2.1 (le_refl (2 * r))⟩
-end Purelib.Geometry.Rational.Box.CenteredSquare
 
-end
+end Purelib.Geometry.Rational.Box.CenteredSquare

@@ -1,9 +1,7 @@
 module
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

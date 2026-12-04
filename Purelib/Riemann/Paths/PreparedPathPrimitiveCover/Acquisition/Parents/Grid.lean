@@ -3,7 +3,7 @@ module
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Classification
 public import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -14,10 +14,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.PreparedPathWinding
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original canonical-grid fragments of an actual retained paid segment
 
 The complete paid Segment and its stored Parents remain the owners. The
@@ -36,7 +35,6 @@ namespace Acquisition.Segment.Parents
 
 open Purelib
 open Purelib.Polynomial.Geometry
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

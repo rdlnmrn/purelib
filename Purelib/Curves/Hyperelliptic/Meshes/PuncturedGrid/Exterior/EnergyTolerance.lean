@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -24,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
@@ -36,8 +34,6 @@ import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -48,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceCompari
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -160,7 +155,8 @@ theorem surface_nonnegative (parents count : Nat) {slope : Coordinate} (nonnegat
   : 0 ≤ slope) :
     0 ≤ surfaceCoefficient
       parents count slope :=
-  Arithmetic.mul_nonneg_direct (by decide +kernel) (add_nonneg (by decide +kernel)
+  Arithmetic.mul_nonneg_direct (by decide +kernel) (add_nonneg (by
+    simpa only [Nat.cast_zero, Nat.cast_ofNat] using Fraction.Cast.Order.natCast_le_direct (Nat.zero_le 2568))
     (Arithmetic.mul_nonneg_direct (by decide +kernel) (add_nonneg
       (Arithmetic.mul_nonneg_direct (by decide +kernel)
         (add_nonneg (Arithmetic.sq_nonneg_direct _) (by decide +kernel)))
@@ -302,7 +298,8 @@ theorem Budget.allowance_lt {parents count : Nat} {slope target : Coordinate}
   have oneLe : (1 : Coordinate) ≤ budget.coefficient := by
     rw [budget.coefficient_eq]
     apply Arithmetic.le_of_sub_nonneg_direct
-    exact (add_nonneg (by decide +kernel : (0 : Coordinate) ≤ 5135)
+    exact (add_nonneg (show (0 : Coordinate) ≤ 5135 from by
+        simpa only [Nat.cast_zero, Nat.cast_ofNat] using Fraction.Cast.Order.natCast_le_direct (Nat.zero_le 5135))
       (Arithmetic.mul_nonneg_direct (by
           decide : (0 : Coordinate) ≤ 4) inner)).trans_eq (by
         unfold

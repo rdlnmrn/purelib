@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage
 public import Purelib.Riemann.Integration.PreparedCoveredParentLists
-import Purelib.Data.List.Append
 
 /-! # Ordered append of the original covered source preparations
 
@@ -39,15 +38,6 @@ private theorem requestBank_castCover {parents : List (CenteredEdge (Fibre.frame
   cases equal
   rfl
 
-/-- Cover-index transport retains the complete original source path on the same centered chain. -/
-private theorem sources_castCover {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
-    {covered replacement : CoveredParents count parents}
-    (prepared : PreparedParents covered floor targets) (equal : covered = replacement)
-    {start finish : LiftedPoint 2} (chain : CenteredPathChain parents (start := start) (finish := finish)) :
-    sources replacement (prepared.castCover equal) chain = sources covered prepared chain := by
-  cases equal
-  rfl
-
 /-- The one actual bank on the joined source family keeps every original signed occurrence in append order.
 
 Repeated keys remain separate entries. This is a literal equation for the
@@ -58,7 +48,7 @@ theorem append_bank : {first last : List (CenteredEdge (Fibre.frameCurve frame) 
     (firstCover : CoveredParents count first) → (lastCover : CoveredParents count last) →
     (firstPrepared : PreparedParents firstCover floor targets) →
     (lastPrepared : PreparedParents lastCover floor targets) →
-    requestBank (PreparedCoveredParentLists.CoveredParents.append firstCover lastCover)
+    requestBank (CoveredParents.append firstCover lastCover)
       (append firstCover lastCover firstPrepared lastPrepared) =
       requestBank firstCover firstPrepared ++ requestBank lastCover lastPrepared
   | [], _, .nil, lastCover, _, lastPrepared =>
@@ -78,9 +68,9 @@ theorem append_bank : {first last : List (CenteredEdge (Fibre.frameCurve frame) 
 
 /-- Every selected actual source-cell list preserves the exact original left/right append order.
 
-The proof follows the same retained centered chain and source-product tail.
-It establishes literal list equality for all six selectors without selecting
-new source models, replacing caches or supplying an aggregate estimate.
+The stored-cell reader and its append law identify the six selectors on
+both retained centered chains. No source model or cache is replaced, and
+the conclusion is literal list equality.
 -/
 theorem append_cells : {first last : List (CenteredEdge (Fibre.frameCurve frame) basis)} →
     (firstCover : CoveredParents count first) → (lastCover : CoveredParents count last) →
@@ -88,45 +78,17 @@ theorem append_cells : {first last : List (CenteredEdge (Fibre.frameCurve frame)
     (lastPrepared : PreparedParents lastCover floor targets) → {start middle finish : LiftedPoint 2} →
     (firstChain : CenteredPathChain first (start := start) (finish := middle)) →
     (lastChain : CenteredPathChain last (start := middle) (finish := finish)) → (channel : Fin 6) →
-    (sources (PreparedCoveredParentLists.CoveredParents.append firstCover lastCover)
+    (sources (CoveredParents.append firstCover lastCover)
       (append firstCover lastCover firstPrepared lastPrepared) (firstChain.append lastChain)).cells channel =
       (sources firstCover firstPrepared firstChain).cells channel ++
         (sources lastCover lastPrepared lastChain).cells channel
-  | [], _, .nil, lastCover, _, lastPrepared, _, _, _, .nil point, lastChain, channel => by
-      change (sources _ (lastPrepared.castCover
-        (PreparedCoveredParentLists.CoveredParents.append_nil lastCover).symm) lastChain).cells channel = _
-      rewrite [sources_castCover]
-      change (sources lastCover lastPrepared lastChain).cells channel =
-        (Path.nil (parameter := parameter) point).cells channel ++ _
-      rewrite [Path.cells_nil]
-      rfl
-  | _ :: _, _, .cons patch inside remaining, lastCover, firstPrepared, lastPrepared, _, _, _,
-      .cons _ firstChain, lastChain, channel => by
-      rcases firstPrepared with ⟨head, tail⟩
-      have source := sources_castCover
-        (covered := CoveredParents.cons patch inside
-          (PreparedCoveredParentLists.CoveredParents.append remaining lastCover))
-        (⟨head, append remaining lastCover tail lastPrepared⟩ :
-          PreparedParents (CoveredParents.cons patch inside
-            (PreparedCoveredParentLists.CoveredParents.append remaining lastCover)) floor targets)
-        (PreparedCoveredParentLists.CoveredParents.append_cons patch inside remaining lastCover).symm
-        (CenteredPathChain.cons _ (firstChain.append lastChain))
-      have joined := congrArg (fun retained => retained.cells channel) source
-      have headSource := congrArg (fun retained => retained.cells channel)
-        (sources_cons patch inside (PreparedCoveredParentLists.CoveredParents.append remaining lastCover)
-          head (append remaining lastCover tail lastPrepared) (firstChain.append lastChain))
-      have headCells := headSource.trans
-        (Path.cells_cons head.preparation.cell
-          (sources (PreparedCoveredParentLists.CoveredParents.append remaining lastCover)
-            (append remaining lastCover tail lastPrepared) (firstChain.append lastChain)) channel)
-      have following := append_cells remaining lastCover tail lastPrepared firstChain lastChain channel
-      have left := congrArg (List.cons (head.preparation.cell.models.cell channel)) following
-      have first := congrArg (fun retained => retained.cells channel)
-        (sources_cons patch inside remaining head tail firstChain)
-      have firstCells := first.trans
-        (Path.cells_cons head.preparation.cell (sources remaining tail firstChain) channel)
-      have right := congrArg (fun cells => cells ++ (sources lastCover lastPrepared lastChain).cells channel) firstCells
-      exact joined.trans (headCells.trans (left.trans right.symm))
+    := by
+  intro first last firstCover lastCover firstPrepared lastPrepared start middle finish firstChain lastChain channel
+  exact (cells_eq_sources channel _ _ (firstChain.append lastChain)).symm.trans
+    ((cells_append channel firstCover lastCover firstPrepared lastPrepared).trans
+      (congrArg₂ List.append
+        (cells_eq_sources channel firstCover firstPrepared firstChain)
+        (cells_eq_sources channel lastCover lastPrepared lastChain)))
 
 /-- Equal original bounded occurrences retain the same entire preparation cache.
 
@@ -202,7 +164,7 @@ theorem append_entry_right : {first last : List (CenteredEdge (Fibre.frameCurve 
         (PreparedCoveredParentLists.CoveredParents.append_cons patch inside remaining lastCover).symm
         (⟨first.length + index.val, small⟩ : Fin (first ++ last).length).succ
       exact (entry_congr
-        (PreparedCoveredParentLists.CoveredParents.append (CoveredParents.cons patch inside remaining) lastCover)
+        (CoveredParents.append (CoveredParents.cons patch inside remaining) lastCover)
         (append (CoveredParents.cons patch inside remaining) lastCover firstPrepared lastPrepared) indices).trans
           (retained.trans
             (append_entry_right remaining lastCover firstPrepared.2 lastPrepared index small))

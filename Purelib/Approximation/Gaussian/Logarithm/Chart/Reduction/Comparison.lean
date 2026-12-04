@@ -13,7 +13,7 @@ import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Division
 public import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -25,7 +25,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Process.Apart
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
@@ -35,10 +34,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction.Comparison
 
@@ -250,7 +249,7 @@ theorem reducedBridgeTarget_budget_lt (input : Basic.Named) (chart : Chart input
 @[expose] def synchronizedReducedOutputIndexForSource (input : Basic.Named)
     (chart : Chart input) (current requestedSource : Nat) : Nat :=
   Search.firstQuarterBelow 1 current
-    (Basic.quarterRadius
+    (quarterRadius
       (Synchronized.synchronizedReducedErrorScale input chart) requestedSource)
 
 /-- The computed wrapper output index is no earlier than the supplied current output index. -/
@@ -274,7 +273,7 @@ theorem synchronizedReduced_reachesRequestedSourceIndex (input : Basic.Named)
   let sourceIndex := synchronizedReducedSourceIndex
     input chart certificate outputIndex
   have sourceRadius :
-      Basic.quarterRadius
+      quarterRadius
           (Synchronized.synchronizedReducedErrorScale input chart) sourceIndex <
         Process.Sampling.refinementTarget outputIndex := by
     exact Process.Sampling.stateAt_accurate
@@ -282,19 +281,19 @@ theorem synchronizedReduced_reachesRequestedSourceIndex (input : Basic.Named)
         (show approximation.toProcess.State from (0 : Nat)) outputIndex
   have outputSmall :
       Process.Sampling.refinementTarget outputIndex <
-        Basic.quarterRadius
+        quarterRadius
           (Synchronized.synchronizedReducedErrorScale input chart) requestedSource := by
     exact Search.firstQuarterBelow_accurate
       1 (by decide) current
-      (Basic.quarterRadius
+      (quarterRadius
         (Synchronized.synchronizedReducedErrorScale input chart) requestedSource)
-      (Basic.quarterRadius_pos
+      (quarterRadius_pos
         (Synchronized.synchronizedReducedErrorScale_pos input chart certificate)
         requestedSource)
   have sourceSmall :
-      Basic.quarterRadius
+      quarterRadius
           (Synchronized.synchronizedReducedErrorScale input chart) sourceIndex <
-        Basic.quarterRadius
+        quarterRadius
           (Synchronized.synchronizedReducedErrorScale input chart) requestedSource :=
     sourceRadius.trans outputSmall
   by_contra notReached

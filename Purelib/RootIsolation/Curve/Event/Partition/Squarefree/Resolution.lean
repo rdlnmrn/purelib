@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Contraction
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -15,7 +15,6 @@ import Purelib.RootIsolation.Curve.Event.Partition.Subdivision
 import Purelib.RootIsolation.Sturm.Count.Basic
 public import Purelib.RootIsolation.Sturm.Orientation.Basic
 import Purelib.Data.Rat.Interval.Width
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
@@ -117,7 +116,7 @@ procedure. -/
     (event : RationalPolynomial) (squarefree :
       SquarefreeCertificate event)
     (curve : Curve.RationalCurve) (box : Box) (root : Cell) : Nat :=
-  Approximation.Rational.Contraction.geometricDepth (Bounds.width root.interval)
+  Data.Rat.Geometric.Depth.geometricDepth (Bounds.width root.interval)
     (squarefreeLeafWidth event squarefree curve box root / 2)
 
 /-- Build the original safe-cut subdivision at the squarefree orientation depth.
@@ -158,7 +157,7 @@ theorem squarefreeSubdivision_leaf_width_lt
     simpa only [leafWidth] using
       squarefreeLeafWidth_pos event squarefree curve box root
   have geometric :=
-    Approximation.Rational.Contraction.geometricDepth_sufficient
+    Data.Rat.Geometric.Depth.geometricDepth_sufficient
       (width := (Bounds.width root.interval)) (epsilon := leafWidth / 2)
       (Bounds.width_nonneg root.interval)
       (Fraction.Order.Field.div_pos_direct leafWidthPositive

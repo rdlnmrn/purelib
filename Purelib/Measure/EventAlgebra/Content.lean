@@ -7,10 +7,8 @@ import Purelib.Measure.Content.Operations
 public import Purelib.Measure.Weighted.Consolidation
 import Purelib.Measure.Weighted.Transform
 import Purelib.Measure.Weighted.Basic
-import Purelib.Measure.EventAlgebra.Simple.Basic
 import Purelib.Measure.Weighted.Event
 public import Purelib.Measure.EventAlgebra.Basic
-import Purelib.Measure.Distribution.Mixture.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
@@ -103,20 +101,7 @@ end Purelib.Measure
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Atomic representation of finite event-algebra contents
-
-Finite content is already arithmetic data: a displayed list of nonnegative
-rational weights.  Relative to a finitely presented event algebra, pushing
-that table to complete truth signatures and consolidating equal signatures
-produces the unique displayed algebra atoms relevant to every coded event and
-simple observable.
-
-No abstract measure is postulated and no carrier powerset is enumerated.
--/
 
 namespace Purelib.Measure
 
@@ -232,7 +217,5 @@ theorem integral_eq_atomContent_integral {α : Type}
 end EventAlgebra
 
 end Purelib.Measure
-
-end
 
 end

@@ -44,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
@@ -189,7 +188,6 @@ theorem build_increments :
   · intro side
     dsimp only [Eq.ndrec]
     rw [SharedOccurrenceRuns.transport_apply]
-    dsimp only [id_eq]
     erw
       [SharedOccurrenceRuns.physical_side_cast
       (retained := retained) (inputs := inputs) (outer := outer)
@@ -209,7 +207,6 @@ theorem build_increments :
   · intro side
     dsimp only [Eq.ndrec]
     rw [SharedOccurrenceRuns.transport_apply]
-    dsimp only [id_eq]
     erw
       [SharedOccurrenceRuns.physical_side_cast
       (retained := retained) (inputs := inputs) (outer := outer)
@@ -229,7 +226,6 @@ theorem build_increments :
   · intro side
     dsimp only [Eq.ndrec]
     rw [SharedOccurrenceRuns.transport_apply]
-    dsimp only [id_eq]
     erw
       [SharedOccurrenceRuns.physical_side_cast
       (retained := retained) (inputs := inputs) (outer := outer)
@@ -249,7 +245,6 @@ theorem build_increments :
   · intro side
     dsimp only [Eq.ndrec]
     rw [SharedOccurrenceRuns.transport_apply]
-    dsimp only [id_eq]
     erw
       [SharedOccurrenceRuns.physical_side_cast
       (retained := retained) (inputs := inputs) (outer := outer)

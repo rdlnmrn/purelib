@@ -30,7 +30,7 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRo
 namespace Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents
 
 open Purelib
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
@@ -265,13 +265,13 @@ theorem totalWeightedAllowance_eq : {parents : List (CenteredEdge curve basis)} 
     (PathModel.mk (cells covered work models)).totalWeightedAllowance = movementSum parents * quarterRadius 1 stage
   | [], .nil, _, _ => by change (0 : Rational) = 0 * _; ring1
   | parent :: remaining, .cons patch inside covered, work, models => by
-      change models.1.2.val.pullback.model.weightedAllowance +
-        (PathModel.mk (cells covered work.2 models.2)).totalWeightedAllowance = _
-      rewrite [models.1.2.val.weightedAllowance_eq]
-      change Norm.Basic.normSq work.1.1.val.displacement * quarterRadius 1 stage +
-        (PathModel.mk (cells covered work.2 models.2)).totalWeightedAllowance = _
-      rewrite [movement patch inside work,
-        totalWeightedAllowance_eq covered work.2 models.2, movementSum]
+      have allowance := models.1.2.val.weightedAllowance_eq
+      change (cell work models).weightedAllowance =
+        Norm.Basic.normSq work.1.1.val.displacement * quarterRadius 1 stage at allowance
+      rewrite [movement patch inside work] at allowance
+      change (PathModel.mk (cell work models :: cells covered work.tail models.tail)).totalWeightedAllowance = _
+      rewrite [PathModel.totalWeightedAllowance_cons, allowance,
+        totalWeightedAllowance_eq covered work.tail models.tail, movementSum]
       ring1
 
 /-- The exact original count-weighted allowance is G times the stage allocation, where G is original movementMass. -/
@@ -381,12 +381,13 @@ private theorem errors_sum {earlier later : Nat} : {parents : List (CenteredEdge
         (PathModel.mk (cells covered work first)).integralSample
   | [], .nil => fun _ _ _ => by change (0 : Canonical) = 0 - 0; ring1
   | _ :: _, .cons _ _ covered => fun work first last => by
-      let firstHead := first.1.2.val.pullback.model.integralSample
-      let lastHead := last.1.2.val.pullback.model.integralSample
+      let firstHead := (cell work first).integralSample
+      let lastHead := (cell work last).integralSample
       have tail := errors_sum covered work.2 first.2 last.2
       change (lastHead - firstHead) + gaussianSum (errors covered work.2 first.2 last.2) =
-        (lastHead + (PathModel.mk (cells covered work.2 last.2)).integralSample) -
-          (firstHead + (PathModel.mk (cells covered work.2 first.2)).integralSample)
+        (PathModel.mk (cell work last :: cells covered work.2 last.2)).integralSample -
+          (PathModel.mk (cell work first :: cells covered work.2 first.2)).integralSample
+      rewrite [PathModel.integralSample_cons, PathModel.integralSample_cons]
       exact (congrArg (fun value : Canonical => (lastHead - firstHead) + value) tail).trans (by ring1)
 
 /-- Every actual local model payment is summed on the original movement spine. -/

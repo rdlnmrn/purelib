@@ -1,7 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
@@ -33,7 +30,6 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootJoins
 import Init.ByCases
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder
@@ -41,7 +37,6 @@ import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -111,7 +106,7 @@ or odd ramified coordinate. -/
       sample).toApproximation.toNamed := by
   by_cases regular : HyperellipticReciprocal.originOrder curve = 0
   · simp only [chartPrimitive,
-      chartApproximation, if_pos regular]
+      chartApproximation, ite_eq_left regular]
     exact CoherentEvaluation.mul_agrees overlap.coordinate.prepared.denominator
       (Horner.polynomialEval sample.primitive.value (exact point))
       (.ofNamed overlap.coordinate.prepared.denominator.name) (.exact (sample.primitive.value.eval point))
@@ -119,7 +114,7 @@ or odd ramified coordinate. -/
       ((Horner.polynomialEval_exact sample.primitive.value point).trans
         (CoherentEvaluation.exact_agrees _))
   · simp only [chartPrimitive,
-      chartApproximation, if_neg regular]
+      chartApproximation, ite_eq_right regular]
     exact CoherentEvaluation.evaluate_agrees sample.primitive.value overlap.coordinate.prepared.denominator
       (.ofNamed overlap.coordinate.prepared.denominator.name) (CoherentEvaluation.named_agrees _)
 
@@ -175,13 +170,13 @@ theorem value_sample {stage : Nat} (reading :
   rewrite [reading.value_eq, reading.coordinate_eq]
   by_cases regular : HyperellipticReciprocal.originOrder curve = 0
   · dsimp only [chartApproximation]
-    repeat' rewrite [if_pos regular]
+    repeat' rewrite [ite_eq_left regular]
     rewrite [GeometricApproximation.mul_sample,
       GeometricApproximation.ofNamed_sample,
       GeometricApproximation.exact_sample]
     exact Eq.refl _
   · dsimp only [chartApproximation]
-    repeat' rewrite [if_neg regular]
+    repeat' rewrite [ite_eq_right regular]
     rewrite [Evaluation.evaluate_sample, GeometricApproximation.ofNamed_sample]
     exact Eq.refl _
 

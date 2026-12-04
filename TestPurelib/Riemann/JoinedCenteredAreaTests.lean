@@ -4,12 +4,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Path.JoinedTrace
 public import Purelib.Integration.Path.JoinedCenteredArea
 import Purelib.Data.Fin
-import Init.Data.Fin.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

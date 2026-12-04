@@ -8,7 +8,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
-import Purelib.Riemann.Topology.PreparedCycleSeedReplay
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -19,7 +18,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Sample
 public import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 @[expose] public section
@@ -37,6 +35,7 @@ open PreparedCycleModels (PreparedBoundaryDoublePath PreparedDoublePath Owner Bo
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (refinedState refinedTrackAnchor connectorAt connectorAt_withinAmbient)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts (ownerBoundaryPath ownerBoundaryPath_withinAmbient)
+open Purelib.RootIsolation.SquareRoot.Preparation.Bank
 open Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive (Task Selected)
 
 variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
@@ -148,16 +147,28 @@ theorem restore_eq (input : BoundaryInput curve)
     (right : Selected input.right input.diameter input.positive)
     (backward : Selected input.backward input.diameter input.positive)
     (left : Selected input.left input.diameter input.positive)
-    (forwardEq : forward = SquareRoot.Preparation.Bank.Adaptive.select input.forward input.diameter input.positive)
-    (rightEq : right = SquareRoot.Preparation.Bank.Adaptive.select input.right input.diameter input.positive)
-    (backwardEq : backward = SquareRoot.Preparation.Bank.Adaptive.select input.backward input.diameter input.positive)
-    (leftEq : left = SquareRoot.Preparation.Bank.Adaptive.select input.left input.diameter input.positive) :
+    (forwardEq : forward = Adaptive.select input.forward input.diameter input.positive)
+    (rightEq : right = Adaptive.select input.right input.diameter input.positive)
+    (backwardEq : backward = Adaptive.select input.backward input.diameter input.positive)
+    (leftEq : left = Adaptive.select input.left input.diameter input.positive) :
     input.restore forward right backward left = input.original := by
-  cases forwardEq
-  cases rightEq
-  cases backwardEq
-  cases leftEq
-  rfl
+  calc
+    input.restore forward right backward left =
+        input.restore
+          (Adaptive.select input.forward input.diameter input.positive)
+          (Adaptive.select input.right input.diameter input.positive)
+          backward left :=
+      congrArg₂ (fun forward right => input.restore forward right backward left) forwardEq rightEq
+    _ = input.restore
+        (Adaptive.select input.forward input.diameter input.positive)
+        (Adaptive.select input.right input.diameter input.positive)
+        (Adaptive.select input.backward input.diameter input.positive)
+        (Adaptive.select input.left input.diameter input.positive) :=
+      congrArg₂ (fun backward left => input.restore
+        (Adaptive.select input.forward input.diameter input.positive)
+        (Adaptive.select input.right input.diameter input.positive)
+        backward left) backwardEq leftEq
+    _ = input.original := by rfl
 
 open Purelib.Curves.Hyperelliptic.Branches in
 /-- Build four-part boundary input from original refined branch owners.
@@ -247,7 +258,7 @@ Requires exact equality of the supplied selections with the original adaptive se
 retained bank and depth. -/
 theorem restore_eq (input : BridgeInput curve) (selected : Selected input.tasks
   input.diameter input.positive)
-    (equal : selected = SquareRoot.Preparation.Bank.Adaptive.select input.tasks input.diameter input.positive) :
+    (equal : selected = Adaptive.select input.tasks input.diameter input.positive) :
     input.restore selected = input.original := by
   cases equal
   rfl

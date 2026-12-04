@@ -1,0 +1,541 @@
+diff --git a/ConLeche/Frontend/Olean/Files.lean b/ConLeche/Frontend/Olean/Files.lean
+index 3f70329248a39e7943cc4305a2f217bec5fa9ce6..0fd2caa5699547c0783bfe3ea0acf97f4e61bc4c 100644
+--- a/ConLeche/Frontend/Olean/Files.lean
++++ b/ConLeche/Frontend/Olean/Files.lean
+@@ -246,7 +246,7 @@ fold's stop) once the walk to the imports array is inside them. -/
+ def hdrStep (path : String) (acc c : ByteArray) :
+     Except (Except CheckError (Option (Array ImportRec))) ByteArray :=
+   let acc := acc ++ c
+-  match hdrWalk acc dataStart with
++  match hdrWalk acc (objectStart acc) with
+   | .short => .ok acc
+   | _ => .error ((Part.ofBytes path acc).map fun _ => importsPre acc)
+ 
+diff --git a/ConLeche/Frontend/Olean/Header.lean b/ConLeche/Frontend/Olean/Header.lean
+index bc2ecb6c8ff7f6c7aec8d86e8ce1d1f24bceab7e..7e1a0f1661f7ac48f8d33da4cf7d4109d6daf7c4 100644
+--- a/ConLeche/Frontend/Olean/Header.lean
++++ b/ConLeche/Frontend/Olean/Header.lean
+@@ -76,7 +76,7 @@ def importsIn (r : Region) (c : Nat) : Option (Array ImportRec) := do
+ to the imports array, and the array decoded in the region of the bytes
+ up to its end (the base address from the header). -/
+ def importsPre (b : ByteArray) : Option (Array ImportRec) :=
+-  match hdrWalk b dataStart with
++  match hdrWalk b (objectStart b) with
+   | .found c e =>
+     let pre := b.extract 0 e
+     importsIn (Region.single ⟨rdU64 pre 80, pre⟩) c
+diff --git a/ConLeche/Frontend/Olean/Region.lean b/ConLeche/Frontend/Olean/Region.lean
+index b44baab7e049669b9ef1a09d8a1c90f071071909..446d833d53ddb2775ec55e3249156369cf4e1a41 100644
+--- a/ConLeche/Frontend/Olean/Region.lean
++++ b/ConLeche/Frontend/Olean/Region.lean
+@@ -29,15 +29,16 @@ own values, then its own `Declaration` records, which the fold checks
+ like any other — the main theorem `ConLeche.model_exists` is stated for
+ every record array, so it holds whatever the files contain.
+ 
+-The layout this file reads (format version 2, `olean_header` in
+-`src/library/module.cpp`):
++The layouts this file reads (format versions 2 and 4, see the Lean runtime's
++compacted-region reader):
+ 
+-* bytes `0..5` the marker `olean`, byte `5` the format version (`2`),
++* bytes `0..5` the marker `olean`, byte `5` the format version (`2` or `4`),
+   byte `6` the flags (bit 0: bignums in GMP layout), bytes `7..40` the
+   Lean version string, `40..80` the build githash, `80..88` the
+   base address — all little-endian;
+-* bytes `88..96` the root pointer (`object_compactor::operator()`
+-  reserves the root slot first), then the objects;
++* format 2 stores the root pointer at `88..96`, followed by the objects;
++* format 4 stores the object data length at `88..96` and the root at `96..104`.
++  The length includes the root slot. Relocation tables follow the objects;
+ * an object is the 8-byte header `lean_object` (`m_rc : int32`,
+   `m_cs_sz : uint16`, `m_other : uint8`, `m_tag : uint8`) followed by
+   its payload; a constructor object (tag at most 243) has `m_other`
+@@ -93,6 +94,26 @@ root slot. -/
+ def headerSize : Nat := 88
+ def dataStart : Nat := 96
+ 
++/-- Format 4 adds its data length before the root pointer. -/
++@[inline] def firstObject (format4 : Bool) : Nat :=
++  if format4 then 104 else dataStart
++
++@[inline] def objectStart (b : @& ByteArray) : Nat := firstObject (rdU8 b 5 == 4)
++
++/-- The object payload ends before any relocation tables. A partial header read
++can contain only a prefix of that payload. -/
++@[inline] def objectLimit (b : @& ByteArray) : Nat :=
++  if rdU8 b 5 == 4 then min b.size (96 + (rdU64 b 88).toNat) else b.size
++
++@[simp] theorem objectLimit_le (b : ByteArray) : objectLimit b ≤ b.size := by
++  unfold objectLimit
++  split
++  · exact Nat.min_le_left _ _
++  · exact Nat.le_refl _
++
++theorem firstObject_ge (format4 : Bool) : dataStart ≤ firstObject format4 := by
++  cases format4 <;> decide
++
+ /-- **The header, validated.**  A truncated file, a wrong marker or a
+ size that is not a whole number of words is malformed input
+ (`.internal`, exit 3); a well-formed header of another format version
+@@ -101,14 +122,14 @@ is an `.olean`, of a kind this reader does not read.  The toolchain the
+ header names (bytes `7..80`) is not looked at: the format version is
+ what says how a file is laid out. -/
+ def Part.ofBytes (path : String) (b : ByteArray) : Except CheckError Part := do
+-  unless b.size ≥ dataStart do
+-    throw (.internal s!"{path}: truncated: {b.size} bytes, an .olean header is {dataStart}")
++  unless objectStart b ≤ b.size do
++    throw (.internal s!"{path}: truncated: {b.size} bytes, an .olean header is {objectStart b}")
+   unless b.extract 0 5 == "olean".toUTF8 do
+     throw (.internal s!"{path}: not an .olean file: the first bytes are \
+       {Display.str (String.fromUTF8? (b.extract 0 5) |>.getD "?")}, expected `olean`")
+   let ver := rdU8 b 5
+-  unless ver == 2 do
+-    throw (.notImplemented s!"{path}: .olean format version {ver} (this reader reads version 2)")
++  unless ver == 2 || ver == 4 do
++    throw (.notImplemented s!"{path}: unsupported .olean format version {ver}")
+   unless rdU8 b 6 &&& 1 == 1 do
+     throw (.notImplemented s!"{path}: .olean with non-GMP bignums")
+   unless b.size % 8 == 0 do
+@@ -119,16 +140,22 @@ def Part.ofBytes (path : String) (b : ByteArray) : Except CheckError Part := do
+   pure ⟨base, b⟩
+ 
+ /-- The address of a file's `ModuleData` (the slot after the header). -/
+-def Part.moduleDataAddr (p : @& Part) : UInt64 := rdU64 p.bytes headerSize
++def Part.moduleDataAddr (p : @& Part) : UInt64 := rdU64 p.bytes (objectStart p.bytes - 8)
+ 
+ /-! ## The region -/
+ 
+ /-- One file inside the region: the address its byte `0` stands for,
+-the location of its byte `0` in the region, its size. -/
++the location of its byte `0` in the region, the extent available for objects,
++and whether it uses the format-4 header. -/
+ structure Seg where
+   base : UInt64
+   off : Nat
+   size : Nat
++  format4 : Bool
++
++/-- The segment bounds read once from an input part. -/
++abbrev Part.segment (p : Part) (offset : Nat) : Seg :=
++  ⟨p.base, offset, objectLimit p.bytes, rdU8 p.bytes 5 == 4⟩
+ 
+ /-- **The address space of one module**: its files laid end to end in
+ `bytes`, in the order they were written, and where each one is. -/
+@@ -137,7 +164,7 @@ structure Region where
+   segs : Array Seg
+ 
+ /-- The region of one file. -/
+-def Region.single (p : Part) : Region := ⟨p.bytes, #[⟨p.base, 0, p.bytes.size⟩]⟩
++def Region.single (p : Part) : Region := ⟨p.bytes, #[p.segment 0]⟩
+ 
+ /-- The files do not overlap, in increasing address order. -/
+ def partsOrdered : List Part → Bool
+@@ -152,7 +179,7 @@ def Region.ofParts (ps : Array Part) : Except CheckError Region := do
+   if h : ps.size = 1 then return Region.single ps[0]
+   let total := ps.foldl (fun n p => n + p.bytes.size) 0
+   let (bytes, segs) := ps.foldl (fun (b, ss) p =>
+-    (b ++ p.bytes, ss.push ⟨p.base, b.size, p.bytes.size⟩))
++    (b ++ p.bytes, ss.push (p.segment b.size)))
+     (ByteArray.emptyWithCapacity total, #[])
+   pure ⟨bytes, segs⟩
+ 
+@@ -173,7 +200,7 @@ def Region.locGo (r : @& Region) (a : UInt64) : Nat → Nat
+       let s := r.segs[i]
+       if s.base ≤ a && (a - s.base).toNat < s.size then
+         let o := (a - s.base).toNat
+-        if (s.off + o) % 8 == 0 && dataStart ≤ o && o + 8 ≤ s.size then s.off + o
++        if (s.off + o) % 8 == 0 && firstObject s.format4 ≤ o && o + 8 ≤ s.size then s.off + o
+         else 0
+       else r.locGo a i
+     else 0
+diff --git a/ConLeche/Frontend/Olean/Spec.lean b/ConLeche/Frontend/Olean/Spec.lean
+index c2760bbb9bca59a638b51acf0cbdd99c54a96b82..49679fa34aab1ec0db16e54c22001eed88bd3ede 100644
+--- a/ConLeche/Frontend/Olean/Spec.lean
++++ b/ConLeche/Frontend/Olean/Spec.lean
+@@ -423,9 +423,13 @@ structure ModSkel where
+   imports : List (ImportF UInt64)
+   consts : List Nat
+ 
++/-- Formats 2 and 4 share the five leading fields. Format 4 appends two tries. -/
++@[inline] def isModuleCtor (r : Region) (g : Nat) : Bool :=
++  r.isCtor g 0 (if rdU8 r.bytes 5 == 4 then 7 else 5)
++
+ def moduleSkel (r : Region) (root : UInt64) : Option ModSkel := do
+   let g ← r.loc root
+-  unless r.isCtor g 0 5 do none
++  unless isModuleCtor r g do none
+   let isModule ← r.bool g 0
+   let imps ← r.objArray g (r.fld g 0)
+   let imports ← imps.toList.mapM (importSkel r)
+@@ -470,7 +474,7 @@ def constNamesOk (r : Region) (root : UInt64) : Bool :=
+   match r.loc root with
+   | none => false
+   | some g =>
+-    if r.isCtor g 0 5 then
++    if isModuleCtor r g then
+       match r.objArray g (r.fld g 1), r.objArray g (r.fld g 2) with
+       | some ns, some cs =>
+         ns.size == cs.size &&
+diff --git a/ConLeche/Verify/Frontend/Olean/Files.lean b/ConLeche/Verify/Frontend/Olean/Files.lean
+index 4eca579351e9d38dd4a536eb3620dffb340f323f..b401eb066040c03504cc7d11cbb621255b82e3ff 100644
+--- a/ConLeche/Verify/Frontend/Olean/Files.lean
++++ b/ConLeche/Verify/Frontend/Olean/Files.lean
+@@ -187,22 +187,26 @@ theorem foldList_hdr_complete {path : String} {csz : Nat} {b : ByteArray} {ex :
+     rw [← hacc] at happ
+     have hk8 : (min (off + csz) b.size) % 8 = 0 := by omega
+     have hstep : hdrStep path acc (b.extract off (min (off + csz) b.size)) =
+-        (match hdrWalk (b.extract 0 (min (off + csz) b.size)) dataStart with
++        (match hdrWalk (b.extract 0 (min (off + csz) b.size))
++        (objectStart (b.extract 0 (min (off + csz) b.size))) with
+          | .short => .ok (b.extract 0 (min (off + csz) b.size))
+          | _ => .error ((Part.ofBytes path (b.extract 0 (min (off + csz) b.size))).map
+              fun _ => importsPre (b.extract 0 (min (off + csz) b.size)))) := by
+       simp only [hdrStep, happ]
+-      cases hdrWalk (b.extract 0 (min (off + csz) b.size)) dataStart <;> rfl
++      cases hdrWalk (b.extract 0 (min (off + csz) b.size))
++        (objectStart (b.extract 0 (min (off + csz) b.size))) <;> rfl
+     rw [hstep]
+-    by_cases hw : hdrWalk (b.extract 0 (min (off + csz) b.size)) dataStart = .short
++    by_cases hw : hdrWalk (b.extract 0 (min (off + csz) b.size))
++        (objectStart (b.extract 0 (min (off + csz) b.size))) = .short
+     · simp only [hw]
+       exact ih _ (by omega) hk8 rfl
+     · have hsz := hdrWalk_size hw
+       have hsz8 : (b.extract 0 (min (off + csz) b.size)).size % 8 = 0 := by
+         simp only [ByteArray.size_extract]
+         omega
+-      obtain ⟨ex', hx'⟩ := Part.ofBytes_prefix hp (by unfold dataStart at *; omega) hsz8
+-      cases hwk : hdrWalk (b.extract 0 (min (off + csz) b.size)) dataStart with
++      obtain ⟨ex', hx'⟩ := Part.ofBytes_prefix hp (by omega) hsz8
++      cases hwk : hdrWalk (b.extract 0 (min (off + csz) b.size))
++        (objectStart (b.extract 0 (min (off + csz) b.size))) with
+       | short => exact absurd hwk hw
+       | found c e => simp only [hx', Except.map, importsPre_prefix hw hi]
+       | bad => simp only [hx', Except.map, importsPre_prefix hw hi]
+diff --git a/ConLeche/Verify/Frontend/Olean/Prefix.lean b/ConLeche/Verify/Frontend/Olean/Prefix.lean
+index 824251f2e2ad0154ef6bd41c019b8b86f4ccce9e..546eb787b93abf3cc0448f075161bd34947fdb72 100644
+--- a/ConLeche/Verify/Frontend/Olean/Prefix.lean
++++ b/ConLeche/Verify/Frontend/Olean/Prefix.lean
+@@ -105,7 +105,7 @@ theorem endGo_push {B B' : ByteArray} {S : Array Seg} {x : Seg} (g : Nat) :
+ theorem locGo_found {r : Region} {a : UInt64} :
+     ∀ k, r.locGo a k ≠ 0 → ∃ i, ∃ h : i < r.segs.size, i < k ∧ r.segs[i].hit a ∧
+       r.locGo a k = r.segs[i].off + (a - r.segs[i].base).toNat ∧
+-      (a - r.segs[i].base).toNat + 8 ≤ r.segs[i].size
++      (a - r.segs[i].base).toNat + 8 ≤ r.segs[i].size ∧ dataStart ≤ r.locGo a k
+   | 0, h => absurd rfl h
+   | k + 1, h => by
+     unfold Region.locGo at h ⊢
+@@ -120,7 +120,8 @@ theorem locGo_found {r : Region} {a : UInt64} :
+         · rename_i hc
+           simp only [hc, ite_true]
+           simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hb hc
+-          exact ⟨k, hk, by omega, ⟨hb.1, hb.2⟩, rfl, hc.2⟩
++          have hs := firstObject_ge r.segs[k].format4
++          exact ⟨k, hk, by omega, ⟨hb.1, hb.2⟩, rfl, hc.2, by omega⟩
+         · exact absurd rfl h
+       · rename_i hb
+         simp only [hb]
+@@ -187,7 +188,7 @@ theorem endGo_le {r : Region} {n : Nat} (hs : ∀ i (hi : i < r.segs.size), r.se
+ theorem Region.Sub.append {B x : ByteArray} {S : Array Seg} {b : UInt64}
+     (hd : SegsDisj S) (hend : ∀ i (hi : i < S.size), S[i].off + S[i].size ≤ B.size)
+     (hbase : ∀ i (hi : i < S.size), S[i].base.toNat + S[i].size ≤ b.toNat) :
+-    Region.Sub ⟨B, S⟩ ⟨B ++ x, S.push ⟨b, B.size, x.size⟩⟩ B.size where
++    Region.Sub ⟨B, S⟩ ⟨B ++ x, S.push (Part.segment ⟨b, x⟩ B.size)⟩ B.size where
+   u8 i h := rdU8_append h
+   u64 i h := rdU64_append h
+   extract a c h := extract_append h
+@@ -200,9 +201,9 @@ theorem Region.Sub.append {B x : ByteArray} {S : Array Seg} {b : UInt64}
+     show Region.locGo _ v (S.push _).size = c
+     rw [Array.size_push]
+     unfold Region.locGo
+-    have hk : S.size < (S.push ⟨b, B.size, x.size⟩).size := by simp
++    have hk : S.size < (S.push (Part.segment ⟨b, x⟩ B.size)).size := by simp
+     simp only [hk, dite_true, Array.getElem_push_eq]
+-    have hn : ¬ (decide (b ≤ v) && decide ((v - b).toNat < x.size)) = true := by
++    have hn : ¬ (decide (b ≤ v) && decide ((v - b).toNat < objectLimit x)) = true := by
+       simp only [Bool.and_eq_true, decide_eq_true_eq]
+       rintro ⟨h3, -⟩
+       have : b.toNat ≤ v.toNat := h3
+@@ -215,7 +216,7 @@ theorem Region.Sub.append {B x : ByteArray} {S : Array Seg} {b : UInt64}
+     change Region.locGo _ v (S.push _).size = c at h1
+     rw [Array.size_push] at h1
+     unfold Region.locGo at h1
+-    have hk : S.size < (S.push ⟨b, B.size, x.size⟩).size := by simp
++    have hk : S.size < (S.push (Part.segment ⟨b, x⟩ B.size)).size := by simp
+     simp only [hk, dite_true, Array.getElem_push_eq] at h1
+     split at h1
+     · split at h1
+@@ -225,7 +226,7 @@ theorem Region.Sub.append {B x : ByteArray} {S : Array Seg} {b : UInt64}
+       exact loc_of h1 h0 hs
+   good v c h := by
+     obtain ⟨h1, h0, -⟩ := loc_some h
+-    obtain ⟨i, hi, -, -, h2, h3⟩ := locGo_found (r := ⟨B, S⟩) S.size (by rw [h1]; exact h0)
++    obtain ⟨i, hi, -, -, h2, h3, -⟩ := locGo_found (r := ⟨B, S⟩) S.size (by rw [h1]; exact h0)
+     have hi' : i < S.size := hi
+     have h2' : c = S[i].off + (v - S[i].base).toNat := h1.symm.trans h2
+     have h3' : (v - S[i].base).toNat + 8 ≤ S[i].size := h3
+@@ -239,9 +240,9 @@ theorem Region.Sub.append {B x : ByteArray} {S : Array Seg} {b : UInt64}
+     rw [Array.size_push]
+     generalize hrhs : Region.endGo ⟨B, S⟩ g S.size = e
+     unfold Region.endGo
+-    have hk : S.size < (S.push ⟨b, B.size, x.size⟩).size := by simp
++    have hk : S.size < (S.push (Part.segment ⟨b, x⟩ B.size)).size := by simp
+     simp only [hk, dite_true, Array.getElem_push_eq]
+-    have hn : ¬ (decide (B.size ≤ g) && decide (g < B.size + x.size)) = true := by
++    have hn : ¬ (decide (B.size ≤ g) && decide (g < B.size + objectLimit x)) = true := by
+       simp only [Bool.and_eq_true, decide_eq_true_eq]
+       omega
+     simp only [hn]
+@@ -1055,6 +1056,19 @@ theorem constNamesGo_sub (hs : Region.Sub P r n) :
+       simp only [hs.loc_ok hok, hs.nameP_sub hok, IH]
+     · rfl
+ 
++theorem isModuleCtor_sub (hs : Region.Sub P r n) {a : UInt64} {g : Nat}
++    (hl : P.loc a = some g) : isModuleCtor r g = isModuleCtor P g := by
++  obtain ⟨hLoc, hNonzero, _⟩ := loc_some hl
++  obtain ⟨_, _, _, _, _, _, hStart⟩ := locGo_found (r := P) (a := a) P.segs.size
++    (by simpa only [hLoc] using hNonzero)
++  have hEnd := hs.lt (hs.good a g hl)
++  have hHeader : 5 < n := by
++    rw [hLoc] at hStart
++    unfold dataStart at hStart
++    omega
++  unfold isModuleCtor
++  rw [hs.u8 5 hHeader, hs.isCtor (hs.good a g hl)]
++
+ theorem constNamesOk_sub (hs : Region.Sub P r n) {a : UInt64} {g : Nat} (hl : P.loc a = some g) :
+     constNamesOk r a = constNamesOk P a := by
+   unfold constNamesOk
+@@ -1062,10 +1076,11 @@ theorem constNamesOk_sub (hs : Region.Sub P r n) {a : UInt64} {g : Nat} (hl : P.
+   have hg := hs.good a g hl
+   have hgn : g ≤ n := by have := hs.lt hg; omega
+   dsimp only
+-  rw [hs.isCtor hg]
++  rw [hs.isModuleCtor_sub hl]
+   split
+   · rename_i hC
+     obtain ⟨-, hN, hF⟩ := isCtor_parts hC
++    have hFields : 5 ≤ P.nobjs g := by rw [hN]; split <;> decide
+     rw [hs.fld hg hF (by omega), hs.fld hg hF (by omega), hs.objArray_sub hgn, hs.objArray_sub hgn]
+     split
+     · rename_i ns cs h1 h2
+@@ -1091,10 +1106,11 @@ theorem moduleSkel_sub (hs : Region.Sub P r n) {a : UInt64} {g : Nat} (hl : P.lo
+   obtain rfl : g = g' := Option.some.inj (hl.symm.trans hg')
+   have hg := hs.good a g hl
+   have hgn : g ≤ n := by have := hs.lt hg; omega
+-  simp only [hs.isCtor hg]
++  simp only [hs.isModuleCtor_sub hl]
+   split
+   · rename_i hC
+     obtain ⟨-, hN, hF⟩ := isCtor_parts hC
++    have hFields : 5 ≤ P.nobjs g := by rw [hN]; split <;> decide
+     refine bind_congr' (hs.bool hg 0) fun _ _ => ?_
+     refine bind_congr' (by rw [hs.fld hg hF (by omega), hs.objArray_sub hgn]) fun imps hi => ?_
+     refine bind_congr' (listMapM_congr _ fun i hm =>
+@@ -1150,7 +1166,7 @@ theorem emptyCap_size (t : Nat) : (ByteArray.emptyWithCapacity t).size = 0 := by
+   rfl
+ 
+ theorem ofParts_two {a b : Part} {r : Region} (h : Region.ofParts #[a, b] = .ok r) :
+-    r = ⟨a.bytes ++ b.bytes, #[⟨a.base, 0, a.bytes.size⟩, ⟨b.base, a.bytes.size, b.bytes.size⟩]⟩ ∧
++    r = ⟨a.bytes ++ b.bytes, #[a.segment 0, b.segment a.bytes.size]⟩ ∧
+       a.base.toNat + a.bytes.size ≤ b.base.toNat := by
+   by_cases ho : a.base.toNat + a.bytes.size ≤ b.base.toNat
+   · have hp : partsOrdered (#[a, b] : Array Part).toList = true := by
+@@ -1165,8 +1181,8 @@ theorem ofParts_two {a b : Part} {r : Region} (h : Region.ofParts #[a, b] = .ok
+     cases h
+ 
+ theorem ofParts_three {a b c : Part} {r : Region} (h : Region.ofParts #[a, b, c] = .ok r) :
+-    r = ⟨(a.bytes ++ b.bytes) ++ c.bytes, #[⟨a.base, 0, a.bytes.size⟩, ⟨b.base, a.bytes.size, b.bytes.size⟩,
+-        ⟨c.base, (a.bytes ++ b.bytes).size, c.bytes.size⟩]⟩ ∧
++    r = ⟨(a.bytes ++ b.bytes) ++ c.bytes, #[a.segment 0, b.segment a.bytes.size,
++        c.segment (a.bytes ++ b.bytes).size]⟩ ∧
+       a.base.toNat + a.bytes.size ≤ b.base.toNat ∧ b.base.toNat + b.bytes.size ≤ c.base.toNat := by
+   by_cases ho : a.base.toNat + a.bytes.size ≤ b.base.toNat ∧ b.base.toNat + b.bytes.size ≤ c.base.toNat
+   · have hp : partsOrdered (#[a, b, c] : Array Part).toList = true := by
+@@ -1184,9 +1200,9 @@ theorem ofParts_three {a b c : Part} {r : Region} (h : Region.ofParts #[a, b, c]
+ /-- **`M.olean` is the first bytes of itself and the server file.** -/
+ theorem Region.Sub.single_two (a b : Part) (ho : a.base.toNat + a.bytes.size ≤ b.base.toNat) :
+     Region.Sub (Region.single a)
+-      ⟨a.bytes ++ b.bytes, #[⟨a.base, 0, a.bytes.size⟩, ⟨b.base, a.bytes.size, b.bytes.size⟩]⟩
++      ⟨a.bytes ++ b.bytes, #[a.segment 0, b.segment a.bytes.size]⟩
+       a.bytes.size := by
+-  refine Region.Sub.append (B := a.bytes) (x := b.bytes) (S := #[⟨a.base, 0, a.bytes.size⟩]) (b := b.base)
++  refine Region.Sub.append (B := a.bytes) (x := b.bytes) (S := #[a.segment 0]) (b := b.base)
+     ?_ ?_ ?_
+   · intro i j hi hj hij
+     simp at hi hj
+@@ -1194,37 +1210,40 @@ theorem Region.Sub.single_two (a b : Part) (ho : a.base.toNat + a.bytes.size ≤
+   · intro i hi
+     simp at hi
+     subst hi
+-    simp
++    simp [Part.segment]
+   · intro i hi
+     simp at hi
+     subst hi
+-    simpa using ho
++    simpa [Part.segment] using Nat.le_trans (Nat.add_le_add_left (objectLimit_le a.bytes) _) ho
+ 
+ /-- **Those two are the first bytes of the three.** -/
+ theorem Region.Sub.two_three (a b c : Part) (h1 : a.base.toNat + a.bytes.size ≤ b.base.toNat)
+     (h2 : b.base.toNat + b.bytes.size ≤ c.base.toNat) :
+     Region.Sub
+-      ⟨a.bytes ++ b.bytes, #[⟨a.base, 0, a.bytes.size⟩, ⟨b.base, a.bytes.size, b.bytes.size⟩]⟩
+-      ⟨(a.bytes ++ b.bytes) ++ c.bytes, #[⟨a.base, 0, a.bytes.size⟩, ⟨b.base, a.bytes.size, b.bytes.size⟩,
+-        ⟨c.base, (a.bytes ++ b.bytes).size, c.bytes.size⟩]⟩
++      ⟨a.bytes ++ b.bytes, #[a.segment 0, b.segment a.bytes.size]⟩
++      ⟨(a.bytes ++ b.bytes) ++ c.bytes, #[a.segment 0, b.segment a.bytes.size,
++        c.segment (a.bytes ++ b.bytes).size]⟩
+       (a.bytes ++ b.bytes).size := by
+   refine Region.Sub.append (B := a.bytes ++ b.bytes) (x := c.bytes)
+-    (S := #[⟨a.base, 0, a.bytes.size⟩, ⟨b.base, a.bytes.size, b.bytes.size⟩]) (b := c.base) ?_ ?_ ?_
++    (S := #[a.segment 0, b.segment a.bytes.size]) (b := c.base) ?_ ?_ ?_
+   · intro i j hi hj hij
+     simp at hi hj
+     obtain rfl : i = 0 := by omega
+     obtain rfl : j = 1 := by omega
+-    simp
++    simp [Part.segment]
+   · intro i hi
+     simp at hi
+     obtain rfl | rfl : i = 0 ∨ i = 1 := by omega
+-    · simp
+-    · simp
++    · have hLimit := objectLimit_le a.bytes
++      simp [Part.segment]
++      omega
++    · simp [Part.segment]
+   · intro i hi
+     simp at hi
+     obtain rfl | rfl : i = 0 ∨ i = 1 := by omega
+-    · simpa using (by omega : a.base.toNat + a.bytes.size ≤ c.base.toNat)
+-    · simpa using h2
++    · simpa [Part.segment] using Nat.le_trans (Nat.add_le_add_left (objectLimit_le a.bytes) _)
++        (by omega : a.base.toNat + a.bytes.size ≤ c.base.toNat)
++    · simpa [Part.segment] using Nat.le_trans (Nat.add_le_add_left (objectLimit_le b.bytes) _) h2
+ 
+ /-- A `ModuleData` at an address no file holds does not read. -/
+ theorem decodeAt_of_loc {r : Region} {a : UInt64} (h : r.loc a = none) : decodeAt r a = none := by
+diff --git a/ConLeche/Verify/Frontend/Olean/Reads.lean b/ConLeche/Verify/Frontend/Olean/Reads.lean
+index d75d0c528da137d53c9c66d29c3127ca4e366857..3e214c17f09d45f22bcbc27ea8c7c0fc7fdf63f0 100644
+--- a/ConLeche/Verify/Frontend/Olean/Reads.lean
++++ b/ConLeche/Verify/Frontend/Olean/Reads.lean
+@@ -607,6 +607,24 @@ theorem extract_extract_found {b : ByteArray} {k e : Nat} (he : e ≤ (b.extract
+   congr 1
+   omega
+ 
++/-- A walk that does not run off the bytes has seen an object's header. -/
++theorem hdrWalk_size {b : ByteArray} {g : Nat} (h : hdrWalk b g ≠ .short) : g + 16 ≤ b.size := by
++  rw [hdrWalk.eq_1] at h
++  by_cases hs : g + 16 ≤ b.size
++  · exact hs
++  · rw [dite_eq_right hs] at h
++    exact absurd rfl h
++
++theorem objectStart_extract {b : ByteArray} {k : Nat}
++    (h : 5 < (b.extract 0 k).size) : objectStart (b.extract 0 k) = objectStart b := by
++  simp only [objectStart, rdU8_extract h]
++
++theorem objectStart_walk {b : ByteArray} {k : Nat}
++    (h : hdrWalk (b.extract 0 k) (objectStart (b.extract 0 k)) ≠ .short) :
++    objectStart (b.extract 0 k) = objectStart b := by
++  have hs := hdrWalk_size h
++  exact objectStart_extract (by omega)
++
+ /-- **The imports of the header prefix are a function of the start of the
+ file**: where a prefix gives imports, the bytes give the same. -/
+ theorem importsPre_extract {b : ByteArray} {k : Nat} {x : Array ImportRec}
+@@ -614,6 +632,8 @@ theorem importsPre_extract {b : ByteArray} {k : Nat} {x : Array ImportRec}
+   unfold importsPre at h ⊢
+   split at h
+   · rename_i c e hw
++    have hs := objectStart_walk (b := b) (k := k) (by rw [hw]; intro h; cases h)
++    rw [hs] at hw
+     obtain ⟨hw', he⟩ := (hdrWalk_extract b k _).1 c e hw
+     rw [hw']
+     simpa only [extract_extract_found he] using h
+@@ -622,30 +642,24 @@ theorem importsPre_extract {b : ByteArray} {k : Nat} {x : Array ImportRec}
+ /-- **And conversely**: where the bytes give imports, so does every prefix
+ the walk does not run off. -/
+ theorem importsPre_prefix {b : ByteArray} {k : Nat} {x : Array ImportRec}
+-    (hw : hdrWalk (b.extract 0 k) dataStart ≠ .short) (h : importsPre b = some x) :
++    (hw : hdrWalk (b.extract 0 k) (objectStart (b.extract 0 k)) ≠ .short) (h : importsPre b = some x) :
+     importsPre (b.extract 0 k) = some x := by
+-  cases hwk : hdrWalk (b.extract 0 k) dataStart with
++  cases hwk : hdrWalk (b.extract 0 k) (objectStart (b.extract 0 k)) with
+   | found c e =>
+-    obtain ⟨hw', he⟩ := (hdrWalk_extract b k _).1 c e hwk
++    have eStart := objectStart_walk hw
++    obtain ⟨hw', he⟩ := (hdrWalk_extract b k _).1 c e (by simpa only [eStart] using hwk)
+     unfold importsPre at h ⊢
+     rw [hwk]
+     rw [hw'] at h
+     simpa only [extract_extract_found he] using h
+   | short => exact absurd hwk hw
+   | bad =>
+-    have := (hdrWalk_extract b k _).2 hwk
++    have eStart := objectStart_walk hw
++    have := (hdrWalk_extract b k (objectStart b)).2 (by simpa only [eStart] using hwk)
+     unfold importsPre at h
+     rw [this] at h
+     cases h
+ 
+-/-- A walk that does not run off the bytes has seen an object's header. -/
+-theorem hdrWalk_size {b : ByteArray} {g : Nat} (h : hdrWalk b g ≠ .short) : g + 16 ≤ b.size := by
+-  rw [hdrWalk.eq_1] at h
+-  by_cases hs : g + 16 ≤ b.size
+-  · exact hs
+-  · rw [dite_eq_right hs] at h
+-    exact absurd rfl h
+-
+ /-! ## The validation of a file's start -/
+ 
+ theorem Part.ofBytes_bytes {p : String} {b : ByteArray} {ex : Part}
+@@ -658,7 +672,8 @@ theorem Part.ofBytes_bytes {p : String} {b : ByteArray} {ex : Part}
+ /-- **What a file's validation checks.** -/
+ theorem Part.ofBytes_checks {p : String} {b : ByteArray} {ex : Part}
+     (h : Part.ofBytes p b = .ok ex) :
+-    dataStart ≤ b.size ∧ (b.extract 0 5 == "olean".toUTF8) = true ∧ (rdU8 b 5 == 2) = true ∧
++    objectStart b ≤ b.size ∧ (b.extract 0 5 == "olean".toUTF8) = true ∧
++      (rdU8 b 5 == 2 || rdU8 b 5 == 4) = true ∧
+       (rdU8 b 6 &&& 1 == 1) = true ∧ (b.size % 8 == 0) = true ∧
+       (rdU64 b 80 % 8 == 0 && decide ((rdU64 b 80).toNat + b.size < 2 ^ 64)) = true := by
+   unfold Part.ofBytes at h
+@@ -671,11 +686,11 @@ theorem Part.ofBytes_checks {p : String} {b : ByteArray} {ex : Part}
+ /-- **A file's validation holds of a prefix** of a whole number of words
+ holding the header. -/
+ theorem Part.ofBytes_prefix {p : String} {b : ByteArray} {ex : Part} {k : Nat}
+-    (h : Part.ofBytes p b = .ok ex) (hk : dataStart ≤ (b.extract 0 k).size)
++    (h : Part.ofBytes p b = .ok ex) (hk : objectStart (b.extract 0 k) ≤ (b.extract 0 k).size)
+     (h8 : (b.extract 0 k).size % 8 = 0) : ∃ ex', Part.ofBytes p (b.extract 0 k) = .ok ex' := by
+   obtain ⟨-, h1, h2, h3, -, h5⟩ := Part.ofBytes_checks h
+   have hsz : (b.extract 0 k).size ≤ b.size := by simp [ByteArray.size_extract]; omega
+-  have hd : (96 : Nat) ≤ (b.extract 0 k).size := hk
++  have hd : (96 : Nat) ≤ (b.extract 0 k).size := Nat.le_trans (firstObject_ge _) hk
+   have hm : (b.extract 0 k).extract 0 5 = b.extract 0 5 := extract_extract_found (by omega)
+   refine ⟨⟨rdU64 b 80, b.extract 0 k⟩, ?_⟩
+   unfold Part.ofBytes
+diff --git a/ConLeche/Kernel/NatOpPins.lean b/ConLeche/Kernel/NatOpPins.lean
+index 5da49eadbe50bcdc2fa72f8f4e3e4228c8af5faa..0f7890028d94193e1ef2c63f7705a0cd06dd2ac3 100644
+--- a/ConLeche/Kernel/NatOpPins.lean
++++ b/ConLeche/Kernel/NatOpPins.lean
+@@ -78,4 +78,5 @@ set_option maxHeartbeats 1000000
+   include_str "../../pins/leanprover-lean4-nightly-nightly-2026-11-16.json",
+   include_str "../../pins/leanprover-lean4-nightly-nightly-2026-09-10.json",
+   include_str "../../pins/leanprover-lean4-v4.34.0-rc2.json",
+-  include_str "../../pins/leanprover-lean4-v4.33.0.json"
++  include_str "../../pins/leanprover-lean4-v4.33.0.json",
++  include_str "../../pins/leanprover-lean4-v4.37.0-rc1.json"
+diff --git a/ConLeche/PinGen/Certs.lean b/ConLeche/PinGen/Certs.lean
+index a5f178bc51d49888a616e3051e798a9a72a46794..6d3eddb673f4947318ff9ee7bfa7b6746f11fd08 100644
+--- a/ConLeche/PinGen/Certs.lean
++++ b/ConLeche/PinGen/Certs.lean
+@@ -401,7 +401,7 @@ private theorem twoMul (v : Nat) : v + v = 2 * v :=
+ 
+ /-- `2 * (v / 2) + v % 2 = v` at prefix level. -/
+ private theorem divAddMod (v : Nat) : 2 * (v / 2) + v % 2 = v :=
+-  Nat.div_add_mod v 2
++  (Nat.add_comm _ _).trans (Nat.mod_add_div v 2)
+ 
+ theorem landRecCert : ∀ (x y : Nat),
+     Nat.ble (Nat.succ Nat.zero) x = Bool.true →

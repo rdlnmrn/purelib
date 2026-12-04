@@ -37,7 +37,7 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Rounding
 

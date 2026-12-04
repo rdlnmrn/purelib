@@ -469,23 +469,23 @@ private theorem initial_contract (algebra : Squarefree.Union firstPolynomial sec
       unfold Preparation.checkInitial Preparation.initialDecision referenceInitial
       dsimp only
       by_cases polynomialEq : secondPolynomial = firstPolynomial
-      · repeat' rewrite [dif_pos polynomialEq]
+      · repeat' rewrite [dite_eq_left polynomialEq]
         by_cases endpoints : secondAmbient.xLower = firstAmbient.xLower ∧
             secondAmbient.xUpper = firstAmbient.xUpper ∧ secondAmbient.yLower = firstAmbient.yLower ∧
             secondAmbient.yUpper = firstAmbient.yUpper
-        · repeat' rewrite [dif_pos endpoints]
+        · repeat' rewrite [dite_eq_left endpoints]
           by_cases degree : 2 ≤ firstPolynomial.natDegree
-          · repeat' rewrite [dif_pos degree]
+          · repeat' rewrite [dite_eq_left degree]
             by_cases inside : secondTrack.initial.box.StrictInterior firstTrack.initial.box
-            · repeat' rewrite [dif_pos inside]
+            · repeat' rewrite [dite_eq_left inside]
               rfl
-            · repeat' rewrite [dif_neg inside]
+            · repeat' rewrite [dite_eq_right inside]
               rfl
-          · repeat' rewrite [dif_neg degree]
+          · repeat' rewrite [dite_eq_right degree]
             rfl
-        · repeat' rewrite [dif_neg endpoints]
+        · repeat' rewrite [dite_eq_right endpoints]
           rfl
-      · repeat' rewrite [dif_neg polynomialEq]
+      · repeat' rewrite [dite_eq_right polynomialEq]
         rfl
 /-- The shared local guards preserve the complete original phase at an arbitrary unavailable branch.
 
@@ -502,13 +502,13 @@ private theorem local_contract (algebra : Squarefree.Union firstPolynomial secon
       unfold Preparation.checkLocal Preparation.localCofactor? FactorRegion.initialNesting? referenceLocal
       dsimp only
       by_cases separated : (first.stateAt firstStart).box.Separated (second.stateAt secondStart).box
-      · repeat' rewrite [dif_pos separated]
+      · repeat' rewrite [dite_eq_left separated]
         rfl
-      · repeat' rewrite [dif_neg separated]
+      · repeat' rewrite [dite_eq_right separated]
         by_cases same : algebra.polynomial = secondPolynomial
-        · repeat' rewrite [dif_pos same]
+        · repeat' rewrite [dite_eq_left same]
           by_cases degree : 2 ≤ secondPolynomial.natDegree
-          · repeat' rewrite [dif_pos degree]
+          · repeat' rewrite [dite_eq_left degree]
             cases inspected : FactorRegion.LocalCofactor.inspect algebra.result.qFactor
                 (Factorization.Identity.right_nonzero algebra.nonzero algebra.firstFactorization)
                 firstTrack.initial.box with
@@ -518,20 +518,20 @@ private theorem local_contract (algebra : Squarefree.Union firstPolynomial secon
                 dsimp only
                 let region := FactorRegion.ofRoot first algebra.polynomial algebra.result.qFactor
                   algebra.nonzero algebra.firstFactorization algebra.firstCoprime firstStart (some found)
-                letI := Rational.Box.refinesDecidable region.current.box secondTrack.initial.box
-                letI := Rational.Box.refinesDecidable secondTrack.initial.box region.current.box
+                let _ := Rational.Box.refinesDecidable region.current.box secondTrack.initial.box
+                let _ := Rational.Box.refinesDecidable secondTrack.initial.box region.current.box
                 by_cases forward : region.current.box.Refines secondTrack.initial.box
-                · repeat' rewrite [dif_pos forward]
+                · repeat' rewrite [dite_eq_left forward]
                   rfl
-                · repeat' rewrite [dif_neg forward]
+                · repeat' rewrite [dite_eq_right forward]
                   by_cases backward : secondTrack.initial.box.Refines region.current.box
-                  · repeat' rewrite [dif_pos backward]
+                  · repeat' rewrite [dite_eq_left backward]
                     rfl
-                  · repeat' rewrite [dif_neg backward]
+                  · repeat' rewrite [dite_eq_right backward]
                     rfl
-          · repeat' rewrite [dif_neg degree]
+          · repeat' rewrite [dite_eq_right degree]
             rfl
-        · repeat' rewrite [dif_neg same]
+        · repeat' rewrite [dite_eq_right same]
           rfl
 /-- The shared enclosing guards preserve the complete original phase at an arbitrary unavailable branch.
 
@@ -549,18 +549,18 @@ private theorem enclosing_contract (algebra : Squarefree.Union firstPolynomial s
   | true =>
       unfold Preparation.checkEnclosing Preparation.enclosingCofactor? referenceEnclosing
       dsimp only
-      repeat' rewrite [dif_pos (show true = true from rfl)]
+      repeat' rewrite [dite_eq_left (show true = true from rfl)]
       by_cases same : algebra.polynomial = secondPolynomial
-      · repeat' rewrite [dif_pos same]
+      · repeat' rewrite [dite_eq_left same]
         by_cases degree : 2 ≤ secondPolynomial.natDegree
-        · repeat' rewrite [dif_pos degree]
+        · repeat' rewrite [dite_eq_left degree]
           let hull := Rational.Box.Hull.hull firstTrack.initial.box secondTrack.initial.box
-          letI := Rational.Box.refinesDecidable hull secondAmbient
-          letI := Rational.Box.refinesDecidable hull firstAmbient
+          let _ := Rational.Box.refinesDecidable hull secondAmbient
+          let _ := Rational.Box.refinesDecidable hull firstAmbient
           by_cases withinSource : hull.Refines secondAmbient
-          · repeat' rewrite [dif_pos withinSource]
+          · repeat' rewrite [dite_eq_left withinSource]
             by_cases withinFactor : hull.Refines firstAmbient
-            · repeat' rewrite [dif_pos withinFactor]
+            · repeat' rewrite [dite_eq_left withinFactor]
               cases inspected : FactorRegion.LocalCofactor.inspect algebra.result.qFactor
                   (Factorization.Identity.right_nonzero algebra.nonzero algebra.firstFactorization)
                   hull with
@@ -571,17 +571,17 @@ private theorem enclosing_contract (algebra : Squarefree.Union firstPolynomial s
                   let container := Preparation.enclosingRegion (firstTrack := firstTrack) (secondTrack := secondTrack)
                     algebra same found withinSource withinFactor
                   by_cases one : Winding.Box.Basic.quadrupledBoxWinding secondPolynomial container.box = 4
-                  · repeat' rewrite [dif_pos one]
+                  · repeat' rewrite [dite_eq_left one]
                     rfl
-                  · repeat' rewrite [dif_neg one]
+                  · repeat' rewrite [dite_eq_right one]
                     rfl
-            · repeat' rewrite [dif_neg withinFactor]
+            · repeat' rewrite [dite_eq_right withinFactor]
               rfl
-          · repeat' rewrite [dif_neg withinSource]
+          · repeat' rewrite [dite_eq_right withinSource]
             rfl
-        · repeat' rewrite [dif_neg degree]
+        · repeat' rewrite [dite_eq_right degree]
           rfl
-      · repeat' rewrite [dif_neg same]
+      · repeat' rewrite [dite_eq_right same]
         rfl
 /-- Assemble the original ordered inspection phases around the same original union fallback.
 Both request bits and the same retained Euclidean union determine the full

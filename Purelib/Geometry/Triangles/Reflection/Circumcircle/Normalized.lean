@@ -4,7 +4,6 @@ public import Purelib.Geometry.Circles.Concyclic.Determinant
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 import Purelib.LinearAlgebra.Coordinates3.Matrix
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs

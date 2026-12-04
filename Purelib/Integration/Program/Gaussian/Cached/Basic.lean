@@ -2,7 +2,7 @@ module
 public import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Program.Gaussian.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Basic

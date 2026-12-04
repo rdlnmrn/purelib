@@ -3,7 +3,6 @@ module
 public import Purelib.Data.Sign.CauchyIndex.Endpoint
 public import Purelib.Data.Sign.ComplexProduct
 public import Purelib.Data.Sign.Stability
-import Purelib.Data.Sign.Sum
 import Purelib.Tactic.Ring
 import Purelib.Algebra.Ring.Int
 
@@ -45,6 +44,18 @@ The correction is the jump from the positive sign to the product of the product
 denominator sign and the two factor denominator signs. -/
 @[expose] public def productCorrection2 (H B D : Sign) : Nat :=
   Sign.jump positive (Sign.mul H (Sign.mul B D))
+
+/-- The integer correction reading is one minus its retained denominator-product sign.
+
+The jump from the positive sign has this reading for each of the three
+possible product signs; the original natural correction is retained. -/
+private theorem productCorrection2_value (H B D : Sign) :
+    (productCorrection2 H B D : Int) =
+      1 - Sign.value (Sign.mul H (Sign.mul B D)) := by
+  have reading (productSign : Sign) :
+      (Sign.jump positive productSign : Int) = 1 - Sign.value productSign := by
+    cases productSign <;> decide
+  exact reading (Sign.mul H (Sign.mul B D))
 
 /-- The one-sided Cauchy product identity with its two endpoint corrections.
 
@@ -123,8 +134,18 @@ private theorem correction_identity_imag_zero
     Sign.value (Sign.mul E H) =
       -(productCorrection2 zero B D : Int) +
         productCorrection2 H B D := by
-  revert BNonzero DNonzero HNonzero compatible
-  cases A <;> cases B <;> cases C <;> cases D <;> cases E <;> cases H <;> decide
+  have _ : H ≠ zero := HNonzero
+  have realSign := Sign.real_eq_neg_mul_of_imag_zero A B C D E BNonzero DNonzero compatible
+  calc
+    Sign.value (Sign.mul E H) = -Sign.value (Sign.mul H (Sign.mul B D)) := by
+      rewrite [realSign, Sign.value_mul (Sign.neg (Sign.mul B D)) H,
+        Sign.value_neg (Sign.mul B D), Sign.value_mul H (Sign.mul B D)]
+      ring1
+    _ = -(productCorrection2 zero B D : Int) + productCorrection2 H B D := by
+      rewrite [Sign.productCorrection2_value zero B D, Sign.productCorrection2_value H B D]
+      change -Sign.value (Sign.mul H (Sign.mul B D)) =
+        -(1 - (0 : Int)) + (1 - Sign.value (Sign.mul H (Sign.mul B D)))
+      ring1
 
 /-- The exhaustive one-sided product table.
 
@@ -173,10 +194,10 @@ public theorem localProductTable :
       have HH₁ := Sign.eq_of_stable_of_ne_zero HStable ADNonzero
       subst H₁
       unfold Sign.LocalProductIdentity Sign.leftEndpointIndex2
-      rewrite [if_neg D₀Zero, if_neg ADNonzero]
+      rewrite [ite_eq_right D₀Zero, ite_eq_right ADNonzero]
       have sumIdentity : Sign.value (Sign.mul A₀ B₁) + (0 : Int) =
           Sign.value (Sign.mul A₀ B₁) := by ring1
-      rewrite [if_pos (Eq.refl zero), sumIdentity]
+      rewrite [ite_eq_left (Eq.refl zero), sumIdentity]
       exact Sign.correction_identity_left_zero
         A₀ D₀ B₁ A₀Nonzero D₀Zero B₁Nonzero
   · have BB₁ := Sign.eq_of_stable_of_ne_zero BStable B₀Zero
@@ -195,10 +216,10 @@ public theorem localProductTable :
       have HH₁ := Sign.eq_of_stable_of_ne_zero HStable BCNonzero
       subst H₁
       unfold Sign.LocalProductIdentity Sign.leftEndpointIndex2
-      rewrite [if_neg B₀Zero, if_neg BCNonzero]
+      rewrite [ite_eq_right B₀Zero, ite_eq_right BCNonzero]
       have sumIdentity : (0 : Int) + Sign.value (Sign.mul C₀ D₁) =
           Sign.value (Sign.mul C₀ D₁) := by ring1
-      rewrite [if_pos (Eq.refl zero), sumIdentity]
+      rewrite [ite_eq_left (Eq.refl zero), sumIdentity]
       exact Sign.correction_identity_right_zero
         B₀ C₀ D₁ B₀Zero C₀Nonzero D₁Nonzero
     · have DD₁ := Sign.eq_of_stable_of_ne_zero DStable D₀Zero
@@ -210,7 +231,7 @@ public theorem localProductTable :
         have EE₁ := Sign.eq_of_stable_of_ne_zero EStable E₀Nonzero
         subst E₁
         unfold Sign.LocalProductIdentity Sign.leftEndpointIndex2
-        rewrite [if_neg B₀Zero, if_neg D₀Zero]
+        rewrite [ite_eq_right B₀Zero, ite_eq_right D₀Zero]
         have correctionIdentity : (0 : Int) + 0 -
             (productCorrection2 zero B₀ D₀ : Int) =
               -(productCorrection2 zero B₀ D₀ : Int) := by ring1
@@ -220,7 +241,7 @@ public theorem localProductTable :
       · have HH₁ := Sign.eq_of_stable_of_ne_zero HStable H₀Zero
         subst H₁
         unfold Sign.LocalProductIdentity Sign.leftEndpointIndex2
-        rewrite [if_neg B₀Zero, if_neg D₀Zero, if_neg H₀Zero]
+        rewrite [ite_eq_right B₀Zero, ite_eq_right D₀Zero, ite_eq_right H₀Zero]
         ring1
 
 /-- The two integer factor sign-products cancel for a compatible real-axis product.
@@ -388,7 +409,7 @@ public theorem localProductTable_of_target_pairs_nonzero :
             Sign.productCorrection2_product_zero,
             Sign.productCorrection2_product_zero]
           unfold Sign.leftEndpointIndex2
-          rewrite [if_neg B₀Zero, if_neg D₀Nonzero]
+          rewrite [ite_eq_right B₀Zero, ite_eq_right D₀Nonzero]
           ring1
       · exact Sign.localProductTable
           A₀ B₀ C₀ D₀ E₀ H₀ A₁ B₁ C₁ D₁ E₁ H₁

@@ -92,7 +92,7 @@ The original executable membership decision supplies the filter certificate. -/
 theorem FiniteOddFieldPresentation.mem_squareCarrierValues_iff (value : K) :
     value ∈ (FiniteOddFieldPresentation.squareCarrierValues presentation) ↔
       value ∈ presentation.squareValues := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.squareCarrierValues FiniteOddFieldPresentation.isSquare
   constructor
   · intro member
@@ -106,7 +106,7 @@ The complete carrier and certified square table make the finite test exhaustive.
 theorem FiniteOddFieldPresentation.mem_nonsquareValues_iff (value : K) :
     value ∈ (FiniteOddFieldPresentation.nonsquareValues presentation) ↔
       ∀ root : K, root ^ 2 ≠ value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nonsquareValues FiniteOddFieldPresentation.isSquare
   constructor
   · intro member root rootSquare
@@ -141,7 +141,7 @@ certificates identify its remaining members with their explicit square roots. -/
 theorem FiniteOddFieldPresentation.mem_nonzeroSquareValues_iff (value : K) :
     value ∈ (FiniteOddFieldPresentation.nonzeroSquareValues presentation) ↔
       value ≠ 0 ∧ Presentation.FiniteOddFieldPresentation.HasSquareRoot value := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nonzeroSquareValues
   constructor
   · intro member
@@ -177,7 +177,7 @@ The retained square table already has distinct occurrences, and removing zero
 preserves their original pairwise distinctness certificate. -/
 theorem FiniteOddFieldPresentation.nonzeroSquareValues_nodup :
     (FiniteOddFieldPresentation.nonzeroSquareValues presentation).Nodup := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   unfold FiniteOddFieldPresentation.nonzeroSquareValues
   exact Filter.pairwise_filter _ presentation.squareValuesNodup
 
@@ -310,7 +310,7 @@ theorem FiniteOddFieldPresentation.nonzeroSquareValues_length_odd_of_minus_one_n
     ∃ half : Nat,
       (FiniteOddFieldPresentation.nonzeroSquareValues presentation).length = half + half + 1 := open
         Purelib.Algebra.Field.Finite.Odd.SquareClasses in by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   let withoutOne := (FiniteOddFieldPresentation.nonzeroSquareValues presentation).filter
     fun value => value ≠ 1
   have oneNonzero : (1 : K) ≠ 0 := by
@@ -530,7 +530,7 @@ def FiniteOddFieldPresentation.classifyMinusOneCardinality :
       rw [carrierLength, squareLength, retainedQuarter, doubled]
       rw [show (4 : Nat) = 2 + 2 from rfl, Multiplication.right_distrib,
         Nat.succ_add]
-      repeat first | rw [Nat.add_succ] | rw [Nat.add_zero]
+      repeat first | rw [Nat.add_succ]
 
 /-- A displayed square root of negative one makes the carrier length congruent to one modulo four.
 

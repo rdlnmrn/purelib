@@ -5,7 +5,6 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.Geometry.Rational.Box.Bounds
 import Mathlib.Algebra.Ring.Defs

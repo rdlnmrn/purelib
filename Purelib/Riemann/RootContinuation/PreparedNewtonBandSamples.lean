@@ -7,7 +7,7 @@ import Purelib.Riemann.RootContinuation.NewtonBandBounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.RootContinuation.ScaledRootBounds
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -34,12 +34,11 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Mathlib.Order.Basic
-import Mathlib.Order.MinMax
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Integration.Polynomial.Gaussian
@@ -282,7 +281,7 @@ theorem dyadic_prepared_integral_bound (fixed : DifferentialProfile profile diff
     (boundary : ∀ child ∈ children, OnBoxBoundary sample.output.box (child.edge.point 0))
     (errors : ∀ child ∈ children, child.edge.modelErrorAllowance ≤ error)
     (accurate : error ≤ (profile.scale * sample.output.radius) ^ 2 / 4)
-    (movements : ∀ child ∈ children, child.edge.pointMovement ≤ Geometric.Basic.quarterRadius movement depth) :
+    (movements : ∀ child ∈ children, child.edge.pointMovement ≤ quarterRadius movement depth) :
     normSq (PathModel.mk (children.map CenteredEdge.model)).integralSample ≤
       preparedDensity sample fixed error * movement := by
   rw [← Norm.Basic.normSq_eq_canonical]
@@ -310,7 +309,7 @@ theorem dyadic_prepared_integral_rate (fixed : DifferentialProfile profile diffe
     (boundary : ∀ child ∈ children, OnBoxBoundary sample.output.box (child.edge.point 0))
     (errors : ∀ child ∈ children, child.edge.modelErrorAllowance ≤ error)
     (accurate : error ≤ (profile.scale * sample.output.radius) ^ 2 / 4)
-    (movements : ∀ child ∈ children, child.edge.pointMovement ≤ Geometric.Basic.quarterRadius movement depth) :
+    (movements : ∀ child ∈ children, child.edge.pointMovement ≤ quarterRadius movement depth) :
     normSq (PathModel.mk (children.map CenteredEdge.model)).integralSample ≤
       (2 * fixed.rate + 256) * sample.output.radius :=
   (dyadic_prepared_integral_bound sample fixed children depth count movement error
@@ -523,7 +522,7 @@ theorem PreparedBandRequest.bound {genus : Nat} {curve : HyperellipticCurve genu
     (movement : Fraction.Rational) (movementLe : movement ≤ 32 * request.sample.output.radius ^ 2)
     (boundary : ∀ child ∈ children, OnBoxBoundary request.sample.output.box (child.edge.point 0))
     (errors : ∀ child ∈ children, child.edge.modelErrorAllowance ≤ request.error)
-    (movements : ∀ child ∈ children, child.edge.pointMovement ≤ Geometric.Basic.quarterRadius movement depth) :
+    (movements : ∀ child ∈ children, child.edge.pointMovement ≤ quarterRadius movement depth) :
     normSq (PathModel.mk (children.map CenteredEdge.model)).integralSample ≤ target :=
   (Sample.dyadic_prepared_integral_rate request.sample fixed children depth count movement
     request.error

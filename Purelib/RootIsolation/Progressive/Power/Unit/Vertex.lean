@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.Data.Nat.Positive
 public import Purelib.Geometry.Gaussian.UnitCircle.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 public import Purelib.RootIsolation.Progressive.Power.Unit.Frame
 import Purelib.Geometry.Rational.Box.Sample

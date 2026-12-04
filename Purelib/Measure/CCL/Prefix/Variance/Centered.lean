@@ -12,12 +12,9 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 
 import Purelib.Approximation.CCL.Prefix.Sensitivity
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.Function.Rat.Distance
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.CCL.Prefix.Deviation.Enclosure
 import Purelib.Measure.CCL.Prefix.Enclosure
 import Purelib.Measure.CCL.Prefix.Stability

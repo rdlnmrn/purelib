@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 public import Purelib.Integration.Program.Gaussian.Basic
@@ -11,6 +11,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -22,7 +23,6 @@ comparison, model and sample bounds.
 
 namespace Purelib.Integration.Program.Gaussian.Compatible
 
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Integration.Polynomial.Gaussian.Path
@@ -45,12 +45,12 @@ structure CompatibleConstantRefinementProgram where
   /-- The retained error scale is nonnegative. -/ errorScale_nonneg : 0 <= errorScale
   /-- Every original model allowance obeys the retained geometric scale. -/ modelAllowance_le : forall index,
     (model index).aggregateAllowance <=
-      Geometric.Basic.quarterRadius errorScale index
+      quarterRadius errorScale index
   /-- Each exact original refinement's comparison allowance obeys the earlier-stage geometric scale. -/
     comparisonAllowance_le : forall {earlier later : Nat}
       (order : earlier <= later),
     (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.comparisonAllowance (refinements order)) <=
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- The retained common sample magnitude bound. -/ centerBound : Fraction.Rational
   /-- The retained center bound is nonnegative. -/ centerBound_nonneg : 0 <= centerBound
   /-- Every original model sample satisfies the retained center bound. -/ sample_bounded : forall index,
@@ -80,7 +80,7 @@ bounds are reused. -/
           order)) :=
         (CompatibleRefinement.PathModel.CompatibleConstantPathRefinement.integral_difference_le (program.refinements
           order))
-      _ <= Geometric.Basic.quarterRadius program.errorScale earlier :=
+      _ <= quarterRadius program.errorScale earlier :=
         program.comparisonAllowance_le order
   centerBound := program.centerBound
   centerBound_nonneg := program.centerBound_nonneg

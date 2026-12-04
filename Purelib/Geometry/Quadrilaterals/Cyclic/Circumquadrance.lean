@@ -14,8 +14,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 public import Purelib.Geometry.Circles.Conic.Basic
 import Purelib.Tactic.Ring
 
@@ -36,7 +35,7 @@ open Purelib.Geometry.Quadrilaterals.Cyclic.Circumquadrance.Polynomial
 open Purelib.Geometry.Trigonometry.Spread
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Theorem 111: quadrilateral circumquadrance

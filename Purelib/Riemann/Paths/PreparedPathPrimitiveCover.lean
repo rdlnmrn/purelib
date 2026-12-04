@@ -8,7 +8,7 @@ public import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -19,18 +19,15 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 
 import Purelib.RootIsolation.SquareRoot.Preparation.Terminal
-import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 public import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
-import Mathlib.Data.Nat.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -79,7 +76,7 @@ certificate. -/
     PreparedTraceBudget segment left right :=
   { budget with
     depth := depth
-    leafVariation := Geometric.Basic.quarterRadius budget.variation depth
+    leafVariation := quarterRadius budget.variation depth
     leafVariation_eq := rfl
     leafSmall := by
       have nonnegative : 0 ≤ budget.variation := by
@@ -99,14 +96,12 @@ open Purelib.Riemann.Paths.PreparedClearPathModels.PreparedPath (AllEdgesProper 
 
 open Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods (Bounds)
 open Purelib.Riemann.Meshes.UniformPrimitiveMesh (Mesh)
-open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents CoveredSegment)
 open _root_.Purelib.Riemann.Paths (PreparedTraceBudget)
 open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
 open Purelib.RootIsolation.SquareRoot.Preparation.Terminal (AcquiredDyadic)
 open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath TracedSegment)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
 
 set_option genInjectivity false in
 open Purelib.Approximation.Rational in
@@ -129,7 +124,7 @@ structure PrimitiveTraceBudget {polynomial :
   /-- The safe primitive mesh and trace have exactly the same depth. -/ depth_eq : trace.depth = mesh.depth
   /-- The primitive mesh proposed before using the certified safe fallback. -/ preferred : Mesh bounds
   /-- The preferred depth satisfies the retained trace movement budget. -/ preferred_movement :
-    Geometric.Basic.quarterRadius trace.variation preferred.depth ≤ trace.movementBudget
+    quarterRadius trace.variation preferred.depth ≤ trace.movementBudget
 
 constructive_injectivity PrimitiveTraceBudget
 
@@ -296,6 +291,12 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Riemann.Branches
 open Purelib.RootIsolation
 
+section
+
+-- Keep the common budget folded while assembling its dependent trace and cover.
+attribute [local irreducible] PrimitiveTraceBudget.build
+
+set_option cleanup.letToHave false in
 /-- Prepare one original clear segment and retain the supplied tail at its exact cached finish owner.
 
 The original common budget selects one dyadic preparation. Its retained
@@ -343,6 +344,8 @@ the supplied continuation receives that identical finish owner once.
     rfl
   exact ⟨traced, .cons budget.bounds mesh meshEq (rest.cover.castOwner firstTrace.finishOwner_eq)⟩
 
+end
+
 /-- Acquire a traced path with primitive covers along its original cleared segments.
 
 Each step tries the preferred mesh with a certified safe fallback, reuses the acquired requests and finish owner, and
@@ -354,6 +357,11 @@ transports the recursively retained tail cover along that exact owner equality. 
       ⟨TracedPath.build (.nil point) (.nil point) owner, .nil point owner⟩
   | _, _, .cons head tail, within, owner =>
       cons head tail within owner (fun inherited => build tail within.tail inherited)
+
+section
+
+-- Keep the same retained budget folded while checking the enclosure proof.
+attribute [local irreducible] PrimitiveTraceBudget.build
 
 /-- The original covered-segment constructor retains the supplied path-vertex enclosure in its actual trace.
 
@@ -379,6 +387,8 @@ theorem cons_inBox {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomi
   · intro value retained
     exact TracedSegment.ofPrepared_inBox _ _ _ _ _ _ _ enclosure inside.1 inside.2.start value retained
   · exact remaining acquired.val.finishOwner
+
+end
 
 /-- Every vertex produced by the actual covered-path constructor stays in a box containing its original path vertices.
 

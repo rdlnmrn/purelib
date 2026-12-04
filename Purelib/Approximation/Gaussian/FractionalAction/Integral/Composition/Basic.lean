@@ -1,11 +1,9 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 
 open Purelib

@@ -113,12 +113,8 @@ theorem constantPathIntegralSample_eq_reference_add_error :
       rw [Basic.zero_mul,
         Basic.add_zero]
   | cell :: cells, .cons head tail, reference => by
-      rw [Basic.PathModel.integralSample]
-      simp only [List.foldr_cons]
-      rw [Cell.Basic.CellModel.integralSample_constant
-        cell head.coefficient head.polynomial_eq]
-      change cell.displacement * head.coefficient +
-        (Basic.PathModel.mk cells).integralSample = _
+      rw [Basic.PathModel.integralSample_cons,
+        Cell.Basic.CellModel.integralSample_constant cell head.coefficient head.polynomial_eq]
       rw [constantPathIntegralSample_eq_reference_add_error tail
         reference]
       simp only [Basic.PathModel.displacementSum_cons,

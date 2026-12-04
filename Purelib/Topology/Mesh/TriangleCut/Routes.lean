@@ -4,7 +4,6 @@ public import Purelib.Topology.Mesh.TriangleCut
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 

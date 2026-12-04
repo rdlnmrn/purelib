@@ -12,9 +12,7 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 public import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.RootIsolation.SquareRoot.Replay.Eight.Configuration
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

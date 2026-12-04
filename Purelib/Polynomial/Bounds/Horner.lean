@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Rat

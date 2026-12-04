@@ -48,15 +48,6 @@ end Purelib.Data.List
 
 end
 
-/-!
-# Direct finite attachment erasure
-
-The upstream map/attachment proof currently reaches `Quot.sound` through a
-function-extensionality proof of `List.map_id`.  These equalities follow directly by
-structural recursion over the displayed list; no function extensionality or
-quotient reasoning is needed.
--/
-
 public section
 
 namespace Purelib.Data.List

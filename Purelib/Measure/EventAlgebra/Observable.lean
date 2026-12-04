@@ -1,9 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Measure.Content.AbsoluteContinuity.Basic
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
-import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.EventAlgebra.Basic
 public import Purelib.Measure.EventAlgebra.Simple.Basic
 public import Purelib.Measure.EventAlgebra.Content

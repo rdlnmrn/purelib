@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Clearance.Pair.Cover.Retained
 public import Purelib.Polynomial.Clearance.Pair.Cover.Leaves
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Polynomial.Dense.Gaussian.Components
 import Purelib.Algebra.Field.ExplicitField

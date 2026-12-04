@@ -3,7 +3,9 @@ module
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Algebra.FiniteSum.Fin.Rational
+import Purelib.Algebra.FiniteSum.Rational.Order
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Basic
@@ -11,6 +13,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -22,7 +25,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Readings.RectangularPrimitiveBoundary
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
@@ -34,6 +36,8 @@ import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual stationary root observations and retained primitive endpoint jumps
 
 The original selections derive three new handoff links between unchanged
@@ -48,8 +52,8 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 
 open Purelib
+open Purelib.Algebra.FiniteSum.Rational
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Rational.Budget
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
@@ -96,8 +100,12 @@ variable {upperParents : ParentCache forward differential parentSheet}
 
 namespace PrimitiveFragmentCell.RegularRequest.UpperEndpoint.CommonReadings
 
+variable {fragments : Nat} {scalarTarget : Rational}
+variable {scalar : Face.ScalarBudgets.BranchCellBank.DomainScalarBudget
+  retained.compared.domain differential fragments scalarTarget}
 variable {tolerance : Rational} {positive : 0 < tolerance}
-variable {prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents) tolerance positive}
+variable {prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents)
+  (scalar := scalar) tolerance positive}
 variable {lowerEq : lower = CoveredTracedPath.build retained.compared.acquired.inward.path
   retained.compared.acquired.inward.within
   (retained.compared.acquired.pointFrame.owners retained.compared.acquired.selected.index)}
@@ -352,7 +360,7 @@ identified with the unrelated root-expression observation jumps above.
     atPoint observed.shared.readings fragment.last} ×
   {value : Rational // value = Aggregate.countCoordinate retained.compared.split.count *
     (32 * Aggregate.countCoordinate retained.compared.split.count * prepared.budget.grid.globalBound +
-      2 * Algebra.FiniteSum.Rational.Squares.coordinateSum (retained.compared.split.pieces.map fun piece =>
+      2 * Squares.coordinateSum (retained.compared.split.pieces.map fun piece =>
         request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index))}
 
 end Retained
@@ -369,7 +377,7 @@ def build (observed : Readings (requested := requested)) : observed.PrimitiveJum
     atPoint observed.shared.readings fragment.last
   let bound := Aggregate.countCoordinate retained.compared.split.count *
     (32 * Aggregate.countCoordinate retained.compared.split.count * prepared.budget.grid.globalBound +
-      2 * Algebra.FiniteSum.Rational.Squares.coordinateSum (retained.compared.split.pieces.map fun piece =>
+      2 * Squares.coordinateSum (retained.compared.split.pieces.map fun piece =>
         request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index))
   ⟨⟨source, rfl⟩, ⟨target, rfl⟩, ⟨bound, rfl⟩⟩
 
@@ -395,9 +403,94 @@ theorem target_eq : jumps.target = request.request.model.primitive.value.eval fr
 /-- The cached bound retains every original physical split charge and its full actual count. -/
 theorem bound_eq : jumps.bound = Aggregate.countCoordinate retained.compared.split.count *
     (32 * Aggregate.countCoordinate retained.compared.split.count * prepared.budget.grid.globalBound +
-      2 * Algebra.FiniteSum.Rational.Squares.coordinateSum (retained.compared.split.pieces.map fun piece =>
+      2 * Squares.coordinateSum (retained.compared.split.pieces.map fun piece =>
         request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index)) :=
   jumps.2.2.property
+
+/-- The actual physical piece's analytic charge is paid by the original scalar allocation.
+
+The source request and common mesh retain independent stages. The scalar
+certificate is raised only to the already selected common grid stage; the
+request floor pays the original source residual. Connector pieces are not
+included in this physical-piece estimate.
+-/
+theorem physicalPiece_analytic_lt
+    (sourceLater : scalar.certificate.minimumIndex ≤ request.request.index)
+    (piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece
+      retained.compared.domain.geometry fragment.first fragment.last) :
+    2 * request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index <
+      scalar.certificate.perFragment / 2 := by
+  let raised := scalar.certificate.atGridIndex prepared.budget.grid.index prepared.scalar_later
+  have boundsEq : prepared.shared.bounds = (scalar.meshBudget prepared.points).bounds := by
+    rw [prepared.shared_eq]
+  rw [boundsEq]
+  change 2 * (scalar.meshBudget prepared.points).bounds.residualCharge piece
+    (quarterRadius request.neighborhood.base.model.bound
+      request.request.index) raised.grid.index < raised.perFragment / 2
+  exact (scalar.meshBudget prepared.points).bounds.residualCharge_accurate raised piece
+    (Face.FragmentAccuracy.uniform_residual request.neighborhood.base.model sourceLater)
+
+/-- The original scalar ownership allocation pays the retained common grid bound. -/
+theorem physicalOwnership_lt :
+    32 * prepared.budget.grid.globalBound < scalar.certificate.perFragment / 2 := by
+  let raised := scalar.certificate.atGridIndex prepared.budget.grid.index prepared.scalar_later
+  have boundsEq : prepared.shared.globalBounds = scalar.globalBounds := by
+    rw [prepared.shared_eq]
+    rfl
+  have scaleEq : prepared.budget.grid.edgeScale = raised.grid.edgeScale := by
+    rw [prepared.budget.grid.edgeScale_eq, raised.grid.edgeScale_eq, boundsEq]
+  have boundEq : prepared.budget.grid.globalBound = raised.grid.globalBound := by
+    rw [prepared.budget.grid.globalBound_eq, raised.grid.globalBound_eq,
+      prepared.budget.grid.edgeBound_eq, raised.grid.edgeBound_eq, scaleEq]
+    rfl
+  rw [boundEq]
+  exact raised.ownership_accurate
+
+/-- The complete actual physical residual is below the original scalar target.
+
+The scalar allocation pays both factors of the retained physical split count.
+Its source and face floors are independent, and no connector count is included
+in this physical bound.
+-/
+theorem bound_lt (countLe : retained.compared.split.count ≤ fragments)
+    (sourceLater : scalar.certificate.minimumIndex ≤ request.request.index) : jumps.bound < scalarTarget := by
+  let split := retained.compared.split
+  let count : Rational := Aggregate.countCoordinate split.count
+  let allowance := scalar.certificate.perFragment
+  let charge := fun piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece
+      retained.compared.domain.geometry fragment.first fragment.last =>
+    request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index
+  have countNonnegative : 0 ≤ count := by
+    change 0 ≤ Aggregate.countCoordinate split.count
+    rw [Aggregate.countCoordinate_eq]
+    exact Data.Rat.Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)
+  have analytic : 2 * Squares.coordinateSum (split.pieces.map charge) ≤
+      count * (allowance / 2) := by
+    rw [Squares.coordinateSum_map_eq_sumFin,
+      ← Algebra.FiniteSum.Fin.sumFin_mul_left]
+    have term := Algebra.FiniteSum.Rational.Order.IndexedBudget.sumFin_le
+      (left := fun index : Fin split.pieces.length => 2 * charge (split.pieces[index.val]'index.isLt))
+      (right := fun _ : Fin split.pieces.length => allowance / 2)
+      (fun index => (physicalPiece_analytic_lt sourceLater (split.pieces[index.val]'index.isLt)).le)
+    rw [Algebra.FiniteSum.Fin.Rational.sum_constant] at term
+    have countEq : (split.pieces.length : Rational) = count :=
+      (congrArg (fun value : Nat => (value : Rational)) split.count_eq.symm).trans
+        (Aggregate.countCoordinate_eq split.count).symm
+    exact term.trans_eq (congrArg (fun value : Rational => value * (allowance / 2)) countEq)
+  have ownership : count * (32 * prepared.budget.grid.globalBound) ≤ count * (allowance / 2) :=
+    Data.Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct physicalOwnership_lt.le countNonnegative
+  have inner : 32 * count * prepared.budget.grid.globalBound +
+      2 * Squares.coordinateSum (split.pieces.map charge) ≤ count * allowance := by
+    calc
+      _ = count * (32 * prepared.budget.grid.globalBound) +
+          2 * Squares.coordinateSum (split.pieces.map charge) := by ring1
+      _ ≤ count * (allowance / 2) + count * (allowance / 2) :=
+        Data.Rat.Fraction.Order.Arithmetic.add_le_add_direct ownership analytic
+      _ = count * allowance := by rw [← mul_add, Data.Rat.Fraction.Field.two_halves]
+  have bounded := Data.Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct inner countNonnegative
+  have paid : count * (count * allowance) < scalarTarget :=
+    Aggregate.count_mul_allowance_lt countLe scalar.certificate.target_positive scalar.certificate.perFragment_eq.le
+  exact jumps.bound_eq.trans_lt (bounded.trans_lt paid)
 
 /-- The physical primitive increment equals the shared increment plus its actual two endpoint mismatches. -/
 theorem physical_increment : request.request.model.primitive.value.eval fragment.last -

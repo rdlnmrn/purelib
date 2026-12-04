@@ -4,17 +4,14 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Distance.Power
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 import Purelib.Measure.Content.Integral
-import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Content.Lp.Natural
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Natural-powered finite Lp geometry

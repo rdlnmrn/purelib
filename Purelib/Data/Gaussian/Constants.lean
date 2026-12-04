@@ -1,13 +1,10 @@
 module
 
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
-import Mathlib.Algebra.Ring.MinimalAxioms
 import Purelib.Tactic.Ring
 
 /-!
@@ -70,6 +67,41 @@ public theorem normSq_negativeImaginaryUnit_mul (point : Canonical) :
 
 /-- The exact reciprocal of twice i, with imaginary coordinate minus one half. -/
 @[expose] public def inverseTwoI : Canonical := ⟨0, -(1 / 2)⟩
+
+/-- The exact reciprocal of twice i projects a conjugate difference onto the original imaginary coordinate. -/
+public theorem inverseTwoI_conjugate_difference (value : Canonical) :
+    inverseTwoI * (value - Canonical.conj value) = (⟨value.im, 0⟩ : Canonical) := by
+  apply Basic.ext
+  · change 0 * (value.re - value.re) - -(1 / 2) * (value.im - -value.im) = value.im
+    calc
+      _ = ((1 / 2 : Rational) * 2) * value.im := by ring1
+      _ = value.im := by
+        rewrite [show (1 / 2 : Rational) * 2 = 1 by decide]
+        ring1
+  · change 0 * (value.im - -value.im) + -(1 / 2) * (value.re - value.re) = 0
+    ring1
+
+/-- The trace and the real-valued imaginary projection reconstruct the original Gaussian value.
+
+One half of the conjugate sum is its real part. Multiplying the
+inverse-twice-i projection by i restores its imaginary part. The identity
+holds for every finite Gaussian rational, without a nonzero assumption.
+-/
+public theorem trace_imaginary_reconstruct (value : Canonical) :
+    half * (value + Canonical.conj value) +
+      imaginaryUnit * (inverseTwoI * (value - Canonical.conj value)) = value := by
+  rewrite [inverseTwoI_conjugate_difference value]
+  apply Basic.ext
+  · change (1 / 2) * (value.re + value.re) - 0 * (value.im + -value.im) +
+      (0 * value.im - 1 * 0) = value.re
+    calc
+      _ = ((1 / 2 : Rational) * 2) * value.re := by ring1
+      _ = value.re := by
+        rewrite [show (1 / 2 : Rational) * 2 = 1 by decide]
+        ring1
+  · change (1 / 2) * (value.im + -value.im) + 0 * (value.re + value.re) +
+      (0 * 0 + 1 * value.im) = value.im
+    ring1
 
 /-- A nonzero Gaussian times one plus i times its reciprocal equals one plus i.
 

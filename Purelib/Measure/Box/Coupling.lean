@@ -4,7 +4,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Content
 import Purelib.Measure.Distribution.Kernel.Basic
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Box.Distribution
 public import Purelib.Measure.Coupling.Law.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

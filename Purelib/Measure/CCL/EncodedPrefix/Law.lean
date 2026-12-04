@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Approximation.CCL.EncodedPrefix.Sensitivity
@@ -13,7 +12,6 @@ import Purelib.Measure.Distribution.Equivalence
 public import Purelib.Measure.Distribution.Kolmogorov.Basic
 
 public import Purelib.Measure.Distribution.Projective.Chordal.Probe.Affine
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -206,17 +204,7 @@ end Purelib.Measure.CCL.EncodedPrefix
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Empirical quantiles of actual CCL encoder probes
-
-The encoder's computed homogeneous point and its reconstructed affine input
-have exactly the same chordal distance-to-`omega` value.  Consequently their
-finite pushforward tables are equal, and the constructive empirical-quantile
-request applies directly to samples of the encoded observable.
--/
 
 namespace Purelib.Measure.CCL.EncodedPrefix
 
@@ -266,7 +254,5 @@ theorem encodedChordalOmegaProbeLaw_kolmogorovDistance_affine_eq_zero
     numeratorNonzero]
   exact Distribution.kolmogorovDistance_refl _
 end Purelib.Measure.CCL.EncodedPrefix
-
-end
 
 end

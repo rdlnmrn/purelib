@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Measure.Classified.Soundness
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Content.Density.Aligned
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
@@ -58,7 +57,7 @@ theorem withinBoundStatus_refines {inner outer target : Data.Rat.Interval}
       ⟨outerInside.1.trans refines.lower,
         refines.upper.trans outerInside.2⟩
     unfold Measure.withinBoundStatus
-    rewrite [if_pos outerInside, if_pos innerInside]
+    rewrite [ite_eq_left outerInside, ite_eq_left innerInside]
     rfl
   · by_cases outerOutside :
         outer.upper < target.lower ∨ target.upper < outer.lower
@@ -74,11 +73,11 @@ theorem withinBoundStatus_refines {inner outer target : Data.Rat.Interval}
         · exact left.2 (selected.1.trans inner.valid)
         · exact right.2 (inner.valid.trans selected.2)
       unfold Measure.withinBoundStatus
-      rewrite [if_neg outerInside, if_pos outerOutside,
-        if_neg innerNotInside, if_pos innerOutside]
+      rewrite [ite_eq_right outerInside, ite_eq_left outerOutside,
+        ite_eq_right innerNotInside, ite_eq_left innerOutside]
       rfl
     · unfold Measure.withinBoundStatus
-      rewrite [if_neg outerInside, if_neg outerOutside]
+      rewrite [ite_eq_right outerInside, ite_eq_right outerOutside]
       trivial
 
 open Purelib
@@ -108,7 +107,7 @@ public theorem unresolvedWeight_withinBoundFrontier_eq_zero
         ranges target remaining tail]
       rcases head with whollyInside | separated
       · unfold Measure.withinBoundStatus
-        rewrite [if_pos whollyInside]
+        rewrite [ite_eq_left whollyInside]
         change (0 : Data.Rat.Fraction.Rational) + 0 = 0
         exact zero_add 0
       · have notInside :
@@ -119,7 +118,7 @@ public theorem unresolvedWeight_withinBoundFrontier_eq_zero
           · exact left.2 (selected.1.trans (ranges atom.item).valid)
           · exact right.2 ((ranges atom.item).valid.trans selected.2)
         unfold Measure.withinBoundStatus
-        rewrite [if_neg notInside, if_pos separated]
+        rewrite [ite_eq_right notInside, ite_eq_left separated]
         change (0 : Data.Rat.Fraction.Rational) + 0 = 0
         exact zero_add 0
 

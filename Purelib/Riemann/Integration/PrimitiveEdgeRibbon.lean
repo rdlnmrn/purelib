@@ -15,7 +15,6 @@ import Purelib.Integration.Path.BoundaryRibbon
 public import Purelib.Riemann.Integration.PrimitiveEdgeControl
 public import Purelib.Integration.Path.Dyadic.UniformParameters
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate

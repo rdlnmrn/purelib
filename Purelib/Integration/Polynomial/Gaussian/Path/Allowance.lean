@@ -34,10 +34,27 @@ open Purelib.Data.List
 section
 open Purelib.Data.Rat
 open Purelib.Integration.Polynomial.Gaussian.Path
-/-- Sum the displacement-weighted allowances of the original Gaussian cells in retained list order. -/
+/-- Sum the displacement-weighted allowances of the original Gaussian cells in retained list order.
+
+The reversed original cells are consumed from right to left. Each weighted
+allowance is added on the left of its unchanged accumulated tail sum.
+-/
 def totalWeightedAllowance (path : Basic.PathModel)
   : Fraction.Rational :=
-  path.cells.foldr (fun cell total => cell.weightedAllowance + total) 0
+  path.cells.reverse.foldl (fun total cell => cell.weightedAllowance + total) 0
+
+/-- Read the original retained-cell right fold from the order-preserving allowance execution. -/
+theorem totalWeightedAllowance_eq_foldr (path : Basic.PathModel) :
+    path.totalWeightedAllowance = path.cells.foldr (fun cell total => cell.weightedAllowance + total) 0 :=
+  Fold.foldl_reverse (fun (total : Rational) (cell : CellModel) => cell.weightedAllowance + total)
+    0 path.cells
+
+/-- A retained head contributes its original weighted allowance before the unchanged tail sum. -/
+theorem totalWeightedAllowance_cons (cell : CellModel) (remaining : List CellModel) :
+    (mk (cell :: remaining)).totalWeightedAllowance =
+      cell.weightedAllowance + (mk remaining).totalWeightedAllowance :=
+  (totalWeightedAllowance_eq_foldr (mk (cell :: remaining))).trans
+    (congrArg (cell.weightedAllowance + ·) (totalWeightedAllowance_eq_foldr (mk remaining)).symm)
 
 /-- The exact original cell count times the sum of their weighted allowances.
 
@@ -45,6 +62,37 @@ This count-weighted allowance keeps every original cell occurrence, including re
 def aggregateAllowance (path : Basic.PathModel) :
   Fraction.Rational :=
   (path.cells.length : Fraction.Rational) * path.totalWeightedAllowance
+
+/-- Appending retained cell lists adds their exact total weighted allowances. -/
+theorem totalWeightedAllowance_append
+    (first second : List CellModel) :
+    (Basic.PathModel.mk (first ++ second)).totalWeightedAllowance =
+      (Basic.PathModel.mk first).totalWeightedAllowance +
+        (Basic.PathModel.mk second).totalWeightedAllowance := by
+  have retained :
+      (first ++ second).foldr (fun cell total => cell.weightedAllowance + total) 0 =
+        first.foldr (fun cell total => cell.weightedAllowance + total) 0 +
+          second.foldr (fun cell total => cell.weightedAllowance + total) 0 := by
+    rewrite [Fold.foldr_append]
+    induction first with
+    | nil => exact (Fraction.zero_add _).symm
+    | cons cell remaining inductionHypothesis =>
+      change cell.weightedAllowance + _ = (cell.weightedAllowance + _) + _
+      rewrite [inductionHypothesis]
+      exact (Fraction.add_assoc _ _ _).symm
+  have firstReading := totalWeightedAllowance_eq_foldr (mk first)
+  have secondReading := totalWeightedAllowance_eq_foldr (mk second)
+  exact (totalWeightedAllowance_eq_foldr (mk (first ++ second))).trans (retained.trans
+    ((congrArg (fun value => value + second.foldr (fun cell total => cell.weightedAllowance + total) 0)
+      firstReading.symm).trans (congrArg ((mk first).totalWeightedAllowance + ·) secondReading.symm)))
+
+/-- A singleton original source path has exactly its retained cell's weighted allowance. -/
+theorem singleton_aggregateAllowance (cell : CellModel) :
+    (Basic.PathModel.mk [cell]).aggregateAllowance = cell.weightedAllowance := by
+  unfold aggregateAllowance
+  rewrite [totalWeightedAllowance_eq_foldr]
+  change (1 : Fraction.Rational) * (cell.weightedAllowance + 0) = _
+  exact (Fraction.Field.one_mul _).trans ((Fraction.add_comm _ _).trans (Fraction.zero_add _))
 
 end
 
@@ -54,6 +102,7 @@ theorem totalWeightedAllowance_nonneg (path :
   Basic.PathModel) :
     0 <= path.totalWeightedAllowance := by
   unfold totalWeightedAllowance
+  rewrite [Fold.foldl_reverse]
   induction path.cells with
   | nil => exact le_rfl
   | cons cell remaining inductionHypothesis =>
@@ -79,19 +128,6 @@ private theorem length_last (last : CellModel) :
     rewrite [length_last last remaining]
     rfl
 
-/-- The retained weighted allowances add on exact finite concatenation. -/
-private theorem weighted_concat (first second : List CellModel) :
-    (mk (first ++ second)).totalWeightedAllowance =
-      (mk first).totalWeightedAllowance + (mk second).totalWeightedAllowance := by
-  unfold totalWeightedAllowance
-  rewrite [Fold.foldr_append]
-  induction first with
-  | nil => exact (Fraction.zero_add _).symm
-  | cons cell remaining inductionHypothesis =>
-    change cell.weightedAllowance + _ = (cell.weightedAllowance + _) + _
-    rewrite [inductionHypothesis]
-    exact (Fraction.add_assoc _ _ _).symm
-
 /-- A cyclic head rotation preserves the original finite count and total weighted allowance. -/
 theorem aggregateAllowance_rotateHead (path : PathModel) :
     path.rotateHead.aggregateAllowance = path.aggregateAllowance := by
@@ -102,8 +138,8 @@ theorem aggregateAllowance_rotateHead (path : PathModel) :
     | cons first remaining =>
       change ((remaining ++ [first]).length : Rational) * (mk (remaining ++ [first])).totalWeightedAllowance =
         ((remaining.length + 1 : Nat) : Rational) *
-          (first.weightedAllowance + (mk remaining).totalWeightedAllowance)
-      rewrite [length_last, weighted_concat]
+          (mk (first :: remaining)).totalWeightedAllowance
+      rewrite [totalWeightedAllowance_cons first remaining, length_last, totalWeightedAllowance_append]
       change ((remaining.length + 1 : Nat) : Rational) * ((mk remaining).totalWeightedAllowance +
         (first.weightedAllowance + 0)) =
           ((remaining.length + 1 : Nat) : Rational) * (first.weightedAllowance + (mk remaining).totalWeightedAllowance)

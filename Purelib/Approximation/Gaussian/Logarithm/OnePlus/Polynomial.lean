@@ -6,7 +6,6 @@ import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 public import Purelib.Polynomial.Ascending.Rational.Derivative
 import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -11,13 +11,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchRemainders
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Topology.Surface.Cut.JumpPaths
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.StemCancellation
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic

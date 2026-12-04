@@ -22,10 +22,10 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.Riemann.Paths.PreparedTraceBudget
+public import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Riemann.RootContinuation.SquareRootTraceHomotopy
@@ -57,6 +57,7 @@ open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerTail)
 open Purelib.Riemann.RootContinuation.SquareRootTrace
 
 open Purelib.Data.Gaussian.Basic.Canonical
+open Purelib.Data.Rat.Fraction
 open Purelib.Polynomial.Path
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
@@ -192,7 +193,118 @@ def edge (budget : PreparedTraceBudget segment left right)
   refine ⟨data, budget.lower_positive.trans_le lower, distance, first.residual_small, ?_⟩
   change budget.movementBudget ≤ first.norm ^ 2 / 1024
   rw [budget.movementBudget_eq]
-  exact div_1024_mono (Fraction.Order.Arithmetic.pow_le_pow_direct budget.lower_positive.le lower 2)
+  exact div_1024_mono (Order.Arithmetic.pow_le_pow_direct budget.lower_positive.le lower 2)
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Geometry.Rational in
+open Purelib.Polynomial in
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Riemann.Branches in
+open Purelib.Riemann.Paths.OwnerTracePath in
+open Purelib.RootIsolation.SquareRoot.Clearance in
+/-- The original request budgets also pay the reverse edge on the same native readings.
+
+Both readings remain in the original prepared box. The uniform root lower
+bound holds at the target, and the reversed chord stays in the same ordered
+parameter interval. Distance is the supplied forward cache verbatim; norm
+and residual are the supplied original target reading's caches.
+-/
+def reverseEdge (budget : PreparedTraceBudget segment left right)
+    (within : segment.WithinAmbient) (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) (request : StepRequest)
+    (cached : PreparedSheetContinuation.CachedSource segment current owner request)
+    (ordered : current.parameter ≤ request.endpoint.parameter)
+    (safe : ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter <
+      (PreparedSheetContinuation.prepared segment current owner request).track.initial.clearance.bound)
+    (diameterSmall : request.rootDiameter ≤ budget.rootDiameter)
+    (movementSmall : ClearSheetContinuation.variationBound segment
+      current.parameter request.endpoint.parameter ≤ budget.movementBudget)
+    (first : OwnerReading cached.preparedOwner)
+    (last : OwnerReading (PreparedSheetContinuation.transported segment within current owner request safe))
+    (forward : Edge polynomial first.value last.value
+      (segment.pointAt current.parameter) (segment.pointAt request.endpoint.parameter)) :
+    { backward : Edge polynomial last.value first.value
+        (segment.pointAt request.endpoint.parameter) (segment.pointAt current.parameter) //
+      backward.data.distance = forward.data.distance ∧
+        backward.data.rootNorm = last.reading.norm ∧ backward.data.residual = last.reading.residualNorm } := by
+  have lower : budget.lower ≤ last.reading.norm := by
+    rewrite [last.reading.norm_eq, last.reading.value_eq]
+    exact budget.root_lower request.endpoint.parameter request.endpoint.inside _ last.index
+  have firstInside := cached.preparedOwner.certificate_candidate_in_initial_box
+    cached.preparedOwner.parameterNonzero first.tail.state first.reading.possible
+  let target := PreparedSheetContinuation.transported segment within current owner request safe
+  have lastInside := target.certificate_candidate_in_initial_box target.parameterNonzero
+    last.tail.state last.reading.possible
+  have targetRefines : target.track.initial.box.Refines cached.preparedOwner.track.initial.box := by
+    rewrite [cached.preparedOwner_eq]
+    exact ExactQuadraticOwnerClearance.reservedTransport_initial_box_refines _ _ _ _
+  have sourceSmall : cached.preparedOwner.track.initial.box.diagonalSq ≤ budget.rootDiameter := by
+    rewrite [cached.preparedOwner_eq]
+    exact (PreparedSheetContinuation.prepared_diagonal_lt segment current owner request).le.trans diameterSmall
+  have distance : normSq (first.value - last.value) ≤ last.reading.norm / 1024 := by
+    have bound := (cached.preparedOwner.track.initial.box.normSq_sub_le_diagonalSq
+      firstInside (targetRefines.contains lastInside)).trans sourceSmall
+    rewrite [budget.rootDiameter_eq, Norm.Basic.normSq_eq_canonical] at bound
+    exact bound.trans (div_1024_mono lower)
+  have symmetry : normSq (first.value - last.value) = normSq (last.value - first.value) := by
+    simp only [normSq, Basic.sub_re, Basic.sub_im]
+    ring1
+  have distanceEq : forward.data.distance = normSq (first.value - last.value) :=
+    forward.data.distance_eq.trans symmetry.symm
+  let base := segment.pointAt request.endpoint.parameter
+  let finish := segment.pointAt current.parameter
+  let variation := (Substitution.Affine.composeLine polynomial base (finish - base) -
+    constant (polynomial.eval base)).normalize
+  let data : EdgeData polynomial last.value first.value base finish :=
+    { rootNorm := last.reading.norm
+      rootNorm_eq := last.reading.norm_eq
+      distance := forward.data.distance
+      distance_eq := distanceEq
+      residual := last.reading.residualNorm
+      residual_eq := last.reading.residualNorm_eq
+      variation := variation
+      variation_eq := by
+        intro time
+        rewrite [eval_normalize, eval_sub, eval_constant, Substitution.Affine.eval_composeLine]
+        rfl
+      movementBound := budget.movementBudget
+      movementBound_valid := by
+        intro time inside
+        rewrite [eval_normalize, eval_sub, eval_constant, Substitution.Affine.eval_composeLine]
+        let middle : Endpoint := ⟨PreparedSheetContinuation.parameterAt current request (1 - time),
+          PreparedSheetContinuation.parameterAt_inside current request ordered (1 - time)
+            ⟨Order.Arithmetic.sub_nonneg_direct inside.2,
+              by
+                have bound := Order.Arithmetic.sub_le_sub_left_direct inside.1 (1 : Fraction.Rational)
+                exact bound.trans_eq (show (1 : Fraction.Rational) - 0 = 1 from by ring1)⟩⟩
+        have between := PreparedSheetContinuation.parameterAt_between current request ordered (1 - time)
+          ⟨Order.Arithmetic.sub_nonneg_direct inside.2,
+            by
+                have bound := Order.Arithmetic.sub_le_sub_left_direct inside.1 (1 : Fraction.Rational)
+                exact bound.trans_eq (show (1 : Fraction.Rational) - 0 = 1 from by ring1)⟩
+        have same : Affine.line base (finish - base) time = segment.pointAt middle.parameter := by
+          have reverse : Affine.line base (finish - base) time =
+              Affine.line finish (base - finish) (1 - time) := by
+            unfold Affine.line
+            apply Basic.ext <;>
+              simp only [Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im,
+                Basic.mul_re, Basic.mul_im, Cast.ofCoordinate_re, Cast.ofCoordinate_im] <;> ring1
+          exact reverse.trans (line_pointAt segment current request (1 - time))
+        change normSq (polynomial.eval (Affine.line base (finish - base) time) - polynomial.eval base) ≤ _
+        rewrite [same]
+        have evaluation := ClearSheetContinuation.evaluation_variation_le segment within
+          middle.parameter request.endpoint.parameter middle.inside request.endpoint.inside
+        rewrite [Norm.Basic.normSq_eq_canonical] at evaluation
+        exact evaluation.trans ((ClearSheetContinuation.variationBound_le_of_subinterval segment
+          between.1 between.2 (Fraction.Order.Basic.le_refl _)).trans movementSmall) }
+  let backward : Edge polynomial last.value first.value base finish :=
+    ⟨data, budget.lower_positive.trans_le lower, distanceEq.trans_le distance, last.reading.residual_small,
+      by
+        change budget.movementBudget ≤ last.reading.norm ^ 2 / 1024
+        rewrite [budget.movementBudget_eq]
+        exact div_1024_mono (Order.Arithmetic.pow_le_pow_direct budget.lower_positive.le lower 2)⟩
+  exact ⟨backward, rfl, rfl, rfl⟩
 
 end PreparedTraceBudget
 

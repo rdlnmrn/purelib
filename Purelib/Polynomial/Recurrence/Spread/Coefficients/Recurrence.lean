@@ -6,7 +6,6 @@ import Purelib.Data.Nat.Order
 import Purelib.Polynomial.Ascending.Integer.Basic
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 public import Purelib.Polynomial.Recurrence.Spread.Cyclotomic.Substitution
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field

@@ -9,7 +9,6 @@ import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.RootIsolation.SquareRoot.Preparation.Terminal
 public import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
@@ -86,6 +85,17 @@ def restore {p : GaussianPolynomial} {box :
     acquired.requests_eq
     acquired.finishOwner acquired.finishOwner_eq
 
+/-- Restoring a canonical acquisition retains the same result for any supplied trace budget. -/
+private theorem restore_eq_ofBudget {p : GaussianPolynomial} {box : Box} {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment p box start finish) (within : segment.WithinAmbient)
+    (owner : Owner (p.eval start))
+    (budget : Riemann.Paths.PreparedTraceBudget segment zeroEndpoint oneEndpoint)
+    (acquired : Acquisition segment within owner budget)
+    (same : acquired = (canonicalAcquisition segment within owner budget).val) :
+    restore segment within owner budget acquired same = TracedSegment.ofBudget segment within owner budget := by
+  cases same
+  rfl
+
 /-- Restoring a canonical budget and acquisition gives exactly the original traced-segment constructor. -/
 theorem restore_eq {p : GaussianPolynomial} {box :
   Box} {start finish : Gaussian}
@@ -99,9 +109,8 @@ theorem restore_eq {p : GaussianPolynomial} {box :
     (same : acquired = (canonicalAcquisition segment within owner budget).val) :
     restore segment within owner budget acquired same =
       TracedSegment.build segment within owner := by
-  cases budgetEq
-  cases same
-  rfl
+  exact (restore_eq_ofBudget segment within owner budget acquired same).trans
+    (congrArg (TracedSegment.ofBudget segment within owner) budgetEq)
 
 /-- Thread the restored terminal owner through the canonical tail. -/
 theorem cons_eq {p : GaussianPolynomial} {box :

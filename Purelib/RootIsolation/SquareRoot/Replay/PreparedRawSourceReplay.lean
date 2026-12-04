@@ -10,7 +10,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.RootIsolation.SquareRoot.Replay.PreparedRawStateReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.PreparedSourceReplay
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic

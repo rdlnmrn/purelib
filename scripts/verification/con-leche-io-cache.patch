@@ -1,0 +1,113 @@
+diff --git a/ConLeche/Frontend/CheckerIO.lean b/ConLeche/Frontend/CheckerIO.lean
+index 5ddc259..8d0d300 100644
+--- a/ConLeche/Frontend/CheckerIO.lean
++++ b/ConLeche/Frontend/CheckerIO.lean
+@@ -1,5 +1,8 @@
+ module
+ 
++import Std.Data.HashMap.Basic
++import Std.Sync.Mutex
++
+ @[expose] public section
+ 
+ /-!
+@@ -511,12 +514,82 @@ def parMapWorkersIO {σ α β ε : Type} (jobs : Nat) (init : Nat → σ) (f : 
+   | some (_, .ok e) => return (states, .error e)
+   | none => return (states, .ok (tab.toList.filterMap id))
+ 
++end ConLeche
++end
++
++namespace ConLeche
++
++private def oleanCacheShards : Nat := 64
++private def oleanCacheMaxFile : Nat := 8 * 1024 * 1024
++private def oleanCacheShardBudget : Nat := 48 * 1024 * 1024
++
++private structure OleanCacheShard where
++  existsMap : Std.HashMap String Bool := {}
++  dirMap : Std.HashMap String Bool := {}
++  bytes : Std.HashMap String ByteArray := {}
++  total : Nat := 0
++
++private initialize oleanByteCacheEnabled : IO.Ref Bool ← IO.mkRef false
++private initialize oleanByteCache : Array (Std.Mutex OleanCacheShard) ←
++  Array.ofFnM (n := oleanCacheShards) fun _ => Std.Mutex.new {}
++
++/-- Enable the bounded single-snapshot `.olean` byte cache for `--modular` runs. -/
++public def enableOleanByteCache : IO Unit :=
++  oleanByteCacheEnabled.set true
++
++private def shardFor (s : String) : Option (Std.Mutex OleanCacheShard) :=
++  oleanByteCache[(hash s).toNat &&& (oleanCacheShards - 1)]?
++
++public def pathExistsCached (p : System.FilePath) : IO Bool := do
++  let s := p.toString
++  if let some shard := shardFor s then
++    if let some hit ← shard.atomically (do return (← get).existsMap[s]?) then
++      return hit
++    let v ← p.pathExists
++    shard.atomically do
++      let st ← get
++      if !st.existsMap.contains s then
++        set ({ st with existsMap := st.existsMap.insert s v } : OleanCacheShard)
++    return v
++  p.pathExists
++
++public def isDirCached (p : System.FilePath) : IO Bool := do
++  let s := p.toString
++  if let some shard := shardFor s then
++    if let some hit ← shard.atomically (do return (← get).dirMap[s]?) then
++      return hit
++    let v ← p.isDir
++    shard.atomically do
++      let st ← get
++      if !st.dirMap.contains s then
++        set ({ st with dirMap := st.dirMap.insert s v } : OleanCacheShard)
++    return v
++  p.isDir
++
++public def readBinFileCached (p : System.FilePath) : IO ByteArray := do
++  if !(← oleanByteCacheEnabled.get) then
++    return ← IO.FS.readBinFile p
++  let s := p.toString
++  if !s.endsWith ".olean" then
++    return ← IO.FS.readBinFile p
++  if let some shard := shardFor s then
++    if let some b ← shard.atomically (do return (← get).bytes[s]?) then
++      return b
++    let b ← IO.FS.readBinFile p
++    if b.size ≤ oleanCacheMaxFile then
++      shard.atomically do
++        let st ← get
++        if !st.bytes.contains s && st.total + b.size ≤ oleanCacheShardBudget then
++          set ({ st with bytes := st.bytes.insert s b, total := st.total + b.size } : OleanCacheShard)
++    return b
++  IO.FS.readBinFile p
++
+ /-- **The binary's instance**: the runtime's calls; `liftIO` the identity. -/
+-instance instCheckerIOIO : CheckerIO IO where
+-  pathExists p := p.pathExists
+-  isDir p := p.isDir
++public instance instCheckerIOIO : CheckerIO IO where
++  pathExists p := pathExistsCached p
++  isDir p := isDirCached p
+   realPath p := IO.FS.realPath p
+-  readBinFile p := IO.FS.readBinFile p
++  readBinFile p := readBinFileCached p
+   Handle := IO.FS.Handle
+   openRead p := openReadIO p
+   read h n := h.read n
+diff --git a/Main.lean b/Main.lean
+index 69cd619..ee7f66f 100644
+--- a/Main.lean
++++ b/Main.lean
+@@ -98,6 +98,8 @@ def main (args : List String) : IO Unit := do
+   catch e =>
+     try IO.eprintln s!"con-leche: cannot set the runtime's abort variables: {e}" catch _ => pure ()
+     IO.Process.exit 3
++  if args.contains "--modular" then
++    ConLeche.enableOleanByteCache
+   let code ← ConLeche.Driver.runArgs args
+   let code ← flushStdoutStderr code
+   IO.Process.exit code

@@ -7,7 +7,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -53,7 +52,7 @@ theorem pair_left_ne_infinity_ofData {genus : Nat} (curve : HyperellipticCurve g
     (configurationOfData curve branches).siteAt (standardPair index).left ≠
       .infinity := by
   intro equal
-  have codes := congrArg code equal
+  have codes := congrArg Site.code equal
   rw [configurationOfData_siteAt_code] at codes
   change (standardPair index).left.val = (configurationOfData curve
     branches).branches.siteCount at codes
@@ -85,7 +84,7 @@ theorem pairLeftIndexOfData_val {genus : Nat} (curve : HyperellipticCurve genus)
     (branches : Data curve) (index : Fin (genus + 1)) :
     (pairLeftIndexOfData curve branches
       index).val = 2 * index.val := by
-  have codes := congrArg code
+  have codes := congrArg Site.code
     (siteAt_pair_left curve branches index)
   rw [configurationOfData_siteAt_code] at codes
   exact codes.symm

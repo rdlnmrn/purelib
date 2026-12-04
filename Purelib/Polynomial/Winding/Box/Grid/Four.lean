@@ -4,8 +4,6 @@ public import Purelib.Polynomial.Clearance.Box.Grid.Four.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Subdivision
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Subdivision
 
 open Purelib.Polynomial.Clearance.Box.Grid.Four.Basic (ClearFourGrid)
@@ -25,7 +23,7 @@ computes clear vertical and horizontal cuts and packages the resulting four
 clear children.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Polynomial.Clearance.Box.Grid.Four.Basic.ClearFourGrid
 section

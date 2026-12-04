@@ -4,8 +4,6 @@ public import Purelib.Approximation.Gaussian.Geometric.Inverse
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Division
 public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient.Inverse
 import Purelib.Polynomial.Approximation.CoherentEvaluation
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 

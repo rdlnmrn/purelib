@@ -3,10 +3,8 @@ public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Composition
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
-import Purelib.Polynomial.Recurrence.Spread.Triple
 
 open Purelib.Algebra.Field
 
@@ -28,8 +26,6 @@ integral and remains outside the agreed finite boundary.
 
 section
 
-section
-
 variable {K : Type*} [ExplicitField K]
 
 namespace Purelib.Polynomial.Recurrence.Spread.Values.Ellipson
@@ -45,20 +41,11 @@ theorem oblique_left_is_third_spread_polynomial (spread : K)
 end Purelib.Polynomial.Recurrence.Spread.Values.Ellipson
 
 end
-end
 
 end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 96: regular stars of order five
-
-The five cyclic reflection equations and all ten nonparallel pairs are stored
-as finite data.  The executable reflection iterator is then related to these
-displayed representatives using quotient-free line congruence.
--/
 
 section
 
@@ -80,15 +67,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Theorem 97: regular stars of order seven
-
-Only the seven required lines are quantified over, through `Fin 7`.  Their
-coefficients are obtained by the executable finite reflection iterator; the
-two closing equations record exactly the wraparound needed for the cyclic
-star.  No completed two-sided reflection sequence is introduced.
--/
 
 section
 
@@ -113,8 +91,6 @@ section
 variable {K : Type*} [ExplicitField K]
 
 section
-
-open _root_.Purelib.Geometry
 
 namespace Purelib.Polynomial.Recurrence.Spread.Values
 
@@ -189,19 +165,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Chapter 8: the spread coefficient array
-
-Exercise 8.9 writes every spread polynomial as a finite binomial-coefficient
-sum.  Its displayed coefficient contains a quotient.  We first identify it
-with the integral entry obtained by adding two shifted copies of Pascal's
-triangle.  This gives a division-free theorem over every commutative ring;
-the source's quotient notation is recovered only when its finitely many
-denominators are supplied as nonzero.
--/
-
-section
-
 namespace Purelib.Polynomial.Recurrence.Spread.Values
 
 /-- The source's worked scaled-polynomial example
@@ -228,20 +191,8 @@ end Purelib.Polynomial.Recurrence.Spread.Values
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 8 worked examples
-
-The displayed formulas are finite polynomial identities over an arbitrary
-constructive explicit field.  In particular, they may be evaluated over the
-project's constructive rationals or any of its explicit finite fields.
--/
-
-section
 
 section
 
@@ -379,22 +330,8 @@ end
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 2 finite-field examples
-
-The source's characteristic-seven arithmetic and characteristic-nineteen
-polynomial data are recorded by exact finite calculations.  The `S₅` table is
-a literal list evaluation, not a claim that a list enumerates an ambient
-carrier.  The characteristic-nineteen factorization is proved as a direct
-polynomial identity; no carrier enumeration or root search is used.
--/
-
-section
 
 section
 
@@ -417,8 +354,6 @@ theorem example_2_16 (value : K) :
   ring1
 
 end Purelib.Polynomial.Recurrence.Spread.Values
-
-end
 
 end
 

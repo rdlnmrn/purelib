@@ -16,8 +16,6 @@ public import Purelib.RootIsolation.Exact.Step
 
 public import Purelib.RootIsolation.Exact.State.Replay
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic

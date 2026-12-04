@@ -9,11 +9,9 @@ import Purelib.Riemann.Paths.OwnerTracePath
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Paths.PreparedPathTrace
 
-import Purelib.Riemann.Integration.PreparedCoveredParentLists
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
@@ -50,7 +48,6 @@ open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (C
 open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.PreparedPath (PrimitiveCover)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 
 namespace TracedSegment
@@ -178,6 +175,41 @@ constructive_injectivity CoveredSegments
 namespace CoveredSegments
 
 variable {polynomial : GaussianPolynomial} {ambient : Box}
+
+section Fold
+
+universe u
+
+variable {motive : ∀ {start finish : Gaussian}
+    {path : Polynomial.Geometry.ClearPath polynomial ambient start finish}
+    {owner : Owner (polynomial.eval start)} {prepared : PreparedPath path owner},
+    CoveredSegments prepared → Type u}
+
+/-- Fold the original covered segments with an abstract result family and the same retained tail.
+
+The algebra receives the actual covered head and exact original remaining
+spine. Its tail fold is delayed until the algebra requests it, so a
+function-valued result can consume the head cache before entering that tail.
+-/
+def fold
+    (empty : ∀ (point : Gaussian) (owner : Owner (polynomial.eval point)),
+      motive (.nil point owner))
+    (step : ∀ {start middle finish : Gaussian}
+      {head : Polynomial.Geometry.ClearPath.ClearSegment polynomial ambient start middle}
+      {tail : Polynomial.Geometry.ClearPath polynomial ambient middle finish}
+      {owner : Owner (polynomial.eval start)} (first : CoveredSegment head owner)
+      {rest : PreparedPath tail first.traced.finishOwner} (remaining : CoveredSegments rest),
+      (Unit → motive remaining) → motive (.cons first remaining)) :
+    ∀ {start finish : Gaussian}
+      {path : Polynomial.Geometry.ClearPath polynomial ambient start finish}
+      {owner : Owner (polynomial.eval start)} {prepared : PreparedPath path owner}
+      (pieces : CoveredSegments prepared), motive pieces
+  | _, _, _, _, _, .nil point owner => empty point owner
+  | _, _, _, _, _, .cons first remaining =>
+      step first remaining (fun _ => fold empty step remaining)
+termination_by structural _ _ _ _ _ pieces => pieces
+
+end Fold
 
 section
 open Purelib.Polynomial

@@ -55,7 +55,6 @@ open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.RootIsolation
 
@@ -198,6 +197,11 @@ end Quarter
 variable {site : Fin 2} {parameter : Canonical} {scale : Fraction.Rational} {quarter : UnitCircuitQuarter}
 variable {positive : 0 < scale}
 
+section ReadingFormation
+
+-- Keep the original intrinsic polynomial abstract while comparing independent field parameters.
+attribute [local irreducible] unitPolynomial
+
 set_option genInjectivity false in
 /-- One actual requested-time cubic reading retaining the original trace query and its full original lift.
 
@@ -219,6 +223,8 @@ structure Reading (actual : Quarter site parameter scale quarter positive)
   lift : Lift (point site parameter scale (Waist.direction quarter time) positive) unit
 
 constructive_injectivity Reading
+
+end ReadingFormation
 
 namespace Reading
 
@@ -377,18 +383,12 @@ def unit_agrees (reading : Reading actual time inside) :
   let independent := UnitRoot.owner site (point site parameter scale (Waist.direction quarter time) positive).base
     (point_inside site parameter scale (Waist.direction quarter time) positive
       actual.data.lower actual.data.upper actual.data.bound)
-  let atPath := SquareRoot.Owner.Transport.castOwnerParameter (actual.data.point_eq time).symm independent
-  have refines : atPath.track.initial.box.Refines actual.data.source.track.initial.box := by
-    rewrite [SquareRoot.Owner.Transport.castOwnerParameter_initial_box, UnitRoot.owner_initial_box,
-      actual.data.source_eq, UnitRoot.Transport.source_box]
+  have refines : independent.track.initial.box.Refines actual.data.source.track.initial.box := by
+    rewrite [UnitRoot.owner_initial_box, actual.data.source_eq, UnitRoot.Transport.source_box]
     exact Box.refines_refl _
-  have canonical := actual.data.path.firstRetained time inside atPath refines
-  have traced := reading.trace.agrees inside
-  have compared := traced.trans canonical
+  have compared := reading.trace.retainedEquivalent inside (actual.data.point_eq time) independent refines
   have retainedName := congrArg (fun owner => ownerRootName owner.parameterNonzero owner) reading.unit_eq
-  exact NamedEquivalent.transport
-    (retainedName.trans (ownerRootName_castOwnerParameter (actual.data.point_eq time) reading.trace.owner)).symm
-    (ownerRootName_castOwnerParameter (actual.data.point_eq time).symm independent) compared
+  exact NamedEquivalent.transport retainedName.symm rfl compared
 
 /-- The actual queried cubic channel agrees internally with the independent original signed radial lift. -/
 def agrees (reading : Reading actual time inside) :

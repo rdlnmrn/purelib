@@ -2,6 +2,7 @@ module
 
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-!
 # Exact request-index transport of paid square-root observations
 

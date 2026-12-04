@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.GaussianInt.Norm.Bounds
 import Purelib.Algebra.NatCast
-import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic

@@ -16,14 +16,13 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
 
-@[expose] public section
+public section
 
 /-!
 # Vanishing winding from full-region clearance

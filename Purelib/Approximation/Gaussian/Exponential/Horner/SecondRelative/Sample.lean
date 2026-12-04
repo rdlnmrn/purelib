@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Basic
 import Purelib.Approximation.Gaussian.Exponential.Horner.Bounds
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Gaussian.Scale
@@ -13,18 +13,17 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib
 
 open Purelib.Approximation.Gaussian.Exponential
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Gaussian
 
@@ -89,7 +88,7 @@ theorem expSecondRelSample_later_close {z
     Norm.Basic.normSq
         (expSecondRelSample z later -
           expSecondRelSample z earlier) ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         expSecondRelErrorScale earlier := by
   obtain ⟨extra, rfl⟩ : ∃ extra, later = earlier + extra :=
     ⟨later - earlier, (Data.Nat.Subtraction.add_sub_of_le order).symm⟩
@@ -105,9 +104,9 @@ theorem expSecondRelSample_later_close {z
           (10 * (1 / 4 : Fraction.Rational) ^ earlier) :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct close
         (Fraction.Order.Arithmetic.sq_nonneg_direct _)
-    _ = Geometric.Basic.quarterRadius
+    _ = quarterRadius
         expSecondRelErrorScale earlier := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow]
       dsimp only [expSecondRelErrorScale]
       rw [← Fraction.Field.mul_assoc,
         show (1 / 2 : Fraction.Rational) ^ 2 * 10 = 5 / 2 by decide]

@@ -106,15 +106,6 @@ end Purelib.Data.Rat.Fraction.Resource.Model
 end
 
 section
-/-!
-# Resource bounds for safe cuts, winding, and subdivision
-
-The bounds in this file are computed from displayed endpoint records, the
-displayed elimination degree, and the requested finite depth.  Safe-cut
-coordinates are produced through the normalized rational layer.  The
-recurrence therefore bounds the canonical numerator and denominator retained
-at every subdivision round, rather than merely the quotient value.
--/
 
 @[expose] public section
 

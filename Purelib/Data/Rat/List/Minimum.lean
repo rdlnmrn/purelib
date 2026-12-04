@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-!
@@ -205,7 +204,7 @@ public theorem le_positiveMinimum
   | nil => exact lowerOne
   | cons head tail inductionHypothesis =>
       change lower ≤ min head (positiveMinimum tail)
-      exact le_min (lowerValues head (List.Mem.head tail))
+      exact Order.Basic.le_min (lowerValues head (List.Mem.head tail))
         (inductionHypothesis fun value member =>
           lowerValues value (List.Mem.tail head member))
 

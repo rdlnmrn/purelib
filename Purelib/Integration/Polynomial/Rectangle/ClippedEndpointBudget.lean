@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public import Purelib.Riemann.Periods.ClippedBilinearBudget
 public import Purelib.Integration.Path.EndpointJump

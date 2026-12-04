@@ -7,7 +7,6 @@ import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticCoefficientClearance
 public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation.Uniqueness
@@ -223,10 +222,10 @@ private theorem MovedCoefficientMiss.check_error
     (failure : MovedCoefficientMiss segment current owner request variation) :
     movedCoefficientAttempt segment current owner request variation = .error failure := by
   cases failure with
-  | notReady unresolved => rw [movedCoefficientAttempt, dif_neg unresolved]
+  | notReady unresolved => rw [movedCoefficientAttempt, dite_eq_right unresolved]
   | notCarrying ready value equal unresolved =>
       cases equal
-      rw [movedCoefficientAttempt, dif_pos ready, dif_neg unresolved]
+      rw [movedCoefficientAttempt, dite_eq_left ready, dite_eq_right unresolved]
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
@@ -401,10 +400,10 @@ public theorem LaterMiss.check_error
     (report : LaterMiss segment current owner request variation) :
     checkLater segment current owner request variation = .error report := by
   cases report with
-  | notReady unresolved => rw [checkLater, dif_neg unresolved]
+  | notReady unresolved => rw [checkLater, dite_eq_right unresolved]
   | exhausted ready strengthened equal unresolved moving =>
       cases equal
-      rw [checkLater, dif_pos ready, dif_neg unresolved]
+      rw [checkLater, dite_eq_left ready, dite_eq_right unresolved]
       cases moving with
       | unavailable found =>
           split
@@ -420,7 +419,7 @@ public theorem LaterMiss.check_error
           · rename_i other observed
             have equal : other = reset := Option.some.inj (observed.symm.trans found)
             cases equal
-            rw [dif_neg unresolved]
+            rw [dite_eq_right unresolved]
       | notCarrying reset found resetReady unresolved =>
           split
           · rename_i observed
@@ -429,7 +428,7 @@ public theorem LaterMiss.check_error
           · rename_i other observed
             have equal : other = reset := Option.some.inj (observed.symm.trans found)
             cases equal
-            rw [dif_pos resetReady, dif_neg unresolved]
+            rw [dite_eq_left resetReady, dite_eq_right unresolved]
 
 section
 open Purelib.Polynomial
@@ -716,11 +715,11 @@ theorem Inconclusive.check_error {polynomial : GaussianPolynomial} {ambient : Bo
           cases candidateEq
           cases coefficientEq
           unfold check
-          rw [dif_pos ready, dif_neg inheritedMiss, dif_neg candidateMiss]
+          rw [dite_eq_left ready, dite_eq_right inheritedMiss, dite_eq_right candidateMiss]
           cases moving with
           | unavailable found =>
               split
-              · rw [afterMoveMiss_eq_afterLaterMiss later, afterLaterMiss, dif_neg coefficientMiss,
+              · rw [afterMoveMiss_eq_afterLaterMiss later, afterLaterMiss, dite_eq_right coefficientMiss,
                   movedCoefficient.check_error]
               · rename_i reset observed
                 have impossible : some reset = none := observed.symm.trans found
@@ -733,8 +732,8 @@ theorem Inconclusive.check_error {polynomial : GaussianPolynomial} {ambient : Bo
               · rename_i other observed
                 have equal : other = reset := Option.some.inj (observed.symm.trans found)
                 cases equal
-                rw [dif_neg unresolved, afterMoveMiss_eq_afterLaterMiss later,
-                  afterLaterMiss, dif_neg coefficientMiss, movedCoefficient.check_error]
+                rw [dite_eq_right unresolved, afterMoveMiss_eq_afterLaterMiss later,
+                  afterLaterMiss, dite_eq_right coefficientMiss, movedCoefficient.check_error]
           | notCarrying reset found resetReady unresolved =>
               split
               · rename_i observed
@@ -743,11 +742,11 @@ theorem Inconclusive.check_error {polynomial : GaussianPolynomial} {ambient : Bo
               · rename_i other observed
                 have equal : other = reset := Option.some.inj (observed.symm.trans found)
                 cases equal
-                rw [dif_pos resetReady, dif_neg unresolved, afterMoveMiss_eq_afterLaterMiss later,
-                  afterLaterMiss, dif_neg coefficientMiss, movedCoefficient.check_error]
+                rw [dite_eq_left resetReady, dite_eq_right unresolved, afterMoveMiss_eq_afterLaterMiss later,
+                  afterLaterMiss, dite_eq_right coefficientMiss, movedCoefficient.check_error]
       | proposalUnavailable notReady unavailable diagnostic =>
           unfold check
-          rw [dif_neg notReady]
+          rw [dite_eq_right notReady]
           dsimp only
           split
           · rename_i found
@@ -762,7 +761,7 @@ theorem Inconclusive.check_error {polynomial : GaussianPolynomial} {ambient : Bo
             cases impossible
       | proposalMiss notReady candidate candidateEq candidateMiss =>
           unfold check
-          rw [dif_neg notReady]
+          rw [dite_eq_right notReady]
           dsimp only
           split
           · rename_i found
@@ -771,6 +770,6 @@ theorem Inconclusive.check_error {polynomial : GaussianPolynomial} {ambient : Bo
           · rename_i other found
             have equal : other = candidate := Option.some.inj (found.symm.trans candidateEq)
             cases equal
-            rw [dif_neg candidateMiss]
+            rw [dite_eq_right candidateMiss]
 
 end Purelib.Riemann.Readings.BoundedPreparedSource

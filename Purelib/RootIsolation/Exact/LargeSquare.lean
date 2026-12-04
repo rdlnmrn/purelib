@@ -14,10 +14,8 @@ import Purelib.RootIsolation.Exact.Basic
 public import Purelib.RootIsolation.Exact.Build
 public import Purelib.RootIsolation.Exact.LargeSquare.Region
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Data.Nat.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 

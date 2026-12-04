@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.Squares
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 import Purelib.Geometry.Plane.Line.Relations
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Incidence
@@ -12,17 +11,14 @@ import Purelib.Geometry.Plane.Line.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Quadrance
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib.Algebra
@@ -138,17 +134,6 @@ end
 
 end
 
-section
-/-!
-# Divine Proportions, Exercise 16.6: antipodal quadrance sums
-
-The printed exercise omits a non-null hypothesis.  An executable `F₅`
-counterexample below shows that the claim fails on a null circle.  For a
-non-null circle, its displayed intersection makes every diameter non-null;
-midpoint uniqueness then identifies the two equidistant diameter points as
-antipodes, giving an explicit constant quadrance sum.
--/
-
 public section
 
 namespace Purelib.Curves.Plane.Conic
@@ -228,18 +213,7 @@ end Purelib.Curves.Plane.Conic
 
 end
 
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, Exercises 3.3–3.10
-
-These line relations and coordinate formulas use only the three displayed
-coefficients of each line.  Parallel directions are related by an explicit
-nonzero scale; no slope quotient or projective representative is selected.
--/
 
 namespace Purelib.Geometry.Plane.Line.Null
 
@@ -500,19 +474,8 @@ end Purelib.Geometry.Plane.Line.Null
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Theorem 98: polygon corner triangles
-
-The source construction uses only three successive polygon vertices and the
-three finite reflections relating them.  `PolygonTriangleConfiguration`
-stores precisely that finite window; no polygon indexed by all integers is
-introduced.
--/
 
 namespace Purelib.Geometry.Plane.Line.Null
 
@@ -543,13 +506,6 @@ end
 section
 public section
 
-/-!
-# Divine Proportions, Chapter 6: spread, cross, and twist
-
-The ratio notions carry explicit non-null/non-perpendicular certificates for
-their denominators.  They are otherwise ordinary finite field expressions.
--/
-
 namespace Purelib.Geometry.Plane.Line.Null
 
 variable {K : Type*} [ExplicitField K]
@@ -578,15 +534,7 @@ end Purelib.Geometry.Plane.Line.Null
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, §§6.4–6.7: triangle ratio theorems
-
-The book's quotient identities are retained exactly.  Every cancellation is
-backed by a displayed non-null side or a characteristic hypothesis.
--/
 
 namespace Purelib.Geometry.Plane.Line.Null
 
@@ -611,7 +559,5 @@ theorem reversedLine_nonNull [DecidableEq K]
 end
 
 end Purelib.Geometry.Plane.Line.Null
-
-end
 
 end

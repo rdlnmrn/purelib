@@ -13,11 +13,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Cut.WordArea
 import Purelib.Topology.Surface.Sewing.PolygonSewing
 import Purelib.Topology.Surface.Word.Pairing
@@ -29,7 +27,6 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Topology.Surface.Word.SignedWord
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction
-import Mathlib.Data.Nat.Init
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring

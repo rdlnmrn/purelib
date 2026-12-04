@@ -4,8 +4,6 @@ import Purelib.Data.Fin.Two
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 

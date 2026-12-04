@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Scale
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -18,6 +18,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Approximation.Rational.Geometric.Scale (quarterRadius_four_mul quarterRadius_four_mul_succ)
@@ -61,7 +62,7 @@ structure SequentialCompatibleConstantRefinementProgram where
     (model 0).aggregateAllowance <= 4 * stepScale
   /-- Each retained step comparison meets its exact step-scale quarter radius. -/ comparisonAllowance_le : forall index,
     (CompatibleConstantPathRefinement.comparisonAllowance (steps index)) <=
-      Geometric.Basic.quarterRadius stepScale index
+      quarterRadius stepScale index
 
 constructive_injectivity SequentialCompatibleConstantRefinementProgram
 
@@ -83,11 +84,11 @@ theorem errorScale_nonneg
 theorem modelAllowance_le
     (program : SequentialCompatibleConstantRefinementProgram) (index : Nat) :
     (program.model index).aggregateAllowance <=
-      Geometric.Basic.quarterRadius program.errorScale index := by
+      quarterRadius program.errorScale index := by
   cases index with
   | zero =>
       simpa only [errorScale,
-        Geometric.Basic.quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow,
         pow_zero, Fraction.Field.mul_one_direct] using
         program.initialAllowance_le
   | succ index =>
@@ -99,9 +100,9 @@ theorem modelAllowance_le
             (
               CompatibleConstantPathRefinement.childAggregateAllowance_le_comparisonAllowance
             (program.steps index))
-        _ <= Geometric.Basic.quarterRadius program.stepScale index :=
+        _ <= quarterRadius program.stepScale index :=
           program.comparisonAllowance_le index
-        _ = Geometric.Basic.quarterRadius program.errorScale
+        _ = quarterRadius program.errorScale
             (index + 1) := by
           exact (quarterRadius_four_mul_succ
             program.stepScale index).symm
@@ -112,7 +113,7 @@ theorem step_difference_le
     Norm.Basic.normSq
         ((program.model (index + 1)).integralSample -
           (program.model index).integralSample) <=
-      Geometric.Basic.quarterRadius program.stepScale index := by
+      quarterRadius program.stepScale index := by
   exact (Norm.Basic.normSq_eq_canonical _).trans_le
     ((CompatibleConstantPathRefinement.integral_difference_le (program.steps
       index)).trans
@@ -125,12 +126,12 @@ private theorem later_difference_le_extra
       Norm.Basic.normSq
           ((program.model (earlier + extra)).integralSample -
             (program.model earlier).integralSample) <=
-        Geometric.Basic.quarterRadius program.errorScale earlier
+        quarterRadius program.errorScale earlier
   | 0, earlier => by
       simp only [Nat.add_zero,
         Basic.sub_self,
         Norm.Basic.normSq_zero]
-      exact Geometric.Basic.quarterRadius_nonneg
+      exact quarterRadius_nonneg
         program.errorScale_nonneg earlier
   | extra + 1, earlier => by
       let laterSample := (program.model (earlier + (extra + 1))).integralSample
@@ -140,7 +141,7 @@ private theorem later_difference_le_extra
         omega
       have tailBound :
           Norm.Basic.normSq (laterSample - nextSample) <=
-            Geometric.Basic.quarterRadius program.errorScale
+            quarterRadius program.errorScale
               (earlier + 1) := by
         simpa only [laterSample, nextSample, indexEqual] using
 
@@ -148,7 +149,7 @@ private theorem later_difference_le_extra
             program extra (earlier + 1)
       have headBound :
           Norm.Basic.normSq (nextSample - earlierSample) <=
-            Geometric.Basic.quarterRadius program.stepScale earlier := by
+            quarterRadius program.stepScale earlier := by
         simpa only [nextSample, earlierSample] using
           program.step_difference_le earlier
       have decomposition : laterSample - earlierSample =
@@ -167,12 +168,12 @@ private theorem later_difference_le_extra
               Norm.Basic.normSq (nextSample - earlierSample)) :=
           Norm.Bounds.normSq_add_le_two _ _
         _ <= 2 *
-            (Geometric.Basic.quarterRadius program.errorScale
+            (quarterRadius program.errorScale
                 (earlier + 1) +
-              Geometric.Basic.quarterRadius program.stepScale earlier) :=
+              quarterRadius program.stepScale earlier) :=
           Arithmetic.mul_le_mul_of_nonneg_left_direct
             (Arithmetic.add_le_add_direct tailBound headBound) (by decide)
-        _ = Geometric.Basic.quarterRadius program.errorScale earlier := by
+        _ = quarterRadius program.errorScale earlier := by
           rw [show program.errorScale = 4 * program.stepScale from rfl,
             quarterRadius_four_mul_succ,
               quarterRadius_four_mul]
@@ -187,7 +188,7 @@ theorem later_close (program : SequentialCompatibleConstantRefinementProgram)
     Norm.Basic.normSq
         ((program.model later).integralSample -
           (program.model earlier).integralSample) <=
-      Geometric.Basic.quarterRadius program.errorScale earlier := by
+      quarterRadius program.errorScale earlier := by
   have readback : earlier + (later - earlier) = later := by omega0
   have bounded := later_difference_le_extra
     program (later - earlier) earlier
@@ -215,7 +216,7 @@ theorem sample_bounded
   let initial := (program.model 0).integralSample
   have movement : Norm.Basic.normSq (current - initial) <= program.errorScale :=
     (program.later_close (Nat.zero_le index)).trans
-      (Geometric.Basic.quarterRadius_le_scale
+      (quarterRadius_le_scale
         program.errorScale_nonneg 0)
   have identity : (current - initial) + initial = current := by
     apply Basic.ext <;>

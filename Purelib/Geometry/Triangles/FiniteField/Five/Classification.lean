@@ -26,7 +26,7 @@ open Purelib.Geometry.Trigonometry
 open Purelib.LinearAlgebra.Coordinates3.Vector
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 10.10 and 10.11

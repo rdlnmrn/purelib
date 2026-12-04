@@ -8,7 +8,6 @@ import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Sharpness
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.List.Basic
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 
 open Purelib

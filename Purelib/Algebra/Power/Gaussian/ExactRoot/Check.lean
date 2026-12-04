@@ -4,8 +4,6 @@ public import Purelib.Algebra.Power.Gaussian.ExactRoot
 import Purelib.Data.Nat.Positive
 import Purelib.Data.List.Membership
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Algebra.Power.Gaussian.ExactRoot
 
 open Purelib.Data.Gaussian.Basic
@@ -57,7 +55,7 @@ theorem promoteIfExact_eq_some
     (input : Canonical) (degree : RootDegree) (candidate : Canonical)
     (power : candidate ^ degree.value = input) :
     promoteIfExact input degree candidate = some ⟨candidate, power⟩ := by
-  rewrite [promoteIfExact, dif_pos power]
+  rewrite [promoteIfExact, dite_eq_left power]
   rfl
 
 /-- A false power identity makes the candidate check return none.
@@ -67,7 +65,7 @@ theorem promoteIfExact_eq_none
     (input : Canonical) (degree : RootDegree) (candidate : Canonical)
     (power : candidate ^ degree.value ≠ input) :
     promoteIfExact input degree candidate = none := by
-  rewrite [promoteIfExact, dif_neg power]
+  rewrite [promoteIfExact, dite_eq_right power]
   rfl
 
 /-- Filter a finite candidate list into certified exact roots.
@@ -136,7 +134,7 @@ theorem mem_promoteCandidates_of_mem
       · rcases Membership.mem_cons.mp member with equal | tailMember
         · subst head
           rename_i promotion
-          rw [promoteIfExact, dif_pos power] at promotion
+          rw [promoteIfExact, dite_eq_left power] at promotion
           contradiction
         · exact mem_promoteCandidates_of_mem input degree candidate power
             remaining tailMember

@@ -3,21 +3,17 @@ module
 import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Algebra.Field.Inverse
 
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Geometry.Conics.Parabola.Basic
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Point.Basic
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Algebra.Field (ExplicitField)

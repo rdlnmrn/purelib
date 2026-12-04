@@ -9,7 +9,6 @@ public import Purelib.Integration.Algebraic.SquareFactor.PathObservation
 import Purelib.Elab.Deriving.Repr
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Rat.Fraction
@@ -219,7 +218,7 @@ theorem prepareChecked_complete {polynomial : SquareFactor.GaussianPolynomial} {
       .ok (ObservationInput.PreparedEntry.ofData prepared data safe sheet domain evidence) := by
   rw [ObservationInput.prepareChecked, data.check_complete safe]
   cases domain with
-  | originalCoordinate => exact dif_pos evidence
+  | originalCoordinate => exact dite_eq_left evidence
   | cancelledExpression => rfl
 
 end Purelib.Integration.Algebraic.SquareFactor.ObservationInput

@@ -41,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentQueries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
@@ -49,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -230,7 +228,7 @@ theorem first_axis (block : SourceBlockParameters
           block.index).plan.parent.edge.point 0))) by
       dsimp only
         [firstParameter]; rw
-        [if_neg (show false ≠ true by intro same; cases same)]; ring1).trans equal
+        [ite_eq_right (show false ≠ true by intro same; cases same)]; ring1).trans equal
 
 /-- The selected last parent parameter reads back the physical interval's upper axis endpoint. -/
 theorem last_axis (block : SourceBlockParameters
@@ -267,7 +265,7 @@ theorem last_axis (block : SourceBlockParameters
           block.index).plan.parent.edge.point 0))) by
       dsimp only
         [lastParameter]; rw
-        [if_neg (show false ≠ true by intro same; cases same)]; ring1).trans equal
+        [ite_eq_right (show false ≠ true by intro same; cases same)]; ring1).trans equal
 
 /-- Compute the trace's parameter vector from the actual segment's fixed
 coordinate and the physical block endpoints. Reversed source orientation

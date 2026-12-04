@@ -27,7 +27,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
@@ -204,7 +203,7 @@ theorem value_eq_sum {stage : Nat} {cache : Meshes.PuncturedGrid.RegularDomainMe
           (grid.faces.regulars[next.val]'next.isLt).cell.box ∧
           fineMask excision position = true ∧ fineMask excision next = false then
           Meshes.PuncturedGrid.HoleAreaRemainder.sideAreaRemainder perimeters position sheet side else 0) = 0 :=
-      if_neg (fun h => certificate next h.1 h.2.1 h.2.2)
+      ite_eq_right (fun h => certificate next h.1 h.2.1 h.2.2)
     rw [FiniteSum.Fin.sumFin_congr equal]
     exact FiniteSum.Fin.sumFin_zero
   | present found physical selected discarded allocated =>
@@ -217,8 +216,8 @@ theorem value_eq_sum {stage : Nat} {cache : Meshes.PuncturedGrid.RegularDomainMe
           else 0) := by
       by_cases same : next = found
       · subst next
-        rw [if_pos ⟨physical, selected, discarded⟩, if_pos rfl]
-      · rw [if_neg same, if_neg (fun h => same (matching_unique neighbor h.1 physical))]
+        rw [ite_eq_left ⟨physical, selected, discarded⟩, ite_eq_left rfl]
+      · rw [ite_eq_right same, ite_eq_right (fun h => same (matching_unique neighbor h.1 physical))]
     rw [FiniteSum.Fin.sumFin_congr equal, FiniteSum.Fin.sumFin_ite_eq]
     rfl
 

@@ -21,7 +21,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact checked-refinement outputs from the same box

@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Trigonometry.Spread.Number.Basic
 import Purelib.Polynomial.Recurrence.Spread.Basic
-public import Purelib.Polynomial.Recurrence.Spread.Orbit.Basic
+public import Purelib.Polynomial.Recurrence.Spread.Orbit
 import Purelib.Polynomial.Recurrence.Spread.Period
 public import Purelib.Algebra.Field.Finite.Nineteen
 public import Purelib.Algebra.Field.Finite.Seven

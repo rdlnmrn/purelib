@@ -3,12 +3,14 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace
+import Purelib.Riemann.Branches.PreparedSheetContinuation
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source comparisons on the same paid subdivision observation spine
 
 Original center states, covering patches and completed source preparations
@@ -23,7 +25,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Data.Gaussian
@@ -112,9 +113,12 @@ The original subdivision and complete old observation tail remain indices.
       subdivision →
     (fits : budget.RequestsFit current subdivision.requests) →
     (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
-    Observations row budget subdivision fits first → Type 1
-  | _, _, .stop _ _, _, _, _, _ => PUnit
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, _first, observed => by
+    Observations row budget subdivision fits first → Type 1 := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop => exact fun _ _ _ _ => PUnit
+  | next current owner request cached ordered small remaining retained =>
+      intro sources fits first observed
       cases sources with
       | mk centers rest =>
         cases rest with
@@ -122,9 +126,8 @@ The original subdivision and complete old observation tail remain indices.
           cases covered with
           | cons _ _ covered =>
             exact PreparedParent.Comparisons row prepared.1 observed.1 observed.2.2.1 allocation ×
-              Cache row budget allocation remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
+              retained ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
                 observed.2.2.2.2.1 observed.2.2.2.2.2.2
-termination_by structural _ _ subdivision _ _ _ _ => subdivision
 
 namespace Cache
 
@@ -139,9 +142,17 @@ def build (row : Row) (budget : PreparedTraceBudget segment left right)
     (fits : budget.RequestsFit current subdivision.requests) →
     (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
     (observed : Observations row budget subdivision fits first) →
-      Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed
-  | _, _, .stop _ _, _, _, _, _ => PUnit.unit
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, _first, observed => by
+      Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed :=
+  Subdivision.fold
+    (motive := fun {current owner} subdivision =>
+      (sources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor := floor)
+        (sheet := sheet) subdivision) →
+      (fits : budget.RequestsFit current subdivision.requests) →
+      (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
+      (observed : Observations row budget subdivision fits first) →
+        Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed)
+    (fun _ _ _ _ _ _ => PUnit.unit)
+    (fun _current _owner _request _cached _ordered _small remaining delayed sources fits _first observed => by
       cases sources with
       | mk centers rest =>
         cases rest with
@@ -149,11 +160,10 @@ def build (row : Row) (budget : PreparedTraceBudget segment left right)
           cases covered with
           | cons _ _ covered =>
             let head := PreparedParent.Comparisons.build row prepared.1 observed.1 observed.2.2.1 allocation
-            let following := build row budget allocation remaining ⟨centers.2, ⟨covered,
+            let following := delayed () ⟨centers.2, ⟨covered,
               prepared.2⟩⟩ fits.2.2
               observed.2.2.2.2.1 observed.2.2.2.2.2.2
-            exact ⟨head, following⟩
-termination_by structural _ _ subdivision _ _ _ _ => subdivision
+            exact ⟨head, following⟩)
 
 /-- Read the actual oriented old moving increments minus their SAME cached original row integrals. -/
 @[expose] def errors (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -167,9 +177,18 @@ termination_by structural _ _ subdivision _ _ _ _ => subdivision
     (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
     (observed : Observations row budget subdivision fits first) →
     Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed → List
-      Canonical
-  | _, _, .stop _ _, _, _, _, _, _ => []
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, _first, observed, retained => by
+      Canonical :=
+  Subdivision.fold
+    (motive := fun {current owner} subdivision =>
+      (sources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor := floor)
+        (sheet := sheet) subdivision) →
+      (fits : budget.RequestsFit current subdivision.requests) →
+      (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
+      (observed : Observations row budget subdivision fits first) →
+      Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed →
+        List Canonical)
+    (fun _ _ _ _ _ _ _ => [])
+    (fun _current _owner _request _cached _ordered _small remaining delayed sources fits _first observed retained => by
       cases sources with
       | mk centers rest =>
         cases rest with
@@ -178,9 +197,8 @@ termination_by structural _ _ subdivision _ _ _ _ => subdivision
           | cons _ _ covered =>
             exact ((observed.2.2.1.value - observed.1.value) - (row.cell
               prepared.1.preparation.models).integralSample) ::
-              errors row budget allocation remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2
-termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
+              delayed () ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
+                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
 
 /-- The ordered error list contains exactly one entry for each original actual moving request. -/
 theorem errors_length (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -196,19 +214,23 @@ theorem errors_length (row : Row) (budget : PreparedTraceBudget segment left rig
       (retained : Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first
         observed),
       (errors row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed
-        retained).length = subdivision.requests.length
-  | _, _, .stop _ _, _, _, _, _, _ => rfl
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, _first, observed, retained => by
+        retained).length = subdivision.requests.length := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop =>
+      intro sources fits first observed retained
+      rfl
+  | next current owner request cached ordered small remaining ih =>
+      intro sources fits first observed retained
       cases sources with
       | mk centers rest =>
         cases rest with
         | mk covered prepared =>
           cases covered with
           | cons _ _ covered =>
-            exact congrArg Nat.succ (errors_length row budget allocation remaining ⟨centers.2,
+            exact congrArg Nat.succ (ih ⟨centers.2,
               covered, prepared.2⟩ fits.2.2
               observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
-termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
 
 /-- Every actual moving error obeys the original common endpoint allocation and cached source payment. -/
 theorem errors_bounded (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -225,10 +247,14 @@ theorem errors_bounded (row : Row) (budget : PreparedTraceBudget segment left ri
         observed),
       ∀ error ∈ errors row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed
         retained,
-        Norm.Basic.normSq error ≤ 12 * targets.endpoint
-  | _, _, .stop _ _, _, _, _, _, _, _, member => by cases member
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, _first, observed,
-      retained, _, member => by
+        Norm.Basic.normSq error ≤ 12 * targets.endpoint := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop =>
+      intro sources fits first observed retained error member
+      cases member
+  | next current owner request cached ordered small remaining ih =>
+      intro sources fits first observed retained error member
       cases sources with
       | mk centers rest =>
         cases rest with
@@ -243,10 +269,9 @@ theorem errors_bounded (row : Row) (budget : PreparedTraceBudget segment left ri
                 have total := Order.Arithmetic.add_le_add_direct (Order.Basic.le_refl (8 * targets.endpoint)) source
                 exact paid.trans (total.trans_eq (by ring1))
             | tail _ member =>
-                exact errors_bounded row budget allocation remaining ⟨centers.2, covered,
+                exact ih ⟨centers.2, covered,
                   prepared.2⟩ fits.2.2
                   observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2 _ member
-termination_by structural _ _ subdivision _ _ _ _ _ _ _ => subdivision
 
 /-- The sum of the SAME actual moving errors is paid by the square of the retained original request count. -/
 theorem error_sum_le (row : Row) (budget : PreparedTraceBudget segment left right)

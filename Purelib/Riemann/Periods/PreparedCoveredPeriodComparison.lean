@@ -8,7 +8,7 @@ import Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedNestedRootRefinements
 import Purelib.Riemann.Topology.PreparedRecastRootChains
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -40,7 +40,7 @@ open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Riemann
 open Purelib.Riemann.Integration.PreparedRefinementMovement.RootClosedState
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data
 open Purelib.Data.Gaussian.Norm
@@ -102,7 +102,7 @@ open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Riemann
 open Purelib.Riemann.Integration.PreparedRefinementMovement.RootClosedState
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data
 open Purelib.Data.Gaussian.Norm
@@ -125,7 +125,7 @@ open Purelib.Riemann.Readings.PreparedPrimitiveRequests (Coordinate)
 open Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds (refinement_error_bound)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
@@ -148,7 +148,7 @@ structure CoveredPeriodRequest (initial : RootClosedState curve source root) (ta
   /-- The comparison stage is no earlier than the retained covered ancestor. -/ stage_after : cover.stage ≤ stage
   /-- The comparison stage is strictly positive. -/ stage_positive : 0 < stage
   /-- The retained spatial error at the comparison stage is below half the target. -/ spatial_small :
-    Basic.quarterRadius budget.spatialScale stage < target / 2
+    quarterRadius budget.spatialScale stage < target / 2
 
 constructive_injectivity CoveredPeriodRequest
 
@@ -173,7 +173,7 @@ and stage paying half the positive target beyond the covered ancestor. -/
   let budget := DecayBudget.ofMass request.requests (initial.state.scheduleBase targets) request.mass request.mass_eq
   let first := Search.firstQuarterBelow budget.spatialScale 0 (target / 2)
   let stage := max cover.stage first + 1
-  have small : Basic.quarterRadius budget.spatialScale stage < target / 2 :=
+  have small : quarterRadius budget.spatialScale stage < target / 2 :=
     (quarterRadius_antitone (budget.spatialScale_nonnegative (initial.state.scheduleBase_positive targets).le)
       ((Purelib.Data.Nat.Order.le_max_right _ _).trans (Nat.le_succ _))).trans_lt
       (Search.firstQuarterBelow_accurate _ (budget.spatialScale_nonnegative (initial.state.scheduleBase_positive
@@ -204,11 +204,11 @@ private theorem error_le (comparison : CoveredPeriodRequest initial targets diff
     Data.Gaussian.Norm.Basic.normSq (comparison.request.primitiveSum - (RootClosedState.flatModel initial targets
       differential
       (stage + 1)).integralSample) ≤
-      comparison.budget.polynomialFloor + Basic.quarterRadius comparison.budget.spatialScale (stage + 1) := by
+      comparison.budget.polynomialFloor + quarterRadius comparison.budget.spatialScale (stage + 1) := by
   let current := initial.states targets (stage + 1)
   let children := current.state.parents.map (recastCenteredEdge differential)
-  let radius := Basic.quarterRadius (initial.state.scheduleBase targets) (stage + 1)
-  have radiusNonnegative : 0 ≤ radius := Basic.quarterRadius_nonneg (initial.state.scheduleBase_positive targets).le _
+  let radius := quarterRadius (initial.state.scheduleBase targets) (stage + 1)
+  have radiusNonnegative : 0 ≤ radius := quarterRadius_nonneg (initial.state.scheduleBase_positive targets).le _
   have movements : ∀ child ∈ children, child.edge.pointMovement ≤ radius := by
     intro child belongs
     obtain ⟨original, originalMember, rfl⟩ := List.Map.mem_map.mp belongs
@@ -234,7 +234,7 @@ private theorem error_le (comparison : CoveredPeriodRequest initial targets diff
   exact (bound.trans paid).trans_eq (by
     rw [comparison.budget.polynomialFloor_eq, comparison.budget.spatialScale_eq]
     dsimp only [radius]
-    rw [Basic.quarterRadius_eq_mul_pow, Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1)
 
 /-- The retained primitive sum approximates every sufficiently late original switched-period reading.

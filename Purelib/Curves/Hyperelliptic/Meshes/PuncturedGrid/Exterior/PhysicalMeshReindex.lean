@@ -33,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -90,15 +89,15 @@ private theorem sourceForward_oriented (occurrence :
       [SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence.sourceForward,
       SideOccurrenceReadings.BranchCellBank.LiftedMesh.SideOccurrence.oriented,
       side, backward,
-      if_pos (by decide : GridSide.top = .top ∨
+      ite_eq_left (by decide : GridSide.top = .top ∨
         GridSide.top = .left),
-      if_pos (by decide : GridSide.left = .top ∨
+      ite_eq_left (by decide : GridSide.left = .top ∨
         GridSide.left = .left),
-      if_neg (by decide : ¬ (GridSide.bottom = .top ∨
+      ite_eq_right (by decide : ¬ (GridSide.bottom = .top ∨
         GridSide.bottom = .left)),
-      if_neg (by decide : ¬ (GridSide.right = .top ∨
+      ite_eq_right (by decide : ¬ (GridSide.right = .top ∨
         GridSide.right = .left)),
-      if_pos (Eq.refl true), if_neg (by decide : ¬ false = true), -eq_self, -iff_self] <;>
+      ite_eq_left (Eq.refl true), ite_eq_right (by decide : ¬ false = true), -eq_self, -iff_self] <;>
       first | rfl | ring1
 
 section PhysicalMeshRequest

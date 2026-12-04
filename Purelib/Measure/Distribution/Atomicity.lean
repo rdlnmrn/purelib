@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.Atomicity
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Content
@@ -20,7 +18,7 @@ inside the theory the exact boundary separating it from nonatomic measure
 spaces.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

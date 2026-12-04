@@ -26,7 +26,6 @@ public import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Transition
 import Purelib.NumberTheory.Approximation.Dirichlet.Window.Basic
 import Purelib.NumberTheory.Approximation.Dirichlet.Window.SourceBound
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

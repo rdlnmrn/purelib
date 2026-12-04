@@ -383,7 +383,7 @@ theorem toEmbeddedMatrix_imaginaryField [DecidableEq K]
       Quadratic.Pair.generator value =
         ⟨⟨value.scalar, value.vector.s⟩, ⟨-value.vector.t, value.vector.r⟩,
           ⟨value.vector.t, value.vector.r⟩, ⟨value.scalar, -value.vector.s⟩⟩ := by
-  letI := ImaginaryField.explicitField noRoot twoNonzero
+  let := ImaginaryField.explicitField noRoot twoNonzero
   apply Matrix2.ext <;> apply Quadratic.Pair.ext <;>
     simp only [toEmbeddedMatrix, toMatrix, Proportion.map, ImaginaryField.scalarEmbedding,
       Quadratic.Pair.generator, Quadratic.Pair.scalar, Quadratic.Pair.add_re, Quadratic.Pair.add_im,
@@ -403,7 +403,7 @@ theorem conjugateTranspose_toEmbeddedMatrix [DecidableEq K]
     let matrix := toEmbeddedMatrix (ImaginaryField.scalarEmbedding noRoot twoNonzero)
       Quadratic.Pair.generator value
     Matrix2.conjugateTranspose Quadratic.Pair.conjugate matrix = Matrix2.adjugate matrix := by
-  letI := ImaginaryField.explicitField noRoot twoNonzero
+  let := ImaginaryField.explicitField noRoot twoNonzero
   rw [toEmbeddedMatrix_imaginaryField]
   apply Matrix2.ext <;> apply Quadratic.Pair.ext <;>
     simp only [Matrix2.conjugateTranspose, Matrix2.transpose, Matrix2.map, Matrix2.adjugate,
@@ -422,7 +422,7 @@ theorem norm_one_iff_special_unitary [DecidableEq K]
     let matrix := toEmbeddedMatrix (ImaginaryField.scalarEmbedding noRoot twoNonzero)
       Quadratic.Pair.generator value
     value.norm = 1 ↔ Matrix2.determinant matrix = 1 ∧ Matrix2.IsUnitary Quadratic.Pair.conjugate matrix := by
-  letI := ImaginaryField.explicitField noRoot twoNonzero
+  let := ImaginaryField.explicitField noRoot twoNonzero
   let embedding := ImaginaryField.scalarEmbedding noRoot twoNonzero
   let matrix := toEmbeddedMatrix embedding Quadratic.Pair.generator value
   have adjoint := conjugateTranspose_toEmbeddedMatrix noRoot twoNonzero value
@@ -460,7 +460,7 @@ theorem imaginary_image_iff_fixed [DecidableEq K]
         Quadratic.Pair.generator value = matrix) ↔
       Matrix2.mul (Matrix2.mul ⟨0, -1, 1, 0⟩ matrix) ⟨0, 1, -1, 0⟩ =
         Matrix2.map Quadratic.Pair.conjugate matrix := by
-  letI := ImaginaryField.explicitField noRoot twoNonzero
+  let := ImaginaryField.explicitField noRoot twoNonzero
   constructor
   · rintro ⟨value, image⟩
     rw [← image, toEmbeddedMatrix_imaginaryField]
@@ -509,7 +509,7 @@ theorem special_unitary_iff_unit_quaternion [DecidableEq K]
       ∃ value : Proportion K, value.norm = 1 ∧
         toEmbeddedMatrix (ImaginaryField.scalarEmbedding noRoot twoNonzero)
           Quadratic.Pair.generator value = matrix := by
-  letI := ImaginaryField.explicitField noRoot twoNonzero
+  let := ImaginaryField.explicitField noRoot twoNonzero
   constructor
   · intro certificate
     have rightInverse : Matrix2.mul matrix (Matrix2.adjugate matrix) = Matrix2.identity := by

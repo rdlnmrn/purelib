@@ -35,8 +35,8 @@ theorem scaleIdentity_mul (coefficient : K) (matrix : Rectangular K rows columns
       rw [Multiplication.scaleIdentity_apply]
       by_cases equal : index = row
       · cases equal
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg (Ne.symm equal), if_neg equal, zero_mul]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right (Ne.symm equal), ite_eq_right equal, zero_mul]
     _ = coefficient * matrix row column := sumFin_ite_eq row _
 
 /-- Multiplication by the original right scalar identity scales each retained entry. -/
@@ -53,8 +53,8 @@ theorem mul_scaleIdentity (matrix : Rectangular K rows columns) (coefficient : K
       rw [Multiplication.scaleIdentity_apply]
       by_cases equal : index = column
       · cases equal
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg equal, if_neg equal, mul_zero]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right equal, ite_eq_right equal, mul_zero]
     _ = matrix row column * coefficient := sumFin_ite_eq column _
 
 /-- The original square identity preserves a rectangle on the left. -/
@@ -86,8 +86,8 @@ theorem apply_unit {size : Nat} (values : Vec K size) :
       rw [Multiplication.scaleIdentity_apply]
       by_cases equal : column = row
       · cases equal
-        rw [if_pos rfl, if_pos rfl, one_mul]
-      · rw [if_neg (Ne.symm equal), if_neg equal, zero_mul]
+        rw [ite_eq_left rfl, ite_eq_left rfl, one_mul]
+      · rw [ite_eq_right (Ne.symm equal), ite_eq_right equal, zero_mul]
     _ = values row := sumFin_ite_eq row _
 
 /-- Transposing the original scalar identity preserves its same diagonal scalar. -/
@@ -99,7 +99,7 @@ theorem transpose_scaleIdentity (coefficient : K) {size : Nat} :
   rw [transpose_apply, Multiplication.scaleIdentity_apply, Multiplication.scaleIdentity_apply]
   by_cases equal : row = column
   · subst column
-    rw [if_pos rfl]
-  · rw [if_neg equal, if_neg (Ne.symm equal)]
+    rw [ite_eq_left rfl]
+  · rw [ite_eq_right equal, ite_eq_right (Ne.symm equal)]
 
 end Purelib.LinearAlgebra.Matrix.Rectangular

@@ -8,7 +8,6 @@ import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticTrackReplay
 public import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
@@ -17,7 +16,7 @@ open Purelib.Polynomial
 
 open Purelib
 
-@[expose] public section
+public section
 
 /-! The original checked-first-attempt law follows the stored subdivision,
 including the terminal owner passed to the next displayed path segment. -/

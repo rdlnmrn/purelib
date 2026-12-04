@@ -14,7 +14,7 @@ import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.Riemann.RootContinuation.PreparedRootSafeAccuracy
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -26,7 +26,7 @@ import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 public import Purelib.Riemann.Integration.PreparedCoveredParentLists
 public import Purelib.Riemann.Integration.PreparedRefinementMovement
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -255,7 +255,7 @@ structure CoveredPeriodStage {root : Gaussian.Name.Basic.Named}
   /-- The computed stage meets the requested minimum. -/ stage_ge : minimum ≤ stage
   /-- The computed stage is strictly positive. -/ stage_positive : 0 < stage
   /-- The original schedule's geometric movement bound is strictly below the retained radius squared. -/ movement_small
-    : Rational.Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) stage < seed.radius ^ 2
+    : quarterRadius (initial.state.scheduleBase targets) stage < seed.radius ^ 2
   /-- The actual scheduled state and inherited segment bounds. -/ retained : BoundedPeriodStage initial targets
     seed.radius stage
   /-- Primitive coverage on the retained state's exact current parents. -/ covered :
@@ -281,7 +281,7 @@ then certify the cached parent coverage. -/
   let seed := PeriodCoverSeed.build initial.state.parents
   let first := Rational.Geometric.Search.firstQuarterBelow (initial.state.scheduleBase targets) 0 (seed.radius ^ 2)
   let stage := max minimum first + 1
-  have small : Rational.Geometric.Basic.quarterRadius (initial.state.scheduleBase targets) stage < seed.radius ^ 2 :=
+  have small : quarterRadius (initial.state.scheduleBase targets) stage < seed.radius ^ 2 :=
     (quarterRadius_antitone (initial.state.scheduleBase_positive targets).le
       ((Order.le_max_right _ _).trans (Nat.le_succ _))).trans_lt
       (Rational.Geometric.Search.firstQuarterBelow_accurate _ (initial.state.scheduleBase_positive targets).le 0 _

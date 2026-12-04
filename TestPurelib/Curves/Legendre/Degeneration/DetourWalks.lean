@@ -1,11 +1,9 @@
 module
 
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Sources.Assembly
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Preparation
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition
-import all Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Spine
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Sources.Assembly
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Preparation
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Spine
 
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Geometry
@@ -77,14 +75,14 @@ private def formerDetourSpine : (targets : List Endpoint) → (current : Endpoin
         (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter)) //
       Grid.FromStates.ContainsVertex grid (Geometry.move elimination regular
         (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter))}
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement, _paid, lines, onGrid =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement _paid lines onGrid =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       ⟨(Grid.Walks.Walk.nil source.point).castEndpoints source.point_eq source.point_eq,
         Eq.mp (congrArg (Grid.FromStates.ContainsVertex grid) source.point_eq)
           (onGrid source.point (List.Mem.head _))⟩
-  | target :: targets, current, reading, _originalOwner, original, _sourceOwner, _agreement, paid,
-      lines, onGrid =>
+  | target :: targets => fun current reading _originalOwner original _sourceOwner _agreement paid
+      lines onGrid =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Geometry.Lines.Bank.tail
@@ -121,8 +119,8 @@ private theorem detourOn_eq_former : (targets : List Endpoint) → (current : En
     detourOn elimination clearances paid lines grid onGrid =
       formerDetourSpine elimination clearances grid targets current reading originalOwner original sourceOwner agreement
         paid lines onGrid
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement, _paid, _lines, _onGrid => rfl
-  | target :: targets, current, reading, _originalOwner, original, _sourceOwner, _agreement, paid, lines, onGrid => by
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement _paid _lines _onGrid => rfl
+  | target :: targets => fun current reading _originalOwner original _sourceOwner _agreement paid lines onGrid => by
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Geometry.Lines.Bank.tail
@@ -181,7 +179,6 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 namespace Spatial
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -245,7 +242,7 @@ private def formerDetourSpine : (remaining : List (Piece data actual accuracy)) 
         (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter)) //
       Grid.FromStates.ContainsVertex grid (Parallel.Geometry.move elimination regular
         (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter))}
-  | [], first, _queried, _sourceOwner, _agreement, paid, lines, onGrid =>
+  | [] => fun first _queried _sourceOwner _agreement paid lines onGrid =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -263,7 +260,7 @@ private def formerDetourSpine : (remaining : List (Piece data actual accuracy)) 
         (onGrid target.point (List.Mem.tail _ (List.Mem.head _)))
       ⟨walk, Eq.mp (congrArg (Grid.FromStates.ContainsVertex grid) target.point_eq)
         (onGrid target.point (List.Mem.tail _ (List.Mem.head _)))⟩
-  | next :: remaining, first, queried, _sourceOwner, _agreement, paid, lines, onGrid =>
+  | next :: remaining => fun first queried _sourceOwner _agreement paid lines onGrid =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -299,8 +296,8 @@ private theorem detourOn_eq_former : (remaining : List (Piece data actual accura
     detourOn elimination clearances paid lines grid onGrid =
       formerDetourSpine elimination clearances grid remaining first queried sourceOwner agreement
         paid lines onGrid
-  | [], _first, _queried, _sourceOwner, _agreement, _paid, _lines, _onGrid => rfl
-  | next :: remaining, first, queried, _sourceOwner, _agreement, paid, lines, onGrid => by
+  | [] => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid => rfl
+  | next :: remaining => fun first queried _sourceOwner _agreement paid lines onGrid => by
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Lines.Bank.tail
@@ -421,10 +418,27 @@ private def formerDetourOn {degreeBound : Nat} {input : Input leg}
       Grid.FromStates.ContainsVertex grid
         (Geometry.move elimination leg.regular
           (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter))} :=
-  match input, sourceOwner, agreement, retained, lines, onGrid with
-  | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid =>
-      Steps.Acquisition.formerDetourOn elimination clearances retained.receipt lines grid onGrid
-  | .inr fine, _sourceOwner, _agreement, retained, lines, onGrid =>
+  Sum.casesOn
+      (motive := fun (input : Input leg) =>
+        {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint} →
+        {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner} →
+        (retained : Realization input sourceOwner agreement) →
+        (lines : Lines retained elimination clearances) →
+        (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+          (elimination := elimination) (clearances := clearances) (regular := leg.regular) lines,
+          Grid.FromStates.ContainsVertex grid point) →
+        {_walk : Grid.Walks.Walk grid
+          (Geometry.move elimination leg.regular
+            (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter))
+          (Geometry.move elimination leg.regular
+            (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter)) //
+          Grid.FromStates.ContainsVertex grid
+            (Geometry.move elimination leg.regular
+              (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter))})
+    input
+    (fun _original {_sourceOwner _agreement} retained lines onGrid =>
+      Steps.Acquisition.formerDetourOn elimination clearances retained.receipt lines grid onGrid)
+    (fun fine {_sourceOwner _agreement} retained lines onGrid =>
       let result :=
         Refinement.Layer.Spatial.Acquisition.formerDetourOn
           elimination clearances retained.paid lines grid onGrid
@@ -432,7 +446,8 @@ private def formerDetourOn {degreeBound : Nat} {input : Input leg}
           (congrArg (fun time : Fraction.Rational => Geometry.move elimination leg.regular
             (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time))
             (fine.numerical.parts.start_time fine.numerical.layer_eq)) rfl,
-        result.property⟩
+        result.property⟩)
+    (sourceOwner := sourceOwner) (agreement := agreement) retained lines onGrid
 
 /-- The public aggregate view equals the whole historical supplied-grid computation. -/
 private theorem detourOn_whole_former {degreeBound : Nat} {input : Input leg}

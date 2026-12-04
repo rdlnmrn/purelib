@@ -4,7 +4,6 @@ import Purelib.Data.Int.Division
 public import Purelib.Data.GaussianInt.Conjugate
 import Purelib.Data.GaussianInt.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 
 /-!

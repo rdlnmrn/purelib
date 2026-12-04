@@ -1,7 +1,6 @@
 module
 
 import Purelib.Algebra.Field.Inverse
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 -- Parametrization deliberately re-exports these original certificate owners.
 import Purelib.Algebra.Group.Negation
@@ -18,10 +17,8 @@ import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 /-!
 # Tangent lines at retained folium parameter points

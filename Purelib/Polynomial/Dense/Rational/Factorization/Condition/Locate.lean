@@ -6,7 +6,6 @@ import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
@@ -65,11 +64,11 @@ theorem findRootProfileIndex_sound
   | [], index, _ => Fin.elim0 index
   | profile :: remaining, index, found => by
       by_cases headZero : profile.factor.polynomial.eval point = 0
-      · rw [findRootProfileIndex, if_pos headZero] at found
+      · rw [findRootProfileIndex, ite_eq_left headZero] at found
         have indexZero : index = 0 := Option.some.inj found.symm
         subst index
         exact headZero
-      · rw [findRootProfileIndex, if_neg headZero] at found
+      · rw [findRootProfileIndex, ite_eq_right headZero] at found
         cases recursive : findRootProfileIndex point remaining with
         | none => rw [recursive] at found; contradiction
         | some tailIndex =>
@@ -97,7 +96,7 @@ theorem findRootProfileIndex_ne_none_of_exists
   | cons profile remaining inductionHypothesis =>
       by_cases headZero : profile.factor.polynomial.eval point = 0
       · intro impossible
-        rewrite [findRootProfileIndex, if_pos headZero] at impossible
+        rewrite [findRootProfileIndex, ite_eq_left headZero] at impossible
         cases impossible
       · have tailExists : ∃ tailProfile ∈ remaining,
             tailProfile.factor.polynomial.eval point = 0 := by
@@ -106,7 +105,7 @@ theorem findRootProfileIndex_ne_none_of_exists
           · exact (headZero zero).elim
           · exact ⟨found, tailMember, zero⟩
         have recursive := inductionHypothesis tailExists
-        rw [findRootProfileIndex, if_neg headZero]
+        rw [findRootProfileIndex, ite_eq_right headZero]
         cases found : findRootProfileIndex point remaining with
         | none => exact (recursive found).elim
         | some index =>

@@ -13,7 +13,6 @@ public import Purelib.Polynomial.Winding.Box.Region.Sum
 public import Purelib.RootIsolation.Exact.State
 import Mathlib.Data.Nat.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Geometry.Rational

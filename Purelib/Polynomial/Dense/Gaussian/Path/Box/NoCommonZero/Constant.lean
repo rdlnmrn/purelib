@@ -6,10 +6,7 @@ import Purelib.Data.Gaussian.Constants
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Constants
 public import Purelib.Polynomial.Dense.Gaussian.Path.Box.NoCommonZero
-import Purelib.Polynomial.Dense.Gaussian.Path.Pair
 import Purelib.Polynomial.Dense.Gaussian.Path.Pair.NoCommonZero
-
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
 
@@ -20,7 +17,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free global winding on a finite constructive square

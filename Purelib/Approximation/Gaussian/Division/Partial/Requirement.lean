@@ -4,7 +4,6 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 public import Purelib.Approximation.Gaussian.Process.Apart.Possible
 public import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Name.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Name.Coherent.Refinement (State)
 

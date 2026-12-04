@@ -28,7 +28,6 @@ import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapBoundary
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -144,7 +143,7 @@ theorem adaptiveWordIncrements_total {count : Nat} (coordinates : Fin count → 
         List.flatten_nil,
         Path.PairedIncrementArea.total, Gaussian.Norm.Sum.Basic.gaussianSum,
           PrimitivePoint.sub, Gaussian.Basic.sub_self, -eq_self, -iff_self]
-      try rfl
+      rfl
   | @cons edge tail last path ih =>
       change Path.PairedIncrementArea.total
         (Bilinear.arcIncrements _ _ _ _ ++
@@ -257,7 +256,7 @@ theorem adaptiveWordsIncrements_readback {count : Nat} (coordinates : Fin count 
           values depth path]
         simp only [PrimitivePoint.sub, Gaussian.Basic.sub_self,
           PrimitivePoint.zero, -eq_self, -iff_self]
-        try rfl
+        rfl
       constructor
       · change Path.PairedIncrementArea.total
           (Bilinear.adaptiveWordIncrements _ _ _ _ ++
@@ -265,7 +264,7 @@ theorem adaptiveWordsIncrements_readback {count : Nat} (coordinates : Fin count 
         rw [Path.PairedAreaBlocks.total_append, zeroTotal, tail.1]
         simp only [PrimitivePoint.add, PrimitivePoint.zero,
           Gaussian.Basic.add_zero, -eq_self, -iff_self]
-        try rfl
+        rfl
       · change Path.PairedIncrementArea.area
           (Bilinear.adaptiveWordIncrements _ _ _ _ ++
           Bilinear.adaptiveWordsIncrements _ _ _ _) = _
@@ -274,7 +273,6 @@ theorem adaptiveWordsIncrements_readback {count : Nat} (coordinates : Fin count 
             values depth path]
         change (_ - _) + _ + _ = _ + _
         simp only [Polygon.Stokes.edgeArea, PrimitivePoint.zero, -eq_self, -iff_self]
-        try rfl
         ring1
 
 /-- Concatenate all original word increment paths at one shared depth. -/

@@ -9,11 +9,9 @@ public import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Hermitian
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -36,7 +34,7 @@ open Purelib.Geometry.Projective.Line.Gaussian
 open Purelib.Geometry.Projective.Line.Hermitian
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free projective quadrance over constructive Gaussian fractions

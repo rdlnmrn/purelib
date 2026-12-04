@@ -13,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Order.NatCast
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
-import Mathlib.Algebra.Ring.Commute
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -24,7 +23,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Dyadic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Generated sample certificates for the quartic B-backward connector
@@ -75,9 +74,7 @@ end Purelib.Data.Gaussian.Bounds.DyadicGrid
 end
 
 section
-@[expose] public section
-
-/-! # Generated sample certificates for the quartic B-forward connector -/
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -119,15 +116,7 @@ end Purelib.Data.Gaussian.Bounds.DyadicGrid
 end
 
 section
-@[expose] public section
-
-/-!
-# Generated sample certificates for the horizontal quartic connector
-
-This module connects the untrusted generated rational root data to the exact
-prepared edges cached by the A-forward construction.  The common helpers keep
-the proof cost linear in the 64 nonstationary horizontal edges.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -182,21 +171,7 @@ end Purelib.Data.Gaussian.Bounds.DyadicGrid
 end
 
 section
-@[expose] public section
-
-/-!
-# Exact local certificates for the prepared cyclic quartic
-
-The first outer cell of the canonical connector from `-1` to `1` runs along
-the horizontal line `im z = -1/2`, from `-5/4` to `-1`.  This file records
-the nine endpoints of its depth-three dyadic subdivision and caches the exact
-values of `z^4 - 1` there as reduced constructive rationals.
-
-Storing the reduced representatives, including their explicit Bezout
-certificates, is important for the later prepared-sheet checks: direct box
-clearance can inspect these small values instead of repeatedly normalizing the
-large rational expression obtained by polynomial evaluation.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -264,13 +239,7 @@ end Purelib.Data.Gaussian.Bounds.DyadicGrid
 end
 
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the eighth prepared quartic connector cell
--/
-
-section
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -344,16 +313,8 @@ end Purelib.Examples.Riemann.ExplicitQuarticPreparedEighthCell
 
 end
 
-end
-
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the fifth prepared quartic connector cell
--/
-
-section
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -430,14 +391,8 @@ end Purelib.Examples.Riemann.ExplicitQuarticPreparedFifthCell
 
 end
 
-end
-
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the fourth prepared quartic connector cell
--/
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -511,16 +466,7 @@ end Purelib.Data.Gaussian.Bounds.DyadicGrid
 end
 
 section
-@[expose] public section
-
-/-!
-# The dyadic grid of the second prepared quartic connector cell
-
-This module caches the nine Purelib.Data.Gaussian-rational radicands of the second outer
-connector cell on its depth-three dyadic mesh.  A common fine unit keeps the
-endpoint evaluations and all eight squared displacements constructive and
-small enough to elaborate at the ordinary limits.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -561,13 +507,7 @@ end Purelib.Data.Gaussian.Bounds.DyadicGrid
 end
 
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the seventh prepared quartic connector cell
--/
-
-section
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -644,16 +584,8 @@ end Purelib.Examples.Riemann.ExplicitQuarticPreparedSeventhCell
 
 end
 
-end
-
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the sixth prepared quartic connector cell
--/
-
-section
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 
@@ -730,19 +662,8 @@ end Purelib.Examples.Riemann.ExplicitQuarticPreparedSixthCell
 
 end
 
-end
-
 section
-@[expose] public section
-
-/-!
-# Analytic and grid data for the third prepared quartic connector cell
-
-The third outer horizontal cell retains the terminal box of the second cell.
-Its preparation estimate uses one certified leaf of the finite radicand scan,
-and its depth-three grid uses reduced rational representatives for the exact
-quadratic boundary checks.
--/
+public section
 
 namespace Purelib.Data.Gaussian.Bounds.DyadicGrid
 

@@ -8,9 +8,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.IncrementArea
-import Purelib.Integration.Path.IncrementRestoration
 import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 public import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Data.Rat.Fraction.Order.Basic

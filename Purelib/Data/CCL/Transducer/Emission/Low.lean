@@ -8,7 +8,6 @@ public import Purelib.Data.CCL.Transducer.Emission.Low.Preparation
 import Purelib.Data.CCL.Transducer.Mode.Basic
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.CCL.Transducer.Emission.Basic
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code

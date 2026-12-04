@@ -31,7 +31,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.QuotientFreeOmega
 
 public section

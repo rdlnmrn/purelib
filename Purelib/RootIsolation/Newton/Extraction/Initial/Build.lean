@@ -8,11 +8,9 @@ public import Purelib.RootIsolation.Newton.Band.Build
 import Purelib.RootIsolation.Refinement.Basic
 import Purelib.RootIsolation.State.Raw
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Geometry.Rational.Box.Sample.Five
 public import Purelib.RootIsolation.Newton.Extraction.Initial.Search
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic

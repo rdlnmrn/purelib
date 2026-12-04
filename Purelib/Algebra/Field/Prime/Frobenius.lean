@@ -5,7 +5,6 @@ public import Purelib.NumberTheory.Prime.Basic
 public import Purelib.Algebra.Field.ExplicitField
 import Purelib.NumberTheory.Prime.Binomial
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Algebra.Ring.Parity
 import Purelib.Tactic.Ring
@@ -14,7 +13,7 @@ open Purelib.Algebra.Field
 open Purelib
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, remaining Chapter 8 exercises

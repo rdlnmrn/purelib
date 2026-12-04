@@ -75,30 +75,24 @@ public theorem signJump_add_signJump_neg {x y : Fraction.Rational}
     rcases lt_trichotomy y 0 with hy | rfl | hy
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_neg hx]
       | rewrite [Basic.sign_of_neg hy]
-      | rewrite [Basic.sign_zero]
     decide
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_neg hx]
       | rewrite [Basic.sign_zero]
     decide
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_neg hx]
       | rewrite [Basic.sign_of_pos hy]
-      | rewrite [Basic.sign_zero]
     decide
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_neg hy]
       | rewrite [Basic.sign_zero]
@@ -107,33 +101,27 @@ public theorem signJump_add_signJump_neg {x y : Fraction.Rational}
       (fun impossible => (impossible rfl).elim)
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_pos hy]
       | rewrite [Basic.sign_zero]
     decide
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_pos hx]
       | rewrite [Basic.sign_of_neg hy]
-      | rewrite [Basic.sign_zero]
     decide
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_pos hx]
       | rewrite [Basic.sign_zero]
     decide
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_neg]
       | rewrite [Basic.sign_of_pos hx]
       | rewrite [Basic.sign_of_pos hy]
-      | rewrite [Basic.sign_zero]
     decide
 
 /-- Oppositely signed outer endpoints force the two intervening sign jumps to sum to two.
@@ -150,26 +138,21 @@ public theorem signJump_add_signJump_of_outer_mul_neg {x y z : Fraction.Rational
   · rcases lt_trichotomy y 0 with hy | rfl | hy
     · repeat first
         | rewrite [signJump]
-        | rewrite [Basic.sign_mul]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_pos hz]
         | rewrite [Basic.sign_of_neg hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
-        | rewrite [Basic.sign_mul]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_pos hz]
         | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
-        | rewrite [Basic.sign_mul]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_pos hz]
         | rewrite [Basic.sign_of_pos hy]
-        | rewrite [Basic.sign_zero]
       decide
   · rewrite [Fraction.Field.zero_mul_direct] at hxz
     exact (lt_irrefl 0 hxz).elim
@@ -180,26 +163,21 @@ public theorem signJump_add_signJump_of_outer_mul_neg {x y z : Fraction.Rational
   · rcases lt_trichotomy y 0 with hy | rfl | hy
     · repeat first
         | rewrite [signJump]
-        | rewrite [Basic.sign_mul]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_neg hz]
         | rewrite [Basic.sign_of_neg hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
-        | rewrite [Basic.sign_mul]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_neg hz]
         | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
-        | rewrite [Basic.sign_mul]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_neg hz]
         | rewrite [Basic.sign_of_pos hy]
-        | rewrite [Basic.sign_zero]
       decide
   · rewrite [Fraction.Field.mul_zero_direct] at hxz
     exact (lt_irrefl 0 hxz).elim
@@ -218,10 +196,8 @@ public theorem signJump_eq_two_of_mul_neg {x y : Fraction.Rational} (hxy : x * y
     exact (lt_irrefl 0 hxy).elim
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_of_neg hx]
       | rewrite [Basic.sign_of_pos hy]
-      | rewrite [Basic.sign_zero]
     decide
   · rewrite [Fraction.Field.zero_mul_direct] at hxy
     exact (lt_irrefl 0 hxy).elim
@@ -231,10 +207,8 @@ public theorem signJump_eq_two_of_mul_neg {x y : Fraction.Rational} (hxy : x * y
     exact (lt_irrefl 0 hxy).elim
   · repeat first
       | rewrite [signJump]
-      | rewrite [Basic.sign_mul]
       | rewrite [Basic.sign_of_pos hx]
       | rewrite [Basic.sign_of_neg hy]
-      | rewrite [Basic.sign_zero]
     decide
   · rewrite [Fraction.Field.mul_zero_direct] at hxy
     exact (lt_irrefl 0 hxy).elim
@@ -288,7 +262,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_pos hb]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_neg hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
@@ -305,7 +278,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_pos hb]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_pos hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
@@ -332,7 +304,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_pos hb]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_neg hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
@@ -349,7 +320,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_pos hb]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_pos hy]
-        | rewrite [Basic.sign_zero]
       decide
   · rcases lt_trichotomy x 0 with hx | rfl | hx <;>
       rcases lt_trichotomy y 0 with hy | rfl | hy
@@ -360,7 +330,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_neg hb]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_neg hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
@@ -377,7 +346,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_neg hb]
         | rewrite [Basic.sign_of_neg hx]
         | rewrite [Basic.sign_of_pos hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
@@ -404,7 +372,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_neg hb]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_neg hy]
-        | rewrite [Basic.sign_zero]
       decide
     · repeat first
         | rewrite [signJump]
@@ -421,7 +388,6 @@ public theorem signJump_add_signJump_mul_of_mul_neg {a b x y : Fraction.Rational
         | rewrite [Basic.sign_of_neg hb]
         | rewrite [Basic.sign_of_pos hx]
         | rewrite [Basic.sign_of_pos hy]
-        | rewrite [Basic.sign_zero]
       decide
 
 /-- Replacing each rational by another with the same integer sign preserves their sign jump.

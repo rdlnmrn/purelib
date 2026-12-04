@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Projective.Homography.Basic
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 public import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib

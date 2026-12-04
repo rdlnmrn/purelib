@@ -56,15 +56,13 @@ constructive_injectivity PointState
 
 /-- Observe the original origin ball and attach its actual reply to the retained numerical point. -/
 @[expose] def attach (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1) :
-    Program Query Reply (Except Failure (PointState point unit)) :=
-  (Coordinate.Observation.fromRealCached (Horner.Real.originalState point.point unit point.state)).substituteChecked
-    (pointHandler (tag point unit)) |>.map fun result =>
+    Protocol Query Reply (Except Failure (PointState point unit)) :=
+  (Observation.Progress.checkedProtocol (tag point unit) (.ball (0 : Nat))).map fun result =>
       match result with
       | .error invalid => .error invalid
-      | .ok execution =>
-          match execution.value with
-          | .error invalid => .error (.operation (tag point unit) invalid)
-          | .ok cached => .ok (fromCached point unit cached)
+      | .ok ball => .ok (fromCached point unit
+          (Coordinate.Observation.assembleCachedFromReal
+            (Horner.Real.originalState point.point unit point.state) ball))
 
 /-- Retain a continued imaginary coordinate and the same actual real state and origin ball. -/
 @[expose] def withImaginary (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
@@ -72,8 +70,8 @@ constructive_injectivity PointState
     (next : Coordinate.Observation.CertifiedImaginary saved.paired request.tolerance request.positive) :
     PointState point unit := by
   refine ⟨saved.originBall, next.val, ?_⟩
-  rw [next.property, Coordinate.Paired.requestImaginary_real]
-  exact saved.real_eq
+  rewrite [next.property]
+  exact (Coordinate.Paired.requestImaginary_real saved.paired request.tolerance request.positive).trans saved.real_eq
 
 /-- Continue only the imaginary coordinate when its retained interval is too wide.
 
@@ -81,26 +79,26 @@ An adequate saved pair returns without any Gaussian request. Otherwise the
 original saved paired state supplies the next imaginary refinement. -/
 @[expose] def requestImaginary (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
     (saved : PointState point unit) (request : AccuracyRequest) :
-    Program Query Reply (Except Failure (PointState point unit)) :=
+    Protocol Query Reply (Except Failure (PointState point unit)) :=
   if saved.paired.imaginary.interval.width < request.tolerance then .pure (.ok saved)
   else
-    (Coordinate.Observation.imaginaryOnly saved.paired request.tolerance request.positive).substituteChecked
-      (pointHandler (tag point unit)) |>.map fun result =>
+    (Coordinate.Observation.coordinateWithProtocol (Observation.Progress.checkedProtocol (tag point unit))
+      Norm.Coordinates.im_sub_sq_le_basic_normSq saved.paired.imaginaryAtCurrent
+      request.tolerance request.positive).map fun result =>
         match result with
-        | .error invalid => .error invalid
-        | .ok execution =>
-            match execution.value with
-            | .error invalid => .error (.operation (tag point unit) invalid)
-            | .ok next => .ok (withImaginary point unit saved request next)
+        | .error (.refinement invalid) => .error invalid
+        | .error (.ball _ invalid) => .error invalid
+        | .ok next => .ok (withImaginary point unit saved request
+            (Coordinate.Observation.assembleImaginary saved.paired request.tolerance request.positive next))
 
 /-- An adequate retained imaginary interval causes no Gaussian calls. -/
 theorem requestImaginary_reused (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
     (saved : PointState point unit) (request : AccuracyRequest)
     (adequate : saved.paired.imaginary.interval.width < request.tolerance) (oracle : Query → Reply) :
-    ((requestImaginary point unit saved request).protocol.run oracle).value = .ok saved ∧
-      ((requestImaginary point unit saved request).protocol.run oracle).trace = [] := by
+    ((requestImaginary point unit saved request).run oracle).value = .ok saved ∧
+      ((requestImaginary point unit saved request).run oracle).trace = [] := by
   unfold requestImaginary
-  rw [if_pos adequate]
+  rw [ite_eq_left adequate]
   exact ⟨rfl, rfl⟩
 
 /-- The paired intervals admit one common Gaussian sample from their original source. -/
@@ -164,29 +162,10 @@ theorem independent_midpoints_normSq_le (left right : NumericalPoint Horner.Real
 
 /-- Original Gaussian replies attach the exact origin ball and original real state. -/
 theorem attach_original (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1) :
-    ((attach point unit).protocol.run original).value = .ok (originalAttached point unit) := by
+    ((attach point unit).run original).value = .ok (originalAttached point unit) := by
   unfold attach
-  rw [Program.map_execution, Protocol.map_run_value]
-  have returned := Program.substituteChecked_value
-    (pointHandler (tag point unit))
-    (Coordinate.Observation.fromRealCached (Horner.Real.originalState point.point unit point.state))
-    original (Coordinate.Observation.original (process (tag point unit)))
-    (pointHandler_original (tag point unit))
-  rw [returned]
-  dsimp only
-  let assemble (outcome : Except (Coordinate.Observation.Invalid (process (tag point unit)).State)
-      (Coordinate.Observation.CachedFromReal (Horner.Real.originalState point.point unit point.state))) :
-      Except Failure (PointState point unit) :=
-    match outcome with
-    | .error invalid => .error (.operation (tag point unit) invalid)
-    | .ok cached => .ok (fromCached point unit cached)
-  change assemble (((Coordinate.Observation.fromRealCached
-      (Horner.Real.originalState point.point unit point.state)).protocol.run
-        (Coordinate.Observation.original (process (tag point unit)))).value) =
-    assemble (.ok ⟨⟨(process (tag point unit)).ball (0 : Nat), rfl⟩,
-      ⟨Coordinate.Paired.fromReal (Horner.Real.originalState point.point unit point.state), rfl⟩⟩)
-  exact congrArg assemble (Coordinate.Observation.fromRealCached_original
-    (Horner.Real.originalState point.point unit point.state))
+  rw [Protocol.map_run_value, Observation.Progress.checkedProtocol_original]
+  rfl
 
 /-- The pair obtained by continuing only the original saved imaginary coordinate. -/
 @[expose] def requestedState (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1)
@@ -196,45 +175,34 @@ theorem attach_original (point : NumericalPoint Horner.Real.source) (unit : 0 �
 /-- Original Gaussian replies either reuse the adequate pair or return its exact imaginary continuation. -/
 theorem requestImaginary_original (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) (saved : PointState point unit) (request : AccuracyRequest) :
-    ((requestImaginary point unit saved request).protocol.run original).value =
+    ((requestImaginary point unit saved request).run original).value =
       .ok (if saved.paired.imaginary.interval.width < request.tolerance then saved
         else requestedState point unit saved request) := by
   unfold requestImaginary
   by_cases adequate : saved.paired.imaginary.interval.width < request.tolerance
-  · rw [if_pos adequate, if_pos adequate]
+  · rw [ite_eq_left adequate, ite_eq_left adequate]
     rfl
-  · rw [if_neg adequate, if_neg adequate]
-    rw [Program.map_execution, Protocol.map_run_value]
-    have returned := Program.substituteChecked_value
-      (pointHandler (tag point unit))
-      (Coordinate.Observation.imaginaryOnly saved.paired request.tolerance request.positive)
-      original (Coordinate.Observation.original (process (tag point unit)))
-      (pointHandler_original (tag point unit))
-    rw [returned]
-    dsimp only
-    let assemble (outcome : Except (Coordinate.Observation.Invalid (process (tag point unit)).State)
-        (Coordinate.Observation.CertifiedImaginary saved.paired request.tolerance request.positive)) :
-        Except Failure (PointState point unit) :=
-      match outcome with
-      | .error invalid => .error (.operation (tag point unit) invalid)
-      | .ok next => .ok (withImaginary point unit saved request next)
-    change assemble
-      (((Coordinate.Observation.imaginaryOnly saved.paired request.tolerance request.positive).protocol.run
-        (Coordinate.Observation.original (process (tag point unit)))).value) =
-      assemble (.ok ⟨saved.paired.requestImaginary request.tolerance request.positive, rfl⟩)
-    exact congrArg assemble (Coordinate.Observation.imaginaryOnly_original saved.paired
-      request.tolerance request.positive)
+  · rw [ite_eq_right adequate, ite_eq_right adequate]
+    rw [Protocol.map_run_value]
+    unfold Coordinate.Observation.coordinateWithProtocol
+    rw [Protocol.bind_run_value, Observation.Progress.checkedProtocol_original]
+    dsimp only [Coordinate.Observation.original, Coordinate.Observation.original_request]
+    rw [Protocol.map_run_value, Observation.Progress.checkedProtocol_original]
+    apply congrArg Except.ok
+    apply congrArg (withImaginary point unit saved request)
+    apply Subtype.ext
+    exact (Coordinate.Observation.assembleImaginary saved.paired request.tolerance request.positive _).property
 
 /-- Original Gaussian execution meets the requested imaginary width. -/
 theorem requestImaginary_original_accurate (point : NumericalPoint Horner.Real.source)
     (unit : 0 ≤ point.point ∧ point.point ≤ 1) (saved : PointState point unit) (request : AccuracyRequest) :
-    ∃ next, ((requestImaginary point unit saved request).protocol.run original).value = .ok next ∧
+    ∃ next, ((requestImaginary point unit saved request).run original).value = .ok next ∧
       next.paired.imaginary.interval.width < request.tolerance := by
   by_cases adequate : saved.paired.imaginary.interval.width < request.tolerance
   · refine ⟨saved, ?_, adequate⟩
-    rw [requestImaginary_original, if_pos adequate]
+    rw [requestImaginary_original, ite_eq_left adequate]
   · refine ⟨requestedState point unit saved request, ?_, ?_⟩
-    · rw [requestImaginary_original, if_neg adequate]
+    · rw [requestImaginary_original, ite_eq_right adequate]
     · exact saved.paired.requestImaginary_accurate request.tolerance request.positive
 
 /-- A finite Taylor reading and the paired real midpoint use the actual point width and tail radius. -/

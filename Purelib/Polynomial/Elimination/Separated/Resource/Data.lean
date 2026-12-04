@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Elimination.Separated.Bezout
 public import Purelib.Polynomial.Elimination.Separated.Resource.Reflection
 import Purelib.Polynomial.Elimination.Separated.Sylvester
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
@@ -49,15 +48,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Resource bounds for displayed fraction-free Bézout cofactors
-
-The separated-Sylvester scalar is only one component of the certificate.
-This module also bounds the coefficient slots of every polynomial in the
-scaled inverse.  The recurrence is source-only: a Schur round doubles the
-matrix slot bound, and unwinding a block adds twice the current bound.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Resource.Data
 

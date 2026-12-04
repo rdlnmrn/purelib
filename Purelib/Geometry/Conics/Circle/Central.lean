@@ -5,13 +5,13 @@ public import Purelib.Geometry.Circles.Conic.Basic
 import Purelib.Geometry.Plane.Point.Basic
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Curves.Plane (Conic)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Example 15.2 and Exercise 15.3

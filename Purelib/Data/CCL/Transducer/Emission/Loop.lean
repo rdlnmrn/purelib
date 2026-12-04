@@ -7,7 +7,6 @@ public import Purelib.Approximation.Gaussian.Process.Sector.Residual
 import Purelib.Data.CCL.Transducer.Mode.Basic
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Approximation.Gaussian.Process.Normalization.Decision
 public import Purelib.Data.CCL.Transducer.Emission.Basic
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
@@ -19,7 +18,6 @@ import Purelib.Approximation.Gaussian.Enclosure.Sector.Decision
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 

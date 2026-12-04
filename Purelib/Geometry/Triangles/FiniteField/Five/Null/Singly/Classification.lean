@@ -32,7 +32,7 @@ open Purelib.Geometry.Triangles.FiniteField.Five.Null
 open Purelib.Geometry.Trigonometry
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 10.10 and 10.11

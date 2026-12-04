@@ -232,7 +232,7 @@ theorem get_expand (index : Fin Integral.quarters.length) :
       (Integral.quarterBase_ne_zero base nonzero _) pairs degreeBound
       (stored.stage_index index) root bounds jetBounds anchor setup := by
   unfold expand
-  rewrite [DependentProduct.get_zipWith]
+  rewrite (config := {transparency := .default}) [DependentProduct.get_zipWith]
   unfold expandQuarter moveQuarter
   rfl
 
@@ -327,7 +327,7 @@ theorem realize_stage_index
       (retained := retained) (primitive := primitive) (Integral.quarterBase_ne_zero base nonzero _)
       pairs degreeBound (stored.stage_index index) root bounds jetBounds anchor setup)
   unfold realize
-  rewrite [DependentProduct.get_ofFn]
+  rewrite (config := {transparency := .default}) [DependentProduct.get_ofFn]
   exact canonical _ depth
 
 end Expansion
@@ -402,6 +402,7 @@ def concatenate (expanded : Expanded (origin := origin) (jet := jet) (remainder 
   let comparedChannels := NamedEquivalent.transport names.symm rfl (compared.trans produced.2)
   exact ⟨produced.1, source.val.2.symm.trans comparedChannels⟩
 
+attribute [local irreducible] CertifiedProgram.Program.addFour in
 /-- The complete expanded loop programme is the literal balanced addition of the four supplied expanded programmes. -/
 theorem concatenate_program (expanded : Expanded (origin := origin) (jet := jet) (remainder := remainder)
     (retained := retained) (primitive := primitive) stored)

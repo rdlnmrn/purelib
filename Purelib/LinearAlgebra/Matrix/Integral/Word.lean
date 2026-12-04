@@ -3,8 +3,6 @@ module
 public import Purelib.LinearAlgebra.Matrix.Integral.Transpose
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Basic
-import Mathlib.Tactic.Linter.Lint
-import Mathlib.Algebra.Ring.Int.Defs
 
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 

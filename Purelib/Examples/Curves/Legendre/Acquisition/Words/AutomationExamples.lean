@@ -8,7 +8,6 @@ import Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 public import Purelib.Curves.Legendre.Acquisition.Words
 import Purelib.Curves.Legendre.Acquisition.Words.State
 import Purelib.Curves.Legendre.SeparatedWords
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Examples.Approximation.Gaussian.Acquisition.Automation.WorkedExamples
 public import Purelib.Examples.Approximation.Gaussian.Acquisition.Signed.WorkedExamples
 import Mathlib.Algebra.Ring.Defs
@@ -123,7 +122,7 @@ theorem commuted_imaginary_value (first second : CoherentNamed) :
   · rfl
   · unfold Expr.normalize Compiled.normalize
     dsimp only
-    rewrite [Construction.normalize_form]
+    rewrite (config := {transparency := .default}) [Construction.normalize_form]
     dsimp only [Compiled.bindings]
     change (Sparse.add (Sparse.sub
       (Sparse.add (Sparse.atom (⟨0, by decide⟩ : Fin 4))
@@ -155,12 +154,12 @@ theorem expanded_imaginary_value (first second : CoherentNamed) :
   · rfl
   · unfold Expr.normalize Compiled.normalize
     dsimp only
-    rewrite [Construction.normalize_form]
+    rewrite (config := {transparency := .default}) [Construction.normalize_form]
     dsimp only [Compiled.bindings]
-    rewrite [Expr.retain_add, dif_neg (by decide :
+    rewrite [Expr.retain_add, dite_eq_right (by decide :
       Expr.rational (⟨0, 1⟩ : Canonical) ≠
         Expr.neg (Expr.sub WorkedExamples.expandedUnitExpression (.rational 1)))]
-    rewrite [Expr.retain_sub, dif_neg (by decide :
+    rewrite [Expr.retain_sub, dite_eq_right (by decide :
       WorkedExamples.expandedUnitExpression ≠ Expr.rational 1)]
     unfold WorkedExamples.expandedUnitExpression
     simp only [Expr.retain_sub, Expr.retain_mul, Expr.retain_add,

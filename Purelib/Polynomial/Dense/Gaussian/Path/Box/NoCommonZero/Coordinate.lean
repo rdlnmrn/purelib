@@ -8,11 +8,9 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Geometry.Rational.Affine.Axis
 public import Purelib.Geometry.Rational.Box.Subdivision
 public import Purelib.Polynomial.Dense.Gaussian.Path.Box.NoCommonZero
-import Purelib.Polynomial.Dense.Gaussian.Path.Pair
 import Purelib.Polynomial.Dense.Gaussian.Path.Pair.NoCommonZero
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -26,7 +24,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free global winding on a finite constructive square

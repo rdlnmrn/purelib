@@ -16,7 +16,7 @@ import Purelib.Measure.EventAlgebra.Independence
 import Purelib.Measure.EventAlgebra.Simple.Basic
 import Purelib.Measure.EventAlgebra.Simple.Independence
 import Purelib.Measure.Weighted.Integral
-import Purelib.Examples.Measure.Distribution.Product.Coin.Basic
+import Purelib.Examples.Measure.Distribution.Product.Coin
 import Purelib.Examples.Measure.Distribution.Coin.Basic
 import Purelib.Examples.Measure.EventAlgebra.Boolean.WorkedExamples
 public import Purelib.Examples.Measure.SimpleObservable.Boolean.WorkedExamples

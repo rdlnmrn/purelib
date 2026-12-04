@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -17,7 +17,6 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedBoundarySegments
 import Purelib.Riemann.Paths.PreparedPathDecomposition
@@ -27,7 +26,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPathSampl
 public import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
 import Init.Data.List.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -41,9 +39,9 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Branches
 
@@ -228,7 +226,7 @@ theorem error_bound (cache : ParentCache piece.path differential sheet) (side :
     Norm.Basic.normSq ((PathModel.mk (cache.parents.map CenteredEdge.model)).integralSample -
       Norm.Sum.Basic.gaussianSum
         (samples cache side).values) ≤
-        density * Norm.Basic.normSq (finish - start) * Geometric.Basic.quarterRadius
+        density * Norm.Basic.normSq (finish - start) * quarterRadius
           (Norm.Basic.normSq (finish - start)) piece.mesh.depth := by
   have estimate := (samples cache
     side).dyadic_error_bound (lower := 1) piece.mesh.depth

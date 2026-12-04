@@ -71,8 +71,8 @@ private theorem coefficient_entry_le {count : Nat} (coefficients : Energy.Gaussi
   rw [← FiniteSum.Fin.sumFin_ite_eq row (fun index => normSq (coefficients index))]
   apply FiniteSum.Rational.Order.Positivity.sumFin_mono
   intro index
-  if equal : index = row then rw [if_pos equal]
-  else rw [if_neg equal]; exact normSq_nonneg _
+  if equal : index = row then rw [ite_eq_left equal]
+  else rw [ite_eq_right equal]; exact normSq_nonneg _
 
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in

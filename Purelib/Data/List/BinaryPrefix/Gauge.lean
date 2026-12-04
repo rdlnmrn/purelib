@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 public import Purelib.Data.List.Prefix
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -66,7 +65,7 @@ theorem append_le (gauge : Gauge) (word suffix : GaugeWord) :
         gauge.value (word ++ bit :: remaining) =
             gauge.value ((word ++ [bit]) ++ remaining) := by
           congr 1
-          simp only [-eq_self, -iff_self, Append.append_assoc, List.singleton_append]; try rfl
+          simp only [-eq_self, -iff_self, Append.append_assoc, List.singleton_append]; rfl
         _ ≤ gauge.value (word ++ [bit]) :=
           inductionHypothesis (word ++ [bit])
         _ ≤ gauge.value word := (gauge.child_lt word bit).le
@@ -84,7 +83,7 @@ theorem append_lt_of_nonempty (gauge : Gauge) (word suffix :
         gauge.value (word ++ bit :: remaining) =
             gauge.value ((word ++ [bit]) ++ remaining) := by
           congr 1
-          simp only [-eq_self, -iff_self, Append.append_assoc, List.singleton_append]; try rfl
+          simp only [-eq_self, -iff_self, Append.append_assoc, List.singleton_append]; rfl
         _ ≤ gauge.value (word ++ [bit]) :=
           gauge.append_le (word ++ [bit]) remaining
         _ < gauge.value word := gauge.child_lt word bit
@@ -155,14 +154,14 @@ theorem distance_prefix_child (gauge : Gauge)
       rw [Append.length_append, List.length_cons]
       exact Nat.lt_add_of_pos_right (Nat.zero_lt_succ tail.length)
     exact (Nat.ne_of_lt strict) lengths
-  rw [Gauge.distance, if_neg different]
+  rw [Gauge.distance, ite_eq_right different]
   have lcpIdentity : Basic.lcp stem (stem ++ bit :: tail) = stem := by
     calc
       Basic.lcp stem (stem ++ bit :: tail) =
           Basic.lcp (stem ++ []) (stem ++ bit :: tail) := by
         rw [Append.append_nil]
       _ = stem ++ Basic.lcp [] (bit :: tail) := Basic.lcp_append_same _ _ _
-      _ = stem := by simp only [-eq_self, -iff_self, Basic.lcp_nil_left, Append.append_nil]; try rfl
+      _ = stem := by simp only [-eq_self, -iff_self, Basic.lcp_nil_left, Append.append_nil]; rfl
   rw [lcpIdentity]
 
 /-- Words continuing in opposite bit branches have distance equal to their common stem's
@@ -179,9 +178,9 @@ theorem distance_opposite_child (gauge : Gauge)
         have cancelled := List.append_cancel_left equal
         have bits : false = true := congrArg (fun word : List Bool => word.headD false) cancelled
         exact Bool.noConfusion bits
-      simp only [-eq_self, -iff_self, Bool.not_false]; try rfl
-      rw [Gauge.distance, if_neg different, Basic.lcp_append_same]
-      simp only [-eq_self, -iff_self, Basic.lcp, if_neg (by decide : false ≠ true), Append.append_nil]; try rfl
+      simp only [-eq_self, -iff_self, Bool.not_false]
+      rw [Gauge.distance, ite_eq_right different, Basic.lcp_append_same]
+      simp only [-eq_self, -iff_self, Basic.lcp, ite_eq_right (by decide : false ≠ true), Append.append_nil]; rfl
   | true =>
       have different : stem ++ true :: leftTail ≠
           stem ++ false :: rightTail := by
@@ -189,9 +188,9 @@ theorem distance_opposite_child (gauge : Gauge)
         have cancelled := List.append_cancel_left equal
         have bits : true = false := congrArg (fun word : List Bool => word.headD false) cancelled
         exact Bool.noConfusion bits
-      simp only [-eq_self, -iff_self, Bool.not_true]; try rfl
-      rw [Gauge.distance, if_neg different, Basic.lcp_append_same]
-      simp only [-eq_self, -iff_self, Basic.lcp, if_neg (by decide : true ≠ false), Append.append_nil]; try rfl
+      simp only [-eq_self, -iff_self, Bool.not_true]
+      rw [Gauge.distance, ite_eq_right different, Basic.lcp_append_same]
+      simp only [-eq_self, -iff_self, Basic.lcp, ite_eq_right (by decide : true ≠ false), Append.append_nil]; rfl
 
 end Gauge
 end Purelib.Data.List.BinaryPrefix
@@ -199,16 +198,7 @@ end Purelib.Data.List.BinaryPrefix
 end
 
 section
-section
 public section
-
-/-!
-# Finite approximation towers for exact CCL names
-
-This module packages the elementary prefix clauses of the manuscript's
-finite-name tower without introducing a completed stream or a collection of
-all points in a cylinder.
--/
 
 namespace Purelib.Data.List.BinaryPrefix.Gauge
 open Purelib.Data.List.BinaryPrefix.Gauge
@@ -248,7 +238,5 @@ theorem distance_prefixAt (gauge : SourceEncodingPrefixTowerGaugeAlias)
         (Prefix.prefixAt word count) (word.drop (count + 1)) word[count]
 
 end Purelib.Data.List.BinaryPrefix.Gauge
-
-end
 
 end

@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
@@ -39,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryReq
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
@@ -164,7 +162,8 @@ theorem selected_source_accurate (cached : CutAnnularReadings comparison reading
     apply sumFin_congr
     intro source
     cases excision.entries.any (fun entry => NewtonSewnExcision.AllHoleExcision.sourceMask entry source) <;>
-      simp only [Bool.not, if_neg Bool.false_ne_true, if_pos (rfl : true = true), -eq_self, -iff_self] <;> ring1
+      simp only [Bool.not, ite_eq_right Bool.false_ne_true, ite_eq_left (rfl : true = true), -eq_self,
+        -iff_self] <;> ring1
   have remainingEq : cached.remaining.remainingArea =
       edgeListArea readings.surface.values (cached.remaining.retained.remaining.triangles.flatMap
         OrientedTriangle.boundary) :=

@@ -61,7 +61,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisAccura
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshReindex
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames

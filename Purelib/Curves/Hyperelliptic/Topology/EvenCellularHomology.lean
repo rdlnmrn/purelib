@@ -349,7 +349,7 @@ theorem evenFaceSheet_castSucc {genus : Nat} (face : Attachment.Face)
             unfold OddCellularHomology.EdgeCount at bound
             unfold Cells.evenBaseCount Cells.branchCount
             omega0
-          rw [dif_pos below]
+          rw [dite_eq_left below]
           rfl
 
 /-- The terminal even-face sheet label equals the original odd-face label at edge zero. -/
@@ -368,7 +368,7 @@ theorem evenFaceSheet_last {genus : Nat} (face : Attachment.Face) :
             rw [Fin.val_last]
             unfold Cells.evenBaseCount Cells.branchCount
             omega0
-          rw [dif_neg terminal]
+          rw [dite_eq_right terminal]
           rfl
 
 /-- The actual even face word is obtained by extending the corresponding odd word across the unramified infinity edge.

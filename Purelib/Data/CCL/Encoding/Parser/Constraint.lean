@@ -83,14 +83,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Affine semantics of constructive raw-parser states
-
-Parser constraints are evaluated on the current affine tail.  These finite
-algebraic lemmas prove that decoder homographies compose in parser order and
-that completing a raw block preserves the represented original input.
--/
-
 namespace Purelib.Data.CCL.Encoding.Parser.Constraint
 
 open Purelib.Data.CCL.Encoding in

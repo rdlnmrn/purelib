@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -22,7 +22,6 @@ import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Endpoints
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -32,22 +31,18 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -183,7 +178,7 @@ theorem reciprocal_bound (terminal : Terminal cap owner count)
     Data.Gaussian.Norm.Basic.normSq (differentialResidual
       (HyperellipticReciprocal.polynomial curve)
       (terminal.sample capSample).reciprocal.value point) ≤
-        Geometric.Basic.quarterRadius terminal.preparation.reciprocal.bound index :=
+        quarterRadius terminal.preparation.reciprocal.bound index :=
   (terminal.sample capSample).reciprocal_differential_bound
     (terminal.neighborhood.patch.box_refines.contains terminal.center_inside)
 
@@ -192,7 +187,7 @@ theorem regular_bound (terminal : Terminal cap owner count)
     (capSample : Primitives.Sample cap differential index box) (inside : collar.box.Contains point) :
     Data.Gaussian.Norm.Basic.normSq (differentialResidual cap.polynomial
       capSample.inverse.value point) ≤
-      Geometric.Basic.quarterRadius terminal.preparation.regular.bound index :=
+      quarterRadius terminal.preparation.regular.bound index :=
   (terminal.sample capSample).regular_differential_bound inside
 
 end Terminal

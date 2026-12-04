@@ -5,14 +5,12 @@ public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Invers
 import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Sample
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -21,7 +19,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib
 
@@ -30,8 +28,6 @@ open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative
 
 open Purelib.Approximation.Gaussian.Sequence
-
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -65,7 +61,7 @@ def log1p_derivative_equivalent_inverse
     let index := (Sequence.log1pDerivativeApproximation u disk).refineIndex
       leftStart target positive
     have radiusSmall :
-        Geometric.Basic.quarterRadius 1 index < target :=
+        quarterRadius 1 index < target :=
       (Sequence.log1pDerivativeApproximation u disk).refineIndex_accurate
         leftStart target positive
     exact

@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Polynomial.Rational.Path.Basic
 public import Purelib.Integration.Program.Rational.Arithmetic
 import Purelib.Integration.Program.Rational.Basic
@@ -10,6 +10,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 @[expose] public section
 
@@ -30,7 +31,6 @@ supplied finite program.
 namespace Purelib.Integration.Program.Rational.Basic
 namespace RefinementProgram
 
-open Purelib.Approximation.Rational in
 open Purelib.Integration.Program.Rational in
 /-- The original concatenated rational path models satisfy decay at twice the combined error scale.
 
@@ -40,7 +40,7 @@ structure ConcatenationAllowance (left right :
   /-- Every original stagewise concatenation satisfies the retained combined geometric allowance. -/ aggregate_le : ∀
     index,
     ((left.model index).concat (right.model index)).aggregateAllowance ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (2 * (left.errorScale + right.errorScale)) index
 
 open Purelib.Integration.Polynomial.Rational.Path in

@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Content
 public import Purelib.Measure.Distribution.EssentialMaximum.Basic
@@ -8,7 +6,6 @@ import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Measure.Distribution.Lp.AlmostEverywhere
 import Purelib.Data.Rat.Fraction
 import Purelib.Measure.Content.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Content.Pushforward.EssentialMaximum
 
 section

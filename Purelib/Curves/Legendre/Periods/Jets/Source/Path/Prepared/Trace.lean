@@ -28,7 +28,6 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
@@ -252,9 +251,11 @@ theorem increment_le {prepared : PreparedParent patch count floor covered target
     Norm.Basic.normSq ((last.value - first.value) - (row.cell prepared.preparation.models).integralSample) ≤
       8 * targets.endpoint + 4 * prepared.preparation.cell.primitives.bound := by
   have sourceBound := retained.1.val.residual_le
-  rewrite [retained.1.val.source_residual, endpointRequest_reading] at sourceBound
+  rewrite (config := {transparency := .default})
+    [retained.1.val.source_residual, endpointRequest_reading] at sourceBound
   have targetBound := retained.2.val.residual_le
-  rewrite [retained.2.val.source_residual, endpointRequest_reading] at targetBound
+  rewrite (config := {transparency := .default})
+    [retained.2.val.source_residual, endpointRequest_reading last allocation] at targetBound
   have integralBound : Norm.Basic.normSq
       ((row.spatial prepared.preparation.attached.source.models).eval (finishPoint parent).coordinate -
         (row.spatial prepared.preparation.attached.source.models).eval (startPoint parent).coordinate -

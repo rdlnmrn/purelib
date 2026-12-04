@@ -13,13 +13,9 @@ import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Topology.Surface.Word.SignedWord
 public import Purelib.Topology.Surface.Cut.BoundaryPairs
-import Mathlib.Algebra.GroupWithZero.Defs
 public import Mathlib.Algebra.NeZero
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Algebra.Group.Defs
 public import Mathlib.Algebra.GroupWithZero.Nat
 import Batteries.Logic
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 
@@ -118,11 +114,11 @@ theorem PairProvenance.mono {first last : List (ProjectedEdgePair labels)}
   unfold PairProvenance at provenance ⊢
   split at provenance
   · rename_i reversed
-    rw [if_pos reversed]
+    rw [ite_eq_left reversed]
     obtain ⟨pair, member, equal⟩ := provenance
     exact ⟨pair, included pair member, equal⟩
   · rename_i forward
-    rw [if_neg forward]
+    rw [ite_eq_right forward]
     exact provenance
 
 end CutWordEntry
@@ -185,12 +181,12 @@ Each pair's first edge is its generator, and the second edge uses the negative o
               fun equal => Bool.noConfusion (congrArg SignedGenerator.reversed equal)
             cases reversed with
             | false =>
-                rewrite [if_pos (Eq.refl (⟨0, false⟩ : SignedGenerator (tail.count + 1))),
-                  if_neg opposite]
+                rewrite [ite_eq_left (Eq.refl (⟨0, false⟩ : SignedGenerator (tail.count + 1))),
+                  ite_eq_right opposite]
                 rfl
             | true =>
-                rewrite [if_neg opposite.symm,
-                  if_pos (Eq.refl (⟨0, true⟩ : SignedGenerator (tail.count + 1)))]
+                rewrite [ite_eq_right opposite.symm,
+                  ite_eq_left (Eq.refl (⟨0, true⟩ : SignedGenerator (tail.count + 1)))]
                 rfl
           | succ value =>
             let index : Fin tail.count := ⟨value, Nat.lt_of_succ_lt_succ bound⟩
@@ -200,9 +196,9 @@ Each pair's first edge is its generator, and the second edge uses the negative o
               intro same
               exact Nat.noConfusion (congrArg (fun letter => letter.index.val) same).symm
             rw [List.map_cons, List.map_cons, CutWordEntry.shift_letters, SignedGenerator.occurrences,
-              if_neg different,
+              ite_eq_right different,
               SignedGenerator.occurrences,
-              if_neg (fun same => Nat.noConfusion (congrArg (fun letter => letter.index.val) same).symm)]
+              ite_eq_right (fun same => Nat.noConfusion (congrArg (fun letter => letter.index.val) same).symm)]
             change 0 + (0 + SignedGenerator.occurrences (SignedGenerator.shift ⟨index, reversed⟩)
               ((tail.entries.map CutWordEntry.letter).map
                 SignedGenerator.shift)) = _
@@ -237,10 +233,10 @@ original tail entries and generator bank remain cached. -/
               fun same => Bool.noConfusion (congrArg SignedGenerator.reversed same)
             cases reversed with
             | false =>
-                rw [if_pos (Eq.refl (⟨0, false⟩ : SignedGenerator (tail.count + 1)))]
+                rw [ite_eq_left (Eq.refl (⟨0, false⟩ : SignedGenerator (tail.count + 1)))]
                 rfl
             | true =>
-                rw [if_neg opposite]
+                rw [ite_eq_right opposite]
                 rfl
           | succ value =>
             let index : Fin tail.count := ⟨value, Nat.lt_of_succ_lt_succ bound⟩
@@ -250,7 +246,7 @@ original tail entries and generator bank remain cached. -/
               intro same
               exact Nat.noConfusion (congrArg (fun letter => letter.index.val) same).symm
             rw [List.map_cons, CutWordEntry.shift_letters, SignedGenerator.occurrences,
-              if_neg different]
+              ite_eq_right different]
             change 0 + SignedGenerator.occurrences (SignedGenerator.shift ⟨index, reversed⟩)
               ((tail.entries.map CutWordEntry.letter).map
                 SignedGenerator.shift) = _

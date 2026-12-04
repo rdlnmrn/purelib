@@ -6,7 +6,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -33,16 +32,13 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearI
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.SurfacePeriods
 public import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 import Init.Data.List.OfFn
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.CornerFamily
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -54,6 +50,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Algebra
@@ -375,16 +372,16 @@ theorem witness_determinant_close (request :
     (witnessError : Rational) (witness_nonnegative : 0 ≤ witnessError)
     (witness_small : witnessError ≤ 1)
     (boundA1 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.aProgram first differential).integral.errorScale 1) stage ≤ witnessError)
     (boundA2 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.aProgram second differential).integral.errorScale 1) stage ≤ witnessError)
     (boundB1 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.bProgram first differential).integral.errorScale 1) stage ≤ witnessError)
     (boundB2 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.bProgram second differential).integral.errorScale 1) stage ≤ witnessError) :
     Gaussian.Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun index : Fin genus =>
         (PeriodMatrix.sampledMatrix prepared.periodData.aMatrix stage first index *
@@ -443,16 +440,16 @@ theorem synchronized_determinant_close (request :
     (witnessError : Rational) (witness_nonnegative : 0 ≤ witnessError)
     (witness_small : witnessError ≤ 1)
     (boundA1 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.aProgram first differential).integral.errorScale 1) stage ≤ witnessError)
     (boundA2 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.aProgram second differential).integral.errorScale 1) stage ≤ witnessError)
     (boundB1 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.bProgram first differential).integral.errorScale 1) stage ≤ witnessError)
     (boundB2 : ∀ differential : Fin genus,
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (max (prepared.periodData.bProgram second differential).integral.errorScale 1) stage ≤ witnessError) :
     Gaussian.Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun index : Fin genus =>
         (PeriodMatrix.sampledMatrix prepared.periodData.aMatrix stage first index *

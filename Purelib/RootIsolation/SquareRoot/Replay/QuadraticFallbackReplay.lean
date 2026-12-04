@@ -9,13 +9,11 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Subdivision.Raw.Request
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticTrackReplay
-import Purelib.RootIsolation.SquareRoot.Replay.QuadraticTrackSampleReplay
 import Purelib.Geometry.Rational.Box.Refinement
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
@@ -129,7 +127,8 @@ abbrev InsetDecision {parameter : Gaussian} {ambient : Geometry.Rational.Box} (c
             exact ⟨some value, by
               unfold ExactQuadraticOwnerClearance.checkedRawInset?
               dsimp only
-              rw [dif_pos left, dif_pos right, dif_pos bottom, dif_pos top, dif_pos windingFour]⟩
+              rw [dite_eq_left left, dite_eq_left right, dite_eq_left bottom, dite_eq_left top,
+                dite_eq_left windingFour]⟩
           else
             have miss : Winding.Box.Basic.quadrupledBoxWinding
                 (ExactQuadraticOwnerClearance.rootPolynomial parameter)
@@ -138,15 +137,15 @@ abbrev InsetDecision {parameter : Gaussian} {ambient : Geometry.Rational.Box} (c
             exact ⟨none, by
               unfold ExactQuadraticOwnerClearance.checkedRawInset?
               dsimp only
-              rw [dif_pos left, dif_pos right, dif_pos bottom, dif_pos top, dif_neg miss]⟩
+              rw [dite_eq_left left, dite_eq_left right, dite_eq_left bottom, dite_eq_left top, dite_eq_right miss]⟩
         else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedRawInset?; dsimp only; rw
-          [dif_pos left, dif_pos right, dif_pos bottom, dif_neg top]⟩
+          [dite_eq_left left, dite_eq_left right, dite_eq_left bottom, dite_eq_right top]⟩
       else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedRawInset?; dsimp only; rw
-        [dif_pos left, dif_pos right, dif_neg bottom]⟩
+        [dite_eq_left left, dite_eq_left right, dite_eq_right bottom]⟩
     else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedRawInset?; dsimp only; rw
-      [dif_pos left, dif_neg right]⟩
+      [dite_eq_left left, dite_eq_right right]⟩
   else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedRawInset?; dsimp only; rw
-    [dif_neg left]⟩
+    [dite_eq_right left]⟩
 
 /-- Read the exact box retained by the original strict-inset data. -/
 @[expose] def insetBox {parameter : Gaussian} {ambient : Geometry.Rational.Box} {current :
@@ -178,29 +177,29 @@ theorem checkInset_winding {parameter : Gaussian} {ambient : Geometry.Rational.B
   dsimp only at found
   by_cases left : QuadraticAxisElimination.verticalDeterminant parameter
     (ExactQuadraticOwnerClearance.StrictInsetData.box data).xLower ≠ 0
-  · rw [dif_pos left] at found
+  · rw [dite_eq_left left] at found
     by_cases right : QuadraticAxisElimination.verticalDeterminant parameter
       (ExactQuadraticOwnerClearance.StrictInsetData.box data).xUpper ≠ 0
-    · rw [dif_pos right] at found
+    · rw [dite_eq_left right] at found
       by_cases bottom : QuadraticAxisElimination.horizontalDeterminant parameter
         (ExactQuadraticOwnerClearance.StrictInsetData.box data).yLower ≠ 0
-      · rw [dif_pos bottom] at found
+      · rw [dite_eq_left bottom] at found
         by_cases top : QuadraticAxisElimination.horizontalDeterminant parameter
           (ExactQuadraticOwnerClearance.StrictInsetData.box data).yUpper ≠ 0
-        · rw [dif_pos top] at found
+        · rw [dite_eq_left top] at found
           by_cases four : winding.val = 4
-          · rw [dif_pos four] at found
+          · rw [dite_eq_left four] at found
             cases Option.some.inj found
             exact winding.property
-          · rw [dif_neg four] at found
+          · rw [dite_eq_right four] at found
             cases found
-        · rw [dif_neg top] at found
+        · rw [dite_eq_right top] at found
           cases found
-      · rw [dif_neg bottom] at found
+      · rw [dite_eq_right bottom] at found
         cases found
-    · rw [dif_neg right] at found
+    · rw [dite_eq_right right] at found
       cases found
-  · rw [dif_neg left] at found
+  · rw [dite_eq_right left] at found
     cases found
 
 set_option genInjectivity false in
@@ -336,21 +335,22 @@ abbrev Fast {parameter : Gaussian} {ambient : Geometry.Rational.Box} (current :
                 (ExactQuadraticOwnerClearance.StrictRawInset.strict inset) accurate
             exact ⟨some value, by
               unfold ExactQuadraticOwnerClearance.checkedFastRefinement?
-              rw [dif_pos left, dif_pos right, dif_pos bottom, dif_pos top, dif_pos windingFour]⟩
+              rw [dite_eq_left left, dite_eq_left right, dite_eq_left bottom, dite_eq_left top,
+                dite_eq_left windingFour]⟩
           else
             have miss : Winding.Box.Basic.quadrupledBoxWinding
                 (ExactQuadraticOwnerClearance.rootPolynomial parameter) candidate.box ≠ 4 := by
               rw [← winding.property]; exact four
             exact ⟨none, by
               unfold ExactQuadraticOwnerClearance.checkedFastRefinement?
-              rw [dif_pos left, dif_pos right, dif_pos bottom, dif_pos top, dif_neg miss]⟩
+              rw [dite_eq_left left, dite_eq_left right, dite_eq_left bottom, dite_eq_left top, dite_eq_right miss]⟩
         else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw
-          [dif_pos left, dif_pos right, dif_pos bottom, dif_neg top]⟩
-      else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw [dif_pos
-        left, dif_pos right, dif_neg bottom]⟩
-    else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw [dif_pos
-      left, dif_neg right]⟩
-  else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw [dif_neg
+          [dite_eq_left left, dite_eq_left right, dite_eq_left bottom, dite_eq_right top]⟩
+      else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw [dite_eq_left
+        left, dite_eq_left right, dite_eq_right bottom]⟩
+    else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw [dite_eq_left
+      left, dite_eq_right right]⟩
+  else exact ⟨none, by unfold ExactQuadraticOwnerClearance.checkedFastRefinement?; rw [dite_eq_right
     left]⟩
 
 /-- Run the original quadratic subdivision fallback at the supplied positive accuracy. -/
@@ -478,7 +478,7 @@ theorem subdivision_zero {parameter : Gaussian} {ambient : Geometry.Rational.Box
     intro strict
     exact (lt_irrefl current.box.xLower) strict.1
   unfold afterRaw
-  rw [dif_neg notStrict, found]
+  rw [dite_eq_right notStrict, found]
   exact checkedFast_congr current epsilon _ _ _ _ _ _
     (refineTo_zero elimination
       (rawState inset) (epsilon ^ 2) insetDepth)

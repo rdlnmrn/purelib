@@ -11,17 +11,17 @@ import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Retained finite comparisons of normalized exponential integrals
 
@@ -110,7 +110,7 @@ theorem samples_bound {leftIntegrand rightIntegrand : Integrand} {leftPolicy rig
     (same : leftIntegrand.coefficient = rightIntegrand.coefficient)
     (common leftStage rightStage : Nat) (leftOrder : common ≤ leftStage) (rightOrder : common ≤ rightStage) :
     Norm.Basic.normSq ((left.integral.stage leftStage).sample - (right.integral.stage rightStage).sample) ≤
-      Geometric.Basic.quarterRadius (comparisonScale leftIntegrand.coefficient) common := by
+      quarterRadius (comparisonScale leftIntegrand.coefficient) common := by
   rw [left.sample, right.sample, ← same]
   let leftSource := (Selection.selection leftPolicy leftSchedule leftStage).depth + 1
   let rightSource := (Selection.selection rightPolicy rightSchedule rightStage).depth + 1
@@ -121,7 +121,7 @@ theorem samples_bound {leftIntegrand rightIntegrand : Integrand} {leftPolicy rig
   have leftClose := Horner.Sample.sample_later_close 1 (by decide) leftFloor
   have rightClose := Horner.Sample.sample_later_close 1 (by decide) rightFloor
   have rightReverse : Norm.Basic.normSq (Horner.Sample.sample 1 common - Horner.Sample.sample 1 rightSource) ≤
-      Geometric.Basic.quarterRadius 10 common := by
+      quarterRadius 10 common := by
     rw [Norm.Bounds.normSq_sub_symm]
     exact rightClose
   have difference : leftIntegrand.coefficient * (Horner.Sample.sample 1 leftSource - 1) -
@@ -137,7 +137,7 @@ theorem samples_bound {leftIntegrand rightIntegrand : Integrand} {leftPolicy rig
         (Fraction.Order.Arithmetic.add_le_add_direct leftClose rightReverse) (by decide))
   exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct tails
     (Norm.Basic.normSq_nonneg leftIntegrand.coefficient)).trans_eq (by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
       unfold comparisonScale
       ring1)
 

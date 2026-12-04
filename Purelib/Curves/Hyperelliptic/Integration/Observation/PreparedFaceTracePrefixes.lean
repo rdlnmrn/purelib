@@ -26,14 +26,11 @@ import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Riemann.Paths.PreparedSubdivisionTrace
 import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Riemann.Paths.PreparedQueryTraceEdges
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation

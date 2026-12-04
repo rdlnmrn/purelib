@@ -2,7 +2,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
@@ -42,7 +42,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularCoordinatePolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
@@ -52,7 +51,6 @@ import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.RootContinuation.RootRadialGeometry
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularChartSteps
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedArcArea
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 public import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
 import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
@@ -70,13 +68,13 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartSources
 
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -446,11 +444,11 @@ displacement. -/
 theorem regularArcError_geometric (regular : Disk.RegularBounds.Data cap)
     (geometry : Disk.CommonChartPaths.ChartGeometry (cap := cap) interval depth) :
     regularArcError regular geometry
-      ≤ Rational.Geometric.Basic.quarterRadius
+      ≤ quarterRadius
       (16 * regular.inverseUpper ^ 2 * (Gaussian.Norm.Basic.normSq parent.model.displacement) ^ 2) depth :=
         open Purelib.Integration in by
-  let q := Rational.Geometric.Basic.quarterRadius 1 depth
-  have qNonnegative : 0 ≤ q := Rational.Geometric.Basic.quarterRadius_nonneg (by decide) depth
+  let q := quarterRadius 1 depth
+  have qNonnegative : 0 ≤ q := quarterRadius_nonneg (by decide) depth
   have steps : Path.Dyadic.DyadicSteps.Steps interval.edge.left.parameter geometry.tail
       ((interval.edge.right.parameter - interval.edge.left.parameter) * (1 / 2) ^ depth) := by
     rw [geometry.tail_eq]
@@ -498,7 +496,7 @@ theorem regularArcError_geometric (regular : Disk.RegularBounds.Data cap)
     _ = _ := by
       rw [cancel]
       dsimp only [q, -eq_self, -iff_self]
-      simp only [Rational.Geometric.Basic.quarterRadius_eq_mul_pow, -eq_self, -iff_self]
+      simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]
       ring1
 
 /-- The finite actual paired polynomial arc sum meets the original mesh-only regular arc error bound. -/

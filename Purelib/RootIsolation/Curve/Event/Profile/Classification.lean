@@ -19,7 +19,6 @@ import Purelib.RootIsolation.CCL.Boundary.Charts
 import Purelib.RootIsolation.Curve.Event.Analysis
 import Purelib.RootIsolation.Curve.Event.Profile.Basic
 public import Purelib.RootIsolation.Curve.Event.Profile.Sign
-import Mathlib.Data.List.Defs
 import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

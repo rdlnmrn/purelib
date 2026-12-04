@@ -1,0 +1,334 @@
+diff --git a/crates/con-ron/src/olean_fs.rs b/crates/con-ron/src/olean_fs.rs
+index 1aa8ba3..52d21c2 100644
+--- a/crates/con-ron/src/olean_fs.rs
++++ b/crates/con-ron/src/olean_fs.rs
+@@ -111,7 +111,30 @@ pub fn read_at_most(f: &std::fs::File, s: &str, off: u64, len: Option<u64>, hint
+         None => hint.saturating_sub(off),
+     };
+     let mut buf: Vec<u8> = Vec::with_capacity(std::cmp::min(cap, 1 << 30) as usize);
+-    let mut chunk = vec![0u8; 1 << 16];
++    let chunk_cap: usize = match len {
++        Some(0) => return Ok(buf),
++        Some(l) => std::cmp::min(l, 1 << 16) as usize,
++        None => std::cmp::min(std::cmp::max(hint.saturating_sub(off), 4096), 1 << 16) as usize,
++    };
++    if chunk_cap <= 4096 {
++        let mut stack_chunk = [0u8; 4096];
++        loop {
++            let got = buf.len() as u64;
++            let want = match len {
++                Some(l) if got >= l => break,
++                Some(l) => std::cmp::min(l - got, chunk_cap as u64) as usize,
++                None => chunk_cap,
++            };
++            match pread(f, &mut stack_chunk[..want], off + got) {
++                Ok(0) => break,
++                Ok(n) => buf.extend_from_slice(&stack_chunk[..n]),
++                Err(ref e) if e.kind() == std::io::ErrorKind::Interrupted => {}
++                Err(e) => return Err(io_msg(s, e)),
++            }
++        }
++        return Ok(buf);
++    }
++    let mut chunk = vec![0u8; chunk_cap];
+     loop {
+         let got = buf.len() as u64;
+         let want = match len {
+@@ -209,14 +232,51 @@ impl CheckerFs for StdFs {
+ /// con-leche: none — how many handles a run keeps open at once
+ const OPEN_CAP: usize = 256;
+ 
++/// Number of lock shards for the single-snapshot path and `.olean` byte cache.
++const CACHE_SHARDS: usize = 64;
++/// Largest single `.olean` file cached in memory (8 MiB).
++const MAX_CACHED_FILE_BYTES: u64 = 8 << 20;
++/// Maximum cached `.olean` bytes per shard (48 MiB * 64 = 3 GiB max total).
++const SHARD_BYTE_BUDGET: usize = 48 << 20;
++
++/// Maximum prefix size cached for repeated `.olean` header reads (16 KiB).
++const MAX_CACHED_PREFIX_BYTES: u64 = 16 << 10;
++
++#[derive(Clone)]
++struct CachedOlean {
++    data: std::sync::Arc<Vec<u8>>,
++    size_ok: bool,
++}
++
++#[derive(Default)]
++struct IoShard {
++    exists: std::collections::HashMap<String, bool>,
++    dirs: std::collections::HashMap<String, bool>,
++    real: std::collections::HashMap<String, Result<Vec<u32>, Vec<u32>>>,
++    sizes: std::collections::HashMap<String, Result<u64, Vec<u32>>>,
++    prefixes: std::collections::HashMap<String, std::sync::Arc<Vec<u8>>>,
++    bytes: std::collections::HashMap<String, CachedOlean>,
++    bytes_order: std::collections::VecDeque<String>,
++    bytes_total: usize,
++}
++
++fn shard_index(s: &str) -> usize {
++    let mut h: u64 = 0xcbf29ce484222325;
++    for &b in s.as_bytes() {
++        h ^= b as u64;
++        h = h.wrapping_mul(0x100000001b3);
++    }
++    (h as usize) & (CACHE_SHARDS - 1)
++}
++
+ /// con-leche: ConLeche/Frontend/CheckerIO.lean:302-304 HS
+ /// **The files of one run**, by path (`StdIo`'s reads): a path is opened once
+-/// and read through that handle while it stays open.  At most `OPEN_CAP`
+-/// handles stay open (a closure of thousands of modules against the usual 1024
+-/// open files); a path whose handle was closed is opened again.  That the files
+-/// do not change during the run is assumed (the trust argument's point (1), as
+-/// in con-leche), not checked.
++/// and read through that handle while it stays open.  Public `.olean` files and
++/// path metadata queries are cached across sharded `RwLock`s to enforce one
++/// snapshot without cross-thread contention.
+ pub struct RunFiles {
++    cache_bytes: bool,
++    shards: Vec<std::sync::RwLock<IoShard>>,
+     open: std::sync::Mutex<(std::collections::HashMap<String, std::sync::Arc<std::fs::File>>, std::collections::VecDeque<String>)>,
+ }
+ 
+@@ -225,7 +285,119 @@ impl RunFiles {
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:302-304 HS
+     /// No file opened yet.
+     pub fn new() -> RunFiles {
+-        RunFiles { open: std::sync::Mutex::new((std::collections::HashMap::new(), std::collections::VecDeque::new())) }
++        Self::new_with_byte_cache(false)
++    }
++
++    pub fn new_with_byte_cache(cache_bytes: bool) -> RunFiles {
++        let mut shards = Vec::with_capacity(CACHE_SHARDS);
++        for _ in 0..CACHE_SHARDS {
++            shards.push(std::sync::RwLock::new(IoShard::default()));
++        }
++        RunFiles {
++            cache_bytes,
++            shards,
++            open: std::sync::Mutex::new((std::collections::HashMap::new(), std::collections::VecDeque::new())),
++        }
++    }
++
++    pub fn path_exists(&self, p: &Vec<u32>) -> Result<bool, Vec<u32>> {
++        let s = fs_path(p)?;
++        let shard = &self.shards[shard_index(&s)];
++        if let Ok(g) = shard.read() {
++            if let Some(&v) = g.exists.get(&s) {
++                return Ok(v);
++            }
++        }
++        let v = std::path::Path::new(&s).exists();
++        if let Ok(mut g) = shard.write() {
++            g.exists.entry(s).or_insert(v);
++        }
++        Ok(v)
++    }
++
++    pub fn is_dir(&self, p: &Vec<u32>) -> Result<bool, Vec<u32>> {
++        let s = fs_path(p)?;
++        let shard = &self.shards[shard_index(&s)];
++        if let Ok(g) = shard.read() {
++            if let Some(&v) = g.dirs.get(&s) {
++                return Ok(v);
++            }
++        }
++        let v = std::path::Path::new(&s).is_dir();
++        if let Ok(mut g) = shard.write() {
++            g.dirs.entry(s).or_insert(v);
++        }
++        Ok(v)
++    }
++
++    pub fn real_path(&self, p: &Vec<u32>) -> Result<Vec<u32>, Vec<u32>> {
++        let s = fs_path(p)?;
++        let shard = &self.shards[shard_index(&s)];
++        if let Ok(g) = shard.read() {
++            if let Some(v) = g.real.get(&s) {
++                return v.clone();
++            }
++        }
++        let v = match std::fs::canonicalize(&s) {
++            Ok(r) => match r.into_os_string().into_string() {
++                Ok(t) => Ok(render::cps(&t)),
++                Err(_) => Err(path_msg(&s, "its real path is not valid UTF-8")),
++            },
++            Err(e) => Err(io_msg(&s, e)),
++        };
++        if let Ok(mut g) = shard.write() {
++            g.real.entry(s).or_insert_with(|| v.clone());
++        }
++        v
++    }
++
++    fn get_cached_olean(&self, s: &str) -> Option<CachedOlean> {
++        if !self.cache_bytes || !s.ends_with(".olean") {
++            return None;
++        }
++        let shard = &self.shards[shard_index(s)];
++        shard.read().ok().and_then(|g| g.bytes.get(s).cloned())
++    }
++
++    fn load_cached_olean(&self, s: &str) -> Result<Option<CachedOlean>, Vec<u32>> {
++        if !self.cache_bytes || !s.ends_with(".olean") {
++            return Ok(None);
++        }
++        let shard = &self.shards[shard_index(s)];
++        if let Ok(g) = shard.read() {
++            if let Some(entry) = g.bytes.get(s) {
++                return Ok(Some(entry.clone()));
++            }
++        }
++        let (f, md) = open_regular(s)?;
++        let md_len = md.len();
++        if md_len > MAX_CACHED_FILE_BYTES {
++            return Ok(None);
++        }
++        let data = read_at_most(&f, s, 0, None, md_len)?;
++        let size_ok = (data.len() as u64) == md_len;
++        let data_len = data.len();
++        let entry = CachedOlean { data: std::sync::Arc::new(data), size_ok };
++        if let Ok(mut g) = shard.write() {
++            if let Some(existing) = g.bytes.get(s) {
++                return Ok(Some(existing.clone()));
++            }
++            if data_len <= SHARD_BYTE_BUDGET {
++                while g.bytes_total + data_len > SHARD_BYTE_BUDGET {
++                    if let Some(old) = g.bytes_order.pop_front() {
++                        if let Some(evicted) = g.bytes.remove(&old) {
++                            g.bytes_total = g.bytes_total.saturating_sub(evicted.data.len());
++                        }
++                    } else {
++                        break;
++                    }
++                }
++                g.bytes_total += data_len;
++                g.bytes.insert(s.to_string(), entry.clone());
++                g.bytes_order.push_back(s.to_string());
++            }
++        }
++        Ok(Some(entry))
+     }
+ 
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:400-406 openReadIO
+@@ -262,6 +434,35 @@ impl RunFiles {
+     /// A positional read through the run's handle (`read_at_most`).
+     pub fn read_range(&self, p: &Vec<u32>, off: u64, len: u64) -> Result<Vec<u8>, Vec<u32>> {
+         let s = fs_path(p)?;
++        if let Some(entry) = self.get_cached_olean(&s) {
++            let total = entry.data.len();
++            let start = std::cmp::min(off, total as u64) as usize;
++            let end = std::cmp::min(off.saturating_add(len), total as u64) as usize;
++            return Ok(entry.data[start..end].to_vec());
++        }
++        if self.cache_bytes && s.ends_with(".olean") && off.saturating_add(len) <= MAX_CACHED_PREFIX_BYTES {
++            let need = off.saturating_add(len) as usize;
++            let shard = &self.shards[shard_index(&s)];
++            if let Ok(g) = shard.read() {
++                if let Some(pref) = g.prefixes.get(&s) {
++                    if pref.len() >= need || (pref.len() as u64) < MAX_CACHED_PREFIX_BYTES {
++                        let start = std::cmp::min(off as usize, pref.len());
++                        let end = std::cmp::min(need, pref.len());
++                        return Ok(pref[start..end].to_vec());
++                    }
++                }
++            }
++            let (f, md) = open_regular(&s)?;
++            let pref_len = std::cmp::min(md.len(), MAX_CACHED_PREFIX_BYTES);
++            let data = read_at_most(&f, &s, 0, Some(pref_len), md.len())?;
++            let start = std::cmp::min(off as usize, data.len());
++            let end = std::cmp::min(need, data.len());
++            let out = data[start..end].to_vec();
++            if let Ok(mut g) = shard.write() {
++                g.prefixes.entry(s).or_insert_with(|| std::sync::Arc::new(data));
++            }
++            return Ok(out);
++        }
+         let (f, md) = self.open(&s)?;
+         read_at_most(&f, &s, off, Some(len), md.len())
+     }
+@@ -270,6 +471,9 @@ impl RunFiles {
+     /// The bytes to the end of the file, through the run's handle.
+     pub fn read_bin_file(&self, p: &Vec<u32>) -> Result<Vec<u8>, Vec<u32>> {
+         let s = fs_path(p)?;
++        if let Some(entry) = self.load_cached_olean(&s)? {
++            return Ok(entry.data.as_ref().clone());
++        }
+         let (f, md) = self.open(&s)?;
+         read_at_most(&f, &s, 0, None, md.len())
+     }
+@@ -278,6 +482,27 @@ impl RunFiles {
+     /// The size, checked against the contents, through the run's handle.
+     pub fn file_size(&self, p: &Vec<u32>) -> Result<u64, Vec<u32>> {
+         let s = fs_path(p)?;
++        if let Some(entry) = self.get_cached_olean(&s) {
++            return if entry.size_ok {
++                Ok(entry.data.len() as u64)
++            } else {
++                Err(path_msg(&s, "its size does not match its contents"))
++            };
++        }
++        if s.ends_with(".olean") || s.ends_with(".olean.server") || s.ends_with(".olean.private") {
++            let shard = &self.shards[shard_index(&s)];
++            if let Ok(g) = shard.read() {
++                if let Some(res) = g.sizes.get(&s) {
++                    return res.clone();
++                }
++            }
++            let (f, md) = open_regular(&s)?;
++            let res = checked_size(&f, &s, &md);
++            if let Ok(mut g) = shard.write() {
++                g.sizes.entry(s).or_insert_with(|| res.clone());
++            }
++            return res;
++        }
+         let (f, md) = self.open(&s)?;
+         checked_size(&f, &s, &md)
+     }
+diff --git a/crates/con-ron/src/std_io.rs b/crates/con-ron/src/std_io.rs
+index 294137e..8106e6a 100644
+--- a/crates/con-ron/src/std_io.rs
++++ b/crates/con-ron/src/std_io.rs
+@@ -40,7 +40,7 @@ use crate::driver::{Heartbeat, PhaseObserver};
+ use crate::modular;
+ use crate::olean_fs;
+ use crate::olean_fs::path_of;
+-use crate::olean_fs::{NotesFs, RunFiles, StdFs};
++use crate::olean_fs::{NotesFs, RunFiles};
+ use crate::pool::parallel_all;
+ use crate::render;
+ 
+@@ -94,9 +94,10 @@ impl StdIo {
+     /// The instance, its clock started now.
+     pub fn new(hooks: StdIoHooks) -> StdIo {
+         let t0 = Instant::now();
++        let cache_bytes = std::env::args().any(|a| a == "--modular");
+         StdIo {
+             hooks,
+-            files: RunFiles::new(),
++            files: RunFiles::new_with_byte_cache(cache_bytes),
+             t0,
+             notes: Mutex::new(None),
+             hb: Mutex::new((Heartbeat::new(Pace::Off, t0), 0)),
+@@ -119,17 +120,17 @@ impl StdIo {
+ impl CheckerFs for StdIo {
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:141-200 CheckerIO
+     fn path_exists(&self, p: &Vec<u32>) -> Result<bool, Vec<u32>> {
+-        StdFs.path_exists(p)
++        self.files.path_exists(p)
+     }
+ 
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:141-200 CheckerIO
+     fn is_dir(&self, p: &Vec<u32>) -> Result<bool, Vec<u32>> {
+-        StdFs.is_dir(p)
++        self.files.is_dir(p)
+     }
+ 
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:141-200 CheckerIO
+     fn real_path(&self, p: &Vec<u32>) -> Result<Vec<u32>, Vec<u32>> {
+-        StdFs.real_path(p)
++        self.files.real_path(p)
+     }
+ 
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:141-200 CheckerIO

@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.Midpoint
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Affine
 import Purelib.Geometry.Plane.Line.Incidence
@@ -17,10 +16,8 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 open Purelib
@@ -51,8 +48,6 @@ section
 
 variable {K : Type*} [ExplicitField K]
 
-section
-
 namespace Purelib.Curves.Plane.Conic
 
 /-- The polynomial antipodal-sum identity, stated using the two coordinate equations which say that `center` is the
@@ -82,25 +77,12 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, §16.2: equal products
-
-The source derives Theorem 106 from subtended spreads and the Spread law.  The
-finite algebra underneath that proof is stronger: along any displayed chord,
-the product of the two endpoint quadrances is the square of the intersection
-point's circle-power.  This form needs no non-null hypotheses or division.
--/
 
 section
 
 variable {K : Type*} [ExplicitField K]
-
-section
 
 namespace Purelib.Curves.Plane.Conic
 
@@ -126,19 +108,7 @@ end
 
 end
 
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, Chapter 10: the median triangle
-
-All three midpoint sides are retained as displayed lines.  Their distinctness,
-parallelism, and non-nullity are proved explicitly, so the final similarity
-statement is a finite triple of spread equalities over any explicit field of
-characteristic different from two.
--/
 
 section
 
@@ -202,16 +172,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Chapter 5: quadrance
-
-Quadrance is a polynomial, so its basic geometry works uniformly over the
-constructive rationals and finite fields.  The few exclusions below are
-stated explicitly: midpoint and Triple-quad arguments require `2 ≠ 0`.
--/
 
 section
 
@@ -396,18 +357,7 @@ end
 
 end
 
-end
-
-section
 public section
-
-/-!
-# Divine Proportions, Chapter 5 triangle exercises
-
-The centroid calculation is reduced to two finite affine-scaling identities.
-All divisions retain explicit characteristic-two and characteristic-three
-certificates.
--/
 
 section
 
@@ -448,10 +398,6 @@ public theorem quadrance_affineCombination_right
   ring1
 
 end Purelib.Geometry.Plane.Point.Affine.Quadrance
-
-end
-
-end
 
 end
 

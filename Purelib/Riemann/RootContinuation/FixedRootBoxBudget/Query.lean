@@ -3,10 +3,7 @@ module
 public import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
 public import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Tactic.Ring
 
 /-! # Paid root queries in an original fixed-box budget
 
@@ -23,8 +20,7 @@ open Purelib
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Approximation.Rational.Geometric
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial
@@ -114,7 +110,7 @@ theorem floor_le : floor ≤ query.selected.stage := query.selected.lower
 end Query
 
 /-- Execute one original target-owner construction, one certified cache, one finite selection and one state query. -/
-def query (parameter : Canonical) (nonzero : parameter ≠ 0)
+@[expose] def query (parameter : Canonical) (nonzero : parameter ≠ 0)
     (movement : Canonical.normSq (source - parameter) ≤ budget.movement)
     (floor : Nat) (target : Rational) (positive : 0 < target) :
     Query budget parameter nonzero movement floor target positive := by

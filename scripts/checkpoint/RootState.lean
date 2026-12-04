@@ -5,7 +5,7 @@ meta import Purelib.Elab.Deriving.Json
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Basic
 import Purelib.Data.String.Basic
-import Purelib.Data.List.Control
+import Init.Data.List.Control
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -27,7 +27,6 @@ open Purelib.RootIsolation.SquareRoot.Replay
 
 section
 open Purelib.Data (Json)
-open scoped Purelib.Data.String Purelib.Data.List
 open Purelib.Data.Json (toJson)
 
 public section

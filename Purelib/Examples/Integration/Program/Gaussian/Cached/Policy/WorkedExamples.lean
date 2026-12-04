@@ -1,12 +1,9 @@
 module
 public import Purelib.Integration.Program.Gaussian.Cached.Policy
-import Purelib.Integration.Program.Gaussian.Cached.Prefix
 
 public import Purelib.Examples.Integration.Program.Gaussian.Cached.Constant.WorkedExamples
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Basic
-import Mathlib.Order.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
@@ -15,7 +12,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.CCL.Program
-import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Allocation
 

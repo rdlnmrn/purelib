@@ -60,7 +60,7 @@ private theorem fold_coordinate_zeros (n : Nat) :
         Basic.DensePolynomial.add_zero_normalize,
         Basic.DensePolynomial.normalize_shift]
       rewrite [Basic.DensePolynomial.shift,
-        if_neg (show (⟨(1 : Gaussian.Basic.Canonical) :: List.replicate (n + 1) 0⟩ :
+        ite_eq_right (show (⟨(1 : Gaussian.Basic.Canonical) :: List.replicate (n + 1) 0⟩ :
           Basic.CanonicalCoefficients.CoefficientPolynomial).isZero ≠ true from by
           change (((1 : Gaussian.Basic.Canonical) :: List.replicate (n + 1) 0).dropWhile
             (fun value => decide (value = 0))).isEmpty ≠ true

@@ -1,7 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Geometry.Rational.Affine
-import Purelib.Data.Gaussian.Cast
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Arithmetic

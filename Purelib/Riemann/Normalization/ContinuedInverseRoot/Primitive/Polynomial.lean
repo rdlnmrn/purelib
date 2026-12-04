@@ -7,7 +7,7 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Tactic.Ring
@@ -27,7 +27,7 @@ namespace Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborho
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (ReadingPrecision)
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)

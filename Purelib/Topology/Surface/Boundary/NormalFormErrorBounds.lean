@@ -7,13 +7,11 @@ import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 public import Purelib.Topology.Surface.Sewing.NormalFormCycles
@@ -23,7 +21,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Riemann.Periods.WeightedPeriods
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows

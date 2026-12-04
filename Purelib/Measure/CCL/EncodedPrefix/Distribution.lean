@@ -12,10 +12,8 @@ public import Purelib.Measure.CCL.Prefix.ProjectiveEnclosure
 import Purelib.Measure.Distribution.Basic
 
 public import Purelib.Approximation.CCL.EncodedPrefix.Observation
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Certificate
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Data.Rat.Interval.Basic
@@ -36,7 +34,7 @@ open Purelib.Approximation.CCL
 open Purelib.Data.GaussianInt.Fraction.Basic (SourceEncodingEncoderFracAlias)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite measure certificates emitted by the executable CCL encoder

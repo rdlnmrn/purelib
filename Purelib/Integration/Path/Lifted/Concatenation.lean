@@ -7,20 +7,13 @@ public import Purelib.Integration.Path.Lifted.Program
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 public import Purelib.Integration.Program.Comparison.Add
 public import Purelib.Integration.Program.Gaussian.Concatenation
-import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Arithmetic
-import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Integration.Program.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Path.Gaussian.Lifted.Closed
-import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
 
 open Purelib.Geometry.Path.Gaussian.Lifted.Refinement (LiftedCycleRefinement)
 

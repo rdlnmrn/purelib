@@ -9,8 +9,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -25,7 +24,6 @@ open Purelib.Geometry.Plane.Point
 
 open Purelib.Geometry.Trigonometry
 
-section
 @[expose] public section
 
 /-!
@@ -92,17 +90,6 @@ end Purelib.Geometry.Triangles.Quadrea.Basic
 
 end
 
-end
-
-section
-/-!
-# Divine Proportions, §§5.5–5.7: quadrea and four-point identities
-
-These results are polynomial identities over arbitrary constructive explicit
-fields.  Characteristic two is excluded only when a zero square factor must
-be cancelled or when the source divides by two.
--/
-
 @[expose] public section
 
 namespace Purelib.Geometry.Triangles.Quadrea.Basic
@@ -132,17 +119,8 @@ end Purelib.Geometry.Triangles.Quadrea.Basic
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §§6.4–6.7: triangle ratio theorems
-
-The book's quotient identities are retained exactly.  Every cancellation is
-backed by a displayed non-null side or a characteristic hypothesis.
--/
 
 namespace Purelib.Geometry.Triangles.Quadrea.Basic
 

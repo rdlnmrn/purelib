@@ -1,11 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Measure.Content.LayerCake
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Data.Rat.Fraction
-import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Distribution.Content
 import Purelib.Measure.Weighted.Basic
 

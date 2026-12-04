@@ -5,13 +5,10 @@ public import Purelib.Geometry.Plane.Point.Basic
 -- Public first-order coefficients retain these original natural numeral certificates.
 public import Purelib.Data.Nat.Order
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

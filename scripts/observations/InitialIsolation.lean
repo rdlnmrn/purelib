@@ -1,7 +1,7 @@
 module
 public import Purelib.System.IO
 import Purelib.Data.String.Basic
-public import Purelib.Data.List.Control
+import Init.Data.List.Control
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Degree
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
@@ -37,8 +37,6 @@ import Purelib.RootIsolation.Track.Basic
 
 set_option backward.match.sparseCases false
 
-open scoped Purelib.Data.String Purelib.Data.List
-
 open Purelib.Polynomial
 
 open Purelib.Polynomial.Dense.Gaussian
@@ -58,6 +56,10 @@ fixture set checks root counts, pairwise separation and winding data.
 -/
 
 namespace InitialIsolationHarness
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 /-- Dense Gaussian polynomials with exact rational coordinates. -/
 abbrev Polynomial := Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial

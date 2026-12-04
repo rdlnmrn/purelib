@@ -37,7 +37,7 @@ open Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh (Cl
 
 open Purelib.Riemann.Readings.RectangularSeamBounds (boundarySlope)
 
-@[expose] public section
+public section
 
 /-! Corrected seam bounds for the actual retained clipped assembly. -/
 namespace Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh

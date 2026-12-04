@@ -11,7 +11,6 @@ import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Cut.PotentialCompatibility
 import Purelib.Data.Vector.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 section
 
@@ -70,7 +69,7 @@ private theorem lookup_absent {vertices : Nat} (entries : List (Stokes.OrientedE
   | cons entry rest ih =>
       have different : entry.1 ≠ edge := fun same => missing (same ▸ List.mem_cons_self)
       have tail : edge ∉ rest.map Prod.fst := fun member => missing (List.mem_cons_of_mem _ member)
-      rw [lookup, if_neg different, ih tail]
+      rw [lookup, ite_eq_right different, ih tail]
 
 end PotentialReadings
 
@@ -88,10 +87,10 @@ private theorem lookup_member {vertices : Nat} (entries : List (Stokes.OrientedE
       have absent : head.1 ∉ rest.map Prod.fst := fun present => headFresh _ present rfl
       rcases Membership.mem_cons.mp member with same | member
       · subst entry
-        rw [lookup, if_pos rfl]
+        rw [lookup, ite_eq_left rfl]
       · have different : head.1 ≠ entry.1 := fun same => absent
           (same.symm ▸ Map.mem_map_of_mem member)
-        rw [lookup, if_neg different]
+        rw [lookup, ite_eq_right different]
         exact ih restUnique member
 
 end PotentialReadings
@@ -193,12 +192,13 @@ theorem value_reverse
   rw [OrientedEdge.reverse_reverse]
   by_cases first : edge ∈ data.entries.map Prod.fst
   · by_cases last : edge.reverse ∈ data.entries.map Prod.fst
-    · rw [if_pos first, if_pos last]
+    · rw [ite_eq_left first, ite_eq_left last]
       exact raw_opposite data unique anti edge first last
-    · rw [if_pos first, if_neg last]
+    · rw [ite_eq_left first, ite_eq_right last]
   · by_cases last : edge.reverse ∈ data.entries.map Prod.fst
-    · rw [if_neg first, if_pos last, neg_neg]
-    · rw [if_neg first, if_neg last, data.raw_absent edge first, data.raw_absent edge.reverse last, neg_zero, neg_zero]
+    · rw [ite_eq_right first, ite_eq_left last, neg_neg]
+    · rw [ite_eq_right first, ite_eq_right last, data.raw_absent edge first, data.raw_absent edge.reverse last,
+      neg_zero, neg_zero]
 
 /-- On original cut-triangle incidence, the completed reading is the exact retained potential difference. -/
 theorem value_occurrence
@@ -208,7 +208,7 @@ theorem value_occurrence
       := by
   have present : OrientedEdge.map patch.vertexLabels edge ∈ data.entries.map Prod.fst :=
     data.keys_eq ▸ Map.mem_map_of_mem member
-  rw [value, if_pos present]
+  rw [value, ite_eq_left present]
   exact data.raw_occurrence unique edge member
 
 /-- On the original projected boundary, the completed reading equals the supplied source reading. -/

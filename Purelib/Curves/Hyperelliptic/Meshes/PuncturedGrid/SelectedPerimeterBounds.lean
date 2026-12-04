@@ -16,11 +16,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedFaceAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LocalPairBound
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedSeamBudget
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBilinearAssembly
 import Mathlib.Algebra.Ring.Defs
@@ -29,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -119,7 +116,7 @@ theorem selected_normalized_decomposition
     cases keep position with
     | false => change (0 : Gaussian.Basic.Canonical) - 0 = 0; ring1
     | true =>
-        simp only [if_pos (rfl : true = true), -eq_self, -iff_self]
+        simp only [ite_eq_left (rfl : true = true), -eq_self, -iff_self]
         rw [← ((normalized.perimeters.get position).get sheet).exterior_eq,
           ← NormalizedFaceAreas.FacePerimeters.normalized_corrected_exterior_eq
             original normalized position sheet]
@@ -149,7 +146,7 @@ theorem selected_seam_corner_bound
         ((perimeters.assemblies.get position).get sheet).cornerTotal else 0) ≤ exterior.pairTarget := by
     cases keep position with
     | false =>
-      simpa only [if_neg Bool.false_ne_true, Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self] using
+      simpa only [ite_eq_right Bool.false_ne_true, Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self] using
         exterior.pair_positive.le
     | true =>
       have estimate :=
@@ -165,7 +162,7 @@ theorem selected_seam_corner_bound
             ((perimeters.assemblies.get position).get sheet).cornerTotal := by
         rw [((perimeters.assemblies.get position).get sheet).decomposition]
         ring1
-      simpa only [if_pos (rfl : true = true), equal, -eq_self, -iff_self] using bound
+      simpa only [ite_eq_left (rfl : true = true), equal, -eq_self, -iff_self] using bound
   have estimate := Gaussian.Norm.Sum.Indexed.normSq_sumFin_le _ ((2 : Fraction.Rational)^2 * exterior.pairTarget)
     (fun position => Gaussian.Norm.Sum.Indexed.normSq_sumFin_le _ exterior.pairTarget (bounded position))
   exact estimate.trans_eq (by ring1)

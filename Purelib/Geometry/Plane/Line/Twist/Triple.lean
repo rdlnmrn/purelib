@@ -10,7 +10,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 
 open Purelib.Geometry
 
@@ -23,7 +22,7 @@ open Purelib.Geometry.Plane.Line.Basic
 open Purelib.Geometry.Plane.Line.Turn
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, §§7.3 and 9.2: turns and the triple twist formula

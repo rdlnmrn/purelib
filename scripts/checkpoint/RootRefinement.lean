@@ -1,6 +1,6 @@
 module
 
-import Purelib.Data.ByteArray.UTF8
+import Init.Data.String.Basic
 
 import Purelib.System.FilePath
 import Purelib.Data.String.Parsing
@@ -10,6 +10,7 @@ meta import Purelib.Elab.Deriving.Json
 import Purelib.Data.Json.Codec
 import Purelib.Data.Int.Decimal
 import Purelib.Data.Json.Basic
+import Purelib.Data.ByteArray.Basic
 import Purelib.Data.String.Basic
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 public import Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay
@@ -127,7 +128,6 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String
 open scoped Purelib.Data.Int.Decimal
 open Purelib.Data.Json (toJson)
 
@@ -284,15 +284,68 @@ coefficient cache. Each scalar still checks its parsed coordinates before reuse.
       Json.mkObj [("kind", toJson kind), ("operands", toJson (encode p q saved))]
 
 set_option genInjectivity false in
-/-- Controls for forbidding winding generation and observing completed atomic saves. -/
+/-- One original edge-input manifest shared by its ordered winding divisions.
+
+The original starting operands, recursion fuel and first division index are
+retained separately from the format protocol. Their decoded identities are
+checked once before any compact witness refers to this manifest.
+-/
+structure RawInput where
+  /-- The exact shared-input format protocol. -/
+  protocol : String
+  /-- The original recursion fuel, independent of saved file counts. -/
+  fuel : Nat
+  /-- The original first division index. -/
+  firstIndex : Nat
+  /-- The original initial dividend coefficients in ascending order. -/
+  dividend : List FractionData
+  /-- The original initial divisor coefficients in ascending order. -/
+  divisor : List FractionData
+deriving Json.ToJson, Json.FromJson
+
+constructive_injectivity RawInput
+
+set_option genInjectivity false in
+/-- Winding replay policy with required operations supplying proposed shared-input data.
+
+The reader, parser and digest operation return the actual text, raw record and
+fingerprint; the report writer returns no mathematical evidence. The original
+safe checker certifies the supplied operands and request independently of
+these operations. Their exact paths, parsing context and failure order are
+part of the execution contract.
+-/
 structure Control (m : Type → Type := IO) [Monad m] where
   /-- Require every division witness to be present already, without calling its generator. -/ savedOnly : Bool := false
   /-- Regression hook runs only after the witness is atomically saved. -/
   afterSave : m Unit := pure ()
   /-- An optional retained operation hashing the exact original UTF8 input bytes. -/
   inputDigest : Option (String → IO String) := none
+  /-- Read the actual input text from the requested original file. -/
+  readText : System.FilePath → IO String
+  /-- Parse proposed raw input with the supplied original error context. -/
+  parseInputText : (context text : String) → IO RawInput
+  /-- Hash the exact retained text, forwarding the original optional digest operation. -/
+  digestText : String → Option (String → IO String) → IO String
+  /-- Atomically retain the original invalid-input report before its error is raised. -/
+  writeInvalid : System.FilePath → Json → IO Unit
 
 constructive_injectivity Control
+
+/-- Retain the same input actions while selecting the exact winding replay policy.
+
+The four required operations are copied from the original control without
+executing or replacing them. The supplied hook belongs to the result monad;
+the retained digest option is forwarded unchanged to its original dispatcher.
+-/
+@[expose] def Control.withPolicy {n : Type → Type} [Monad n] (control : Control n)
+    (savedOnly : Bool) (afterSave : m Unit) (inputDigest : Option (String → IO String)) : Control m where
+  savedOnly := savedOnly
+  afterSave := afterSave
+  inputDigest := inputDigest
+  readText := control.readText
+  parseInputText := control.parseInputText
+  digestText := control.digestText
+  writeInvalid := control.writeInvalid
 
 /-- Generate one original exact polynomial-division witness, emitting the generation diagnostic. -/
 @[expose, noinline] def generateStep (p q : Dense) :
@@ -330,28 +383,6 @@ condition. -/
   profile directory s!"SAVED winding division {index}"
   control.afterSave
   return step
-
-set_option genInjectivity false in
-/-- One original edge-input manifest shared by its ordered winding divisions.
-
-The original starting operands, recursion fuel and first division index are
-retained separately from the format protocol. Their decoded identities are
-checked once before any compact witness refers to this manifest.
--/
-structure RawInput where
-  /-- The exact shared-input format protocol. -/
-  protocol : String
-  /-- The original recursion fuel, independent of saved file counts. -/
-  fuel : Nat
-  /-- The original first division index. -/
-  firstIndex : Nat
-  /-- The original initial dividend coefficients in ascending order. -/
-  dividend : List FractionData
-  /-- The original initial divisor coefficients in ascending order. -/
-  divisor : List FractionData
-deriving Json.ToJson, Json.FromJson
-
-constructive_injectivity RawInput
 
 set_option genInjectivity false in
 /-- Checked identities of a shared manifest with its original edge input. -/
@@ -449,21 +480,45 @@ structure InputManifest (p q : Dense) (fuel firstIndex : Nat) where
 
 constructive_injectivity InputManifest
 
+/-- Check a lowercase SHA256 digest in its exact 64-byte ASCII format. -/
+private def isSha256Digest (digest : String) : Bool :=
+  digest.utf8ByteSize == 64 &&
+    (Data.ByteArray.toList digest.toByteArray).all fun byte =>
+      let digit := byte.toNat
+      (0x30 ≤ digit && digit ≤ 0x39) || (0x61 ≤ digit && digit ≤ 0x66)
+
 /-- Hash one exact retained input through a supplied operation or the original subprocess.
 
 The optional operation receives the same complete UTF8 text. Omitting it
-retains the original command, output checks and failure diagnostics.
+uses the original command and checks the returned lowercase digest.
 -/
-def inputDigest (bytes : String) (retained : Option (String → IO String) := none) : IO String :=
+unsafe def inputDigest (bytes : String) (retained : Option (String → IO String)) : IO String :=
   match retained with
   | some digest => digest bytes
   | none => do
-    let result ← Purelib.System.IO.Process.output { cmd := "sha256sum", args := #["-"] } (some bytes)
+    let result ← IO.Process.output { cmd := "sha256sum", args := #["-"] } (some bytes)
     if result.exitCode = 0 then
       let digest := (Data.String.splitOn result.stdout " ").head!
-      if Data.String.length digest = 64 then return digest
+      if isSha256Digest digest then return digest
       else throw (IO.userError "invalid shared winding input fingerprint output")
     else throw (IO.userError s!"shared winding input fingerprint failed: {result.stderr}")
+
+/-- Supply the original filesystem, parser, subprocess and atomic report actions.
+
+This host constructor proposes raw text and parsed data only. The original
+safe input checker still constructs every operand and request certificate.
+All three replay-policy choices are explicit; no safe default selects these
+runtime operations.
+-/
+unsafe def Control.standardIO (savedOnly : Bool) (afterSave : IO Unit)
+    (retained : Option (String → IO String)) : Control IO where
+  savedOnly := savedOnly
+  afterSave := afterSave
+  inputDigest := retained
+  readText := IO.FS.readFile
+  parseInputText := fun context text => parseJson (α := RawInput) context text
+  digestText := WindingCheckpoint.inputDigest
+  writeInvalid := fun path value => saveJson (α := Json) path value
 
 /-- Request SHA256 of the exact retained bytes from the existing supervising process.
 
@@ -478,26 +533,27 @@ def streamedInputDigest (bytes : String) : IO String := do
   output.flush
   let reply ← (← IO.getStdin).getLine
   let digest := (Data.String.splitOn reply "\n").head!
-  let hexadecimal := match Data.ByteArray.UTF8.decode? digest.toByteArray with
-    | none => false
-    | some characters => characters.val.all fun value =>
-        ('0' ≤ value && value ≤ '9') || ('a' ≤ value && value ≤ 'f')
-  if Data.String.length digest == 64 && reply == digest ++ "\n" && hexadecimal then return digest
+  if isSha256Digest digest && @decide _ (_root_.String.decEq reply (digest ++ "\n")) then return digest
   else throw (IO.userError "invalid shared winding input fingerprint output")
 
-/-- Load the actual shared bytes and check their original edge-input ownership. -/
-def readInput (directory : System.FilePath) (p q : Dense) (fuel firstIndex : Nat)
-    (retained : Option (String → IO String) := none) :
+/-- Load proposed shared data through the required actions and check its original ownership.
+
+The reader and parser supply the actual retained text and raw record. The
+safe checker validates those exact operands and request before the digest
+operation runs. A failed check writes its original report before raising the
+same structured error. No action supplies an input certificate.
+-/
+def readInput (control : Control m) (directory : System.FilePath) (p q : Dense) (fuel firstIndex : Nat) :
     m (InputManifest p q fuel firstIndex) := do
   let path := Purelib.System.FilePath.join directory "input.json"
-  let bytes ← Purelib.System.IO.FS.readFile path
-  let raw : RawInput ← parseJson path.toString bytes
+  let bytes ← control.readText path
+  let raw : RawInput ← control.parseInputText path.toString bytes
   match checkInput p q fuel firstIndex raw with
   | .error failure =>
-      saveJson (Purelib.System.FilePath.join directory "invalid-input.json") failure.report
+      control.writeInvalid (Purelib.System.FilePath.join directory "invalid-input.json") failure.report
       throw (IO.userError "invalid shared winding input; violated condition and original operands retained")
   | .ok valid =>
-      let digest ← inputDigest bytes retained
+      let digest ← control.digestText bytes control.inputDigest
       return ⟨raw, valid, bytes, digest⟩
 
 /-- Reuse one checked shared manifest, or atomically create it at the first newly saved witness.
@@ -512,7 +568,7 @@ def retainInput (control : Control m) (directory : System.FilePath) (p q : Dense
   if let some manifest := cached then return manifest
   let path := Purelib.System.FilePath.join directory "input.json"
   if ← path.pathExists then
-    return ← readInput directory p q fuel firstIndex control.inputDigest
+    return ← readInput control directory p q fuel firstIndex
   if control.savedOnly || requireSaved then
     saveJson (Purelib.System.FilePath.join directory "missing-input.json") (Json.mkObj
       [("kind", toJson "missing original shared winding input; generation forbidden"),
@@ -521,7 +577,7 @@ def retainInput (control : Control m) (directory : System.FilePath) (p q : Dense
     throw (IO.userError "missing original shared winding input; exact request retained")
   let raw : RawInput := ⟨"original-winding-input-v1", fuel, firstIndex, polynomialData p, polynomialData q⟩
   saveJson path raw
-  readInput directory p q fuel firstIndex control.inputDigest
+  readInput control directory p q fuel firstIndex
 
 set_option genInjectivity false in
 /-- Compact original division witness referring to one retained shared edge input.
@@ -678,7 +734,7 @@ existing malformed manifests or witnesses are rejected without regeneration.
       SignedRemainder.Basic.Sturm.signedRemainderChain p q } := do
   let cached ←
     if ← (Purelib.System.FilePath.join directory "input.json").pathExists then
-      pure (some (← readInput directory p q fuel index control.inputDigest))
+      pure (some (← readInput control directory p q fuel index))
     else pure none
   chainRetained control directory p q fuel index cached fuel index p q bound
 
@@ -1007,6 +1063,8 @@ structure Control where
     Option Nat := none
   /-- The retained exact-byte digest operation forwarded to original winding checks. -/
   inputDigest : Option (String → IO String) := none
+  /-- The original winding control supplying the required input operations. -/
+  inputControl : WindingCheckpoint.Control IO
 
 constructive_injectivity Control
 
@@ -1041,9 +1099,14 @@ instance : MonadLift IO Execution := ⟨Execution.liftIO⟩
 /-- Apply one original scalar update to the exact proposal counters. -/
 @[expose] def Execution.update [MonadStateOf Counts m] (change : Counts → Counts) : m Unit := modifyThe Counts change
 
-/-- Create the original saved-only and interruption policies without reference state. -/
-@[expose] def Control.create (savedOnly : Bool := false) (killAfterWrites : Option Nat := none) : IO Control :=
-  pure ⟨savedOnly, killAfterWrites, none⟩
+/-- Retain the supplied input operations with the original interruption and saved-only policies.
+
+The exact winding control is supplied explicitly; this constructor allocates
+no reference and selects no runtime input implementation.
+-/
+@[expose] def Control.create (inputControl : WindingCheckpoint.Control IO)
+    (savedOnly : Bool := false) (killAfterWrites : Option Nat := none) : IO Control :=
+  pure ⟨savedOnly, killAfterWrites, none, inputControl⟩
 
 set_option genInjectivity false in
 /-- Loaders returning the exact original vertical and horizontal line clearances.
@@ -1388,7 +1451,8 @@ variable {p : GaussianPolynomial} {ambient : Rational.Box} {degreeBound : Nat}
           match Newton.Search.Center.Replay.prepare elimination current epsilon center.val clearances with
           | .rejected _ equation => pure ⟨none, equation.symm⟩
           | .pending candidate => do
-              let winding ← WindingCheckpoint.box ⟨control.savedOnly, pure (), control.inputDigest⟩
+              let winding ← WindingCheckpoint.box
+                (control.inputControl.withPolicy control.savedOnly (pure ()) control.inputDigest)
                 ((Purelib.System.FilePath.join directory
                     (System.FilePath.mk (s!"proposal-{pending.inspected}-winding"))))
                   p candidate.band.box
@@ -1451,7 +1515,7 @@ variable {p : GaussianPolynomial} {ambient : Rational.Box} {degreeBound : Nat}
                     .zeroDerivative center.val derivative (pending.inspected + 1)
                       (by have := pending.budget; omega)
                       (Dense.Gaussian.Derivative.Evaluation.value_derivativeEval _ _) zero
-                      (by rw [unfoldSearch, checked]; exact if_pos zero)
+                      (by rw [unfoldSearch, checked]; exact ite_eq_left zero)
                       (.zeroDerivative history center.val center.property checked zero)
                       ⟨remaining, pending.extraBits, pending.proposal, pending.inspected, rfl, history,
                         center.property, checked⟩
@@ -1462,7 +1526,7 @@ variable {p : GaussianPolynomial} {ambient : Rational.Box} {degreeBound : Nat}
                 else if exhausted : remaining = 0 then
                   let result : Newton.Search.Trace.Finished elimination current epsilon clearances initialProposal :=
                     .exhausted (pending.inspected + 1) (by have := pending.budget; omega) (by
-                      rw [unfoldSearch, checked, if_neg zero, exhausted, Newton.Search.Iteration.search_zero])
+                      rw [unfoldSearch, checked, ite_eq_right zero, exhausted, Newton.Search.Iteration.search_zero])
                       (.exhausted (exhausted ▸ Newton.Search.Trace.Prefix.step history center.val _
                         center.property checked zero rfl))
                       ⟨pending.extraBits + 2,
@@ -1482,7 +1546,7 @@ variable {p : GaussianPolynomial} {ambient : Rational.Box} {degreeBound : Nat}
                     ⟨remaining, pending.inspected + 1, by have := pending.budget; omega,
                       pending.extraBits + 2, next.val,
                       .step history center.val next.val center.property checked zero next.property, by
-                        rw [unfoldSearch, checked, if_neg zero]
+                        rw [unfoldSearch, checked, ite_eq_right zero]
                         exact congrArg (fun point => Newton.Search.Iteration.search elimination current epsilon
                           remaining (pending.extraBits + 2) point clearances) next.property.symm⟩
                   let tail ← finish control directory fuel following

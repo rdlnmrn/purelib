@@ -14,7 +14,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.UnitDisk
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -23,12 +23,10 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Budget
@@ -42,9 +40,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Gaussian.Norm
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone quarterRadius_scale_mono)
+open Purelib.Data.Gaussian.Norm
 
 public section
 
@@ -156,7 +154,7 @@ that depth; explicit tails absorb all later dynamic readings. -/
       dsimp only [synchronized]
       omega
     have masterSmall :
-        Basic.quarterRadius
+        quarterRadius
             dynamicExpAdditionMasterScale index <
               smallTarget :=
       Search.firstQuarterBelow_accurate
@@ -173,10 +171,10 @@ that depth; explicit tails absorb all later dynamic readings. -/
         close := by
           intro leftLater rightLater leftOrder rightOrder
           have masterAtSynchronized :
-              Basic.quarterRadius
+              quarterRadius
                   dynamicExpAdditionMasterScale
                     synchronized ≤
-                Basic.quarterRadius
+                quarterRadius
                   dynamicExpAdditionMasterScale index
                     :=
             quarterRadius_antitone
@@ -197,7 +195,7 @@ that depth; explicit tails absorb all later dynamic readings. -/
                       leftLater -
                     (Sequence.dynamicExpProductApproximation leftDomain rightDomain).sample
                       synchronized) ≤
-                Basic.quarterRadius
+                quarterRadius
                   Sequence.dynamicExpProductErrorScale synchronized at movement
               exact movement.trans_lt
                 ((quarterRadius_scale_mono
@@ -220,7 +218,7 @@ that depth; explicit tails absorb all later dynamic readings. -/
                       rightLater -
                     (Sequence.dynamicExpSumApproximation left right sumDomain).sample
                       synchronized) ≤
-                Basic.quarterRadius
+                quarterRadius
                   Sequence.dynamicExpSumErrorScale synchronized at movement
               exact movement.trans_lt
                 ((quarterRadius_scale_mono
@@ -266,7 +264,7 @@ that depth; explicit tails absorb all later dynamic readings. -/
                         synchronized -
                       (Sequence.dynamicExpSumApproximation left right sumDomain).sample
                         synchronized) ≤
-                  Basic.quarterRadius 16 index := by
+                  quarterRadius 16 index := by
               simpa only
                 [Sequence.dynamicExpProductApproximation_sample,
 

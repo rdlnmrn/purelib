@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Integration.Exponential.Cached
 public import Purelib.Integration.Exponential.Geometry.Policy
@@ -7,7 +7,6 @@ import Purelib.Integration.Partition.QuadraticWeight
 import Purelib.Integration.Partition.Unit.Basic
 
 import Purelib.CCL.Progressive.IntegrationPrograms
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Partition.Uniform.QuadraticWeight
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
@@ -17,6 +16,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -47,7 +47,7 @@ open Purelib.Integration.Partition in
 theorem uniform_compiled_allowance (depth extra extraDepth : Nat) :
     (Cached.compile depth
       (Partition.Unit.Normalized.ofRequest (IntegrationPrograms.uniformCuts extra)) extraDepth).allowance =
-        Geometric.Basic.quarterRadius 10 depth := by
+        quarterRadius 10 depth := by
   rw [Cached.compile_allowance, Uniform.QuadraticWeight.uniform_amplification,
     Fraction.Field.one_mul]
 

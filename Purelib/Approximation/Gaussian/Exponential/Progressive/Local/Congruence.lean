@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name
 public import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Name
@@ -9,7 +8,7 @@ import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Sampling
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Name.UnitDisk
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -18,13 +17,10 @@ public import Purelib.Data.Rat.Bounds.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Fraction
@@ -33,6 +29,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 public section
@@ -91,7 +88,7 @@ finite depth tails complete the output comparison. -/
       Search.firstQuarterBelow_ge
         10 start smallTarget
     have tailSmall :
-        Basic.quarterRadius 10 depth <
+        quarterRadius 10 depth <
           smallTarget :=
       Search.firstQuarterBelow_accurate
         10 (by decide) start smallTarget smallPositive

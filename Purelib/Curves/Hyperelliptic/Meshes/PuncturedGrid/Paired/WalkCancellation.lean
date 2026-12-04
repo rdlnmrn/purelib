@@ -33,7 +33,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccur
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -49,7 +48,6 @@ import Purelib.Riemann.Meshes.PuncturedFaceLookup
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
-import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
 public section

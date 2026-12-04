@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -197,9 +196,9 @@ theorem inserted_has_representative
               representatives),
         factor.monicKey = found.monicKey
       by_cases same : factor.monicKey = representative.monicKey
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         exact ⟨representative, List.mem_cons_self, same⟩
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         rcases inductionHypothesis with
           ⟨found, member, same⟩
         exact ⟨found, List.mem_cons_of_mem representative member, same⟩

@@ -7,7 +7,6 @@ import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Constants
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Basic (Canonical)

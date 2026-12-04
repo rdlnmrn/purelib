@@ -5,10 +5,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Purelib.Polynomial.Dense.Multiplication
-import Purelib.Tactic.QuotientFreeOmega
 public import Mathlib.Algebra.GroupWithZero.Nat
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD
 meta import Purelib.Elab.ConstructiveInjectivity

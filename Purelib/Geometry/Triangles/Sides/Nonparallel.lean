@@ -12,7 +12,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Line.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercises 3.11–3.12

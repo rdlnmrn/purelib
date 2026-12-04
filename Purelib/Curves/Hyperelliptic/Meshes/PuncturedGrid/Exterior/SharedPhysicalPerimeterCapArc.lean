@@ -31,11 +31,9 @@ import Purelib.Riemann.Paths.RectangularSegmentSplitting
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysicalPerimeterReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysicalSideCapArc
 import Purelib.Riemann.Readings.RectangularObservationEndpoints
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
@@ -46,7 +44,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -176,7 +173,8 @@ theorem cap_accurate (traces : RectangularPerimeterTraces.PerimeterTraces mesh) 
     have axis : false = occurrence.sourceVertical := by
       simp only [SurfaceOccurrence.sourceVertical, which, -eq_self, -iff_self]; rfl
     have bounds := PhysicalSideGeometry.physical_bounds occurrence
-    simp only [← axis, ← box_eq, SourceIntervals.axisCoordinate, if_neg (by decide : false ≠ true), -eq_self, -iff_self]
+    simp only [← axis, ← box_eq, SourceIntervals.axisCoordinate, ite_eq_right (by decide : false ≠ true),
+      -eq_self, -iff_self]
       at bounds
     have fixed := PhysicalSideGeometry.fixed_coordinates occurrence
     simp only [SurfaceOccurrence.sourceVertical, which, PhysicalSideGeometry.fixedCoordinate, ← box_eq,
@@ -190,7 +188,8 @@ theorem cap_accurate (traces : RectangularPerimeterTraces.PerimeterTraces mesh) 
     have axis : false = occurrence.sourceVertical := by
       simp only [SurfaceOccurrence.sourceVertical, which, -eq_self, -iff_self]; rfl
     have bounds := PhysicalSideGeometry.physical_bounds occurrence
-    simp only [← axis, ← box_eq, SourceIntervals.axisCoordinate, if_neg (by decide : false ≠ true), -eq_self, -iff_self]
+    simp only [← axis, ← box_eq, SourceIntervals.axisCoordinate, ite_eq_right (by decide : false ≠ true),
+      -eq_self, -iff_self]
       at bounds
     have fixed := PhysicalSideGeometry.fixed_coordinates occurrence
     simp only [SurfaceOccurrence.sourceVertical, which, PhysicalSideGeometry.fixedCoordinate, ← box_eq,
@@ -208,7 +207,7 @@ theorem cap_accurate (traces : RectangularPerimeterTraces.PerimeterTraces mesh) 
     have fixed := PhysicalSideGeometry.fixed_coordinates occurrence
     simp only [SurfaceOccurrence.sourceVertical, which, PhysicalSideGeometry.fixedCoordinate, ← box_eq,
       SourceIntervals.axisCoordinate,
-      Bool.not_true, if_neg (by decide : false ≠ true), -eq_self, -iff_self] at fixed
+      Bool.not_true, ite_eq_right (by decide : false ≠ true), -eq_self, -iff_self] at fixed
     exact SharedPhysicalVerticalReadings.Data.cap_accurate readings positive ownerBudget selected later prepared
       (AxisSourceBank.castAxis axis.symm sources)
       (fixed.1.trans mesh.x_first.symm) (fixed.2.trans mesh.x_first.symm)
@@ -221,7 +220,7 @@ theorem cap_accurate (traces : RectangularPerimeterTraces.PerimeterTraces mesh) 
     have fixed := PhysicalSideGeometry.fixed_coordinates occurrence
     simp only [SurfaceOccurrence.sourceVertical, which, PhysicalSideGeometry.fixedCoordinate, ← box_eq,
       SourceIntervals.axisCoordinate,
-      Bool.not_true, if_neg (by decide : false ≠ true), -eq_self, -iff_self] at fixed
+      Bool.not_true, ite_eq_right (by decide : false ≠ true), -eq_self, -iff_self] at fixed
     exact SharedPhysicalVerticalReadings.Data.cap_accurate readings positive ownerBudget selected later prepared
       (AxisSourceBank.castAxis axis.symm sources)
       (fixed.1.trans mesh.x_last.symm) (fixed.2.trans mesh.x_last.symm)

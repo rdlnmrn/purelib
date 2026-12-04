@@ -11,7 +11,6 @@ public import Purelib.RootIsolation.Nonnegativity.Step
 import Purelib.RootIsolation.State.Negative
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 

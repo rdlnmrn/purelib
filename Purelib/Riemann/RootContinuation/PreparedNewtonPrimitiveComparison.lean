@@ -10,7 +10,7 @@ public import Purelib.Riemann.RootContinuation.PreparedNewtonBandBank
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -60,7 +60,7 @@ open Purelib.Riemann.Integration.PreparedPrimitiveResampling.UniformPrimitiveNei
 open Purelib.Riemann.Integration.PreparedPrimitiveResampling.UniformPrimitiveNeighborhoods.PrimitiveSumRequest
 open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectBlockRefinement)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
@@ -183,7 +183,7 @@ theorem integral_density_bound (result : PrimitiveSample band primitive) (moveme
   Nat)
     (countEq : parents.length = 2 ^ depth)
     (movements : ∀ parent ∈ parents, Readings.PreparedPrimitiveRequests.movement parent ≤
-      Rational.Geometric.Basic.quarterRadius movement depth) :
+      quarterRadius movement depth) :
     Data.Gaussian.Norm.Basic.normSq result.sample.integralSample ≤
       RootContinuation.PreparedNewtonBandSamples.Sample.preparedDensity band.sample fixed band.error * movement := by
   rw [result.sample.integralSample_eq, ← result.blocks_eq]
@@ -194,7 +194,7 @@ target. -/
 theorem integral_bound (result : PrimitiveSample band primitive) (movement : Rat.Fraction.Rational) (depth : Nat)
     (countEq : parents.length = 2 ^ depth) (movementLe : movement ≤ 32 * band.sample.output.radius ^ 2)
     (movements : ∀ parent ∈ parents, Readings.PreparedPrimitiveRequests.movement parent ≤
-      Rational.Geometric.Basic.quarterRadius movement depth) :
+      quarterRadius movement depth) :
     Data.Gaussian.Norm.Basic.normSq result.sample.integralSample ≤ target := by
   rw [result.sample.integralSample_eq, ← result.blocks_eq]
   exact result.boundary.bound movement depth countEq movementLe movements
@@ -205,7 +205,7 @@ Both payments concern the same retained resampled integral and original parent c
 theorem primitive_bound (result : PrimitiveSample band primitive) (movement : Rat.Fraction.Rational) (depth : Nat)
     (countEq : parents.length = 2 ^ depth) (movementLe : movement ≤ 32 * band.sample.output.radius ^ 2)
     (movements : ∀ parent ∈ parents, Readings.PreparedPrimitiveRequests.movement parent ≤
-      Rational.Geometric.Basic.quarterRadius movement depth) :
+      quarterRadius movement depth) :
     Data.Gaussian.Norm.Basic.normSq primitive.primitiveSum ≤ 2 * (accuracy + target) := by
   have sum := add_le_add result.accurate.le (result.integral_bound movement depth countEq movementLe movements)
   have bounded := (Gaussian.Norm.Bounds.normSq_add_le_two (primitive.primitiveSum - result.sample.integralSample)
@@ -226,7 +226,7 @@ density-movement product. -/
 theorem area_density_bound (result : PrimitiveSample band primitive) (movement : Rat.Fraction.Rational) (depth : Nat)
     (movementNonnegative : 0 ≤ movement) (countEq : parents.length = 2 ^ depth)
     (movements : ∀ parent ∈ parents, Readings.PreparedPrimitiveRequests.movement parent ≤
-      Rational.Geometric.Basic.quarterRadius movement depth) :
+      quarterRadius movement depth) :
     Data.Gaussian.Norm.Basic.normSq (Path.IncrementArea.pathArea
       (Paths.PathArea.increments (Polynomial.Gaussian.Path.Basic.PathModel.mk (result.sample.blocks.children.map
         CenteredEdge.model)))) ≤

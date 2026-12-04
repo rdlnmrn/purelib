@@ -14,16 +14,14 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Gaussian.Basic
-public import Purelib.RootIsolation.CCL.Persistent.State.Basic
+public import Purelib.RootIsolation.CCL.Persistent.State
 public import Purelib.RootIsolation.Curve.Boundary.Analysis
 import Purelib.RootIsolation.Curve.Chart.Analysis
 public import Purelib.RootIsolation.Curve.Chart.Classification
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Exclusion.Curve
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Proper

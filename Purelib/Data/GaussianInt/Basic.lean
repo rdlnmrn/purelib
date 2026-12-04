@@ -6,7 +6,6 @@ public import Purelib.Data.Int.Decimal
 meta import Purelib.Elab.Deriving.Repr
 
 public import Mathlib.Algebra.Ring.MinimalAxioms
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -34,7 +34,7 @@ open Purelib
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
 /-! Subdivision preserves reversed connectors on both lifted sheets. The
 comparison retains the finite indexed words up to certified retracing. -/
@@ -117,6 +117,67 @@ private theorem split_reverse_anchored {pathAmbient : Box} {start finish : Canon
   cases segment with
   | horizontal => exact horizontal_reverse_anchored edges vertices anchoredReference anchorMember _ _ _ _ _ _
   | vertical => exact vertical_reverse_anchored edges vertices anchoredReference anchorMember _ _ _ _ _ _
+
+section ClearPathSplit
+
+open Purelib.Curves.Hyperelliptic
+open FromStates (ContainsPathVertices)
+
+omit anchoredReference anchorMember in
+/-- Splitting a concatenated clear path reads the original segments in order. -/
+private theorem split_append {pathAmbient : Box} {a b c : Canonical}
+    (first : Geometry.ClearPath polynomial pathAmbient a b) (last : Geometry.ClearPath polynomial pathAmbient b c)
+    (onFirst : ContainsPathVertices grid first) (onLast : ContainsPathVertices grid last) :
+    Geometry.Grid.Walks.splitPath grid (first.append last)
+      (ContainsPathVertices.append grid first last onFirst onLast) =
+      (Geometry.Grid.Walks.splitPath grid first onFirst).append (Geometry.Grid.Walks.splitPath grid last onLast) := by
+  induction first with
+  | nil => rfl
+  | cons segment tail ih =>
+    let head := Geometry.Grid.Walks.splitSegment grid segment onFirst.1
+      (ContainsPathVertices.start grid tail onFirst.2)
+    let rest := Geometry.Grid.Walks.splitPath grid tail onFirst.2
+    let suffix := Geometry.Grid.Walks.splitPath grid last onLast
+    change head.append (Geometry.Grid.Walks.splitPath grid (tail.append last)
+      (ContainsPathVertices.append grid tail last onFirst.2 onLast)) = (head.append rest).append suffix
+    exact (congrArg head.append (ih last onFirst.2 onLast)).trans (Walk.append_assoc head rest suffix).symm
+
+/-- Splitting the literal reversed clear path compares to reversal of its original split on both sheets.
+
+The same retained clear segments and grid memberships supply the two walks.
+Reversal changes the traversal order and orientations of their indexed edges.
+-/
+theorem splitPath_reverse_anchored {pathAmbient : Box} {start finish : Canonical}
+    (path : Geometry.ClearPath polynomial pathAmbient start finish)
+    (forward : ContainsPathVertices grid path)
+    (backward : ContainsPathVertices grid (Branches.BranchCutLifts.ClearPath.reverse path)) :
+    ChainComparison edges vertices
+      (Geometry.Grid.Walks.splitPath grid (Branches.BranchCutLifts.ClearPath.reverse path) backward)
+      (Geometry.Grid.Walks.splitPath grid path forward).reverse := by
+  induction path with
+  | nil => exact .refl _
+  | @cons start middle finish segment tail ih =>
+    let onMiddle := ContainsPathVertices.start grid tail forward.2
+    let turned := Branches.BranchCutLifts.ClearSegment.reverse segment
+    let reversedTail := Branches.BranchCutLifts.ClearPath.reverse tail
+    let last := (Geometry.ClearPath.cons turned (.nil start))
+    have oldTail := ContainsPathVertices.reverse grid tail forward.2
+    have oldLast : ContainsPathVertices grid last := ⟨onMiddle, forward.1⟩
+    change ChainComparison edges vertices
+      (Geometry.Grid.Walks.splitPath grid (reversedTail.append last)
+        (ContainsPathVertices.append grid reversedTail last oldTail oldLast)) _
+    rw [split_append reversedTail last oldTail oldLast]
+    let firstWalk := Geometry.Grid.Walks.splitSegment grid segment forward.1 onMiddle
+    let tailWalk := Geometry.Grid.Walks.splitPath grid tail forward.2
+    let lastWalk := Geometry.Grid.Walks.splitSegment grid turned onMiddle forward.1
+    change ChainComparison edges vertices
+      ((Geometry.Grid.Walks.splitPath grid reversedTail oldTail).append (lastWalk.append (.nil start)))
+      (firstWalk.append tailWalk).reverse
+    rw [Walk.append_nil, Walk.reverse_append]
+    exact (ih forward.2 oldTail).append
+      (split_reverse_anchored edges vertices anchoredReference anchorMember segment forward.1 onMiddle)
+
+end ClearPathSplit
 
 namespace CoordinateInclusion
 

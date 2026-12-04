@@ -13,8 +13,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Reversal
 

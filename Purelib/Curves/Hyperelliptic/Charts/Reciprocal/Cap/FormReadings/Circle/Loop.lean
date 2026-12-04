@@ -5,7 +5,6 @@ import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
 public import Purelib.Integration.CertifiedProgram.Arithmetic
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Program
 import Purelib.Data.List.DependentProduct
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 
 /-! # The actual four-quarter total-form integration programme on the retained cap model -/
 
@@ -283,7 +282,7 @@ theorem selectLogarithmic_stage (index : Nat) :
     ((selectLogarithmic stored logarithmic source).1.stage index) =
       source.val.1.stage (ParameterPrimitives.Program.depth logarithmic index) := by
   unfold selectLogarithmic
-  exact CertifiedProgram.Program.selectStages_stage _ _ _ index
+  exact CertifiedProgram.Program.selectStages_stage _ _ (ParameterPrimitives.Program.depth_ge logarithmic) index
 
 end Logarithmic
 

@@ -15,7 +15,6 @@ import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Data.Nat.Order

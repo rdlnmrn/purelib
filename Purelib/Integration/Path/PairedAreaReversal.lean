@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Integration.Path.PairedAreaBlocks
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Data.Rat.Fraction
@@ -57,7 +56,7 @@ theorem total_reverseIncrements (values : List Stokes.PrimitivePoint) :
   induction values with
   | nil =>
     apply congrArg₂ Stokes.PrimitivePoint.mk <;>
-      dsimp only [PairedAreaReversal.reverseIncrements, List.reverse_nil, List.map_nil, PairedIncrementArea.total,
+      simp only [PairedAreaReversal.reverseIncrements, List.reverse_nil, List.map_nil, PairedIncrementArea.total,
         Data.Gaussian.Norm.Sum.Basic.gaussianSum,
         Stokes.PrimitivePoint.zero, Stokes.PrimitivePoint.sub, -eq_self, -iff_self] <;> ring1
   | cons first rest ih =>

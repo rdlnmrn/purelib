@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
@@ -53,7 +52,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentJoi
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ParentOrientation
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -286,7 +284,8 @@ theorem restored_source_bound (sample :
     sample.parents comparisons request.schedule.joins branch
     (request.joins_later plans later)
   dsimp only at bounded
-  rw [Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.left,
+  rw (config := {transparency := .default})
+    [Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.left,
     Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.right
       (Paths.PreparedScheduledPrimitivePaths.RootClosedState.spatialDepth program.period.initial
       (Integration.PreparedRefinementProgramCore.standardDifferentials genus) periodStage)] at bounded

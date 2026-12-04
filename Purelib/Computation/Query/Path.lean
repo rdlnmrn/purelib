@@ -1,7 +1,5 @@
 module
 
-import Purelib.Data.List.Append
-
 /-!
 # Questions on retained finite request paths
 

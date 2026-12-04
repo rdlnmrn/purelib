@@ -1,7 +1,5 @@
 module
 
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.AlmostEverywhere
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Lp.AlmostEverywhere
@@ -9,7 +7,6 @@ import Purelib.Measure.Distribution.Lp.L1
 import Purelib.Measure.Weighted.Event
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Measure.Event.RationalDistance
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Measure.Weighted.Basic

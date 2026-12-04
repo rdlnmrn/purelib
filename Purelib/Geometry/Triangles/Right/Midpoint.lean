@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Incidence
 public import Purelib.Geometry.Plane.Point.Affine
@@ -12,7 +11,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Tactic.Ring
 
@@ -31,7 +29,7 @@ open Purelib.Geometry.Plane.Point.Affine
 open Purelib.Geometry.Triangles
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 10: right triangles

@@ -6,8 +6,7 @@ public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Gaussian.Sequence.Process
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Rat.Bounds.AccuracyRadius
@@ -29,6 +28,7 @@ import Purelib.Data.Nat.Subtraction
 import Purelib.Data.List.Search
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Bounds
 
 open Purelib.Polynomial.Dense.Gaussian.Bounds
@@ -142,7 +142,7 @@ The same initial diagonal scale is used at the successor index. This
 retained quarter-geometric target determines the next refinement request. -/
 @[expose] public def stepTarget {polynomial : GaussianPolynomial} {ambient : Box}
     (track : WindingOneTrack polynomial ambient) (index : Nat) : Coordinate :=
-  Basic.quarterRadius (scale track) (index + 1)
+  quarterRadius (scale track) (index + 1)
 
 /-- Every recursive refinement target is strictly positive.
 
@@ -151,7 +151,7 @@ quarter-geometric value at the successor index remains positive. -/
 public theorem stepTarget_positive {polynomial : GaussianPolynomial} {ambient : Box}
     (track : WindingOneTrack polynomial ambient) (index : Nat) :
     0 < stepTarget track index :=
-  Basic.quarterRadius_pos (scale_positive track) (index + 1)
+  quarterRadius_pos (scale_positive track) (index + 1)
 
 end
 
@@ -219,12 +219,12 @@ square bound give the corresponding quarter-geometric target. -/
 public theorem state_diagonal_le {polynomial : GaussianPolynomial} {ambient : Box}
     (track : WindingOneTrack polynomial ambient) (index : Nat) :
     (state track index).box.diagonalSq <=
-      Basic.quarterRadius (scale track) index := by
+      quarterRadius (scale track) index := by
   cases index with
   | zero =>
       change track.initial.box.diagonalSq <=
-        Basic.quarterRadius track.initial.box.diagonalSq 0
-      unfold Basic.quarterRadius
+        quarterRadius track.initial.box.diagonalSq 0
+      unfold quarterRadius
       rw [pow_zero]
       have divideOne : track.initial.box.diagonalSq / 1 =
           track.initial.box.diagonalSq := by
@@ -279,7 +279,7 @@ reads consume the completed data rather than repeat its original refinement.
 public def Entry.ofState {polynomial : GaussianPolynomial} {ambient : Box}
     (track : WindingOneTrack polynomial ambient) (index : Nat)
     (retained : WindingOneState polynomial ambient) (same : retained = state track index) : Entry track :=
-  ⟨index, ⟨fun _ => retained⟩, same⟩
+  ⟨index, Thunk.pure retained, same⟩
 
 /-- A checked state cache entry retains its original index exactly. -/
 public theorem Entry.ofState_index {polynomial : GaussianPolynomial} {ambient : Box}
@@ -472,9 +472,9 @@ calculation. The geometric refinement and error guarantees are unchanged.
     (track : WindingOneTrack polynomial ambient) (cache : List (Entry track)) : Approximation :=
   { sample := fun index => (read track index cache).box.anchor
     radiusSq := fun index =>
-      Basic.quarterRadius (scale track) index
+      quarterRadius (scale track) index
     radiusSq_nonneg := fun index =>
-      Basic.quarterRadius_nonneg
+      quarterRadius_nonneg
         (scale_positive track).le index
     later_close := by
       intro earlier later order
@@ -586,7 +586,7 @@ public theorem sample_residual_le {polynomial : GaussianPolynomial} {ambient : B
     (degreePositive : 0 < polynomial.natDegree) (index : Nat) :
     Gaussian.Norm.Basic.normSq
         (polynomial.eval ((approximation track).sample index)) <=
-      Basic.quarterRadius
+      quarterRadius
         (residualScale polynomial ambient track) index := by
   have residual :=
     Winding.Box.Residual.anchor_residual_le_of_quadrupledBoxWinding_ne_zero
@@ -598,7 +598,7 @@ public theorem sample_residual_le {polynomial : GaussianPolynomial} {ambient : B
       Box.denseLipschitzBound polynomial ambient *
           (state track index).box.diagonalSq <=
         Box.denseLipschitzBound polynomial ambient *
-          Basic.quarterRadius (scale track) index :=
+          quarterRadius (scale track) index :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct
       (state_diagonal_le track index)
       (Box.denseLipschitzBound_pos
@@ -610,12 +610,12 @@ public theorem sample_residual_le {polynomial : GaussianPolynomial} {ambient : B
           (state track index).box := by
       simpa only [approximation_sample] using residual
     _ <= Box.denseLipschitzBound polynomial ambient *
-          Basic.quarterRadius (scale track) index :=
+          quarterRadius (scale track) index :=
       scaledDiagonal
-    _ = Basic.quarterRadius
+    _ = quarterRadius
           (residualScale polynomial ambient track) index := by
-      rw [Basic.quarterRadius_eq_mul_pow,
-        Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow]
       unfold residualScale
       ring1
 
@@ -650,7 +650,7 @@ public structure CertifiedName {polynomial : GaussianPolynomial} {ambient : Box}
     index,
     Gaussian.Norm.Basic.normSq
         (polynomial.eval ((CoherentRoot.approximation track).sample index)) <=
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (residualScale polynomial ambient track) index
 
 constructive_injectivity CertifiedName
@@ -731,7 +731,7 @@ The complete channel-defining equality transports only the process-state
 type. No index is inferred from a numerical reading or operational agreement,
 and the original supplied process state is consumed literally.
 -/
-public def stateIndex {polynomial : GaussianPolynomial} {ambient : Box}
+@[expose] public def stateIndex {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (certificate : CertifiedName track)
     (actual : certificate.value.name.process.State) : Nat :=
   Eq.mp (congrArg (fun value : CoherentNamed => value.name.process.State) certificate.value_approximation) actual
@@ -834,7 +834,7 @@ bounds every permitted later sample; no sample is claimed to be an exact root.
       (CoherentNamed.Coherence.exact 0).name := by
   have residual : ∀ index, Purelib.Data.Gaussian.Norm.Basic.normSq
       (certificate.evaluation.sample index - 0) ≤
-        Geometric.Basic.quarterRadius (residualScale polynomial ambient track) index := by
+        quarterRadius (residualScale polynomial ambient track) index := by
     intro index
     change Purelib.Data.Gaussian.Norm.Basic.normSq
       (polynomial.eval (certificate.approximation.sample index) - 0) ≤ _

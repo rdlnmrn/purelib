@@ -28,23 +28,34 @@ two selected indices coincide, and applying it twice is identity. -/
 @[simp] theorem swapIndices_left {count : Nat} (left right : Fin count) :
     Transposition.swapIndices left right left = right := by
   unfold Transposition.swapIndices
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- The finite swap sends its right selected index to its left selected index. -/
 theorem swapIndices_right {count : Nat} (left right : Fin count) :
     Transposition.swapIndices left right right = left := by
   unfold Transposition.swapIndices
   by_cases same : right = left
-  · rw [if_pos same]
+  · rw [ite_eq_left same]
     exact same
-  · rw [if_neg same, if_pos rfl]
+  · rw [ite_eq_right same, ite_eq_left rfl]
 
 /-- A finite swap fixes an index different from both selected indices. -/
 theorem swapIndices_of_ne {count : Nat} {left right index : Fin count}
     (notLeft : index ≠ left) (notRight : index ≠ right) :
     Transposition.swapIndices left right index = index := by
   unfold Transposition.swapIndices
-  rw [if_neg notLeft, if_neg notRight]
+  rw [ite_eq_right notLeft, ite_eq_right notRight]
+
+/-- Exchanging the two displayed swap endpoints preserves the original swap. -/
+theorem swap_symm {count : Nat} (left right index : Fin count) :
+    swapIndices left right index = swapIndices right left index := by
+  by_cases atLeft : index = left
+  · subst index
+    rw [Transposition.swapIndices_left, Transposition.swapIndices_right]
+  · by_cases atRight : index = right
+    · subst index
+      rw [Transposition.swapIndices_right, Transposition.swapIndices_left]
+    · rw [Transposition.swapIndices_of_ne atLeft atRight, Transposition.swapIndices_of_ne atRight atLeft]
 
 /-- Applying the same finite swap twice recovers every original index. -/
 @[simp] theorem swapIndices_involutive {count : Nat}
@@ -82,6 +93,89 @@ theorem transposition_reverse {count : Nat} (left right : Fin count) :
       (Transposition.transposition left right).reverse
       (Transposition.transposition left right) :=
   fun _ => rfl
+
+/-- Correct one index by exchanging it with its image under the original bijection.
+
+The original bijection is applied first. The subsequent transposition makes
+the selected index fixed while retaining an explicit inverse map.
+-/
+@[expose] def fixAt {count : Nat} (bijection : Bijection count count) (index : Fin count) :
+    Bijection count count :=
+  Bijection.comp (transposition index (bijection.forward index)) bijection
+
+/-- The corrected bijection fixes its selected original index. -/
+theorem fixAt_selected {count : Nat} (bijection : Bijection count count) (index : Fin count) :
+    (fixAt bijection index).forward index = index := by
+  change swapIndices index (bijection.forward index) (bijection.forward index) = index
+  exact swapIndices_right _ _
+
+/-- Correcting one index preserves every distinct index already fixed by the original bijection. -/
+theorem fixAt_preserves {count : Nat} (bijection : Bijection count count) (index previous : Fin count)
+    (distinct : previous ≠ index) (fixed : bijection.forward previous = previous) :
+    (fixAt bijection index).forward previous = previous := by
+  have imageDistinct : previous ≠ bijection.forward index := by
+    intro equal
+    apply distinct
+    apply bijection.forward_injective
+    exact fixed.trans equal
+  change swapIndices index (bijection.forward index) (bijection.forward previous) = previous
+  rewrite [fixed]
+  exact swapIndices_of_ne distinct imageDistinct
+
+/-- Conjugating adjacent swaps gives the swap of their two outer indices.
+
+The three displayed indices are distinct. The composite acts on the original
+index by the first swap, the second swap and the first swap again. -/
+theorem transposition_conjugate {count : Nat} {first middle last : Fin count}
+    (firstMiddle : first ≠ middle) (firstLast : first ≠ last) (middleLast : middle ≠ last) :
+    Bijection.Same
+      (Bijection.comp (Transposition.transposition first middle)
+        (Bijection.comp (Transposition.transposition middle last) (Transposition.transposition first middle)))
+      (Transposition.transposition first last) := by
+  intro index
+  change Transposition.swapIndices first middle
+    (Transposition.swapIndices middle last (Transposition.swapIndices first middle index)) =
+      Transposition.swapIndices first last index
+  by_cases atFirst : index = first
+  · subst index
+    calc
+      _ = Transposition.swapIndices first middle (Transposition.swapIndices middle last middle) := by
+        rw [Transposition.swapIndices_left]
+      _ = Transposition.swapIndices first middle last := by rw [Transposition.swapIndices_left]
+      _ = last := Transposition.swapIndices_of_ne firstLast.symm middleLast.symm
+      _ = Transposition.swapIndices first last first := (Transposition.swapIndices_left first last).symm
+  · by_cases atMiddle : index = middle
+    · subst index
+      calc
+        _ = Transposition.swapIndices first middle (Transposition.swapIndices middle last first) := by
+          rw [Transposition.swapIndices_right]
+        _ = Transposition.swapIndices first middle first := by
+          rw [Transposition.swapIndices_of_ne firstMiddle firstLast]
+        _ = middle := Transposition.swapIndices_left first middle
+        _ = Transposition.swapIndices first last middle :=
+          (Transposition.swapIndices_of_ne firstMiddle.symm middleLast).symm
+    · by_cases atLast : index = last
+      · subst index
+        calc
+          _ = Transposition.swapIndices first middle (Transposition.swapIndices middle last last) := by
+            rw [Transposition.swapIndices_of_ne firstLast.symm middleLast.symm]
+          _ = Transposition.swapIndices first middle middle := by rw [Transposition.swapIndices_right]
+          _ = first := Transposition.swapIndices_right first middle
+          _ = Transposition.swapIndices first last last := (Transposition.swapIndices_right first last).symm
+      · have firstFixed : Transposition.swapIndices first middle index = index :=
+          Transposition.swapIndices_of_ne atFirst atMiddle
+        have secondFixed : Transposition.swapIndices middle last index = index :=
+          Transposition.swapIndices_of_ne atMiddle atLast
+        have thirdFixed : Transposition.swapIndices first last index = index :=
+          Transposition.swapIndices_of_ne atFirst atLast
+        calc
+          _ = Transposition.swapIndices first middle (Transposition.swapIndices middle last index) :=
+            congrArg (fun value => Transposition.swapIndices first middle
+              (Transposition.swapIndices middle last value)) firstFixed
+          _ = Transposition.swapIndices first middle index :=
+            congrArg (Transposition.swapIndices first middle) secondFixed
+          _ = index := firstFixed
+          _ = Transposition.swapIndices first last index := thirdFixed.symm
 
 /-- Finite swaps on disjoint selected pairs commute at every index.
 

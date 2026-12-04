@@ -1,7 +1,5 @@
 module
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
-import Purelib.RootIsolation.Power.Unit.Chain.Basic
-import Purelib.RootIsolation.Power.Unit.Chain.Rotation
 public import Purelib.RootIsolation.Power.Unit.Chain.Winding
 import Purelib.RootIsolation.Power.Unit.Circuit.Chain
 import Purelib.RootIsolation.Power.Unit.Circuit.Vertex

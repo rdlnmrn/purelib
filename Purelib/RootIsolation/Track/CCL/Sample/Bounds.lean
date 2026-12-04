@@ -36,7 +36,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free box/CCL finite FTA interface

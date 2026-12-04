@@ -15,7 +15,6 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
@@ -23,12 +22,10 @@ import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 public import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.LinearOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Tactic.Ring

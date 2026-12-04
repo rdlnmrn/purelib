@@ -12,6 +12,7 @@ import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Polynomial.Approximation.Gaussian.Residual
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Coherent roots of retained original multiplicity preparations
 
@@ -141,9 +142,9 @@ def residualCertificate {entry : PositiveEntry} {factor : Residual.Multiplicity.
       intro stage
       rewrite [geometric_eq]
       change normSq (entry.part.polynomial.eval data.point) ≤
-        Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 0 stage
+        quarterRadius 0 stage
       rewrite [data.root, Purelib.Data.Gaussian.Norm.Basic.normSq_zero]
-      exact Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide) stage
+      exact quarterRadius_nonneg (by decide) stage
   | higher degree preparation =>
     cases roots with
     | higher roots => exact (roots.get index).residualCertificate

@@ -6,7 +6,7 @@ public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Joins
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment.Retained
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Crop
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Request
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Legendre.Paths
@@ -17,7 +17,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Integration.Path.Primitive
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Integration.Polynomial.Gaussian.Cell.Restriction
 import Purelib.Polynomial.Geometry.ClearPath
@@ -29,6 +28,7 @@ import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source crops on an unchanged prepared parent
 
 The supplied original crop operation remains a separate indexed owner.
@@ -43,7 +43,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents
@@ -180,14 +179,14 @@ def queryAt (input : Rational) (inside : 0 ≤ input ∧ input ≤ 1) :
 theorem queryAt_zero_heq (inside : (0 : Rational) ≤ 0 ∧ (0 : Rational) ≤ 1) :
     HEq (cropped.queryAt 0 inside) cropped.endpoints.1 := by
   unfold queryAt
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   exact endpointAt_heq _ _
 
 /-- Querying child parameter one reuses the entire distinct retained upper endpoint execution. -/
 theorem queryAt_one_heq (inside : (0 : Rational) ≤ 1 ∧ (1 : Rational) ≤ 1) :
     HEq (cropped.queryAt 1 inside) cropped.endpoints.2 := by
   unfold queryAt
-  rewrite [dif_neg (of_decide_eq_true rfl : (1 : Rational) ≠ 0), dif_pos rfl]
+  rewrite [dite_eq_right (of_decide_eq_true rfl : (1 : Rational) ≠ 0), dite_eq_left rfl]
   exact endpointAt_heq _ _
 
 /-- Every genuine interior child parameter has its original same-callback factory, with no endpoint replacement. -/
@@ -196,7 +195,7 @@ theorem queryAt_strict (input : Rational) (inside : 0 ≤ input ∧ input ≤ 1)
     cropped.queryAt input inside = cropped.queries (Cell.Restriction.parameter lower upper input)
       (Cell.Restriction.parameter_inside lowerInside upperInside inside) := by
   unfold queryAt
-  rewrite [dif_neg notFirst, dif_neg notLast]
+  rewrite [dite_eq_right notFirst, dite_eq_right notLast]
   rfl
 
 /-- Construct the six actual child certificates from these same cached endpoint and interior query answers. -/

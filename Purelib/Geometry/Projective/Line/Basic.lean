@@ -3,7 +3,6 @@ module
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.GaussianInt.Basic
 meta import Purelib.Elab.Deriving.Repr
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Tactic.Ring.Basic
 
 import Init.Prelude
@@ -16,8 +15,6 @@ open Purelib
 
 open Purelib.Data
 
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line
 
@@ -35,9 +32,6 @@ derive_exposed_repr Proj
 
 end Purelib.Geometry.Projective.Line
 end
-end
-
-end
 
 section
 @[expose] public section
@@ -50,7 +44,6 @@ end Purelib.Geometry.Projective.Line.Basic
 end
 
 section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Basic
 /-- Homogeneous coordinate pairs over Gaussian integers. -/
@@ -59,9 +52,6 @@ abbrev SourceCCFEncoderIntegralProjAlias := Proj
 end Purelib.Geometry.Projective.Line.Basic
 end
 
-end
-
-section
 section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Basic
@@ -71,10 +61,6 @@ abbrev SourceCCFEncoderProjAlias := Proj
 end Purelib.Geometry.Projective.Line.Basic
 end
 
-end
-
-section
-section
 section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line
@@ -82,9 +68,6 @@ namespace Purelib.Geometry.Projective.Line
 abbrev GaussianLine :=
   Proj Data.Gaussian.Basic.Canonical
 end Purelib.Geometry.Projective.Line
-end
-end
-
 end
 
 section
@@ -97,8 +80,6 @@ end Purelib.Geometry.Projective.Line.Basic
 
 end
 
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Proj
 section
@@ -112,12 +93,7 @@ instance [Mul K] [DecidableEq K] (x y : Proj K) : Decidable (Equivalent x y) :=
 end
 end Purelib.Geometry.Projective.Line.Proj
 end
-end
 
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Proj.Equivalent
 section
@@ -128,12 +104,7 @@ theorem refl [CommRing K] (x : Proj K) : x.Equivalent x := by
 end
 end Purelib.Geometry.Projective.Line.Proj.Equivalent
 end
-end
 
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Proj.Equivalent
 section
@@ -146,12 +117,7 @@ theorem symm [CommRing K] {x y : Proj K} (h : x.Equivalent y) :
 end
 end Purelib.Geometry.Projective.Line.Proj.Equivalent
 end
-end
 
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Proj.Equivalent
 section
@@ -173,12 +139,7 @@ theorem trans_of_mid_q_domain [CommRing K] [IsDomain K]
 end
 end Purelib.Geometry.Projective.Line.Proj.Equivalent
 end
-end
 
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Proj
 section
@@ -188,12 +149,7 @@ def affine [One K] (z : K) : Proj K := ⟨z, 1⟩
 end
 end Purelib.Geometry.Projective.Line.Proj
 end
-end
 
-end
-
-section
-section
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line.Proj
 section
@@ -202,7 +158,4 @@ section
 def omega [Zero K] [One K] : Proj K := ⟨1, 0⟩
 end
 end Purelib.Geometry.Projective.Line.Proj
-end
-end
-
 end

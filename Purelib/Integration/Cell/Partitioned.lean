@@ -5,7 +5,6 @@ public import Purelib.Integration.Partition.Length
 import Purelib.Data.List.GetD
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Pairwise
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring

@@ -9,7 +9,6 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.GetD
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.NatCast
-import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.Vector.Dot

@@ -2,7 +2,7 @@ module
 
 import TestPurelib.Curves.Legendre.PeriodVariation.Arithmetic
 import Purelib.Curves.Legendre.Periods.Jets.Variation.Arithmetic.Reobservation
-import Purelib.Approximation.AccuracyRequest.Scaling
+import Purelib.Data.Rat.AccuracyRequest.Scaling
 
 /-! # Independent new evaluator payments on the retained nonsquare-root fixture
 
@@ -15,7 +15,6 @@ readings; the old complete observations and operational comparisons remain.
 namespace TestPurelib.Curves.Legendre.PeriodVariation.Arithmetic.Reobservation
 
 open Purelib
-open Purelib.Approximation
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)

@@ -15,11 +15,8 @@ public import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Polynomial.Winding.Polygon.Comparison
 import Purelib.Polynomial.Winding.Polygon.Coordinate
 
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Geometry.Rational.Affine.Segment
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 import Purelib.Tactic.Ring

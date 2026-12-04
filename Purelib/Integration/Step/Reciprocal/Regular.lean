@@ -2,7 +2,6 @@ module
 public import Purelib.Integration.Step.Reciprocal
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.Range.Basic
 import Purelib.Data.List.Map
@@ -137,7 +136,7 @@ theorem value_eq_of_no_cuts (count : Nat) (countBound : 2 ≤ count)
     (Fraction.Order.Field.div_pos_direct (by decide) countPositive).trans aboveTail
   have secondPositive : 0 < second := firstPositive.trans_le ordered
   unfold value
-  rw [if_pos firstPositive, if_pos secondPositive,
+  rw [ite_eq_left firstPositive, ite_eq_left secondPositive,
     floor_eq_of_no_cuts count countBound first second aboveTail ordered upper noCuts]
 
 end Purelib.Integration.Step.Reciprocal

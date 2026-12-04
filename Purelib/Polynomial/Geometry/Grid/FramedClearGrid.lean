@@ -21,7 +21,6 @@ import Purelib.Polynomial.Geometry.Grid.Winding
 import Purelib.Riemann.Paths.PreparedPathWinding
 public import Purelib.Polynomial.Geometry.Grid.Extension
 public import Purelib.Polynomial.Geometry.Grid.Axis.Full
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Basic

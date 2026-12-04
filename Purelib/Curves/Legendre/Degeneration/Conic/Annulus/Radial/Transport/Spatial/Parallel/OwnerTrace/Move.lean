@@ -41,15 +41,14 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.List.Membership
 import Purelib.Data.List.DependentProduct
-import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid owner moves and their retained primitive comparisons
 
 One common numerical preparation frame and one original finite search pay
@@ -184,7 +183,7 @@ variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg} {clea
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- Consume the same complete numerical primitive cache on an actual retained chord of this original Leg.
 
@@ -549,7 +548,7 @@ theorem chord_floor (budget : OwnerBudget leg coarse limit)
     {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
     {lastInside : FixedRootBoxPath.Inside last}
     {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-    {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
     (geometry : Geometry reading targetReading leg.regular payment) :
     UniformSquareRootPreparation.predictedClearance (geometry.chord coarse.bounds coarse.bounds_eq)
       (diameter site parameter) = budget.floor.val := by
@@ -569,7 +568,7 @@ theorem floor_le_prepared (budget : OwnerBudget leg coarse limit)
     {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
     {lastInside : FixedRootBoxPath.Inside last}
     {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-    {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
     (geometry : Geometry reading targetReading leg.regular payment)
     (source : Owner ((Paths.polynomial parameter).eval (coordinate site parameter 2 quarter (by decide +kernel) first)))
     (cached : Riemann.Branches.PreparedSheetContinuation.CachedSource.Start
@@ -595,7 +594,7 @@ variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- The actual complete original source cache on one retained affine chart chord. -/
 @[expose] def StartCache (_budget : OwnerBudget leg coarse limit)
@@ -751,7 +750,7 @@ namespace OwnerMove
     {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
     {lastInside : FixedRootBoxPath.Inside last}
     {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-    {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
     (geometry : Geometry reading targetReading leg.regular payment)
     (source : Owner ((Paths.polynomial parameter).eval
       (coordinate site parameter 2 quarter (by decide +kernel) first))) : Type :=
@@ -863,7 +862,7 @@ identity remains attached to its whole retained value.
     {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
     {lastInside : FixedRootBoxPath.Inside last}
     {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-    {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+    {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
     (geometry : Geometry reading targetReading leg.regular payment)
     {oldFirst oldLast : Canonical}
     (data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
@@ -975,7 +974,7 @@ variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg} {budg
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Geometry reading targetReading leg.regular payment}
 variable {oldFirst oldLast : Canonical}
 variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
@@ -1199,6 +1198,51 @@ to the existing source cache.
 theorem prepared_heq (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
     HEq move.prepared move.cached.preparedOwner := CachedSource.startPrepared_heq _
 
+/-- The same prepared owner retains its initial box after parameter transport. -/
+private theorem cached_prepared_box
+    {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {ambient : Geometry.Rational.Box} {start finish : Canonical}
+    {segment : ClearSegment polynomial ambient start finish .region}
+    {owner : Owner (polynomial.eval start)} {request : StepRequest}
+    (cached : CachedSource.Start segment owner request) :
+    (CachedSource.startPrepared cached).track.initial.box =
+      cached.preparedOwner.track.initial.box :=
+  Transport.castOwnerParameter_initial_box (congrArg polynomial.eval segment.pointAt_zero) cached.preparedOwner
+
+/-- The same prepared owner retains its certified bound after parameter transport. -/
+private theorem cached_prepared_clearance_bound
+    {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {ambient : Geometry.Rational.Box} {start finish : Canonical}
+    {segment : ClearSegment polynomial ambient start finish .region}
+    {owner : Owner (polynomial.eval start)} {request : StepRequest}
+    (cached : CachedSource.Start segment owner request) :
+    (CachedSource.startPrepared cached).track.initial.clearance.bound =
+      cached.preparedOwner.track.initial.clearance.bound :=
+  Transport.castOwnerParameter_clearance_bound (congrArg polynomial.eval segment.pointAt_zero) cached.preparedOwner
+
+attribute [local irreducible] coordinate Paths.polynomial in
+include sourceAgreement in
+/-- Parameter transport preserves the original prepared source's complete initial root box. -/
+theorem prepared_box (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
+    move.prepared.track.initial.box = move.cached.preparedOwner.track.initial.box :=
+  cached_prepared_box
+    (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+    (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+    (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+    (request := OwnerBudget.request leg.regular) move.cached
+
+attribute [local irreducible] coordinate Paths.polynomial in
+include sourceAgreement in
+/-- Parameter transport preserves the actual retained initial clearance bound. -/
+private theorem prepared_clearance_bound
+    (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
+    move.prepared.track.initial.clearance.bound = move.cached.preparedOwner.track.initial.clearance.bound :=
+  cached_prepared_clearance_bound
+    (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+    (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+    (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+    (request := OwnerBudget.request leg.regular) move.cached
+
 /-- Read the actual complete original same-point join retaining both inherited and prepared source owners. -/
 @[expose] def joined (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
     OwnerJoin source (CachedSource.startPrepared
@@ -1359,7 +1403,8 @@ theorem prependSpatial_length (move : OwnerMove budget geometry data paid dataPa
       (coordinate site parameter 2 quarter (by decide +kernel) last) move.target finish target) :
     (move.prependSpatial tail).length = tail.length + 1 := by
   unfold prependSpatial
-  rewrite [CoveredTracedPath.Blocks.length_cons, CoveredTracedPath.Blocks.length_handoff]
+  rewrite (config := {transparency := .default})
+    [CoveredTracedPath.Blocks.length_cons, CoveredTracedPath.Blocks.length_handoff]
   rfl
 
 end
@@ -1378,7 +1423,7 @@ variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
 variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Geometry reading targetReading leg.regular payment}
 variable {oldFirst oldLast : Canonical}
 variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
@@ -1408,6 +1453,8 @@ numerical bounds are retargeted to its actual original chord.
     (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) : PrimitiveSeed bounds move :=
   Bounds.PreparedSeed.acquire (bounds.chord geometry) 0 (by decide +kernel) move.cached.preparedOwner
 
+attribute [local irreducible] coordinate Paths.polynomial in
+include sourceAgreement in
 /-- The actual moved target refines that very same retained source cache before primitive reconditioning. -/
 theorem primitiveTarget_refines
     (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
@@ -1429,8 +1476,11 @@ theorem primitiveTarget_refines
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source) move.cached)
     (nonzero := OwnerBudget.target_nonzero geometry)
     (small := budget.move_small (source := source) geometry move.cached movementPaid) move.2.2.1
-  simpa only [target, CachedSource.startPrepared, Transport.castOwnerParameter_initial_box] using retained
+  have original : move.target.track.initial.box.Refines move.prepared.track.initial.box := retained
+  exact move.prepared_box ▸ original
 
+attribute [local irreducible] coordinate Paths.polynomial in
+include sourceAgreement in
 /-- The same original paid movement fits the retained source cache used by the shared primitive seed. -/
 theorem primitiveTarget_small
     (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
@@ -1444,12 +1494,16 @@ theorem primitiveTarget_small
       (OwnerBudget.accuracy leg budget.floor (some bounds.timeRequest)).val
       (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq) _ paid
   have retained := budget.move_small (source := source) geometry move.cached movementPaid
-  rewrite [CachedSource.startPrepared, Transport.castOwnerParameter_clearance_bound] at retained
+  have atPrepared : Norm.Basic.normSq ((Paths.polynomial parameter).eval
+      (coordinate site parameter 2 quarter (by decide +kernel) first) -
+      (Paths.polynomial parameter).eval (coordinate site parameter 2 quarter (by decide +kernel) last)) <
+      move.prepared.track.initial.clearance.bound := retained
+  have original := atPrepared.trans_le move.prepared_clearance_bound.le
   exact Eq.mpr (congrArg (fun start : Canonical =>
     Norm.Basic.normSq ((Paths.polynomial parameter).eval start -
       (Paths.polynomial parameter).eval (coordinate site parameter 2 quarter (by decide +kernel) last)) <
         move.cached.preparedOwner.track.initial.clearance.bound)
-    (geometry.chord coarse.bounds coarse.bounds_eq).pointAt_zero) retained
+    (geometry.chord coarse.bounds coarse.bounds_eq).pointAt_zero) original
 
 /-- The retained cap pays the actual intrinsic quarter displacement scale on this move. -/
 theorem primitiveBase_paid
@@ -1705,8 +1759,9 @@ Neither original source preparation nor the seed preparation is reconstructed.
       (coordinate site parameter 2 quarter (by decide +kernel) first)) :
     NamedEquivalent reading.lift.value.name sample.certificate.value.name := by
   have refines : cached.move.prepared.track.initial.box.Refines cached.move.cached.preparedOwner.track.initial.box := by
-    simpa only [OwnerMove.prepared, CachedSource.startPrepared, Transport.castOwnerParameter_initial_box] using
-      (Box.refines_refl cached.move.cached.preparedOwner.track.initial.box)
+    exact Eq.mpr (congrArg (fun box : Box =>
+      box.Refines cached.move.cached.preparedOwner.track.initial.box) (OwnerMove.prepared_box cached.move))
+      (Box.refines_refl _)
   have inside : (cached.seed.neighborhood count).box.Contains
       (coordinate site parameter 2 quarter (by decide +kernel) first) := by
     exact Eq.mp (congrArg (fun patch : ContinuedNeighborhood (Paths.polynomial parameter) count =>
@@ -2111,22 +2166,25 @@ actual owner variable without opening the parent's source transport.
 @[expose] def curveSource (cached : PrimitiveTarget bounds original count) : CurveSource bounds cached :=
   ⟨cached.move.prepared, rfl⟩
 
+attribute [local irreducible] Paths.polynomial in
+include original in
 /-- The retained scalar source view has exactly the original preparation cache's root box. -/
 theorem curveSource_box (cached : PrimitiveTarget bounds original count) (prepared : CurveSource bounds cached) :
-    prepared.val.track.initial.box = cached.move.cached.preparedOwner.track.initial.box := by
-  rewrite [prepared.property]
-  simp only [OwnerMove.prepared, CachedSource.startPrepared, Transport.castOwnerParameter_initial_box,
-    -eq_self, -iff_self]
-  rfl
+    prepared.val.track.initial.box = cached.move.cached.preparedOwner.track.initial.box :=
+  (congrArg (fun owner : Owner ((Paths.polynomial parameter).eval
+    (point site parameter 2 (Waist.direction quarter first) (by decide +kernel)).base) =>
+      owner.track.initial.box) prepared.property).trans (OwnerMove.prepared_box cached.move)
 
+attribute [local irreducible] Paths.polynomial in
+include original in
 /-- The retained scalar source view has exactly the original preparation cache's clearance payment. -/
 theorem curveSource_clearance (cached : PrimitiveTarget bounds original count)
     (prepared : CurveSource bounds cached) :
-    prepared.val.track.initial.clearance.bound = cached.move.cached.preparedOwner.track.initial.clearance.bound := by
-  rewrite [prepared.property]
-  simp only [OwnerMove.prepared, CachedSource.startPrepared, Transport.castOwnerParameter_clearance_bound,
-    -eq_self, -iff_self]
-  rfl
+    prepared.val.track.initial.clearance.bound = cached.move.cached.preparedOwner.track.initial.clearance.bound :=
+  (congrArg (fun owner : Owner ((Paths.polynomial parameter).eval
+    (point site parameter 2 (Waist.direction quarter first) (by decide +kernel)).base) =>
+      owner.track.initial.clearance.bound) prepared.property).trans
+    (OwnerMove.prepared_clearance_bound cached.move)
 
 /-- The actual original source Reading agrees with the same retained source view through its stored original join. -/
 @[expose] def curveSourceEquivalent (cached : PrimitiveTarget bounds original count)
@@ -2141,6 +2199,8 @@ theorem curveSource_clearance (cached : PrimitiveTarget bounds original count)
       (retained.certificate retained.parameterNonzero).value.name) prepared.property
   exact NamedEquivalent.transport rfl equal.symm related
 
+attribute [local irreducible] Paths.polynomial criticalValue Point.base in
+include original in
 /-- The original movement payment fits the identical fixed prepared source at every actual interior coordinate. -/
 theorem curve_small (cached : PrimitiveTarget bounds original count) (prepared : CurveSource bounds cached)
     (time : Fraction.Rational) (between : first ≤ time ∧ time ≤ last) :
@@ -2151,14 +2211,17 @@ theorem curve_small (cached : PrimitiveTarget bounds original count) (prepared :
       prepared.val.track.initial.clearance.bound := by
   have movementPaid := leg.source.residualTimeRequest_pays_lt
     (OwnerBudget.accuracy leg budget.floor (some bounds.timeRequest)).val
-    (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq) _
-    (curve_paid bounds cached time between)
+    (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
+    (first - time) (curve_paid bounds cached time between)
   have retained := (coarse.movement_endpoints first time).trans_lt movementPaid
-  have lower := budget.floor_le_prepared geometry source cached.move.cached
-  rewrite [CachedSource.startPrepared, Transport.castOwnerParameter_clearance_bound] at lower
-  rewrite [curveSource_clearance bounds cached prepared]
-  exact (retained.trans_le budget.tolerance_le_floor).trans_le lower
+  have lower : budget.floor.val ≤ cached.move.prepared.track.initial.clearance.bound :=
+    budget.floor_le_prepared geometry source cached.move.cached
+  have clearance := (curveSource_clearance bounds cached prepared).trans
+    (OwnerMove.prepared_clearance_bound cached.move).symm
+  exact retained.trans_le (budget.tolerance_le_floor.trans (lower.trans clearance.symm.le))
 
+attribute [local irreducible] Paths.polynomial criticalValue in
+include original in
 /-- The same retained fixed-source diameter pays signed selection for every actual intermediate owner. -/
 theorem curve_prepared_small (cached : PrimitiveTarget bounds original count) (prepared : CurveSource bounds cached)
     (time : Fraction.Rational) (between : first ≤ time ∧ time ≤ last)
@@ -2166,11 +2229,14 @@ theorem curve_prepared_small (cached : PrimitiveTarget bounds original count) (p
       (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base)) :
     prepared.val.track.initial.box.diagonalSq ≤
       (target.certificate target.parameterNonzero).apart.certificate.lowerSq / 16 := by
-  have retained := budget.prepared_small_on_box (source := source) geometry cached.move.cached
-    (interval_inside leg.regular payment time between) target
-  rewrite [CachedSource.startPrepared, Transport.castOwnerParameter_initial_box] at retained
-  rewrite [curveSource_box bounds cached prepared]
-  exact retained
+  let basePoint := (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base
+  have inside : (box site parameter quarter first leg.regular).Contains basePoint :=
+    interval_inside leg.regular payment time between
+  have bound : cached.move.prepared.track.initial.box.diagonalSq ≤
+      (target.certificate target.parameterNonzero).apart.certificate.lowerSq / 16 :=
+    budget.prepared_small_on_box (source := source) geometry cached.move.cached (point := basePoint) inside target
+  have boxEq := (curveSource_box bounds cached prepared).trans (OwnerMove.prepared_box cached.move).symm
+  exact (congrArg Box.diagonalSq boxEq).trans_le bound
 
 /-- The original time payment pays the source Reading's signed residual request at every actual intermediate owner. -/
 theorem curve_pair_paid (cached : PrimitiveTarget bounds original count) (time : Fraction.Rational)
@@ -2474,10 +2540,10 @@ theorem coefficient_error_le (cached : PrimitiveTarget bounds original count)
     (request : Model.CoefficientRequest (sample := sample) (powers := powers)
       cell sameModel common)
     (initialAccuracy : AccuracyRequest) (depth : Nat)
-    (accuracy_eq : cellAccuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth) :
+    (accuracy_eq : cellAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth) :
     cell.primitiveResidual common.coefficient ≤
-      Geometric.Basic.quarterRadius (modelErrorScale bounds cached cellData pairCount) stage +
-        Geometric.Basic.quarterRadius (samplingErrorScale bounds cached cellData initialAccuracy pairCount) depth := by
+      quarterRadius (modelErrorScale bounds cached cellData pairCount) stage +
+        quarterRadius (samplingErrorScale bounds cached cellData initialAccuracy pairCount) depth := by
   have attained := request.2.2.property.2
   have allowanceNonnegative : 0 ≤ cell.comparisonAllowance :=
     (Norm.Basic.normSq_nonneg request.2.2.val.residual).trans
@@ -2487,7 +2553,7 @@ theorem coefficient_error_le (cached : PrimitiveTarget bounds original count)
   have errorNonnegative := Arithmetic.mul_nonneg_direct
     (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
     (Fraction.Order.add_nonnegative
-      (Geometric.Basic.quarterRadius_nonneg cached.patch.inverseErrorScale_positive.le stage)
+      (quarterRadius_nonneg cached.patch.inverseErrorScale_positive.le stage)
       (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct inverseNonnegative inverseNonnegative) allowanceNonnegative))
   have weightBound := Radial.Differential.Bounds.tangentNumerator_normSq_le
@@ -2500,13 +2566,13 @@ theorem coefficient_error_le (cached : PrimitiveTarget bounds original count)
           (Fraction.Order.Field.inv_pos_direct cached.patch.rootLower_positive).le)) inverseNonnegative
   have weightedErrorNonnegative : 0 ≤
       ((fun count : Nat => match count with
-      | 0 => 2 * (Geometric.Basic.quarterRadius cached.patch.inverseErrorScale stage +
+      | 0 => 2 * (quarterRadius cached.patch.inverseErrorScale stage +
           ((Model.comparisonFloor cellReading cached.patch)⁻¹ *
             (Model.comparisonFloor cellReading cached.patch)⁻¹) * cell.comparisonAllowance)
       | remaining + 1 => Norm.Power.differenceFactor
           (2 * (cached.patch.inverseErrorScale + cached.patch.rootLower⁻¹) +
             (Model.comparisonFloor cellReading cached.patch)⁻¹) (2 * (remaining + 1) + 1) *
-          (2 * (Geometric.Basic.quarterRadius cached.patch.inverseErrorScale stage +
+          (2 * (quarterRadius cached.patch.inverseErrorScale stage +
             ((Model.comparisonFloor cellReading cached.patch)⁻¹ *
               (Model.comparisonFloor cellReading cached.patch)⁻¹) * cell.comparisonAllowance))) pairCount) := by
     cases pairCount with
@@ -2522,7 +2588,7 @@ theorem coefficient_error_le (cached : PrimitiveTarget bounds original count)
   exact uniform.trans_eq (by
     unfold modelErrorScale samplingErrorScale coefficientWeight Model.comparisonAllowance
     rewrite [accuracy_eq, ← cellData.gapNorm_eq]
-    cases pairCount <;> simp only [Geometric.Basic.quarterRadius_eq_mul_pow] <;> ring1)
+    cases pairCount <;> simp only [quarterRadius_eq_mul_pow] <;> ring1)
 
 /-- The computed two finite stages strictly pay the original coefficient request on the actual scalar cell and model.
 
@@ -2544,7 +2610,7 @@ theorem coefficient_error_lt (cached : PrimitiveTarget bounds original count)
       cell sameModel common)
     (initialAccuracy : AccuracyRequest) (depth modelFloor scalarFloor : Nat)
     (target : Fraction.Rational) (positive : 0 < target)
-    (accuracy_eq : cellAccuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth)
+    (accuracy_eq : cellAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
     (modelAfter : (coefficientSelections bounds cached cellData initialAccuracy
       modelFloor scalarFloor target positive pairCount).1.stage ≤ stage)
     (scalarAfter : (coefficientSelections bounds cached cellData initialAccuracy
@@ -2732,7 +2798,7 @@ theorem cell_primitiveResidual_le (value : CurvePoint bounds cached span.lower c
       Norm.Basic.normSq ((cellDifferential.scale * cellDifferential.numerator.eval
         (Radial.point site parameter 2 (Waist.direction quarter span.lower) (by decide +kernel)).base) *
           Tangent.baseVelocity site parameter 2 quarter span.lower) *
-        (2 * (Geometric.Basic.quarterRadius cached.patch.inverseErrorScale stage +
+        (2 * (quarterRadius cached.patch.inverseErrorScale stage +
           ((Model.comparisonFloor cellReading cached.patch)⁻¹ *
             (Model.comparisonFloor cellReading cached.patch)⁻¹) * comparison.bound)) := by
   exact cell.primitiveComparison_le pairs (fun location => ((congrArg (fun factor : Canonical =>
@@ -2756,7 +2822,7 @@ def coefficientComparison (value : CurvePoint bounds cached span.lower cellReadi
         Norm.Basic.normSq ((cellDifferential.scale * cellDifferential.numerator.eval
           (Radial.point site parameter 2 (Waist.direction quarter span.lower) (by decide +kernel)).base) *
             Tangent.baseVelocity site parameter 2 quarter span.lower) *
-          (2 * (Geometric.Basic.quarterRadius cached.patch.inverseErrorScale stage +
+          (2 * (quarterRadius cached.patch.inverseErrorScale stage +
             ((Model.comparisonFloor cellReading cached.patch)⁻¹ *
               (Model.comparisonFloor cellReading cached.patch)⁻¹) * actual.bound))} := by
   let comparison : Equivalence.Observation.Comparison cell.rootReading shared.rootReading target :=
@@ -3192,7 +3258,7 @@ def request (retained : Anchored bounds original count) (prepared : CurveSource 
     (scale : ∀ location, numerator.eval location = cellDifferential.scale * cellDifferential.numerator.eval location)
     (initialAccuracy : AccuracyRequest) (depth modelFloor scalarFloor : Nat)
     (target : Fraction.Rational) (positive : 0 < target)
-    (accuracy_eq : cellAccuracy.tolerance = Geometric.Basic.quarterRadius initialAccuracy.tolerance depth)
+    (accuracy_eq : cellAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
     (modelAfter : (coefficientSelections bounds retained.target cellData initialAccuracy
       modelFloor scalarFloor target positive pairCount).1.stage ≤ index)
     (scalarAfter : (coefficientSelections bounds retained.target cellData initialAccuracy
@@ -3328,7 +3394,7 @@ theorem scalarLayer_error_le (cached : PrimitiveTarget bounds original count)
       layer.model.integralSample) ≤
         4 * (models.common.primitive.remainderBound * ((25 / 4) * normSq (halfGap site parameter)) ^ 2 +
           horner.value * ((25 / 4) * normSq (halfGap site parameter))) * initial.span.width ^ 2 *
-            Geometric.Basic.quarterRadius (initial.span.width ^ 2) depth +
+            quarterRadius (initial.span.width ^ 2) depth +
               2 * ceiling.val * initial.span.width ^ 2 := by
   have domain : ∀ time, initial.span.Contains time → cached.patch.box.Contains
       (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base := by
@@ -3732,14 +3798,14 @@ theorem accurate (retained : Anchored bounds original count)
   have sameTaylor :
       4 * (value.models.common.primitive.remainderBound * ((25 / 4) * normSq (halfGap site parameter)) ^ 2 +
         value.horner.value * ((25 / 4) * normSq (halfGap site parameter))) * initial.span.width ^ 2 *
-          Geometric.Basic.quarterRadius (initial.span.width ^ 2) stage.val =
-        Geometric.Basic.quarterRadius value.scale stage.val := by
+          quarterRadius (initial.span.width ^ 2) stage.val =
+        quarterRadius value.scale stage.val := by
     have transported := congrArg (fun amount : Fraction.Rational =>
-      Geometric.Basic.quarterRadius amount stage.val) value.scale_eq
+      quarterRadius amount stage.val) value.scale_eq
     apply Eq.trans ?_ transported.symm
     unfold taylorScale
     rewrite [← gapEqual]
-    simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+    simp only [quarterRadius_eq_mul_pow]
     ring1
   rewrite [sameTaylor] at bound
   have errorPaid : 2 * coefficientTarget initial target * initial.span.width ^ 2 ≤ target / 2 := by
@@ -3747,10 +3813,10 @@ theorem accurate (retained : Anchored bounds original count)
       _ = (2 * initial.span.width ^ 2) * coefficientTarget initial target := by ring1
       _ ≤ target / 2 := Budget.Weighted.mul_allowance_le halfPositive.le weightNonnegative
   have taylorPaid := value.taylor.later_accurate stage.property
-  have total : Geometric.Basic.quarterRadius value.scale stage.val +
+  have total : quarterRadius value.scale stage.val +
       2 * coefficientTarget initial target * initial.span.width ^ 2 < target := by
     calc
-      _ ≤ Geometric.Basic.quarterRadius value.scale stage.val + target / 2 :=
+      _ ≤ quarterRadius value.scale stage.val + target / 2 :=
         Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) errorPaid
       _ < target / 2 + target / 2 := Arithmetic.add_lt_add_right_direct taylorPaid (target / 2)
       _ = target := Fraction.half_add_half target

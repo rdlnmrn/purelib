@@ -15,7 +15,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.OuterCornerRead
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.Meshes.PuncturedGridFaces

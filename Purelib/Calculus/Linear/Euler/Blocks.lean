@@ -6,7 +6,6 @@ import Purelib.Algebra.NatCast
 import Purelib.Algebra.Recurrence.Affine.Constant
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring

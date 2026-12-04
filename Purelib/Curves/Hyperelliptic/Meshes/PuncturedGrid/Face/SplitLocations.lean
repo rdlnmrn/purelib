@@ -14,11 +14,9 @@ import Init.Data.Fin.Basic
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
 

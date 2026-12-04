@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Antiderivative
 import Purelib.Polynomial.Ascending.Gaussian.Integral
 import Purelib.Data.List.Reverse
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.RationalEmbedding
 
 /-!

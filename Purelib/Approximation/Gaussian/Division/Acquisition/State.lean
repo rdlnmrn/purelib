@@ -11,8 +11,6 @@ public import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 import Purelib.Approximation.Gaussian.Acquisition.Provenance
 public import Purelib.Approximation.Gaussian.Division.Gap
 public import Purelib.Approximation.Gaussian.Division.Search.State
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic

@@ -3,7 +3,7 @@ import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -31,7 +31,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -41,7 +40,6 @@ import Purelib.Tactic.Ring
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis
 
@@ -103,7 +101,7 @@ variable {cover : Cover data} {target :
   Coordinate} {floor : Nat}
 
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 
 namespace CommonPrimitivePlans.Blocks
 
@@ -192,7 +190,7 @@ private theorem differences_bounded (small : target ≤ 1) : {intervals : List (
     ∀ value ∈
       differences
       before after, Data.Gaussian.Norm.Basic.normSq value ≤
-      Geometric.Basic.quarterRadius (16 * (BasisSourceCovers.primitiveSlope covers + 1)^2) coarse *
+      quarterRadius (16 * (BasisSourceCovers.primitiveSlope covers + 1)^2) coarse *
         (PreparedObservationCoercivity.coefficientNormSq coefficients)^2
   | _, _, .nil, .nil, _, member => False.elim (List.not_mem_nil member)
   | _, _, .cons (request := request) before later restBefore, .cons after _ restAfter, value, member => by
@@ -210,7 +208,7 @@ theorem pullback_refinement_area {intervals : List (CommonCover.BasisCommonInter
     (after : CommonPrimitivePlans.Blocks regular polynomials originals cells coefficients (coarse + fine) plans) (small
       : target ≤ 1) :
     Data.Gaussian.Norm.Basic.normSq (after.pullbackSummary.area - before.pullbackSummary.area) ≤
-      Geometric.Basic.quarterRadius ((intervals.length : InverseRootPolynomial.Coordinate)^2 * 16 *
+      quarterRadius ((intervals.length : InverseRootPolynomial.Coordinate)^2 * 16 *
         (BasisSourceCovers.primitiveSlope covers + 1)^2) coarse *
         (PreparedObservationCoercivity.coefficientNormSq coefficients)^2 := by
   have bound := Data.Gaussian.Norm.Sum.Bounds.normSq_sum_le
@@ -223,7 +221,7 @@ theorem pullback_refinement_area {intervals : List (CommonCover.BasisCommonInter
     differences_count]
     at bound
   exact bound.trans_eq (by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow];
+      rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow];
       ring1)
 
 end CommonPrimitivePlans.Blocks

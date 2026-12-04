@@ -10,13 +10,11 @@ import Purelib.Approximation.Rational.Request.Sixth
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Core
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State

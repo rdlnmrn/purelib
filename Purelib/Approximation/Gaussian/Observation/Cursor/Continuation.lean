@@ -6,8 +6,6 @@ import Purelib.Computation.Query.History
 import Purelib.Computation.Query.Path
 import Purelib.Approximation.Gaussian.Observation.Cursor.Request
 import Purelib.Data.CCL.Transducer.Mode.Semantics
-import Purelib.Data.List.Append
-import Purelib.Data.List.Membership
 
 /-!
 # Finite rational mixed-cursor continuation code
@@ -184,7 +182,7 @@ private theorem step_saved_specification (code : Code) (valid : Valid code) (sav
       Query.History.State.mk saved.next chain.head.nextValid remaining chain.tail := by
   unfold step request Query.History.State.select
   dsimp only
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- A matching saved request uses its original complete finite code without invoking the fallback controller. -/

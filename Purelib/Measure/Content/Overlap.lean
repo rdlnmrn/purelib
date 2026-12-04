@@ -5,7 +5,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Histogram
 import Purelib.Measure.Content.Integral
-import Purelib.Measure.Content.Operations
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.Consolidation
 import Purelib.Measure.Weighted.Integral

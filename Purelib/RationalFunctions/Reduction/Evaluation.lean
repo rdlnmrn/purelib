@@ -5,7 +5,7 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.Reduction.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite cancellation for displayed rational functions

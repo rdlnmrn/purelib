@@ -2,9 +2,8 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Interval.Basic
 
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Approximation.Bound.Process
-import Purelib.Data.Rat.Fraction.Order
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -31,7 +30,7 @@ namespace BoundProcess
 
 /-- Execute a displayed finite list of requests. -/
 def runRequests (process : Purelib.Approximation.BoundProcess) :
-    process.State → List Purelib.Approximation.AccuracyRequest → process.State
+    process.State → List Purelib.Data.Rat.AccuracyRequest → process.State
   | state, [] => state
   | state, request :: remaining =>
       runRequests process
@@ -43,8 +42,8 @@ def runRequests (process : Purelib.Approximation.BoundProcess) :
 
 /-- A nonempty batch executes its first request before the remaining batch. -/
 @[simp] theorem runRequests_cons (process : Approximation.BoundProcess)
-    (state : process.State) (request : Approximation.AccuracyRequest)
-    (remaining : List Approximation.AccuracyRequest) :
+    (state : process.State) (request : Data.Rat.AccuracyRequest)
+    (remaining : List Data.Rat.AccuracyRequest) :
     process.runRequests state (request :: remaining) =
       process.runRequests
         (process.request state request.tolerance request.positive) remaining :=
@@ -52,7 +51,7 @@ def runRequests (process : Purelib.Approximation.BoundProcess) :
 
 /-- The result of any finite request batch refines its starting state. -/
 theorem runRequests_refines (process : Approximation.BoundProcess) :
-    ∀ (state : process.State) (requests : List Approximation.AccuracyRequest),
+    ∀ (state : process.State) (requests : List Data.Rat.AccuracyRequest),
       Interval.Refines (process.bound (process.runRequests state requests))
         (process.bound state)
   | _, [] => Refines.refl _
@@ -63,8 +62,8 @@ theorem runRequests_refines (process : Approximation.BoundProcess) :
 
 /-- The last state of a finite batch satisfies every demand appearing in the batch, not merely its final demand. -/
 theorem runRequests_width_lt_of_mem (process : Approximation.BoundProcess) :
-    ∀ (state : process.State) (requests : List Approximation.AccuracyRequest)
-      (request : Approximation.AccuracyRequest),
+    ∀ (state : process.State) (requests : List Data.Rat.AccuracyRequest)
+      (request : Data.Rat.AccuracyRequest),
       request ∈ requests →
       (process.bound (process.runRequests state requests)).width <
         request.tolerance
@@ -85,7 +84,7 @@ theorem runRequests_width_lt_of_mem (process : Approximation.BoundProcess) :
 finite batch. -/
 theorem runRequests_pairwise_difference_lt_of_mem
     (process : Approximation.BoundProcess) (state : process.State)
-    (requests : List Approximation.AccuracyRequest) (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest) (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) {left right : Fraction.Rational}
     (leftInside :
       (process.bound (process.runRequests state requests)).Contains left)
@@ -100,12 +99,12 @@ theorem runRequests_pairwise_difference_lt_of_mem
 
 /-- Canonical rational representative of the final state of a displayed finite request batch. -/
 def runRequestsApproximation (process : Approximation.BoundProcess)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) : Fraction.Rational :=
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) : Fraction.Rational :=
   (process.bound (process.runRequests state requests)).sample
 
 /-- The batch's computed rational representative lies in its final enclosure. -/
 theorem runRequestsApproximation_inside (process : Approximation.BoundProcess)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) :
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) :
     (process.bound (process.runRequests state requests)).Contains
       (process.runRequestsApproximation state requests) :=
   (process.bound (process.runRequests state requests)).sample_contains
@@ -114,7 +113,7 @@ theorem runRequestsApproximation_inside (process : Approximation.BoundProcess)
 state, at every tolerance appearing in the batch. -/
 theorem runRequests_candidate_close_to_approximation_of_mem
     (process : Approximation.BoundProcess) (state : process.State)
-    (requests : List Approximation.AccuracyRequest) (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest) (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) {candidate : Fraction.Rational}
     (inside :
       (process.bound (process.runRequests state requests)).Contains candidate) :
@@ -128,7 +127,7 @@ theorem runRequests_candidate_close_to_approximation_of_mem
 /-- A finite request batch also refines the process's distinguished initial bound, even when execution starts from an
 arbitrary displayed state. -/
 theorem runRequests_refines_initial (process : Approximation.BoundProcess)
-    (state : process.State) (requests : List Approximation.AccuracyRequest) :
+    (state : process.State) (requests : List Data.Rat.AccuracyRequest) :
     Interval.Refines (process.bound (process.runRequests state requests))
       (process.bound process.initial) :=
   (process.runRequests_refines state requests).trans

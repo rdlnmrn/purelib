@@ -7,7 +7,6 @@ public import Purelib.RootIsolation.FTA.Positive.CCL.Basic
 import Purelib.RootIsolation.FTA.Positive.Input
 public import Purelib.RootIsolation.Roots.CCL.Terminal.Build
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 import Purelib.RootIsolation.FTA.Positive.Basic

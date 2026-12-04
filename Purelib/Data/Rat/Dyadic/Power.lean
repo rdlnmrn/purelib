@@ -9,7 +9,7 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # The second prepared cell of the explicit quartic connector

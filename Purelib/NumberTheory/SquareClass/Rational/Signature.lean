@@ -19,7 +19,6 @@ public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.NumberTheory.Prime.Factor
 public import Purelib.NumberTheory.SquareClass.Rational.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.NumberTheory.Prime.Parity
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic

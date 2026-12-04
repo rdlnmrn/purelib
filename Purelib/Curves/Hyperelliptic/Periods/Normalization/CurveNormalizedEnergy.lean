@@ -1,6 +1,5 @@
 module
 import Purelib.Tactic.Ring
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate
@@ -11,9 +10,9 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
 import Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.CurveRawRequest
 import Purelib.Riemann.Readings.NamedMatrixActionBound
@@ -80,11 +79,35 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {bank :
     ObservationBoxEnergy curve.polynomial genus)
   (aBound : UniformActionBound bank.periodData.aMatrix)
 
+/-- The vector-independent positive coercivity constant shared by all nonzero rational directions. -/
+@[expose] def uniformCoercivityConstant : Fraction.Rational :=
+  min geometry.lower request.lower / aBound.scale
+
+/-- The vector-independent coercivity constant is strictly positive. -/
+theorem uniformCoercivityConstant_positive :
+    0 < uniformCoercivityConstant request geometry aBound :=
+  Fraction.Order.Field.div_pos_direct
+    (Fraction.Order.Basic.lt_min geometry.lower_positive request.lower_positive)
+    aBound.scale_positive
+
 /-- The retained raw surface lower coefficient times the original embedded vector norm, divided by the A-action scale.
 -/
 @[expose] def normalizedFloor (vector : QuadraticForm.RationalVector genus) : Fraction.Rational :=
   min geometry.lower request.lower * PreparedObservationCoercivity.coefficientNormSq (Energy.gaussianVectorOfRational
     vector) / aBound.scale
+
+/-- The per-vector normalized energy floor factors as the uniform coercivity constant times the embedded vector norm. -/
+theorem normalizedFloor_eq_uniformCoercivityConstant_mul (vector : QuadraticForm.RationalVector genus) :
+    normalizedFloor request geometry aBound vector =
+      uniformCoercivityConstant request geometry aBound *
+        PreparedObservationCoercivity.coefficientNormSq (Energy.gaussianVectorOfRational vector) := by
+  unfold normalizedFloor uniformCoercivityConstant
+  change (min geometry.lower request.lower *
+      PreparedObservationCoercivity.coefficientNormSq (Energy.gaussianVectorOfRational vector)) *
+      aBound.scale⁻¹ =
+    (min geometry.lower request.lower * aBound.scale⁻¹) *
+      PreparedObservationCoercivity.coefficientNormSq (Energy.gaussianVectorOfRational vector)
+  ring1
 
 /-- The retained normalized energy floor is strictly positive for an original nonzero rational vector. -/
 theorem normalizedFloor_positive (vector : QuadraticForm.RationalVector genus) (nonzero : QuadraticForm.NonzeroVector
@@ -108,7 +131,7 @@ theorem rawIndex_le_anchor : request.index ≤ (ActionLower.scalarTailLower
 theorem scalar_nonzero (index : Nat)
     (later : (ActionLower.scalarTailLower action).toScalarTailSeparationCertificate.anchor ≤ index) :
     (Certificate.synchronizedScaledInverse bank.periodData index).scalar ≠ 0 := by
-  have read := PivotedScaledInverse.completeApproximation_sample
+  have read := Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
     (PeriodMatrix.geometricMatrixOfNamed bank.periodData.aMatrix) index
   rw [PeriodMatrix.sample_geometricMatrixOfNamed] at read
   have scalarRead : (PeriodMatrix.canonicalScaledInverse bank.periodData.aMatrix).scalar.sample index =
@@ -151,6 +174,20 @@ theorem normalized_energy_lower (later : request.index ≤ index)
   exact NormalizedActionLower.normalized_lower bank.periodData aBound index vector scalarPositive
     (min geometry.lower request.lower) (Fraction.Order.Basic.lt_min geometry.lower_positive request.lower_positive).le
     (Prepared.surfaceEnergy witness.cells) witness.homogeneous_lower
+
+/-- Uniform quadratic coercivity: the synchronized normalized energy lower bound dominates the fixed
+vector-independent constant times the embedded rational vector norm. -/
+theorem uniform_energy_lower (later : request.index ≤ index)
+    (scalarPositive : 0 < Data.Gaussian.Norm.Basic.normSq (Certificate.synchronizedScaledInverse
+      bank.periodData index).scalar) :
+    uniformCoercivityConstant request geometry aBound *
+        PreparedObservationCoercivity.coefficientNormSq (Energy.gaussianVectorOfRational vector) ≤
+      Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate.synchronizedNormalizedEnergyLower bank.periodData
+        index
+        ((witness.controlledReduction later).effectiveCells
+          (controlled_error_lt witness later)) := by
+  rw [← normalizedFloor_eq_uniformCoercivityConstant_mul request geometry aBound vector]
+  exact normalized_energy_lower witness later scalarPositive
 
 end SurfaceWitness
 end Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveNormalizedEnergy

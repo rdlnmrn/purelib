@@ -17,7 +17,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticCoefficientClearance
@@ -26,7 +25,6 @@ public import Purelib.RootIsolation.SquareRoot.Replay.PreparedBoundaryReplay
 import Purelib.Elab.Deriving.Repr
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -35,7 +33,6 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 

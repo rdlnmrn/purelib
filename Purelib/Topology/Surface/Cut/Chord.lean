@@ -18,7 +18,6 @@ import Purelib.Topology.Surface.Word.Surgery
 public import Purelib.Topology.Surface.Word.PairedWord
 public import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Tactic.QuotientFreeOmega
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 
@@ -95,7 +94,7 @@ signed multiplicity excludes exhaustion without changing the original occurrence
       if same : head.letter = needle then ⟨[], head, remaining, rfl, same⟩
       else
         let tail := locate needle remaining (by
-          rw [List.map_cons, SignedGenerator.occurrences, if_neg same, zero_add] at positive
+          rw [List.map_cons, SignedGenerator.occurrences, ite_eq_right same, zero_add] at positive
           exact positive)
         ⟨head :: tail.before, tail.entry, tail.after, congrArg (List.cons head) tail.equation, tail.letter_eq⟩
 
@@ -169,7 +168,7 @@ The exact occurrence counts make both finite searches total and retain the origi
   have negative : 0 < SignedGenerator.occurrences ⟨index, true⟩
       ((first.after ++ first.before).map CutWordEntry.letter) := by
     have count := first.rotation.occurrences (⟨index, true⟩ : SignedWord.SignedGenerator word.alphabet.count)
-    rw [SignedGenerator.occurrences, if_neg (by
+    rw [SignedGenerator.occurrences, ite_eq_right (by
       intro same; have := congrArg SignedGenerator.reversed same; cases this), zero_add,
       word.alphabet.occurrences_eq, paired] at count
     change SignedGenerator.occurrences ⟨index, true⟩

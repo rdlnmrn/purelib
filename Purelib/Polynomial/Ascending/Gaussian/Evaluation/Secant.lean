@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Ascending.Gaussian.Secant
 public import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-! # Shared finite secant kernels for original Gaussian coefficient tables -/

@@ -1,7 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Measure.Distribution.Kernel.Basic
 public import Purelib.Measure.EventAlgebra.Basic
 public import Purelib.Measure.Weighted.Integral
 import Purelib.Tactic.Ring

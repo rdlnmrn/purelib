@@ -1,7 +1,7 @@
 module
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Exponential.Taylor.Integral
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Integration.Exponential.Cached
 import Purelib.Integration.Partition.QuadraticWeight
 import Purelib.Integration.Partition.Unit.Basic
@@ -16,6 +16,7 @@ import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -104,7 +105,7 @@ theorem actual_later_readings :
 
 /-- The coarse unequal-partition allowance exceeds the specified quarter-radius request. -/
 theorem uneven_coarse_allowance_too_large :
-    Rational.Geometric.Basic.quarterRadius 10 0 < (Exponential.Cached.compile 0
+    quarterRadius 10 0 < (Exponential.Cached.compile 0
       uneven 0).allowance := by
   rw [Exponential.Cached.compile_allowance, uneven_amplification]
   decide
@@ -112,7 +113,7 @@ theorem uneven_coarse_allowance_too_large :
 /-- The next unequal-partition allowance meets the specified quarter-radius request. -/
 theorem deeper_allowance_suffices :
     (Exponential.Cached.compile 1 uneven 0).allowance <
-      Rational.Geometric.Basic.quarterRadius 10 0 := by
+      quarterRadius 10 0 := by
   rw [Exponential.Cached.compile_allowance, uneven_amplification]
   decide
 

@@ -15,10 +15,8 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.VertexStar
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.BandWindowConnectors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitCells
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularNeighborUniqueness
-import Purelib.Tactic.Ring
 
 public section
 
@@ -135,14 +133,14 @@ private theorem cellValue_index (value : Fin grid.faces.regulars.length → Gaus
   intro index
   by_cases equal : index = position
   · cases equal
-    rw [if_pos rfl, if_pos rfl]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
   · have different : (grid.faces.regulars[index.val]'index.isLt).cell.box.anchor ≠
         (grid.faces.regulars[position.val]'position.isLt).cell.box.anchor := by
       intro same
       exact equal (grid.faces.position_eq_of_cell index position
         (Geometry.Grid.ClearGrid.cell_eq_of_anchor (grid.faces.regulars[index.val]'index.isLt).member
           (grid.faces.regulars[position.val]'position.isLt).member same))
-    rw [if_neg different, if_neg equal]
+    rw [ite_eq_right different, ite_eq_right equal]
 
 end Purelib.Riemann.RootContinuation.NewtonBandWindowCells
 
@@ -179,8 +177,9 @@ theorem fineCompiler_position_sum (region :
   apply sumFin_congr
   intro position
   by_cases inside : (grid.faces.regulars[position.val]'position.isLt).cell.box.Refines (grid.bands.box index)
-  · rw [if_pos inside, if_pos (decide_eq_true inside), Riemann.RootContinuation.NewtonBandWindowCells.cellValue_index]
-  · rw [if_neg inside, if_neg (fun kept => inside (of_decide_eq_true kept))]
+  · rw [ite_eq_left inside, ite_eq_left (decide_eq_true inside),
+    Riemann.RootContinuation.NewtonBandWindowCells.cellValue_index]
+  · rw [ite_eq_right inside, ite_eq_right (fun kept => inside (of_decide_eq_true kept))]
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces.AnnularFaces
 

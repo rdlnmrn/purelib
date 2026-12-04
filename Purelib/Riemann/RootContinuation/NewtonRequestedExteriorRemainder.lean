@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Append
 import Purelib.Riemann.Integration.RectangularCenteredPerimeter
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
@@ -38,7 +37,6 @@ public import Purelib.Riemann.RootContinuation.NewtonOmittedHoleBank
 import Purelib.Riemann.RootContinuation.NewtonRequestedExteriorSides
 public import Purelib.Riemann.RootContinuation.NewtonSelectedInterfaceBank
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedCornerMagnitude
@@ -66,7 +64,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadin
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Integration.Path.CenteredPathIncrements
-import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
@@ -97,7 +94,6 @@ import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Vector.Dependent
 import Purelib.Topology.Surface.Sewing.SewingTree
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
@@ -133,7 +129,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
-import Mathlib.Order.MinMax
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
@@ -489,7 +484,7 @@ private theorem signed_bounded (forward : Bool) {value : Stokes.PrimitivePoint} 
   cases forward with
   | true => exact bounded
   | false =>
-    simpa only [Bounded, signedPoint, if_neg (by decide : false ≠ true),
+    simpa only [Bounded, signedPoint, ite_eq_right (by decide : false ≠ true),
       Stokes.PrimitivePoint.zero,
       Stokes.PrimitivePoint.sub, zero_sub, Basic.Canonical.normSq_neg, -eq_self, -iff_self] using bounded
 
@@ -1484,8 +1479,9 @@ theorem ExteriorSourceRequest.remainder_accurate
       gaussianSum (List.ofFn (fun i => ComponentJoiningArea
         (NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared result.depth) i cache))) <
       2 * (endpointTarget + requested) := by
-  rw [← (NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared
-    result.depth).exterior.prepared.fineRemainder_eq_physical readings.neighbors]
+  rewrite (config := {transparency := .default})
+    [← (NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared
+      result.depth).exterior.prepared.fineRemainder_eq_physical readings.neighbors]
   have endpoint := NewtonRequestedExteriorSides.exterior_sides_accurate
     (NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared result.depth) _ endpoints readings endpointLater
   have physical := result.physical_accurate cache later

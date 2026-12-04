@@ -5,6 +5,7 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Replicate
+import Purelib.Tactic.QuotientFreeOmega
 
 /-!
 # Observations of the original finite list reversal
@@ -24,7 +25,7 @@ universe u v
 
 Each original head is transferred to the unchanged accumulator before the
 remaining spine is scanned. The supplied final suffix remains in its original order. -/
-private theorem reverseAux_append {Alpha : Type u} :
+public theorem reverseAux_append {Alpha : Type u} :
     ∀ (values before after : List Alpha),
       List.reverseAux values (before ++ after) = List.reverseAux values before ++ after
   | [], _, _ => rfl
@@ -97,6 +98,47 @@ public theorem map_reverse {Alpha : Type u} {Beta : Type v} (mapper : Alpha → 
       rewrite [reverse_cons, Map.map_append, List.map_singleton, List.map_cons,
         reverse_cons, map_reverse mapper tail]
       exact Eq.refl _
+
+/-- A bounded reversed position reads its same original reflected occurrence with both actual list bounds.
+
+Structural recursion separates positions in the original reversed tail from
+its final retained head. The natural subtraction index is checked against
+the original inventory; no extensional or propositional equality rule is
+used to transport the two finite bounds.
+-/
+public theorem getElem_reverse {Alpha : Type u} (entries : List Alpha) (index : Nat)
+    (bound : index < entries.length) (reversedBound : index < entries.reverse.length)
+    (originalBound : entries.length - (index + 1) < entries.length) :
+    entries.reverse[index]'reversedBound = entries[entries.length - (index + 1)]'originalBound := by
+  induction entries generalizing index with
+  | nil => nomatch bound
+  | cons head remaining retained =>
+      apply (getElem_congr (reverse_cons head remaining) rfl reversedBound).trans
+      by_cases inside : index < remaining.length
+      · have reversedInside : index < remaining.reverse.length := (length_reverse remaining).symm ▸ inside
+        apply (Append.getElem_append_left remaining.reverse [head] index reversedInside _).trans
+        have selected : remaining.length - (index + 1) < remaining.length :=
+          Nat.sub_lt (Nat.zero_lt_of_lt inside) (Nat.succ_pos _)
+        apply (retained index inside reversedInside selected).trans
+        have offset : (head :: remaining).length - (index + 1) = remaining.length - (index + 1) + 1 := by
+          change remaining.length + 1 - (index + 1) = remaining.length - (index + 1) + 1
+          omega0
+        exact ((getElem_congr rfl offset originalBound).trans (show
+          (head :: remaining)[remaining.length - (index + 1) + 1]'(Nat.succ_lt_succ selected) =
+            remaining[remaining.length - (index + 1)]'selected from rfl)).symm
+      · have equal : index = remaining.length := by
+          change index < remaining.length + 1 at bound
+          omega0
+        have offset : index = remaining.reverse.length + 0 := by
+          rewrite [length_reverse]
+          exact equal.trans (Nat.add_zero _).symm
+        apply (getElem_congr rfl offset _).trans
+        apply (Append.getElem_append_right remaining.reverse [head] 0 (Nat.zero_lt_succ _) _).trans
+        have selected : (head :: remaining).length - (index + 1) = 0 := by
+          change remaining.length + 1 - (index + 1) = 0
+          omega0
+        exact (getElem_congr (show (head :: remaining) = (head :: remaining) from rfl)
+          selected originalBound).symm
 
 /-- A displayed last entry heads the original reversed list before its reversed prefix.
 

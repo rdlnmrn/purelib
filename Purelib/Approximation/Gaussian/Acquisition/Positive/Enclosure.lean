@@ -2,11 +2,10 @@ module
 public import Purelib.Approximation.Gaussian.Acquisition.State
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+public import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State

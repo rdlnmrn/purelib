@@ -21,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 public import Purelib.Riemann.RootContinuation.NewtonOmittedHoleDecisions
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid

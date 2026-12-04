@@ -6,7 +6,6 @@ import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Owner.Family.Basic
 public import Purelib.RootIsolation.Owner.Family.FTA
 import Purelib.Tactic.Ring
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Polynomial

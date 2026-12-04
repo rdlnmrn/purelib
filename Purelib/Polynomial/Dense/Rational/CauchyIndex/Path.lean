@@ -4,7 +4,6 @@ public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Parity
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Dense.Rational.Pair.Path.NoCommonZero
 import Mathlib.Algebra.Group.Even
 import Purelib.Data.Rat.Fraction.Arithmetic

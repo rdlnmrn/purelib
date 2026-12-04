@@ -6,9 +6,7 @@ public import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -17,7 +15,6 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
-section
 section
 public section
 
@@ -77,18 +74,8 @@ end Purelib.Data.Gaussian.Affine.Integral.Bounds
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Positive integral row bounds
-
-A positive imaginary gap and a nonzero coefficient pair make the retained
-row bound positive. The same original row and Gaussian coordinate satisfy
-the displayed squared-norm comparison.
--/
 
 namespace Purelib.Data.Gaussian.Affine.Integral.Bounds
 

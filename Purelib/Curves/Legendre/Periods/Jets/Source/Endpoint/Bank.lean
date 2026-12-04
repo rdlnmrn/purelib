@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Vertices
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Comparison
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Gaussian.Norm.Basic
-meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
 # Original source endpoint plans and bank comparisons

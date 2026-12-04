@@ -84,16 +84,16 @@ that same source/target pair, and other bridges remain the original records.
   bridge_refines_left index := by
     by_cases equal : index = source
     · cases equal
-      rewrite [if_pos rfl]
+      rewrite [ite_eq_left rfl]
       exact leftContained
-    · rewrite [if_neg equal]
+    · rewrite [ite_eq_right equal]
       exact overlap.bridge_refines_left index
   bridge_refines_right index := by
     by_cases equal : index = source
     · cases equal
-      rewrite [if_pos rfl, Data.Fin.Bijection.cache_forward_source]
+      rewrite [ite_eq_left rfl, Data.Fin.Bijection.cache_forward_source]
       exact rightContained
-    · rewrite [if_neg equal, Data.Fin.Bijection.cache_forward]
+    · rewrite [ite_eq_right equal, Data.Fin.Bijection.cache_forward]
       exact overlap.bridge_refines_right index
 
 /-- A replaced bridge retains the original complete owner matching pointwise. -/
@@ -116,7 +116,7 @@ theorem withBridge_bridge_source {left right : ChamberFrame}
     (rightContained : bridge.box.Refines (right.owner target).box) :
     (overlap.withBridge source target same bridge leftContained rightContained).bridge source = bridge := by
   change (if source = source then bridge else overlap.bridge source) = bridge
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- Every other source retains its complete original bridge record. -/
 theorem withBridge_bridge_other {left right : ChamberFrame}
@@ -129,7 +129,7 @@ theorem withBridge_bridge_other {left right : ChamberFrame}
     (overlap.withBridge source target same bridge leftContained rightContained).bridge index =
       overlap.bridge index := by
   change (if index = source then bridge else overlap.bridge index) = overlap.bridge index
-  exact if_neg different
+  exact ite_eq_right different
 
 /-- Reverse the retained matching and common-owner bridges of a chamber overlap.
 

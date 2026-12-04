@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Integration.Cell.Basic
 import Purelib.Integration.Cell.Process
@@ -143,7 +143,7 @@ def exactSimpleEntries : List (Weighted (Bool ×
 
 /-- The exact simple integration process meets every retained request tolerance after running the finite request list.
 -/
-example (request : Approximation.AccuracyRequest) (requests : List Approximation.AccuracyRequest)
+example (request : Data.Rat.AccuracyRequest) (requests : List Data.Rat.AccuracyRequest)
     (member : request ∈ requests) :
     Integration.integralOscillation
       ((IntegrationProcess.exactSimple exactSimpleEntries).frontier

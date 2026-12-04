@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Clearance.Pair.Basic
 import Purelib.Polynomial.Dense.Arithmetic

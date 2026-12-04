@@ -14,9 +14,8 @@ import Purelib.Polynomial.Winding.Box.Nonnegative.Squarefree
 import Purelib.Polynomial.Winding.Box.Region
 import Purelib.Polynomial.Winding.Box.ProtectedBoundary
 public import Purelib.Polynomial.Clearance.Box.ProtectedRadius
-public import Purelib.Approximation.Rational.Contraction
+public import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Int.Order
@@ -85,15 +84,15 @@ private theorem selected_winding_four (input : FTA.Squarefree.Input p)
   have upper : Winding.Box.Basic.quadrupledBoxWinding p
       (Raw.Selection.firstNonzeroChild grid).box ≤ 4 := by
     by_cases first : Winding.Box.Basic.quadrupledBoxWinding p grid.lowerLeft.box ≠ 0
-    · rewrite [Raw.Selection.firstNonzeroChild, if_pos first]
+    · rewrite [Raw.Selection.firstNonzeroChild, ite_eq_left first]
       exact lowerLeftUpper
     by_cases second : Winding.Box.Basic.quadrupledBoxWinding p grid.upperLeft.box ≠ 0
-    · rewrite [Raw.Selection.firstNonzeroChild, if_neg first, if_pos second]
+    · rewrite [Raw.Selection.firstNonzeroChild, ite_eq_right first, ite_eq_left second]
       exact upperLeftUpper
     by_cases third : Winding.Box.Basic.quadrupledBoxWinding p grid.lowerRight.box ≠ 0
-    · rewrite [Raw.Selection.firstNonzeroChild, if_neg first, if_neg second, if_pos third]
+    · rewrite [Raw.Selection.firstNonzeroChild, ite_eq_right first, ite_eq_right second, ite_eq_left third]
       exact lowerRightUpper
-    · rewrite [Raw.Selection.firstNonzeroChild, if_neg first, if_neg second, if_neg third]
+    · rewrite [Raw.Selection.firstNonzeroChild, ite_eq_right first, ite_eq_right second, ite_eq_right third]
       exact upperRightUpper
   let child := Raw.Selection.firstNonzeroChild grid
   have nonnegative := Winding.Box.Nonnegative.Squarefree.quadrupledBoxWinding_nonnegative
@@ -254,21 +253,21 @@ def fromLines (input : FTA.Squarefree.Input p)
   let grid := gridFromLines elimination current coordinates vertical horizontal
   if lowerLeft : Winding.Box.Basic.quadrupledBoxWinding p grid.lowerLeft.box ≠ 0 then
     exact assemble input elimination current grid grid.lowerLeft
-      (by unfold Raw.Selection.firstNonzeroChild; rewrite [if_pos lowerLeft]; rfl)
+      (by unfold Raw.Selection.firstNonzeroChild; rewrite [ite_eq_left lowerLeft]; rfl)
       current.ambientLeftClearance vertical current.ambientBottomClearance horizontal
   else if upperLeft : Winding.Box.Basic.quadrupledBoxWinding p grid.upperLeft.box ≠ 0 then
     exact assemble input elimination current grid grid.upperLeft
-      (by unfold Raw.Selection.firstNonzeroChild; rewrite [if_neg lowerLeft, if_pos upperLeft]; rfl)
+      (by unfold Raw.Selection.firstNonzeroChild; rewrite [ite_eq_right lowerLeft, ite_eq_left upperLeft]; rfl)
       current.ambientLeftClearance vertical horizontal current.ambientTopClearance
   else if lowerRight : Winding.Box.Basic.quadrupledBoxWinding p grid.lowerRight.box ≠ 0 then
     exact assemble input elimination current grid grid.lowerRight
       (by unfold Raw.Selection.firstNonzeroChild
-          rewrite [if_neg lowerLeft, if_neg upperLeft, if_pos lowerRight]; rfl)
+          rewrite [ite_eq_right lowerLeft, ite_eq_right upperLeft, ite_eq_left lowerRight]; rfl)
       vertical current.ambientRightClearance current.ambientBottomClearance horizontal
   else
     exact assemble input elimination current grid grid.upperRight
       (by unfold Raw.Selection.firstNonzeroChild
-          rewrite [if_neg lowerLeft, if_neg upperLeft, if_neg lowerRight]; rfl)
+          rewrite [ite_eq_right lowerLeft, ite_eq_right upperLeft, ite_eq_right lowerRight]; rfl)
       vertical current.ambientRightClearance horizontal current.ambientTopClearance
 
 /-- Restore the selected winding-one step from three exact retained scalar readings of one actual grid.
@@ -293,7 +292,7 @@ def fromReadings (input : FTA.Squarefree.Input p)
       (by
         have selected := Raw.Selection.Replay.choose_eq grid lowerLeft upperLeft lowerRight
         unfold Raw.Selection.Replay.choose at selected
-        rewrite [if_pos first] at selected
+        rewrite [ite_eq_left first] at selected
         exact selected)
       ((show grid.lowerLeft.box.xLower = current.box.xLower by rewrite [same]; rfl).symm ▸ current.ambientLeftClearance)
       ((show grid.lowerLeft.box.xUpper = coordinates.x by rewrite [same]; rfl).symm ▸ vertical)
@@ -305,7 +304,7 @@ def fromReadings (input : FTA.Squarefree.Input p)
       (by
         have selected := Raw.Selection.Replay.choose_eq grid lowerLeft upperLeft lowerRight
         unfold Raw.Selection.Replay.choose at selected
-        rewrite [if_neg first, if_pos second] at selected
+        rewrite [ite_eq_right first, ite_eq_left second] at selected
         exact selected)
       ((show grid.upperLeft.box.xLower = current.box.xLower by rewrite [same]; rfl).symm ▸ current.ambientLeftClearance)
       ((show grid.upperLeft.box.xUpper = coordinates.x by rewrite [same]; rfl).symm ▸ vertical)
@@ -316,7 +315,7 @@ def fromReadings (input : FTA.Squarefree.Input p)
       (by
         have selected := Raw.Selection.Replay.choose_eq grid lowerLeft upperLeft lowerRight
         unfold Raw.Selection.Replay.choose at selected
-        rewrite [if_neg first, if_neg second, if_pos third] at selected
+        rewrite [ite_eq_right first, ite_eq_right second, ite_eq_left third] at selected
         exact selected)
       ((show grid.lowerRight.box.xLower = coordinates.x by rewrite [same]; rfl).symm ▸ vertical)
       ((show grid.lowerRight.box.xUpper = current.box.xUpper by rewrite [same]; rfl).symm ▸
@@ -329,7 +328,7 @@ def fromReadings (input : FTA.Squarefree.Input p)
       (by
         have selected := Raw.Selection.Replay.choose_eq grid lowerLeft upperLeft lowerRight
         unfold Raw.Selection.Replay.choose at selected
-        rewrite [if_neg first, if_neg second, if_neg third] at selected
+        rewrite [ite_eq_right first, ite_eq_right second, ite_eq_right third] at selected
         exact selected)
       ((show grid.upperRight.box.xLower = coordinates.x by rewrite [same]; rfl).symm ▸ vertical)
       ((show grid.upperRight.box.xUpper = current.box.xUpper by rewrite [same]; rfl).symm ▸
@@ -584,7 +583,7 @@ checks each intermediate state and can stop before this bound without computing
 an entire worst-case subdivision or a Newton extraction.
 -/
 @[expose] def depthBound (origin : WindingOneState p ambient) (epsilon : Fraction.Rational) : Nat :=
-  Purelib.Approximation.Rational.Contraction.geometricDepthBound origin.box.diagonalSq
+  Purelib.Data.Rat.Geometric.Depth.geometricDepthBound origin.box.diagonalSq
     (threshold origin epsilon)
 
 /-- The displayed finite fuel contracts the original diagonal below both stopping budgets. -/
@@ -597,7 +596,7 @@ theorem depthBound_sufficient (origin : WindingOneState p ambient) {epsilon : Fr
     Arithmetic.pow_le_pow_direct (by decide) (by decide) bound
   exact (Arithmetic.mul_le_mul_of_nonneg_right_direct powerBound
     origin.box.diagonalSq_nonneg).trans
-    (Purelib.Approximation.Rational.Contraction.geometricDepthBound_sufficient
+    (Purelib.Data.Rat.Geometric.Depth.geometricDepthBound_sufficient
       origin.box.diagonalSq_nonneg (threshold_pos origin positive))
 
 /-- Refine the original winding-one state by bounded early-stopping safe subdivision.

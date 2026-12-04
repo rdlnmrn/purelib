@@ -6,7 +6,6 @@ public import Purelib.Approximation.Gaussian.Affine.Integral
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
-import Purelib.Data.Gaussian.Cast.Real
 import Purelib.LinearAlgebra.Matrix.Inverse.Right
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 meta import Purelib.Elab.ConstructiveInjectivity

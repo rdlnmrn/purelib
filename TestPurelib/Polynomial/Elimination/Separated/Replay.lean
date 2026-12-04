@@ -1,7 +1,6 @@
 module
 
 import Purelib.Polynomial.Elimination.Separated.Replay
-import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Constants
 import Purelib.Geometry.Rational.Affine.Axis

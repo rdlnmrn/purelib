@@ -5,7 +5,6 @@ import Purelib.Data.List.BinaryPrefix.Decision.Basic
 import Purelib.Measure.Classified.Basic
 public import Purelib.Measure.Classified.Payload
 public import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.BinaryPrefix.Decision.Classification
 import Purelib.Measure.BinaryPrefix.Decision.Valuation
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic

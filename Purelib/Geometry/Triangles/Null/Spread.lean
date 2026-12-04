@@ -3,13 +3,11 @@ import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 import Purelib.Geometry.Trigonometry.QuadTriple.Null
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -29,7 +27,7 @@ is the statement that the coordinate-determinant square is nonnegative; no
 absolute value, square root, compactness, or extremum is introduced.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Triangles.Null.Spread
 

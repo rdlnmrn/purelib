@@ -1,6 +1,6 @@
 module
 public import Purelib.Integration.Cell.Numerical.Continuous
-public import Purelib.Computation.Query.Program
+public import Purelib.Computation.Query.Boundary
 import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -20,6 +20,8 @@ open Purelib.Approximation
 open Purelib.Computation.Query
 open Purelib.Data.Rat
 
+universe u v w x y
+
 /-- One original interval occurrence in the prepared partition. -/
 abbrev Entry {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) := {interval // interval ∈ prepared.partition.intervals}
@@ -27,8 +29,8 @@ abbrev Entry {source : Fraction.Rational → BoundProcess} {modulus : Rational.U
 /-- The original finite point-request construction over the prepared partition. -/
 @[expose] def computation {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) :
-    Program (Entry prepared) (NumericalPoint source) (List (Entry prepared × NumericalPoint source)) :=
-  Program.record prepared.partition.intervals.attach
+    Protocol (Entry prepared) (NumericalPoint source) (List (Entry prepared × NumericalPoint source)) :=
+  Protocol.queryList prepared.partition.intervals.attach
 
 /-- Run the original point process at an actual retained partition occurrence. -/
 @[expose] def originalReply {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
@@ -80,48 +82,17 @@ constructive_injectivity InvalidEntry
     (entry : Entry prepared) : CachedReply prepared cached :=
   ⟨entry, ⟨(prepared.cachedStart cached entry).val, rfl⟩⟩
 
-/-- Reuse a sufficient point or display the actual numerical request for one original occurrence. -/
-@[expose] def cachedPoint {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
-    (prepared : Preparation modulus) (cached : List (NumericalPoint source)) (entry : Entry prepared) :
-    Program (Entry prepared) (CachedReply prepared cached)
-      (Except (InvalidEntry prepared) (CachedPoint prepared cached entry)) :=
-  match NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest with
-  | some _ => .pure (.ok ⟨(prepared.cachedStart cached entry).val, rfl⟩)
-  | none => .request entry fun reply =>
-      if same : reply.entry = entry then .pure (.ok (same ▸ reply.point))
-      else .pure (.error ⟨entry, reply.entry, same⟩)
+/-- Check that a returned cached point belongs to the actual requested occurrence.
 
-/-- Original-source execution returns the exact point state used by the prepared numerical frontier. -/
-theorem cachedPoint_original {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
-    (prepared : Preparation modulus) (cached : List (NumericalPoint source)) (entry : Entry prepared) :
-    ((cachedPoint prepared cached entry).protocol.run (originalCachedReply prepared cached)).value =
-      .ok ⟨(prepared.cachedStart cached entry).val, rfl⟩ := by
-  unfold cachedPoint
-  cases found : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest with
-  | some retained => rfl
-  | none =>
-      change (((if same : (originalCachedReply prepared cached entry).entry = entry then
-        (Program.pure (.ok (same ▸ (originalCachedReply prepared cached entry).point)) :
-          Program (Entry prepared) (CachedReply prepared cached)
-            (Except (InvalidEntry prepared) (CachedPoint prepared cached entry)))
-        else Program.pure (.error ⟨entry, (originalCachedReply prepared cached entry).entry, same⟩)).protocol).run
-          (originalCachedReply prepared cached)).value = _
-      have same : (originalCachedReply prepared cached entry).entry = entry := rfl
-      rewrite [dif_pos same]
-      rfl
-
-/-- A sufficient point observation produces no displayed numerical request. -/
-theorem cachedPoint_hit_trace {source : Fraction.Rational → BoundProcess}
+Success retains the same returned point and its selected-state certificate.
+Failure identifies the original requested and reported occurrences.
+-/
+@[expose] def checkCachedReply {source : Fraction.Rational → BoundProcess}
     {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
-    (cached : List (NumericalPoint source))
-    (entry : Entry prepared) (retained : {point : NumericalPoint source // point.point = entry.val.start ∧
-      point.reading.width < prepared.pointRequest.tolerance})
-    (found : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = some retained)
-    (oracle : Entry prepared → CachedReply prepared cached) :
-    ((cachedPoint prepared cached entry).protocol.run oracle).trace = [] := by
-  unfold cachedPoint
-  rewrite [found]
-  rfl
+    (cached : List (NumericalPoint source)) (entry : Entry prepared) (reply : CachedReply prepared cached) :
+    Except (InvalidEntry prepared) (CachedPoint prepared cached entry) :=
+  if same : reply.entry = entry then .ok (same ▸ reply.point)
+  else .error ⟨entry, reply.entry, same⟩
 
 /-- A requested numerical point carries its actual returned state and saved predecessor in the reply. -/
 theorem cachedPoint_reply {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
@@ -129,49 +100,6 @@ theorem cachedPoint_reply {source : Fraction.Rational → BoundProcess} {modulus
     (reply : CachedReply prepared cached) (same : reply.entry = entry) :
     (same ▸ reply.point).val = (prepared.cachedStart cached entry).val :=
   (same ▸ reply.point).property
-
-/-- A numerical miss with the wrong returned occurrence reports that exact finite obstruction. -/
-theorem cachedPoint_invalid {source : Fraction.Rational → BoundProcess}
-    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
-    (cached : List (NumericalPoint source)) (entry : Entry prepared)
-    (missing : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = none)
-    (oracle : Entry prepared → CachedReply prepared cached) (different : (oracle entry).entry ≠ entry) :
-    ((cachedPoint prepared cached entry).protocol.run oracle).value =
-      .error ⟨entry, (oracle entry).entry, different⟩ := by
-  unfold cachedPoint
-  rw [missing]
-  change (((if same : (oracle entry).entry = entry then
-    (Program.pure (.ok (same ▸ (oracle entry).point)) :
-      Program (Entry prepared) (CachedReply prepared cached)
-        (Except (InvalidEntry prepared) (CachedPoint prepared cached entry)))
-    else Program.pure (.error ⟨entry, (oracle entry).entry, same⟩)).protocol).run oracle).value = _
-  rw [dif_neg different]
-  rfl
-
-/-- A numerical cache miss makes exactly one displayed point request, even for an invalid reply. -/
-theorem cachedPoint_miss_trace {source : Fraction.Rational → BoundProcess}
-    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
-    (cached : List (NumericalPoint source)) (entry : Entry prepared)
-    (missing : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = none)
-    (oracle : Entry prepared → CachedReply prepared cached) :
-    ((cachedPoint prepared cached entry).protocol.run oracle).trace = [⟨entry, oracle entry⟩] := by
-  unfold cachedPoint
-  rw [missing]
-  by_cases same : (oracle entry).entry = entry
-  · change ⟨entry, oracle entry⟩ :: ((if same : (oracle entry).entry = entry then
-      (Program.pure (.ok (same ▸ (oracle entry).point)) :
-        Program (Entry prepared) (CachedReply prepared cached)
-          (Except (InvalidEntry prepared) (CachedPoint prepared cached entry)))
-      else Program.pure (.error ⟨entry, (oracle entry).entry, same⟩)).protocol.run oracle).trace = _
-    rewrite [dif_pos same]
-    rfl
-  · change ⟨entry, oracle entry⟩ :: ((if same : (oracle entry).entry = entry then
-      (Program.pure (.ok (same ▸ (oracle entry).point)) :
-        Program (Entry prepared) (CachedReply prepared cached)
-          (Except (InvalidEntry prepared) (CachedPoint prepared cached entry)))
-      else Program.pure (.error ⟨entry, (oracle entry).entry, same⟩)).protocol.run oracle).trace = _
-    rewrite [dif_neg same]
-    rfl
 
 /-- The exact ordered numerical cells selected for displayed original partition occurrences. -/
 abbrev CachedCells {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
@@ -193,69 +121,80 @@ abbrev CachedCells {source : Fraction.Rational → BoundProcess} {modulus : Rati
     rfl
   exact ⟨cell :: tail.val, congrArg₂ List.cons same tail.property⟩
 
-/-- Construct numerical cells from the actual selected states and ordered source replies. -/
-@[expose] def certifiedCells {source : Fraction.Rational → BoundProcess}
-    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
-    (cached : List (NumericalPoint source)) :
-    (entries : List (Entry prepared)) → Program (Entry prepared) (CachedReply prepared cached)
-      (Except (InvalidEntry prepared) (CachedCells prepared cached entries))
-  | [] => .pure (.ok ⟨[], rfl⟩)
-  | entry :: remaining =>
-      (cachedPoint prepared cached entry).bind fun result =>
-        match result with
-        | .error invalid => .pure (.error invalid)
-        | .ok point => (certifiedCells prepared cached remaining).map
-            (fun after => after.map (prependCell prepared cached entry remaining point))
+/-- Assemble the finite cell list through the supplied checked point operation.
 
-/-- Original numerical execution returns the selected point cells with their construction certificate. -/
-theorem certifiedCells_original {source : Fraction.Rational → BoundProcess}
-    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
-    (cached : List (NumericalPoint source)) :
+The list fixes the complete traversal. Both direct and recorded execution use
+this same branch logic and consume the actual returned points and tails. -/
+@[expose] def cellsWithPoint {M : Type → Type u} [Monad M] {Error : Type}
+    {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
+    (prepared : Preparation modulus) (cached : List (NumericalPoint source))
+    (point : (entry : Entry prepared) → M (Except Error (CachedPoint prepared cached entry))) :
+    (entries : List (Entry prepared)) → M (Except Error (CachedCells prepared cached entries))
+  | [] => pure (.ok ⟨[], rfl⟩)
+  | entry :: remaining => do
+      let result ← point entry
+      match result with
+      | .error invalid => pure (.error invalid)
+      | .ok selected =>
+          (fun after => after.map (prependCell prepared cached entry remaining selected)) <$>
+            cellsWithPoint prepared cached point remaining
+
+/-- Point-execution agreement preserves the complete finite cell execution and inner trace. -/
+theorem cellsWithPoint_run {OuterQuestion : Type v} {OuterReply : Type w}
+    {InnerQuestion : Type x} {InnerReply : Type y} {Transport : Type u} {Error : Type}
+    {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
+    (prepared : Preparation modulus) (cached : List (NumericalPoint source))
+    (recorded : (entry : Entry prepared) → CheckedRecording OuterQuestion OuterReply InnerQuestion InnerReply
+      Transport (Except Error (CachedPoint prepared cached entry)))
+    (direct : (entry : Entry prepared) → Protocol InnerQuestion InnerReply
+      (Except Error (CachedPoint prepared cached entry)))
+    (outer : OuterQuestion → OuterReply) (inner : InnerQuestion → InnerReply)
+    (agrees : ∀ entry, ((recorded entry).run outer).value = .ok ((direct entry).run inner)) :
+    ∀ entries, ((cellsWithPoint prepared cached recorded entries).run outer).value =
+      .ok ((cellsWithPoint prepared cached direct entries).run inner)
+  | [] => rfl
+  | entry :: remaining => by
+      change ((CheckedRecording.bind (recorded entry) (fun result => match result with
+        | .error invalid => CheckedRecording.pure (.error invalid)
+        | .ok selected => CheckedRecording.map
+            (fun (after : Except Error (CachedCells prepared cached remaining)) =>
+              after.map (prependCell prepared cached entry remaining selected))
+            (cellsWithPoint prepared cached recorded remaining))).run outer).value =
+        .ok (((direct entry).bind fun result => match result with
+          | .error invalid => .pure (.error invalid)
+          | .ok selected => (cellsWithPoint prepared cached direct remaining).map fun after =>
+              after.map (prependCell prepared cached entry remaining selected)).run inner)
+      apply CheckedRecording.bind_run_agreement _ _ _ _ outer inner (agrees entry)
+      cases ((direct entry).run inner).value with
+      | error invalid => rfl
+      | ok selected =>
+          exact CheckedRecording.map_run_agreement _ _ _ outer inner
+            (cellsWithPoint_run prepared cached recorded direct outer inner agrees remaining)
+
+/-- Original supplied point states return every selected cell in its original occurrence order. -/
+theorem cellsWithPoint_original {InnerQuestion : Type*} {InnerReply : Type*} {Error : Type}
+    {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
+    (prepared : Preparation modulus) (cached : List (NumericalPoint source))
+    (point : (entry : Entry prepared) → Protocol InnerQuestion InnerReply
+      (Except Error (CachedPoint prepared cached entry)))
+    (oracle : InnerQuestion → InnerReply)
+    (agrees : ∀ entry, ((point entry).run oracle).value =
+      .ok ⟨(prepared.cachedStart cached entry).val, rfl⟩) :
     ∀ entries : List (Entry prepared),
-      ((certifiedCells prepared cached entries).protocol.run (originalCachedReply prepared cached)).value =
+      ((cellsWithPoint prepared cached point entries).run oracle).value =
         .ok ⟨entries.map (NumericalFrontier.selectedRangeCell source prepared.partition prepared.pointRequest
           (readingRange prepared.variation prepared.variationPositive.le) (prepared.cachedStart cached)), rfl⟩
   | [] => rfl
   | entry :: remaining => by
-      change (((cachedPoint prepared cached entry).bind fun result =>
-        match result with
+      change (((point entry).bind fun result => match result with
         | .error invalid => .pure (.error invalid)
-        | .ok point => (certifiedCells prepared cached remaining).map
-            (fun after => after.map (prependCell prepared cached entry remaining point))).protocol.run
-          (originalCachedReply prepared cached)).value = _
-      rw [Program.bind_execution, Protocol.bind_run_value, cachedPoint_original]
-      rw [Program.map_execution, Protocol.map_run_value, certifiedCells_original prepared cached remaining]
+        | .ok selected => (cellsWithPoint prepared cached point remaining).map fun after =>
+            after.map (prependCell prepared cached entry remaining selected)).run oracle).value = _
+      rw [Protocol.bind_run_value, agrees]
+      rw [Protocol.map_run_value, cellsWithPoint_original prepared cached point oracle agrees remaining]
       apply congrArg Except.ok
       apply Subtype.ext
       rfl
-
-/-- A wrong first numerical reply stops before any later point request. -/
-theorem certifiedCells_invalid_first {source : Fraction.Rational → BoundProcess}
-    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
-    (cached : List (NumericalPoint source)) (entry : Entry prepared) (remaining : List (Entry prepared))
-    (missing : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = none)
-    (oracle : Entry prepared → CachedReply prepared cached) (different : (oracle entry).entry ≠ entry) :
-    ((certifiedCells prepared cached (entry :: remaining)).protocol.run oracle).value =
-        .error ⟨entry, (oracle entry).entry, different⟩ ∧
-      ((certifiedCells prepared cached (entry :: remaining)).protocol.run oracle).trace = [⟨entry, oracle entry⟩] := by
-  constructor
-  · change (((cachedPoint prepared cached entry).bind fun result =>
-      match result with
-      | .error invalid => .pure (.error invalid)
-      | .ok point => (certifiedCells prepared cached remaining).map
-          (fun after => after.map (prependCell prepared cached entry remaining point))).protocol.run oracle).value = _
-    rw [Program.bind_execution, Protocol.bind_run_value,
-      cachedPoint_invalid prepared cached entry missing oracle different]
-    rfl
-  · change (((cachedPoint prepared cached entry).bind fun result =>
-      match result with
-      | .error invalid => .pure (.error invalid)
-      | .ok point => (certifiedCells prepared cached remaining).map
-          (fun after => after.map (prependCell prepared cached entry remaining point))).protocol.run oracle).trace = _
-    rw [Program.bind_execution, Protocol.bind_run_trace,
-      cachedPoint_invalid prepared cached entry missing oracle different,
-      cachedPoint_miss_trace prepared cached entry missing oracle]
-    rfl
 
 /-- Assemble the complete cache-aware numerical result from the returned cells without another point request. -/
 @[expose] def resultFromCells {source : Fraction.Rational → BoundProcess}
@@ -296,58 +235,163 @@ abbrev CertifiedResult {source : Fraction.Rational → BoundProcess} (modulus : 
     (cached : List (NumericalPoint source)) (request : AccuracyRequest) :=
   {result : CachedResult modulus // result = CachedResult.build modulus cached request}
 
+/-- Reuse a sufficient point or display the actual numerical request for one original occurrence. -/
+@[expose] def cachedPointProtocol {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source}
+    (prepared : Preparation modulus) (cached : List (NumericalPoint source)) (entry : Entry prepared) :
+    Protocol (Entry prepared) (CachedReply prepared cached)
+      (Except (InvalidEntry prepared) (CachedPoint prepared cached entry)) :=
+  match NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest with
+  | some _ => .pure (.ok ⟨(prepared.cachedStart cached entry).val, rfl⟩)
+  | none => (Protocol.query entry).bind fun reply => .pure (checkCachedReply prepared cached entry reply)
+
+/-- Original-source execution returns the exact point state used by the prepared numerical frontier. -/
+theorem cachedPointProtocol_original {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source}
+    (prepared : Preparation modulus) (cached : List (NumericalPoint source)) (entry : Entry prepared) :
+    ((cachedPointProtocol prepared cached entry).run (originalCachedReply prepared cached)).value =
+      .ok ⟨(prepared.cachedStart cached entry).val, rfl⟩ := by
+  unfold cachedPointProtocol
+  cases found : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest with
+  | some retained => rfl
+  | none =>
+      change checkCachedReply prepared cached entry (originalCachedReply prepared cached entry) = _
+      unfold checkCachedReply
+      have same : (originalCachedReply prepared cached entry).entry = entry := rfl
+      rw [dite_eq_left same]
+      rfl
+
+/-- A sufficient point observation produces no displayed numerical request. -/
+theorem cachedPointProtocol_hit_trace {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
+    (cached : List (NumericalPoint source))
+    (entry : Entry prepared) (retained : {point : NumericalPoint source // point.point = entry.val.start ∧
+      point.reading.width < prepared.pointRequest.tolerance})
+    (found : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = some retained)
+    (oracle : Entry prepared → CachedReply prepared cached) :
+    ((cachedPointProtocol prepared cached entry).run oracle).trace = [] := by
+  unfold cachedPointProtocol
+  rewrite [found]
+  rfl
+
+/-- A numerical miss with the wrong returned occurrence reports that exact finite obstruction. -/
+theorem cachedPointProtocol_invalid {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
+    (cached : List (NumericalPoint source)) (entry : Entry prepared)
+    (missing : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = none)
+    (oracle : Entry prepared → CachedReply prepared cached) (different : (oracle entry).entry ≠ entry) :
+    ((cachedPointProtocol prepared cached entry).run oracle).value =
+      .error ⟨entry, (oracle entry).entry, different⟩ := by
+  unfold cachedPointProtocol
+  rw [missing]
+  change checkCachedReply prepared cached entry (oracle entry) = _
+  unfold checkCachedReply
+  rw [dite_eq_right different]
+
+/-- A numerical cache miss makes exactly one displayed point request, even for an invalid reply. -/
+theorem cachedPointProtocol_miss_trace {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
+    (cached : List (NumericalPoint source)) (entry : Entry prepared)
+    (missing : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = none)
+    (oracle : Entry prepared → CachedReply prepared cached) :
+    ((cachedPointProtocol prepared cached entry).run oracle).trace = [⟨entry, oracle entry⟩] := by
+  unfold cachedPointProtocol
+  rw [missing]
+  rfl
+
+/-- Construct numerical cells from the actual selected states and ordered source replies. -/
+@[expose] def certifiedCellsProtocol {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
+    (cached : List (NumericalPoint source)) :
+    (entries : List (Entry prepared)) → Protocol (Entry prepared) (CachedReply prepared cached)
+      (Except (InvalidEntry prepared) (CachedCells prepared cached entries)) :=
+  cellsWithPoint prepared cached (cachedPointProtocol prepared cached)
+
+/-- Original numerical execution returns the selected point cells with their construction certificate. -/
+theorem certifiedCellsProtocol_original {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
+    (cached : List (NumericalPoint source)) (entries : List (Entry prepared)) :
+      ((certifiedCellsProtocol prepared cached entries).run (originalCachedReply prepared cached)).value =
+        .ok ⟨entries.map (NumericalFrontier.selectedRangeCell source prepared.partition prepared.pointRequest
+          (readingRange prepared.variation prepared.variationPositive.le) (prepared.cachedStart cached)), rfl⟩ :=
+  cellsWithPoint_original prepared cached (cachedPointProtocol prepared cached)
+    (originalCachedReply prepared cached) (cachedPointProtocol_original prepared cached) entries
+
+/-- A wrong first numerical reply stops before any later point request. -/
+theorem certifiedCellsProtocol_invalid_first {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
+    (cached : List (NumericalPoint source)) (entry : Entry prepared) (remaining : List (Entry prepared))
+    (missing : NumericalPoint.findSufficient cached entry.val.start prepared.pointRequest = none)
+    (oracle : Entry prepared → CachedReply prepared cached) (different : (oracle entry).entry ≠ entry) :
+    ((certifiedCellsProtocol prepared cached (entry :: remaining)).run oracle).value =
+        .error ⟨entry, (oracle entry).entry, different⟩ ∧
+      ((certifiedCellsProtocol prepared cached (entry :: remaining)).run oracle).trace = [⟨entry, oracle entry⟩] := by
+  constructor
+  · unfold certifiedCellsProtocol
+    simp only [cellsWithPoint]
+    change ((Protocol.bind (cachedPointProtocol prepared cached entry) _).run oracle).value = _
+    rw [Protocol.bind_run_value, cachedPointProtocol_invalid prepared cached entry missing oracle different]
+    rfl
+  · unfold certifiedCellsProtocol
+    simp only [cellsWithPoint]
+    change ((Protocol.bind (cachedPointProtocol prepared cached entry) _).run oracle).trace = _
+    rw [Protocol.bind_run_trace, cachedPointProtocol_invalid prepared cached entry missing oracle different,
+      cachedPointProtocol_miss_trace prepared cached entry missing oracle]
+    rfl
+
 /-- Construct the original certified numerical result from one retained preparation and its returned cells. -/
-@[expose] def certifiedResultPrepared {source : Fraction.Rational → BoundProcess}
+@[expose] def certifiedResultProtocolPrepared {source : Fraction.Rational → BoundProcess}
     (modulus : Rational.Uniform.Numerical source) (cached : List (NumericalPoint source)) (request : AccuracyRequest)
     (prepared : Preparation modulus) (same : prepared = Preparation.prepare modulus request) :
-    Program (Entry prepared) (CachedReply prepared cached) (Except (InvalidEntry prepared)
+    Protocol (Entry prepared) (CachedReply prepared cached) (Except (InvalidEntry prepared)
       (CertifiedResult modulus cached request)) :=
-  (certifiedCells prepared cached prepared.partition.intervals.attach).map fun returned =>
+  (certifiedCellsProtocol prepared cached prepared.partition.intervals.attach).map fun returned =>
     returned.map fun cells => ⟨resultFromCells prepared cached cells, by
       cases same
       exact resultFromCells_eq modulus cached request cells⟩
 
 /-- Build the complete original numerical result from returned certified point cells. -/
-@[expose] def certifiedResultComputation {source : Fraction.Rational → BoundProcess}
+@[expose] def certifiedResultProtocolComputation {source : Fraction.Rational → BoundProcess}
     (modulus : Rational.Uniform.Numerical source) (cached : List (NumericalPoint source)) (request : AccuracyRequest) :
     let prepared := Preparation.prepare modulus request
-    Program (Entry prepared) (CachedReply prepared cached) (Except (InvalidEntry prepared)
+    Protocol (Entry prepared) (CachedReply prepared cached) (Except (InvalidEntry prepared)
       (CertifiedResult modulus cached request)) :=
-  certifiedResultPrepared modulus cached request (Preparation.prepare modulus request) rfl
+  certifiedResultProtocolPrepared modulus cached request (Preparation.prepare modulus request) rfl
 
 /-- The certified numerical program returns the actual original cache-aware producer result. -/
-theorem certifiedResult_original {source : Fraction.Rational → BoundProcess}
+theorem certifiedResultProtocol_original {source : Fraction.Rational → BoundProcess}
     (modulus : Rational.Uniform.Numerical source) (cached : List (NumericalPoint source)) (request : AccuracyRequest) :
     let prepared := Preparation.prepare modulus request
-    ((certifiedResultComputation modulus cached request).protocol.run (originalCachedReply prepared cached)).value =
+    ((certifiedResultProtocolComputation modulus cached request).run (originalCachedReply prepared cached)).value =
       .ok ⟨CachedResult.build modulus cached request, rfl⟩ := by
   let prepared := Preparation.prepare modulus request
-  change ((certifiedResultComputation modulus cached request).protocol.run
+  change ((certifiedResultProtocolComputation modulus cached request).run
     (originalCachedReply prepared cached)).value = _
-  unfold certifiedResultComputation certifiedResultPrepared
-  rw [Program.map_execution, Protocol.map_run_value, certifiedCells_original]
+  unfold certifiedResultProtocolComputation certifiedResultProtocolPrepared
+  rw [Protocol.map_run_value, certifiedCellsProtocol_original]
   apply congrArg Except.ok
   apply Subtype.ext
   exact resultFromCells_eq modulus cached request _
 
 /-- Construct the original complete numerical result from its actual returned point observations. -/
-@[expose] def cachedResultComputation {source : Fraction.Rational → BoundProcess}
+@[expose] def cachedResultProtocol {source : Fraction.Rational → BoundProcess}
     {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
     (cached : List (NumericalPoint source)) :
-    Program (Entry prepared) (CachedReply prepared cached) (Except (InvalidEntry prepared) (CachedResult modulus)) :=
-  (certifiedCells prepared cached prepared.partition.intervals.attach).map
+    Protocol (Entry prepared) (CachedReply prepared cached) (Except (InvalidEntry prepared) (CachedResult modulus)) :=
+  (certifiedCellsProtocol prepared cached prepared.partition.intervals.attach).map
     (fun returned => returned.map (resultFromCells prepared cached))
 
 /-- Original numerical execution returns the complete actual cache-aware producer result. -/
-theorem cachedResult_original {source : Fraction.Rational → BoundProcess} (modulus : Rational.Uniform.Numerical source)
+theorem cachedResultProtocol_original {source : Fraction.Rational → BoundProcess}
+    (modulus : Rational.Uniform.Numerical source)
     (cached : List (NumericalPoint source)) (request : AccuracyRequest) :
     let prepared := Preparation.prepare modulus request
-    ((cachedResultComputation prepared cached).protocol.run (originalCachedReply prepared cached)).value =
+    ((cachedResultProtocol prepared cached).run (originalCachedReply prepared cached)).value =
       .ok (CachedResult.build modulus cached request) := by
   let prepared := Preparation.prepare modulus request
-  change ((cachedResultComputation prepared cached).protocol.run (originalCachedReply prepared cached)).value = _
-  unfold cachedResultComputation
-  rw [Program.map_execution, Protocol.map_run_value, certifiedCells_original]
+  change ((cachedResultProtocol prepared cached).run (originalCachedReply prepared cached)).value = _
+  unfold cachedResultProtocol
+  rw [Protocol.map_run_value, certifiedCellsProtocol_original]
   apply congrArg Except.ok
   refine CachedResult.ext _ _ ?_ ?_ ?_
   · rfl
@@ -357,34 +401,35 @@ theorem cachedResult_original {source : Fraction.Rational → BoundProcess} (mod
     · rfl
 
 /-- Exact replay returns the complete original cache-aware numerical result without point requests. -/
-theorem cachedResult_replay {source : Fraction.Rational → BoundProcess} (modulus : Rational.Uniform.Numerical source)
+theorem cachedResultProtocol_replay {source : Fraction.Rational → BoundProcess}
+    (modulus : Rational.Uniform.Numerical source)
     (cached : List (NumericalPoint source)) (request : AccuracyRequest) :
     let prepared := Preparation.prepare modulus request
-    let program := cachedResultComputation prepared cached
-    program.protocol.replayExact (program.protocol.run (originalCachedReply prepared cached)).trace =
+    let program := cachedResultProtocol prepared cached
+    program.replayExact (program.run (originalCachedReply prepared cached)).trace =
       .ok (.ok (CachedResult.build modulus cached request)) := by
   let prepared := Preparation.prepare modulus request
-  let program := cachedResultComputation prepared cached
-  change program.protocol.replayExact (program.protocol.run (originalCachedReply prepared cached)).trace = _
-  rw [program.protocol.replayExact_run, cachedResult_original]
+  let program := cachedResultProtocol prepared cached
+  change program.replayExact (program.run (originalCachedReply prepared cached)).trace = _
+  rw [program.replayExact_run, cachedResultProtocol_original]
 
 /-- Replies outside the displayed numerical requests preserve the complete returned result and ordered trace. -/
-theorem cachedResult_payload_erasure {source : Fraction.Rational → BoundProcess}
+theorem cachedResultProtocol_payload_erasure {source : Fraction.Rational → BoundProcess}
     {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus)
     (cached : List (NumericalPoint source))
     {Payload : Type} (payload : Payload) (outside : Payload → Entry prepared → CachedReply prepared cached) :
-    let program := cachedResultComputation prepared cached
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run (originalCachedReply prepared cached)).trace
-      (outside payload)) = program.protocol.run (originalCachedReply prepared cached) :=
-  (cachedResultComputation prepared cached).protocol.annotation_erasure (originalCachedReply prepared cached)
+    let program := cachedResultProtocol prepared cached
+    program.run (Boundary.Trace.overlay (program.run (originalCachedReply prepared cached)).trace
+      (outside payload)) = program.run (originalCachedReply prepared cached) :=
+  (cachedResultProtocol prepared cached).annotation_erasure (originalCachedReply prepared cached)
     payload outside
 
 /-- The complete original trace is exactly the ordered prepared intervals paired with their original point replies. -/
 theorem original_trace {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) :
-    ((computation prepared).protocol.run (originalReply prepared)).trace =
+    ((computation prepared).run (originalReply prepared)).trace =
       prepared.partition.intervals.attach.map (fun entry => ⟨entry, originalReply prepared entry⟩) :=
-  Program.record_trace (originalReply prepared) prepared.partition.intervals.attach
+  Protocol.queryList_run_trace (originalReply prepared) prepared.partition.intervals.attach
 
 /-- Original-source execution rebuilds exactly the cells used by the original numerical frontier.
 
@@ -393,29 +438,29 @@ Each returned point is reused directly in the cell list, preserving its
 original state, reading, range and order. -/
 theorem original_cells {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) :
-    (((computation prepared).protocol.run (originalReply prepared)).value.map (cachedCell prepared)) =
+    (((computation prepared).run (originalReply prepared)).value.map (cachedCell prepared)) =
       prepared.frontier.cells := by
   unfold computation
-  rw [Program.record_value]
+  rw [Protocol.queryList_run_value]
   rw [Purelib.Data.List.Map.map_map]
   rfl
 
 /-- Exact replay of the recorded original point requests returns the same retained replies. -/
 theorem recorded_replay {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) :
-    (computation prepared).protocol.replayExact
-        ((computation prepared).protocol.run (originalReply prepared)).trace =
-      .ok ((computation prepared).protocol.run (originalReply prepared)).value :=
-  (computation prepared).protocol.replayExact_run (originalReply prepared)
+    (computation prepared).replayExact
+        ((computation prepared).run (originalReply prepared)).trace =
+      .ok ((computation prepared).run (originalReply prepared)).value :=
+  (computation prepared).replayExact_run (originalReply prepared)
 
 /-- Rebuilding from the exact replay recovers the original complete cell list without source calls. -/
 theorem replay_cells {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) :
-    ((computation prepared).protocol.replayExact
-      ((computation prepared).protocol.run (originalReply prepared)).trace).map (List.map (cachedCell prepared)) =
+    ((computation prepared).replayExact
+      ((computation prepared).run (originalReply prepared)).trace).map (List.map (cachedCell prepared)) =
         .ok prepared.frontier.cells := by
   rw [recorded_replay]
-  change Except.ok (((computation prepared).protocol.run (originalReply prepared)).value.map
+  change Except.ok (((computation prepared).run (originalReply prepared)).value.map
     (cachedCell prepared)) = Except.ok prepared.frontier.cells
   rw [original_cells]
 
@@ -423,10 +468,10 @@ theorem replay_cells {source : Fraction.Rational → BoundProcess} {modulus : Ra
 theorem payload_erasure {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) {Payload : Type} (payload : Payload)
     (outside : Payload → Entry prepared → NumericalPoint source) :
-    (computation prepared).protocol.run (Boundary.Trace.overlay
-      ((computation prepared).protocol.run (originalReply prepared)).trace (outside payload)) =
-        (computation prepared).protocol.run (originalReply prepared) :=
-  (computation prepared).protocol.annotation_erasure (originalReply prepared) payload outside
+    (computation prepared).run (Boundary.Trace.overlay
+      ((computation prepared).run (originalReply prepared)).trace (outside payload)) =
+        (computation prepared).run (originalReply prepared) :=
+  (computation prepared).annotation_erasure (originalReply prepared) payload outside
 
 end Purelib.Integration.NumericalFrontier.Continuous.Observation
 

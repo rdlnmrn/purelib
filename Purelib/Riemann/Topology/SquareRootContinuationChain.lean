@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Owner.Local.Track
 import Purelib.RootIsolation.Power.Isolation
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.RootContinuation.CoherentRoot
@@ -11,7 +10,7 @@ import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Sheets.Basic
 import Purelib.Data.Gaussian.Basic
@@ -54,11 +53,11 @@ import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.RootIsolation.State.Raw
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Newton.Extraction.Majorized.Basic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -495,7 +494,7 @@ theorem prepare_diagonal_lt {parameter : Gaussian}
   let index := preparationIndex owner target positive
   calc
     (prepare owner target positive).track.initial.box.diagonalSq <=
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (CoherentRoot.scale owner.track) index :=
       CoherentRoot.state_diagonal_le owner.track index
     _ < target := approximation.refineIndex_accurate 1 target positive

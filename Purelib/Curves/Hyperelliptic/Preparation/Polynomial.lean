@@ -8,7 +8,6 @@ public import Purelib.Curves.Hyperelliptic.Topology.Profile
 import Init.Data.Nat.Basic
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Topology.BranchedCover
 import Purelib.Tactic.QuotientFreeOmega

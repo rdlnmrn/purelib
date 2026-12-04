@@ -25,7 +25,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -118,7 +117,7 @@ theorem atPoint_coordinate (readings : SharedPrimitiveValues anchors offsets sur
     (vertex : Fin surface.mesh.vertices.length) : atPoint readings
       (surface.mesh.coordinate vertex) = readings.values vertex := by
   have member : surface.mesh.coordinate vertex ∈ surface.mesh.vertices := List.getElem_mem _
-  rw [atPoint, dif_pos member]
+  rw [atPoint, dite_eq_left member]
   exact readings.coordinate_consistent _ vertex (Topology.Mesh.CoordinateTriangulation.lookupVertex _ _ _).coordinate_eq
 
 open Purelib.Geometry.Rectangle.Partition in

@@ -12,7 +12,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RouteChartContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteWords
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -20,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeWalks
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -127,12 +125,12 @@ theorem edgeValuation_reverse (mesh : Meshes.GridLiftedMesh.LiftedMesh vertices 
         else if edge.finish.val < edge.start.val then -forwardValue mesh values edge.reverse else 0)
   by_cases forward : edge.start.val < edge.finish.val
   · have backward : ¬ edge.finish.val < edge.start.val := Nat.lt_asymm forward
-    rewrite [if_neg backward, if_pos forward, if_pos forward]
+    rewrite [ite_eq_right backward, ite_eq_left forward, ite_eq_left forward]
     exact Eq.refl _
   · by_cases backward : edge.finish.val < edge.start.val
-    · rewrite [if_pos backward, if_neg forward, if_pos backward]
+    · rewrite [ite_eq_left backward, ite_eq_right forward, ite_eq_left backward]
       ring1
-    · rewrite [if_neg backward, if_neg forward, if_neg forward, if_neg backward]
+    · rewrite [ite_eq_right backward, ite_eq_right forward, ite_eq_right forward, ite_eq_right backward]
       ring1
 
 /-- The canonically oriented route reads the retained edge valuation.
@@ -155,7 +153,7 @@ theorem orderedRoute_value (mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edg
   by_cases forward : edge.start.val < edge.finish.val
   · have selected : decide (edge.start.val < edge.finish.val) = true := decide_eq_true forward
     unfold orderedRoute Fragment.RouteWords.directedRoute edgeValuation forwardValue
-    rewrite [selected, if_pos forward, dif_pos supported]
+    rewrite [selected, ite_eq_left forward, dite_eq_left supported]
     exact Eq.refl _
   · have backward : edge.finish.val < edge.start.val := by omega
     have selected : decide (edge.start.val < edge.finish.val) = false := decide_eq_false forward
@@ -163,13 +161,13 @@ theorem orderedRoute_value (mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edg
         edge.reverse.reverse ∈ Topology.Polygon.Stokes.triangleEdgeOccurrences mesh.triangulation.faces := by
       exact supported.symm
     unfold orderedRoute Fragment.RouteWords.directedRoute edgeValuation
-    rewrite [selected, if_neg forward, if_pos backward]
+    rewrite [selected, ite_eq_right forward, ite_eq_left backward]
     change (Fragment.RouteWords.reverseRoute
       (MeshPathWalks.EdgeRoute.build mesh edge.reverse
         reversed)).sourceEdge.increment values = _
     rewrite [reverseRoute_increment]
     unfold forwardValue
-    rewrite [dif_pos reversed]
+    rewrite [dite_eq_left reversed]
     exact Eq.refl _
 
 end

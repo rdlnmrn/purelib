@@ -9,7 +9,6 @@ public import Purelib.Geometry.Rational.Box.Subdivision
 public import Purelib.Geometry.Rational.Box.Enclosure
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction

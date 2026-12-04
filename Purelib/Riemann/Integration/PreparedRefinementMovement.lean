@@ -4,7 +4,7 @@ import Purelib.Data.List.Map
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 public import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -16,7 +16,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 
-import Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
 public import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
 import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
@@ -58,7 +57,7 @@ open Purelib.Data.Rat in
 private abbrev Coordinate := Fraction.Rational
 open Purelib.Riemann.RootContinuation.PreparedRootSafeAccuracy (RootSafeAccuracy)
 open Purelib.Riemann.Topology.PreparedRootSafeCycleStates.PreparedRefinementRootEndpoints (RootClosedState)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
@@ -138,7 +137,7 @@ open Purelib.Riemann.Paths in
 /-- The retained child movement sum, scaled by its dyadic count, is bounded by the original parent movement. -/
 theorem block_scaledMovementSum_le {parent : CenteredEdge curve source} (block : DirectParentBlock parent) :
     ((2 ^ block.depth : Nat) : Fraction.Rational) * movementSum block.children ≤ parent.edge.pointMovement := by
-  have sumBound := movementSum_le block.children (Geometric.Basic.quarterRadius parent.edge.pointMovement block.depth)
+  have sumBound := movementSum_le block.children (quarterRadius parent.edge.pointMovement block.depth)
     (by
     intro child member
     rw [pointMovement_eq_geometric parent]

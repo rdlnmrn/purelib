@@ -2,6 +2,7 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank.Clearance
 public import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
+public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid.States
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -145,10 +146,11 @@ The final bank is constructed only by the existing framedOfExtension worker.
 Its genuine BranchLocation calls remain explicit new work, one per original
 finite branch occurrence, after the new budget has been computed once.
 -/
-@[expose] def FramedRefinement (frame : AmbientFrame bank.grid) : Type _ :=
+@[expose] def FramedRefinement (frame : AmbientFrame bank.grid)
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) : Type _ :=
   (inner : {value : BranchCellBank curve branches higher // value = prepared.innerBank}) ×
   (extension : {value : FramedExtension inner.val.grid inner.val.retainedStates //
-    value = prepared.extension frame inner.val inner.property}) ×
+    value = (prepared.extension frame inner.val inner.property).addStateAxes additional}) ×
   (budget : {value : BranchBudget extension.val.grid // value = BranchBudget.ofGrid extension.val.grid}) ×
   {fine : FramedBranchCellBank curve branches higher //
     fine = inner.val.framedOfExtension extension.val budget.val}
@@ -158,18 +160,23 @@ finite branch occurrence, after the new budget has been computed once.
 The 385 states and grid are supplied caches. The related inner bank and
 extension perform record/list work, one new BranchBudget precedes the old
 framedOfExtension worker, and each original BranchLocation operation executes
-once. The original bank and its cut are never replaced or rebuilt.
+once. Optional state axes enter the same extension before locating the
+holes. The refinement keeps the original bank and cut as its inputs.
 -/
-def refineFramed (frame : AmbientFrame bank.grid) : prepared.FramedRefinement frame :=
+def refineFramed (frame : AmbientFrame bank.grid)
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) :
+    prepared.FramedRefinement frame additional :=
   let inner := prepared.innerBank
-  let extension := prepared.extension frame inner rfl
+  let extension := (prepared.extension frame inner rfl).addStateAxes additional
   let budget := BranchBudget.ofGrid extension.grid
   let fine := inner.framedOfExtension extension budget
   ⟨⟨inner, rfl⟩, ⟨extension, rfl⟩, ⟨budget, rfl⟩, ⟨fine, rfl⟩⟩
 
 namespace FramedRefinement
 
-variable {prepared} {frame : AmbientFrame bank.grid} (refined : prepared.FramedRefinement frame)
+variable {prepared} {frame : AmbientFrame bank.grid}
+  {additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve))}
+  (refined : prepared.FramedRefinement frame additional)
 
 /-- Read the same related inner bank with its exact original constructor factory. -/
 @[expose] def inner : BranchCellBank curve branches higher := refined.1.val
@@ -177,12 +184,29 @@ variable {prepared} {frame : AmbientFrame bank.grid} (refined : prepared.FramedR
 /-- Read the actual once-built framed bank on the same cached extended grid. -/
 @[expose] def fine : FramedBranchCellBank curve branches higher := refined.2.2.2.val
 
-/-- The actual framed bank uses exactly the original clearance preparation's extended grid. -/
-theorem grid_eq : refined.fine.grid = prepared.grid :=
+/-- The actual framed bank uses exactly the retained extension grid. -/
+theorem grid_eq_extension : refined.fine.grid = refined.2.1.val.grid :=
   (congrArg (fun value : FramedBranchCellBank curve branches higher => value.grid) refined.2.2.2.property).trans
-    ((BranchCellBank.framedOfExtension_grid refined.inner refined.2.1.val refined.2.2.1.val).trans
-      ((congrArg (fun value => value.grid) refined.2.1.property).trans
-        (prepared.extension_grid frame refined.inner refined.1.property)))
+    (BranchCellBank.framedOfExtension_grid refined.inner refined.2.1.val refined.2.2.1.val)
+
+/-- The original grid coordinates belong to the actual framed extension. -/
+theorem included : Extension.CoordinateInclusion bank.grid refined.fine.grid :=
+  Eq.mpr (congrArg (fun grid => Extension.CoordinateInclusion bank.grid grid) refined.grid_eq_extension)
+    (Eq.mp (congrArg (fun saved => Extension.CoordinateInclusion saved.grid refined.2.1.val.grid) refined.1.property)
+      refined.2.1.val.originalIncluded)
+
+/-- The additional state axes belong to the actual framed extension. -/
+theorem added_included : Extension.CoordinateInclusion (FromStates.ofStates additional) refined.fine.grid :=
+  Eq.mpr (congrArg (Extension.CoordinateInclusion (FromStates.ofStates additional)) refined.grid_eq_extension)
+    (Eq.mpr (congrArg (fun extension =>
+      Extension.CoordinateInclusion (FromStates.ofStates additional) extension.grid) refined.2.1.property)
+      ((prepared.extension frame refined.inner refined.1.property).addedStateAxes_included additional))
+
+/-- With no additional state axes, the actual framed bank uses the original clearance grid. -/
+theorem grid_eq (refined : prepared.FramedRefinement frame) : refined.fine.grid = prepared.grid :=
+  refined.grid_eq_extension.trans
+    ((congrArg (fun value => value.grid) refined.2.1.property).trans
+      (prepared.extension_grid frame refined.inner refined.1.property))
 
 /-- Each new hole refines the SAME original clearance reply state. -/
 theorem cell_refines (index : Data.Index branches) :

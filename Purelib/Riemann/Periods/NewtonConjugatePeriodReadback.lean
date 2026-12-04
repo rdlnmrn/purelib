@@ -18,7 +18,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalPeriodArea
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
 
 open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 

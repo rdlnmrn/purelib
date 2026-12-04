@@ -2,11 +2,12 @@ module
 import Purelib.System.IO
 import Purelib.Approximation.Gaussian.Geometric.Preparation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution.Dispatch
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Dispatch
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace TestPurelib.Approximation.Gaussian.Geometric.Preparation
 
 open Purelib.Approximation.Gaussian
@@ -74,7 +75,7 @@ private def coarse : GeometricApproximation where
   later_close := by
     intro earlier later _
     rewrite [Basic.sub_self, Norm.Basic.normSq_zero]
-    exact Purelib.Approximation.Rational.Geometric.Basic.quarterRadius_nonneg
+    exact quarterRadius_nonneg
       (by decide +kernel) earlier
   centerBound := 1
   centerBound_nonneg := by decide +kernel

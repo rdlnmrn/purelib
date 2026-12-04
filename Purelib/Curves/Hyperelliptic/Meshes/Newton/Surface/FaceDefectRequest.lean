@@ -14,22 +14,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainMatchedEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.SeamRibbons
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CornerBounds
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -38,7 +34,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainConjugateExterior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ReadingCaps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -60,7 +55,6 @@ import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
 import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

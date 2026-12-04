@@ -7,7 +7,6 @@ import Purelib.Approximation.Gaussian.Equivalence.Zero
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 

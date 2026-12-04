@@ -14,7 +14,6 @@ public import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Transport
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Gaussian.Basic

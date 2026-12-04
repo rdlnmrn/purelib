@@ -5,9 +5,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.Polynomial.Dense.Gaussian.Degree
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD

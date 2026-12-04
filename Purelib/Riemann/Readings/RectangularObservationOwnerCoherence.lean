@@ -10,7 +10,7 @@ import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 public import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Geometry.Rectangle.Partition.RectangularOverlapGeometry
 
-@[expose] public section
+public section
 
 /-! Matching proper rectangles have the same retained model owner. Their
 subdivided sides and corner values therefore agree exactly on one bank. -/

@@ -20,7 +20,6 @@ import Purelib.Riemann.RootContinuation.NewtonRequestedFullHoleAggregate
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedRemaining
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Riemann.Branches.NewtonRequestedCutComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid

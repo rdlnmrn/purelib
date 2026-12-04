@@ -15,7 +15,7 @@ import Purelib.Integration.Program.Rational.Basic
 public import Purelib.Integration.Program.Rational.Exact
 import Purelib.Polynomial.Ascending.Rational.Basic
 import Purelib.Polynomial.Ascending.Rational.Integral
-import Purelib.Integration.Program.Rational.Cached.Basic
+import Purelib.Integration.Program.Rational.Cached
 public import Purelib.Integration.Program.Rational.Approximation
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence.Name

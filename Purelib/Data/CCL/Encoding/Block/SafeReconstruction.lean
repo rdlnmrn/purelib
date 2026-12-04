@@ -16,13 +16,11 @@ import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 public import Purelib.Geometry.Projective.SectorBlock.Safe.Tail
 import Purelib.Geometry.Rational.Sector.Eight.Inversion
 import Purelib.Geometry.Rational.Sector.Eight.Safe
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.CCL.Encoding.Block.Semantics
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
@@ -132,19 +130,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Exact semantics of redundant progressive CCL blocks
-
-The arithmetic controller is allowed to select an overlapping safe sector
-outside the canonical half-open annulus table.  This file proves that doing
-so does not alter the represented point.  Local safety alone gives both the
-exact inverse chart and the strict lower norm needed by the following loop.
-
-The zero-residual case is kept projective.  It maps exactly to the completed
-block's `omega` tail and can therefore emit the productive unary padding of
-`TerminalPadding` without deciding equality.
--/
 
 namespace Purelib.Data.CCL.Encoding.Block.SafeReconstruction
 

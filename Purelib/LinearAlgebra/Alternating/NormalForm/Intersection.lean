@@ -9,7 +9,6 @@ import Purelib.LinearAlgebra.Bilinear.Integral
 import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.Unit
-import Mathlib.Algebra.Ring.Int.Defs
 public import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 
 section
@@ -89,7 +88,8 @@ theorem first_first (normal : NormalForm matrix raw)
   rw [firstWeights, firstWeights,
     Bilinear.Integral.pairing_neg_left, Bilinear.Integral.pairing_neg_right, neg_neg, normal.cycleRows_pairing,
     (Handle.UnitPairing.handlePairing_unit_handle raw normal.disjoint first firstMember (Unit.unitVector last.2)).2,
-    Unit.unitVector_apply, if_neg (Handle.Basic.handle_first_ne_last normal.disjoint first last firstMember lastMember),
+    Unit.unitVector_apply,
+      ite_eq_right (Handle.Basic.handle_first_ne_last normal.disjoint first last firstMember lastMember),
       neg_zero]
 
 /-- Two last handle weight vectors pair to zero. -/
@@ -99,7 +99,8 @@ theorem last_last (normal : NormalForm matrix raw)
       Purelib.LinearAlgebra.Alternating in by
   rw [lastWeights, lastWeights, normal.cycleRows_pairing,
     (Handle.UnitPairing.handlePairing_unit_handle raw normal.disjoint first firstMember (Unit.unitVector last.1)).1,
-    Unit.unitVector_apply, if_neg (Ne.symm (Handle.Basic.handle_first_ne_last normal.disjoint last first lastMember
+    Unit.unitVector_apply,
+      ite_eq_right (Ne.symm (Handle.Basic.handle_first_ne_last normal.disjoint last first lastMember
       firstMember))]
 
 /-- First and last handle weight vectors pair to the equality indicator of their retained handles. -/
@@ -112,8 +113,8 @@ theorem first_last (normal : NormalForm matrix raw)
     (Handle.UnitPairing.handlePairing_unit_handle raw normal.disjoint first firstMember (Unit.unitVector last.1)).2,
     neg_neg, Unit.unitVector_apply]
   by_cases same : first = last
-  · rw [if_pos same, if_pos (congrArg Prod.fst same)]
-  · rw [if_neg same, if_neg (fun equal =>
+  · rw [ite_eq_left same, ite_eq_left (congrArg Prod.fst same)]
+  · rw [ite_eq_right same, ite_eq_right (fun equal =>
       same ((Handle.Basic.handle_first_eq_first normal.disjoint first last firstMember lastMember).mp equal))]
 
 end Purelib.LinearAlgebra.Alternating.NormalForm

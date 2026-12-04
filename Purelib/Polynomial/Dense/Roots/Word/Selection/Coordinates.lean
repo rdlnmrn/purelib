@@ -4,7 +4,6 @@ public import Purelib.Polynomial.Dense.Roots.Word.Selection
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin
 import Purelib.Data.List.Filter
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -46,22 +45,22 @@ private theorem positionNat_lt (predicate : Tag → Bool) (word : List Tag) (ind
       rw [Filter.filter_cons] at bound
       cases accepted : predicate head with
       | false =>
-          rw [accepted, if_neg Bool.noConfusion] at bound
+          rw [accepted, ite_eq_right Bool.noConfusion] at bound
           change index < (tail.filter predicate).length at bound
           change (if predicate head then _ else _) < _
-          rw [accepted, if_neg Bool.noConfusion]
+          rw [accepted, ite_eq_right Bool.noConfusion]
           exact Nat.succ_lt_succ (previous index bound)
       | true =>
-          rw [accepted, if_pos rfl] at bound
+          rw [accepted, ite_eq_left rfl] at bound
           cases index with
           | zero =>
               change (if predicate head then _ else _) < _
-              rw [accepted, if_pos rfl]
+              rw [accepted, ite_eq_left rfl]
               exact Nat.zero_lt_succ _
           | succ index =>
               change index + 1 < (tail.filter predicate).length + 1 at bound
               change (if predicate head then _ else _) < _
-              rw [accepted, if_pos rfl]
+              rw [accepted, ite_eq_left rfl]
               exact Nat.succ_lt_succ (previous index (Nat.lt_of_succ_lt_succ bound))
 
 /-- The original position carries the same retained tag. -/
@@ -79,7 +78,7 @@ private theorem positionNat_tag (predicate : Tag → Bool) (word : List Tag) (in
           have tailBound : index < (tail.filter predicate).length := (congrArg List.length same) ▸ bound
           have position : positionNat predicate (head :: tail) index = positionNat predicate tail index + 1 := by
             change (if predicate head then _ else _) = _
-            rw [accepted, if_neg Bool.noConfusion]
+            rw [accepted, ite_eq_right Bool.noConfusion]
           simp only [position, same, -eq_self, -iff_self]
           exact previous index tailBound
       | true =>
@@ -88,7 +87,7 @@ private theorem positionNat_tag (predicate : Tag → Bool) (word : List Tag) (in
           | zero =>
               have position : positionNat predicate (head :: tail) 0 = 0 := by
                 change (if predicate head then _ else _) = _
-                rw [accepted, if_pos rfl]
+                rw [accepted, ite_eq_left rfl]
               simp only [position, same, -eq_self, -iff_self]
               rfl
           | succ index =>
@@ -100,7 +99,7 @@ private theorem positionNat_tag (predicate : Tag → Bool) (word : List Tag) (in
               have position : positionNat predicate (head :: tail) (index + 1) =
                   positionNat predicate tail index + 1 := by
                 change (if predicate head then _ else _) = _
-                rw [accepted, if_pos rfl]
+                rw [accepted, ite_eq_left rfl]
               simp only [position, same, -eq_self, -iff_self]
               exact previous index tailBound
 
@@ -129,8 +128,8 @@ private theorem positionNat_count [DecidableEq Tag] (predicate : Tag → Bool) (
             exact Bool.noConfusion (accepted.symm.trans ((congrArg predicate equal).trans tagAccepted))
           have position : positionNat predicate (head :: tail) index = positionNat predicate tail index + 1 := by
             change (if predicate head then _ else _) = _
-            rw [accepted, if_neg Bool.noConfusion]
-          rw [same, position, countBefore, if_neg other]
+            rw [accepted, ite_eq_right Bool.noConfusion]
+          rw [same, position, countBefore, ite_eq_right other]
           exact previous index tailBound
       | true =>
           have same := Filter.filter_cons_of_pos (predicate := predicate) (head := head) (tail := tail) accepted
@@ -138,7 +137,7 @@ private theorem positionNat_count [DecidableEq Tag] (predicate : Tag → Bool) (
           | zero =>
               have position : positionNat predicate (head :: tail) 0 = 0 := by
                 change (if predicate head then _ else _) = _
-                rw [accepted, if_pos rfl]
+                rw [accepted, ite_eq_left rfl]
               rw [same, position]
               rfl
           | succ index =>
@@ -149,7 +148,7 @@ private theorem positionNat_count [DecidableEq Tag] (predicate : Tag → Bool) (
               have position : positionNat predicate (head :: tail) (index + 1) =
                   positionNat predicate tail index + 1 := by
                 change (if predicate head then _ else _) = _
-                rw [accepted, if_pos rfl]
+                rw [accepted, ite_eq_left rfl]
               rw [same, position]
               change (if head = tag then countBefore tag tail (positionNat predicate tail index) + 1 else
                   countBefore tag tail (positionNat predicate tail index)) =
@@ -182,7 +181,7 @@ private theorem positionNat_complete (predicate : Tag → Bool) (word : List Tag
           · rcases previous index accepted with ⟨selected, bound, position⟩
             refine ⟨selected, (congrArg List.length same).symm ▸ bound, ?_⟩
             change (if predicate head then _ else _) = _
-            rw [chosen, if_neg Bool.noConfusion]
+            rw [chosen, ite_eq_right Bool.noConfusion]
             exact congrArg Nat.succ position
       | true =>
           have same := Filter.filter_cons_of_pos (predicate := predicate) (head := head) (tail := tail) chosen
@@ -190,11 +189,11 @@ private theorem positionNat_complete (predicate : Tag → Bool) (word : List Tag
           · intro _
             refine ⟨0, (congrArg List.length same).symm ▸ Nat.zero_lt_succ _, ?_⟩
             change (if predicate head then _ else _) = _
-            rw [chosen, if_pos rfl]
+            rw [chosen, ite_eq_left rfl]
           · rcases previous index accepted with ⟨selected, bound, position⟩
             refine ⟨selected + 1, (congrArg List.length same).symm ▸ Nat.succ_lt_succ bound, ?_⟩
             change (if predicate head then _ else _) = _
-            rw [chosen, if_pos rfl]
+            rw [chosen, ite_eq_left rfl]
             exact congrArg Nat.succ position
 
 variable {K : Type*} [CommRing K] [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
@@ -351,8 +350,8 @@ theorem extend_at (retained : Coordinates selection) (values : Vec K selection.w
     intro selected
     by_cases same : selected = index
     · cases same
-      rw [if_pos rfl, if_pos rfl]
-    · rw [if_neg same, if_neg (fun equal => same (retained.injective equal))]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
+    · rw [ite_eq_right same, ite_eq_right (fun equal => same (retained.injective equal))]
   exact terms.trans (sumFin_ite_eq index values)
 
 /-- Extension vanishes at every originally rejected full-word coordinate. -/
@@ -365,7 +364,7 @@ theorem extend_rejected (retained : Coordinates selection) (values : Vec K selec
       sumFin (fun _ : Fin selection.word.length => (0 : K)) := by
     apply sumFin_congr
     intro selected
-    apply if_neg
+    apply ite_eq_right
     intro same
     have accepted := retained.accepted selected
     rw [same, rejected] at accepted
@@ -389,10 +388,10 @@ theorem extend_restrict (retained : Coordinates selection) (values : Vec K selec
   rw [vectorOfFn_apply]
   cases chosen : selection.labels (selection.fullWord[index.val]'index.isLt) with
   | false =>
-      rw [if_neg Bool.noConfusion]
+      rw [ite_eq_right Bool.noConfusion]
       exact retained.extend_rejected _ index chosen
   | true =>
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       rcases retained.complete index chosen with ⟨selected, same⟩
       exact (congrArg (fun position => retained.extend (retained.restrict values) position) same.symm).trans
         ((retained.extend_at _ selected).trans ((retained.restrict_at values selected).trans (congrArg values same)))
@@ -416,8 +415,8 @@ theorem support_iff (retained : Coordinates selection) (values : Vec K selection
     intro index
     rw [vectorOfFn_apply]
     cases chosen : selection.labels (selection.fullWord[index.val]'index.isLt) with
-    | false => rw [if_neg Bool.noConfusion]; exact (supported index chosen).symm
-    | true => rw [if_pos rfl]
+    | false => rw [ite_eq_right Bool.noConfusion]; exact (supported index chosen).symm
+    | true => rw [ite_eq_left rfl]
 
 /-- Zero extension preserves the actual finite weighted sum at its same original cached coordinates. -/
 theorem sum_extend (retained : Coordinates selection) (weights : Vec K selection.fullWord.length)
@@ -433,8 +432,8 @@ theorem sum_extend (retained : Coordinates selection) (weights : Vec K selection
     apply sumFin_congr
     intro selected
     by_cases same : retained.positions selected = original
-    · rw [if_pos same, if_pos same]
-    · rw [if_neg same, if_neg same, mul_zero]
+    · rw [ite_eq_left same, ite_eq_left same]
+    · rw [ite_eq_right same, ite_eq_right same, mul_zero]
   rw [distribute, sumFin_swap]
   apply sumFin_congr
   intro selected
@@ -444,8 +443,8 @@ theorem sum_extend (retained : Coordinates selection) (weights : Vec K selection
     apply sumFin_congr
     intro original
     by_cases same : original = retained.positions selected
-    · rw [if_pos same, if_pos same.symm]
-    · rw [if_neg same, if_neg (fun equal => same equal.symm)]
+    · rw [ite_eq_left same, ite_eq_left same.symm]
+    · rw [ite_eq_right same, ite_eq_right (fun equal => same equal.symm)]
   exact terms.trans (sumFin_ite_eq (retained.positions selected) _)
 
 end Coordinates

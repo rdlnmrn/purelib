@@ -1,32 +1,30 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Readings.SeededPrimitiveBounds
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 
-import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 public import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -53,7 +51,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
   residualStep correction_residual residualStep_contracts Model)
 
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric
 
 variable {polynomial numerator : Polynomial} {leftCount rightCount : Nat}
@@ -180,7 +177,7 @@ theorem increment_le (budget : PrimitivePairBudget left right numerator start fi
           budget.weight_nonnegative) (normSq_nonneg _)
     _ = _ := by
       rw [budget.scale_eq]
-      simp only [Geometric.Basic.quarterRadius_eq_mul_pow]
+      simp only [quarterRadius_eq_mul_pow]
       ring1
 
 section

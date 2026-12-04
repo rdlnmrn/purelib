@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Nat.Bounds.Linear
 public import Purelib.Polynomial.Recurrence.Spread.Basic
@@ -12,7 +11,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Theorem 97: regular stars of order seven

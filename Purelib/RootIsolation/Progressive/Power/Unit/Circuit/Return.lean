@@ -5,10 +5,8 @@ import Purelib.Data.Nat.Subtraction
 public import Purelib.Algebra.NatCast
 
 import Purelib.Data.Fin.Bijection.Iteration
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Nat.Divisibility.Witness
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 import Purelib.Polynomial.Winding.Polygon.Basic
@@ -147,6 +145,60 @@ nonnegative circuit count then shows that it is a natural number. -/
       | succ preceding =>
           rw [productShape] at intIdentity
           exact Int.noConfusion intIdentity
+
+/-- Any return of the unit-circuit monodromy occurs at a multiple of the root degree. -/
+theorem unitCircuitReturn_dvd
+    (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : ((Power.Unit.Circuit.Vertex.unitCircuitVertex .first degree degreeAtLeastTwo 0).frame
+      degree degreeAtLeastTwo).Index)
+    (circuits : Nat)
+    (returned : Data.Fin.Bijection.iterateForward
+      (Progressive.Power.Unit.Circuit.Loop.unitCircuitLoop degree degreeAtLeastTwo).monodromy circuits index =
+        index) :
+    degree.value ∣ circuits := by
+  let cert := unitCircuitReturnWindingCertificate degree degreeAtLeastTwo index circuits returned
+  exact ⟨cert.liftWinding, cert.power_identity.symm⟩
+
+/-- Every positive-length return of the unit-circuit monodromy takes at least `degree.value` circuits. -/
+theorem unitCircuitReturn_ge_degree
+    (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : ((Power.Unit.Circuit.Vertex.unitCircuitVertex .first degree degreeAtLeastTwo 0).frame
+      degree degreeAtLeastTwo).Index)
+    (circuits : Nat) (circuitsPos : 0 < circuits)
+    (returned : Data.Fin.Bijection.iterateForward
+      (Progressive.Power.Unit.Circuit.Loop.unitCircuitLoop degree degreeAtLeastTwo).monodromy circuits index =
+        index) :
+    degree.value ≤ circuits := by
+  let cert := unitCircuitReturnWindingCertificate degree degreeAtLeastTwo index circuits returned
+  have hId := cert.power_identity
+  cases hW : cert.liftWinding with
+  | zero =>
+      rw [hW, Nat.mul_zero] at hId
+      omega0
+  | succ k =>
+      rw [hW] at hId
+      have hMul : degree.value * 1 ≤ degree.value * (k + 1) :=
+        Nat.mul_le_mul_left degree.value (Nat.succ_le_succ (Nat.zero_le k))
+      rw [Nat.mul_one, hId] at hMul
+      exact hMul
+
+/-- After exactly `degree.value` circuits, the returning root lift has positive winding `+1` around the origin. -/
+theorem unitCircuitReturn_winding_one_of_degree
+    (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : ((Power.Unit.Circuit.Vertex.unitCircuitVertex .first degree degreeAtLeastTwo 0).frame
+      degree degreeAtLeastTwo).Index)
+    (returned : Data.Fin.Bijection.iterateForward
+      (Progressive.Power.Unit.Circuit.Loop.unitCircuitLoop degree degreeAtLeastTwo).monodromy
+      degree.value index = index) :
+    (unitCircuitReturnWindingCertificate degree degreeAtLeastTwo index degree.value returned).liftWinding = 1 := by
+  have hId := (unitCircuitReturnWindingCertificate degree degreeAtLeastTwo index degree.value returned).power_identity
+  have hEq : degree.value *
+      (unitCircuitReturnWindingCertificate degree degreeAtLeastTwo index degree.value returned).liftWinding =
+      degree.value * 1 := by
+    rw [Nat.mul_one]
+    exact hId
+  exact Nat.eq_of_mul_eq_mul_left degree.positive hEq
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Return
 
 end

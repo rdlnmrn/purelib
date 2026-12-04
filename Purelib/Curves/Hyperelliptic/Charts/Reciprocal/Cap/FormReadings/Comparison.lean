@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.DifferentialTransport
@@ -143,6 +144,27 @@ theorem numerator_padded {prepared : Preparation cap parameter inside}
   rewrite [ExplicitField.div_mul_cancel _ powerNonzero]
   exact multiplied
 
+/-- The finite separation allowance for two exact scalar numerators on the original regular cap roots. -/
+@[expose] def quotientSeparationBound
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+    {start finish : Canonical}
+    {firstInside : collar.box.Contains (Primitives.point curve start)}
+    {lastInside : collar.box.Contains (Primitives.point curve finish)}
+    {firstFactor lastFactor : Canonical}
+    (firstPrepared : Preparation cap start firstInside firstFactor)
+    (lastPrepared : Preparation cap finish lastInside lastFactor)
+    (firstNumerator lastNumerator : Canonical)
+    (accuracy : Fraction.Rational) : Fraction.Rational :=
+  16 * Quotient.quotientBound 1
+    (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound
+    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound
+    (Name.Coherent.Division.SampleEquivalence.commonLower
+      lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart)
+    (Norm.Basic.normSq (lastNumerator - firstNumerator) + accuracy)
+    (32 * bounds.bound * Canonical.normSq (Primitives.point curve finish - Primitives.point curve start) + accuracy) +
+      accuracy
+
 /-- The finite squared-separation budget of two actual whole cap-form coefficient caches.
 
 The exact numerator difference, same-model point increment, both retained
@@ -160,24 +182,10 @@ The additional accuracy remains separate from both spatial increments.
     {lastPrepared : Preparation cap finish lastInside lastFactor}
     (first : Coefficient differential firstPrepared) (last : Coefficient differential lastPrepared)
     (accuracy : Fraction.Rational) : Fraction.Rational :=
-  16 * Quotient.quotientBound 1
-    (Name.Sampling.approximation (Coherence.exact first.numerator).name).centerBound
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound
-    (Name.Coherent.Division.SampleEquivalence.commonLower
-      lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart)
-    (Norm.Basic.normSq (last.numerator - first.numerator) + accuracy)
-    (32 * bounds.bound * Canonical.normSq (Primitives.point curve finish - Primitives.point curve start) + accuracy) +
-      accuracy
+  quotientSeparationBound bounds firstPrepared lastPrepared first.numerator last.numerator accuracy
 
-/-- Compare the actual two full cap-form channels by their exact numerator separation and same-model root variation.
-
-The supplied whole coefficient caches retain both original numerical root
-preparations. Their actual coordinate guards derive the scalar quotient
-identities internally. Both denominator guards and their original center
-ceilings remain in the finite quotient bound; no sheet-persistence or
-successful integration comparison is assumed.
--/
-def comparePoints
+/-- Compare the supplied whole cap channels through their exact regular-root quotient presentations. -/
+private def compareQuotients
     {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     {start finish : Canonical}
@@ -187,17 +195,17 @@ def comparePoints
     {firstPrepared : Preparation cap start firstInside firstFactor}
     {lastPrepared : Preparation cap finish lastInside lastFactor}
     (first : Coefficient differential firstPrepared) (last : Coefficient differential lastPrepared)
-    (pairs : differential.denominatorPairs = 0) (startNonzero : start ≠ 0) (finishNonzero : finish ≠ 0)
+    (firstNumerator lastNumerator : Canonical)
+    (firstEquivalent : NamedEquivalent first.channel.name
+      (div (Coherence.exact firstNumerator) firstPrepared.1.certificate.value firstPrepared.1.certificate.apart).name)
+    (lastEquivalent : NamedEquivalent last.channel.name
+      (div (Coherence.exact lastNumerator) lastPrepared.1.certificate.value lastPrepared.1.certificate.apart).name)
     (leftStart rightStart : Nat) (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     Equivalence.Comparison (Name.Sampling.approximation last.channel.name)
       (Name.Sampling.approximation first.channel.name) leftStart rightStart
-      (separationBound bounds first last accuracy) := by
+      (quotientSeparationBound bounds firstPrepared lastPrepared firstNumerator lastNumerator accuracy) := by
   let precision := accuracy / 16
   have precisionPositive : 0 < precision := Fraction.Order.Field.div_pos_direct positive (by decide)
-  let firstNumerator := first.numerator
-  let lastNumerator := last.numerator
-  let firstEquivalent := first.quotient_equivalent pairs firstNumerator (first.numerator_cleared startNonzero)
-  let lastEquivalent := last.quotient_equivalent pairs lastNumerator (last.numerator_cleared finishNonzero)
   let left := lastEquivalent.compare leftStart 0 precision precisionPositive
   let right := firstEquivalent.symm.compare 0 rightStart precision precisionPositive
   let numerators := Equivalence.Comparison.of_constant_samples
@@ -231,6 +239,64 @@ def comparePoints
     rewrite [Fraction.Field.one_mul] at paid
     exact (Fraction.Order.Arithmetic.add_lt_add_left_direct paid (16 * bound)).le
   exact combined.weaken _ ordered
+
+/-- Compare the actual two full cap-form channels by their exact numerator separation and same-model root variation.
+
+The supplied whole coefficient caches retain both original numerical root
+preparations. Their actual coordinate guards derive the scalar quotient
+identities internally. Both denominator guards and their original center
+ceilings remain in the finite quotient bound; no sheet-persistence or
+successful integration comparison is assumed.
+-/
+def comparePoints
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+    {start finish : Canonical}
+    {firstInside : collar.box.Contains (Primitives.point curve start)}
+    {lastInside : collar.box.Contains (Primitives.point curve finish)}
+    {firstFactor lastFactor : Canonical}
+    {firstPrepared : Preparation cap start firstInside firstFactor}
+    {lastPrepared : Preparation cap finish lastInside lastFactor}
+    (first : Coefficient differential firstPrepared) (last : Coefficient differential lastPrepared)
+    (pairs : differential.denominatorPairs = 0) (startNonzero : start ≠ 0) (finishNonzero : finish ≠ 0)
+    (leftStart rightStart : Nat) (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
+    Equivalence.Comparison (Name.Sampling.approximation last.channel.name)
+      (Name.Sampling.approximation first.channel.name) leftStart rightStart
+      (separationBound bounds first last accuracy) :=
+  compareQuotients bounds first last first.numerator last.numerator
+    (first.quotient_equivalent pairs first.numerator (first.numerator_cleared startNonzero))
+    (last.quotient_equivalent pairs last.numerator (last.numerator_cleared finishNonzero))
+    leftStart rightStart accuracy positive
+
+/-- Compare two actual total cap readings with arbitrary supported odd denominator powers.
+
+Each original powered coefficient is compared through its own exact scalar
+numerator and the same original regular-root guard. The actual two-point
+variation bound of the regular root supplies the whole comparison.
+-/
+def comparePoweredPoints
+    {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+    {start finish : Canonical}
+    {firstInside : collar.box.Contains (Primitives.point curve start)}
+    {lastInside : collar.box.Contains (Primitives.point curve finish)}
+    {firstPrepared : Preparation cap start firstInside}
+    {lastPrepared : Preparation cap finish lastInside}
+    (first : Coefficient differential firstPrepared) (last : Coefficient differential lastPrepared)
+    (order : Nat) (degreeBound : (differential.numerator.scale differential.scale).natDegree ≤
+      Primitives.OddPower.clearingDegree differential order)
+    (startNonzero : start ≠ 0) (finishNonzero : finish ≠ 0)
+    (leftStart rightStart : Nat) (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
+    Equivalence.Comparison (Name.Sampling.approximation last.channel.name)
+      (Name.Sampling.approximation first.channel.name) leftStart rightStart
+      (quotientSeparationBound bounds firstPrepared lastPrepared
+        (quotientNumerator cap differential order start) (quotientNumerator cap differential order finish)
+        accuracy) :=
+  compareQuotients bounds first last (quotientNumerator cap differential order start)
+    (quotientNumerator cap differential order finish)
+    (powered_quotient_equivalent firstPrepared first order startNonzero degreeBound)
+    (powered_quotient_equivalent lastPrepared last order finishNonzero degreeBound)
+    leftStart rightStart accuracy positive
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Coefficient
 

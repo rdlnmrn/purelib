@@ -33,7 +33,6 @@ import Purelib.RootIsolation.Curve.Boundary.Event.Analysis
 import Purelib.RootIsolation.Curve.Boundary.Event.Basic
 public import Purelib.RootIsolation.Curve.Boundary.Event.Separation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -219,18 +218,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite ownership of persistent CCL events
-
-One boundary-event request must be compared with a complete finite family of
-pairwise-separated winding regions, not just one selected pair.  This module
-computes a single positive rational request width below every pair-specific
-width and proves uniqueness of any explicit region meeting at that request.
-
-The construction folds finite lists of displayed rationals.  It introduces
-no root set, completed point, infinite minimum, or choice operation.
--/
-
 namespace Purelib.RootIsolation.Curve.Boundary.Event.Ownership
 
 /-- Every ordered distinct pair contributes its executable event request
@@ -274,7 +261,7 @@ theorem pairRequestWidth_mem
   refine ⟨left, Data.List.OfFn.Basic.mem_ofFn.mpr ⟨left, rfl⟩, ?_⟩
   apply Data.List.FilterMap.mem_filterMap.mpr
   refine ⟨right, Data.List.OfFn.Basic.mem_ofFn.mpr ⟨right, rfl⟩, ?_⟩
-  rewrite [dif_pos different]
+  rewrite [dite_eq_left different]
   rfl
 
 /-- Every retained pairwise event-separation width is positive. -/

@@ -18,7 +18,6 @@ import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Event.RationalDistance
 import Purelib.Measure.Weighted.Event
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Expectation
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Lp.L2
@@ -38,7 +37,7 @@ open Purelib.Data.CCL.Encoding.Cylinder.Projective (ProjectiveRealizes)
 open Purelib.Geometry.Projective.Chordal.Probe (SquaredProbeSensitive)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Concentration of squared-sensitive probes inside one finite CCL cylinder

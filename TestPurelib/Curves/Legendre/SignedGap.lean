@@ -5,7 +5,6 @@ import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Acquisition.Positive.Search
 import Purelib.Approximation.Gaussian.Acquisition.State
-import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Basic
 public import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Canonical
 public import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Requested
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.PositiveRunner
@@ -18,7 +17,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
+import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Control.FiniteRunner.Basic
 import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 import Purelib.Curves.Legendre.FractionalWords.Periods

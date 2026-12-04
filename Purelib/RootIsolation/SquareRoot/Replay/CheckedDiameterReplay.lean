@@ -358,26 +358,26 @@ def complete (proposalEq : proposal = initialProposal segment parameter owner
               rw [attempt, found]
               dsimp only [finishCandidate]
               dsimp only [window, Window.capture] at small clear within
-              rw [dif_pos small, dif_pos clear, dif_pos within]
+              rw [dite_eq_left small, dite_eq_left clear, dite_eq_left within]
               rfl⟩
           else
             exact .error (.postcheck accepted found window (.ambient small clear within) (by
               rw [attempt, found]
               dsimp only [finishCandidate]
               dsimp only [window, Window.capture] at small clear within
-              rw [dif_pos small, dif_pos clear, dif_neg within]))
+              rw [dite_eq_left small, dite_eq_left clear, dite_eq_right within]))
         else
           exact .error (.postcheck accepted found window (.clearance small clear) (by
             rw [attempt, found]
             dsimp only [finishCandidate]
             dsimp only [window, Window.capture] at small clear
-            rw [dif_pos small, dif_neg clear]))
+            rw [dite_eq_left small, dite_eq_right clear]))
       else
         exact .error (.postcheck accepted found window (.diameter small) (by
           rw [attempt, found]
           dsimp only [finishCandidate]
           dsimp only [window, Window.capture] at small
-          rw [dif_neg small]))
+          rw [dite_eq_right small]))
 
 /-- Retain a checked saved failure's actual two-proposal and six-search data without rerunning either procedure.
 

@@ -48,7 +48,7 @@ variable {Tag : Type*} [DecidableEq Tag]
 theorem transition_diagonal (roots : Tag → K) (word : List Tag)
     (occurrences : Occurrences word) (index : Fin word.length) :
     transition roots word occurrences index index = roots (word[index.val]'index.isLt) := by
-  rw [transition, matrixOfFn_apply, if_pos rfl]
+  rw [transition, matrixOfFn_apply, ite_eq_left rfl]
 
 /-- The original mode shift is upper triangular through its same retained predecessor bounds. -/
 theorem transition_upper (roots : Tag → K) (word : List Tag)
@@ -59,7 +59,7 @@ theorem transition_upper (roots : Tag → K) (word : List Tag)
     intro equal
     have values := congrArg Fin.val equal
     omega0
-  rw [if_neg different]
+  rw [ite_eq_right different]
   cases previous : occurrences.predecessors column with
   | none => rfl
   | some prior =>
@@ -70,7 +70,7 @@ theorem transition_upper (roots : Tag → K) (word : List Tag)
         have earlier := facts.1
         omega0
       change (if row = prior then (1 : K) else 0) = 0
-      exact if_neg distinct
+      exact ite_eq_right distinct
 
 /-- The original shift is the sum of its same root diagonal and cached predecessor entries. -/
 theorem transition_at (roots : Tag → K) (word : List Tag)
@@ -83,7 +83,7 @@ theorem transition_at (roots : Tag → K) (word : List Tag)
   rw [transition, matrixOfFn_apply]
   by_cases same : row = column
   · cases same
-    rw [if_pos rfl, if_pos rfl]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
     cases previous : occurrences.predecessors row with
     | none => exact (add_zero _).symm
     | some prior =>
@@ -94,8 +94,8 @@ theorem transition_at (roots : Tag → K) (word : List Tag)
           have before := facts.1
           omega0
         change _ = _ + (if row = prior then (1 : K) else 0)
-        rw [if_neg different, add_zero]
-  · rw [if_neg same, if_neg same, zero_add]
+        rw [ite_eq_right different, add_zero]
+  · rw [ite_eq_right same, ite_eq_right same, zero_add]
 
 /-- Reading the original transition requires only its same cached root readings and exact zero and one.
 
@@ -111,17 +111,17 @@ theorem map_transition_at {L : Type*} [CommRing L] (function : K → L)
     function (transition roots word occurrences row column) = transition observedRoots word occurrences row column := by
   rewrite [transition, matrixOfFn_apply, transition, matrixOfFn_apply]
   by_cases same : row = column
-  · rewrite [if_pos same, if_pos same]
+  · rewrite [ite_eq_left same, ite_eq_left same]
     exact root_eq _
-  · rewrite [if_neg same, if_neg same]
+  · rewrite [ite_eq_right same, ite_eq_right same]
     cases previous : occurrences.predecessors column with
     | none => exact mapZero
     | some prior =>
         change function (if row = prior then 1 else 0) = if row = prior then 1 else 0
         by_cases predecessor : row = prior
-        · rewrite [if_pos predecessor, if_pos predecessor]
+        · rewrite [ite_eq_left predecessor, ite_eq_left predecessor]
           exact mapOne
-        · rewrite [if_neg predecessor, if_neg predecessor]
+        · rewrite [ite_eq_right predecessor, ite_eq_right predecessor]
           exact mapZero
 
 /-- The actual mode shift combines the original same column and its retained predecessor column. -/
@@ -145,8 +145,8 @@ theorem mul_transition (roots : Tag → K) (word : List Tag)
           change matrix row index * ((if index = column then _ else 0) + 0) = _
           rw [add_zero]
           by_cases same : index = column
-          · rw [if_pos same, if_pos same]
-          · rw [if_neg same, if_neg same, mul_zero]
+          · rw [ite_eq_left same, ite_eq_left same]
+          · rw [ite_eq_right same, ite_eq_right same, mul_zero]
         _ = _ := by rw [sumFin_ite_eq, add_zero]
   | some prior =>
       calc
@@ -163,13 +163,13 @@ theorem mul_transition (roots : Tag → K) (word : List Tag)
               (if index = column then roots (word[column.val]'column.isLt) else 0) =
               (if index = column then matrix row index * roots (word[column.val]'column.isLt) else 0) := by
             by_cases same : index = column
-            · rw [if_pos same, if_pos same]
-            · rw [if_neg same, if_neg same, mul_zero]
+            · rw [ite_eq_left same, ite_eq_left same]
+            · rw [ite_eq_right same, ite_eq_right same, mul_zero]
           have predecessor : matrix row index * (if index = prior then 1 else 0) =
               (if index = prior then matrix row index else 0) := by
             by_cases same : index = prior
-            · rw [if_pos same, if_pos same, mul_one]
-            · rw [if_neg same, if_neg same, mul_zero]
+            · rw [ite_eq_left same, ite_eq_left same, mul_one]
+            · rw [ite_eq_right same, ite_eq_right same, mul_zero]
           exact (congrArg (fun value => value + matrix row index * (if index = prior then 1 else 0))
             diagonal).trans (congrArg (fun value => _ + value) predecessor)
         _ = _ := by rw [sumFin_add, sumFin_ite_eq, sumFin_ite_eq]
@@ -272,9 +272,9 @@ theorem row_power (roots : Tag → K) (word : List Tag)
           intro position
           rewrite [Arithmetic.power_zero, Multiplication.scaleIdentity_apply]
           by_cases same : position = column
-          · rewrite [if_pos same, if_pos same, mul_one]
+          · rewrite [ite_eq_left same, ite_eq_left same, mul_one]
             rfl
-          · rewrite [if_neg same, if_neg same, mul_zero]
+          · rewrite [ite_eq_right same, ite_eq_right same, mul_zero]
             rfl
         _ = _ := by rewrite [sumFin_ite_eq, Nat.add_zero]; rfl
   | succ steps previous =>

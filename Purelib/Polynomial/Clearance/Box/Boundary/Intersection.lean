@@ -3,12 +3,9 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Geometry.Rational.Box.Intersection
 import Purelib.Geometry.Rational.Box.Intersection.Boundary
-import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -13,7 +13,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Checked replay of bounded Newton proposal traces

@@ -341,7 +341,7 @@ theorem strictExteriorCertificate_of_distance
         ((Basic.min_le_right _ _).trans
           (minimumCoefficientDistanceSq_le_of_mem center lower upper _ member)))
     unfold coefficientDistanceSq at individualSmall
-    rewrite [if_pos needs] at individualSmall
+    rewrite [ite_eq_left needs] at individualSmall
     have originalExterior : Error.errorQuadrance center lower < Error.errorQuadrance center candidate := by
       rcases certificate.bothNonzeroExterior left right leftNonzero rightNonzero with
         errorExterior | impossible

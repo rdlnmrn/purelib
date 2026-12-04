@@ -3,7 +3,6 @@ module
 public import Purelib.Algebra.Ring.GaussianReading
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Norm.Weight
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 /-!

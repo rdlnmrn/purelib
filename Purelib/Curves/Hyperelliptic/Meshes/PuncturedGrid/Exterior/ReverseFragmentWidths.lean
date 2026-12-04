@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceRe
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPoints
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -37,7 +36,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
@@ -56,7 +54,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -237,13 +234,13 @@ theorem buildHorizontal_reverse_parameter_bounds
   constructor
   · intro i
     dsimp only [JoinedFragmentFamily.buildHorizontal, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     have bounds := SourceBlockParameters.horizontalParameters_reverse_bounds trace (Fin.cast left.boundaryColumns_eq i)
       (sources.get (Fin.cast left.boundaryColumns_eq i)).block sourceFirst sourceLast
     exact ⟨rfl, bounds.1, bounds.2.1, bounds.2.2⟩
   · intro i
     dsimp only [JoinedFragmentFamily.buildHorizontal, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     exact ⟨rfl, fun _ => rfl⟩
 
 /-- The original reversed vertical family retains its source endpoints and descending dyadic step bounds, with constant
@@ -286,13 +283,13 @@ theorem buildVertical_reverse_parameter_bounds
   constructor
   · intro i
     dsimp only [JoinedFragmentFamily.buildVertical, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     have bounds := SourceBlockParameters.verticalParameters_reverse_bounds trace (Fin.cast left.boundaryRows_eq i)
       (sources.get (Fin.cast left.boundaryRows_eq i)).block sourceFirst sourceLast
     exact ⟨rfl, bounds.1, bounds.2.1, bounds.2.2⟩
   · intro i
     dsimp only [JoinedFragmentFamily.buildVertical, JoinedFragmentFamily.build]
-    rw [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [DependentVector.ofFn_get]
     exact ⟨rfl, fun _ => rfl⟩
 
 /-- The actual horizontal trace depth pays every indexed reversed piece and stationary owner junction's source-width

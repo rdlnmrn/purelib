@@ -7,12 +7,13 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Schedule
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Joint original row/source allocations on the same actual paid circuit
 
 The literal retained paid subdivisions determine the global request count
@@ -61,7 +62,6 @@ variable {fourthOriginal : Steps.Quarter circuit.fourth.actual circuit.fourth.re
   UniformPrimitiveMesh.firstEndpoint fourthReading fourthOriginalOwner}
 variable {execution : Execution initial secondOriginal thirdOriginal fourthOriginal}
 
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Curves.Legendre.Periods.Jets.Source (Row)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
@@ -79,6 +79,7 @@ variable {baseStart baseFinish : LiftedPoint 2} (sourcePath : LiftedPath 2 baseS
 variable (currentStage : Nat) (request : AccuracyRequest)
 
 set_option genInjectivity false in
+attribute [local irreducible] Paths.polynomial in
 /-- Joint source/observation allocation retains the actual count, search, targets and complete original observer caches.
 
 The original row expression supplies its own original vertex-domain

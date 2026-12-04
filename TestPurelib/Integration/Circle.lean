@@ -1,14 +1,18 @@
 module
 
+import Init.Data.Int.Basic
+import Init.Data.List.Basic
 import Purelib.System.IO
+import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Primitive
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Dyadic
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.PrimitiveLoop
-import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
+import Purelib.Integration.Path.Dyadic.DyadicRequestCursor
+import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Stored rational-circle quarters and their actual integral normalizer -/
 
@@ -24,6 +28,8 @@ open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Integration.Path.Dyadic
+open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
 
 /-- The displayed nonzero starting point of the actual four-quarter circle. -/
 private def base : Canonical := ⟨1, 0⟩
@@ -87,11 +93,15 @@ private theorem boxed_original (source : CoefficientPolynomial)
     (box : Geometry.Rational.Box) :
     (Antiderivative.prepareInBox source actual box).1.val.value = Dense.Evaluation.toDense actual.val := rfl
 
+/-- The same stored first curve with its exact first-quarter subtype certificate made explicit. -/
+private def firstCurve : { value : RationalCurve // value = circle (quarterBase base .first) } :=
+  ⟨(retained.1.get ⟨0, by decide +kernel⟩).1.val, first_curve⟩
+
 /-- The actual left-cell integral reads the stored quarter's nonlogarithmic coefficient and original tangent. -/
 private theorem polar_cell_sample :
     (coefficientCell (quarterBase base .first) (retained.1.get ⟨0, by decide +kernel⟩).1
       primitive.derivativeValue 0 1).integralSample = (⟨0, 8⟩ : Canonical) := by
-  rewrite [coefficientCell_integralSample, first_curve]
+  rewrite (config := {transparency := .default}) [coefficientCell_integralSample, first_curve]
   decide +kernel
 
 /-- The independent cached primitive endpoint increment differs from that actual single-cell integral. -/
@@ -100,10 +110,6 @@ private theorem polar_endpoint_increment :
       primitive.value ((retained.1.get ⟨0, by decide +kernel⟩).1.val.point 0) = (⟨4, 3⟩ : Canonical) := by
   rewrite [first_curve]
   decide +kernel
-
-/-- The same stored first curve with its exact first-quarter subtype certificate made explicit. -/
-private def firstCurve : { value : RationalCurve // value = circle (quarterBase base .first) } :=
-  ⟨(retained.1.get ⟨0, by decide +kernel⟩).1.val, first_curve⟩
 
 /-- The actual retained first-quarter reciprocal primitive preparation is computed once. -/
 private def polarPreparation := Antiderivative.prepareInBox primitive.1.val primitive.2
@@ -210,7 +216,8 @@ private theorem higher_quarter_initial (index : Fin quarters.length) :
 /-- The actual closed program starts at a nonzero sample, rather than a substituted endpoint-difference sample. -/
 private theorem higher_program_initial : (higherProgram.model 0).integralSample = (⟨0, 8⟩ : Canonical) := by
   unfold higherProgram
-  rewrite [PrimitiveEdges.concatenate_model, PathModel.integralSample_concat, PathModel.integralSample_concat,
+  rewrite (config := {transparency := .default})
+    [PrimitiveEdges.concatenate_model, PathModel.integralSample_concat, PathModel.integralSample_concat,
     PathModel.integralSample_concat, higher_quarter_initial, higher_quarter_initial,
     higher_quarter_initial, higher_quarter_initial]
   decide +kernel
@@ -236,5 +243,42 @@ public def checkClosedPrimitive : IO Unit := do
   unless comparison.leftIndex ≥ 1 && comparison.rightIndex ≥ 2 do
     throw (IO.userError "the actual paid comparison lost an independently requested start")
   System.IO.println s!"closed primitive payment passed at {comparison.leftIndex}/{comparison.rightIndex}"
+
+/-- Read back bounded prefixes and indexed edges of the original unit interval subdivision.
+
+The depth-two cutoffs cross the midpoint in the original order. The depth-65
+case retains a short prefix and also selects the first edge in the right half
+whose original index exceeds tagged natural storage on a 64-bit runtime.
+-/
+public def checkDyadicPrefix : IO Unit := do
+  let first := Subdivision.Endpoint.first
+  let last := Subdivision.Endpoint.last
+  let parameters := fun depth count =>
+    (DyadicRequestCursor.firstDyadicEndpoints depth count first last).map (·.parameter)
+  let numeratorIs := fun (value : Data.Rat.Fraction.Rational) (expected : Int) =>
+    @decide (value.num = expected) (Int.decEq value.num expected)
+  let original := (Subdivision.dyadicTargets 2 first last).map (·.parameter)
+  unless original == [1 / 4, 1 / 2, 3 / 4, 1] &&
+      parameters 2 1 == original.take 1 && parameters 2 2 == original.take 2 &&
+      parameters 2 3 == original.take 3 do
+    throw (IO.userError "the dyadic prefix lost the original endpoints at the midpoint")
+  let left := Subdivision.dyadicEdgeAt 2 first last ⟨1, by decide +kernel⟩
+  let right := Subdivision.dyadicEdgeAt 2 first last ⟨2, by decide +kernel⟩
+  unless left.right.parameter == right.left.parameter &&
+      [left.left.parameter, right.left.parameter, right.right.parameter] == parameters 2 3 do
+    throw (IO.userError "the indexed edges lost the original midpoint or adjacent endpoints")
+  match parameters 65 2 with
+  | [firstParameter, secondParameter] =>
+    unless numeratorIs firstParameter 1 && firstParameter.den == 36893488147419103232 &&
+        numeratorIs secondParameter 1 && secondParameter.den == 18446744073709551616 do
+      throw (IO.userError "the depth-65 dyadic prefix changed its first two endpoints")
+  | _ => throw (IO.userError "the depth-65 dyadic prefix has the wrong length")
+  let firstRight := Subdivision.dyadicEdgeAt 65 first last
+    ⟨18446744073709551616, by decide +kernel⟩
+  unless firstRight.left.parameter == 1 / 2 &&
+      numeratorIs firstRight.right.parameter 18446744073709551617 &&
+      firstRight.right.parameter.den == 36893488147419103232 do
+    throw (IO.userError "the boxed dyadic index lost the first edge in the right half")
+  System.IO.println "Bounded dyadic endpoint prefixes and indexed edges passed."
 
 end TestPurelib.Integration.Circle

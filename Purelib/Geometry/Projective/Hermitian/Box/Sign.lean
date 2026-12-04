@@ -9,7 +9,6 @@ public import Purelib.Geometry.Projective.Hermitian.Box.Variation
 import Purelib.Geometry.Rational.Box.Basic
 import Init.Core
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.LinearOrder
 import Mathlib.Order.Defs.PartialOrder
@@ -151,9 +150,9 @@ theorem certificate?_isSome_iff
         true ↔
       Hermitian.Box.variationSqBound form bounding current < form.eval sample ^ 2 := by
   by_cases margin : Hermitian.Box.variationSqBound form bounding current < form.eval sample ^ 2
-  · rewrite [certificate?, dif_pos margin]
+  · rewrite [certificate?, dite_eq_left margin]
     exact ⟨fun _ => margin, fun _ => rfl⟩
-  · rewrite [certificate?, dif_neg margin]
+  · rewrite [certificate?, dite_eq_right margin]
     exact ⟨fun impossible => Bool.noConfusion impossible, fun impossible => (margin impossible).elim⟩
 
 end Purelib.Geometry.Projective.Hermitian.Box

@@ -14,7 +14,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

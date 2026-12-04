@@ -11,7 +11,6 @@ import Purelib.Geometry.Trigonometry.QuadTriple.RationalBounds
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
@@ -35,7 +34,7 @@ open Purelib.Geometry.Trigonometry
 open Purelib.Geometry.Trigonometry.QuadTriple
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercise 5.13

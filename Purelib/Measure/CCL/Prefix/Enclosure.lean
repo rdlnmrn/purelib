@@ -19,10 +19,6 @@ import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Enclosure.Basic
 import Purelib.Measure.Distribution.Expectation
 
-import Purelib.CCL.Measure.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -509,18 +505,7 @@ end Purelib.Measure.CCL.Prefix
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Witness-centred variance enclosures from finite CCL prefixes
-
-The displayed prefix witnesses have an exact rational probe expectation.
-Variance around that computable centre differs from the true finite variance
-by exactly the square of the mean error.  A powered-deviation enclosure and
-the explicit prefix mean radius therefore give a direct rational variance
-enclosure without squaring a signed mean interval.
--/
 
 namespace Purelib.Measure.CCL.Prefix
 
@@ -566,7 +551,5 @@ theorem extendedPrefixFamilyProbeRadius_le
     (Cylinder.cylinderSpread_le_of_append atom.item.blocks (suffix atom.item))
     factorNonnegative
 end Purelib.Measure.CCL.Prefix
-
-end
 
 end

@@ -4,7 +4,7 @@ import Purelib.Polynomial.Recurrence.Mode.Reading
 import Purelib.Polynomial.Recurrence.Reading
 import Purelib.Algebra.Monogenic.Coordinates.Reading
 import Purelib.Polynomial.Dense.Companion.Adjunction
-import Purelib.Data.Gaussian.Field
+import Purelib.Data.Rat.Fraction
 
 /-!
 # Actual finite mode readings with paid source-fixed budgets
@@ -26,6 +26,7 @@ open Purelib.Algebra.Ring (GaussianReading)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat
 open Purelib.Data renaming Vector → Vec
 open Purelib.Polynomial.Recurrence
 open Purelib.Polynomial.Recurrence.Reading (values equations row_eq)
@@ -50,11 +51,15 @@ private def parameters := Parameters.prepare (Cyclic.Element.weight adjunction.t
 /-- The positive finite mode target fixes its endpoint tolerance before observations. -/
 private def request := Request.prepare parameters (1/4) (by decide +kernel)
 
-/-- The actual retained source-fixed coefficients have independently calculated values. -/
+/-- The actual retained source-fixed coefficients have independently calculated values.
+
+The last coefficient and the total use direct denominator-one records for
+their large expected integers. -/
 private theorem coefficients_compute :
     parameters.coefficients ⟨0, by decide⟩ = 0 ∧ parameters.coefficients ⟨1, by decide⟩ = 8 ∧
-      parameters.coefficients ⟨2, by decide⟩ = 320 ∧ parameters.coefficients ⟨3, by decide⟩ = 10752 ∧
-        parameters.total = 11080 := by decide +kernel
+      parameters.coefficients ⟨2, by decide⟩ = 320 ∧
+        parameters.coefficients ⟨3, by decide⟩ = Fraction.Cast.fromInt 10752 ∧
+          parameters.total = Fraction.Cast.fromInt 11080 := by decide +kernel
 
 /-- The same original coefficient algebra has actual zero divisors and is not treated as a field. -/
 private theorem coefficient_zero_divisors :

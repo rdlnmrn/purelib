@@ -4,13 +4,11 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Content.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Content.Integral
 import Purelib.Measure.Content.Lp.Natural
 import Purelib.Measure.Content.EssentialBound.Basic
 import Purelib.Measure.Content.Lp.L2
 import Purelib.Measure.Content.Lp.L1
-import Purelib.Measure.Distribution.Convergence.Bounded
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -31,7 +29,7 @@ uses only rational powers and finite sums, avoiding roots and completed normed
 spaces.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

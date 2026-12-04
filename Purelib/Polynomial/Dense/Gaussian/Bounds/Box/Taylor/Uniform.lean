@@ -8,7 +8,7 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
-import all Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
+import Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor.Uniform
 
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -27,7 +27,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Progressive-coefficient polynomial roots
@@ -61,21 +61,7 @@ end Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor.Uniform
 end
 
 section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
+public section
 
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor.Uniform
 open Purelib.Data.Gaussian

@@ -5,7 +5,6 @@ public import Purelib.Measure.BinaryPrefix.Coupling
 public import Purelib.Measure.CCL.Prefix.Distribution
 import Purelib.Measure.Coupling.Law.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.List.BinaryPrefix.Basic

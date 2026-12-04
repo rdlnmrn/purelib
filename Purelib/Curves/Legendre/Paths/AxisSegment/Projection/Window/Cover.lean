@@ -18,7 +18,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Topology.Knot.Braid.Event
 
 /-!
@@ -338,11 +337,18 @@ theorem cellTargetSamples_midpoint {start finish : Gaussian} {segment : AxisSegm
     (separation.cellTargetSamples windows midpoints index.castSucc).castParameter
         (Grid.Unit.cell_upper_midpoint separation.subdivisionCount_positive index) =
       (midpoints.val.get index).val.1 := by
-  unfold cellTargetSamples
-  split
-  · exact SamplesAt.castParameter_inverse _ _
-  · rename_i last
-    exact False.elim (last index.isLt)
+  have inverse := SamplesAt.castParameter_inverse
+    (window := (windows.val index.castSucc).2)
+    ((midpoints.val.get index).val.1)
+    (Grid.Unit.cell_upper_midpoint separation.subdivisionCount_positive index).symm
+  have selected : separation.cellTargetSamples windows midpoints index.castSucc =
+      ((midpoints.val.get index).val.1).castParameter
+        (Grid.Unit.cell_upper_midpoint separation.subdivisionCount_positive index).symm :=
+    dite_eq_left index.isLt
+  exact (congrArg (fun samples : SamplesAt (windows.val index.castSucc).2
+      (separation.subdivisionCell index.castSucc).upper =>
+      samples.castParameter (Grid.Unit.cell_upper_midpoint separation.subdivisionCount_positive index))
+    selected).trans inverse
 
 /-- A stored family of both original endpoint sample views for every ordered cell of the same retained windows.
 

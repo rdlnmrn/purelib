@@ -31,7 +31,6 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Polygon.WitnessReadbacks
 
 public import Purelib.Riemann.Branches.NewtonCutAnnulusProjection
-import Purelib.Riemann.Branches.NewtonCutAreaRequests
 public import Purelib.Topology.Surface.Boundary.ProjectedAreaCancellation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -39,7 +38,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourRoutes
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Dense.Basic

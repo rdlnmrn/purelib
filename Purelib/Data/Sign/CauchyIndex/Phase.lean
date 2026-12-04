@@ -2,7 +2,6 @@ module
 
 public import Purelib.Data.Sign.CauchyIndex.Event
 import Purelib.Data.Sign.Basic
-import Purelib.Data.Sign.CauchyIndex.Endpoint
 import Purelib.Data.Sign.Stability
 
 /-!

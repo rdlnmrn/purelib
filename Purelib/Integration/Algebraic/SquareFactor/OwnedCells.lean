@@ -3,7 +3,6 @@ import Purelib.Data.List.Map
 
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -14,7 +13,6 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
 import Purelib.Riemann.Branches.ClearSheetContinuation

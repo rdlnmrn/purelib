@@ -4,7 +4,7 @@ public import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
 import Purelib.RationalFunctions.Winding.Box.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # CCL-2 data for the rational-function argument principle

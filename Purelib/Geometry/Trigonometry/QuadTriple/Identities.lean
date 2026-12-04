@@ -3,13 +3,11 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 public import Purelib.LinearAlgebra.Coordinates3.Matrix
 public import Purelib.Polynomial.Quadratic.CommonRoot.Centered
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)

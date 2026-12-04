@@ -11,9 +11,7 @@ public import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Word.PairedWord
 import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.SignedWord
-import Purelib.Topology.Surface.Chord.Spanning
 import Purelib.Topology.Surface.Cut.ChordJumps
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 

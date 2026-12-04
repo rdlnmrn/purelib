@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Histogram
 import Purelib.Measure.Content.Integral
-import Purelib.Measure.Content.Operations
 import Purelib.Measure.SignedContent.Basic
 public import Purelib.Measure.SignedContent.Hahn.Basic
 import Purelib.Measure.Weighted.Basic
@@ -100,11 +99,11 @@ private theorem signedEventWeight_differenceKeys {α : Type}
   | key :: remaining => by
       simp only [-eq_self, -iff_self, List.map_cons, signedEventWeight, atomMassSum]
       cases selected : event key.item
-      · simp only [-eq_self, -iff_self, selected, if_neg (by decide : ¬ false = true),
+      · simp only [-eq_self, -iff_self, selected, ite_eq_right (by decide : ¬ false = true),
           Distribution.indicator,
           signedEventWeight_differenceKeys left right event remaining]
         ring1
-      · simp only [-eq_self, -iff_self, selected, if_pos rfl, Distribution.indicator, mul_one,
+      · simp only [-eq_self, -iff_self, selected, ite_eq_left rfl, Distribution.indicator, mul_one,
           signedEventWeight_differenceKeys left right event remaining]
         ring1
 

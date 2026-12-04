@@ -25,7 +25,6 @@ import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Data.Int.Cast.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder

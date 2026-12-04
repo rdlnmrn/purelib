@@ -4,7 +4,6 @@ import Purelib.Data.List.BinaryPrefix.Basic
 public import Purelib.Data.List.BinaryPrefix.Truncation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic

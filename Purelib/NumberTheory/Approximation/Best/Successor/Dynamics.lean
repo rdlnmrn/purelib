@@ -23,7 +23,6 @@ public import Purelib.Measure.Distribution.Empirical.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Nat.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -113,7 +112,7 @@ theorem State.mem_states {source : Best.Successor.Dynamics.Fraction} (state : Be
   unfold Best.Successor.Dynamics.testedState?
   have passes := (Best.Successor.Exhaustive.passesConsecutiveTest_iff source state.previous state.current).mpr
     state.consecutive
-  rw [dif_pos passes]
+  rw [dite_eq_left passes]
 
 /-- Explicit squared bound inherited from the finite `allBest` rectangle. -/
 @[expose] def stateCountBound (source : Best.Successor.Dynamics.Fraction) : Nat :=
@@ -284,7 +283,7 @@ theorem regeneratedTransition_atom {source : Best.Successor.Dynamics.Fraction} (
   by_cases positive : 0 < (Best.Successor.Dynamics.successorStates state).length
   · left
     unfold Best.Successor.Dynamics.regeneratedTransition at member
-    simp only [dif_pos positive] at member
+    simp only [dite_eq_left positive] at member
     exact Data.List.sampleContains_mem atom.item
       (Measure.empiricalDistribution_atom_sampleContains
         (Best.Successor.Dynamics.successorStates state) positive atom member)
@@ -293,7 +292,7 @@ theorem regeneratedTransition_atom {source : Best.Successor.Dynamics.Fraction} (
       List.length_eq_zero_iff.mp (Nat.eq_zero_of_not_pos positive)
     refine ⟨empty, ?_⟩
     unfold Best.Successor.Dynamics.regeneratedTransition at member
-    rw [dif_neg positive] at member
+    rw [dite_eq_right positive] at member
     have atomIdentity := Data.List.Membership.mem_singleton.mp member
     exact congrArg Measure.Weighted.item atomIdentity
 
@@ -368,7 +367,7 @@ theorem stoppedTransition_rankedAbsorbing {source : Best.Successor.Dynamics.Frac
   constructor
   · intro state selected atom member
     unfold Best.Successor.Dynamics.stoppedTransition at member
-    simp only [dif_pos selected] at member
+    simp only [dite_eq_left selected] at member
     have atomIdentity := Data.List.Membership.mem_singleton.mp member
     apply (Best.Successor.Dynamics.seedEvent_eq_true_iff seed atom.item).mpr
     exact congrArg Measure.Weighted.item atomIdentity
@@ -378,7 +377,7 @@ theorem stoppedTransition_rankedAbsorbing {source : Best.Successor.Dynamics.Frac
       rw [notSelected] at selected
       cases selected
     unfold Best.Successor.Dynamics.stoppedTransition at member
-    simp only [dif_neg selectedNe] at member
+    simp only [dite_eq_right selectedNe] at member
     rcases regeneratedTransition_atom seed state atom member with
         successor | reset
     · right

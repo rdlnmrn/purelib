@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.LinearAlgebra.Alternating.NormalForm.Evaluation
-import Purelib.LinearAlgebra.Alternating.Reduction.Reconstruction
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Pairing
@@ -12,7 +11,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.RowSpan
 import Purelib.LinearAlgebra.Vector.Unit
 import Purelib.LinearAlgebra.Vector.Weighted
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.LinearAlgebra.Alternating.Reduction.Basic
 public import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.LinearAlgebra.Alternating.Reduction.Dual

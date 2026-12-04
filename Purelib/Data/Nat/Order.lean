@@ -1,6 +1,5 @@
 module
 
-import Mathlib.Data.List.Perm.Basic
 import Mathlib.Order.Defs.LinearOrder
 public import Mathlib.Data.Nat.Init
 
@@ -89,33 +88,33 @@ public theorem max_eq_natMax (left right : Nat) : max left right = Nat.max left 
   by_cases ordered : left ≤ right
   · have actualChoice : max left right = right := by
       change (if left ≤ right then right else left) = right
-      exact if_pos ordered
+      exact ite_eq_left ordered
     have naturalChoice : Nat.max left right = right :=
-      Nat.max_def.trans (if_pos ordered)
+      Nat.max_def.trans (ite_eq_left ordered)
     exact actualChoice.trans naturalChoice.symm
   · have actualChoice : max left right = left := by
       change (if left ≤ right then right else left) = left
-      exact if_neg ordered
+      exact ite_eq_right ordered
     have naturalChoice : Nat.max left right = left :=
-      Nat.max_def.trans (if_neg ordered)
+      Nat.max_def.trans (ite_eq_right ordered)
     exact actualChoice.trans naturalChoice.symm
 
 /-- The left natural argument does not exceed the displayed maximum. -/
 public theorem le_max_left (left right : Nat) : left ≤ Nat.max left right := by
   change left ≤ if left ≤ right then right else left
   by_cases bound : left ≤ right
-  · rw [if_pos bound]
+  · rw [ite_eq_left bound]
     exact bound
-  · rw [if_neg bound]
+  · rw [ite_eq_right bound]
     exact Nat.le_refl left
 
 /-- The right natural argument does not exceed the displayed maximum. -/
 public theorem le_max_right (left right : Nat) : right ≤ Nat.max left right := by
   change right ≤ if left ≤ right then right else left
   by_cases bound : left ≤ right
-  · rw [if_pos bound]
+  · rw [ite_eq_left bound]
     exact Nat.le_refl right
-  · rw [if_neg bound]
+  · rw [ite_eq_right bound]
     cases Nat.le_total right left with
     | inl reverse => exact reverse
     | inr forward => exact (bound forward).elim
@@ -128,9 +127,9 @@ public theorem max_le {left right bound : Nat} (leftBound : left ≤ bound)
     (rightBound : right ≤ bound) : Nat.max left right ≤ bound := by
   change (if left ≤ right then right else left) ≤ bound
   by_cases ordered : left ≤ right
-  · rw [if_pos ordered]
+  · rw [ite_eq_left ordered]
     exact rightBound
-  · rw [if_neg ordered]
+  · rw [ite_eq_right ordered]
     exact leftBound
 
 /-- Swapping the natural arguments preserves their maximum. -/
@@ -170,7 +169,7 @@ The original natural comparison selects the retained value because its
 nonnegative bound is explicit. -/
 public theorem zero_max (value : Nat) : Nat.max 0 value = value := by
   change (if 0 ≤ value then value else 0) = value
-  rewrite [if_pos (Nat.zero_le value)]
+  rewrite [ite_eq_left (Nat.zero_le value)]
   exact Eq.refl _
 
 /-- The maximum with zero on the right retains the original natural value.
@@ -189,9 +188,9 @@ public theorem succ_max_succ (left right : Nat) :
   change (if Nat.succ left ≤ Nat.succ right then Nat.succ right else Nat.succ left) =
     Nat.succ (if left ≤ right then right else left)
   by_cases ordered : left ≤ right
-  · rewrite [if_pos (Nat.succ_le_succ ordered), if_pos ordered]
+  · rewrite [ite_eq_left (Nat.succ_le_succ ordered), ite_eq_left ordered]
     exact Eq.refl _
-  · rewrite [if_neg (fun bound => ordered (Nat.le_of_succ_le_succ bound)), if_neg ordered]
+  · rewrite [ite_eq_right (fun bound => ordered (Nat.le_of_succ_le_succ bound)), ite_eq_right ordered]
     exact Eq.refl _
 
 end Purelib.Data.Nat.Order

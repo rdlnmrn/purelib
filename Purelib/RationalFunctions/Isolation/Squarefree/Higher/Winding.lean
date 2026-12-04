@@ -8,12 +8,11 @@ public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
 import Purelib.RootIsolation.Isolation.Coprime.Protection
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RationalFunctions.Winding.Box.Outer
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite constructive rational-function argument principle

@@ -4,9 +4,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Data.Rat.Interval.Arithmetic
 public import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
 /-! # Computed local separation for real even quartic polynomials -/

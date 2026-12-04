@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 public import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.Axis.Full
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 

@@ -9,20 +9,9 @@ import Purelib.Measure.BinaryPrefix.Content
 public import Purelib.Measure.BinaryPrefix.Distribution.Basic
 import Purelib.Measure.Weighted.Event
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Content.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 import Purelib.Measure.Weighted.Basic
-import Purelib.Measure.EventAlgebra.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 open Purelib.Data.List.BinaryPrefix (CCLMeasureWord)

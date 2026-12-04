@@ -13,9 +13,7 @@ public import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 
-import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -201,7 +199,7 @@ public theorem cancelLead_degreeCount_lt {p q : DensePolynomial K}
   have hshiftCoeffs : shifted.coeffs =
       c * b :: (bs.map (c * ·) ++ List.replicate (as.length - bs.length) 0) := by
     dsimp [shifted]
-    rw [shift, if_neg (fun equal => Bool.noConfusion (hscaleZero.symm.trans equal)), normalize_scale,
+    rw [shift, ite_eq_right (fun equal => Bool.noConfusion (hscaleZero.symm.trans equal)), normalize_scale,
       hscaleCoeffs, hexponent]
     rfl
   have hshiftLength : shifted.coeffs.length = p.coeffs.length := by

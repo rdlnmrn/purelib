@@ -11,13 +11,12 @@ import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.List.Minimum
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Stable root selection from original polynomial sample residuals
 
@@ -97,7 +96,7 @@ def separated {polynomial : GaussianPolynomial} {ambient : Box} {count : Nat}
       (Data.List.OfFn.Basic.mem_ofFn.mpr ⟨second, rfl⟩ : pairGap output first second ∈ row)
     have lower := (gapLeRow.trans rowLePair)
     unfold pairGap at lower
-    rewrite [dif_pos different] at lower
+    rewrite [dite_eq_left different] at lower
     exact lower.trans ((roots.get first).separation_lower (roots.get second)
       (RationalBox.separationCertificate (output.tracks_get_separated _ _ different)) firstIndex secondIndex)
   ⟨gap, gapPositive, fun _ => 0, fun first second different firstIndex secondIndex _ _ =>
@@ -130,7 +129,7 @@ structure Preparation {polynomial : GaussianPolynomial} (input : FTA.Squarefree.
   residualScale_nonnegative : 0 ≤ residualScale
   /-- Every sample of the same original program satisfies the retained polynomial residual budget. -/
   residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-    Geometric.Basic.quarterRadius residualScale index
+    quarterRadius residualScale index
 
 constructive_injectivity Preparation
 
@@ -143,7 +142,7 @@ namespace Preparation
     (source : GeometricApproximation) (residualScale : Fraction.Rational)
     (scaleNonnegative : 0 ≤ residualScale)
     (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Geometric.Basic.quarterRadius residualScale index) : Preparation input source :=
+      quarterRadius residualScale index) : Preparation input source :=
   let roots := Family.ofTracks input.degreePositive boxes.isolation.tracks
   let separation := Localization.separated boxes.isolation roots
   ⟨boxes, support, roots, source, rfl, separation, residualScale, scaleNonnegative, residual⟩
@@ -155,7 +154,7 @@ theorem ofIsolation_boxes {polynomial : GaussianPolynomial} (input : FTA.Squaref
     (source : GeometricApproximation) (residualScale : Fraction.Rational)
     (scaleNonnegative : 0 ≤ residualScale)
     (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Geometric.Basic.quarterRadius residualScale index) :
+      quarterRadius residualScale index) :
     (ofIsolation input boxes support source residualScale scaleNonnegative residual).boxes = boxes := rfl
 
 /-- Prepare the original isolation, each root cache and their separation once from the original residual program. -/
@@ -163,7 +162,7 @@ theorem ofIsolation_boxes {polynomial : GaussianPolynomial} (input : FTA.Squaref
     (source : GeometricApproximation) (residualScale : Fraction.Rational)
     (scaleNonnegative : 0 ≤ residualScale)
     (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Geometric.Basic.quarterRadius residualScale index) : Preparation input source :=
+      quarterRadius residualScale index) : Preparation input source :=
   let boxes := FTA.Squarefree.Build.BoxFTA.prove input
   ofIsolation input boxes rfl source residualScale scaleNonnegative residual
 
@@ -172,7 +171,7 @@ theorem ofResidual_boxes {polynomial : GaussianPolynomial} (input : FTA.Squarefr
     (source : GeometricApproximation) (residualScale : Fraction.Rational)
     (scaleNonnegative : 0 ≤ residualScale)
     (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Geometric.Basic.quarterRadius residualScale index) :
+      quarterRadius residualScale index) :
     (ofResidual input source residualScale scaleNonnegative residual).boxes = FTA.Squarefree.Build.BoxFTA.prove input :=
   rfl
 
@@ -184,7 +183,7 @@ private theorem ofIsolation_readback {polynomial : GaussianPolynomial} (input : 
     (source : GeometricApproximation) (residualScale : Fraction.Rational)
     (nonnegative : 0 ≤ residualScale)
     (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Geometric.Basic.quarterRadius residualScale index) :
+      quarterRadius residualScale index) :
     ofIsolation input boxes support source residualScale nonnegative residual =
       ofResidual input source residualScale nonnegative residual := by
   cases same
@@ -202,7 +201,7 @@ theorem ofIsolation_eq_ofResidual {polynomial : GaussianPolynomial} (input : FTA
     (source : GeometricApproximation) (residualScale : Fraction.Rational)
     (nonnegative : 0 ≤ residualScale)
     (residual : ∀ index, normSq (polynomial.eval (source.sample index)) ≤
-      Geometric.Basic.quarterRadius residualScale index) :
+      quarterRadius residualScale index) :
     ofIsolation input boxes support source residualScale nonnegative residual =
       ofResidual input source residualScale nonnegative residual :=
   ofIsolation_readback input boxes support same source residualScale nonnegative residual
@@ -254,7 +253,7 @@ def coverage (preparation : Preparation input original) :
     refine ⟨index, Geometric.Search.firstQuarterBelow_ge preparation.residualScale current residualTarget, ?_⟩
     intro later order
     have small := (preparation.residual later).trans_lt
-      ((Geometric.Basic.quarterRadius_antitone preparation.residualScale_nonnegative order).trans_lt smallBudget)
+      ((quarterRadius_antitone preparation.residualScale_nonnegative order).trans_lt smallBudget)
     have outsideSmall := small.trans_le (Fraction.Order.Basic.min_le_left _ _)
     have inside : (RootRadius.Box.largeSquareBox polynomial).Contains
         (preparation.source.sample later) := by
@@ -300,7 +299,7 @@ private theorem coverage_sample (preparation : Preparation input original)
   have originalOrder : Geometric.Search.firstQuarterBelow preparation.residualScale current residualTarget ≤ later :=
     order
   have small := (preparation.residual later).trans_lt
-    ((Geometric.Basic.quarterRadius_antitone preparation.residualScale_nonnegative originalOrder).trans_lt smallBudget)
+    ((quarterRadius_antitone preparation.residualScale_nonnegative originalOrder).trans_lt smallBudget)
   have outsideSmall := small.trans_le (Fraction.Order.Basic.min_le_left _ _)
   have inside : (RootRadius.Box.largeSquareBox polynomial).Contains
       (preparation.source.sample later) := by

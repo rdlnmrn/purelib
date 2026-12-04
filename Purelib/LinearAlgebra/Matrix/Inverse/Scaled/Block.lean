@@ -8,7 +8,6 @@ public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 public import Purelib.LinearAlgebra.Matrix.Schur
 import Purelib.LinearAlgebra.Vector.Dot
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -129,7 +128,7 @@ theorem mul_blockInverse {n : Nat} (matrix : SquareMatrix K (n + 1))
   · refine Data.Fin.cases_induction ?_ (fun columnIndex => ?_) matrixColumn
     · rw [Multiplication.mul_apply, Multiplication.scaleIdentity_apply,
         FiniteSum.Fin.sumFin_succ,
-        blockInverse_apply matrix smaller _ _, if_pos rfl]
+        blockInverse_apply matrix smaller _ _, ite_eq_left rfl]
       rw [FiniteSum.Fin.sumFin_congr
         (right := fun i => row i * (-a * inverseColumn i))
         (fun i => by
@@ -154,7 +153,7 @@ theorem mul_blockInverse {n : Nat} (matrix : SquareMatrix K (n + 1))
     · rw [Multiplication.mul_apply, Multiplication.scaleIdentity_apply,
         FiniteSum.Fin.sumFin_succ,
         blockInverse_apply matrix smaller _ columnIndex.succ,
-        if_neg (Ne.symm (Data.Fin.succ_ne_zero columnIndex))]
+        ite_eq_right (Ne.symm (Data.Fin.succ_ne_zero columnIndex))]
       rw [FiniteSum.Fin.sumFin_congr
         (right := fun i => row i * (a ^ 2 * inverse i columnIndex))
         (fun i => by
@@ -180,7 +179,7 @@ theorem mul_blockInverse {n : Nat} (matrix : SquareMatrix K (n + 1))
     · rw [Multiplication.mul_apply, Multiplication.scaleIdentity_apply,
         FiniteSum.Fin.sumFin_succ,
         blockInverse_apply matrix smaller _ _,
-        if_neg (Data.Fin.succ_ne_zero rowIndex)]
+        ite_eq_right (Data.Fin.succ_ne_zero rowIndex)]
       rw [← Blocks.leftColumn_apply matrix rowIndex]
       rw [FiniteSum.Fin.sumFin_congr
         (right := fun i => remaining rowIndex i *
@@ -283,8 +282,8 @@ theorem mul_blockInverse {n : Nat} (matrix : SquareMatrix K (n + 1))
       by_cases equal : rowIndex = columnIndex
       · have successorEqual : rowIndex.succ = columnIndex.succ :=
           congrArg Fin.succ equal
-        rw [if_pos equal] at schurEntryAlias
-        rw [if_pos successorEqual]
+        rw [ite_eq_left equal] at schurEntryAlias
+        rw [ite_eq_left successorEqual]
         calc
           column rowIndex *
                 (-a * FiniteSum.Fin.sumFin (fun i => row i * inverse i columnIndex)) +
@@ -299,8 +298,8 @@ theorem mul_blockInverse {n : Nat} (matrix : SquareMatrix K (n + 1))
           intro successorEqual
           exact equal (Fin.ext (Nat.succ.inj
             (congrArg Fin.val successorEqual)))
-        rw [if_neg equal] at schurEntryAlias
-        rw [if_neg successorNe]
+        rw [ite_eq_right equal] at schurEntryAlias
+        rw [ite_eq_right successorNe]
         calc
           column rowIndex *
                 (-a * FiniteSum.Fin.sumFin (fun i => row i * inverse i columnIndex)) +
@@ -343,7 +342,7 @@ theorem blockInverse_mul {n : Nat} (matrix : SquareMatrix K (n + 1))
   · refine Data.Fin.cases_induction ?_ (fun columnIndex => ?_) matrixColumn
     · rw [Multiplication.mul_apply, Multiplication.scaleIdentity_apply,
         FiniteSum.Fin.sumFin_succ,
-        blockInverse_apply matrix smaller _ _, if_pos rfl]
+        blockInverse_apply matrix smaller _ _, ite_eq_left rfl]
       rw [FiniteSum.Fin.sumFin_congr
         (right := fun i => (-a * rowInverse i) * column i)
         (fun i => by
@@ -368,7 +367,7 @@ theorem blockInverse_mul {n : Nat} (matrix : SquareMatrix K (n + 1))
     · rw [Multiplication.mul_apply, Multiplication.scaleIdentity_apply,
         FiniteSum.Fin.sumFin_succ,
         blockInverse_apply matrix smaller _ _,
-        if_neg (Ne.symm (Data.Fin.succ_ne_zero columnIndex))]
+        ite_eq_right (Ne.symm (Data.Fin.succ_ne_zero columnIndex))]
       rw [← Blocks.topRow_apply matrix columnIndex]
       rw [FiniteSum.Fin.sumFin_congr
         (right := fun i => (-a * rowInverse i) *
@@ -423,7 +422,7 @@ theorem blockInverse_mul {n : Nat} (matrix : SquareMatrix K (n + 1))
     · rw [Multiplication.mul_apply, Multiplication.scaleIdentity_apply,
         FiniteSum.Fin.sumFin_succ,
         blockInverse_apply matrix smaller rowIndex.succ _,
-        if_neg (Data.Fin.succ_ne_zero rowIndex)]
+        ite_eq_right (Data.Fin.succ_ne_zero rowIndex)]
       rw [FiniteSum.Fin.sumFin_congr
         (right := fun i => (a ^ 2 * inverse rowIndex i) * column i)
         (fun i => by
@@ -504,8 +503,8 @@ theorem blockInverse_mul {n : Nat} (matrix : SquareMatrix K (n + 1))
       by_cases equal : rowIndex = columnIndex
       · have successorEqual : rowIndex.succ = columnIndex.succ :=
           congrArg Fin.succ equal
-        rw [if_pos equal] at schurEntryAlias
-        rw [if_pos successorEqual]
+        rw [ite_eq_left equal] at schurEntryAlias
+        rw [ite_eq_left successorEqual]
         calc
           (-a * FiniteSum.Fin.sumFin (fun i => inverse rowIndex i * column i)) *
                 row columnIndex +
@@ -520,8 +519,8 @@ theorem blockInverse_mul {n : Nat} (matrix : SquareMatrix K (n + 1))
           intro successorEqual
           exact equal (Fin.ext (Nat.succ.inj
             (congrArg Fin.val successorEqual)))
-        rw [if_neg equal] at schurEntryAlias
-        rw [if_neg successorNe]
+        rw [ite_eq_right equal] at schurEntryAlias
+        rw [ite_eq_right successorNe]
         calc
           (-a * FiniteSum.Fin.sumFin (fun i => inverse rowIndex i * column i)) *
                 row columnIndex +

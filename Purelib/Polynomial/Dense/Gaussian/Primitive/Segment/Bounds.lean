@@ -11,9 +11,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Geometry.Rational.Affine
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -30,7 +28,7 @@ open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
 
-@[expose] public section
+public section
 
 /-!
 # Whole-segment increments of a bounded finite polynomial primitive

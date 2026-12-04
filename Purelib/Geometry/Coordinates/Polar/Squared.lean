@@ -3,7 +3,6 @@ public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 public import Purelib.LinearAlgebra.Coordinates2.Determinant
 import Purelib.Algebra.Field.ExplicitField
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -87,22 +86,7 @@ end Purelib.Geometry.Coordinates.Polar.Squared
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, Appendix A: rational polar equations of curves
-
-The source leaves the conversions in this catalogue to the reader.  This
-module supplies the missing finite algebraic derivations.  Every result is
-denominator-cleared and valid over an arbitrary explicit field; divisions by
-the radial quadrance are represented by an explicit nonzero hypothesis.
-
-Three displayed equations in the source do not follow from the equations
-immediately preceding them.  The trisectrix has the wrong sign, the bullet
-nose omits a factor `4` in the denominator, and the hippopede loses powers of
-`B`.  Corrected theorems and closed rational counterexamples are included.
--/
 
 namespace Purelib.Geometry.Coordinates.Polar.Squared.RationalPolarCatalogue
 
@@ -117,7 +101,5 @@ abbrev PolarCoordinateSquares
     xSquared ySquared spread Q
 end
 end Purelib.Geometry.Coordinates.Polar.Squared.RationalPolarCatalogue
-
-end
 
 end

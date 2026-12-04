@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Certificate.Raw
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Product
 public import Purelib.Approximation.Gaussian.Request.Multiplication
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Bounds
 import Purelib.Approximation.Rational.Request.Common
 import Purelib.Data.Rat.Fraction.Order.Field
 

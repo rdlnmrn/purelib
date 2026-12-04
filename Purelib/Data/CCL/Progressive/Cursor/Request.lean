@@ -34,7 +34,6 @@ open Purelib.Data.Rat.Fraction.Order
 
 namespace Purelib.Data.CCL.Progressive.Cursor.Request
 
-section
 public section
 
 /-!
@@ -375,23 +374,6 @@ theorem request_pair_chordalSq_le
 
 end State
 
-end
-
-section
-
-public section
-
-/-!
-# Persistent output after retryable division preflight
-
-Readiness returns an ordinary coherent name unchanged.  Consequently the
-existing persistent cursor supplies exact raw-parser semantics, prefix
-extension, and finite request lengths without any weakened partial variant.
--/
-
-end
-
-end
 end
 
 end Purelib.Data.CCL.Progressive.Cursor.Request

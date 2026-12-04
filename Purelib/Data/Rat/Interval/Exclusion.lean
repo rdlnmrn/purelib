@@ -2,8 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Interval.Basic
 
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 @[expose] public section

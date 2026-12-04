@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Approximation.Rational.SquareRootBracket
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
+import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Finite brackets for the positive square root of two
 
@@ -27,9 +29,24 @@ open Purelib.Data.Rat.Fraction.Order
   representative := ⟨2, by decide⟩
   positive := by decide
 
-/-- The original finite square-root bracket at dyadic denominator `2 ^ stage`. -/
+/-- The original finite square-root bracket at dyadic denominator `2 ^ stage`.
+
+The bracket builder receives the structurally computed scale. Its exact
+pointwise equality retains the original dyadic index on the result. -/
 @[expose] public def bracket (stage : Nat) : SqrtBracket target (2 ^ stage - 1) :=
-  sqrtBracket target (2 ^ stage - 1)
+  let scale := Data.Nat.Multiplication.twoPow stage - 1
+  let same : scale = 2 ^ stage - 1 :=
+    congrArg (fun count : Nat => count - 1) (Data.Nat.Multiplication.twoPow_eq stage)
+  cast (congrArg (SqrtBracket target) same) (sqrtBracket target scale)
+
+/-- The retained bracket equals the original integer-floor construction at every dyadic stage. -/
+public theorem bracket_eq (stage : Nat) :
+    bracket stage = sqrtBracket target (2 ^ stage - 1) := by
+  have transport (first last : Nat) (same : first = last) :
+      cast (congrArg (SqrtBracket target) same) (sqrtBracket target first) = sqrtBracket target last := by
+    cases same
+    rfl
+  exact transport _ _ (congrArg (fun count : Nat => count - 1) (Data.Nat.Multiplication.twoPow_eq stage))
 
 /-- The bracket's retained denominator is exactly the requested power of two. -/
 public theorem denominator_eq (stage : Nat) : (bracket stage).denominator = 2 ^ stage := by
@@ -120,7 +137,7 @@ public theorem upper_abs_difference_le {earlier later : Nat} (ordered : earlier 
 /-- The square of the dyadic width is the quarter-radius at that stage. -/
 public theorem width_sq (stage : Nat) :
     (1 / ((2 ^ stage : Nat) : Fraction.Rational)) ^ 2 =
-      Geometric.Basic.quarterRadius 1 stage := by
+      quarterRadius 1 stage := by
   have castPower : ((2 ^ stage : Nat) : Fraction.Rational) = (2 : Fraction.Rational) ^ stage :=
     Purelib.Algebra.NatCast.pow 2 stage
   have powerSquare : ((2 : Fraction.Rational) ^ stage) ^ 2 = (4 : Fraction.Rational) ^ stage := by
@@ -133,7 +150,7 @@ public theorem width_sq (stage : Nat) :
         congrArg (fun value : Fraction.Rational => value ^ stage) (by decide)
   rw [castPower, Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.mul_pow_direct,
     ← Fraction.Field.inv_pow_direct, powerSquare]
-  change Geometric.Basic.quarterRadius 1 stage = _
+  change quarterRadius 1 stage = _
   rfl
 
 /-- Every upper endpoint lies between one and three.

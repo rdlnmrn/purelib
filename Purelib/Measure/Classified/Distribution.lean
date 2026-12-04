@@ -72,14 +72,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite rational probability
-
-A probability distribution is a displayed finite weighted list whose total is
-exactly one.  Events are executable Boolean tests, so their probabilities and
-expectations are exact rational calculations.
--/
-
 namespace Purelib.Measure
 namespace Distribution
 

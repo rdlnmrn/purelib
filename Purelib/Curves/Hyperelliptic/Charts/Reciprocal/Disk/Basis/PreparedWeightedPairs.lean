@@ -7,7 +7,7 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -28,7 +28,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -40,17 +39,17 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.Prepared
 import Init.Data.List.OfFn
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Gaussian.Norm
 
@@ -138,7 +137,6 @@ open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledLocalRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControlledRequests (CoupledLocalPlan)
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
 open _root_.Purelib.Data (Vector)
 open _root_.Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
@@ -190,7 +188,7 @@ theorem combination_error (pairs : ChildPairs acquired) (column : Fin (2 ^ (comm
         (common.depth + acquired.extraDepth) := by
   let errors := fun row => (pairs.read row column).1 - (pairs.read row column).2
   let budget := WeightedNormBudget.build errors
-  have qNonnegative := Basic.quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1)
+  have qNonnegative := quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1)
     (common.depth + acquired.extraDepth)
   have each (row : Fin genus) : Basic.normSq (errors row) ≤ request.sourceTolerance *
     quarterRadius 1 (common.depth + acquired.extraDepth) :=
@@ -264,7 +262,7 @@ theorem combination_bounds (pairs : ChildPairs acquired) (column : Fin (2 ^ (com
       coefficientNormSq coefficients * quarterRadius 1 (common.depth +
         acquired.extraDepth) := by
   have slope := BasisSourceCovers.primitiveSlope_nonnegative covers
-  have qNonnegative := Basic.quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1)
+  have qNonnegative := quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1)
     (common.depth + acquired.extraDepth)
   have source :=
     combination_source_bound
@@ -344,7 +342,7 @@ theorem Weighted.area_error {pairs : ChildPairs acquired} (weighted :
   pairs) :
     Basic.normSq weighted.difference ≤ 32 * sourceTarget * (BasisSourceCovers.primitiveSlope
       covers + sourceTarget) * (coefficientNormSq coefficients)^2 := by
-  have qNonnegative := Basic.quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1)
+  have qNonnegative := quarterRadius_nonneg (by decide : (0 : Coordinate) ≤ 1)
     (common.depth + acquired.extraDepth)
   have sourceNonnegative := Arithmetic.mul_nonneg_direct request.source_positive.le
     (norm_nonnegative

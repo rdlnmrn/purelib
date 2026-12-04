@@ -1,7 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
@@ -23,14 +20,11 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineEndpoints
 import Init.Data.List.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -50,11 +44,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -165,7 +157,9 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineCharts.Samples in
   target floor children} →
     Samples source requests → Nat
   | _, .nil, _ => 0
-  | _, .cons _ _, samples => max samples.1.first.chart.stage (max samples.1.last.chart.stage (stage samples.2))
+  | _, .cons _ remaining, samples =>
+    max samples.1.first.chart.stage (max samples.1.last.chart.stage (stage (requests := remaining) samples.2))
+termination_by structural _ requests _ => requests
 
 /-- Refine the original cached cap endpoint readings to one supplied later stage while reusing their requests and
 polynomial samples. -/
@@ -174,13 +168,16 @@ polynomial samples. -/
     (samples : Samples source requests) (next : Nat), samples.stage ≤ next → Samples source
       requests
   | _, .nil, _, _, _ => ⟨⟩
-  | _, .cons _ _, samples, next, later =>
+  | _, .cons request remaining, samples, next, later =>
+      let head : ChildRequest.Evaluation request source := samples.1
+      let tail : Samples source remaining := samples.2
       ⟨ChildRequest.Evaluation.ofPoints
-        (samples.1.first.refine next ((Data.Nat.Order.le_max_left _ _).trans later))
-        (samples.1.last.refine next ((Data.Nat.Order.le_max_left _ _).trans
+        (head.first.refine next ((Data.Nat.Order.le_max_left _ _).trans later))
+        (head.last.refine next ((Data.Nat.Order.le_max_left _ _).trans
           ((Data.Nat.Order.le_max_right _ _).trans later))),
-        refine samples.2 next ((Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _
-          _).trans later))⟩
+        refine (requests := remaining) tail next
+          ((Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _ _).trans later))⟩
+termination_by structural _ requests _ _ _ => requests
 
 /-- The original first endpoint reading stage is bounded by the retained child-bank maximum. -/
 theorem firstPoint_stage_le : ∀ {children : List (Parent curve differential)} {requests : Requests comparison

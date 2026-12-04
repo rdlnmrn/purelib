@@ -1,7 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent

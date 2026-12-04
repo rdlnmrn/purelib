@@ -13,7 +13,7 @@ open Purelib.Geometry.Projective
 open Purelib.Geometry.Projective.Line
 
 section
-@[expose] public section
+public section
 
 /-!
 # Bihomographic semantics of progressive arithmetic

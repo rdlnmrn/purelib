@@ -1,18 +1,12 @@
 module
 
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Block
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.List.Map
 import Purelib.Polynomial.Geometry.Grid.Extension
@@ -370,7 +364,7 @@ abbrev DetourWalks (current : Endpoint) (targets : List Endpoint) :=
       (targets[index.val]'index.isLt).parameter)))
 
 /-- Split the moved original geometry blocks on one retained clear grid, consuming the actual paid spine in order. -/
-private def detourSpine : (targets : List Endpoint) → (current : Endpoint) →
+@[expose] def detourSpine : (targets : List Endpoint) → (current : Endpoint) →
     (reading : ReadingAt actual current) → (originalOwner : OwnerAt site parameter unitQuarter positive current) →
     (original : Steps actual regular current reading originalOwner targets) →
     (sourceOwner : OwnerAt site parameter unitQuarter positive current) →
@@ -387,14 +381,14 @@ private def detourSpine : (targets : List Endpoint) → (current : Endpoint) →
         (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter)) //
       Grid.FromStates.ContainsVertex grid (Geometry.move elimination regular
         (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter))}
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement, _paid, lines, onGrid =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement _paid lines onGrid =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       ⟨PUnit.unit, ⟨(Grid.Walks.Walk.nil source.point).castEndpoints source.point_eq source.point_eq,
         Eq.mp (congrArg (Grid.FromStates.ContainsVertex grid) source.point_eq)
           (onGrid source.point (List.Mem.head _))⟩⟩
-  | target :: targets, current, reading, _originalOwner, original, _sourceOwner, _agreement, paid,
-      lines, onGrid =>
+  | target :: targets => fun current reading _originalOwner original _sourceOwner _agreement paid
+      lines onGrid =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Geometry.Lines.Bank.tail
@@ -421,7 +415,7 @@ private def detourSpine : (targets : List Endpoint) → (current : Endpoint) →
       ⟨⟨moved, remaining.1⟩, ⟨moved.append remaining.2.val, remaining.2.property⟩⟩
 
 /-- Retain each actual head Walk and its aggregate on the same supplied grid in one original spine traversal. -/
-def prepareDetourOn (paid : Acquisition original sourceOwner agreement)
+@[expose] def prepareDetourOn (paid : Acquisition original sourceOwner agreement)
     (lines : Lines paid elimination clearances)
     (grid : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
@@ -440,7 +434,7 @@ def prepareDetourOn (paid : Acquisition original sourceOwner agreement)
     paid lines onGrid
 
 /-- Split this SAME paid realization on a supplied grid containing its actual retained moved-point occurrences. -/
-def detourOn (paid : Acquisition original sourceOwner agreement)
+@[expose] def detourOn (paid : Acquisition original sourceOwner agreement)
     (lines : Lines paid elimination clearances)
     (grid : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
@@ -462,7 +456,7 @@ membership witnesses internally. The fold reads each original Geometry
 and the unchanged actual paid tail; it performs no Reading, root, paid
 Block or source acquisition. Signed root and integral comparison is separate.
 -/
-def detour (paid : Acquisition original sourceOwner agreement)
+@[expose] def detour (paid : Acquisition original sourceOwner agreement)
     (lines : Lines paid elimination clearances)
     (base : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) :
@@ -510,7 +504,7 @@ tail directly; no numeric Walk is reconstructed by this cache view.
   {value // value = (prepareDetourOn elimination clearances paid lines grid onGrid).1}
 
 /-- Read the literal stored head Walk with its original Geometry factory certificate. -/
-def headDetourWalk {target : Endpoint}
+@[expose] def headDetourWalk {target : Endpoint}
     {original : Steps actual regular current reading originalOwner (target :: targets)}
     (paid : Acquisition original sourceOwner agreement) (lines : Lines paid elimination clearances)
     (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
@@ -535,7 +529,7 @@ def headDetourWalk {target : Endpoint}
   ⟨cached.val.1, congrArg Prod.fst cached.property⟩
 
 /-- Read the literal stored tail product with the unchanged actual paid-tail numeric factory equation. -/
-def tailDetourWalks {target : Endpoint}
+@[expose] def tailDetourWalks {target : Endpoint}
     {original : Steps actual regular current reading originalOwner (target :: targets)}
     (paid : Acquisition original sourceOwner agreement) (lines : Lines paid elimination clearances)
     (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
@@ -610,10 +604,10 @@ The retained numeric head/tail banks are consumed without recomputation.
       Grid.FromStates.ContainsVertex grid value) →
     (cached : DetourWalkCache elimination clearances grid paid lines onGrid) →
     (supplied : Option (Block.Start sourceOwner)) → Type
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied => PUnit
-  | target :: targets, _current, _reading, _originalOwner, original, _sourceOwner, _agreement,
-      paid, lines, onGrid, cached, supplied =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied => PUnit
+  | target :: targets => fun _current _reading _originalOwner original _sourceOwner _agreement
+      paid lines onGrid cached supplied =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Geometry.Lines.Bank.tail
@@ -630,7 +624,7 @@ The retained numeric head/tail banks are consumed without recomputation.
           (some ⟨head.finishOwner, head.equivalent⟩)
 
 /-- Build each actual signed head once and retain its literal returned Owner in the dependent tail. -/
-private def buildDetourSpine
+@[expose] def buildDetourSpine
     (reference : ∀ point, Grid.FromStates.ContainsVertex grid point →
       WindingOneLoop (Paths.polynomial parameter) point) : (targets : List Endpoint) → (current : Endpoint) →
     (reading : ReadingAt actual current) → (originalOwner : OwnerAt site parameter unitQuarter positive current) →
@@ -645,10 +639,10 @@ private def buildDetourSpine
     (supplied : Option (Block.Start sourceOwner)) →
       DetourSpine elimination clearances grid reference targets current reading originalOwner original
         sourceOwner agreement paid lines onGrid cached supplied
-  | [], _current, _reading, _originalOwner, _original, _sourceOwner, _agreement,
-      _paid, _lines, _onGrid, _cached, _supplied => PUnit.unit
-  | target :: targets, _current, _reading, _originalOwner, original, _sourceOwner, _agreement,
-      paid, lines, onGrid, cached, supplied =>
+  | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
+      _paid _lines _onGrid _cached _supplied => PUnit.unit
+  | target :: targets => fun _current _reading _originalOwner original _sourceOwner _agreement
+      paid lines onGrid cached supplied =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
       let suffix := Geometry.Lines.Bank.tail
@@ -671,7 +665,7 @@ Every head keeps its complete original three-cover factory. The next
 preparation consumes that head's literal finish Owner and cached relation;
 no original numeric Walk, query, Reading or old paid Block is recomputed.
 -/
-def prepareDetour
+@[expose] def prepareDetour
     (reference : ∀ point, Grid.FromStates.ContainsVertex grid point →
       WindingOneLoop (Paths.polynomial parameter) point)
     (paid : Acquisition original sourceOwner agreement) (lines : Lines paid elimination clearances)

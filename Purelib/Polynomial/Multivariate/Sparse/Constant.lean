@@ -43,7 +43,7 @@ constructive_injectivity ConstantView
   | [] => .exact 0 (by
       rewrite [entries]
       change [] = Terms.insert ⟨Monomial.zero arity, (0 : R)⟩ []
-      rewrite [Terms.insert, if_pos rfl]
+      rewrite [Terms.insert, ite_eq_left rfl]
       rfl)
   | [term] =>
       if same : term.monomial = Monomial.zero arity then
@@ -54,7 +54,7 @@ constructive_injectivity ConstantView
             exact canonical.1
           rewrite [entries]
           change [term] = Terms.insert ⟨Monomial.zero arity, term.coefficient⟩ []
-          rewrite [Terms.insert, if_neg nonzero]
+          rewrite [Terms.insert, ite_eq_right nonzero]
           cases term with
           | mk monomial coefficient =>
               change monomial = Monomial.zero arity at same
@@ -86,7 +86,7 @@ theorem constantView_eq_exact (polynomial : Sparse R arity) (value : R)
       · subst value
         have entries : (constant (0 : R) : Sparse R arity).terms = [] := by
           change Terms.insert ⟨Monomial.zero arity, (0 : R)⟩ [] = []
-          rewrite [Terms.insert, if_pos rfl]
+          rewrite [Terms.insert, ite_eq_left rfl]
           rfl
         unfold constantView
         split
@@ -97,7 +97,7 @@ theorem constantView_eq_exact (polynomial : Sparse R arity) (value : R)
           cases entries.symm.trans selected
       · have entries : (constant value : Sparse R arity).terms = [⟨Monomial.zero arity, value⟩] := by
           change Terms.insert ⟨Monomial.zero arity, value⟩ [] = _
-          rewrite [Terms.insert, if_neg zero]
+          rewrite [Terms.insert, ite_eq_right zero]
           rfl
         unfold constantView
         split
@@ -108,7 +108,7 @@ theorem constantView_eq_exact (polynomial : Sparse R arity) (value : R)
             congrArg (fun terms : List (Term R arity) => terms.headD ⟨Monomial.zero arity, value⟩)
               (entries.symm.trans selected)
           cases term_eq
-          rewrite [dif_pos rfl]
+          rewrite [dite_eq_left rfl]
           rfl
         · rename_i first second remaining selected
           cases congrArg List.tail (entries.symm.trans selected)

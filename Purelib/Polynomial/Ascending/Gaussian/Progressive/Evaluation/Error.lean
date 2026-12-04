@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Ascending.Gaussian.Error
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Ascending.Gaussian.Progressive.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -22,7 +21,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite error transport for progressive Taylor tables

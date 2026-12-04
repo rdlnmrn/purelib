@@ -7,11 +7,9 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.JoinedSideArea
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -108,14 +106,14 @@ def path : Polynomial.Geometry.ClearPath (HyperellipticReciprocal.polynomial cur
 theorem path_regular (regular : HyperellipticReciprocal.originOrder curve = 0) :
   path collar =
   lap collar := by
-  rw [path, if_pos regular]
+  rw [path, ite_eq_left regular]
 
 /-- At origin order one, the retained cap boundary path is exactly two complete laps. -/
 theorem path_branch (branch : HyperellipticReciprocal.originOrder curve = 1) :
     path collar =
       (lap collar).append
       (lap collar) := by
-  rw [path, if_neg (by rw [branch]; decide)]
+  rw [path, ite_eq_right (by rw [branch]; decide)]
 
 /-- Every point of the retained one- or two-lap boundary path lies in the original ambient box. -/
 theorem within : (path collar).WithinAmbient := by

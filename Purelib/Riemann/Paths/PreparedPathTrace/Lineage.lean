@@ -104,12 +104,17 @@ variable {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Canon
 @[expose] def Coherent (traced : TracedSegment segment within owner) : Prop :=
   traced.trace.get = traced.canonicalTrace
 
+/-- A traced segment acquired from a supplied budget retains its literal trace factory. -/
+private theorem coherent_ofBudget (budget : PreparedTraceBudget segment zeroEndpoint oneEndpoint) :
+    (TracedSegment.ofBudget segment within owner budget).Coherent := by
+  unfold Coherent canonicalTrace TracedSegment.ofBudget
+  rfl
+
 /-- The actual public segment producer retains its literal original trace factory. -/
 theorem coherent_of_build (traced : TracedSegment segment within owner)
     (factory : traced = TracedSegment.build segment within owner) : traced.Coherent := by
   cases factory
-  unfold Coherent canonicalTrace TracedSegment.build
-  rfl
+  exact coherent_ofBudget (PreparedTraceBudget.build segment zeroEndpoint oneEndpoint)
 
 /-- Reindex the SAME supplied materialized segment trace to its original subdivision factory.
 

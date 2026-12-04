@@ -4,8 +4,6 @@ public import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Family
 public import Purelib.RootIsolation.Exact.Ownership.Prepare
 public import Purelib.RootIsolation.Track.Transport
-import Purelib.Data.List.Pairwise
-import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

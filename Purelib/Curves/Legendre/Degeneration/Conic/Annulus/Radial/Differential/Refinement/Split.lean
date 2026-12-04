@@ -1,10 +1,8 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Approximation.AccuracyRequest.Scaling
+public import Purelib.Data.Rat.AccuracyRequest.Scaling
 public import Purelib.Data.Rat.Interval.Bisection
 public import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 import Purelib.Integration.Polynomial.Gaussian.Path.ConstantComparison
@@ -32,7 +30,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Approximation
 open Purelib.Integration.Polynomial.Gaussian.Path
 open Purelib.Riemann.RootContinuation
 

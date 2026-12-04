@@ -2,8 +2,6 @@ module
 
 import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Dense.Rational.Basic
-import Mathlib.Data.List.Basic
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field

@@ -7,7 +7,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 public import Purelib.Integration.Path.BoundaryRibbon
 public import Purelib.Riemann.Readings.PrimitiveAreaBounds

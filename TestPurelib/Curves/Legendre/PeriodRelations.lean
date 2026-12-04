@@ -6,6 +6,7 @@ import Purelib.Curves.Legendre.Periods.Jets.Connection
 import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs
 import Purelib.Approximation.Gaussian.Name.Sampling
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Operational relations on the original admitted four-cell cycle
 
@@ -123,7 +124,7 @@ example (sheet coordinate : Fin 2) (request : Nat) :
         ((Integration.Program.Gaussian.Basic.RefinementProgram.ofCoherentNamed
           (Connection.connectionWithPrimitive (original sheet) (connection sheet).primitive coordinate)).model
             ((connection sheet).schedule.comparisonIndex request)).integralSample) ≤
-      Geometric.Basic.quarterRadius (connection sheet).budget.total request :=
+      quarterRadius (connection sheet).budget.total request :=
   (connection sheet).connection_samples_close coordinate request
 
 example (sheet : Fin 2) (request : Nat) :
@@ -134,7 +135,7 @@ example (sheet : Fin 2) (request : Nat) :
         ((Integration.Program.Gaussian.Basic.RefinementProgram.ofCoherentNamed
           (scalar sheet).primitive.integralSum).model
             ((scalar sheet).schedule.comparisonIndex request)).integralSample) ≤
-      Geometric.Basic.quarterRadius (scalar sheet).budget.total request :=
+      quarterRadius (scalar sheet).budget.total request :=
   (scalar sheet).residual_samples_close request
 
 example (sheet : Fin 2) (request : Nat) :

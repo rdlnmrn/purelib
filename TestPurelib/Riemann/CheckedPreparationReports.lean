@@ -35,7 +35,7 @@ example (failed : ¬ (Candidate.capture segment parameter owner diameter accepte
       diameter) :
     Candidate.check segment parameter owner diameter (Candidate.capture segment parameter owner diameter accepted) =
       .error (.diameter failed) := by
-  rw [Candidate.check, dif_neg failed]
+  rw [Candidate.check, dite_eq_right failed]
 
 /-- Clearance rejection retains the passed diameter test and precedes ambient containment. -/
 example (small : (Candidate.capture segment parameter owner diameter accepted).value.track.initial.box.diagonalSq <
@@ -44,7 +44,7 @@ example (small : (Candidate.capture segment parameter owner diameter accepted).v
       (Candidate.capture segment parameter owner diameter accepted).value.track.initial.clearance.bound) :
     Candidate.check segment parameter owner diameter (Candidate.capture segment parameter owner diameter accepted) =
       .error (.clearance small failed) := by
-  rw [Candidate.check, dif_pos small, dif_neg failed]
+  rw [Candidate.check, dite_eq_left small, dite_eq_right failed]
 
 /-- Ambient rejection occurs only after the actual candidate passes diameter and predicted clearance. -/
 example (small : (Candidate.capture segment parameter owner diameter accepted).value.track.initial.box.diagonalSq <
@@ -55,8 +55,8 @@ example (small : (Candidate.capture segment parameter owner diameter accepted).v
       (UniformSquareRootPreparation.rootAmbient segment)) :
     Candidate.check segment parameter owner diameter (Candidate.capture segment parameter owner diameter accepted) =
       .error (.ambient small clear failed) := by
-  rw [Candidate.check, dif_pos small, dif_pos clear]
-  exact dif_neg failed
+  rw [Candidate.check, dite_eq_left small, dite_eq_left clear]
+  exact dite_eq_right failed
 
 /-- Successful checks preserve the exact strengthened owner selected from this accepted refinement. -/
 example (small : (Candidate.capture segment parameter owner diameter accepted).value.track.initial.box.diagonalSq <
@@ -69,8 +69,8 @@ example (small : (Candidate.capture segment parameter owner diameter accepted).v
       { value := (Candidate.capture segment parameter owner diameter accepted).value
         strict := (Candidate.capture segment parameter owner diameter accepted).strict
         diameter := small, clearance := clear, within := within } := by
-  rw [acceptedValue, Candidate.check, dif_pos small, dif_pos clear]
-  rw [dif_pos within]
+  rw [acceptedValue, Candidate.check, dite_eq_left small, dite_eq_left clear]
+  rw [dite_eq_left within]
   rfl
 
 /-- The produced report reads back the original finite search and exact first-accepted guard checks. -/

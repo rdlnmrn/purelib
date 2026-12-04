@@ -1,7 +1,6 @@
 module
 public import Purelib.Algebra.Field.ExplicitField
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
@@ -45,19 +44,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Chapter 27: rational spherical coordinates
-
-This module formalizes the finite algebra beneath the source's coordinate
-changes: squared-coordinate reconstruction, the two-, three-, and
-four-dimensional Jacobian determinants, squared density identities, the
-lemniscate conversion, and a witness-based finite polygon-refinement step.
-
-The chapter's improper integrals, exponentials, Gamma/Beta integrals, `π`, and
-limit assertions are intentionally not introduced.  Their finite endpoint
-polynomial simplifications are retained at the end of the module.
--/
-
 namespace Purelib.LinearAlgebra.Coordinates2.Determinant
 
 namespace RationalSphericalCoordinates
@@ -74,14 +60,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 8: bordered-tridiagonal determinants
-
-The determinant family in Exercise 8.8 is evaluated by its finite continuant
-and last-column cofactor expansion.  The first four literal determinants from
-the source are also checked independently.
--/
 
 namespace Purelib.LinearAlgebra.Coordinates2.Determinant.SpreadDeterminant
 

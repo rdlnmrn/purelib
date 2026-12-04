@@ -4,13 +4,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Power.Gaussian
 public import Purelib.Polynomial.Power.Gaussian.Perturbation
 import Purelib.Polynomial.Winding.Box.Rouche.Connection
 public import Purelib.RootIsolation.Owner.Bridge.Rouche
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -51,10 +51,10 @@ import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularArea
@@ -259,13 +259,13 @@ theorem SharedPair.increment_errors {evaluated : Evaluation request sample other
     Data.Gaussian.Norm.Basic.normSq
       ((source.primitive.value.eval (parent.edge.point last) - source.primitive.value.eval (parent.edge.point first)) -
         (shared.first.eval (parent.edge.point last)⁻¹ - shared.first.eval (parent.edge.point first)⁻¹)) ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (RegularComparison.Data.regularScale entry.plan.first) stage * (last - first)^2 ∧
     Data.Gaussian.Norm.Basic.normSq
       ((otherSource.primitive.value.eval (parent.edge.point last) - otherSource.primitive.value.eval (parent.edge.point
         first)) -
         (shared.second.eval (parent.edge.point last)⁻¹ - shared.second.eval (parent.edge.point first)⁻¹)) ≤
-      Geometric.Basic.quarterRadius
+      quarterRadius
         (RegularComparison.Data.regularScale entry.plan.second) stage * (last - first)^2 := by
   have left := RegularAlignment.drift_bound source entry.left
     ⟨entry.plan.interval.first.lower.trans firstInside.1, firstInside.2.trans entry.plan.interval.first.upper⟩

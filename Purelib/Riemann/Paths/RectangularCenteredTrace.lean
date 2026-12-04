@@ -2,7 +2,6 @@ module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Topology.Grid.Signs

@@ -36,7 +36,6 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Topology.NewtonGlobalSurfaceEnergy
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
@@ -57,7 +56,7 @@ import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Transfer the independent surface lower bound to the actual sewn energy
 boundary, paying one coefficient-independent sewing allowance. -/

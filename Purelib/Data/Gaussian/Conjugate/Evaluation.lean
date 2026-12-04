@@ -1,13 +1,12 @@
 module
 public import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 
 open Purelib.Data.Gaussian
 
 open Purelib.Data.Gaussian.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Gaussian conjugation through finite Horner folds

@@ -1,9 +1,7 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Resource
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib.Data
@@ -45,16 +43,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Traced normalized Gaussian-polynomial evaluation
-
-This module runs dense Horner evaluation entirely through reduced Gaussian
-rational working records.  Its trace lists every accumulator, its arithmetic
-count is computed alongside the same recursion, and source-only recurrences
-bound both the count and every intermediate component.  Erasing the final
-working record gives the existing dense-polynomial evaluation exactly.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -72,16 +60,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Traced normalized Gaussian-polynomial evaluation
-
-This module runs dense Horner evaluation entirely through reduced Gaussian
-rational working records.  Its trace lists every accumulator, its arithmetic
-count is computed alongside the same recursion, and source-only recurrences
-bound both the count and every intermediate component.  Erasing the final
-working record gives the existing dense-polynomial evaluation exactly.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 open Purelib.Algebra.Polynomial.DensePolynomial
@@ -104,16 +82,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Traced normalized Gaussian-polynomial evaluation
-
-This module runs dense Horner evaluation entirely through reduced Gaussian
-rational working records.  Its trace lists every accumulator, its arithmetic
-count is computed alongside the same recursion, and source-only recurrences
-bound both the count and every intermediate component.  Erasing the final
-working record gives the existing dense-polynomial evaluation exactly.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 open Purelib.Algebra.Polynomial.DensePolynomial
 
@@ -130,16 +98,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Traced normalized Gaussian-polynomial evaluation
-
-This module runs dense Horner evaluation entirely through reduced Gaussian
-rational working records.  Its trace lists every accumulator, its arithmetic
-count is computed alongside the same recursion, and source-only recurrences
-bound both the count and every intermediate component.  Erasing the final
-working record gives the existing dense-polynomial evaluation exactly.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 open Purelib.Algebra.Polynomial.DensePolynomial

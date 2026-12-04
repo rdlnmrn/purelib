@@ -1,6 +1,8 @@
 module
 
 public import Purelib.Algebra.FiniteSum.Prefix
+import Purelib.Algebra.FiniteSum.Prefix.Blocks
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -210,6 +212,89 @@ theorem short_interval_stability (rate forcing values : Nat → Rational) (initi
     ((iterate_le_amplification rate forcing initial count rateNonnegative forcingNonnegative).trans
       (Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
         (amplification_le_two rate count rateNonnegative small) totalNonnegative))
+
+open Order.Arithmetic
+
+/-- Bound a constant growth power by two per block of nonnegative increments.
+
+The block charge is at most one half. Any prefix of the displayed number
+of full blocks therefore has a bound depending only on that block count.
+-/
+theorem uniform_power_le (rate : Rational) (blockSize blocks count : Nat)
+    (nonnegative : 0 ≤ rate) (small : (blockSize : Rational) * rate ≤ 1 / 2)
+    (fits : count ≤ blockSize * blocks) : (1 + rate) ^ count ≤ (2 : Rational) ^ blocks := by
+  let gain := 1 + rate
+  have gainOne : 1 ≤ gain := (show (1 : Rational) = 1 + 0 by ring1).trans_le
+    (add_le_add_direct (Order.Basic.le_refl _) nonnegative)
+  have gainNonnegative := (show (0 : Rational) ≤ 1 by decide +kernel).trans gainOne
+  have rates : Prefix.coordinateSum (fun _ => rate) blockSize ≤ (1 / 2 : Rational) :=
+    (Prefix.coordinateSum_constant rate blockSize).trans_le small
+  have block : gain ^ blockSize ≤ 2 := by
+    have paid := short_interval_stability (fun _ => rate) (fun _ => 0) (fun index => gain ^ index)
+      1 blockSize (by decide +kernel) (by rw [pow_zero]) (fun _ _ => nonnegative)
+      (fun _ _ => by decide +kernel) rates (fun index _ => by
+        rw [pow_succ]
+        exact ((Field.mul_comm (gain ^ index) gain).trans (add_zero (gain * gain ^ index)).symm).trans_le
+          (Order.Basic.le_refl _))
+    exact paid.trans_eq (by rw [Prefix.coordinateSum_constant]; ring1)
+  have remaining : 1 ≤ gain ^ (blockSize * blocks - count) := by
+    have bound := pow_le_pow_direct (show (0 : Rational) ≤ 1 by decide +kernel) gainOne
+      (blockSize * blocks - count)
+    rw [one_pow] at bound
+    exact bound
+  calc
+    gain ^ count = gain ^ count * 1 := (Field.mul_one_direct _).symm
+    _ ≤ gain ^ count * gain ^ (blockSize * blocks - count) :=
+      mul_le_mul_of_nonneg_left_direct remaining (pow_nonneg_direct gainNonnegative count)
+    _ = gain ^ (blockSize * blocks) := by rw [← pow_add, Nat.add_comm count, Nat.sub_add_cancel fits]
+    _ = (gain ^ blockSize) ^ blocks := by rw [pow_mul]
+    _ ≤ (2 : Rational) ^ blocks := pow_le_pow_direct (pow_nonneg_direct gainNonnegative blockSize) block blocks
+
+/-- Bound uniform growth and a second recurrence forced by the first.
+
+The second sequence starts with zero as an upper bound. Each step adds
+its forcing factor times the original first sequence. Both estimates use
+one gain to the original count, and the second has one factor of the count.
+-/
+theorem uniform_coupled_le (gain forcing initial : Rational) (norm error : Nat → Rational) (count : Nat)
+    (gainOne : 1 ≤ gain) (forcingNonnegative : 0 ≤ forcing) (initialNonnegative : 0 ≤ initial)
+    (normStart : norm 0 ≤ initial) (errorStart : error 0 ≤ 0)
+    (normStep : ∀ index, index < count → norm (index + 1) ≤ gain * norm index)
+    (errorStep : ∀ index, index < count → error (index + 1) ≤ gain * error index + forcing * norm index) :
+    norm count ≤ gain ^ count * initial ∧
+      error count ≤ gain ^ count * ((count : Rational) * forcing * initial) := by
+  have gainNonnegative := (show (0 : Rational) ≤ 1 by decide +kernel).trans gainOne
+  induction count with
+  | zero =>
+    rw [pow_zero, Field.one_mul, Field.one_mul]
+    exact ⟨normStart, errorStart.trans_eq (show (0 : Rational) = 0 * forcing * initial by ring1)⟩
+  | succ count prior =>
+    have index := Nat.lt_succ_self count
+    have earlier := prior (fun step before => normStep step (Nat.lt_trans before index))
+      (fun step before => errorStep step (Nat.lt_trans before index))
+    have scaleNonnegative : 0 ≤ gain ^ count * (forcing * initial) :=
+      mul_nonneg_direct (pow_nonneg_direct gainNonnegative count)
+        (mul_nonneg_direct forcingNonnegative initialNonnegative)
+    have onePaid : gain ^ count * (forcing * initial) ≤ gain ^ (count + 1) * (forcing * initial) := by
+      rw [pow_succ]
+      exact ((Field.one_mul _).symm.trans_le
+        (mul_le_mul_of_nonneg_right_direct gainOne scaleNonnegative)).trans_eq (by ring1)
+    have ownError := mul_le_mul_of_nonneg_left_direct earlier.2 gainNonnegative
+    have supplied := mul_le_mul_of_nonneg_left_direct earlier.1 forcingNonnegative
+    constructor
+    · exact (normStep count index).trans
+        ((mul_le_mul_of_nonneg_left_direct earlier.1 gainNonnegative).trans_eq (by rw [pow_succ]; ring1))
+    · calc
+        _ ≤ gain * error count + forcing * norm count := errorStep count index
+        _ ≤ gain * (gain ^ count * ((count : Rational) * forcing * initial)) +
+              forcing * (gain ^ count * initial) := add_le_add_direct ownError supplied
+        _ = gain ^ (count + 1) * ((count : Rational) * forcing * initial) +
+              gain ^ count * (forcing * initial) := by rw [pow_succ]; ring1
+        _ ≤ gain ^ (count + 1) * ((count : Rational) * forcing * initial) +
+              gain ^ (count + 1) * (forcing * initial) := add_le_add_direct (Order.Basic.le_refl _) onePaid
+        _ = _ := by
+          rw [Cast.natCast_add_direct, show ((1 : Nat) : Rational) = 1 by decide +kernel]
+          ring1
 
 end Purelib.Algebra.Recurrence.Affine
 

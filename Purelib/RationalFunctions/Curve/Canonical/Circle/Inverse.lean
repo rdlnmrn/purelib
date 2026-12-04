@@ -13,7 +13,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Canonical rational line and circle parameterizations
@@ -26,6 +26,8 @@ the original polynomial coordinate.
 -/
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle
+
+open Purelib.Data.Rat.Fraction.Order
 
 section
 open Purelib.Data
@@ -65,6 +67,23 @@ theorem circle_one_coordinate_products (parameter :
       point.re * 0 + point.im * (parameter ^ 2 + 1) at imaginaryIdentity
     simpa only [Rat.Fraction.Field.mul_zero_direct,
       Rat.Fraction.Field.zero_add] using imaginaryIdentity.symm
+
+/-- The actual unit-primary-circle coordinates divide by the same original denominator. -/
+theorem circle_one_coordinates (parameter : Rational) :
+    ((circle 1).point parameter).re = (1 - parameter ^ 2) / (parameter ^ 2 + 1) ∧
+      ((circle 1).point parameter).im = (2 * parameter) / (parameter ^ 2 + 1) := by
+  have denominatorPositive : 0 < parameter ^ 2 + 1 := by
+    have added := Arithmetic.add_lt_add_left_direct
+      (show (0 : Rational) < 1 by decide) (parameter ^ 2)
+    have zero : parameter ^ 2 + 0 = parameter ^ 2 := by ring1
+    rewrite [zero] at added
+    exact (Arithmetic.sq_nonneg_direct parameter).trans_lt added
+  have products := circle_one_coordinate_products parameter
+  constructor
+  · exact Rat.Fraction.Field.mul_right_cancel_of_ne denominatorPositive.ne'
+      (products.1.trans (Rat.Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne').symm)
+  · exact Rat.Fraction.Field.mul_right_cancel_of_ne denominatorPositive.ne'
+      (products.2.trans (Rat.Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne').symm)
 
 /-- Multiplying unit-reciprocal-chart coordinates by the common denominator recovers the two numerator coordinates. -/
 theorem reciprocalCircle_one_coordinate_products
@@ -121,9 +140,9 @@ theorem circle_one_parameter_of_point (parameter :
   have denominatorPositive : 0 < denominator := by
     dsimp only [denominator]
     exact lt_of_le_of_lt
-      (Rat.Fraction.Order.Arithmetic.sq_nonneg_direct parameter)
+      (Arithmetic.sq_nonneg_direct parameter)
       (by
-        have added := Rat.Fraction.Order.Arithmetic.add_lt_add_left_direct
+        have added := Arithmetic.add_lt_add_left_direct
           (show (0 : Rational) < 1 by decide) (parameter ^ 2)
         calc
           parameter ^ 2 = parameter ^ 2 + 0 := by ring1
@@ -167,9 +186,9 @@ theorem reciprocalCircle_one_parameter_of_point (parameter :
   have denominatorPositive : 0 < denominator := by
     dsimp only [denominator]
     exact lt_of_le_of_lt
-      (Rat.Fraction.Order.Arithmetic.sq_nonneg_direct parameter)
+      (Arithmetic.sq_nonneg_direct parameter)
       (by
-        have added := Rat.Fraction.Order.Arithmetic.add_lt_add_left_direct
+        have added := Arithmetic.add_lt_add_left_direct
           (show (0 : Rational) < 1 by decide) (parameter ^ 2)
         calc
           parameter ^ 2 = parameter ^ 2 + 0 := by ring1

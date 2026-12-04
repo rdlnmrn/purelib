@@ -142,7 +142,7 @@ private theorem build_needsCoverage (interval : Interval) (member : interval ∈
     (build (leftCuts := leftCuts) (rightCuts := rightCuts) (first := first) (last := last)
       interval member).needsCoverage = false := by
   unfold build GridCuts.assignAttempt needsCoverage
-  rw [dif_pos leftInside, dif_pos rightInside]
+  rw [dite_eq_left leftInside, dite_eq_left rightInside]
 
 end CommonChild
 

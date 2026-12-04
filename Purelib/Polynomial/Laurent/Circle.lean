@@ -5,7 +5,6 @@ public import Purelib.RootIsolation.Multiplicity.Circle.Comparison
 public import Purelib.RationalFunctions.Winding.Circle
 import Purelib.Polynomial.Clearance.Circle.LinearFactor
 import Purelib.Polynomial.Winding.Circle.Operations
-import Purelib.Data.Gaussian.Power
 import Purelib.Data.Int.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -6,9 +6,7 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 import Purelib.Topology.Surface.Word.SignedWord
-import Purelib.Topology.Surface.Word.Surgery
 public import Purelib.Topology.Surface.Word.PairedWord
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Int.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -62,12 +60,12 @@ private theorem paired_occurrences_cons (head : SignedWord.SignedGenerator count
           fun equal => Bool.noConfusion (congrArg SignedWord.SignedGenerator.reversed equal)
         cases reversed with
         | false =>
-            rw [if_pos (Eq.refl (SignedWord.SignedGenerator.mk index false)),
-              if_neg opposite.symm, if_pos (Eq.refl index)]
+            rw [ite_eq_left (Eq.refl (SignedWord.SignedGenerator.mk index false)),
+              ite_eq_right opposite.symm, ite_eq_left (Eq.refl index)]
             omega
         | true =>
-            rw [if_neg opposite, if_pos (Eq.refl (SignedWord.SignedGenerator.mk index true)),
-              if_pos (Eq.refl index)]
+            rw [ite_eq_right opposite, ite_eq_left (Eq.refl (SignedWord.SignedGenerator.mk index true)),
+              ite_eq_left (Eq.refl index)]
             omega
       · have notPositive : SignedWord.SignedGenerator.mk position reversed ≠
             SignedWord.SignedGenerator.mk index false :=
@@ -75,7 +73,7 @@ private theorem paired_occurrences_cons (head : SignedWord.SignedGenerator count
         have notNegative : SignedWord.SignedGenerator.mk position reversed ≠
             SignedWord.SignedGenerator.mk index true :=
           fun equal => same (congrArg SignedWord.SignedGenerator.index equal).symm
-        rw [if_neg notPositive, if_neg notNegative, if_neg same]
+        rw [ite_eq_right notPositive, ite_eq_right notNegative, ite_eq_right same]
         omega
 
 /-- Word length equals the finite sum of both signed multiplicities at every original generator.
@@ -96,8 +94,8 @@ theorem length_eq_occurrences (word : List (SignedWord.SignedGenerator count)) :
           index)
         simp only [Int.natCast_add] at equation
         by_cases same : index = head.index
-        · simpa only [if_pos same, Nat.cast_one] using equation
-        · simpa only [if_neg same, Nat.cast_zero] using equation
+        · simpa only [ite_eq_left same, Nat.cast_one] using equation
+        · simpa only [ite_eq_right same, Nat.cast_zero] using equation
       calc
         _ = 1 + (tail.length : Int) := by rw [List.length_cons, Int.natCast_add, Nat.cast_one]; omega
         _ = FiniteSum.Fin.sumFin (fun index => if index = head.index then (1 : Int) else 0) +

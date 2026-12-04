@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Recurrence.Boundary
 public import Purelib.LinearAlgebra.Matrix.Arithmetic
-import Purelib.LinearAlgebra.Matrix.Rectangular.Identity
 import Purelib.Data.Vector.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Tactic.QuotientFreeOmega
@@ -104,8 +103,8 @@ theorem power_reading {values : Vec (Vec K horizon) modes} {shift : SquareMatrix
           intro middle
           rw [Arithmetic.power_zero, Multiplication.scaleIdentity_apply]
           by_cases same : middle = column
-          · rw [if_pos same, if_pos same, mul_one]
-          · rw [if_neg same, if_neg same, mul_zero]
+          · rw [ite_eq_left same, ite_eq_left same, mul_one]
+          · rw [ite_eq_right same, ite_eq_right same, mul_zero]
         _ = sample (values column) index := sumFin_ite_eq column _
         _ = _ := congrArg (sample (values column)) (Nat.add_zero index).symm
   | succ count previous =>
@@ -146,8 +145,8 @@ private theorem sample_prefix (values : Vec K horizon) (count index : Nat) :
     sample (vectorOfFn (fun coordinate : Fin count => sample values coordinate.val)) index =
       if index < count then sample values index else 0 := by
   by_cases inside : index < count
-  · rw [sample, dif_pos inside, vectorOfFn_apply, if_pos inside]
-  · rw [sample, dif_neg inside, if_neg inside]
+  · rw [sample, dite_eq_left inside, vectorOfFn_apply, ite_eq_left inside]
+  · rw [sample, dite_eq_right inside, ite_eq_right inside]
 
 /-- A boundary product shifts exactly the admitted original coefficient occurrences. -/
 private theorem matrix_power_at (polynomial : DensePolynomial K) (shift : Nat)
@@ -196,11 +195,11 @@ private theorem matrix_power_at (polynomial : DensePolynomial K) (shift : Nat)
                   Arithmetic.power step shift middle column)) := by
               apply sumFin_congr
               intro middle
-              rw [if_pos included, mul_assoc]
+              rw [ite_eq_left included, mul_assoc]
             _ = _ := sumFin_mul_left _ _
         rw [terms, power_reading transition shift _ inside column]
         have same : index.val + coefficient.val - shift + shift = index.val + coefficient.val := by omega0
-        rw [same, if_pos included]
+        rw [same, ite_eq_left included]
       · have terms : sumFin (fun middle =>
             (getD polynomial.coeffs.reverse coefficient.val 0 *
               (if shift ≤ index.val + coefficient.val then
@@ -210,9 +209,9 @@ private theorem matrix_power_at (polynomial : DensePolynomial K) (shift : Nat)
             _ = sumFin (fun _ : Fin modes => (0 : K)) := by
               apply sumFin_congr
               intro middle
-              rw [if_neg included, mul_zero, zero_mul]
+              rw [ite_eq_right included, mul_zero, zero_mul]
             _ = 0 := sumFin_zero
-        rw [terms, if_neg included, mul_zero]
+        rw [terms, ite_eq_right included, mul_zero]
 
 /-- The actual finite startup matrix factors through the original upper Toeplitz and initial-reading matrices.
 
@@ -235,7 +234,7 @@ theorem factorization (polynomial : DensePolynomial K) (shift : Nat)
           if index.val + coefficient.val < shift then sample (values column) (index.val + coefficient.val) else 0) := by
     apply sumFin_congr
     intro coefficient
-    rw [if_pos (Nat.zero_le _), Nat.sub_zero, sample_prefix]
+    rw [ite_eq_left (Nat.zero_le _), Nat.sub_zero, sample_prefix]
   have total : Rectangular.mul (matrix polynomial shift values) (Arithmetic.power step shift) index column +
       row polynomial 0 initialColumn index.val = 0 := by
     rw [matrix_power_at polynomial shift values step transition room index column, low, ← sumFin_add]
@@ -245,8 +244,8 @@ theorem factorization (polynomial : DensePolynomial K) (shift : Nat)
         apply sumFin_congr
         intro coefficient
         by_cases included : shift ≤ index.val + coefficient.val
-        · rw [if_pos included, if_neg (Nat.not_lt_of_ge included), mul_zero, add_zero]
-        · rw [if_neg included, if_pos (Nat.lt_of_not_ge included), mul_zero, zero_add]
+        · rw [ite_eq_left included, ite_eq_right (Nat.not_lt_of_ge included), mul_zero, add_zero]
+        · rw [ite_eq_right included, ite_eq_left (Nat.lt_of_not_ge included), mul_zero, zero_add]
       _ = 0 := equations index column
   have upperProduct : Rectangular.mul (upper polynomial shift) (initial values shift) index column =
       -row polynomial 0 initialColumn index.val := by

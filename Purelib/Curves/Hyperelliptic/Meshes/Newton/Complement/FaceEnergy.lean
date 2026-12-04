@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceDefectBound
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
@@ -39,10 +38,8 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -185,7 +182,7 @@ theorem remaining_error_bound (request : Surface.DefectRequest base allowance) (
         exact FaceDefectRequest.accurate (request.entries.get position) ((request.index_ge position).trans later)
           (faces.get position)
       | false =>
-          simp only [if_neg (by decide : false ≠ true), Data.Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self]
+          simp only [ite_eq_right (by decide : false ≠ true), Data.Gaussian.Norm.Basic.normSq_zero, -eq_self, -iff_self]
           have perFacePositive : 0 < request.perFace := by
             rw [request.perFace_eq]
             exact Aggregate.perTerm_positive request.positive _

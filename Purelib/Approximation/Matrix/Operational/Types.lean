@@ -44,17 +44,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite Gauss--Manin continuation for the Legendre family
-
-Finite root and homology continuation along an open parameter path produces
-endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
-prove that two refinement programs name the same value, without attaching
-that stronger statement to changing-fibre continuation.
--/
-
 namespace Purelib.Approximation.Matrix.Operational.Types
 
 /-- A two-by-two matrix of coherent Gaussian names in the original period-matrix representation. -/

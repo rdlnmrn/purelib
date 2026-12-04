@@ -2,7 +2,6 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Constants
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Power
@@ -10,7 +9,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
-@[expose] public section
+public section
 
 /-!
 # Gaussian rationals
@@ -37,14 +36,7 @@ end Purelib.Data
 
 end
 
-/-!
-# Choice-free completed CCL blocks
-
-Raw words, decoder matrices, determinants, and the strict post-inversion norm
-estimate are all finite computations over constructive Gaussian fractions.
--/
-
-@[expose] public section
+public section
 
 namespace Purelib.Data.Gaussian.Constants.Power
 

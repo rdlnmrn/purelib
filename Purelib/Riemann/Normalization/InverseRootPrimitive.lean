@@ -1,14 +1,13 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.DerivativeBound
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Power
 
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot
@@ -33,6 +32,7 @@ import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -201,7 +201,7 @@ theorem operational_increment_bound (model : PrimitiveModel patch index numerato
         (numerator.eval start / root) * (finish - start)) <=
       2 * (model.primitive.remainderBound * normSq (finish - start) ^ 2 +
         normSq (numerator.eval start) *
-          Geometric.Basic.quarterRadius patch.inverseErrorScale index * normSq (finish - start)) :=
+          quarterRadius patch.inverseErrorScale index * normSq (finish - start)) :=
   model.increment_bound_of_inverse_error startInside finishInside
     (sample.reading_inverse_error startInside index possible)
 

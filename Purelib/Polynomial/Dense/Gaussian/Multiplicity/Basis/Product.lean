@@ -9,7 +9,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Power
 import Purelib.Polynomial.Dense.Leading
 import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
 import Purelib.Tactic.Ring
@@ -130,15 +129,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Winding of finite weighted multiplicity products
-
-This module connects the executable multiplicity polynomial from
-`ConstructiveMultiplicity` to the finite box product formula.  Powers are
-structural recursion over a displayed natural number; no root collection or
-factor evaluation over a completed carrier is introduced.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Product
 

@@ -64,9 +64,9 @@ theorem polynomial_root (value : Element cyclic) :
       intro index
       rewrite [scalar_mul_apply, pow_matrix, root_matrix, ← cyclic.powers_eq index, cyclic.coordinate]
       by_cases same : index = row
-      · rewrite [if_pos same, if_pos same.symm, mul_one]
+      · rewrite [ite_eq_left same, ite_eq_left same.symm, mul_one]
         rfl
-      · rewrite [if_neg same, if_neg (fun equal => same equal.symm), mul_zero]
+      · rewrite [ite_eq_right same, ite_eq_right (fun equal => same equal.symm), mul_zero]
         rfl
     _ = value.matrix row cyclic.origin := sumFin_ite_eq row (fun index => value.matrix index cyclic.origin)
 
@@ -130,9 +130,9 @@ theorem evaluate_scalar_power (function : K → L) (mapZero : function 0 = 0) (p
       intro index
       rewrite [scalar_mul_apply, pow_matrix, root_matrix, ← cyclic.powers_eq power, cyclic.coordinate]
       by_cases same : index = power
-      · rewrite [if_pos same, if_pos same, mul_one]
+      · rewrite [ite_eq_left same, ite_eq_left same, mul_one]
         rfl
-      · rewrite [if_neg same, if_neg same, mul_zero, mapZero, zero_mul]
+      · rewrite [ite_eq_right same, ite_eq_right same, mul_zero, mapZero, zero_mul]
         rfl
     _ = function coefficient * point ^ power.val :=
       sumFin_ite_eq power (fun index => function coefficient * point ^ index.val)

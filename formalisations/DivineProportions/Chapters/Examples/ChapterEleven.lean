@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Proportions.TwoStruts.Exercises
@@ -10,7 +9,6 @@ public import Purelib.Geometry.Plane.Line.Incidence
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Quadrance
 public import Purelib.Geometry.Trigonometry.QuadTriple.Basic
-import Purelib.Data.Rat.Fraction.Compatibility
 
 import formalisations.DivineProportions.Chapters.Proportions.ChapterElevenExercises
 import Purelib.Tactic.Ring

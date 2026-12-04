@@ -1,7 +1,5 @@
 module
 public import Purelib.Approximation.Gaussian.Division.Partial.Ready
-import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Small
-import Purelib.Approximation.Rational.Request.Sixth
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 

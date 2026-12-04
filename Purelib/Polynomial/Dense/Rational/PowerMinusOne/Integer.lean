@@ -14,7 +14,7 @@ import Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Monic integer coefficients for the finite cyclotomic construction

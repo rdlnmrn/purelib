@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Nodup
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
@@ -14,7 +13,6 @@ import Purelib.Topology.Mesh.RetracingWords
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.RootIsolation.SquareRoot.Grid.Subdivision.Self
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitCells
 
 public section
 

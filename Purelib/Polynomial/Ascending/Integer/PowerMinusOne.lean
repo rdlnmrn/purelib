@@ -3,7 +3,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Group.Negation
 public import Purelib.Polynomial.Ascending.Integer.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.RootContinuation.SquareRootReconditioning
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -17,9 +17,6 @@ public import Purelib.Riemann.Integration.PreparedSubdivisionParentModels
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
-import Purelib.Riemann.Integration.PreparedSubdivisionModels
-import Purelib.Integration.Polynomial.Gaussian.Path.ConstantComparison
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Polynomial.Dense.Evaluation
@@ -33,6 +30,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Rat.Fraction.Order
@@ -549,7 +547,7 @@ def parentDyadicVariationBound {genus : Nat}
     {differential : Basic.Differential genus}
     (parent : PreparedSubdivisionModelCore.PreparedEdge curve
       differential) (depth : Nat) : Coordinate :=
-  Geometric.Basic.quarterRadius
+  quarterRadius
     (ClearSheetContinuation.variationBound parent.segment
       parent.left.parameter parent.request.endpoint.parameter) depth
 
@@ -785,7 +783,7 @@ theorem tryParentStepSmalls_isSome_of_congruenceSafe {genus : Nat}
           cases tailAccepted
       | some checked =>
           simp only [PreparedSubdivisionParentModels.tryParentStepSmalls,
-            dif_pos stepSmall, checkedTail, Option.isSome, -eq_self, -iff_self]
+            dite_eq_left stepSmall, checkedTail, Option.isSome, -eq_self, -iff_self]
           rfl
 
 /-- Comparison safety guarantees that the original dyadic checker returns its certificate. -/
@@ -1004,17 +1002,19 @@ theorem tryCheckedParentCandidateUpTo_isSome_of_lastAccepted {genus : Nat}
       parentCandidateAccepted parent proper rootDiameter rootDiameterPositive
           fuel = true ->
         (tryCheckedParentCandidateUpTo parent proper rootDiameter
-          rootDiameterPositive fuel).isSome = true
-  | 0, accepted => by
-      simp only [tryCheckedParentCandidateUpTo, dif_pos accepted,
+          rootDiameterPositive fuel).isSome = true := by
+  intro fuel accepted
+  cases fuel with
+  | zero =>
+      simp only [tryCheckedParentCandidateUpTo, dite_eq_left accepted,
         Option.isSome, -eq_self, -iff_self]
       rfl
-  | fuel + 1, accepted => by
+  | succ fuel =>
       cases earlier : tryCheckedParentCandidateUpTo parent proper rootDiameter
           rootDiameterPositive fuel with
       | none =>
           simp only [tryCheckedParentCandidateUpTo, earlier,
-            dif_pos accepted, Option.isSome, -eq_self, -iff_self]
+            dite_eq_left accepted, Option.isSome, -eq_self, -iff_self]
           rfl
       | some candidate =>
           simp only [tryCheckedParentCandidateUpTo, earlier, Option.isSome, -eq_self, -iff_self]

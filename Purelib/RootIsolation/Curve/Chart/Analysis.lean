@@ -19,7 +19,6 @@ import Purelib.RootIsolation.Curve.Event.Analysis
 public import Purelib.RootIsolation.Curve.Event.Factor
 public import Purelib.RootIsolation.Curve.Event.Partition.Squarefree.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

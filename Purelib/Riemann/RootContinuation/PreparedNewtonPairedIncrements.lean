@@ -9,7 +9,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Map
@@ -21,7 +21,8 @@ import Purelib.RootIsolation.State.Raw
 
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 public import Purelib.Riemann.Paths.PathArea
-import Purelib.Riemann.Periods.BilinearBoundaryRibbon
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 public section
 
@@ -54,7 +55,6 @@ open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
 
 namespace PairedBoundaryParent
 variable {request : PreparedBandRequest fixed target} {parent : CenteredEdge curve differential}
@@ -139,7 +139,7 @@ theorem increments_bounded (paired : PairedBoundaryParent request parent other)
     ∀ value ∈ increments paired,
       PrimitivePoint.Bounded value ((Sample.preparedDensity request.sample fixed request.error +
         Sample.preparedDensity request.sample otherProfile request.error) *
-        Basic.quarterRadius (movement parent) paired.refinement.first.block.depth) := by
+        quarterRadius (movement parent) paired.refinement.first.block.depth) := by
   intro value member
   change value ∈ paired.refinement.first.block.children.map (fun child =>
     (⟨child.model.integralSample, (recastCenteredEdge other child).model.integralSample⟩ : PrimitivePoint)) at member
@@ -152,7 +152,7 @@ theorem increments_bounded (paired : PairedBoundaryParent request parent other)
   have movement := Paths.PreparedPrimitivePaths.block_movement_le paired.refinement.first.block inChildren
   have firstNonnegative := Sample.preparedDensity_nonnegative request.sample fixed request.errorPositive.le
   have secondNonnegative := Sample.preparedDensity_nonnegative request.sample otherProfile request.errorPositive.le
-  have radiusNonnegative := Basic.quarterRadius_nonneg
+  have radiusNonnegative := quarterRadius_nonneg
     (Readings.PreparedPrimitiveRequests.movement_nonnegative parent) paired.refinement.first.block.depth
   constructor
   · exact first.trans ((Arithmetic.mul_le_mul_of_nonneg_left_direct movement firstNonnegative).trans

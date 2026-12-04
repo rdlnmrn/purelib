@@ -5,8 +5,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Boundary
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib
 
 open Purelib.Geometry

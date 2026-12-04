@@ -10,7 +10,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Segment
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.HalfPlane
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 public import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation

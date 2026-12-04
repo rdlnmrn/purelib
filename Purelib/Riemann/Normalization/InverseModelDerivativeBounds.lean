@@ -2,6 +2,8 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
+public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.ClearedValue
+public import Purelib.Polynomial.Dense.Gaussian.Derivative.Coefficients
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Power
@@ -11,7 +13,6 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
@@ -151,12 +152,15 @@ open Purelib.Polynomial.Dense.Gaussian in
 @[expose] def build (clearance : RegionClearance polynomial box) (initial : Model polynomial box) : DerivativeBounds
   clearance initial :=
   let polynomialDerivative := derivative polynomial
-  let initialDerivative := derivative initial.value
+  let initialDerivative := Derivative.derivativeByCoefficients initial.value
   let polynomialUpper := Bounds.Box.denseEvalNormBound polynomialDerivative box
-  let initialUpper := Bounds.Box.denseEvalNormBound initialDerivative box
+  let initialUpper := Bounds.Box.denseEvalNormBoundCleared initialDerivative box
   let inverseUpper := 1 + 4 / clearance.bound
-  ⟨polynomialDerivative, fun _ => rfl, initialDerivative, fun _ => rfl,
-    polynomialUpper, rfl, initialUpper, rfl, inverseUpper, rfl, initialUpper + polynomialUpper * inverseUpper ^ 3, rfl⟩
+  ⟨polynomialDerivative, fun _ => rfl, initialDerivative,
+    fun point => congrArg (fun polynomial : Polynomial => polynomial.eval point)
+      (Derivative.derivativeByCoefficients_eq initial.value),
+    polynomialUpper, rfl, initialUpper, Bounds.Box.denseEvalNormBoundCleared_eq initialDerivative box,
+    inverseUpper, rfl, initialUpper + polynomialUpper * inverseUpper ^ 3, rfl⟩
 
 end Purelib.Riemann.Normalization.InverseModelDerivativeBounds.DerivativeBounds
 

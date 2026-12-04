@@ -4857,10 +4857,10 @@ declarations in the companion Lean development.  They are not premises of the
 paper proofs: each mathematical argument appears in the body above.  The
 \texttt{papers.CCL.Chapters.Paper} and
 \texttt{papers.CCL.Chapters.Bridge} modules collect the combined CCL-1 and
-CCL-2 verification surface.  A warning-fatal Lean build using the repository's
-checked Core toolchain, the full configured-script
-\texttt{check-axioms.sh} audit, and an independent nanoda check verify that
-surface.  The selected mathematical declarations have empty transitive axiom
+CCL-2 verification surface. The repository's full checked Lake build uses
+the pinned Core toolchain and verifies that surface, including the configured
+script owners, through the axiom policy and both independent modular proof
+checkers.  The selected mathematical declarations have empty transitive axiom
 closures: neither \texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}, nor any other axiom appears in their proof dependencies.
 Private and generated proof dependencies are included; independent compiler

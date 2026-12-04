@@ -1,6 +1,9 @@
 module
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.List.Flatten
+import Purelib.Data.List.Map
+import Purelib.Data.List.Fold
 import Purelib.Tactic.Ring
 
 /-! Exact finite sums of rational-valued terms. -/
@@ -10,6 +13,17 @@ public section
 namespace Purelib.Data.List.Rat.Linear
 
 open Purelib.Data.Rat
+open Purelib.Data.List
+
+/-- Finite flat-map rational summation retains the original rows in their retained order. -/
+theorem flatMap_sum {α β : Type} (row : α → List β) (value : β → Fraction.Rational) : ∀ items : List α,
+    ((items.flatMap row).map value).sum = (items.map fun item => ((row item).map value).sum).sum
+  | [] => rfl
+  | head :: tail => by
+      rw [Flatten.flatMap_cons, Map.map_append,
+        Fold.sum_append Fraction.Field.zero_add Fraction.Field.add_assoc,
+        flatMap_sum row value tail]
+      rfl
 
 /-- Pointwise equal finite rational terms have equal sums over the same original occurrences. -/
 theorem sum_congr {α : Type} (first second : α → Fraction.Rational) :
@@ -21,6 +35,18 @@ theorem sum_congr {α : Type} (first second : α → Fraction.Rational) :
       have remaining := sum_congr first second tail (fun item member => equal item (List.mem_cons_of_mem head member))
       change first head + (tail.map first).sum = second head + (tail.map second).sum
       rw [firstEqual, remaining]
+
+/-- Reordering original occurrences preserves their finite rational sum. -/
+theorem sum_permutation {Item : Type} (value : Item → Fraction.Rational) {first last : List Item}
+    (ordering : List.Perm first last) : (first.map value).sum = (last.map value).sum := by
+  induction ordering with
+  | nil => rfl
+  | cons head _ retained => exact congrArg (value head + ·) retained
+  | swap first last remaining =>
+    change value last + (value first + (remaining.map value).sum) =
+      value first + (value last + (remaining.map value).sum)
+    ring1
+  | trans _ _ first last => exact first.trans last
 
 /-- A finite rational sum distributes over pointwise addition. -/
 theorem sum_add {α : Type} (first second : α → Fraction.Rational) : ∀ items : List α,

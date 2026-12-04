@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Density
 import Purelib.Measure.Distribution.Density.Difference
@@ -16,7 +15,7 @@ import Purelib.Data.Rat.PositiveNegativePart
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite Scheffé identities

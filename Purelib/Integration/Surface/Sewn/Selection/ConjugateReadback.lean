@@ -22,7 +22,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! The original face mask selects conjugate areas on the same cached pair. -/
 namespace Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces.CachedSample.FaceSelection

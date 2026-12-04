@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.Resource.Magnitude
-public import Purelib.Approximation.Rational.Grid.CentralThird
-public import Purelib.Approximation.Rational.Grid.Interior
+public import Purelib.Data.Rat.Grid.CentralThird
+public import Purelib.Data.Rat.Grid.Interior
 import Purelib.Data.Rat.Fraction.Resource.Components
 public import Purelib.Data.Rat.Fraction.Resource.Model
 
@@ -28,7 +28,6 @@ namespace Purelib.Data.Rat.Interval.Candidates.Resource
 open Purelib
 open Purelib.Data.Rat
 open Purelib.Algebra
-open Purelib.Approximation.Rational
 
 /-- Combine the endpoint magnitudes with the magnitude of the finite candidate denominator bound.
 

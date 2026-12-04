@@ -1,12 +1,8 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Refinement.Split
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
-import Purelib.Data.List.Append
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -31,6 +27,11 @@ open Purelib.Algebra.Quadratic (Pair)
 
 variable {radicand : Pair.Polynomial.Coefficients}
 
+section RetainedCofactorFields
+
+-- Keep the original cofactor coordinate abstract while forming retained dependent fields.
+attribute [local irreducible] Conic.Point.base
+
 set_option genInjectivity false in
 /-- One original chart span with its complete cofactor owner, cubic lift and residual-controlled numerical cell.
 
@@ -44,13 +45,19 @@ structure Piece (data : Bounds.Data site parameter differential) (simple : diffe
   /-- The original closed rational chart span. -/
   span : Interval.Bounds
   /-- The complete original cofactor owner at this same span's lower endpoint. -/
-  unit : Owner ((unitPolynomial site).eval (point site parameter (direction quarter span.lower) regular bound).base)
+  unit : Conic.Lift.CofactorOwner (site := site) (parameter := parameter)
+    (point site parameter (direction quarter span.lower) regular bound)
   /-- The original cubic lift retaining that same owner. -/
-  lift : Conic.Lift (point site parameter (direction quarter span.lower) regular bound) unit
+  lift : Conic.Lift (site := site) (parameter := parameter)
+    (point site parameter (direction quarter span.lower) regular bound) unit
   /-- The actual numerical cell on that same lift and span. -/
-  cell : Cell data simple lift accuracy
+  cell : Cell (site := site) (parameter := parameter) (differential := differential)
+    (quarter := quarter) (regular := regular) (bound := bound) (span := span) (unit := unit)
+    data simple lift accuracy
 
 constructive_injectivity Piece
+
+end RetainedCofactorFields
 
 namespace Piece
 
@@ -62,10 +69,13 @@ variable {accuracy : Fraction.Rational}
 
 /-- Retain a supplied original numerical cell with its identical span, complete owner and cubic lift. -/
 @[expose] def ofCell {span : Interval.Bounds}
-    {unit : Owner ((unitPolynomial site).eval
-      (point site parameter (direction quarter span.lower) regular bound).base)}
-    {lift : Conic.Lift (point site parameter (direction quarter span.lower) regular bound) unit}
-    (cell : Cell data simple lift accuracy) : Piece data simple quarter regular bound accuracy :=
+    {unit : Conic.Lift.CofactorOwner (site := site) (parameter := parameter)
+      (point site parameter (direction quarter span.lower) regular bound)}
+    {lift : Conic.Lift (site := site) (parameter := parameter)
+      (point site parameter (direction quarter span.lower) regular bound) unit}
+    (cell : Cell (site := site) (parameter := parameter) (differential := differential)
+      (quarter := quarter) (regular := regular) (bound := bound) (span := span) (unit := unit)
+      data simple lift accuracy) : Piece data simple quarter regular bound accuracy :=
   { span, unit, lift, cell }
 
 /-- Read the retained original parameter-integration model. -/

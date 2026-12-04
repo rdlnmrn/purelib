@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadin
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Riemann.Periods.NewtonCanonicalPeriodComparison
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Periods.NewtonPairedPeriodFragments
 import Purelib.Data.Rat.Fraction.Field
@@ -53,7 +52,6 @@ import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Riemann.Meshes.GridLiftedFaces
 public import Purelib.Riemann.Periods.NewtonCanonicalPeriodData
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Vector.Basic

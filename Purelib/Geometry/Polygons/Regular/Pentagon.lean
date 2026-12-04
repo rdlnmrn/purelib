@@ -10,10 +10,9 @@ public import Purelib.Geometry.Polygons.Regular.Basic
 import Purelib.Geometry.Polygons.Regular.Construction
 import Purelib.Geometry.Stars.Regular.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Init.Data.Fin.Lemmas
 import Init.Prelude
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 
 open Purelib.Geometry.Plane (Line)
 

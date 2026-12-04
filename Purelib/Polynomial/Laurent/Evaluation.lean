@@ -5,8 +5,6 @@ public import Purelib.Algebra.Power.Gaussian.Signed.Secant
 public import Purelib.Data.Gaussian.Scale
 public import Purelib.Polynomial.Laurent.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib
 
 open Purelib.Data

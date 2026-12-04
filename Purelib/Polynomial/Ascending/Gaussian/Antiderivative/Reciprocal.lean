@@ -10,7 +10,6 @@ import Purelib.Data.List.Reverse
 import Purelib.Data.List.Prefix.Take
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Inverse.Subtraction
-import Purelib.Data.Gaussian.Power
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring

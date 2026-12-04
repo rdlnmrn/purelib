@@ -30,16 +30,16 @@ elsewhere. Their pointwise readbacks transport the two original inverse laws.
     change (if index = source then target else original.forward index) = original.forward index
     by_cases equal : index = source
     · cases equal
-      exact (if_pos rfl).trans same
-    · exact if_neg equal
+      exact (ite_eq_left rfl).trans same
+    · exact ite_eq_right equal
   have backwardEq (index : Fin targetCount) : backward index = original.backward index := by
     change (if index = target then source else original.backward index) = original.backward index
     by_cases equal : index = target
     · cases equal
       have inverse : original.backward target = source :=
         (congrArg original.backward same).trans (original.backward_forward source)
-      exact (if_pos rfl).trans inverse.symm
-    · exact if_neg equal
+      exact (ite_eq_left rfl).trans inverse.symm
+    · exact ite_eq_right equal
   { forward := forward
     backward := backward
     backward_forward := fun index =>
@@ -57,8 +57,8 @@ theorem cache_forward {sourceCount targetCount : Nat}
   change (if index = source then target else original.forward index) = original.forward index
   by_cases equal : index = source
   · cases equal
-    exact (if_pos rfl).trans same
-  · exact if_neg equal
+    exact (ite_eq_left rfl).trans same
+  · exact ite_eq_right equal
 
 /-- Every cached backward reading equals the original backward reading at that same index. -/
 theorem cache_backward {sourceCount targetCount : Nat}
@@ -70,8 +70,8 @@ theorem cache_backward {sourceCount targetCount : Nat}
   · cases equal
     have inverse : original.backward target = source :=
       (congrArg original.backward same).trans (original.backward_forward source)
-    exact (if_pos rfl).trans inverse.symm
-  · exact if_neg equal
+    exact (ite_eq_left rfl).trans inverse.symm
+  · exact ite_eq_right equal
 
 /-- The retained source query reads the supplied target without evaluating the original forward map. -/
 theorem cache_forward_source {sourceCount targetCount : Nat}
@@ -79,7 +79,7 @@ theorem cache_forward_source {sourceCount targetCount : Nat}
     (target : Fin targetCount) (same : target = original.forward source) :
     (original.cache source target same).forward source = target := by
   change (if source = source then target else original.forward source) = target
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- The retained target query reads the supplied source without evaluating the original backward map. -/
 theorem cache_backward_target {sourceCount targetCount : Nat}
@@ -87,7 +87,7 @@ theorem cache_backward_target {sourceCount targetCount : Nat}
     (target : Fin targetCount) (same : target = original.forward source) :
     (original.cache source target same).backward target = source := by
   change (if target = target then source else original.backward target) = source
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- Caching a checked pair preserves the complete original finite matching pointwise. -/
 theorem cache_same {sourceCount targetCount : Nat}

@@ -5,6 +5,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid refinement bounds at the actual retained coherent-root cache -/
 
 public section
@@ -27,7 +28,7 @@ theorem refineIndex_eq_of_lt {polynomial : GaussianPolynomial} {ambient : Box}
     (accurate : root.approximation.radiusSq start < targetSq) :
     root.approximation.refineIndex start targetSq positive = start := by
   rewrite [root.approximation_cache] at accurate ⊢
-  exact Geometric.Search.firstQuarterBelow_eq_of_lt (scale track) start targetSq accurate
+  exact Geometric.Search.firstQuarterBelow_eq_current (scale track) start targetSq accurate
 
 /-- Every later original cached state meets an already paid squared-diagonal refinement request. -/
 theorem stateAt_diagonal_lt_of_refineIndex_le {polynomial : GaussianPolynomial} {ambient : Box}
@@ -38,13 +39,13 @@ theorem stateAt_diagonal_lt_of_refineIndex_le {polynomial : GaussianPolynomial} 
   let index := root.approximation.refineIndex start targetSq positive
   have accurate : root.approximation.radiusSq index < targetSq :=
     root.approximation.refineIndex_accurate start targetSq positive
-  have radiusEq : root.approximation.radiusSq index = Geometric.Basic.quarterRadius (scale track) index := by
+  have radiusEq : root.approximation.radiusSq index = quarterRadius (scale track) index := by
     rewrite [root.approximation_eq]
     rfl
   rewrite [radiusEq] at accurate
   have bound := state_diagonal_le track later
   rewrite [← root.stateAt_eq later] at bound
-  exact bound.trans_lt ((Geometric.Basic.quarterRadius_antitone (scale_positive track).le order).trans_lt accurate)
+  exact bound.trans_lt ((quarterRadius_antitone (scale_positive track).le order).trans_lt accurate)
 
 /-- The actual cached state at the original refiner's selected index meets its squared-diagonal request. -/
 theorem stateAt_refineIndex_diagonal_lt {polynomial : GaussianPolynomial} {ambient : Box}
@@ -198,7 +199,7 @@ theorem atState_eq_search {polynomial : GaussianPolynomial} {ambient : Box}
   | zero => rfl
   | succ remaining =>
       dsimp only [search]
-      rewrite [dif_pos accurate]
+      rewrite [dite_eq_left accurate]
       rfl
 
 /-- Retain an accurate exact state at the original requested starting index. -/
@@ -287,7 +288,7 @@ theorem atRequest_cached {polynomial : GaussianPolynomial} {ambient : Box}
     retained.atRequest retained.index targetSq positive =
       ofTargetFromState root retained.index targetSq positive retained.current retained.current_eq accurate := by
   unfold atRequest
-  rewrite [dif_pos rfl, dif_pos accurate]
+  rewrite [dite_eq_left rfl, dite_eq_left accurate]
   rfl
 
 /-- Every retained-state request has the complete original requested refinement as its result. -/

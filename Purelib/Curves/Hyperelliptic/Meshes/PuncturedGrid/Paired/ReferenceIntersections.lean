@@ -16,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
@@ -24,14 +23,12 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.CutIntersection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchIntersectionRelations
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PrefixValues
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -213,8 +210,8 @@ theorem b_intersection (index : Fin genus) :
   apply FiniteSum.Fin.sumFin_congr
   intro earlier
   by_cases before : earlier.val < index.val
-  · rw [if_pos before, if_pos before, ClosedCoordinates.intersection_value right (cut.rows.get earlier).a]
-  · rw [if_neg before, if_neg before, Algebra.Ring.IntCast.cast_zero]
+  · rw [ite_eq_left before, ite_eq_left before, ClosedCoordinates.intersection_value right (cut.rows.get earlier).a]
+  · rw [ite_eq_right before, ite_eq_right before, Algebra.Ring.IntCast.cast_zero]
 
 /-- The same geometric reference reduction in the second intersection argument. -/
 theorem intersection_a (index : Fin genus) :
@@ -246,10 +243,10 @@ theorem intersection_b (index : Fin genus) :
   apply FiniteSum.Fin.sumFin_congr
   intro earlier
   by_cases before : earlier.val < index.val
-  · rw [if_pos before, if_pos before,
+  · rw [ite_eq_left before, ite_eq_left before,
       SpanningCoordinates.intersection_skew
         (cut.rows.get earlier).a.span right.span, neg_neg]
-  · rw [if_neg before, if_neg before, neg_zero]
+  · rw [ite_eq_right before, ite_eq_right before, neg_zero]
 
 end ReferenceReduction
 end CutBank

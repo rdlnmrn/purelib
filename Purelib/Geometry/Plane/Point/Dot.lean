@@ -11,9 +11,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Algebra.Field (ExplicitField)
 
@@ -54,15 +52,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, §16.2: equal products
-
-The source derives Theorem 106 from subtended spreads and the Spread law.  The
-finite algebra underneath that proof is stronger: along any displayed chord,
-the product of the two endpoint quadrances is the square of the intersection
-point's circle-power.  This form needs no non-null hypotheses or division.
--/
-
 namespace Purelib.Curves.Plane.Conic
 
 variable {K : Type*} [ExplicitField K]
@@ -96,18 +85,7 @@ end Purelib.Curves.Plane.Conic
 
 end
 
-section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 5 parallelogram exercises
-
-The source's rectangle and rhombus conditions are retained as four finite
-adjacent-side dot products and one finite diagonal dot product.  Their
-connection with perpendicular displayed lines is proved without quotienting
-line representatives.  Exercises 5.4--5.6 then follow from the coordinate-sum
-form of the Parallelogram center theorem.
--/
 
 namespace Purelib.Geometry.Plane.Point.Dot
 
@@ -142,7 +120,5 @@ theorem segmentDirectionDot_eq_zero_iff_perpendicular [DecidableEq K]
           (second.x - first.x) * (fourth.x - third.x) := by ring1
       _ = 0 := equality
 end Purelib.Geometry.Plane.Point.Dot
-
-end
 
 end

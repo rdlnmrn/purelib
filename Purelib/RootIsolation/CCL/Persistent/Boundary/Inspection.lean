@@ -12,10 +12,9 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.CCL.Persistent.Next.Strict
 import Purelib.RootIsolation.CCL.Persistent.Sample.Extension
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 public import Purelib.RootIsolation.Curve.Boundary.Inspection
 import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Projective.Hermitian.Atom
@@ -23,7 +22,6 @@ import Purelib.Geometry.Projective.Hermitian.Box.Sign
 import Purelib.Geometry.Projective.Hermitian.Formula.Basic
 import Purelib.Geometry.Projective.Hermitian.Formula.Box.Stability
 import Purelib.Geometry.Projective.Hermitian.Formula.Description
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.RootIsolation.CCL.Persistent.Sample.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 

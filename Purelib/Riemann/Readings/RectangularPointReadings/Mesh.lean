@@ -54,10 +54,10 @@ theorem select_some (owner : OwnedVertex geometry) (indices : List (Fin count)) 
   | nil => cases found
   | cons head rest ih =>
       by_cases same : fixed.SameLocation owner head
-      · rewrite [select, if_pos same] at found
+      · rewrite [select, ite_eq_left same] at found
         cases found
         exact same
-      · rewrite [select, if_neg same] at found
+      · rewrite [select, ite_eq_right same] at found
         exact ih found
 
 /-- A failed finite selection certifies that no listed cached reading has the displayed coordinate and cell indices. -/
@@ -68,9 +68,9 @@ theorem select_none (owner : OwnedVertex geometry) (indices : List (Fin count))
   | nil => intro index member; exact (List.not_mem_nil member).elim
   | cons head rest ih =>
       by_cases same : fixed.SameLocation owner head
-      · rewrite [select, if_pos same] at absent
+      · rewrite [select, ite_eq_left same] at absent
         cases absent
-      · rewrite [select, if_neg same] at absent
+      · rewrite [select, ite_eq_right same] at absent
         intro index member
         rcases Membership.mem_cons.mp member with equal | member
         · cases equal

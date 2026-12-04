@@ -133,7 +133,9 @@ private theorem increments_neg {firstValues lastValues : Coordinate →
       rw [opposite, opposite, show -lastValues last - -lastValues first = -(lastValues last - lastValues first) by
         ring1]
   | succ depth ih =>
-    rw [dyadicIncrements, dyadicIncrements, Map.map_append, ih, ih]
+    rw [dyadicIncrements, dyadicIncrements, Map.map_append]
+    dsimp only []
+    rw [ih, ih]
 
 /-- Read each original parent's dyadic primitive path using one supplied polynomial and the same fine depth. -/
 @[expose] def regularPrimitivePaths (value : Polynomial) (depth : Nat) :

@@ -5,13 +5,14 @@ public import Purelib.Riemann.Paths.PreparedPathTrace
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Same-cache internal observations of an actual physical traced segment
 
 The retained original TraceCache identifies the literal stored thunk result
@@ -29,7 +30,6 @@ namespace Acquisition.Segment
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Riemann.Paths.PreparedClearPathModels (ownerAtStart zeroEndpoint)

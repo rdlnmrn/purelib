@@ -68,13 +68,13 @@ theorem Monomial.Products.realize_value (realization : Realization K) :
       have tail := remaining.realize_value realization (fun index => evidence index.succ) supported.2
       by_cases zero : exponent = 0
       · subst exponent
-        rewrite [Products.realize, Realization.Sidecar.reindex_value, dif_pos rfl,
+        rewrite [Products.realize, Realization.Sidecar.reindex_value, dite_eq_left rfl,
           Realization.Sidecar.mul_value, Realization.Sidecar.reindex_value,
           Realization.Sidecar.constant_value, tail]
         change Pair.scalar (1 : K) * _ = Realization.Sidecar.valueOrZero (evidence 0) ^ 0 * _
         rewrite [Pair.scalar_one, pow_zero]
         rfl
-      · rewrite [Products.realize, Realization.Sidecar.reindex_value, dif_neg zero,
+      · rewrite [Products.realize, Realization.Sidecar.reindex_value, dite_eq_right zero,
           Realization.Sidecar.mul_value, Realization.Sidecar.reindex_value,
           Realization.Sidecar.pow_value, Realization.Sidecar.get_value, tail]
         rfl
@@ -179,9 +179,10 @@ theorem Terms.Sums.realize_value (realization : Realization K) {arity : Nat}
       (Realization.Sidecar.reindex_value _ same).trans
         ((Realization.Sidecar.constant_value realization 0 0 realization.zero_eq.symm).trans Pair.scalar_zero)
   | _, _, .cons _ _ head _ tail _ same, coefficients, supported => by
-      rewrite [Sums.realize, Realization.Sidecar.reindex_value, Realization.Sidecar.add_value,
-        Term.Denotation.realize_value, tail.realize_value realization evidence coefficients.2 supported.2]
-      rfl
+      rewrite [Sums.realize, Realization.Sidecar.reindex_value, Realization.Sidecar.add_value]
+      exact congrArg₂ (· + ·)
+        (Term.Denotation.realize_value realization head coefficients.1 evidence supported.1)
+        (tail.realize_value realization evidence coefficients.2 supported.2)
 
 /-- Interpret the original finite polynomial at its same cached term and sum channels. -/
 @[noinline, nospecialize] def Terms.Denotation.realize (realization : Realization K) {arity : Nat}

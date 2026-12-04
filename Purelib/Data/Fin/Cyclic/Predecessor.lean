@@ -1,10 +1,9 @@
 module
 
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.GroupWithZero.Defs
+public import Purelib.Data.Fin.Bijection.Basic
 import Mathlib.Algebra.GroupWithZero.Nat
 
-section
 section
 public section
 
@@ -37,34 +36,81 @@ open Purelib.Data.Fin.Cyclic
 @[simp] theorem cyclicPredecessor_zero {count : Nat} (positive : 0 < count) :
     cyclicPredecessor positive ⟨0, positive⟩ = ⟨count - 1, by omega⟩ := by
   unfold cyclicPredecessor
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 /-- The cyclic predecessor of a nonzero index decreases its value by one. -/
 theorem cyclicPredecessor_of_ne_zero {count : Nat} (positive : 0 < count)
     (index : Fin count) (nonzero : index.val ≠ 0) :
     cyclicPredecessor positive index = ⟨index.val - 1, by omega⟩ := by
   unfold cyclicPredecessor
-  rw [dif_neg nonzero]
-end Purelib.Data.Fin.Cyclic.Predecessor
+  rw [dite_eq_right nonzero]
 
-end
+/-- Advance one bounded position in the original nonempty cyclic index type.
+
+The final position wraps to zero; every other original index advances
+by one. The positive original count certifies the same bounded carrier.
+-/
+@[expose] def cyclicSuccessor {count : Nat} (positive : 0 < count) (index : Fin count) : Fin count :=
+  if following : index.val + 1 < count then ⟨index.val + 1, following⟩ else ⟨0, positive⟩
+
+/-- Advancing after the original cyclic predecessor recovers the same bounded index. -/
+theorem cyclicSuccessor_predecessor {count : Nat} (positive : 0 < count) (index : Fin count) :
+    cyclicSuccessor positive (cyclicPredecessor positive index) = index := by
+  by_cases zero : index.val = 0
+  · have terminal : ¬ count - 1 + 1 < count := by
+      rewrite [Nat.sub_add_cancel (Nat.one_le_of_lt positive)]
+      exact Nat.lt_irrefl count
+    unfold cyclicPredecessor
+    rewrite [dite_eq_left zero]
+    unfold cyclicSuccessor
+    rewrite [dite_eq_right terminal]
+    exact Fin.ext zero.symm
+  · have restored : index.val - 1 + 1 = index.val :=
+      Nat.sub_add_cancel (Nat.one_le_of_lt (Nat.pos_of_ne_zero zero))
+    have following : index.val - 1 + 1 < count := by
+      rewrite [restored]
+      exact index.isLt
+    rewrite [cyclicPredecessor_of_ne_zero positive index zero]
+    unfold cyclicSuccessor
+    rewrite [dite_eq_left following]
+    exact Fin.ext restored
+
+/-- Retreating after the cyclic successor recovers the same original bounded index. -/
+theorem cyclicPredecessor_successor {count : Nat} (positive : 0 < count) (index : Fin count) :
+    cyclicPredecessor positive (cyclicSuccessor positive index) = index := by
+  by_cases following : index.val + 1 < count
+  · unfold cyclicSuccessor
+    rewrite [dite_eq_left following]
+    rewrite [cyclicPredecessor_of_ne_zero positive _ (Nat.succ_ne_zero index.val)]
+    exact Fin.ext rfl
+  · have terminal : count = index.val + 1 :=
+      Nat.le_antisymm (Nat.le_of_not_gt following) (Nat.succ_le_of_lt index.isLt)
+    have restored : count - 1 = index.val := congrArg (fun size : Nat => size - 1) terminal
+    unfold cyclicSuccessor
+    rewrite [dite_eq_right following, cyclicPredecessor_zero]
+    exact Fin.ext restored
+
+/-- The same original cyclic advance and retreat form an explicit finite bijection. -/
+def cyclicBijection {count : Nat} (positive : 0 < count) : Purelib.Data.Fin.Bijection count count where
+  forward := cyclicSuccessor positive
+  backward := cyclicPredecessor positive
+  backward_forward := cyclicPredecessor_successor positive
+  forward_backward := cyclicSuccessor_predecessor positive
+
+/-- The original cyclic bijection reads the actual forward bounded step. -/
+theorem cyclicBijection_forward {count : Nat} (positive : 0 < count) (index : Fin count) :
+    (cyclicBijection positive).forward index = cyclicSuccessor positive index := by rfl
+
+/-- The original cyclic bijection reads its actual retained cyclic predecessor. -/
+theorem cyclicBijection_backward {count : Nat} (positive : 0 < count) (index : Fin count) :
+    (cyclicBijection positive).backward index = cyclicPredecessor positive index := by rfl
+
+end Purelib.Data.Fin.Cyclic.Predecessor
 
 end
 
 section
 public section
-
-/-!
-# Coprime torus braids close to knots
-
-This file proves the constructive coprime case of the torus-link component
-theorem.  Each positive band decreases the finite strand label by one, with a
-displayed wrap count.  Telescoping those finite equalities shows that a return
-after `k` bands forces the strand count to divide `k`.  A stored Bézout
-certificate then cancels the `q` factor for the braid
-`(σ₁…σₚ₋₁)^q`, ruling out every early return when `p` and `q` are
-coprime.
--/
 
 namespace Purelib.Data.Fin.Cyclic.Predecessor
 
@@ -83,13 +129,13 @@ theorem cyclicPredecessor_balance {count : Nat} (positive : 0 < count)
   by_cases zero : index.val = 0
   · refine ⟨1, ?_⟩
     unfold cyclicPredecessor
-    rw [dif_pos zero]
+    rw [dite_eq_left zero]
     change (count - 1) + 1 = index.val + 1 * count
     rw [Nat.one_mul]
     omega
   · refine ⟨0, ?_⟩
     unfold cyclicPredecessor
-    rw [dif_neg zero]
+    rw [dite_eq_right zero]
     change (index.val - 1) + 1 = index.val + 0 * count
     rw [Nat.zero_mul, Nat.add_zero]
     omega

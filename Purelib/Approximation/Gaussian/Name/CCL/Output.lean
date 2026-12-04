@@ -7,7 +7,6 @@ public import Purelib.Approximation.Gaussian.Name.Refinement
 public import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.CCL.Transducer.Machine.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Transducer.Mode.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -64,6 +63,13 @@ theorem productive (name : Gaussian.Name.Basic.Named) (count :
   simpa only [machine, Machine.initial, List.length_nil,
     Nat.zero_add]
     using result
+
+/-- Larger finite bit requests on a progressive arithmetic name extend the emitted word of smaller requests. -/
+theorem prefix_mono (name : Gaussian.Name.Basic.Named) {first second : Nat}
+    (ordered : first ≤ second) :
+    (Advance.advance name.machine first).emitted.IsPrefix
+      (Advance.advance name.machine second).emitted :=
+  Advance.advance_prefix_mono name.machine ordered
 
 /-- Every finite output request for the sum name returns exactly the requested number of bits and extends its initial
 prefix. -/
@@ -144,6 +150,14 @@ theorem refined_productive (output : Gaussian.Name.Basic.Named)
       (Advance.advance
           (Refinement.refined output target positive).machine count).emitted.length = count :=
   (Refinement.refined output target positive).productive count
+
+/-- Larger finite bit requests on a refined output name extend the emitted word of smaller requests. -/
+theorem refined_prefix_mono (output : Gaussian.Name.Basic.Named)
+    (target : Fraction.Rational) (positive : 0 < target)
+    {first second : Nat} (ordered : first ≤ second) :
+    (Advance.advance (Refinement.refined output target positive).machine first).emitted.IsPrefix
+      (Advance.advance (Refinement.refined output target positive).machine second).emitted :=
+  (Refinement.refined output target positive).prefix_mono ordered
 end Purelib.Approximation.Gaussian.Name.CCL.Output
 
 end

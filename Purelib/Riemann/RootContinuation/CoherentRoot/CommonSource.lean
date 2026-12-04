@@ -6,7 +6,6 @@ public import Purelib.RootIsolation.FTA.Positive.Input
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Linear
 import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
 import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
-import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Geometry.Rational.Box.Hull
@@ -793,19 +792,19 @@ theorem prepareComparison_not_nested
     (⟨true, false, algebra, preparation, preparation.outcome, rfl⟩ :
       PreparedComparison firstInput secondInput first second firstStart secondStart))
   by_cases polynomialEq : secondPolynomial = firstPolynomial
-  · rewrite [dif_pos polynomialEq]
+  · rewrite [dite_eq_left polynomialEq]
     by_cases ambientEndpoints : secondAmbient.xLower = firstAmbient.xLower ∧
         secondAmbient.xUpper = firstAmbient.xUpper ∧ secondAmbient.yLower = firstAmbient.yLower ∧
         secondAmbient.yUpper = firstAmbient.yUpper
-    · rewrite [dif_pos ambientEndpoints]
+    · rewrite [dite_eq_left ambientEndpoints]
       by_cases degree : 2 ≤ firstPolynomial.natDegree
-      · rewrite [dif_pos degree, dif_neg outside]
+      · rewrite [dite_eq_left degree, dite_eq_right outside]
         rfl
-      · rewrite [dif_neg degree]
+      · rewrite [dite_eq_right degree]
         rfl
-    · rewrite [dif_neg ambientEndpoints]
+    · rewrite [dite_eq_right ambientEndpoints]
       rfl
-  · rewrite [dif_neg polynomialEq]
+  · rewrite [dite_eq_right polynomialEq]
     rfl
 
 /-- Disabling local inspection preserves the entire original checked-initial or global-source computation.

@@ -18,7 +18,6 @@ import Purelib.RootIsolation.Newton.Restart.Uniform.Anchored
 public import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.RootIsolation.Newton.Restart.Seed.Track
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

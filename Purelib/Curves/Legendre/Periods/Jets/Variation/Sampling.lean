@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Periods.Jets.Variation
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Clearance
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -171,6 +170,38 @@ theorem ofObservations_sourceSample : (ofObservations parameter increment point 
 /-- The core stores the complete distinct target observation without requesting it again. -/
 theorem ofObservations_targetSample : (ofObservations parameter increment point source target accuracy accuracy_eq
     sourceSample targetSample clearance unit).targetSample = targetSample := by
+  unfold ofObservations
+  rfl
+
+/-- The core retains the original source comparison's selected left index. -/
+theorem ofObservations_sourceIndex :
+    (ofObservations parameter increment point source target accuracy accuracy_eq
+      sourceSample targetSample clearance unit).sourceSample.comparison.leftIndex =
+      sourceSample.comparison.leftIndex := by
+  unfold ofObservations
+  rfl
+
+/-- The core retains the distinct target comparison's selected left index. -/
+theorem ofObservations_targetIndex :
+    (ofObservations parameter increment point source target accuracy accuracy_eq
+      sourceSample targetSample clearance unit).targetSample.comparison.leftIndex =
+      targetSample.comparison.leftIndex := by
+  unfold ofObservations
+  rfl
+
+/-- The core retains the original source comparison's selected right index. -/
+theorem ofObservations_sourceRightIndex :
+    (ofObservations parameter increment point source target accuracy accuracy_eq
+      sourceSample targetSample clearance unit).sourceSample.comparison.rightIndex =
+      sourceSample.comparison.rightIndex := by
+  unfold ofObservations
+  rfl
+
+/-- The core retains the distinct target comparison's selected right index. -/
+theorem ofObservations_targetRightIndex :
+    (ofObservations parameter increment point source target accuracy accuracy_eq
+      sourceSample targetSample clearance unit).targetSample.comparison.rightIndex =
+      targetSample.comparison.rightIndex := by
   unfold ofObservations
   rfl
 

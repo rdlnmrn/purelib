@@ -17,7 +17,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Topology.Knot.Braid.Basic
 
 namespace Purelib.Curves.Legendre.FractionalWords.Braid

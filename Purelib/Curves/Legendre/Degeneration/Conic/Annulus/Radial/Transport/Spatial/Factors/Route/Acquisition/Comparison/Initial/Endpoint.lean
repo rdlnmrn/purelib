@@ -5,6 +5,7 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Compa
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Endpoint
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Supplied-owner paid output and its independent original endpoint Lift
 
 The actual path-shape comparison keeps its original terminal source. The
@@ -62,7 +63,7 @@ def agrees_target (target : Transport.Reading actual last lastInside) : {finish 
       path within entry.owner) →
     (cache : Cache entry path within factors paid) →
     (_point_eq : finish = (Parameter.sourcePoint site parameter (Waist.direction quarter last)).base) →
-    (_payment : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) →
+    (_payment : (last - first) ^ 2 ≤ quarterRadius 1 7) →
     NamedEquivalent (channel entry path within factors paid cache).name target.lift.value.name := by
   intro finish path
   cases path with
@@ -96,7 +97,7 @@ def agrees_target (target : Transport.Reading actual last lastInside) : {finish 
 end Cache
 
 variable {targetReading : Transport.Reading actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Parallel.Geometry source targetReading anchor.regular payment}
 variable {factors : Route budgets geometry}
 variable {retained : Route.Acquisition factors entry.owner}

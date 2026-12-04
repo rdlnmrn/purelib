@@ -1,13 +1,13 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Computation.Query.Basic
+public import Purelib.Computation.Query.Replay
+import Purelib.Computation.Query.Computation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Winding.Box.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 public import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
@@ -39,9 +39,9 @@ open Purelib.Polynomial
 
 open Purelib.RootIsolation
 
-@[expose] public section
+public section
 
-/-! A finite request tree for restoring the original moving reset. Each
+/-! A finite request protocol for restoring the original moving reset. Each
 winding reply carries its canonical equation; the completed value retains the
 original owner and bridge, including the original refiner. -/
 
@@ -50,62 +50,242 @@ namespace Purelib.RootIsolation.SquareRoot.Replay.MovingRecenterReplay
 open Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 open Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance.ExactQuadraticOwnerClearance
 
-set_option genInjectivity false in
-/-- At most `budget` winding computations remain. This finite tree exposes
-only queries reached in the original left-first branch order. -/
-inductive QueryPlan (Query : Type) (Reply : Query → Type) (Result : Type) : Nat → Type where
-  /-- Finish the plan with the retained result and no further query. -/ | done {budget : Nat} (value : Result) :
-    MovingRecenterReplay.QueryPlan Query Reply Result budget
-  /-- Issue the retained query and continue on its actual reply with one less query available. -/ | query {budget : Nat}
-    (request : Query)
-      (next : Reply request → MovingRecenterReplay.QueryPlan Query Reply Result
-        budget) :
-      MovingRecenterReplay.QueryPlan Query Reply Result (budget + 1)
-
-constructive_injectivity QueryPlan
-
-/-- Map the terminal result of a bounded query plan while preserving every query and reply-dependent branch. -/
-def QueryPlan.map {Query : Type} {Reply : Query → Type} {Result Target : Type}
-    {budget : Nat} (f : Result → Target) :
-    QueryPlan Query Reply Result budget →
-      QueryPlan Query Reply Target budget
-  | .done value => .done (f value)
-  | .query request next => .query request (fun reply => (next reply).map f)
-
-/-- A finite winding-query plan whose retained replies carry their exact box-winding values. -/
-abbrev Plan (polynomial : GaussianPolynomial)
-  (Result : Type) (budget : Nat) :=
-  QueryPlan
-    Clearance.QuadraticLineClearance.ExactQuadraticOwnerClearance.Box (fun box =>
-    {value : Int // value = Winding.Box.Basic.quadrupledBoxWinding polynomial box}) Result budget
-
-/-- Every queried reply on the executed plan branch equals the canonical winding computation. -/
+/-- A successful replay value equals the original finite interpretation. -/
 abbrev Checked {Result : Type} (specification : Result) :=
   {value : Result // value = specification}
 
-/-- Canonical finite interpretation of a winding query tree. -/
-def Plan.run {polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {Result : Type} {budget : Nat} : Plan polynomial Result budget → Result
-  | .done value => value
-  | .query box next => Plan.run (next
-    ⟨Winding.Box.Basic.quadrupledBoxWinding polynomial box, rfl⟩)
+/-- The actual winding reply for one original query box. -/
+abbrev WindingReply (polynomial : GaussianPolynomial) (box : Geometry.Rational.Box) :=
+  Checked (Winding.Box.Basic.quadrupledBoxWinding polynomial box)
 
-/-- Decorate a replay plan with equality to its original finite interpretation.
-The supplied reply is used for every executable branch; the canonical winding
-appears only in erased source equations. -/
-def Plan.checked {polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {Result : Type} {budget : Nat} (plan : Plan polynomial Result budget) :
-    Plan polynomial (Checked
-      (Plan.run plan)) budget :=
-  match plan with
-  | .done value => .done ⟨value, rfl⟩
-  | .query box next => .query box fun reply =>
-      (Plan.checked (next reply)).map fun result =>
-        ⟨result.val, by
-          have same : reply = ⟨Winding.Box.Basic.quadrupledBoxWinding polynomial box, rfl⟩ :=
-            Subtype.ext reply.property
-          cases same
-          exact result.property⟩
+/-- A winding reply retains its original nominal query box and indexed equation. -/
+abbrev WindingPacket (polynomial : GaussianPolynomial) :=
+  (box : Geometry.Rational.Box) × WindingReply polynomial box
+
+open Purelib.Computation.Query
+
+/-- Attach each original query box to its indexed winding reply. -/
+private def packetOracle {polynomial : GaussianPolynomial}
+    (oracle : (box : Geometry.Rational.Box) → WindingReply polynomial box)
+    (box : Geometry.Rational.Box) : WindingPacket polynomial := ⟨box, oracle box⟩
+
+set_option genInjectivity false in
+/-- An executable winding protocol with an exact finite request budget.
+
+The delayed canonical interpretation supplies the result of `run`. Each successful
+replay retains the actual supplied reply and proves its terminal value agrees
+with that interpretation.
+-/
+structure Plan (polynomial : GaussianPolynomial) (Result : Type) (budget : Nat) where
+  private mk ::
+  /-- Delay the original unrecorded interpretation until requested. -/
+  private evaluate : Unit → Result
+  /-- Run and replay the same finite request procedure using stored winding packets. -/
+  private protocol : Protocol Geometry.Rational.Box (WindingPacket polynomial)
+    (Except (Replay.ReplayError Geometry.Rational.Box) (Checked (evaluate ())))
+  /-- The exact recorded request count fits the advertised finite budget. -/
+  private requests_le : ∀ oracle, (protocol.run oracle).trace.length ≤ budget
+  /-- Successful prefix replay consumes at most the displayed budget. -/
+  private replay_requests_le : ∀ input value rest, protocol.replay input = .ok (value, rest) →
+    input.length ≤ rest.length + budget
+  /-- Winding replies indexed by their queries produce the exact canonical value. -/
+  private run_matches : ∀ oracle, (protocol.run (packetOracle oracle)).value = .ok ⟨evaluate (), rfl⟩
+
+namespace Plan
+
+variable {polynomial : GaussianPolynomial} {Result Target : Type} {budget : Nat}
+
+/-- Evaluate the original unrecorded winding computation. -/
+def run (plan : Plan polynomial Result budget) : Result := plan.evaluate ()
+
+/-- Return the original result without a query at this budget. -/
+def done (value : Result) : Plan polynomial Result budget where
+  evaluate _ := value
+  protocol := Protocol.pure (.ok ⟨value, rfl⟩)
+  requests_le _ := Nat.zero_le _
+  replay_requests_le _ _ _ success := by
+    cases success
+    exact Nat.le_add_right _ _
+  run_matches _ := rfl
+
+/-- Compare the four exact endpoints of the original nominal boxes. -/
+private def decidableBoxEq (left right : Geometry.Rational.Box) : Decidable (left = right) :=
+  if xLower : left.xLower = right.xLower then
+    if xUpper : left.xUpper = right.xUpper then
+      if yLower : left.yLower = right.yLower then
+        if yUpper : left.yUpper = right.yUpper then
+          isTrue (Geometry.Rational.Box.ext xLower xUpper yLower yUpper)
+        else isFalse (fun same => yUpper (congrArg Geometry.Rational.Box.yUpper same))
+      else isFalse (fun same => yLower (congrArg Geometry.Rational.Box.yLower same))
+    else isFalse (fun same => xUpper (congrArg Geometry.Rational.Box.xUpper same))
+  else isFalse (fun same => xLower (congrArg Geometry.Rational.Box.xLower same))
+
+/-- Transforming a replay result leaves its request bound unchanged. -/
+private theorem replay_map_requests_le {A B : Type}
+    (program : Protocol Geometry.Rational.Box (WindingPacket polynomial) A) (transform : A → B)
+    (bounded : ∀ input value rest, program.replay input = .ok (value, rest) →
+      input.length ≤ rest.length + budget) :
+    ∀ input value rest, (program.map transform).replay input = .ok (value, rest) →
+      input.length ≤ rest.length + budget := by
+  intro input value rest success
+  unfold Protocol.map Protocol.bind at success
+  dsimp only at success
+  cases replay : program.replay input with
+  | error error =>
+    rw [replay] at success
+    cases success
+  | ok answer =>
+    rcases answer with ⟨previous, remaining⟩
+    rw [replay] at success
+    cases success
+    exact bounded _ _ _ replay
+
+/-- Spend one request and continue with its original checked reply. -/
+def query (box : Geometry.Rational.Box)
+    (next : WindingReply polynomial box → Plan polynomial Result budget) :
+    Plan polynomial Result (budget + 1) := by
+  letI : DecidableEq Geometry.Rational.Box := decidableBoxEq
+  let evaluate : Unit → Result := fun _ =>
+    (next ⟨Winding.Box.Basic.quadrupledBoxWinding polynomial box, rfl⟩).run
+  let resume (packet : WindingPacket polynomial) :
+      Protocol Geometry.Rational.Box (WindingPacket polynomial)
+        (Except (Replay.ReplayError Geometry.Rational.Box) (Checked (evaluate ()))) :=
+    if same : packet.1 = box then
+      let reply : WindingReply polynomial box := same ▸ packet.2
+      (next reply).protocol.map fun answer => answer.map fun result =>
+        ⟨result.val, result.property.trans
+          (congrArg (fun delivered => (next delivered).run) (Subtype.ext reply.property))⟩
+    else Protocol.pure (.error (.mismatch box packet.1 same))
+  refine ⟨evaluate, (Protocol.query box).bind resume, ?_, ?_, ?_⟩
+  · intro oracle
+    rw [Protocol.bind_run_trace]
+    change ((resume (oracle box)).run oracle).trace.length + 1 ≤ budget + 1
+    apply Nat.succ_le_succ
+    unfold resume
+    split
+    · rw [Protocol.map_run_trace]
+      exact (next _).requests_le oracle
+    · exact Nat.zero_le _
+  · intro input value rest success
+    cases input with
+    | nil => exact Nat.zero_le _
+    | cons entry remaining =>
+      unfold Protocol.bind Protocol.query at success
+      dsimp only at success
+      by_cases same : entry.query = box
+      · rw [dite_eq_left same] at success
+        dsimp only at success
+        apply Nat.succ_le_succ
+        unfold resume at success
+        split at success
+        · exact replay_map_requests_le _ _ (next _).replay_requests_le _ _ _ success
+        · cases success
+          exact Nat.le_add_right _ _
+      · rw [dite_eq_right same] at success
+        dsimp only at success
+        cases success
+  · intro oracle
+    rw [Protocol.bind_run_value]
+    change ((resume ⟨box, oracle box⟩).run (packetOracle oracle)).value = _
+    unfold resume
+    rw [dite_eq_left rfl, Protocol.map_run_value, (next (oracle box)).run_matches]
+    have same : oracle box = ⟨Winding.Box.Basic.quadrupledBoxWinding polynomial box, rfl⟩ :=
+      Subtype.ext (oracle box).property
+    exact congrArg Except.ok (Subtype.ext (congrArg (fun reply => (next reply).run) same))
+
+/-- Apply the given transformation while retaining the same winding calls. -/
+def map (plan : Plan polynomial Result budget) (transform : Result → Target) :
+    Plan polynomial Target budget where
+  evaluate _ := transform plan.run
+  protocol := plan.protocol.map fun answer =>
+    answer.map fun value => ⟨transform value.val, congrArg transform value.property⟩
+  requests_le oracle := by
+    rw [Protocol.map_run_trace]
+    exact plan.requests_le oracle
+  replay_requests_le := replay_map_requests_le _ _ plan.replay_requests_le
+  run_matches oracle := by
+    rw [Protocol.map_run_value, plan.run_matches oracle]
+    rfl
+
+/-- Expose the exact successful replay certificate at the original result type. -/
+def checked (plan : Plan polynomial Result budget) :
+    Plan polynomial (Checked plan.run) budget where
+  evaluate _ := ⟨plan.run, rfl⟩
+  protocol := plan.protocol.map fun answer =>
+    answer.map fun value => ⟨value, Subtype.ext value.property⟩
+  requests_le oracle := by
+    rw [Protocol.map_run_trace]
+    exact plan.requests_le oracle
+  replay_requests_le := replay_map_requests_le _ _ plan.replay_requests_le
+  run_matches oracle := by
+    rw [Protocol.map_run_value, plan.run_matches oracle]
+    rfl
+
+/-- A saved trace retains matching original query and reply-box identities. -/
+abbrev SavedTrace (polynomial : GaussianPolynomial) :=
+  {trace : Basic.Trace Geometry.Rational.Box (WindingPacket polynomial) //
+    ∀ exchange ∈ trace, exchange.reply.1 = exchange.query}
+
+/-- Record the ordered trace of the actual supplied checked winding replies. -/
+def record (plan : Plan polynomial Result budget)
+    (oracle : (box : Geometry.Rational.Box) → WindingReply polynomial box) : SavedTrace polynomial :=
+  ⟨(plan.protocol.run (packetOracle oracle)).trace, fun entry member =>
+    (congrArg Sigma.fst (plan.protocol.answers_run (packetOracle oracle) entry member)).symm⟩
+
+/-- A recorded trace fits the original plan's finite request budget. -/
+theorem record_requests_le (plan : Plan polynomial Result budget)
+    (oracle : (box : Geometry.Rational.Box) → WindingReply polynomial box) :
+    (plan.record oracle).val.length ≤ budget :=
+  plan.requests_le (packetOracle oracle)
+
+/-- Consume the entire checked winding trace, preserving concrete replay discrepancies. -/
+def replayExact (plan : Plan polynomial Result budget) (trace : SavedTrace polynomial) :
+    Except (Replay.ReplayError Geometry.Rational.Box) Result :=
+  match plan.protocol.replayExact trace.val with
+  | .error error => .error error
+  | .ok answer => answer.map Subtype.val
+
+/-- Exact replay of a recorded run recovers the same value as the original unrecorded computation. -/
+theorem replayExact_record (plan : Plan polynomial Result budget)
+    (oracle : (box : Geometry.Rational.Box) → WindingReply polynomial box) :
+    plan.replayExact (plan.record oracle) = .ok plan.run := by
+  unfold replayExact record
+  rw [Protocol.replayExact_run, plan.run_matches oracle]
+  rfl
+
+/-- Every successful exact replay agrees with the original unrecorded computation. -/
+theorem replayExact_success (plan : Plan polynomial Result budget) (trace : SavedTrace polynomial)
+    (result : Result) (success : plan.replayExact trace = .ok result) : result = plan.run := by
+  unfold replayExact at success
+  split at success
+  · cases success
+  · rename_i answer _
+    cases answer with
+    | error => cases success
+    | ok checked =>
+      change Except.ok checked.val = .ok result at success
+      cases success
+      exact checked.property
+
+/-- A successful exact replay consumes no more than the plan's original request budget. -/
+theorem replayExact_requests_le (plan : Plan polynomial Result budget) (trace : SavedTrace polynomial)
+    (result : Result) (success : plan.replayExact trace = .ok result) : trace.val.length ≤ budget := by
+  unfold replayExact Protocol.replayExact at success
+  cases replay : plan.protocol.replay trace.val with
+  | error error =>
+    rw [replay] at success
+    cases success
+  | ok answer =>
+    rcases answer with ⟨answer, rest⟩
+    cases rest with
+    | nil => simpa only [List.length_nil, Nat.zero_add] using plan.replay_requests_le _ _ [] replay
+    | cons entry rest =>
+      rw [replay] at success
+      cases success
+
+end Plan
+
+@[expose] public section
 
 /-- Construct the direct quadratic owner through at most one retained winding query.
 
@@ -152,7 +332,8 @@ def direct {budget : Nat} (parameter :
                   rfl
               exact .done ⟨some restored, by
                 unfold directOwnerOnBox?
-                rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero, dif_pos topNonzero, dif_pos
+                rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
+                  dite_eq_left topNonzero, dite_eq_left
                   canonicalFour]⟩
             else
               have canonicalMiss : ¬ Winding.Box.Basic.quadrupledBoxWinding
@@ -161,24 +342,26 @@ def direct {budget : Nat} (parameter :
                 exact windingFour
               exact .done ⟨none, by
                 unfold directOwnerOnBox?
-                rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero, dif_pos topNonzero, dif_neg
+                rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
+                  dite_eq_left topNonzero, dite_eq_right
                   canonicalMiss]⟩
         else
           exact .done ⟨none, by
             unfold directOwnerOnBox?
-            rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_pos bottomNonzero, dif_neg topNonzero]⟩
+            rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
+              dite_eq_right topNonzero]⟩
       else
         exact .done ⟨none, by
           unfold directOwnerOnBox?
-          rw [dif_pos leftNonzero, dif_pos rightNonzero, dif_neg bottomNonzero]⟩
+          rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_right bottomNonzero]⟩
     else
       exact .done ⟨none, by
         unfold directOwnerOnBox?
-        rw [dif_pos leftNonzero, dif_neg rightNonzero]⟩
+        rw [dite_eq_left leftNonzero, dite_eq_right rightNonzero]⟩
   else
     exact .done ⟨none, by
       unfold directOwnerOnBox?
-      rw [dif_neg leftNonzero]⟩
+      rw [dite_eq_right leftNonzero]⟩
 
 /-- Restore the chosen replacement without rerunning its winding calculation.
 Failure of this candidate ends the original reset; it does not try another child. -/
@@ -212,7 +395,7 @@ def candidate {budget : Nat} {parameter :
           refine ⟨none, ?_⟩
           unfold movingCandidate?
           unfold movingCandidateData?
-          rw [dif_pos childStrict, ← equal]
+          rw [dite_eq_left childStrict, ← equal]
       | some moved =>
           let reset : MovingRecenter parameter source :=
             { owner := (DirectBoxOwner.owner moved)
@@ -240,12 +423,12 @@ def candidate {budget : Nat} {parameter :
           refine ⟨some reset, ?_⟩
           unfold movingCandidate?
           unfold movingCandidateData?
-          rw [dif_pos childStrict, ← equal]
+          rw [dite_eq_left childStrict, ← equal]
   else
     refine .done ⟨none, ?_⟩
     unfold movingCandidate?
     unfold movingCandidateData?
-    rw [dif_neg childStrict]
+    rw [dite_eq_right childStrict]
 
 /-- The original reset needs at most four child queries and one replacement
 query. Its bridge owner is constructed from the original source state. -/
@@ -284,7 +467,7 @@ def moving {parameter : Gaussian} (source :
             ⟨restored.val, by
               unfold movingRecenter?
               dsimp only
-              rw [dif_pos xNonzero, dif_pos yNonzero, dif_pos lowerLeftWinding]
+              rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_left lowerLeftWinding]
               exact restored.property⟩
         else
           have lowerLeftMiss : ¬ Winding.Box.Basic.quadrupledBoxWinding
@@ -313,7 +496,8 @@ def moving {parameter : Gaussian} (source :
                 ⟨restored.val, by
                   unfold movingRecenter?
                   dsimp only
-                  rw [dif_pos xNonzero, dif_pos yNonzero, dif_neg lowerLeftMiss, dif_pos upperLeftWinding]
+                  rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
+                    dite_eq_left upperLeftWinding]
                   exact restored.property⟩
             else
               have upperLeftMiss : ¬ Winding.Box.Basic.quadrupledBoxWinding
@@ -342,7 +526,8 @@ def moving {parameter : Gaussian} (source :
                     ⟨restored.val, by
                       unfold movingRecenter?
                       dsimp only
-                      rw [dif_pos xNonzero, dif_pos yNonzero, dif_neg lowerLeftMiss, dif_neg upperLeftMiss, dif_pos
+                      rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
+                        dite_eq_right upperLeftMiss, dite_eq_left
                         lowerRightWinding]
                       exact restored.property⟩
                 else
@@ -375,8 +560,9 @@ def moving {parameter : Gaussian} (source :
                         ⟨restored.val, by
                           unfold movingRecenter?
                           dsimp only
-                          rw [dif_pos xNonzero, dif_pos yNonzero, dif_neg lowerLeftMiss, dif_neg upperLeftMiss, dif_neg
-                            lowerRightMiss, dif_pos upperRightWinding]
+                          rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
+                            dite_eq_right upperLeftMiss, dite_eq_right
+                            lowerRightMiss, dite_eq_left upperRightWinding]
                           exact restored.property⟩
                     else
                       have upperRightMiss : ¬ Winding.Box.Basic.quadrupledBoxWinding
@@ -387,13 +573,16 @@ def moving {parameter : Gaussian} (source :
                       exact .done ⟨none, by
                         unfold movingRecenter?
                         dsimp only
-                        rw [dif_pos xNonzero, dif_pos yNonzero, dif_neg lowerLeftMiss, dif_neg upperLeftMiss, dif_neg
-                          lowerRightMiss, dif_neg upperRightMiss]⟩
+                        rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
+                          dite_eq_right upperLeftMiss, dite_eq_right
+                          lowerRightMiss, dite_eq_right upperRightMiss]⟩
     else
       exact .done ⟨none, by unfold movingRecenter?; dsimp only; rw
-        [dif_pos xNonzero, dif_neg yNonzero]⟩
+        [dite_eq_left xNonzero, dite_eq_right yNonzero]⟩
   else
     exact .done ⟨none, by unfold movingRecenter?; dsimp only; rw
-      [dif_neg xNonzero]⟩
+      [dite_eq_right xNonzero]⟩
+
+end
 
 end Purelib.RootIsolation.SquareRoot.Replay.MovingRecenterReplay

@@ -24,7 +24,6 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PuncturedVertexStars
 import Purelib.Riemann.Meshes.GridLiftedConnections
 import Purelib.Polynomial.Dense.Basic

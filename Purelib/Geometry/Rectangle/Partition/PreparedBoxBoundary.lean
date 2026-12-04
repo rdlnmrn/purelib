@@ -7,7 +7,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Integration.Energy.Polygon
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Topology.Polygon.Stokes
@@ -16,7 +15,6 @@ import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -136,8 +134,8 @@ theorem rectangleBoundary_children (primitive : Canonical -> PrimitivePoint) (de
   dsimp only [rectangleBoundary, child,
     halfLower, halfUpper,
     horizontalBoundary, verticalBoundary]
-  repeat rw [if_neg (by decide : (false : Bool) ≠ true)]
-  repeat rw [if_pos (rfl : (true : Bool) = true)]
+  repeat rw [ite_eq_right (by decide : (false : Bool) ≠ true)]
+  repeat rw [ite_eq_left (rfl : (true : Bool) = true)]
   ring1
 
 /-- Sum the unsubdivided oriented boundary contributions of a finite box list. -/

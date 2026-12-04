@@ -4,7 +4,6 @@ public import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.NatCast
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -107,15 +106,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Analytic and grid data for the third prepared quartic connector cell
-
-The third outer horizontal cell retains the terminal box of the second cell.
-Its preparation estimate uses one certified leaf of the finite radicand scan,
-and its depth-three grid uses reduced rational representatives for the exact
-quadratic boundary checks.
--/
-
 namespace Purelib.Data.Rat.Dyadic.Grid
 
 /-! ## Depth-three radicand grid -/
@@ -189,10 +179,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Analytic and grid data for the fifth prepared quartic connector cell
--/
-
 namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedFifthCell
 
 open Purelib.Data.Rat in
@@ -206,10 +192,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Analytic and grid data for the fourth prepared quartic connector cell
--/
 
 namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedFourthCell
 
@@ -225,10 +207,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Analytic and grid data for the seventh prepared quartic connector cell
--/
-
 namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSeventhCell
 
 open Purelib.Data.Rat in
@@ -242,10 +220,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Analytic and grid data for the sixth prepared quartic connector cell
--/
 
 namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSixthCell
 

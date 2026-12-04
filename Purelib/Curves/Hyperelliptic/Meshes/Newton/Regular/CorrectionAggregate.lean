@@ -23,7 +23,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.CorrectionRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedRegularAggregate
 import Init.Data.List.Lemmas
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
@@ -35,14 +34,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.PairedRegularSamples
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.PairedRegion
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedFaceLookup
 import Purelib.Riemann.Meshes.PuncturedGridFaces

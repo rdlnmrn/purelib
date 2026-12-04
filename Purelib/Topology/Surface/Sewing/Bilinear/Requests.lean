@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.CCL.Calculus.WeightedAggregateBudget
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
@@ -21,7 +20,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests
 import Purelib.Data.Gaussian.Basic
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic

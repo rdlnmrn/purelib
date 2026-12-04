@@ -29,7 +29,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.Connectors
 public import Purelib.Polynomial.Geometry.Grid.CircuitStemGeometry
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.BranchProducts
@@ -241,7 +240,8 @@ theorem ResplitAscendingStems.prepend_vertical
       let edge := WindowCircuits.side band member line
       have compared := (ChainComparison.refl (edges := edges) (vertices := vertices)
         (included.resplit (.cons edge (.nil _)) edge.vertices.2)).append same
-      rw [← included.resplit_append _ _ edge.vertices.2 (cell.anchor_mem cellMember),
+      rw (config := {transparency := .default})
+        [← included.resplit_append _ _ edge.vertices.2 (cell.anchor_mem cellMember),
         ← included.resplit_append _ _ edge.vertices.2 (cell.anchor_mem cellMember)] at compared
       refine compared.trans (ChainComparison.of_eq ?_)
       apply congrArg (fun walk => included.resplit walk (cell.anchor_mem cellMember))

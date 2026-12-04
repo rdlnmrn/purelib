@@ -15,7 +15,6 @@ import Purelib.RootIsolation.State.Raw
 
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedSide
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Paths.PreparedClearPathModels
@@ -25,7 +24,6 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBank
 import Mathlib.Order.Basic

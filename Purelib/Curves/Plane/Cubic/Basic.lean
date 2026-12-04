@@ -4,7 +4,6 @@ public import Purelib.Geometry.Plane.Point.Basic
 
 import Purelib.Algebra.Field.ExplicitField
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 meta import Purelib.Elab.ConstructiveInjectivity

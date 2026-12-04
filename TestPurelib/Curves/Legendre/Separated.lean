@@ -16,13 +16,9 @@ import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Signed
 import Purelib.Curves.Legendre.FractionalWords.Periods
 public import Purelib.Curves.Legendre.SeparatedWords
-import Purelib.Data.Rat.Fraction.Compatibility
-import Mathlib.Algebra.Order.Group.Unbundled.Abs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Order.Lattice
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Certificate
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Requested
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator

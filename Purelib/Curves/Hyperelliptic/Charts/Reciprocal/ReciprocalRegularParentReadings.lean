@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentTrace
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.JoinedTraceIncrements
@@ -41,7 +40,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Data.Gaussian.Basic
@@ -51,7 +49,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -125,7 +122,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
     dsimp only [entries,
       Evaluation.rereadEntries, -eq_self,
       -iff_self]
-    rw [DependentVector.ofFn_get, ChartRequest.evaluate_samples]
+    rewrite [DependentVector.ofFn_get]
+    rewrite (config := {transparency := .default}) [ChartRequest.evaluate_samples]
     exact evaluated.shared i
   let sourceArea := sumFin (fun i => (entries.get i).sourceArea)
   let chartArea := sumFin (fun i => (entries.get i).chartArea)
@@ -188,9 +186,8 @@ theorem Evaluation.atReadingFloor_sourcePaths (evaluated : request.Evaluation) (
       ((Evaluation.rereadEntries evaluated
         floor).get i).samples.otherSource)
     (original.depth + depth) 0 1 = _
-  rw [Evaluation.rereadEntries,
-    DependentVector.ofFn_get,
-    ChartRequest.evaluate_samples]
+  rewrite [Evaluation.rereadEntries, DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [ChartRequest.evaluate_samples]
 
 /-- The existing block comparison applies to the actual raw source segment of each retained parent, without a radial
 boundary certificate. -/

@@ -5,6 +5,7 @@ public import Purelib.Calculus.Jet.Quadratic.Weighted.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Weighted Taylor samples on the retained original Legendre node observations
 
 Source and target observations at each original spatial node keep the same
@@ -204,7 +205,7 @@ theorem value_factor_le (bank : Bank observations weights) (coordinate : Fin 2)
     (depth : Nat) (count_eq : count = 2 ^ depth) (weightScale factorCeiling : Fraction.Rational)
     (factorNonnegative : 0 ≤ factorCeiling)
     (weightBound : ∀ node, Norm.Basic.normSq (weights node) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius weightScale depth)
+      quarterRadius weightScale depth)
     (factorBound : ∀ node, ((observations node).valueCertificate coordinate).factor ≤ factorCeiling) :
     (bank.value coordinate).factor ≤ weightScale * factorCeiling := by
   rewrite [bank.value_eq coordinate, Certificate.weightedSum_factor]
@@ -219,7 +220,7 @@ theorem first_factor_le (bank : Bank observations weights) (coordinate : Fin 2)
     (depth : Nat) (count_eq : count = 2 ^ depth) (weightScale factorCeiling : Fraction.Rational)
     (factorNonnegative : 0 ≤ factorCeiling)
     (weightBound : ∀ node, Norm.Basic.normSq (weights node) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius weightScale depth)
+      quarterRadius weightScale depth)
     (factorBound : ∀ node, ((observations node).firstCertificate coordinate).factor ≤ factorCeiling) :
     (bank.first coordinate).factor ≤ weightScale * factorCeiling := by
   rewrite [bank.first_eq coordinate, Certificate.weightedSum_factor]
@@ -260,7 +261,7 @@ theorem value_uniform_remainder_le (bank : Bank observations weights) (coordinat
     (depth : Nat) (count_eq : count = 2 ^ depth) (weightScale factorCeiling : Fraction.Rational)
     (factorNonnegative : 0 ≤ factorCeiling)
     (weightBound : ∀ node, Norm.Basic.normSq (weights node) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius weightScale depth)
+      quarterRadius weightScale depth)
     (factorBound : ∀ node, ((observations node).valueCertificate coordinate).factor ≤ factorCeiling) :
     Canonical.normSq
       (FiniteSum.Fin.sumFin (fun node => weights node * ((observations node).targetValue coordinate).reading) -
@@ -279,7 +280,7 @@ theorem first_uniform_remainder_le (bank : Bank observations weights) (coordinat
     (depth : Nat) (count_eq : count = 2 ^ depth) (weightScale factorCeiling : Fraction.Rational)
     (factorNonnegative : 0 ≤ factorCeiling)
     (weightBound : ∀ node, Norm.Basic.normSq (weights node) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius weightScale depth)
+      quarterRadius weightScale depth)
     (factorBound : ∀ node, ((observations node).firstCertificate coordinate).factor ≤ factorCeiling) :
     Canonical.normSq
       (FiniteSum.Fin.sumFin (fun node => weights node * ((observations node).targetFirst coordinate).reading) -

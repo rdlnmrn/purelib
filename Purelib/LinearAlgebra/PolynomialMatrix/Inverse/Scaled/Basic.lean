@@ -1,9 +1,7 @@
 module
 
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 public import Purelib.LinearAlgebra.PolynomialMatrix.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -14,7 +12,6 @@ open Purelib
 
 open Purelib.LinearAlgebra
 
-section
 section
 @[expose] public section
 
@@ -46,19 +43,8 @@ end Purelib.LinearAlgebra.PolynomialMatrix
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Resource bounds for displayed fraction-free Bézout cofactors
-
-The separated-Sylvester scalar is only one component of the certificate.
-This module also bounds the coefficient slots of every polynomial in the
-scaled inverse.  The recurrence is source-only: a Schur round doubles the
-matrix slot bound, and unwinding a block adds twice the current bound.
--/
 
 namespace Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 /-- Retained scaled-inverse data over dense Gaussian rational polynomials. -/

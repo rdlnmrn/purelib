@@ -9,7 +9,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Vector.Dependent
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -61,7 +61,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.Meshes.RectangularObservationMesh
@@ -88,7 +87,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RegularClosedBoundary
 import Purelib.Riemann.Paths.RectangularPerimeterTraces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
@@ -104,9 +102,9 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Fraction.Order
 
 public section
 
@@ -169,9 +167,9 @@ open Purelib.Data.Rat in
 /-- The original squared dyadic mesh rate equals the corresponding quarter-radius sequence. -/
 theorem physical_rate (count : Nat) (magnitude : Rational) (depth : Nat) :
     (count : Rational)^2 * (16 * magnitude^2 * ((1 / 2 : Rational)^depth)^2) =
-      Geometric.Basic.quarterRadius ((count : Rational)^2 * (16 * magnitude^2)) depth := by
+      quarterRadius ((count : Rational)^2 * (16 * magnitude^2)) depth := by
   rw [← pow_mul, Nat.mul_comm depth 2, pow_mul, show (1 / 2 : Rational)^2 = 1 / 4 by decide,
-    Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius_eq_mul_pow]
   ring1
 
 open Purelib.Algebra in

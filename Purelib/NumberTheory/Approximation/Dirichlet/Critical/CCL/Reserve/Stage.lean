@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Prefix.Take
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Nat.Order
 import Purelib.Data.CCL.Encoding.Encoder.Integral
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction

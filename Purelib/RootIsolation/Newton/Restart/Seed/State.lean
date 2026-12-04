@@ -17,7 +17,6 @@ public import Purelib.RootIsolation.Newton.Restart.Seed.Geometry
 public import Purelib.RootIsolation.Newton.Band.Prepare
 public import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Band.Basic
 public import Purelib.Geometry.Rational.Box.Band.Bounds
 import Purelib.Geometry.Rational.Box.Refinement

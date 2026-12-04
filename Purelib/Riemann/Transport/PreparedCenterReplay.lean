@@ -130,6 +130,11 @@ def metadata (edge : PreparedEdge curve differential) : Metadata where
   rootResidualTarget := edge.rootResidualTarget
   readingTarget := edge.readingTarget
 
+section
+
+-- Keep rational fast paths folded while comparing the retained cursor.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
+
 open Purelib.Approximation.Gaussian.Name.Coherent in
 open Purelib.Approximation.Rational.Geometric in
 /-- The metadata cursor equals the original coefficient state's denominator cursor. -/
@@ -142,6 +147,8 @@ theorem readingIndex_eq (edge : PreparedEdge curve differential) :
     Metadata.baseIndex, Metadata.residualIndex, Metadata.residualScale, metadata,
     Power.namedPower_exact_centerBound]
   rfl
+
+end
 
 section
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -234,7 +241,8 @@ theorem denominator_eq_anchor (edge : PreparedEdge curve differential) :
   change (RootContinuation.CertifiedSquareRoot.approximation
     (edge.directQueryOwner 0 edge.baseInside).track).sample
       (edge.readingState 0 edge.baseInside).2.source = _
-  rw [RootContinuation.CertifiedSquareRoot.approximation_sample, ← readingIndex_eq]
+  rw (config := {transparency := .default})
+    [RootContinuation.CertifiedSquareRoot.approximation_sample, ← readingIndex_eq]
   rfl
 
 set_option genInjectivity false in

@@ -7,6 +7,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace TestPurelib.Approximation.Gaussian.Exponential.E
 
 open Purelib.Approximation.Gaussian.Exponential
@@ -20,7 +21,7 @@ example (index : Nat) :
 example {earlier later : Nat} (order : earlier ≤ later) :
     Purelib.Data.Gaussian.Norm.Basic.normSq
         (E.exactOneSamples.value later - E.exactOneSamples.value earlier) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 4 earlier :=
+      quarterRadius 4 earlier :=
   E.exactOneSamples_close order
 
 example : E.exactOneSamples.value 2 = (1 : Basic.Canonical) := by decide
@@ -67,6 +68,6 @@ example : 3 ≤ E.comparison.leftIndex := E.comparison.left_ge
 
 example : 7 ≤ E.comparison.rightIndex := E.comparison.right_ge
 
-#eval (E.comparison.leftIndex, E.comparison.rightIndex)
+#guard (E.comparison.leftIndex, E.comparison.rightIndex) = (3, 7)
 
 end TestPurelib.Approximation.Gaussian.Exponential.E

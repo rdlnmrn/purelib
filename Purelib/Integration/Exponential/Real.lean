@@ -3,6 +3,7 @@ public import Purelib.Approximation.Gaussian.Exponential.Horner.Real
 public import Purelib.Integration.Cell.Numerical.Continuous.Comparison
 public import Purelib.Integration.Cell.Numerical.Continuous.Producer
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-!
 # Finite integration of real-coordinate exponential observations
 

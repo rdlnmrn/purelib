@@ -1,6 +1,7 @@
 module
 
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Nat.Induction
 public import Purelib.Data.Rat.Sign.Variation
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Division.Basic
@@ -8,7 +9,6 @@ import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Pair.NoCommonZero
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Evaluation
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -27,6 +27,7 @@ namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs
 
 open Purelib.Data.Rat
 open Purelib.Data.Bool
+open Purelib.Data.Nat
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic renaming CoordinatePolynomial -> Dense
 open Purelib.Polynomial.Dense.Rational
@@ -43,17 +44,17 @@ public theorem terminalValue_signedRemainderChain_eval_ne_zero
     (hchain : Basic.Sturm.signedRemainderChain p q = p :: tail) :
     Sign.Variation.terminalValue (p.eval x) (tail.map fun r => r.eval x) ≠ 0 := by
   generalize hn : q.degreeCount = n
-  induction n using Nat.strong_induction_on generalizing p q tail with
-  | h n ih =>
+  induction n using Induction.strong generalizing p q tail with
+  | step n ih =>
       have qNotTrue : q.isZero ≠ true := by
         intro qTrue
         exact Bool.noConfusion (hq.symm.trans qTrue)
       rewrite [Basic.Sturm.signedRemainderChain,
         Basic.Sturm.signedRemainderChainWF_eq,
-        if_neg qNotTrue] at hchain
+        ite_eq_right qNotTrue] at hchain
       dsimp only at hchain
       by_cases remainderTrue : (DensePolynomial.divMod p q).remainder.isZero = true
-      · rewrite [if_pos remainderTrue] at hchain
+      · rewrite [ite_eq_left remainderTrue] at hchain
         have htail : tail = [q] := by
           have tails := congrArg List.tail hchain
           change [q] = tail at tails
@@ -69,7 +70,7 @@ public theorem terminalValue_signedRemainderChain_eval_ne_zero
         rcases coprime x with pNonzeroAtX | qNonzeroAtX
         · exact pNonzeroAtX step
         · exact qNonzeroAtX qZeroAtX
-      · rewrite [if_neg remainderTrue] at hchain
+      · rewrite [ite_eq_right remainderTrue] at hchain
         let next := -((DensePolynomial.divMod p q).remainder)
         have remainderFalse := Decide.bool_eq_false_of_not_eq_true
           (DensePolynomial.divMod p q).remainder.isZero remainderTrue
@@ -102,21 +103,21 @@ public theorem noAdjacentZero_signedRemainderChain {p q : Dense}
     (coprime : NoCommonZero p q) (x : Fraction.Rational) :
     Sign.Variation.NoAdjacentZero ((Basic.Sturm.signedRemainderChain p q).map fun r => r.eval x) := by
   generalize hn : q.degreeCount = n
-  induction n using Nat.strong_induction_on generalizing p q with
-  | h n ih =>
+  induction n using Induction.strong generalizing p q with
+  | step n ih =>
       rewrite [Basic.Sturm.signedRemainderChain,
         Basic.Sturm.signedRemainderChainWF_eq]
       by_cases qTrue : q.isZero = true
-      · rewrite [if_pos qTrue]
+      · rewrite [ite_eq_left qTrue]
         exact True.intro
       · have qFalse := Decide.bool_eq_false_of_not_eq_true q.isZero qTrue
-        rewrite [if_neg qTrue]
+        rewrite [ite_eq_right qTrue]
         dsimp only
         by_cases remainderTrue : (DensePolynomial.divMod p q).remainder.isZero = true
-        · rewrite [if_pos remainderTrue]
+        · rewrite [ite_eq_left remainderTrue]
           change (p.eval x ≠ 0 ∨ q.eval x ≠ 0) ∧ True
           exact ⟨coprime x, True.intro⟩
-        · rewrite [if_neg remainderTrue]
+        · rewrite [ite_eq_right remainderTrue]
           let next := -((DensePolynomial.divMod p q).remainder)
           have nextCoprime : NoCommonZero q next :=
             Evaluation.noCommonZero_signedStep coprime

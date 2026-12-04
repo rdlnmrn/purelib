@@ -8,7 +8,7 @@ import Purelib.Polynomial.Dense.Gaussian.Derivative
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Fin.Bijection.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
@@ -22,6 +22,7 @@ meta import Purelib.Integration.Path.Primitive.Algebraic
 meta import Purelib.Approximation.Gaussian.Name.Coherent
 meta import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Checked primitives on original endpoint banks and actual finite cells
 
@@ -204,7 +205,7 @@ private def forwardModels : PrimitiveEdge.PolynomialModels (bank 0).point (bank 
   budget_le := by
     intro index
     simp only [Data.Rat.Fraction.Field.mul_zero_direct, Data.Rat.Fraction.Field.zero_add]
-    exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (Order.Basic.le_refl _) index
+    exact quarterRadius_nonneg (Order.Basic.le_refl _) index
 
 /-- The original forward edge admission caches its formal check and actual numerical source construction. -/
 private def admittedForward : EdgeAdmission bank forward :=
@@ -371,7 +372,7 @@ private def backwardModels : PrimitiveEdge.PolynomialModels (bank 1).point (bank
   budget_le := by
     intro index
     simp only [Data.Rat.Fraction.Field.mul_zero_direct, Data.Rat.Fraction.Field.zero_add]
-    exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (Order.Basic.le_refl _) index
+    exact quarterRadius_nonneg (Order.Basic.le_refl _) index
 
 /-- The reverse admission retains the same formal primitive and its own actual source integration program. -/
 private def admittedBackward : EdgeAdmission bank backward :=

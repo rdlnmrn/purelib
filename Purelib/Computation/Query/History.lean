@@ -2,7 +2,6 @@ module
 
 public import Purelib.Computation.Query.Basic
 public import Purelib.Computation.Query.Path
-import Purelib.Data.List.Append
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Membership
 public import Purelib.Data.List.All

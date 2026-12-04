@@ -57,14 +57,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite Gaussian matrix quadratic form
-
-The displayed rational vector has an explicit nonzero coordinate witness.
-The imaginary quadratic form is the original finite double sum over the
-retained Gaussian matrix.  No period or curve data enters this construction.
--/
-
 namespace Purelib.LinearAlgebra.Gaussian.QuadraticForm
 
 /-- A structural rational vector with retained finite dimension. -/

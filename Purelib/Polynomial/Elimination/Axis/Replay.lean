@@ -9,14 +9,12 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Gaussian.Substitution.QuarterTurn
 import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 public import Purelib.Polynomial.Elimination.Axis.Separated
-import Purelib.Polynomial.Elimination.Axis.Separated.Replay
 import Purelib.Polynomial.Elimination.Axis.Separated.Bezout
 import Purelib.Polynomial.Elimination.Axis.Separated.Eliminant
 import Purelib.Polynomial.Elimination.Separated.Scalar
 
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Elimination.Separated.Bezout.Replay
-import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction

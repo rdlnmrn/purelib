@@ -1,6 +1,5 @@
 module
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
-import Purelib.Examples.Approximation.Gaussian.Division.Bounded.WorkedExamples
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Zero
 
@@ -19,7 +18,6 @@ namespace Purelib.Examples.Approximation.Gaussian.Acquisition.Provenance.WorkedE
 
 open Purelib.Examples.RootIsolation.SquareRoot.Provenance (cancellationSidecar)
 
-open Purelib.Examples.Approximation.Gaussian.Division.Bounded.WorkedExamples (oneInput tinyInput zeroInput)
 open Purelib.Approximation.Gaussian.Acquisition
 open Purelib.Examples.Approximation.Gaussian
 open Purelib.Approximation.Gaussian

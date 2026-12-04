@@ -3,7 +3,6 @@ module
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
@@ -12,7 +11,7 @@ open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Polynomial.Geometry.Grid
 
-@[expose] public section
+public section
 
 /-! Consecutive retained partition intervals share their exact endpoint. -/
 namespace Purelib.Geometry.Rectangle

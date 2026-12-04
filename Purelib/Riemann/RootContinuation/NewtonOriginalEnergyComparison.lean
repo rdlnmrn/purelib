@@ -41,7 +41,6 @@ import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Mathlib.Order.Basic
 
 public section

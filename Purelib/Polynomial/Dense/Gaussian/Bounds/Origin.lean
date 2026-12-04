@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 public import Purelib.Geometry.Rational.Box.Subdivision
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

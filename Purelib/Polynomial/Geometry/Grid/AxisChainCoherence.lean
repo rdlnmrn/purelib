@@ -23,7 +23,6 @@ public import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
 import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.RootIsolation.SquareRoot.Grid.Walk.Reversal
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 
 open Purelib.RootIsolation.SquareRoot.Grid
 
@@ -236,7 +235,7 @@ theorem horizontalWalk_increasing {first last y : Fraction.Rational}
     (lineMember : y ∈ grid.horizontal.map HorizontalLine.coordinate) :
     Walks.horizontalWalk grid first last y firstMember lastMember lineMember =
       WindowCircuitOrder.WindowCircuits.horizontal axis line := by
-  simp only [Walks.horizontalWalk, AxisWalks.walk, dif_pos axis.ordered,
+  simp only [Walks.horizontalWalk, AxisWalks.walk, dite_eq_left axis.ordered,
     Walks.Walk.horizontalAxis]
   exact congrArg₂ (fun path fixed => WindowCircuitOrder.WindowCircuits.horizontal path fixed)
     (IncreasingWalk.unique (Interval.adjacent_pairwise
@@ -259,7 +258,7 @@ theorem verticalWalk_increasing {first last x : Fraction.Rational}
     (lastMember : last ∈ grid.horizontal.map HorizontalLine.coordinate) :
     Walks.verticalWalk grid x first last lineMember firstMember lastMember =
       WindowCircuitOrder.WindowCircuits.vertical line axis := by
-  simp only [Walks.verticalWalk, AxisWalks.walk, dif_pos axis.ordered,
+  simp only [Walks.verticalWalk, AxisWalks.walk, dite_eq_left axis.ordered,
     Walks.Walk.verticalAxis]
   exact congrArg₂ (fun fixed path => WindowCircuitOrder.WindowCircuits.vertical fixed path)
     (WindowCircuitOrder.WindowCircuits.lookup_unique grid.vertical_ordered (AxisWalks.lookup
@@ -291,7 +290,7 @@ theorem horizontalWalk_decreasing {first last y : Fraction.Rational}
       (Interval.adjacent_pairwise grid.vertical grid.vertical_ordered) axis (.nil first)]
     rcases line with ⟨entry, member, rfl⟩
     rfl
-  · simp only [Walks.horizontalWalk, AxisWalks.walk, dif_neg ordered,
+  · simp only [Walks.horizontalWalk, AxisWalks.walk, dite_eq_right ordered,
       Walks.Walk.horizontalAxis]
     have actual := congrArg₂ (fun path fixed => (WindowCircuitOrder.WindowCircuits.horizontal path
       fixed).reverse)
@@ -325,7 +324,7 @@ theorem verticalWalk_decreasing {first last x : Fraction.Rational}
       (Interval.adjacent_pairwise grid.horizontal grid.horizontal_ordered) axis (.nil first)]
     rcases line with ⟨entry, member, rfl⟩
     rfl
-  · simp only [Walks.verticalWalk, AxisWalks.walk, dif_neg ordered,
+  · simp only [Walks.verticalWalk, AxisWalks.walk, dite_eq_right ordered,
       Walks.Walk.verticalAxis]
     have actual := congrArg₂ (fun fixed path => (WindowCircuitOrder.WindowCircuits.vertical fixed
       path).reverse)
@@ -474,7 +473,7 @@ theorem reverse_connect_comparison_anchored {frames : RootFrames grid} {vertices
   change RootEdgeBank.ChainComparison edges vertices
     ((Walks.horizontalWalk grid box.xUpper box.xLower box.yUpper last.1 first.1 last.2).append
       (Walks.verticalWalk grid box.xLower box.yUpper box.yLower first.1 last.2 first.2)).reverse _
-  rw [horizontalWalk_decreasing window.x window.top,
+  rw (config := {transparency := .default}) [horizontalWalk_decreasing window.x window.top,
     verticalWalk_decreasing window.y window.left,
     Walks.Walk.reverse_append]
   exact (RootEdgeBank.ChainComparison.reverse_reverse_anchored reference anchorMember _).append

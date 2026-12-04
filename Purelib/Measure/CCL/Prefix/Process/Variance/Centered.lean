@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 import Purelib.Approximation.Bound.Process
 import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.CCL.Prefix.Observation

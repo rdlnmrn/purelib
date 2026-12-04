@@ -2,7 +2,6 @@ module
 
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Comparison
 public import Purelib.Approximation.Gaussian.Division.Prepared.Decision
-import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

@@ -7,9 +7,7 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Evaluation
-import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 import Purelib.Data.Bool.Decide

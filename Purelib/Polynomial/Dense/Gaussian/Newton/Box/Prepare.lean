@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Certificate
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

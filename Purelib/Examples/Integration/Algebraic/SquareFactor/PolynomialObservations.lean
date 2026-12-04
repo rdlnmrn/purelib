@@ -50,7 +50,8 @@ example {polynomial : GaussianPolynomial} {differential : Differentials.SquareFa
   let entry := SquareFactor.ObservationInput.PreparedEntry.ofData prepared data safe sheet .originalCoordinate original
   let compared := SquareFactor.PolynomialObservation.comparePrepared entry left right query count
   let observed := compared.leftObservation
-  exact ⟨rfl, rfl, rfl, rfl, rfl, observed.recorded.preparedRequest_reading,
+  exact ⟨rfl, rfl, compared.leftObservation_recorded, compared.rightObservation_recorded,
+    observed.recorded.preparedRequest_cache, observed.recorded.preparedRequest_reading,
     observed.resume_selected extra, observed.resume_prefix extra, observed.preparedRequest.radiusSq_accurate⟩
 
 /-- Each resumed original-coordinate cell retains its logged model and original differential correspondence. -/

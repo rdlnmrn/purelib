@@ -5,11 +5,9 @@ public import Purelib.Polynomial.Dense.Gaussian.Path.Box.Boundary
 import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 
-import Purelib.Tactic.QuotientFreeOmega
 -- The exposed integer sum retains the original arithmetic data through this owner.
 public import Purelib.Algebra.Ring.Int
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Tactic.Ring

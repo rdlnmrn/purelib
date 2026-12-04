@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Field
 public import Purelib.Geometry.Projective.Homography.Basic
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -109,20 +108,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite separation from a CCL decoder pole
-
-The inverse tail represented by a raw CCL prefix uses the affine denominator
-`c * z + d` of the prefix matrix.  If `c` is nonzero, its only rational pole
-is the displayed point `-d / c`.  Exact evaluation either returns that point
-as a polynomial root or one winding-track refinement excludes it.  A concrete
-outside side of the resulting rational box then supplies a positive lower
-bound for the denominator norm throughout that box and every later subbox.
-
-This is finite data: four rational comparisons, one exact polynomial
-evaluation, and at most one call to the already-total winding refinement.
--/
 
 namespace Purelib.Geometry.Projective.Homography
 

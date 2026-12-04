@@ -5,7 +5,7 @@ import Purelib.Integration.Path.JoinedTraceIndices
 import Purelib.LinearAlgebra.Grid.Offsets
 public import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
 
-@[expose] public section
+public section
 
 /-! Scalar readback from certified whole-side caches to their original
 pieces and owner junctions. All certificates refer to the retained indices. -/

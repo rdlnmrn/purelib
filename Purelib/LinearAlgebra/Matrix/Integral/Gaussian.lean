@@ -1,13 +1,10 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.Gaussian.Field
-import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -21,7 +18,7 @@ open Purelib
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite Gauss--Manin continuation for the Legendre family

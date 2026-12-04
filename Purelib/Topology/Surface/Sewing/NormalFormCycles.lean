@@ -1,12 +1,10 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Pairing
 import Purelib.LinearAlgebra.Alternating.Handle.UnitPairing
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
-import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.IntCast
 import Purelib.LinearAlgebra.Vector.Unit
@@ -14,7 +12,6 @@ import Purelib.LinearAlgebra.Vector.Unit
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.Pairing
@@ -23,7 +20,6 @@ public import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Data.Gaussian.Basic
 public import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 import Purelib.LinearAlgebra.Alternating.NormalForm.Evaluation
 
 open Purelib.LinearAlgebra.Alternating (NormalForm)

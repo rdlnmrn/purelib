@@ -14,7 +14,7 @@ import Purelib.Measure.Distribution.Expectation
 import Purelib.Tactic.QuotientFreeOmega
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite counting and empirical measures

@@ -6,15 +6,14 @@ public import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Approximation.Gaussian.Enclosure.Residual
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Process.Apart.Based
-import Purelib.Approximation.Gaussian.Division.Partial.Preparation
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Cached original geometric observations in finite denominator preparation -/
 
 public section
@@ -158,7 +157,7 @@ theorem inspectInitial_center (source : GeometricApproximation) (channel : Coher
 theorem inspectInitial_radius (source : GeometricApproximation) (channel : CoherentNamed)
     (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed) :
     (inspectInitial source channel equivalent).ball.radiusSq =
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius source.errorScale 0 := rfl
+      quarterRadius source.errorScale 0 := rfl
 
 set_option genInjectivity false in
 /-- A paid original geometric observation and its retained denominator preparation.
@@ -212,7 +211,7 @@ theorem selection_refined (source : GeometricApproximation) (initial : State sou
     selection.stage = (sampledChannel source).name.process.refine
       initial.source target selection.targetPositive := by
   change selection.stage = Geometric.Search.firstQuarterBelow source.errorScale initial.source target
-  unfold Geometric.Search.firstQuarterBelow
+  refine Eq.trans ?_ (Geometric.Search.firstQuarterBelow_eq_scan source.errorScale initial.source target).symm
   rewrite [selection.stage_eq, selection.fuel_eq, selection.ceiling_eq, selection.quotient_eq]
   rfl
 
@@ -242,7 +241,7 @@ caller-supplied successful search is needed under these hypotheses.
     { center := source.sample selection.stage
       radiusSq := selection.allowance
       radiusSq_nonneg := selection.allowance_eq.symm ▸
-        Geometric.Basic.quarterRadius_nonneg source.errorScale_nonneg selection.stage }
+        quarterRadius_nonneg source.errorScale_nonneg selection.stage }
   have readback : Readback source state ball := by
     apply (Ball.mk.injEq _ _ _ _ _ _).mpr
     exact ⟨rfl, selection.allowance_eq⟩

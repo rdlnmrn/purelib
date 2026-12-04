@@ -3,9 +3,7 @@ module
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
 import Purelib.Data.Rat.Fraction
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
-meta import Mathlib.Tactic.Linter.Lint
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Rat

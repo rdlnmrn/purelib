@@ -3,7 +3,6 @@ module
 import Purelib.Data.Rat.Fraction
 
 public import Purelib.Approximation.Observation.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -10,7 +10,6 @@ import Purelib.Approximation.Gaussian.Process.Based
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

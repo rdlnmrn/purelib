@@ -7,10 +7,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Coprime.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Leading
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic

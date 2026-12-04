@@ -5,16 +5,13 @@ public import Purelib.Data.Nat.Order
 public import Purelib.Curves.Plane.Cubic.Basic
 import Purelib.Geometry.Plane.Point.Basic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 public import Mathlib.Algebra.GroupWithZero.NeZero
 
 open scoped Purelib.Data.Nat

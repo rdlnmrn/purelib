@@ -4,8 +4,9 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Whole old quarter observations across the same actual seam endpoint cast
 
 The original full trace equation and original point/Owner identities reverse
@@ -22,7 +23,6 @@ namespace Steps.Acquisition.Quarter.Seam.Receipt
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)

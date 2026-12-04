@@ -9,13 +9,11 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Algebra.Clifford.Ternary.Basic
 import Purelib.Algebra.Quadratic.Ternary.Minkowski
 import Purelib.Tactic.Ring
@@ -120,7 +118,7 @@ theorem
       twoNonzero first second parametersNonzero sumZero
     have cancel := Algebra.Field.ExplicitField.mul_inv_cancel
       (first - second) differenceNonzero
-    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dif_neg (fun
+    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dite_eq_right (fun
       nonzero => nonzero sumZero)]
     change (first - second) * (-(first - second)⁻¹) -
       0 * (first + second) = -1
@@ -137,7 +135,7 @@ theorem
         (first + second)⁻¹ * (first + second) =
             (first + second) * (first + second)⁻¹ := by ring1
         _ = 1 := cancel
-    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dif_pos sumNonzero]
+    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dite_eq_left sumNonzero]
     change (first - second) * 0 -
       (first + second)⁻¹ * (first + second) = -1
     rw [reverseCancel]
@@ -191,7 +189,7 @@ theorem
         (first - second)⁻¹ * (first - second) =
             (first - second) * (first - second)⁻¹ := by ring1
         _ = 1 := cancel
-    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dif_neg (fun
+    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dite_eq_right (fun
       nonzero => nonzero sumZero)]
     apply Coordinates2.Matrix.ext
     · simp only [Coordinates2.Matrix.mul,
@@ -225,7 +223,7 @@ theorem
         (first + second)⁻¹ * (first + second) =
             (first + second) * (first + second)⁻¹ := by ring1
         _ = 1 := cancel
-    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dif_pos sumNonzero]
+    rw [MinkowskiClifford.ParabolicConjugacy.nullBasis, dite_eq_left sumNonzero]
     apply Coordinates2.Matrix.ext
     · simp only [Coordinates2.Matrix.mul,
         MinkowskiClifford.ParabolicConjugacy.standardParabolic]

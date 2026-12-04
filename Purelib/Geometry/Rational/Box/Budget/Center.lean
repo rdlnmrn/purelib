@@ -2,17 +2,11 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
-import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.RootIsolation.State.Raw
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -41,13 +35,6 @@ def radius (box : Rational.Box) (epsilon :
     (min (box.xUpper - center.re)
       (min (center.im - box.yLower) (box.yUpper - center.im))) / 4)
 
-variable {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient :
-  Purelib.Geometry.Rational.Box} {degreeBound : Nat}
-  (elimination : Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p
-    degreeBound)
-  (current : Purelib.RootIsolation.State.Raw.RawWindingState p ambient) (epsilon : Purelib.Data.Rat.Fraction.Rational)
-  (center : Purelib.Data.Gaussian.Basic.Canonical) (clearances :
-    Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider.AxisClearances elimination)
 end Purelib.Geometry.Rational.Box.Budget.Center
 
 end

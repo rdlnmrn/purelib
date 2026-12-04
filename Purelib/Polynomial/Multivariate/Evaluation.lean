@@ -81,6 +81,11 @@ namespace Term
 @[expose] def eval (environment : Fin arity → R) (term : Term R arity) : R :=
   term.coefficient * term.monomial.eval environment
 
+/-- The same original term coefficient preserves pointwise transport of its monomial coordinate readings. -/
+theorem eval_congr (term : Term R arity) (left right : Fin arity → R)
+    (agree : ∀ index, left index = right index) : term.eval left = term.eval right :=
+  congrArg (fun reading => term.coefficient * reading) (term.monomial.eval_congr left right agree)
+
 /-- The product term evaluates to the product of the two original term readings. -/
 theorem eval_product (environment : Fin arity → R) (left right : Term R arity) :
     eval environment ⟨Monomial.add left.monomial right.monomial, left.coefficient * right.coefficient⟩ =
@@ -207,6 +212,11 @@ namespace Sparse
 /-- Evaluate the retained canonical coefficient list at its original environment. -/
 @[expose] def eval (environment : Fin arity → R) (polynomial : Sparse R arity) : R :=
   Terms.eval environment polynomial.terms
+
+/-- Pointwise equal original finite coordinate readings preserve the same original sparse coefficient table. -/
+theorem eval_congr (polynomial : Sparse R arity) (left right : Fin arity → R)
+    (agree : ∀ index, left index = right index) : polynomial.eval left = polynomial.eval right :=
+  Terms.eval_congr left right agree polynomial.terms
 
 /-- Canonical zero has scalar reading zero at every retained environment. -/
 theorem eval_zero (environment : Fin arity → R) : eval environment (zero : Sparse R arity) = 0 := rfl

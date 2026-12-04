@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Pair
 public import Purelib.Polynomial.Dense.Gaussian.Path.Segment
 import Purelib.Polynomial.Winding.Edge.Reparameterization
 import Purelib.Polynomial.Winding.Polygon.Stationary
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path

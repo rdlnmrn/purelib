@@ -6,7 +6,7 @@ public import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Polynomial.
 import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Polynomial.Majorant
 import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -19,20 +19,19 @@ import Purelib.Polynomial.Ascending.Rational.GaussianMajorant
 import Purelib.Polynomial.Ascending.Rational.Nonnegative
 import Purelib.Polynomial.Ascending.Rational.Nonnegative.Evaluation
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -96,10 +95,10 @@ uniform norm bound. -/
     (zBound : Basic.normSq z ≤ 1 / 9) : ApproximationData where
   sample := Error.localExpLogSample z
   radiusSq := fun depth =>
-    Basic.quarterRadius
+    quarterRadius
       localExpLogApproximationScale depth
   radiusSq_nonneg := fun depth =>
-    Basic.quarterRadius_nonneg
+    quarterRadius_nonneg
       localExpLogApproximationScale_nonnegative depth
   later_close := by
     intro earlier later order
@@ -131,9 +130,9 @@ uniform norm bound. -/
             Error.expLogErrorScale * (1 / 4 : Fraction.Rational) ^ earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add (laterError.trans laterScaled) earlierError') (by decide)
-      _ = Basic.quarterRadius
+      _ = quarterRadius
           localExpLogApproximationScale earlier := by
-        rw [Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow]
         dsimp only [localExpLogApproximationScale]
         ring1
   refineIndex := fun current target positive =>
@@ -172,7 +171,7 @@ uniform norm bound. -/
       Error.expLogErrorScale leftStart target
     have leftSmall :
         Error.expLogErrorScale * (1 / 4 : Fraction.Rational) ^ leftIndex < target := by
-      simpa only [Basic.quarterRadius_eq_mul_pow]
+      simpa only [quarterRadius_eq_mul_pow]
         using Search.firstQuarterBelow_accurate
           Error.expLogErrorScale Error.expLogErrorScale_nonnegative leftStart target positive
     exact

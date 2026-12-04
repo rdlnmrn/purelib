@@ -3,8 +3,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 public import Purelib.Computation.Arithmetic.Cost.Rational
 
-import Purelib.Tactic.QuotientFreeOmega
-
 section
 @[expose] public section
 

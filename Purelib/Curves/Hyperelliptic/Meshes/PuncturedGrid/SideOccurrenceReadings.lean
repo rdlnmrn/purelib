@@ -30,13 +30,11 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedHoleCen
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -113,15 +111,15 @@ theorem oriented_sub (occurrence : SideOccurrence mesh) (first last : Gaussian) 
   rcases occurrence with ⟨position, sheet, side, backward⟩
   cases side <;> cases backward <;> simp only
     [oriented,
-    if_pos (by decide : GridSide.top = .top ∨
+    ite_eq_left (by decide : GridSide.top = .top ∨
       GridSide.top = .left),
-    if_pos (by decide : GridSide.left = .top ∨
+    ite_eq_left (by decide : GridSide.left = .top ∨
       GridSide.left = .left),
-    if_neg (by decide : ¬ (GridSide.bottom = .top ∨
+    ite_eq_right (by decide : ¬ (GridSide.bottom = .top ∨
       GridSide.bottom = .left)),
-    if_neg (by decide : ¬ (GridSide.right = .top ∨
+    ite_eq_right (by decide : ¬ (GridSide.right = .top ∨
       GridSide.right = .left)),
-    if_pos (Eq.refl true), if_neg (by decide : ¬ false = true), -eq_self, -iff_self] <;> ring1
+    ite_eq_left (Eq.refl true), ite_eq_right (by decide : ¬ false = true), -eq_self, -iff_self] <;> ring1
 
 /-- The retained occurrence orientation preserves squared norm. -/
 theorem normSq_oriented (occurrence : SideOccurrence mesh) (value : Gaussian) :

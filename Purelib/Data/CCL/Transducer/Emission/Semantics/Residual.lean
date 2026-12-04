@@ -22,7 +22,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.CCL.Encoding.Parser.Syntax
 import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
-import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Transducer.Emission.Basic
 public import Purelib.Data.CCL.Transducer.Mode.Parser
@@ -30,7 +29,7 @@ public import Purelib.Data.CCL.Transducer.Mode.Parser
 open Purelib.Data.CCL.Transducer.Mode.Semantics
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact projective semantics of progressive arithmetic cursors

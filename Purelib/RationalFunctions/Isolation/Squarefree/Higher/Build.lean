@@ -8,7 +8,6 @@ import Purelib.RootIsolation.FTA.Squarefree.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Build
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RationalFunctions.Bounds.Outer.Box
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

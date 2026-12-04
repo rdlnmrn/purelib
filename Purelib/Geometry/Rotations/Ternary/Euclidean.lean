@@ -154,7 +154,7 @@ theorem eigenvalue_eq_one_of_halfSpread_unit_interval {F : Type*} [RayOrderedExp
     (rotation : Rotation F) (law : OrderDifferenceLaw F)
     (positive : 0 < Spread.halfSpread rotation) (belowOne : Spread.halfSpread rotation < 1)
     (point : F) (witness : Matrix3.RowEigenvector rotation.matrix point) : point = 1 := by
-  letI : DecidableEq F := OrderedExplicitField.eq_decidable
+  let : DecidableEq F := OrderedExplicitField.eq_decidable
   have negative := Reciprocal.discriminant_halfSpread_negative law (Spread.halfSpread rotation) positive belowOne
   have reciprocalNonzero := Reciprocal.eval_ne_zero_of_discriminant_negative law _ negative point
   have characteristic := witness.characteristicValue_eq_zero

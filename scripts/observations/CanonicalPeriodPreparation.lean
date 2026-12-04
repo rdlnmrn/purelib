@@ -2,8 +2,8 @@ module
 import Purelib.System.IO
 import Purelib.Data.String.Basic
 import Purelib.Data.String.Parsing
+import Init.Data.String.Search
 import Purelib.Data.Int.Decimal
-import Purelib.Data.List.ToString
 import Purelib.Data.Task.Parallel
 import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
@@ -23,7 +23,7 @@ canonical branch and endpoint owners. A finite miss reports the failed prefix
 and retained obstruction; it does not trigger a search for a successful depth.
 -/
 
-open scoped Purelib.Data.String Purelib.Data.Int.Decimal Purelib.Data.List
+open scoped Purelib.Data.Int.Decimal Purelib.Data.List
 
 namespace CanonicalPeriodPreparationHarness
 
@@ -178,8 +178,8 @@ def prepared {source : GaussianPolynomial}
   let curve := input.curve
   let branchesCache := Thunk.mk fun _ => BranchIsolation.data curve
   timed "canonical cubic branch isolation" branchesCache fun branches =>
-      s!"sites={branches.siteCount}; \
-        anchors={List.ofFn fun index : Fin branches.siteCount => parameterText (branches.anchorAt index)}"
+    let anchors := List.ofFn fun index : Fin branches.siteCount => parameterText (branches.anchorAt index)
+    s!"sites={branches.siteCount}; anchors=[{Purelib.Data.String.intercalate ", " anchors}]"
   let branches := branchesCache.get
   let higher := BranchCutLifts.degreeGtOne_of_cycleIndex curve cycle
   let geometry := (BranchConfiguration.configurationOfData curve branches).branches
@@ -228,7 +228,7 @@ def run (depth : Nat) : IO Unit := do
 end CanonicalPeriodPreparationHarness
 
 /-- Parse one finite dyadic depth for the canonical cycle-preparation attempt. -/
-public def main (arguments : List String) : IO Unit := do
+public unsafe def main (arguments : List String) : IO Unit := do
   match arguments with
   | [depthText] =>
       let some depth := Purelib.Data.String.toNat? depthText | throw (IO.userError

@@ -2,18 +2,16 @@ module
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -21,6 +19,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
@@ -60,9 +59,9 @@ def sampledSumApproximation (left right :
   sample index :=
     (Sampling.approximation left).sample index +
       (Sampling.approximation right).sample index
-  radiusSq := Geometric.Basic.quarterRadius 16
+  radiusSq := quarterRadius 16
   radiusSq_nonneg :=
-    Geometric.Basic.quarterRadius_nonneg (by decide)
+    quarterRadius_nonneg (by decide)
   later_close := by
     intro earlier later order
     let leftSource := Sampling.approximation left
@@ -80,7 +79,7 @@ def sampledSumApproximation (left right :
     change Data.Gaussian.Norm.Basic.normSq
         (leftSource.sample later + rightSource.sample later -
           (leftSource.sample earlier + rightSource.sample earlier)) ≤
-      Geometric.Basic.quarterRadius 16 earlier
+      quarterRadius 16 earlier
     rw [identity]
     calc
       Data.Gaussian.Norm.Basic.normSq
@@ -92,13 +91,13 @@ def sampledSumApproximation (left right :
               (rightSource.sample later - rightSource.sample earlier)) :=
         Data.Gaussian.Norm.Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
-          (Geometric.Basic.quarterRadius 4 earlier +
-            Geometric.Basic.quarterRadius 4 earlier) :=
+          (quarterRadius 4 earlier +
+            quarterRadius 4 earlier) :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add leftMovement rightMovement) (by decide)
-      _ = Geometric.Basic.quarterRadius 16 earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+      _ = quarterRadius 16 earlier := by
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   refineIndex current target _ :=
     Search.firstQuarterBelow 16 current target

@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Refinement.Comparison
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Integration.Program.Gaussian.Sequential
@@ -10,6 +8,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Certified finite integral programs for original waist spans -/
 
 public section
@@ -90,7 +89,7 @@ theorem ofQuarter_span (data : Bounds.Data site parameter differential)
           (Arithmetic.sq_nonneg_direct _)) initial.cell.allowance_nonnegative
     initialAllowance_le := by
       have bound := (Layer.ofPiece initial).aggregateAllowance_le
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] at bound
+      rewrite [quarterRadius_eq_mul_pow, pow_zero, Fraction.Field.mul_one_direct] at bound
       have scaleNonnegative := Arithmetic.mul_nonneg_direct
         (Arithmetic.sq_nonneg_direct initial.span.width) initial.cell.allowance_nonnegative
       have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -120,7 +119,7 @@ theorem errorScale_eq (initial : Piece data simple quarter regular bound accurac
 theorem later_close (initial : Piece data simple quarter regular bound accuracy)
     {earlier later : Nat} (order : earlier ≤ later) :
     normSq ((initial.layerAt later).model.integralSample - (initial.layerAt earlier).model.integralSample) ≤
-      Geometric.Basic.quarterRadius (16 * initial.span.width ^ 2 * initial.cell.allowance) earlier := by
+      quarterRadius (16 * initial.span.width ^ 2 * initial.cell.allowance) earlier := by
   have bounded := initial.program.later_close order
   rewrite [initial.model_eq, initial.model_eq, initial.errorScale_eq] at bounded
   rewrite [Purelib.Data.Gaussian.Norm.Basic.normSq_eq_canonical]

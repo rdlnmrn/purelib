@@ -2,7 +2,6 @@ module
 public import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 section

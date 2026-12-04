@@ -4,7 +4,6 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 public import Purelib.Polynomial.Dense.Gaussian.Power
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Polynomial

@@ -29,14 +29,11 @@ public import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 public import Purelib.Riemann.Meshes.GridLiftedFaceLocations
 public import Purelib.Data.Fin
 import Init.Data.Fin.Basic
-import Init.Data.Fin.Lemmas
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample

@@ -6,6 +6,7 @@ import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
 import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.RootChain
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original root chains on the same retained paid subdivision and center cache
 
 The actual Parents supplies its unchanged selected center states. The SAME
@@ -21,7 +22,6 @@ namespace Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathMode
 namespace Acquisition.Segment.Parents
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

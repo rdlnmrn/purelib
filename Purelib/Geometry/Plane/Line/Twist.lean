@@ -71,13 +71,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Divine Proportions, Chapter 6: spread, cross, and twist
-
-The ratio notions carry explicit non-null/non-perpendicular certificates for
-their denominators.  They are otherwise ordinary finite field expressions.
--/
-
 namespace Purelib.Geometry.Plane.Line.Twist
 
 variable {K : Type*} [ExplicitField K]

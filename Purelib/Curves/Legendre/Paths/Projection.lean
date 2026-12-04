@@ -4,6 +4,8 @@ public import Purelib.Curves.Legendre.Paths
 public import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Gaussian.Coordinates.Rotation
+import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Tactic.Ring
 
 /-!
@@ -20,6 +22,7 @@ public section
 namespace Purelib.Curves.Legendre.Paths.Projection
 
 open Purelib.Algebra
+open Purelib.Data.Gaussian.Coordinates
 open Purelib.Data.Rat
 open Fraction.Order
 
@@ -164,6 +167,39 @@ theorem reading_comparisons_of_slopeCost (lambda : Gaussian) (first last reading
     exact ⟨⟨fun below => (lt_irrefl reading ((atMostOne.trans_lt firstAbove).trans_le below)).elim,
         fun below => (lt_irrefl reading ((atMostOne.trans_lt lastAbove).trans_le below)).elim⟩,
       ⟨fun _ => atMostOne.trans lastAbove.le, fun _ => atMostOne.trans firstAbove.le⟩⟩
+
+/-- Charts paying both original endpoint costs contain the same prescribed unit reading in their projected intervals.
+
+Each endpoint retains both comparisons with the unit reading. The two
+directed interval descriptions transfer those exact comparisons, without
+identifying different chart coordinates or their collision parameters.
+-/
+theorem endpointInterval_contains_iff_of_slopeCost (start finish : Gaussian)
+    (first last reading : Coordinate)
+    (startFirst : slopeCost start < first) (finishFirst : slopeCost finish < first)
+    (startLast : slopeCost start < last) (finishLast : slopeCost finish < last)
+    (nonnegative : 0 ≤ reading) (atMostOne : reading ≤ 1) :
+    (min (Rotation.rotate first start).re (Rotation.rotate first finish).re ≤ reading ∧
+    reading ≤ max (Rotation.rotate first start).re (Rotation.rotate first finish).re) ↔
+      (min (Rotation.rotate last start).re (Rotation.rotate last finish).re ≤ reading ∧
+        reading ≤ max (Rotation.rotate last start).re (Rotation.rotate last finish).re) := by
+  have source := reading_comparisons_of_slopeCost start first last reading
+    startFirst startLast nonnegative atMostOne
+  have target := reading_comparisons_of_slopeCost finish first last reading
+    finishFirst finishLast nonnegative atMostOne
+  rewrite [← Rotation.rotate_real first start, ← Rotation.rotate_real last start] at source
+  rewrite [← Rotation.rotate_real first finish, ← Rotation.rotate_real last finish] at target
+  constructor
+  · intro inside
+    apply (Interval.ConvexCombination.between_endpoints_iff _ _ _).mpr
+    cases (Interval.ConvexCombination.between_endpoints_iff _ _ _).mp inside with
+    | inl forward => exact Or.inl ⟨source.1.mp forward.1, target.2.mp forward.2⟩
+    | inr reverse => exact Or.inr ⟨target.1.mp reverse.1, source.2.mp reverse.2⟩
+  · intro inside
+    apply (Interval.ConvexCombination.between_endpoints_iff _ _ _).mpr
+    cases (Interval.ConvexCombination.between_endpoints_iff _ _ _).mp inside with
+    | inl forward => exact Or.inl ⟨source.1.mpr forward.1, target.2.mpr forward.2⟩
+    | inr reverse => exact Or.inr ⟨target.1.mpr reverse.1, source.2.mpr reverse.2⟩
 
 /-- Every regular parameter has distinct fixed readings in any chart above its original forbidden-slope cost.
 

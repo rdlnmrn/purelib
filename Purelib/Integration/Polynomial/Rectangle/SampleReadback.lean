@@ -7,7 +7,6 @@ import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.JoinedTraceIndices
 public import Purelib.Integration.Path.CenteredPathIncrements
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Gaussian.Basic
 

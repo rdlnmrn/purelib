@@ -8,14 +8,12 @@ public import Purelib.Polynomial.Ascending.Rational.Evaluation
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation.Composition
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Data.Rat
 
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Low-to-high finite polynomials for transcendental identities

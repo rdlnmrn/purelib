@@ -8,7 +8,7 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 public import Purelib.Riemann.Readings.RectangularClippedLocalBoundary
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Constant primitive offsets retain exact endpoint terms on open sides
 and cancel on every closed clipped rectangle. -/

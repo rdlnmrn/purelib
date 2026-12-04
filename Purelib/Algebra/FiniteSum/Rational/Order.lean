@@ -45,9 +45,9 @@ theorem weight_le_sum {count : Nat} (weights : Fin count → Fraction.Rational)
     (left := fun other => if other = index then weights other else 0)
     (right := weights) (fun other => by
       by_cases same : other = index
-      · rewrite [if_pos same]
+      · rewrite [ite_eq_left same]
         exact le_rfl
-      · rewrite [if_neg same]
+      · rewrite [ite_eq_right same]
         exact nonnegative other)
   rewrite [FiniteSum.Fin.sumFin_ite_eq] at bounded
   exact bounded
@@ -60,9 +60,9 @@ theorem entry_le_sumFin {count : Nat} (values : Fin count → Fraction.Rational)
   apply IndexedBudget.sumFin_le
   intro index
   by_cases same : index = selected
-  · rewrite [if_pos same]
+  · rewrite [ite_eq_left same]
     exact le_rfl
-  · rewrite [if_neg same]
+  · rewrite [ite_eq_right same]
     exact nonnegative index
 
 /-- A diagonal sum of products of nonnegative entries is bounded by the product of the two original sums. -/

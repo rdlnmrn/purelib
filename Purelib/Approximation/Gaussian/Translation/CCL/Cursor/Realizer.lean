@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Translation.CCL.Cursor.Basic
 public import Purelib.Approximation.Gaussian.Translation.Realizer
 import Purelib.Approximation.Gaussian.Translation.Request
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -41,7 +41,7 @@ open Purelib.Approximation.Gaussian.Translation.CCL
 
 open Purelib.Approximation.Gaussian.Translation.CCL.Cursor.Basic
 
-open Purelib.Approximation.Rational.Geometric.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.CCL.Transducer.Machine
 
@@ -115,9 +115,9 @@ def approximationToCursor (approximation :
           calc
             cclApproximation.radiusSq comparison.leftIndex ≤
                 cclApproximation.radiusSq accurateStart := by
-              change Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 4
+              change quarterRadius 4
                   comparison.leftIndex ≤
-                Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 4 accurateStart
+                quarterRadius 4 accurateStart
               exact quarterRadius_antitone
                 (by decide) comparison.left_ge
             _ < request.targetSq :=

@@ -51,8 +51,9 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spati
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 
-import all TestPurelib.Curves.Legendre.ParallelDifferential
+import TestPurelib.Curves.Legendre.ParallelDifferential
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Primitive requests on the retained regular parallel circuits
 
 The original circuit fixtures supply the same spatial legs, scalar layers
@@ -100,8 +101,6 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cell
 
 open TestPurelib.Curves.Legendre.ParallelDifferential
 
-attribute [local irreducible] circuit valueData channelData valuePiece spatial ownerBudget ownerTrace primitiveBounds
-
 section PrimitiveMove
 
 open Purelib.Riemann.RootContinuation
@@ -120,7 +119,7 @@ variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {firstReading : Radial.Transport.Reading (spatial site quarter).leg.actual first firstInside}
 variable {lastReading : Radial.Transport.Reading (spatial site quarter).leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 variable {geometry : Parallel.Geometry firstReading lastReading (spatial site quarter).leg.regular payment}
 variable {oldFirst oldLast : Canonical}
 variable {data : SquareRootTrace.EdgeData (Paths.polynomial (parameter site)) oldFirst oldLast
@@ -256,7 +255,7 @@ theorem primitive_common_increment
             coordinate site (parameter site) 2 quarter (by decide +kernel) first) ^ 2 +
         Norm.Basic.normSq (numerator.eval
             (coordinate site (parameter site) 2 quarter (by decide +kernel) first)) *
-          Geometric.Basic.quarterRadius endpoints.1.val.patch.inverseErrorScale index * Norm.Basic.normSq
+          quarterRadius endpoints.1.val.patch.inverseErrorScale index * Norm.Basic.normSq
             (coordinate site (parameter site) 2 quarter (by decide +kernel) last -
               coordinate site (parameter site) 2 quarter (by decide +kernel) first)) := by
   dsimp only
@@ -339,7 +338,7 @@ private def primitiveScalarCoefficient
           (Specification.valueSpecification (parameter site) 0).numerator.eval
             (Radial.point site (parameter site) 2 (Waist.direction quarter span.lower) (by decide +kernel)).base) *
               Radial.Tangent.baseVelocity site (parameter site) 2 quarter span.lower) *
-          (2 * (Geometric.Basic.quarterRadius endpoints.1.val.patch.inverseErrorScale stage +
+          (2 * (quarterRadius endpoints.1.val.patch.inverseErrorScale stage +
             ((Model.comparisonFloor pointReading endpoints.1.val.patch)⁻¹ *
               (Model.comparisonFloor pointReading endpoints.1.val.patch)⁻¹) * actual.bound))} :=
   PrimitiveTarget.CurvePoint.coefficientComparison (primitiveBounds site quarter) point cell
@@ -468,7 +467,7 @@ theorem primitive_interior_increment
     Norm.Basic.normSq (model.primitive.value.eval finish - model.primitive.value.eval start -
       (numerator.eval start / root) * (finish - start)) ≤
       2 * (model.primitive.remainderBound * Norm.Basic.normSq (finish - start) ^ 2 +
-        Norm.Basic.normSq (numerator.eval start) * Geometric.Basic.quarterRadius
+        Norm.Basic.normSq (numerator.eval start) * quarterRadius
           endpoints.1.val.patch.inverseErrorScale index * Norm.Basic.normSq (finish - start)) := by
   dsimp only
   simp only [Norm.Basic.normSq_eq_canonical]
@@ -592,7 +591,7 @@ private theorem primitive_spatial_model_mismatch
       localRequest.request.model.primitive.value.eval (parent.edge.segment.pointAt parent.edge.left.parameter) +
       (model.primitive.value.eval (parent.edge.segment.pointAt parent.edge.left.parameter) -
         model.primitive.value.eval (parent.edge.point 1))) ≤
-      Geometric.Basic.quarterRadius pair.budget.scale (min localRequest.request.index commonIndex) := by
+      quarterRadius pair.budget.scale (min localRequest.request.index commonIndex) := by
   let pair := primitiveSpatialRequestGeometry site quarter endpoints frame covered cache index localRequest
   let retained := DependentProduct.get cache.parents
     (PrimitiveTarget.ParentPoints.points (primitiveBounds site quarter) points) index
@@ -992,8 +991,8 @@ private def PaidSourceCoefficient
   Σ requested : {actual : Source.Request cache selected.val.1.stage sourceAccuracy.tolerance //
       actual = cache.request selected.val.1.stage sourceAccuracy.tolerance sourceAccuracy.positive},
   let scalarAccuracy : AccuracyRequest :=
-    ⟨Geometric.Basic.quarterRadius accuracy.tolerance selected.val.2.stage,
-      Geometric.Basic.quarterRadius_pos accuracy.positive selected.val.2.stage⟩
+    ⟨quarterRadius accuracy.tolerance selected.val.2.stage,
+      quarterRadius_pos accuracy.positive selected.val.2.stage⟩
   Σ cell : {actual : Cells.Model (channelData site channel)
       (span := span) scalarReading scalarAccuracy //
       actual = Model.build (span := span) (inside := scalarInside)
@@ -1035,8 +1034,8 @@ private def paidCoefficient
     (Specification.Table.forms (parameter site) channel).denominatorPairs
   let requested := cache.request selected.1.stage sourceAccuracy.tolerance sourceAccuracy.positive
   let scalarAccuracy : AccuracyRequest :=
-    ⟨Geometric.Basic.quarterRadius accuracy.tolerance selected.2.stage,
-      Geometric.Basic.quarterRadius_pos accuracy.positive selected.2.stage⟩
+    ⟨quarterRadius accuracy.tolerance selected.2.stage,
+      quarterRadius_pos accuracy.positive selected.2.stage⟩
   let cell : Cells.Model (channelData site channel)
       (span := span) scalarReading scalarAccuracy :=
     Model.build (span := span) (inside := scalarInside)
@@ -1205,8 +1204,8 @@ example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sou
         (Specification.Table.forms (parameter site) channel).denominatorPairs
       let requested := cache.request selected.1.stage sourceAccuracy.tolerance sourceAccuracy.positive
       let scalarAccuracy : AccuracyRequest :=
-        ⟨Geometric.Basic.quarterRadius accuracy.tolerance selected.2.stage,
-          Geometric.Basic.quarterRadius_pos accuracy.positive selected.2.stage⟩
+        ⟨quarterRadius accuracy.tolerance selected.2.stage,
+          quarterRadius_pos accuracy.positive selected.2.stage⟩
       let cell : Cells.Model (channelData site channel)
           (span := ⟨first, last, ordered⟩) firstReading scalarAccuracy :=
         Model.build (span := ⟨first, last, ordered⟩) (inside := firstInside)

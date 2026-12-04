@@ -19,7 +19,6 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedRibbon
 import Init.Prelude
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 
 public section

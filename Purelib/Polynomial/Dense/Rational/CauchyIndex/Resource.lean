@@ -5,8 +5,6 @@ import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
-import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Data.Rat.Fraction.Field
 
 open Purelib.Data.Rat
 
@@ -45,17 +43,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized finite Sturm calculations
-
-This module runs the finite Sturm recursion on canonical reduced coefficient
-records.  The finite chain and index calculations use the original Sturm programs
-on the same canonical rational carrier.  The resource readbacks retain their
-established theorem names without executing identity coefficient maps.  The accompanying recurrence bounds every
-coefficient in every chain
-member from the two displayed source polynomials.
--/
 
 namespace Purelib.Polynomial.Dense.Rational.CauchyIndex.Resource
 open Purelib.Algebra.Polynomial.DensePolynomial

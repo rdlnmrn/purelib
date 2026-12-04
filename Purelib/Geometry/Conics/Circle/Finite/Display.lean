@@ -5,7 +5,7 @@ public import Purelib.Geometry.Circles.Conic.Basic
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 import Init.Prelude
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 import Purelib.Curves.Plane.Conic.Basic
 
 open Purelib

@@ -5,12 +5,13 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Ph
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Observation.Spine
 import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Append
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # The same old quarter observations on actual paid Blocks and physical Segments
 
 The retained paid Steps spine supplies every original Block and its actual
@@ -28,7 +29,6 @@ namespace Steps.Acquisition
 
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Legendre.Periods.Jets.Source (Row)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell

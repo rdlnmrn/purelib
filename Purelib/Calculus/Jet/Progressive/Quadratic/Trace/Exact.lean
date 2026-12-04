@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 import Purelib.Calculus.Jet.Quadratic.Basic
 import Purelib.Data.Gaussian.Basic
@@ -8,6 +8,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
@@ -156,7 +157,6 @@ private theorem remainder_le_certificateBound
 
 end
 
-open Purelib.Approximation in
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in
 /-- Make a constant quadratic trace from one displayed certificate.
@@ -172,27 +172,27 @@ def exact {increment : Canonical}
   increment_later_close := by
     intro earlier later order
     rw [_root_.sub_self, Canonical.normSq_zero,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Rat.Fraction.Field.zero_mul_direct]
   base_later_close := by
     intro earlier later order
     rw [_root_.sub_self, Canonical.normSq_zero,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Rat.Fraction.Field.zero_mul_direct]
   output_later_close := by
     intro earlier later order
     rw [_root_.sub_self, Canonical.normSq_zero,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Rat.Fraction.Field.zero_mul_direct]
   slope_later_close := by
     intro earlier later order
     rw [_root_.sub_self, Canonical.normSq_zero,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Rat.Fraction.Field.zero_mul_direct]
   remainder_later_close := by
     intro earlier later order
     rw [_root_.sub_self, Canonical.normSq_zero,
-      Rational.Geometric.Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Rat.Fraction.Field.zero_mul_direct]
   centerBound := certificateBound certificate
   centerBound_nonneg := certificateBound_nonneg certificate

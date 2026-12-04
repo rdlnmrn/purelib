@@ -1,13 +1,11 @@
 module
 
-import Purelib.Data.Rat.Interval.Basic
-
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Field
 
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Data.Nat.Order
 import Purelib.Algebra.Group.Negation
@@ -75,6 +73,55 @@ public theorem dot_sq_le_product_sums
       Arithmetic.sq_nonneg_direct _
     _ = (a ^ 2 + b ^ 2) * (u ^ 2 + v ^ 2) -
         (a * u + b * v) ^ 2 := by ring1
+
+/-- A positive floor and a genuine squared-reading error bound the signed reading difference. -/
+public theorem difference_le_of_square_error (first last floor error : Fraction.Rational)
+    (firstNonnegative : 0 ≤ first) (floorPositive : 0 < floor) (lastFloor : floor ≤ last)
+    (errorNonnegative : 0 ≤ error) (squareError : first ^ 2 - last ^ 2 ≤ error) :
+    first - last ≤ error / floor := by
+  by_cases ordered : first ≤ last
+  · have nonpositive : first - last ≤ 0 := by
+      have derived := Arithmetic.sub_le_sub_direct ordered (Fraction.Order.Basic.le_refl last)
+      exact derived.trans_eq (by ring1)
+    exact nonpositive.trans (Fraction.Order.Field.div_nonneg_direct errorNonnegative floorPositive.le)
+  · have differencePositive := Arithmetic.sub_pos_direct (Arithmetic.lt_of_not_ge_direct ordered)
+    have sumFloor : floor ≤ first + last := by
+      have derived := Arithmetic.add_le_add_direct firstNonnegative lastFloor
+      rewrite [Fraction.Field.zero_add] at derived
+      exact derived
+    apply (Fraction.Order.Field.le_div_iff_pos floorPositive).mpr
+    calc
+      (first - last) * floor ≤ (first - last) * (first + last) :=
+        Arithmetic.mul_le_mul_of_nonneg_left_direct sumFloor differencePositive.le
+      _ = first ^ 2 - last ^ 2 := by ring1
+      _ ≤ error := squareError
+
+/-- A common squared floor persists along affine interpolation between same-sign rational endpoints.
+
+The actual nonnegative endpoint product bounds its cross term by the same
+floor. The three nonnegative affine weights sum to one after expansion, so
+no square root or uniform-sign checker is required.
+-/
+public theorem le_affine_sq_of_same_sign (first last floor time : Fraction.Rational)
+    (floorNonnegative : 0 ≤ floor) (firstBound : floor ≤ first ^ 2) (lastBound : floor ≤ last ^ 2)
+    (sameSign : 0 ≤ first * last) (lower : 0 ≤ time) (upper : time ≤ 1) :
+    floor ≤ (first + time * (last - first)) ^ 2 := by
+  have productSquare : floor ^ 2 ≤ (first * last) ^ 2 :=
+    (show floor ^ 2 = floor * floor by ring1).trans_le
+      ((Arithmetic.mul_le_mul_direct firstBound lastBound floorNonnegative
+        (Arithmetic.sq_nonneg_direct first)).trans_eq (by ring1))
+  have productBound := Arithmetic.le_of_sq_le_sq_direct sameSign productSquare
+  have complement := Arithmetic.sub_nonneg_direct upper
+  have crossNonnegative : 0 ≤ 2 * time * (1 - time) :=
+    Arithmetic.mul_nonneg_direct
+      (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 2) lower) complement
+  have firstPaid := Arithmetic.mul_le_mul_of_nonneg_left_direct firstBound
+    (Arithmetic.sq_nonneg_direct (1 - time))
+  have crossPaid := Arithmetic.mul_le_mul_of_nonneg_left_direct productBound crossNonnegative
+  have lastPaid := Arithmetic.mul_le_mul_of_nonneg_left_direct lastBound (Arithmetic.sq_nonneg_direct time)
+  exact (show floor = ((1 - time) ^ 2 * floor + 2 * time * (1 - time) * floor) + time ^ 2 * floor by
+    ring1).trans_le ((Arithmetic.add_le_add_direct (Arithmetic.add_le_add_direct firstPaid crossPaid) lastPaid).trans_eq
+      (by ring1))
 
 end Purelib.Data.Rat.Bounds.Square
 
@@ -8129,9 +8176,9 @@ public theorem min_sq_le {left right bound : Fraction.Rational}
     min left right ^ 2 ≤ bound := by
   change (if left ≤ right then left else right) ^ 2 ≤ bound
   by_cases ordered : left ≤ right
-  · rw [if_pos ordered]
+  · rw [ite_eq_left ordered]
     exact leftBound
-  · rw [if_neg ordered]
+  · rw [ite_eq_right ordered]
     exact rightBound
 
 /-- The square of the larger of two rationals satisfies any common upper bound on their squares.
@@ -8143,9 +8190,9 @@ public theorem max_sq_le {left right bound : Fraction.Rational}
     max left right ^ 2 ≤ bound := by
   change (if left ≤ right then right else left) ^ 2 ≤ bound
   by_cases ordered : left ≤ right
-  · rw [if_pos ordered]
+  · rw [ite_eq_left ordered]
     exact rightBound
-  · rw [if_neg ordered]
+  · rw [ite_eq_right ordered]
     exact leftBound
 
 /-- A coordinate beyond a positive radius forces the squared norm above the squared radius.
@@ -8167,5 +8214,48 @@ public theorem radius_sq_lt_normSq_of_lt
       simpa only [pow_two] using first.trans second
     _ ≤ x ^ 2 + y ^ 2 :=
       le_add_of_nonneg_right (Arithmetic.sq_nonneg_direct y)
+
+section NormalizerComparison
+
+open Purelib.Data.Rat
+open Fraction.Order
+
+/-- Independent positive readings of the same squared target have a paid squared difference.
+
+Both retained readings lie above the same actual target. Their separate
+square residuals and a genuine positive target floor bound their signed
+difference in both directions, without assigning a square root.
+-/
+public theorem difference_sq_le_of_residuals
+    (first last target floor firstError lastError : Fraction.Rational)
+    (firstPositive : 0 < first) (lastPositive : 0 < last) (floorPositive : 0 < floor)
+    (targetFloor : floor ^ 2 ≤ target) (firstUpper : target ≤ first ^ 2) (lastUpper : target ≤ last ^ 2)
+    (firstPaid : first ^ 2 - target ≤ firstError) (lastPaid : last ^ 2 - target ≤ lastError) :
+    (first - last) ^ 2 ≤ ((firstError + lastError) / floor) ^ 2 := by
+  have firstNonnegative := (Arithmetic.sub_nonneg_direct firstUpper).trans firstPaid
+  have lastNonnegative := (Arithmetic.sub_nonneg_direct lastUpper).trans lastPaid
+  have totalNonnegative : 0 ≤ firstError + lastError :=
+    (show (0 : Fraction.Rational) = 0 + 0 from rfl).trans_le
+      (Arithmetic.add_le_add_direct firstNonnegative lastNonnegative)
+  have firstFloor := Arithmetic.le_of_sq_le_sq_direct firstPositive.le (targetFloor.trans firstUpper)
+  have lastFloor := Arithmetic.le_of_sq_le_sq_direct lastPositive.le (targetFloor.trans lastUpper)
+  have forward : first ^ 2 - last ^ 2 ≤ firstError + lastError :=
+    ((Arithmetic.sub_le_sub_direct (Basic.le_refl _) lastUpper).trans firstPaid).trans
+      ((show firstError = firstError + 0 by ring1).trans_le
+        (Arithmetic.add_le_add_direct (Basic.le_refl firstError) lastNonnegative))
+  have backward : last ^ 2 - first ^ 2 ≤ firstError + lastError :=
+    ((Arithmetic.sub_le_sub_direct (Basic.le_refl _) firstUpper).trans lastPaid).trans
+      ((show lastError = 0 + lastError by ring1).trans_le
+        (Arithmetic.add_le_add_direct firstNonnegative (Basic.le_refl lastError)))
+  have upper := difference_le_of_square_error first last floor _ firstPositive.le floorPositive
+    lastFloor totalNonnegative forward
+  have reverse := difference_le_of_square_error last first floor _ lastPositive.le floorPositive
+    firstFloor totalNonnegative backward
+  have lower : -((firstError + lastError) / floor) ≤ first - last :=
+    (Arithmetic.neg_le_neg_direct reverse).trans_eq (by ring1)
+  exact sq_le_sq_of_bounds lower upper
+
+end NormalizerComparison
+
 end Purelib.Data.Rat.Bounds.Square
 end

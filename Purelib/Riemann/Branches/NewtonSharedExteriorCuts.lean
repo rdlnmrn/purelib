@@ -39,7 +39,6 @@ import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
@@ -208,9 +207,9 @@ theorem piece_x_intervals (shared : SharedExteriorCuts partitions preparations)
     lastRetained
   dsimp only [surfaceMeshes,
     RegularMeshes.build]
-  rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
   dsimp only [NewtonObservationSurfaceEnergy.LocalMeshes.build]
-  rw [Vector.DependentVector.ofFn_get]
+  conv_rhs => rw (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
   exact equal
 
 /-- Each original piece's vertical intervals are the exact bounded filter of the whole-face intervals.
@@ -244,9 +243,9 @@ theorem piece_y_intervals (shared : SharedExteriorCuts partitions preparations)
     lastRetained
   dsimp only [surfaceMeshes,
     RegularMeshes.build]
-  rw [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
+  rw (config := {transparency := .default}) [Vector.DependentVector.ofFn_get, Vector.DependentVector.ofFn_get]
   dsimp only [NewtonObservationSurfaceEnergy.LocalMeshes.build]
-  rw [Vector.DependentVector.ofFn_get]
+  conv_rhs => rw (config := {transparency := .default}) [Vector.DependentVector.ofFn_get]
   exact equal
 
 end SharedExteriorCuts

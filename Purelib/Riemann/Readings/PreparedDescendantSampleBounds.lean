@@ -3,7 +3,7 @@ import Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
 import Purelib.Riemann.Integration.PreparedPrimitiveEquivalence
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.SeededPrimitiveBounds
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -24,7 +24,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 public import Purelib.Riemann.Paths.PathArea
 
-import Purelib.Riemann.Readings.PreparedRefinementPrimitiveArea
 import Purelib.Tactic.Ring
 public import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
@@ -32,6 +31,7 @@ public import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Integration.Polynomial.Gaussian
@@ -116,12 +116,12 @@ private theorem center_bound (localRequest : LocalRequest parent count target)
     (normSq_nonneg (((patch.neighborhood count).base.refine request.index).value.eval
     (child.edge.point 0))) request.numerator_nonnegative
   rw [← normSq_mul] at coefficient
-  have inverseError := Rational.Geometric.Basic.quarterRadius_le_scale
+  have inverseError := quarterRadius_le_scale
     (patch.neighborhood count).inverseErrorScale_positive.le request.index
   have discrepancyLe := discrepancy.trans (Arithmetic.add_le_add_direct
     (Arithmetic.mul_le_mul_direct (Arithmetic.mul_le_mul_of_nonneg_left_direct
       numerator (by decide : (0 : Fraction.Rational) ≤ 2)) inverseError
-      (Rational.Geometric.Basic.quarterRadius_nonneg (patch.neighborhood count).inverseErrorScale_positive.le
+      (quarterRadius_nonneg (patch.neighborhood count).inverseErrorScale_positive.le
         request.index)
       (Arithmetic.mul_nonneg_direct (by decide : (0 : Fraction.Rational) ≤ 2)
         request.numerator_nonnegative)) le_rfl)
@@ -224,8 +224,7 @@ private theorem block_samples_le {parent : CenteredEdge curve differential} (req
       Fraction.Field.mul_zero_direct, _root_.zero_add]
   | cons head tail ih =>
       exact (Arithmetic.add_le_add_direct (descendant_sample_bound request head) ih).trans_eq (by
-        simp only [movementSum, List.map_cons, PathModel.totalWeightedAllowance,
-          List.foldr_cons]
+        simp only [movementSum, List.map_cons, PathModel.totalWeightedAllowance_cons]
         ring1)
 
 /-- The sum of squared samples splits over the exact concatenated child lists. -/
@@ -270,10 +269,11 @@ private theorem budget_append (density : Fraction.Rational) (first last : List (
   induction first with
   | nil =>
       simp only [-eq_self, -iff_self, List.nil_append, List.map_nil, movementSum,
-        PathModel.totalWeightedAllowance, List.foldr_nil,
+        PathModel.totalWeightedAllowance_eq_foldr, List.foldr_nil,
         Fraction.Field.mul_zero_direct, _root_.zero_add]
       rfl
   | cons child first ih =>
+      simp only [List.cons_append, List.map_cons, PathModel.totalWeightedAllowance_cons]
       change density * (child.edge.pointMovement + movementSum (first ++ last)) +
         (5 / 2) * (child.model.weightedAllowance + (PathModel.mk ((first ++ last).map
           CenteredEdge.model)).totalWeightedAllowance) =

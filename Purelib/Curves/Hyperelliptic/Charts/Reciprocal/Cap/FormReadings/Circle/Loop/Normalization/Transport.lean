@@ -9,6 +9,7 @@ import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Rational.Geometric.Scale
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Signed four-quarter programmes with their retained logarithmic normalization
 
 The negative even sheet is constructed from the four original quarter
@@ -217,20 +218,20 @@ normalizer. Two actual comparison receipts pay the stated stage tolerance.
 def evenNegativeStage (index : Nat) :
     (source : Sequence.ApproximationData) × Equivalence.Comparison source
       (Name.Sampling.approximation (coefficientChannel (origin := origin) table).name)
-      0 0 (Basic.quarterRadius 1 index) := by
-  let precision := Basic.quarterRadius 1 (index + 1)
-  have positive : 0 < precision := Basic.quarterRadius_pos (by decide) (index + 1)
+      0 0 (quarterRadius 1 index) := by
+  let precision := quarterRadius 1 (index + 1)
+  have positive : 0 < precision := quarterRadius_pos (by decide) (index + 1)
   let actual := request (primitive := primitive) origin table referencePairs degreeBound bounds edges
     jetBounds anchor setup errorBounds 0 0 precision positive
   let signed := Sources.evenNegative actual.1 pairs sameNumerator oppositeScale parity
   let bridge := signed.2.2.compare 0 0 precision positive
-  have scale : 2 * (precision + precision) = Basic.quarterRadius 1 index := by
+  have scale : 2 * (precision + precision) = quarterRadius 1 index := by
     have amplified := Scale.quarterRadius_four_mul 1 (index + 1)
     have shifted := Scale.quarterRadius_four_mul_succ 1 index
     exact (show 2 * (precision + precision) = 4 * precision by ring1).trans
       (amplified.symm.trans shifted)
   exact ⟨Name.Sampling.approximation signed.2.1.val.output.name,
-    (bridge.trans actual.2).weaken (Basic.quarterRadius 1 index) scale.le⟩
+    (bridge.trans actual.2).weaken (quarterRadius 1 index) scale.le⟩
 
 /-- The shrinking stream samples the actual signed four-quarter quotients at their own paid stages. -/
 def evenNegativeGeometric : Geometric.GeometricApproximation :=

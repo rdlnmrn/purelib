@@ -4,11 +4,12 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Chain
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Range.Shifted
 public import Purelib.Polynomial.Geometry.ClearPath.Region
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Whole shifted physical parents from the original total acquisition chain
 
 The same original affine parent is re-cleared under the changed polynomial
@@ -25,7 +26,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -49,7 +49,12 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
     (range : Variation.Point.Range (patch.neighborhood count)) (target : Paths.Frame (parameter + increment))
     (admitted : Norm.Basic.normSq increment ≤ range.shiftedBound)
     {firstSample : ContinuedNeighborhood.Point (patch.neighborhood count) (startPoint parent).coordinate}
-    (firstStep : Variation.Point.Step firstSample increment) (width : AccuracyRequest)
+    {firstTarget_eq :
+      (Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate =
+        (Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate}
+    (firstStep : Variation.Point.Step firstSample increment
+      ((Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate) firstTarget_eq)
+    (width : AccuracyRequest)
 
 /-- Stored actual shifted clearance, same physical segment, total acquisition and its complete covered parents.
 
@@ -83,7 +88,9 @@ consumes the same result, without a second acquisition or mesh search.
 -/
 def build (range : Variation.Point.Range (patch.neighborhood count)) (target : Paths.Frame (parameter + increment))
     (admitted : Norm.Basic.normSq increment ≤ range.shiftedBound)
-    (firstStep : Variation.Point.Step firstSample increment) (width : AccuracyRequest) :
+    (firstStep : Variation.Point.Step firstSample increment
+      ((Paths.polynomial (parameter + increment)).eval (startPoint parent).coordinate) firstTarget_eq)
+    (width : AccuracyRequest) :
     ShiftedAcquisition (covered := covered) range target admitted firstStep width := by
   let clearance : RegionClearance (Fibre.frameCurve target).polynomial (patch.neighborhood count).box :=
     range.shiftedClearance increment admitted

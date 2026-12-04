@@ -3,6 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Fin
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.Approximation.Matrix.PivotedScaledInverse
 public import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
@@ -463,7 +464,7 @@ vector into an explicit nonzero raw differential combination. -/
         inverse.scalar := by
     unfold PeriodMatrix.canonicalScaledInverse inverse sampled
     have samples :=
-      SquareMatrix.Inverse.PivotedScaledInverse.completeApproximation_sample
+      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
         (PeriodMatrix.geometricMatrixOfNamed data.aMatrix) index
     rw [PeriodMatrix.sample_geometricMatrixOfNamed] at samples
     exact samples.1
@@ -856,18 +857,6 @@ end
 
 section
 public section
-
-/-!
-# Triangulated finite surface energy
-
-This module supplies the two-dimensional algebraic bridge for the second
-Riemann bilinear relation.  A finite sample consists of a genuine oriented
-triangulation, primitive values at its vertices, an exact identification of
-its outer boundary with the displayed A/B period commutators, and a checked
-lower-energy inequality on every face.  Incidence cancellation and finite
-summation then derive the global surface lower theorem consumed by
-`PreparedEnergy`; it is not repeated as an assumption.
--/
 
 namespace Purelib.LinearAlgebra.Gaussian.Energy.PreparedEnergySurface
 

@@ -4,7 +4,7 @@ public import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Value
@@ -16,10 +16,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
 
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Tactic.Ring
 
-open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -100,7 +99,7 @@ theorem coefficient_possible_bound (sample : ContinuedNeighborhood.Point patch p
     (state : (coefficient sample index differential).name.process.State) {value : Gaussian}
     (possible : (coefficient sample index differential).name.process.Possible state value) :
     normSq ((differentialNumerator differential).eval point * (patch.base.refine index).value.eval point - value) ≤
-      normSq ((differentialNumerator differential).eval point) * Basic.quarterRadius
+      normSq ((differentialNumerator differential).eval point) * quarterRadius
         patch.inverseErrorScale index := by
   obtain ⟨root, rootPossible, equal⟩ := Hyperelliptic.Differentials.Value.differentialValue_possible_components
     differential point
@@ -182,7 +181,7 @@ theorem coefficient_center_le (prepared : PreparedEdge curve differential)
     normSq ((differentialNumerator differential).eval (prepared.point 0) *
       (patch.base.refine index).value.eval (prepared.point 0) - center.value) ≤
         2 * normSq ((differentialNumerator differential).eval (prepared.point 0)) *
-          Basic.quarterRadius patch.inverseErrorScale index + 20 * prepared.modelErrorAllowance := by
+          quarterRadius patch.inverseErrorScale index + 20 * prepared.modelErrorAllowance := by
   let value := coefficient sample index differential
   let equivalent := Gaussian.Equivalence.NamedEquivalent.trans (coefficientEquivalent prepared sample index roots).symm
     (PreparedEdge.CenterState.baseEquivalent prepared)
@@ -208,7 +207,7 @@ theorem coefficient_center_le (prepared : PreparedEdge curve differential)
         (patch.base.refine index).value.eval (prepared.point 0) - left) + normSq (left - center.value)) := by
         simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _
     _ ≤ 2 * (normSq ((differentialNumerator differential).eval (prepared.point 0)) *
-        Basic.quarterRadius patch.inverseErrorScale index + 10 * prepared.modelErrorAllowance) :=
+        quarterRadius patch.inverseErrorScale index + 10 * prepared.modelErrorAllowance) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add modeled centerBound) (by decide)
     _ = _ := by ring1
 
@@ -228,7 +227,7 @@ theorem integral_error_le {index : Nat} (model : PrimitiveModel patch index (dif
       (prepared.centeredModel center).integralSample) ≤
         2 * model.primitive.remainderBound * prepared.pointMovement ^ 2 +
           (4 * normSq ((differentialNumerator differential).eval (prepared.point 0)) *
-            Basic.quarterRadius patch.inverseErrorScale index + 40 * prepared.modelErrorAllowance) *
+            quarterRadius patch.inverseErrorScale index + 40 * prepared.modelErrorAllowance) *
               prepared.pointMovement := by
   have taylor := model.primitive.increment_bound startInside finishInside
   rw [model.coefficient_eq] at taylor
@@ -254,7 +253,7 @@ theorem integral_error_le {index : Nat} (model : PrimitiveModel patch index (dif
       simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using Gaussian.Norm.Bounds.normSq_add_le_two _ _
     _ ≤ 2 * (model.primitive.remainderBound * prepared.pointMovement ^ 2 +
         (2 * normSq ((differentialNumerator differential).eval (prepared.point 0)) *
-          Basic.quarterRadius patch.inverseErrorScale index + 20 * prepared.modelErrorAllowance) *
+          quarterRadius patch.inverseErrorScale index + 20 * prepared.modelErrorAllowance) *
             prepared.pointMovement) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add taylor (by
         have productNorm := Gaussian.Norm.Basic.normSq_mul (value - center.value) delta
@@ -286,20 +285,20 @@ theorem integral_error_le_uniform {index : Nat} (model : PrimitiveModel patch in
     normSq (model.primitive.value.eval (prepared.point 1) - model.primitive.value.eval (prepared.point 0) -
       (prepared.centeredModel center).integralSample) ≤
         2 * model.primitive.remainderBound * movement ^ 2 +
-          (4 * numeratorBound * Basic.quarterRadius patch.inverseErrorScale index + 40 * error) *
+          (4 * numeratorBound * quarterRadius patch.inverseErrorScale index + 40 * error) *
             movement := by
   have movementNonnegative : 0 ≤ prepared.pointMovement := Gaussian.Norm.Basic.normSq_nonneg _
   have numeratorNonnegative := (normSq_nonneg _).trans numeratorLe
   have errorNonnegative := prepared.modelErrorAllowance_positive.le.trans errorLe
-  have inverseNonnegative := Basic.quarterRadius_nonneg patch.inverseErrorScale_positive.le index
+  have inverseNonnegative := quarterRadius_nonneg patch.inverseErrorScale_positive.le index
   have coefficientBound : 4 * normSq ((differentialNumerator differential).eval (prepared.point 0)) *
-      Basic.quarterRadius patch.inverseErrorScale index + 40 * prepared.modelErrorAllowance ≤
-        4 * numeratorBound * Basic.quarterRadius patch.inverseErrorScale index + 40 * error :=
+      quarterRadius patch.inverseErrorScale index + 40 * prepared.modelErrorAllowance ≤
+        4 * numeratorBound * quarterRadius patch.inverseErrorScale index + 40 * error :=
     add_le_add (Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Arithmetic.mul_le_mul_of_nonneg_left_direct numeratorLe (by decide)) inverseNonnegative)
       (Arithmetic.mul_le_mul_of_nonneg_left_direct errorLe (by decide +kernel))
   have coefficientNonnegative : 0 ≤ 4 * numeratorBound *
-      Basic.quarterRadius patch.inverseErrorScale index + 40 * error :=
+      quarterRadius patch.inverseErrorScale index + 40 * error :=
     add_nonneg (Arithmetic.mul_nonneg_direct
       (Arithmetic.mul_nonneg_direct (by decide) numeratorNonnegative) inverseNonnegative)
       (Arithmetic.mul_nonneg_direct (by decide +kernel) errorNonnegative)

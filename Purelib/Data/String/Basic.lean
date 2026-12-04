@@ -1,55 +1,27 @@
 module
 
-import Init.Data.String.Defs
+public import Init.Data.String.Defs
 import Init.Data.String.Bootstrap
-import Purelib.Data.Nat.Remainder
-import Purelib.Tactic.QuotientFreeOmega
--- The exposed append body retains this owner's original UTF8 certificate.
+import Init.Data.List.Basic
+-- The retained conversion and scalar count use the original decoder owner.
 public import Purelib.Data.ByteArray.UTF8
 -- Exposed bytewise comparison retains this original byte-list operation.
 public import Purelib.Data.ByteArray.Basic
 
 /-!
-# String concatenation, comparison and retained pattern operations
+# String comparison, decoding and retained pattern operations
 
-The original String carrier retains its original appended byte-array data. Only
-the proof of UTF8 validity uses the direct concatenation certificate. Comparison
-consumes those original UTF8 byte arrays without decoding the input strings.
+Comparison consumes the original UTF8 byte arrays directly. The retained decoder
+provides exact conversion and scalar counts. Splitting scans decoded scalars
+and keeps the original order of all pieces.
 -/
 
 namespace Purelib.Data.String
 
 set_option backward.match.sparseCases false
 
+open _root_.String (append)
 open Purelib.Data.ByteArray
-
-/-- Append two strings while retaining their original UTF8 byte-array append.
-
-Both original strings keep their original carriers and byte data. Their existing
-validity witnesses certify the same concatenation without decoding either string.
-Compiled calls retain the original native string append and its borrowed right input. -/
-@[extern "lean_string_append", expose] public def append
-    (left : _root_.String) (right : @& _root_.String) : _root_.String where
-  toByteArray := left.toByteArray ++ right.toByteArray
-  isValidUTF8 := UTF8.append left.isValidUTF8 right.isValidUTF8
-
-/-- String concatenation reads back as the original byte-array concatenation.
-
-The two input encodings occur exactly once, in order, in the retained result. The
-UTF8 certificate does not alter the bytes used by checkpoint hashes and writes. -/
-public theorem toUTF8_append (left right : _root_.String) :
-    (append left right).toUTF8 = left.toUTF8 ++ right.toUTF8 := by
-  rewrite [_root_.String.toUTF8_eq_toByteArray,
-    _root_.String.toUTF8_eq_toByteArray, _root_.String.toUTF8_eq_toByteArray]
-  exact Eq.refl _
-
-/-- Use the retained original string append data with its direct UTF8 certificate.
-
-Opening this scope selects the same original native append and appended byte
-arrays. The retained UTF8 witnesses supply only the validity proof field;
-all original string data and the two input owners remain unchanged. -/
-public scoped instance (priority := 1001) : Append _root_.String where
-  append := append
 
 open Purelib.Data.ByteArray (compareBytes) in
 /-- Compare the original UTF8 byte encodings of two strings lexicographically.
@@ -58,7 +30,13 @@ Both original byte arrays are read directly, without decoding either string.
 The first unequal byte decides the order; equal prefixes retain the order of the
 remaining encodings. No generic ordered carrier or comparison instance is retained. -/
 @[expose] public def compare (left right : _root_.String) : Ordering :=
-  compareBytes left.toByteArray.data.toList right.toByteArray.data.toList
+  compareBytes (ByteArray.toList left.toByteArray) (ByteArray.toList right.toByteArray)
+
+/-- Test equality of the complete original UTF8 byte encodings. -/
+public def beq (left right : _root_.String) : Bool :=
+  match compare left right with
+  | .eq => true
+  | .lt | .gt => false
 
 /-- Compare a retained byte prefix with the beginning of the original byte input.
 
@@ -67,7 +45,7 @@ An empty prefix matches any input; a remaining prefix cannot match an empty inpu
 private def bytePrefix : List UInt8 → List UInt8 → Bool
   | [], _ => true
   | _ :: _, [] => false
-  | first :: pattern, head :: input => first == head && bytePrefix pattern input
+  | first :: pattern, head :: input => Nat.beq first.toNat head.toNat && bytePrefix pattern input
 
 /-- Test whether the original String begins with the displayed String prefix.
 
@@ -75,7 +53,7 @@ Both complete valid UTF8 encodings are compared in order. This is the same
 byte comparison used by the pinned String-pattern implementation, and an empty
 prefix matches every input without constructing or slicing a UTF8 encoding. -/
 public def startsWith (text pattern : _root_.String) : Bool :=
-  bytePrefix pattern.toByteArray.data.toList text.toByteArray.data.toList
+  bytePrefix (ByteArray.toList pattern.toByteArray) (ByteArray.toList text.toByteArray)
 
 /-- Test whether the original String ends with the displayed String suffix.
 
@@ -83,56 +61,49 @@ Reverse byte comparison retains the same complete UTF8 encodings and scalar
 suffix length. An empty suffix matches every input; a longer suffix cannot match.
 No byte sequence is decoded or materialized as a potentially invalid String. -/
 public def endsWith (text suffix : _root_.String) : Bool :=
-  bytePrefix suffix.toByteArray.data.toList.reverse text.toByteArray.data.toList.reverse
+  bytePrefix (ByteArray.toList suffix.toByteArray).reverse (ByteArray.toList text.toByteArray).reverse
 
-/-- Match a separator at the same original Unicode-scalar cursor.
+/-- Read the Unicode scalars of an original UTF8 string in their stored order.
 
-The input and separator cursors advance only through their original bootstrap
-next operations after their end tests. The separator byte size bounds its scalar
-steps, and success retains the actual input cursor immediately after the match. -/
-private def matchSeparator (text separator : _root_.String) :
-    Nat → _root_.String.Pos.Raw → _root_.String.Pos.Raw → Option _root_.String.Pos.Raw
-  | 0, position, separatorPosition =>
-      if _root_.String.Internal.atEnd separator separatorPosition then some position else none
-  | fuel + 1, position, separatorPosition =>
-      if _root_.String.Internal.atEnd separator separatorPosition then some position
-      else if _root_.String.Internal.atEnd text position then none
-      else if _root_.String.Internal.get text position ==
-          _root_.String.Internal.get separator separatorPosition then
-        matchSeparator text separator fuel
-          (_root_.String.Internal.next text position)
-          (_root_.String.Internal.next separator separatorPosition)
-      else none
+The certified byte decoder produces the scalar list. The original string's
+validity excludes decoder failure. -/
+public def decodeScalars (text : _root_.String) : List Char :=
+  match decoded : UTF8.decode? text.toByteArray with
+  | some characters => characters.val
+  | none => False.elim
+      (((UTF8.decode_none_iff text.toByteArray).mp decoded) text.isValidUTF8)
 
-/-- Scan original scalar positions for first non-overlapping separator matches.
+/-- Scan for whole, non-overlapping occurrences of a nonempty scalar separator.
 
-Start and current positions remain original code-point boundaries. Completed
-pieces use bootstrap extraction between those positions, retaining empty pieces,
-original order and the same tail after a complete separator match. -/
-private def splitPieces (text separator : _root_.String) :
-    Nat → _root_.String.Pos.Raw → _root_.String.Pos.Raw → List _root_.String →
-      List _root_.String
-  | 0, start, _, completed =>
-      (_root_.String.Internal.extract text start ⟨text.utf8ByteSize⟩ :: completed).reverse
-  | fuel + 1, start, position, completed =>
-      if _root_.String.Internal.atEnd text position then
-        (_root_.String.Internal.extract text start position :: completed).reverse
-      else
-        match matchSeparator text separator separator.utf8ByteSize position ⟨0⟩ with
-        | some after => splitPieces text separator fuel after after
-            (_root_.String.Internal.extract text start position :: completed)
-        | none => splitPieces text separator fuel start
-            (_root_.String.Internal.next text position) completed
+Each step consumes at least one scalar. The original scalar count bounds the
+scan. A successful prefix search supplies its own unconsumed tail. Pieces and
+the contents of the current piece accumulate in reverse order.
+-/
+private def splitScalars (separator : List Char) :
+    Nat → List Char → List Char → List _root_.String → List _root_.String
+  | fuel + 1, first :: tail, current, pieces =>
+      match @List.isPrefixOf? Char ⟨fun left right => Nat.beq left.toNat right.toNat⟩ separator (first :: tail) with
+      | some after =>
+          splitScalars separator fuel after [] (_root_.String.ofList current.reverse :: pieces)
+      | none => splitScalars separator fuel tail (first :: current) pieces
+  | _, remaining, current, pieces =>
+      (_root_.String.ofList (current.reverseAux remaining) :: pieces).reverse
 
-/-- Split the original String on first non-overlapping String separators.
+/-- Split at the first non-overlapping occurrences of a Unicode separator.
 
-An empty separator retains the single original input. Nonempty separators are
-matched at its original scalar boundaries; extraction retains empty leading,
-trailing and adjacent pieces in the same order as the pinned splitOn operation. -/
+An empty separator returns the original string as its only piece. A nonempty
+separator retains empty leading, trailing and adjacent pieces in their
+original order.
+-/
 public def splitOn (text : _root_.String) (separator : _root_.String := " ") :
     List _root_.String :=
-  if separator.toByteArray.size == 0 then [text]
-  else splitPieces text separator text.utf8ByteSize ⟨0⟩ ⟨0⟩ []
+  if @decide _ (instDecidableEqNat separator.toByteArray.size 0) then [text]
+  else
+    let input := decodeScalars text
+    splitScalars (decodeScalars separator) input.length input [] []
+
+/-- An empty separator returns the original string as the only piece. -/
+public theorem splitOn_empty (text : _root_.String) : splitOn text "" = [text] := (rfl)
 
 /-- Retain the first and last non-whitespace scalar boundaries of an original String.
 
@@ -152,10 +123,10 @@ private def trimBounds (text : _root_.String) :
         | none => (position, position)
         | some start => (start, last)
       else
-        let character := _root_.String.Internal.get text position
+        let character := (_root_.String.Internal.get text position).toNat
         let next := _root_.String.Internal.next text position
-        if character == ' ' || character == '\t' ||
-            character == '\r' || character == '\n' then
+        if Nat.beq character ' '.toNat || Nat.beq character '\t'.toNat ||
+            Nat.beq character '\r'.toNat || Nat.beq character '\n'.toNat then
           trimBounds text fuel next first last
         else
           match first with
@@ -176,11 +147,7 @@ public def trimAscii (text : _root_.String) : _root_.String :=
 The certified decoder is observed once and its retained character list supplies
 its length. Failure contradicts the original String's own UTF8 validity field;
 no invalid branch returns a guessed count or counts encoded bytes instead. -/
-public def length (text : _root_.String) : Nat :=
-  match decoded : UTF8.decode? text.toByteArray with
-  | some characters => characters.val.length
-  | none => False.elim
-      (((UTF8.decode_none_iff text.toByteArray).mp decoded) text.isValidUTF8)
+public def length (text : _root_.String) : Nat := (decodeScalars text).length
 
 /-- The length of an original String is the length of its original UTF8 scalar list.
 
@@ -194,7 +161,7 @@ public theorem length_of_utf8_encoding (text : _root_.String) (characters : List
       some characters := by
     rw [same]
     exact UTF8.decode_utf8Encode characters
-  unfold length
+  unfold length decodeScalars
   split
   · rename_i retained accepted
     rw [accepted] at readback
@@ -206,10 +173,11 @@ public theorem length_of_utf8_encoding (text : _root_.String) (characters : List
 /-- Construct an original string from exactly certified finite UTF8 bytes.
 
 Successful decoding retains the original byte array in the original String
-constructor. The certified validity decision supplies only its proof field;
-native conversion need not materialize a character list that it discards.
+constructor. The original finite validity procedure supplies its proof field
+and may materialize decoded characters; the result retains the input byte
+array itself rather than rebuilding its bytes.
 Failure returns none without a replacement character or accepting invalid bytes. -/
-public def fromUTF8? (bytes : _root_.ByteArray) : Option _root_.String :=
+@[expose] public def fromUTF8? (bytes : _root_.ByteArray) : Option _root_.String :=
   match UTF8.decValid bytes with
   | .isFalse _ => none
   | .isTrue valid => some ⟨bytes, valid⟩
@@ -248,28 +216,6 @@ public theorem fromUTF8?_toByteArray {bytes : _root_.ByteArray} {text : _root_.S
   | some witness =>
       rw [decoded] at retained
       exact congrArg _root_.String.toByteArray (Option.some.inj retained.symm)
-
-open Purelib.Data.Nat in
-/-- Lowercase the first ASCII uppercase character of an original String.
-
-An empty input and every other first Unicode scalar retain the original input.
-An uppercase ASCII letter is replaced by its corresponding lowercase scalar;
-the original suffix is extracted from the same following scalar boundary. -/
-public def decapitalize (text : _root_.String) : _root_.String :=
-  if _root_.String.Internal.atEnd text ⟨0⟩ then text
-  else
-    let character := _root_.String.Internal.get text ⟨0⟩
-    if bounds : 65 ≤ character.val.toNat ∧ character.val.toNat ≤ 90 then
-      let lowered : Char := ⟨UInt32.ofNat (character.val.toNat + 32), Or.inl (by
-        change (character.val.toNat + 32) % 4294967296 < 55296
-        have small : character.val.toNat + 32 < 55296 := by omega0
-        have bounded : character.val.toNat + 32 < 4294967296 := by omega0
-        rw [Remainder.mod_eq_of_lt bounded]
-        exact small)⟩
-      let suffix := _root_.String.Internal.extract text
-        (_root_.String.Internal.next text ⟨0⟩) ⟨text.utf8ByteSize⟩
-      append (_root_.String.Internal.pushn "" lowered 1) suffix
-    else text
 
 /-- Join an ordered list of strings with one retained separator between entries.
 

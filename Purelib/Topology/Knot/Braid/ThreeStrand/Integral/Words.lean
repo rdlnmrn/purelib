@@ -7,10 +7,8 @@ import Purelib.LinearAlgebra.Matrix.Multiplication
 public import Purelib.Topology.Knot.Braid.Artin
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Generators
 import Purelib.Topology.Knot.Braid.Word.Basic
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Ring.Nat
 
 namespace Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
 

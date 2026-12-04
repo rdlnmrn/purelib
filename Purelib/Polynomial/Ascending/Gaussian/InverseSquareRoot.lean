@@ -379,9 +379,9 @@ theorem Specification.remainder_identity {radicand jet : CoefficientPolynomial} 
     rewrite [Arithmetic.coefficient_add, Arithmetic.coefficient_scale,
       specification.product_coefficient index (Nat.le_of_lt_succ below), Coefficient.coefficient_constant]
     by_cases atZero : index = 0
-    · rewrite [if_pos atZero]
+    · rewrite [ite_eq_left atZero]
       ring1
-    · rewrite [if_neg atZero]
+    · rewrite [ite_eq_right atZero]
       ring1
   have factored := Evaluation.eval_eq_power_mul_divideByPower residual (order + 1) zero input
   calc

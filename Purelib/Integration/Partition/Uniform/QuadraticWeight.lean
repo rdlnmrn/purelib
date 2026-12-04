@@ -4,12 +4,10 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Integration.Partition.Interval
 public import Purelib.Integration.Partition.QuadraticWeight
 import Purelib.Integration.Partition.Unit.Basic
-import Purelib.Integration.Partition.Unit.Normalize
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.NatCast
 import Purelib.CCL.Progressive.IntegrationPrograms
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Partition.Uniform.Grid
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

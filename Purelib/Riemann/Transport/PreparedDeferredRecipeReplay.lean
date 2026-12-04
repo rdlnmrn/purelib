@@ -26,7 +26,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Readings.BoundedPreparedSource
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
@@ -110,6 +109,9 @@ Follows the original retained-owner, strengthening, checked-preparation and unif
 private theorem baseline (ready : Deferred owner) :
     Deferred (PreparedSheetContinuation.baselinePrepared segment current owner request) := by
   unfold PreparedSheetContinuation.baselinePrepared
+    PreparedSheetContinuation.baselinePreparedWithThresholds
+    PreparedSheetContinuation.baselinePreparedWithCandidates
+  dsimp only [PreparedSheetContinuation.OwnerCandidates.build, Thunk.get]
   split
   · split
     · exact ready
@@ -143,13 +145,13 @@ private theorem withRetries (ready : Deferred owner) (count : Nat) :
     Deferred (PreparedSheetContinuation.preparedWithRetries segment current owner request count) := by
   induction count generalizing owner with
   | zero =>
-      unfold PreparedSheetContinuation.preparedWithRetries
+      rewrite [PreparedSheetContinuation.preparedWithRetries_zero]
       dsimp only
       split
       · exact baseline segment current owner request ready
       · exact uniform segment current owner request
   | succ count ih =>
-      unfold PreparedSheetContinuation.preparedWithRetries
+      rewrite [PreparedSheetContinuation.preparedWithRetries_succ]
       dsimp only
       split
       · exact baseline segment current owner request ready

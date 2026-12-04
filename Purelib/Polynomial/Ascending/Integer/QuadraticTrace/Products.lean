@@ -7,8 +7,6 @@ import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Evaluation
 public import Purelib.Polynomial.Ascending.Integer.QuadraticTrace.Reduction
 public import Purelib.Polynomial.Dense.Rational.FiniteProduct.Integer
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Polynomial.Dense.Rational.FiniteProduct
 
 open Purelib.Algebra.Field
@@ -16,7 +14,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # The finite Goh--Wildberger spread-cyclotomic factorization

@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Distance.Power
@@ -7,8 +6,6 @@ import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Measure.Distribution.Basic
-import Purelib.Data.List.Event
 import Purelib.Measure.Distribution.Lp.L2
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Measure.Distribution.Lp.L1
@@ -24,7 +21,7 @@ sampling.  All powered and essential-maximum quantities reduce exactly to
 the displayed rational value at that point.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

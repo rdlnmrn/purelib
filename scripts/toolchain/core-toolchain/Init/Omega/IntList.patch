@@ -1,17 +1,12 @@
 --- a/Init/Omega/IntList.lean
 +++ b/Init/Omega/IntList.lean
-@@ -195,13 +195,29 @@
+@@ -207,13 +207,29 @@
  
  theorem combo_eq_smul_add_smul (a : Int) (xs : IntList) (b : Int) (ys : IntList) :
      combo a xs b ys = a * xs + b * ys := by
 -  dsimp [combo]
--  induction xs generalizing ys with
+   induction xs generalizing ys with
 -  | nil => simp; rfl
--  | cons x xs ih =>
--    cases ys with
--    | nil => simp; rfl
--    | cons y ys => simp_all
-+  induction xs generalizing ys with
 +  | nil =>
 +    induction ys with
 +    | nil => rfl
@@ -21,8 +16,10 @@
 +      exact (congrArg (fun head => head :: combo a [] b ys)
 +        (congrArg (fun value => value + b * y) (Int.mul_zero a))).trans
 +        (congrArg (List.cons (0 + b * y)) ih)
-+  | cons x xs ih =>
-+    cases ys with
+   | cons x xs ih =>
+     cases ys with
+-    | nil => simp; rfl
+-    | cons y ys => simp_all
 +    | nil =>
 +      have tail := ih ([] : IntList)
 +      rw [combo, List.zipWithAll_nil, smul_nil, add_def, List.zipWithAll_nil] at tail

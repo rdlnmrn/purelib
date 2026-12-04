@@ -4,6 +4,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Tactic.Ring
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
 open Purelib
@@ -87,6 +88,23 @@ public theorem commonTarget_lt_right {left right : Fraction.Rational}
     left * right = right * left :=
       Fraction.Field.mul_comm _ _
     _ < right * (left + right) := scaled
+
+/-- Weakly increasing the first positive request increases its common target with a fixed positive request. -/
+public theorem commonTarget_mono_left {small large fixed : Fraction.Rational}
+    (smallPositive : 0 < small) (fixedPositive : 0 < fixed) (ordered : small ≤ large) :
+    commonTarget small fixed ≤ commonTarget large fixed := by
+  have largePositive := smallPositive.trans_le ordered
+  have fixedNonnegative := Arithmetic.le_of_lt_direct fixedPositive
+  have smallSum := Arithmetic.add_pos_of_pos_of_nonneg_direct smallPositive fixedNonnegative
+  have largeSum := Arithmetic.add_pos_of_pos_of_nonneg_direct largePositive fixedNonnegative
+  apply Fraction.Order.Field.div_le_div_of_cross smallSum largeSum
+  have terms := Arithmetic.mul_le_mul_of_nonneg_right_direct ordered
+    (Arithmetic.mul_nonneg_direct fixedNonnegative fixedNonnegative)
+  calc
+    (small * fixed) * (large + fixed) = small * large * fixed + small * (fixed * fixed) := by ring1
+    _ ≤ small * large * fixed + large * (fixed * fixed) :=
+      Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) terms
+    _ = (large * fixed) * (small + fixed) := by ring1
 
 end Purelib.Approximation.Rational.Request.Common
 

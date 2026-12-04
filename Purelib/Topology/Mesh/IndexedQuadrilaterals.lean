@@ -70,6 +70,17 @@ open Purelib.Topology.Mesh
 @[expose] def boundary (quad : IndexedQuadrilateral count) : List (Stokes.OrientedEdge count) :=
   [⟨quad.first, quad.second⟩, ⟨quad.second, quad.third⟩, ⟨quad.third, quad.fourth⟩, ⟨quad.fourth, quad.first⟩]
 
+/-- The original cyclic boundary retains exactly its four ordered side occurrences. -/
+theorem boundary_length (quad : IndexedQuadrilateral count) : quad.boundary.length = 4 := rfl
+
+/-- Read one bounded side from the same original cyclic boundary list.
+
+The original quadrilateral stays an input, and the bounded position reads
+its actual side occurrence rather than a separately reconstructed edge.
+-/
+@[expose] def boundaryEdge (quad : IndexedQuadrilateral count) (side : Fin 4) : Stokes.OrientedEdge count :=
+  quad.boundary[side.val]'(by rewrite [quad.boundary_length]; exact side.isLt)
+
 /-- The shared diagonal oriented from the third vertex to the first. -/
 @[expose] def diagonal (quad : IndexedQuadrilateral count) : Stokes.OrientedEdge count :=
   ⟨quad.third, quad.first⟩
@@ -99,6 +110,19 @@ theorem wedge_eq_boundary (quad : IndexedQuadrilateral count) (primitive : Fin c
   simp only [Stokes.triangleBoundaryArea, boundary, Stokes.edgeListArea]
   rw [Stokes.edgeArea_reverse (primitive quad.third) (primitive quad.first)]
   ring1
+
+/-- Retain a triangle as four cyclic sides with its original first vertex repeated at the collapsed side. -/
+@[expose] def ofTriangle {count : Nat} (triangle : Stokes.OrientedTriangle count) :
+    IndexedQuadrilateral count :=
+  ⟨triangle.first, triangle.second, triangle.third, triangle.first⟩
+
+/-- The first three original sides are the triangle boundary and the last side is its separately retained zero edge. -/
+theorem ofTriangle_boundary {count : Nat} (triangle : Stokes.OrientedTriangle count) :
+    (ofTriangle triangle).boundary = triangle.boundary ++ [⟨triangle.first, triangle.first⟩] := rfl
+
+/-- The fourth original occurrence has the repeated first vertex as both oriented endpoints. -/
+theorem ofTriangle_collapsed {count : Nat} (triangle : Stokes.OrientedTriangle count) :
+    (ofTriangle triangle).boundaryEdge 3 = ⟨triangle.first, triangle.first⟩ := rfl
 
 /-- Read one of the four SAME signed vertex occurrences in boundary order. -/
 def corner (quad : IndexedQuadrilateral count) : Fin 4 → Fin count :=
@@ -157,11 +181,6 @@ theorem boundarySources_positive (quad : IndexedQuadrilateral count) :
 theorem boundarySources_project (quad : IndexedQuadrilateral count) :
     boundarySources.map (fun source => source.project quad.faces) = quad.boundary := by
   rfl
-
-/-- Read one actual exterior side occurrence in the original cyclic order. -/
-def boundaryEdge (quad : IndexedQuadrilateral count) : Fin 4 → Stokes.OrientedEdge count :=
-  Fin.cases ⟨quad.first, quad.second⟩ (Fin.cases ⟨quad.second, quad.third⟩
-    (Fin.cases ⟨quad.third, quad.fourth⟩ (Fin.cases ⟨quad.fourth, quad.first⟩ Fin.elim0)))
 
 /-- Every selected exterior side is an actual original ordered boundary occurrence. -/
 theorem boundaryEdge_mem (quad : IndexedQuadrilateral count) :

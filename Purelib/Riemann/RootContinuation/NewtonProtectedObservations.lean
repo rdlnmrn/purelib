@@ -25,7 +25,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Topology.Polygon.Stokes

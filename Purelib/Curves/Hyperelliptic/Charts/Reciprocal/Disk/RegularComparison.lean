@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.Ring.Multiplication
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -38,7 +37,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ComparisonBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Data.Gaussian.Field
@@ -52,18 +50,20 @@ import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Rat.Fraction.Order
 
 public section
 
 open Purelib
-open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalPrimitiveGlue
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry
+open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
@@ -92,7 +92,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SheetAlignment (Regular
 open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
@@ -157,7 +156,7 @@ theorem source_coefficient_error (alignment : RegularAlignment sample) (source :
       edge.right.parameter) :
     Norm.Basic.normSq (source.coefficient.eval (parent.edge.point parameter) + (parent.edge.point
       parameter)⁻¹ ^ 2 *
-      (Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
+      (Dense.Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) ≤
         quarterRadius
           (Data.regularCoefficientScale comparison) index
           := by
@@ -178,17 +177,17 @@ theorem source_coefficient_error (alignment : RegularAlignment sample) (source :
         (Arithmetic.mul_nonneg_direct (by decide)
           (add_nonneg cell.model.bound_nonnegative (by decide +kernel))) comparison.disk.inverseUpper_positive.le))
   have paid := Arithmetic.mul_le_mul_of_nonneg_right_direct multiplier
-    (Geometric.Basic.quarterRadius_nonneg derivativeNonnegative index)
+    (quarterRadius_nonneg derivativeNonnegative index)
   rw [Fraction.Field.one_mul] at paid
   have tail := weighted.trans paid
   rw [← Norm.Basic.normSq_mul] at tail
   have identity : source.coefficient.eval (parent.edge.point parameter) + (parent.edge.point parameter)⁻¹ ^ 2 *
-      (Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹ =
+      (Dense.Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹ =
       (source.coefficient.eval (parent.edge.point parameter) + (parent.edge.point parameter)⁻¹ ^ 2 *
-        (Derivative.derivative sample.pullback.value).eval (parent.edge.point parameter)⁻¹) -
+        (Dense.Derivative.derivative sample.pullback.value).eval (parent.edge.point parameter)⁻¹) -
       (parent.edge.point parameter)⁻¹ ^ 2 *
-        ((Derivative.derivative sample.pullback.value).eval (parent.edge.point parameter)⁻¹ -
-          (Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) := by ring1
+        ((Dense.Derivative.derivative sample.pullback.value).eval (parent.edge.point parameter)⁻¹ -
+          (Dense.Derivative.derivative alignment.primitive).eval (parent.edge.point parameter)⁻¹) := by ring1
   rw [identity]
   exact (Norm.Bounds.normSq_sub_le_two _ _).trans
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct
@@ -241,7 +240,7 @@ theorem comparison_error (alignment : RegularAlignment sample) (source :
             (Data.regularCoefficientScale comparison)
             index := by
     have signed (first second : Gaussian) : first - (-second) = first + second := by ring1
-    rw [GCD.derivative, Derivative.eval_derivative_neg, Algebra.Ring.Multiplication.mul_neg, signed]
+    rw [GCD.derivative, Dense.Derivative.eval_derivative_neg, Algebra.Ring.Multiplication.mul_neg, signed]
     exact source_coefficient_error
       alignment source parameter inside
   have estimate := Comparison.increment_difference_le data.boundary interval within

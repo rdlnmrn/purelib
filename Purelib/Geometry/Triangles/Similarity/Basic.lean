@@ -1,9 +1,8 @@
 module
 
 import Purelib.Algebra.Field.Ratio
-public import Purelib.Geometry.Triangles.Congruence.Basic
+public import Purelib.Geometry.Triangles.Congruence
 public import Purelib.Geometry.Triangles.NonNull.Spread
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 
 import Purelib.Geometry.Triangles.NonNull.Basic
@@ -15,8 +14,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 
 open Purelib.Algebra.Field (ExplicitField)
 

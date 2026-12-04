@@ -1,13 +1,10 @@
 module
 import Purelib.Data.GaussianInt.Pair.Basic
-import Purelib.Data.GaussianInt.Conjugate
-import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Divisibility.Half
 import Purelib.Data.GaussianInt.Norm.Basic
 public import Purelib.Data.GaussianInt.Pair.LinearCombination
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data

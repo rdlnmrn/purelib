@@ -6,9 +6,7 @@ import Purelib.NumberTheory.Approximation.Best.Error
 public import Purelib.NumberTheory.Approximation.Best.Search
 
 import Purelib.Data.List.Membership
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Order.Basic
 
 section
@@ -167,7 +165,7 @@ theorem mem_retainConsecutiveSuccessors_iff
       · intro impossible; nomatch impossible.1
   | cons head remaining inductionHypothesis =>
       by_cases headPasses : PassesConsecutiveTest source lower head
-      · rw [retainConsecutiveSuccessors, if_pos headPasses]
+      · rw [retainConsecutiveSuccessors, ite_eq_left headPasses]
         constructor
         · intro member
           rcases List.Membership.mem_cons.mp member with equal | tail
@@ -179,7 +177,7 @@ theorem mem_retainConsecutiveSuccessors_iff
           rcases List.Membership.mem_cons.mp member.1 with equal | tailMember
           · exact List.Membership.mem_cons.mpr (Or.inl equal)
           · exact List.Mem.tail _ (inductionHypothesis.mpr ⟨tailMember, member.2⟩)
-      · rw [retainConsecutiveSuccessors, if_neg headPasses]
+      · rw [retainConsecutiveSuccessors, ite_eq_right headPasses]
         constructor
         · intro member
           have selected := inductionHypothesis.mp member
@@ -222,9 +220,9 @@ theorem retainConsecutiveSuccessors_length_le
   | cons candidate remaining inductionHypothesis =>
       rw [retainConsecutiveSuccessors]
       by_cases passes : PassesConsecutiveTest source lower candidate
-      · rw [if_pos passes, List.length_cons, List.length_cons]
+      · rw [ite_eq_left passes, List.length_cons, List.length_cons]
         exact Nat.succ_le_succ inductionHypothesis
-      · rw [if_neg passes, List.length_cons]
+      · rw [ite_eq_right passes, List.length_cons]
         exact inductionHypothesis.trans (Nat.le_succ _)
 
 /-- The consecutive successor list inherits the explicit all-best candidate

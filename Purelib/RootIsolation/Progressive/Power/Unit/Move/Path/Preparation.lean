@@ -114,8 +114,18 @@ theorem fromAssignment_finalIndex {source target : Canonical}
   unfold fromAssignment
   simp only [ChamberPath.finalIndex_cons, ChamberPath.finalIndex_nil,
     Overlap.unitMoveOverlap, Frame.Overlap.Preparation.fromFrame, Purelib.Data.Fin.Bijection.cast_forward]
-  apply Fin.ext
-  exact congrArg Fin.val (Rebase.Overlap.Preparation.overlapFromAssignment_forward assignment)
+  let rebaseCount := Frame.Overlap.isolationRobustCountEq (nonzero_of_normSq_eq_one targetUnit)
+    targetUnit degree degreeTwo
+  let moveCount := Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeTwo
+  let rebased := (Rebase.Overlap.Preparation.overlapFromAssignment assignment).matching.forward
+    (Fin.cast moveCount index)
+  have selected : rebased = assignment.selected :=
+    Rebase.Overlap.Preparation.overlapFromAssignment_forward assignment
+  change (Data.Fin.Bijection.cast rebaseCount).forward
+      ((Rebase.Overlap.Preparation.overlapFromAssignment assignment).matching.forward
+        ((Data.Fin.Bijection.cast moveCount).forward index)) = Fin.cast rebaseCount assignment.selected
+  rewrite [Data.Fin.Bijection.cast_forward moveCount index]
+  exact (Data.Fin.Bijection.cast_forward rebaseCount rebased).trans (congrArg (Fin.cast rebaseCount) selected)
 
 /-- Pointwise matching preserves the original final occurrence without a whole-path equality. -/
 theorem fromAssignment_finalIndex_eq {source target : Canonical}

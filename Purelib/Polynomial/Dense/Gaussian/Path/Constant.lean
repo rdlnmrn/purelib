@@ -6,7 +6,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -16,7 +15,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Choice-free global winding on a finite constructive square

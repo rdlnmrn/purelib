@@ -3,7 +3,6 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Local.Basic

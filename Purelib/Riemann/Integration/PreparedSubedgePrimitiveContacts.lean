@@ -1,6 +1,6 @@
 module
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -25,13 +25,13 @@ import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 @[expose] public section
 
 /-!
@@ -146,7 +146,7 @@ theorem increment_le (overlap : PrimitiveOverlap parentPatch childPatch parentCo
     (index : Nat) (parentLater : index ≤ parentIndex) (childLater : index ≤ childIndex) :
     normSq (first.primitive.value.eval (child.edge.point 1) - first.primitive.value.eval (child.edge.point 0) +
       (second.primitive.value.eval (child.edge.point 0) - second.primitive.value.eval (child.edge.point 1))) ≤
-      Geometric.Basic.quarterRadius overlap.budget.scale index := by
+      quarterRadius overlap.budget.scale index := by
   let edge := Differentials.SubedgeOverlap.polynomialTransition relation parentPatch childPatch parentCount childCount
     parentIndex childIndex
     overlap.leftStart overlap.leftFinish overlap.rightFinish

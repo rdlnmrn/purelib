@@ -17,7 +17,6 @@ import Purelib.Polynomial.Winding.Box.Constant
 import Purelib.Polynomial.Winding.Box.Product
 import Purelib.Polynomial.Dense.Gaussian.Power
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Fin.Two
 import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Data.Gaussian.Field

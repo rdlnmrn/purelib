@@ -14,12 +14,10 @@ import Purelib.RootIsolation.Curve.Chart.Analysis
 import Purelib.RootIsolation.Curve.Event.Analysis
 public import Purelib.RootIsolation.Curve.Event.Profile.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
-import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RationalFunctions.Curve.Box.Conditions
 import Purelib.RootIsolation.Curve.Event.Partition.Squarefree.Basic
 import Purelib.RootIsolation.Curve.Event.Partition.Subdivision
@@ -118,7 +116,7 @@ theorem profileEventLeaf?_eq_some
     {analysis : SourcePersistentConditionProfilesProfileAnalysisAlias factorAnalysis}
     (leaf : ProfileEventLeaf analysis) :
     profileEventLeaf? analysis leaf.cell leaf.member = some leaf := by
-  simp only [-eq_self, -iff_self, profileEventLeaf?, dif_pos leaf.countNonzero]
+  simp only [-eq_self, -iff_self, profileEventLeaf?, dite_eq_left leaf.countNonzero]
   rfl
 
 /-- Every retained nonzero-count profile leaf occurs in the computed leaf list. -/
@@ -207,16 +205,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Complete condition-profile event families for one CCL boundary
-
-This module lifts the exact box-condition profiles through the already
-complete finite boundary-event family.  It also transports the existing
-pointwise locator in the safe direction: a supplied displayed rational
-polynomial root is assigned to a computed profile event.  No nonzero Sturm
-count is converted into a root-existence statement.
--/
 
 namespace Purelib.RootIsolation.Curve.Event.Profile.Family
 /-- The original profile-analysis and event-leaf pair used by persistent boundary events. -/

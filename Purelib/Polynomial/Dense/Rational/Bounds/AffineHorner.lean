@@ -2,7 +2,6 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Basic

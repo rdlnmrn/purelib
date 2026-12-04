@@ -1,7 +1,7 @@
 module
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -32,7 +32,6 @@ import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -66,7 +65,7 @@ open Purelib.Integration.Path.IncrementArea (traceArea)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus} {target :
@@ -163,7 +162,6 @@ private theorem trace_difference_eq {parents : List (CenteredEdge curve source)}
       rfl
 
 section
-open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Integration.Path
@@ -176,7 +174,7 @@ private theorem areaErrors_bounded {parents : List (CenteredEdge curve source)}
     (requests : RequestedParents count target parents) {slope : BoundaryRibbon.Coordinate} (nonnegative : 0 ≤ slope)
     (bounded : PrimitiveSlopeBound slope requests) {minimum scheduled : Nat}
     (depths : PreparedDepthBounds minimum scheduled requests) :
-    ∀ error ∈ areaErrors scheduled requests, normSq error ≤ Geometric.Basic.quarterRadius (4 * slope ^ 2) minimum := by
+    ∀ error ∈ areaErrors scheduled requests, normSq error ≤ quarterRadius (4 * slope ^ 2) minimum := by
   induction requests with
   | nil => intro error member; cases member
   | @cons parent _ request tail ih =>
@@ -213,17 +211,17 @@ theorem preparedPrimitivePath_refinement_bound {parents : List (CenteredEdge cur
     (depths : PreparedDepthBounds minimum scheduled requests) (start : BoundaryRibbon.Gaussian) :
     normSq (IncrementArea.traceArea start (dyadicPrimitivePath scheduled requests) - IncrementArea.traceArea start
       (preparedPrimitivePath requests)) ≤
-      (parents.length : BoundaryRibbon.Coordinate) ^ 2 * Geometric.Basic.quarterRadius (4 * slope ^ 2) minimum := by
+      (parents.length : BoundaryRibbon.Coordinate) ^ 2 * quarterRadius (4 * slope ^ 2) minimum := by
   rw [trace_difference_eq]
   have bound := Norm.Sum.Bounds.normSq_sum_le (areaErrors scheduled requests)
-    (Geometric.Basic.quarterRadius (4 * slope ^ 2) minimum) (by
+    (quarterRadius (4 * slope ^ 2) minimum) (by
       intro value member
       have scalar := areaErrors_bounded requests nonnegative bounded depths value member
       simpa only [Norm.Basic.normSq_eq_canonical] using scalar)
   rw [areaErrors_length] at bound
   have scalar : Data.Gaussian.Norm.Basic.normSq (Data.Gaussian.Norm.Sum.Basic.gaussianSum (areaErrors scheduled
     requests)) ≤
-      (parents.length : Fraction.Rational) ^ 2 * Geometric.Basic.quarterRadius (4 * slope ^ 2) minimum :=
+      (parents.length : Fraction.Rational) ^ 2 * quarterRadius (4 * slope ^ 2) minimum :=
     bound.trans_eq (by ring1)
   simpa only [Norm.Basic.normSq_eq_canonical] using scalar
 
@@ -253,7 +251,7 @@ theorem refinement_trace_resampling_bound {parents children : List (CenteredEdge
     normSq (IncrementArea.traceArea start (preparedPrimitivePath requests) -
       IncrementArea.traceArea start (PathArea.increments (Basic.PathModel.mk (children.map CenteredEdge.model)))) ≤
       2 * (64 * error * (sampleBound + error) + 8 * normSq start * error +
-        (parents.length : BoundaryRibbon.Coordinate) ^ 2 * Geometric.Basic.quarterRadius (4 * slope ^ 2) minimum) := by
+        (parents.length : BoundaryRibbon.Coordinate) ^ 2 * quarterRadius (4 * slope ^ 2) minimum) := by
   have model := refinement_trace_bound requests refinement start distanceNonnegative sampleNonnegative movements samples
   rw [refinementAreaPairs_dyadic requests refinement paths] at model
   have resampling := preparedPrimitivePath_refinement_bound requests slopeNonnegative bounded depths start

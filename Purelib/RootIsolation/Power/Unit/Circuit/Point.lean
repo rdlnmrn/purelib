@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
 import Purelib.RootIsolation.Power.Unit.Clearance
 import Mathlib.Algebra.Ring.Defs

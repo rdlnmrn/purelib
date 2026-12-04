@@ -30,9 +30,7 @@ import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 public import Purelib.Data.Gaussian.Dyadic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Data.Nat.Basic
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder
@@ -295,7 +293,7 @@ Each of the three calls may compute a different finite range exponent. -/
         (Name.named
           (Named.exact y)))
       (Name.named
-        (Named.exact (x + y))) := by
+        (Named.exact (x + y))) :=
   let xInput := Named.exact x
   let yInput := Named.exact y
   let sumInput := Named.exact (x + y)
@@ -305,31 +303,29 @@ Each of the three calls may compute a different finite range exponent. -/
   let xUnit := automaticExactDyadicScale_unit x
   let yUnit := automaticExactDyadicScale_unit y
   let sumUnit := automaticExactDyadicScale_unit (x + y)
-  let xAutomatic := Coherent.exp xInput
-  let yAutomatic := Coherent.exp yInput
-  let xDyadic := exactDyadicExpCoherent xExponent x xUnit
-  let yDyadic := exactDyadicExpCoherent yExponent y yUnit
-  have factorsToDyadic :
-      NamedEquivalent
-        (Named.mul
-          xAutomatic.name yAutomatic.name)
-        (Named.mul
-          xDyadic.name yDyadic.name) :=
-    Congruence.coherentMul_respects xAutomatic xDyadic yAutomatic yDyadic
-      (automaticExactExp_toDyadic x)
-      (automaticExactExp_toDyadic y)
-  have dyadicLaw :
-      NamedEquivalent
-        (Named.mul
-          xDyadic.name yDyadic.name)
-        (exactDyadicExpCoherent sumExponent (x + y) sumUnit).name :=
-    exactDyadicExp_add_independent xExponent yExponent sumExponent x y
-      xUnit yUnit sumUnit
-  exact NamedEquivalent.trans
-    factorsToDyadic
-    (NamedEquivalent.trans dyadicLaw
-      (NamedEquivalent.symm
-        (automaticExactExp_toDyadic (x + y))))
+  compare (Name.named xInput) (Name.named yInput) (Name.named sumInput)
+    (Coherent.expNamedCoherent xInput) (Coherent.expNamedCoherent yInput)
+    (exactDyadicExpCoherent xExponent x xUnit)
+    (exactDyadicExpCoherent yExponent y yUnit)
+    (exactDyadicExpCoherent sumExponent (x + y) sumUnit).name
+    (automaticExactExp_toDyadic x) (automaticExactExp_toDyadic y)
+    (exactDyadicExp_add_independent xExponent yExponent sumExponent x y xUnit yUnit sumUnit)
+    (automaticExactExp_toDyadic (x + y))
+where
+  /-- Compose the factor comparisons, the dyadic addition law and the reversed sum comparison. -/
+  compare (first second sum : Named)
+      (firstCoherent : Process.Coherence.Basic.Coherent first.process)
+      (secondCoherent : Process.Coherence.Basic.Coherent second.process)
+      (firstDyadic secondDyadic : CoherentNamed) (sumDyadic : Named)
+      (firstComparison : NamedEquivalent first firstDyadic.name)
+      (secondComparison : NamedEquivalent second secondDyadic.name)
+      (dyadicLaw : NamedEquivalent (Named.mul firstDyadic.name secondDyadic.name) sumDyadic)
+      (sumComparison : NamedEquivalent sum sumDyadic) :
+      NamedEquivalent (Named.mul first second) sum :=
+    NamedEquivalent.trans
+      (Congruence.coherentMul_respects ⟨first, firstCoherent⟩ firstDyadic
+        ⟨second, secondCoherent⟩ secondDyadic firstComparison secondComparison)
+      (NamedEquivalent.trans dyadicLaw (NamedEquivalent.symm sumComparison))
 
 /-- The automatic range exponent of the exact zero name is zero. -/
 theorem rangeExponent_exact_zero :

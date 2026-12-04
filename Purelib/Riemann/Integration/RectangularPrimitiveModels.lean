@@ -14,7 +14,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Power
 
 import Purelib.Polynomial.Dense.Gaussian.GCD

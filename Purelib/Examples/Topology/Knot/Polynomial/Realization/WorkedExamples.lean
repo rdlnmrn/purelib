@@ -8,11 +8,9 @@ import Purelib.Topology.Knot.Braid.Polynomial.Exact.Word
 
 public import Purelib.Examples.Topology.Knot.Torus.WorkedExamples
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Topology.Knot.Braid.Basic
-import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Topology.Knot.Torus.Basic
 
 open Purelib.Polynomial
@@ -23,16 +21,11 @@ section
 @[expose] public section
 
 /-!
-# Worked finite torus-knot and torus-link examples
+# Worked exact split-polynomial braid realization examples
 
-Each non-trivial knot below carries the same finite outputs expected from the
-standard torus-knot formulas: one component, crossing count and writhe of the
-displayed positive braid, genus `(p-1)(q-1)/2`, and the complete normalized
-Alexander polynomial.  Every polynomial also carries the exact finite
-quotient identity from `TorusInvariants.AlexanderCertificate`.
-
-The final link examples check the non-coprime component theorem, and the
-one-strand example is a trivial normalization sanity check.
+Constructs concrete split-polynomial realizations of torus braids and elementary
+Artin/far-commutation homotopy cells using `Braid.Polynomial.Exact`, verifying exact
+branch-point preservation and polynomial homotopy identities on worked examples.
 -/
 
 namespace Purelib.Examples.Topology.Knot.Polynomial.Realization.WorkedExamples

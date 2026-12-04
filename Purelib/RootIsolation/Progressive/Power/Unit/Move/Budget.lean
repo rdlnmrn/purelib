@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Power.Unit.Clearance
 public import Purelib.RootIsolation.Power.Unit.Move.Budget
 public import Purelib.RootIsolation.Progressive.Power.Unit.Owner

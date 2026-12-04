@@ -40,14 +40,14 @@ theorem square_lower_of_crossesZero (bound : Interval)
     (crosses : bound.lower ≤ 0 ∧ 0 ≤ bound.upper) :
     bound.square.lower = 0 := by
   unfold square
-  rw [if_pos crosses]
+  rw [ite_eq_left crosses]
 
 /-- For an interval excluding zero, the squared-interval lower endpoint is the smaller endpoint square. -/
 theorem square_lower_of_not_crossesZero (bound : Interval)
     (notCrosses : ¬(bound.lower ≤ 0 ∧ 0 ≤ bound.upper)) :
     bound.square.lower = min (bound.lower ^ 2) (bound.upper ^ 2) := by
   unfold square
-  rw [if_neg notCrosses]
+  rw [ite_eq_right notCrosses]
 
 /-- The squared-interval upper endpoint is always the larger original endpoint square. -/
 @[simp] theorem square_upper (bound : Interval) :

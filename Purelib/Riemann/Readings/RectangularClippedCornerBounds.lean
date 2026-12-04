@@ -8,7 +8,6 @@ import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Periods.BilinearGridBoundary
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Topology.Grid.Signs

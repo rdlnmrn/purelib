@@ -6,7 +6,6 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 public import Purelib.Integration.Path.JoinedTrace
@@ -14,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Mathlib.Algebra.Order.Group.Unbundled.Basic
 import Purelib.Tactic.Ring
 
 public section

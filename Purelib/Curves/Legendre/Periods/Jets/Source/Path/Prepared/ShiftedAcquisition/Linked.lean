@@ -5,6 +5,7 @@ public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Paren
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Linked actual shifted acquisitions at retained original endpoints
 
 The two original parameter Steps, actual shifted acquisition, materialized
@@ -19,7 +20,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent.ShiftedAcquisition
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic (Canonical)

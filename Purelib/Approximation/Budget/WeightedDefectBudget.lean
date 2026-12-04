@@ -8,7 +8,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
@@ -17,7 +16,6 @@ import Purelib.CCL.Calculus.WeightedAggregateBudget
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -48,7 +46,7 @@ open Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 open Purelib.Topology.Surface.Cut.PrimitiveJumps.ProjectedEdgePair
 
-@[expose] public section
+public section
 
 /-!
 # Paying the complete weighted cut-pair defect sum

@@ -44,6 +44,22 @@ namespace Data
 variable {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial} {origin direction : Canonical} {interval :
   Interval.Bounds}
 
+/-- Attach a retained cover to the same affine polynomial data and combine the original floor proposals.
+
+The cover is indexed by the actual component tables and interval. The
+parameter polynomial, enclosures, endpoint sample and slope are reused.
+-/
+@[expose] public def withClearance (data : Data polynomial origin direction interval)
+    (clearance : Clearance.Pair.Cover.Retained data.realPolynomial data.imagPolynomial interval) :
+    Data polynomial origin direction interval :=
+  { data with
+    clearance := some clearance
+    lowerBound := max (max (Norm.Basic.normSq data.sample / 2 -
+      data.slopeBound * Interval.Radius.sampleRadiusSq
+        interval interval.lower) data.enclosures.normFloor)
+        clearance.result.normFloor
+    lowerBound_eq := rfl }
+
 /-- Demand-driven separation on the unchanged path.  Accepted data and a
 previously retained attempt are reused verbatim.  Exact endpoint zeros skip
 subdivision; the caller can report its separately checked obstruction.
@@ -62,13 +78,7 @@ prepares clearance from the cached enclosures and sample certificate. -/
         else
           let clearance := Clearance.Pair.Cover.Retained.fromEnclosures
             data.enclosures (some data.sampleCertificate)
-          { data with
-            clearance := some clearance
-            lowerBound := max (max (Norm.Basic.normSq data.sample / 2 -
-              data.slopeBound * Interval.Radius.sampleRadiusSq
-                interval interval.lower) data.enclosures.normFloor)
-                clearance.result.normFloor
-            lowerBound_eq := rfl }
+          data.withClearance clearance
 
 /-- Sharpening leaves an already positive path bound unchanged.
 
@@ -76,7 +86,7 @@ The first retained branch checks the supplied positive lower bound and returns t
 public theorem sharpen_of_positive (data : Data polynomial origin direction interval)
   (positive : 0 < data.lowerBound) :
     data.sharpen = data := by
-  rw [sharpen, if_pos positive]
+  rw [sharpen, ite_eq_left positive]
 
 /-- Sharpening cannot decrease the retained squared-norm lower bound.
 

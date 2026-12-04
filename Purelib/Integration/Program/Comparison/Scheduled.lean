@@ -5,7 +5,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Approximation.Schedule.Common
 import Purelib.Data.Gaussian.Norm.Basic
@@ -25,9 +25,9 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
-open Purelib.Integration.Program.Gaussian.Basic
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone quarterRadius_weighted_sum)
+open Purelib.Integration.Program.Gaussian.Basic
 
 section
 @[expose] public section
@@ -65,7 +65,7 @@ def scheduledProgram_output_equivalent
       Norm.Basic.normSq
           (((left.model (schedule.targetIndex request)).integralSample) -
             ((right.model (schedule.comparisonIndex request)).integralSample)) ≤
-        Geometric.Basic.quarterRadius bridgeScale request) :
+        quarterRadius bridgeScale request) :
     Equivalence.NamedEquivalent left.output.name right.output.name := by
   let totalScale : Fraction.Rational :=
     2 * (left.errorScale + 2 * (bridgeScale + right.errorScale))
@@ -88,7 +88,7 @@ def scheduledProgram_output_equivalent
       (Nat.Order.le_max_right leftStart rightStart).trans
         (Geometric.Search.firstQuarterBelow_ge totalScale
           (max leftStart rightStart) target)
-    have totalSmall : Geometric.Basic.quarterRadius totalScale common <
+    have totalSmall : quarterRadius totalScale common <
         target :=
       Geometric.Search.firstQuarterBelow_accurate totalScale
         totalScale_nonnegative (max leftStart rightStart) target positive
@@ -104,7 +104,7 @@ def scheduledProgram_output_equivalent
           have leftClose : Norm.Basic.normSq
               ((left.model leftLater).integralSample -
                 (left.model leftEarlier).integralSample) ≤
-              Geometric.Basic.quarterRadius left.errorScale common :=
+              quarterRadius left.errorScale common :=
             by
               have scalar := left.later_close leftOrder
               rw [← Norm.Basic.normSq_eq_canonical] at scalar
@@ -117,7 +117,7 @@ def scheduledProgram_output_equivalent
           have rightClose : Norm.Basic.normSq
               ((right.model rightEarlier).integralSample -
                 (right.model rightLater).integralSample) ≤
-              Geometric.Basic.quarterRadius right.errorScale common := by
+              quarterRadius right.errorScale common := by
             rw [Norm.Bounds.normSq_sub_symm]
             exact rightForward.trans
               (quarterRadius_antitone right.errorScale_nonneg
@@ -130,9 +130,9 @@ def scheduledProgram_output_equivalent
             (left.model leftEarlier).integralSample
             (right.model rightEarlier).integralSample
             (right.model rightLater).integralSample
-            (Geometric.Basic.quarterRadius left.errorScale common)
-            (Geometric.Basic.quarterRadius bridgeScale common)
-            (Geometric.Basic.quarterRadius right.errorScale common)
+            (quarterRadius left.errorScale common)
+            (quarterRadius bridgeScale common)
+            (quarterRadius right.errorScale common)
             leftClose middleClose rightClose).trans_lt
           rw [quarterRadius_weighted_sum]
           exact totalSmall }
@@ -160,7 +160,7 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 @[expose] def TailObservation (left right : CoherentNamed) (leftStart rightStart : Nat)
     (scale : Rational) (request : Nat) :=
   Equivalence.Comparison (Name.Sampling.approximation left.name) (Name.Sampling.approximation right.name)
-    leftStart rightStart (Basic.quarterRadius scale request)
+    leftStart rightStart (quarterRadius scale request)
 
 set_option genInjectivity false in
 /-- One cached finite comparison and the floors from which it was computed. -/
@@ -183,7 +183,7 @@ private def select (left right : CoherentNamed) (equivalent : Equivalence.NamedE
     (scale : Rational) (positive : 0 < scale) (request leftStart rightStart : Nat)
     (leftFloor : request ≤ leftStart) (rightFloor : request ≤ rightStart) : Selection left right scale request :=
   ⟨leftStart, rightStart, leftFloor, rightFloor,
-    equivalent.compare leftStart rightStart (Basic.quarterRadius scale request) (Basic.quarterRadius_pos positive _)⟩
+    equivalent.compare leftStart rightStart (quarterRadius scale request) (quarterRadius_pos positive _)⟩
 
 /-- Construct a requested finite comparison after the retained previous comparison's indices.
 
@@ -282,7 +282,7 @@ theorem ScheduledComparison.samples_close_later {left right : CoherentNamed} {sc
     Purelib.Data.Gaussian.Norm.Basic.normSq
       (((RefinementProgram.ofCoherentNamed left).model leftIndex).integralSample -
         ((RefinementProgram.ofCoherentNamed right).model rightIndex).integralSample) ≤
-      Basic.quarterRadius scale request := by
+      quarterRadius scale request := by
   rw [RefinementProgram.ofCoherentNamed_integralSample, RefinementProgram.ofCoherentNamed_integralSample]
   rw [prepared.target_eq request] at leftLater
   rw [prepared.comparison_eq request] at rightLater
@@ -294,7 +294,7 @@ theorem ScheduledComparison.samples_close {left right : CoherentNamed} {scale : 
     Purelib.Data.Gaussian.Norm.Basic.normSq
       (((RefinementProgram.ofCoherentNamed left).model (prepared.schedule.targetIndex request)).integralSample -
         ((RefinementProgram.ofCoherentNamed right).model (prepared.schedule.comparisonIndex request)).integralSample) ≤
-      Basic.quarterRadius scale request :=
+      quarterRadius scale request :=
   prepared.samples_close_later request _ _ (Nat.le_refl _) (Nat.le_refl _)
 
 namespace ScheduledComparison
@@ -471,20 +471,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Synchronized finite Legendre period jets
-
-The ordinary period layer certifies differentials of the form `x^k dx/y`.
-Parameter differentiation of the Legendre family also needs the odd powers
-`y^3` and `y^5`.  This module adds only that narrow algebraic-integrand
-interface.  A finite observation evaluates an explicit polynomial numerator,
-uses the already certified sheet value, and builds the odd reciprocal power
-from repeated constructive multiplication of `1/y`.
-
-Value, first-derivative, and second-derivative programs are then locked to the
-same displayed lifted cycle and exposed through one finite request table.
--/
-
 namespace Purelib.Integration.Program.Comparison.Scheduled
 
 open Purelib in
@@ -507,7 +493,7 @@ def namedEquivalent_of_scheduled_samples
               (schedule.targetIndex request)).integralSample -
             ((RefinementProgram.ofCoherentNamed right).model
               (schedule.comparisonIndex request)).integralSample) <=
-        Geometric.Basic.quarterRadius bridgeScale request) :
+        quarterRadius bridgeScale request) :
     Equivalence.NamedEquivalent left.name right.name := by
   have leftCarrier : Equivalence.NamedEquivalent left.name
       (RefinementProgram.ofCoherentNamed left).output.name :=

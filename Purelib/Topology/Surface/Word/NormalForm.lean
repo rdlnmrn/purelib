@@ -17,7 +17,6 @@ import Purelib.LinearAlgebra.Alternating.UnitPivot
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 
@@ -82,8 +81,8 @@ theorem after_pivot_absent (cut : Surgery.InterlacedWord count)
   rw [cut.occurrences_after]
   dsimp only at bounded
   rcases pivot with first | last
-  · rw [if_pos first] at bounded; omega
-  · rw [if_pos last] at bounded; omega
+  · rw [ite_eq_left first] at bounded; omega
+  · rw [ite_eq_left last] at bounded; omega
 
 /-- Both orientations of each selected handle generator occur before surgery. -/
 theorem pivot_present (cut : Surgery.InterlacedWord count) (index : Fin count)
@@ -92,8 +91,8 @@ theorem pivot_present (cut : Surgery.InterlacedWord count) (index : Fin count)
   rw [cut.occurrences_before]
   dsimp only
   rcases pivot with first | last
-  · rw [if_pos first]; omega
-  · rw [if_pos last]; omega
+  · rw [ite_eq_left first]; omega
+  · rw [ite_eq_left last]; omega
 
 /-- Recover the shorter word's signature from the already computed matrix step. The canonical word calculation occurs
 only in the proof specification; executable code subtracts the single handle from the cached reduced matrix. -/
@@ -138,7 +137,7 @@ theorem single_handle_clear (first last row column : Fin count)
     rw [LinearAlgebra.Matrix.matrixOfFn_apply]
     change (if index = first ∧ other = last then (1 : Int) else 0) -
       (if index = last ∧ other = first then (1 : Int) else 0) + 0 = 0
-    rw [if_neg (fun equal => notFirst equal.1), if_neg (fun equal => notLast equal.1)]
+    rw [ite_eq_right (fun equal => notFirst equal.1), ite_eq_right (fun equal => notLast equal.1)]
     rfl
   have columnZero (index : Fin count) (notFirst : index ≠ first) (notLast : index ≠ last) (other : Fin count) :
       LinearAlgebra.Matrix.matrixOfFn (Handle.Basic.handleEntry [(first, last)]) other index =
@@ -146,7 +145,7 @@ theorem single_handle_clear (first last row column : Fin count)
     rw [LinearAlgebra.Matrix.matrixOfFn_apply]
     change (if other = first ∧ index = last then (1 : Int) else 0) -
       (if other = last ∧ index = first then (1 : Int) else 0) + 0 = 0
-    rw [if_neg (fun equal => notLast equal.2), if_neg (fun equal => notFirst equal.2)]
+    rw [ite_eq_right (fun equal => notLast equal.2), ite_eq_right (fun equal => notFirst equal.2)]
     rfl
   exact ⟨rowZero row rowFirst rowLast, rowZero column columnFirst columnLast,
     columnZero row rowFirst rowLast, columnZero column columnFirst columnLast⟩

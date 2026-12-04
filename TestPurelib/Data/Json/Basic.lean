@@ -1,12 +1,10 @@
 module
 
 import Purelib.Data.Json.Basic
-import Purelib.Data.String.Basic
 import Init.System.IO
 import Init.System.IOError
 
 open Purelib.Data
-open scoped Purelib.Data.String
 
 namespace TestPurelib.Data.Json.Basic
 

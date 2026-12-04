@@ -25,7 +25,6 @@ public import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
 import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
@@ -48,6 +47,7 @@ import Purelib.Riemann.Paths.PreparedPrimitivePaths
 public import Purelib.Data.List.DependentProduct
 import Purelib.Data.Fin.Fold.Max
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -207,7 +207,7 @@ theorem increment_mismatch_le (localRequest : LocalRequest parent count target)
       localRequest.request.model.primitive.value.eval (parent.edge.segment.pointAt parent.edge.left.parameter) +
       (model.primitive.value.eval (parent.edge.segment.pointAt parent.edge.left.parameter) -
         model.primitive.value.eval (parent.edge.point 1))) ≤
-      Approximation.Rational.Geometric.Basic.quarterRadius geometry.budget.scale index := by
+      quarterRadius geometry.budget.scale index := by
   let localPoint := Point.acquire localRequest.neighborhood
     (parent.edge.segment.pointAt parent.edge.left.parameter) geometry.leftStart
   let aligned := Point.castPatch localRequest.neighborhood_eq.symm localPoint
@@ -250,7 +250,7 @@ theorem refine_of_ge (localRequest : LocalRequest parent count target) (positive
     (proper : parent.edge.left.parameter < parent.edge.request.endpoint.parameter) (minimum : Nat)
     (adequate : minimum ≤ localRequest.request.index) : localRequest.refine positive proper minimum = localRequest := by
   unfold refine
-  rewrite [dif_pos adequate]
+  rewrite [dite_eq_left adequate]
   rfl
 
 /-- An insufficient local request retains all original outer caches around the exact original inner refinement. -/
@@ -262,7 +262,7 @@ theorem refine_of_lt (localRequest : LocalRequest parent count target) (positive
         request := localRequest.request.refine (Fraction.Order.Field.div_pos_direct positive (by decide)) proper
           minimum } := by
   unfold refine
-  rewrite [dif_neg (Nat.not_le_of_lt insufficient)]
+  rewrite [dite_eq_right (Nat.not_le_of_lt insufficient)]
   rfl
 
 /-- A zero floor returns the literal whole original local request. -/
@@ -279,7 +279,7 @@ theorem refine_index_ge (localRequest : LocalRequest parent count target) (posit
   · rewrite [localRequest.refine_of_ge positive proper minimum adequate]
     exact adequate
   · unfold refine
-    rewrite [dif_neg adequate]
+    rewrite [dite_eq_right adequate]
     exact localRequest.request.refine_index_ge (Fraction.Order.Field.div_pos_direct positive (by decide)) proper minimum
 
 /-- The selected finite pair request is attained by the actual refined local model and any later common model.
@@ -348,7 +348,7 @@ theorem retarget_self (localRequest : LocalRequest parent count target) (positiv
     (proper : parent.edge.left.parameter < parent.edge.request.endpoint.parameter) (minimum : Nat := 0) :
     localRequest.retarget target positive proper minimum = localRequest.refine positive proper minimum := by
   unfold retarget
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- The unchanged local target and zero floor preserve the same whole original local request. -/
@@ -366,7 +366,7 @@ theorem retarget_index_ge (localRequest : LocalRequest parent count target) (nex
     rewrite [localRequest.retarget_self positive proper minimum]
     exact localRequest.refine_index_ge positive proper minimum
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     exact localRequest.request.retarget_index_ge (next / 8)
       (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) proper minimum
 
@@ -381,7 +381,7 @@ theorem retarget_neighborhood (localRequest : LocalRequest parent count target) 
     unfold refine
     split <;> rfl
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     rfl
 
 /-- Sufficient actual inner payments preserve the complete child block and exact cached primitive polynomial.
@@ -403,7 +403,7 @@ theorem retarget_readbacks_of_cachePays (localRequest : LocalRequest parent coun
       localRequest.refine_of_ge positive proper minimum paid.1]
     exact ⟨rfl, rfl⟩
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
     rewrite [localRequest.request.retarget_of_cachePays (next / 8)
       (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) proper minimum paid]
@@ -421,7 +421,7 @@ theorem cachePays_retarget (localRequest : LocalRequest parent count target) (ne
       localRequest.refine_of_ge positive proper minimum paid.1]
     exact futurePaid
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     exact localRequest.request.cachePays_retarget (next / 8)
       (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) proper minimum paid future floor futurePaid
 
@@ -720,10 +720,10 @@ theorem refine_cons {parent : CenteredEdge curve differential} {parents : List (
   by_cases adequate : minimum ≤ head.request.index
   · have same := head.refine_of_ge positive proper.1 minimum adequate
     cases remaining : refine? tail positive proper.2 minimum <;>
-      (simp only [refine, refine?, if_pos adequate, remaining, Option.getD, same,
+      (simp only [refine, refine?, ite_eq_left adequate, remaining, Option.getD, same,
         -eq_self, -iff_self]; rfl)
   · cases remaining : refine? tail positive proper.2 minimum <;>
-      (simp only [refine, refine?, if_neg adequate, remaining, Option.getD,
+      (simp only [refine, refine?, ite_eq_right adequate, remaining, Option.getD,
         -eq_self, -iff_self]; rfl)
 
 /-- Splitting and refining preserve the same complete original prefix and suffix operations.
@@ -793,7 +793,7 @@ private theorem refine?_none_of_ge {parents : List (CenteredEdge curve different
         intro index
         exact adequate index.succ
       have remaining := ih proper.2 rest
-      simp only [refine?, if_pos first, remaining, -eq_self, -iff_self]
+      simp only [refine?, ite_eq_left first, remaining, -eq_self, -iff_self]
       rfl
 
 /-- If every original entry is sufficient, refinement returns the same whole original bank. -/
@@ -854,7 +854,7 @@ theorem retarget_self {parents : List (CenteredEdge curve differential)}
     (proper : AllParentsProper parents) (minimum : Nat := 0) :
     requests.retarget target positive proper minimum = requests.refine positive proper minimum := by
   unfold retarget
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- The original target and zero floor return the same whole supplied original bank. -/
@@ -874,11 +874,12 @@ theorem retarget_cons {parent : CenteredEdge curve differential} {parents : List
   rcases proper with ⟨firstProper, remainingProper⟩
   by_cases same : next = target
   · subst next
-    rewrite [(cons head tail).retarget_self positive ⟨firstProper, remainingProper⟩ minimum,
+    rewrite (config := {transparency := .default})
+      [(cons head tail).retarget_self positive ⟨firstProper, remainingProper⟩ minimum,
       head.retarget_self positive firstProper minimum, tail.retarget_self positive remainingProper minimum,
       refine_cons]
     rfl
-  · simp only [retarget, dif_neg same, -eq_self, -iff_self]
+  · simp only [retarget, dite_eq_right same, -eq_self, -iff_self]
     rfl
 
 /-- Bounded retarget lookup consumes the actual local request at the same original parent occurrence. -/
@@ -974,7 +975,7 @@ theorem retarget_readbacks_of_cachePays {parents : List (CenteredEdge curve diff
         rewrite [retarget_self nil positive proper minimum]
         exact ⟨rfl, rfl⟩
       · unfold retarget
-        rewrite [dif_neg same]
+        rewrite [dite_eq_right same]
         exact ⟨rfl, rfl⟩
   | cons head tail ih =>
       rewrite [retarget_cons head tail next positive proper minimum]
@@ -1001,7 +1002,7 @@ theorem cachePays_retarget {parents : List (CenteredEdge curve differential)}
         rewrite [retarget_self nil positive proper minimum]
         trivial
       · unfold retarget
-        rewrite [dif_neg same]
+        rewrite [dite_eq_right same]
         trivial
   | cons head tail ih =>
       rewrite [retarget_cons head tail next positive proper minimum]
@@ -1080,8 +1081,9 @@ open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairGeometry)
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Fin.Fold
+
+open Purelib.Approximation.Rational.Geometric
 
 variable {parents : List (CenteredEdge curve differential)} {commonCount : Nat}
 variable {common : ContinuedNeighborhood curve.polynomial commonCount} {tolerance : Coordinate}
@@ -1496,7 +1498,7 @@ theorem retarget_self (request : PrimitiveSumRequest parents count target) (posi
     (proper : AllParentsProper parents) (minimum : Nat := 0) :
     request.retarget target positive proper minimum = request.refine proper minimum := by
   unfold retarget
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- The same target and zero floor retain the whole original aggregate and every integral/child cache. -/
@@ -1519,7 +1521,7 @@ theorem retarget_eq_ofLocalRequests (request : PrimitiveSumRequest parents count
         (request.requests.retarget (Budget.Aggregate.perTerm next parents.length)
           (Budget.Aggregate.perTerm_positive positive parents.length) proper minimum) := by
   unfold retarget
-  rewrite [dif_neg changed]
+  rewrite [dite_eq_right changed]
   dsimp only
   split
   · exact (ofLocalRequests_eq _).symm
@@ -1548,9 +1550,9 @@ theorem retarget_caches_of_cachePays (request : PrimitiveSumRequest parents coun
       request.refine_of_ge proper minimum (request.requests.cachePays_index_ge _ minimum samePaid)]
     exact ⟨rfl, rfl, rfl, rfl⟩
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
-    rewrite [dif_pos paid]
+    rewrite [dite_eq_left paid]
     exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- A weaker aggregate target and sufficient original indices reuse all four actual aggregate caches. -/
@@ -1580,9 +1582,9 @@ theorem cachePays_retarget (request : PrimitiveSumRequest parents count target)
       request.refine_of_ge proper minimum (request.requests.cachePays_index_ge _ minimum samePaid)]
     exact futurePaid
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
-    rewrite [dif_pos paid]
+    rewrite [dite_eq_left paid]
     exact request.requests.cachePays_retarget _ _ proper minimum paid future floor futurePaid
 
 /-- A changed aggregate target retains exactly its once-computed new count-dependent local allowance. -/
@@ -1590,7 +1592,7 @@ theorem retarget_localTarget_of_ne (request : PrimitiveSumRequest parents count 
     (positive : 0 < next) (proper : AllParentsProper parents) (minimum : Nat) (changed : next ≠ target) :
     (request.retarget next positive proper minimum).localTarget = Budget.Aggregate.perTerm next parents.length := by
   unfold retarget
-  rewrite [dif_neg changed]
+  rewrite [dite_eq_right changed]
   dsimp only
   split <;> rfl
 
@@ -1603,13 +1605,13 @@ theorem retarget_index_ge (request : PrimitiveSumRequest parents count target) (
     rewrite [request.retarget_self positive proper minimum]
     exact request.refine_index_ge proper minimum index
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
     by_cases paid : request.requests.cachePays (Budget.Aggregate.perTerm next parents.length) minimum
-    · rewrite [dif_pos paid]
+    · rewrite [dite_eq_left paid]
       exact request.requests.retarget_index_ge (Budget.Aggregate.perTerm next parents.length)
         (Budget.Aggregate.perTerm_positive positive parents.length) proper minimum index
-    · rewrite [dif_neg paid]
+    · rewrite [dite_eq_right paid]
       exact request.requests.retarget_index_ge (Budget.Aggregate.perTerm next parents.length)
         (Budget.Aggregate.perTerm_positive positive parents.length) proper minimum index
 
@@ -1639,17 +1641,17 @@ theorem retarget_neighborhood (request : PrimitiveSumRequest parents count targe
         unfold LocalRequest.refine
         split <;> rfl
   · unfold retarget
-    rewrite [dif_neg same]
+    rewrite [dite_eq_right same]
     dsimp only
     by_cases paid : request.requests.cachePays (Budget.Aggregate.perTerm next parents.length) minimum
-    · rewrite [dif_pos paid]
+    · rewrite [dite_eq_left paid]
       change ((request.requests.retarget (Budget.Aggregate.perTerm next parents.length)
         (Budget.Aggregate.perTerm_positive positive parents.length) proper minimum).get index).neighborhood = _
       rewrite [request.requests.get_retarget (Budget.Aggregate.perTerm next parents.length)
         (Budget.Aggregate.perTerm_positive positive parents.length) proper minimum index]
       exact (request.requests.get index).retarget_neighborhood (Budget.Aggregate.perTerm next parents.length)
         (Budget.Aggregate.perTerm_positive positive parents.length) (AllParentsProper.get proper index) minimum
-    · rewrite [dif_neg paid]
+    · rewrite [dite_eq_right paid]
       change ((request.requests.retarget (Budget.Aggregate.perTerm next parents.length)
         (Budget.Aggregate.perTerm_positive positive parents.length) proper minimum).get index).neighborhood = _
       rewrite [request.requests.get_retarget (Budget.Aggregate.perTerm next parents.length)

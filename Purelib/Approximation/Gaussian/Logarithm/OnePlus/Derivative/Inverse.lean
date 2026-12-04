@@ -2,7 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Factorization
 public import Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Sample
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Quarter
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
@@ -12,16 +12,15 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative
@@ -89,7 +88,7 @@ theorem log1pDerivative_sub_inverse_bound {u
   : Basic.Canonical}
     (disk : Basic.normSq u ≤ 1 / 4) (index : Nat) :
     Basic.normSq (Sample.log1pDerivativeSample u index - (1 + u)⁻¹) ≤
-      Basic.quarterRadius 1 index := by
+      quarterRadius 1 index := by
   rw [log1pDerivative_sub_inverse disk,
     Basic.normSq_mul, Basic.normSq_neg,
     Power.normSq_pow, Basic.normSq_neg]
@@ -103,10 +102,10 @@ theorem log1pDerivative_sub_inverse_bound {u
         (Basic.normSq_nonneg _)
         (show 0 ≤ (1 / 4 : Fraction.Rational) ^ (index + 1) from
           Fraction.Order.Arithmetic.pow_nonneg_direct (by decide) _)
-    _ = Basic.quarterRadius 1 index := by
+    _ = quarterRadius 1 index := by
       rw [Fraction.Field.mul_comm,
         Quarter.four_mul_quarterPower_succ,
-        Basic.quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow,
         Fraction.Field.one_mul]
 end Purelib.Approximation.Gaussian.Logarithm.OnePlus.Derivative.Inverse
 

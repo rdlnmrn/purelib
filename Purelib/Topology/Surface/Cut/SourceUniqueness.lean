@@ -46,8 +46,8 @@ private theorem cutEdge_corners (route : OrientedOwner
         route.sourceEdge.last⟩ := by
   rcases route with ⟨edge, owner, reversed⟩
   cases reversed <;> simp only [OrientedOwner.cutEdge,
-    OrientedOwner.sourceEdge, if_neg Bool.false_ne_true,
-    if_pos (rfl : true = true),
+    OrientedOwner.sourceEdge, ite_eq_right Bool.false_ne_true,
+    ite_eq_left (rfl : true = true),
     Sewing.SewnPrimitiveContacts.TriangleEdgeOwner.sourceEdge, owner.start_eq, owner.finish_eq,
       -eq_self, -iff_self]
   all_goals rfl

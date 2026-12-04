@@ -2,7 +2,6 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.LinearAlgebra.Coordinates2.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Data.Gaussian.Field
 
 open Purelib

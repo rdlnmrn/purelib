@@ -16,7 +16,6 @@ public import Purelib.Topology.Surface.Word.SignedWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 public section
 
@@ -158,7 +157,7 @@ theorem occurrences_positive (letter : SignedWord.SignedGenerator count) (word :
       rw [SignedGenerator.occurrences]
       cases member with
       | head =>
-          rw [if_pos rfl, Nat.one_add]
+          rw [ite_eq_left rfl, Nat.one_add]
           exact Nat.zero_lt_succ _
       | tail _ member =>
           exact Nat.lt_of_lt_of_le (ih member) (Nat.le_add_left _ _)
@@ -181,13 +180,13 @@ theorem two_orientations (needle : SignedWord.SignedGenerator count) (index : Fi
           fun equal => Bool.noConfusion (congrArg SignedGenerator.reversed equal)
         cases reversed with
         | false =>
-            rewrite [if_pos (Eq.refl (SignedWord.SignedGenerator.mk index false)),
-              if_neg opposite, if_pos (Eq.refl index)]
+            rewrite [ite_eq_left (Eq.refl (SignedWord.SignedGenerator.mk index false)),
+              ite_eq_right opposite, ite_eq_left (Eq.refl index)]
             rfl
         | true =>
-            rewrite [if_neg opposite.symm,
-              if_pos (Eq.refl (SignedWord.SignedGenerator.mk index true)),
-              if_pos (Eq.refl index)]
+            rewrite [ite_eq_right opposite.symm,
+              ite_eq_left (Eq.refl (SignedWord.SignedGenerator.mk index true)),
+              ite_eq_left (Eq.refl index)]
             rfl
       · have notPositive : SignedWord.SignedGenerator.mk index false ≠
             SignedWord.SignedGenerator.mk position reversed :=
@@ -195,7 +194,7 @@ theorem two_orientations (needle : SignedWord.SignedGenerator count) (index : Fi
         have notNegative : SignedWord.SignedGenerator.mk index true ≠
             SignedWord.SignedGenerator.mk position reversed :=
           fun equal => same (congrArg SignedGenerator.index equal).symm
-        rewrite [if_neg notPositive, if_neg notNegative, if_neg same]
+        rewrite [ite_eq_right notPositive, ite_eq_right notNegative, ite_eq_right same]
         rfl
 
 open Purelib.Topology.Surface.Word.SignedWord.SignedGenerator
@@ -203,12 +202,12 @@ open Purelib.Topology.Surface.Word.SignedWord.SignedGenerator
 theorem coefficient_zero_of_ne (letter : SignedWord.SignedGenerator count) (index : Fin count) (different : letter.index
   ≠ index) :
     letter.coefficients index = 0 := by
-  rw [coefficients, Data.Vector.Basic.vectorOfFn_apply, if_neg (Ne.symm different)]
+  rw [coefficients, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right (Ne.symm different)]
 
 /-- A signed letter's coefficient at its own generator is one or negative one according to orientation. -/
 theorem coefficient_self (index : Fin count) (reversed : Bool) :
     (⟨index, reversed⟩ : SignedWord.SignedGenerator count).coefficients index = if reversed then -1 else 1 := by
-  rw [coefficients, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+  rw [coefficients, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
 
 end SignedGenerator
 
@@ -311,15 +310,15 @@ theorem after_occurrences_eq (cut : Surgery.InterlacedWord count) (active : Fin 
   rw [cut.occurrences_after]
   dsimp only at before
   by_cases atFirst : index = cut.first
-  · rw [if_pos (Or.inl atFirst)]
-    rw [if_pos atFirst] at before
+  · rw [ite_eq_left (Or.inl atFirst)]
+    rw [ite_eq_left atFirst] at before
     omega
   · by_cases atLast : index = cut.last
-    · rw [if_pos (Or.inr atLast)]
-      rw [if_pos atLast] at before
+    · rw [ite_eq_left (Or.inr atLast)]
+      rw [ite_eq_left atLast] at before
       omega
-    · rw [if_neg (fun either => either.elim atFirst atLast)]
-      rw [if_neg atFirst, if_neg atLast] at before
+    · rw [ite_eq_right (fun either => either.elim atFirst atLast)]
+      rw [ite_eq_right atFirst, ite_eq_right atLast] at before
       omega
 
 /-- Original signed uniqueness excludes both pivot generators from the retained segments. -/
@@ -332,8 +331,8 @@ theorem tail_avoids (cut : Surgery.InterlacedWord count)
   have same : (⟨letter.index, letter.reversed⟩ : SignedWord.SignedGenerator count) = letter := by cases letter; rfl
   rw [same, cut.occurrences_before] at bounded
   constructor
-  · intro equal; rw [if_pos equal] at bounded; omega
-  · intro equal; rw [if_pos equal] at bounded; omega
+  · intro equal; rw [ite_eq_left equal] at bounded; omega
+  · intro equal; rw [ite_eq_left equal] at bounded; omega
 
 open Purelib.Topology.Surface.Word.SignedWord.SignedGenerator Purelib.Topology.Surface.Word.Surgery.InterlacedWord in
 /-- All four retained segments have zero coefficients at either pivot index.
@@ -725,11 +724,11 @@ theorem reduced_eq_handle_add (cut : Surgery.InterlacedWord count) (source : Sur
       (if cut.first = cut.first ∧ column = cut.last then 1 else 0) -
         (if cut.first = cut.last ∧ column = cut.first then 1 else 0) + 0
     by_cases last : column = cut.last
-    · rw [if_pos last, if_pos ⟨rfl, last⟩,
-        if_neg (fun pair => cut.distinct pair.1)]
+    · rw [ite_eq_left last, ite_eq_left ⟨rfl, last⟩,
+        ite_eq_right (fun pair => cut.distinct pair.1)]
       rfl
-    · rw [if_neg last, if_neg (fun pair => last pair.2),
-        if_neg (fun pair => cut.distinct pair.1)]
+    · rw [ite_eq_right last, ite_eq_right (fun pair => last pair.2),
+        ite_eq_right (fun pair => cut.distinct pair.1)]
       rfl
   · by_cases rowLast : row = cut.last
     · subst row
@@ -740,16 +739,16 @@ theorem reduced_eq_handle_add (cut : Surgery.InterlacedWord count) (source : Sur
         (if cut.last = cut.first ∧ column = cut.last then 1 else 0) -
           (if cut.last = cut.last ∧ column = cut.first then 1 else 0) + 0
       by_cases first : column = cut.first
-      · rw [if_pos first, if_neg (fun pair => cut.distinct pair.1.symm),
-          if_pos ⟨rfl, first⟩]
+      · rw [ite_eq_left first, ite_eq_right (fun pair => cut.distinct pair.1.symm),
+          ite_eq_left ⟨rfl, first⟩]
         rfl
-      · rw [if_neg first, if_neg (fun pair => cut.distinct pair.1.symm),
-          if_neg (fun pair => first pair.2)]
+      · rw [ite_eq_right first, ite_eq_right (fun pair => cut.distinct pair.1.symm),
+          ite_eq_right (fun pair => first pair.2)]
         rfl
     · have handle : Handle.Basic.handleEntry [(cut.first, cut.last)] row column = 0 := by
         change (if row = cut.first ∧ column = cut.last then 1 else 0 : Int) -
           (if row = cut.last ∧ column = cut.first then 1 else 0) + 0 = 0
-        rw [if_neg (fun pair => rowFirst pair.1), if_neg (fun pair => rowLast pair.1)]
+        rw [ite_eq_right (fun pair => rowFirst pair.1), ite_eq_right (fun pair => rowLast pair.1)]
         rfl
       rw [handle, zero_add]
       by_cases columnFirst : column = cut.first
@@ -758,14 +757,14 @@ theorem reduced_eq_handle_add (cut : Surgery.InterlacedWord count) (source : Sur
         change pivot.reduced row pivot.first = _
         rw [pivot.reduced_skew source.skew, pivot.reduced_first source.skew]
         change -(if row = cut.last then 1 else 0 : Int) = 0
-        rw [if_neg rowLast, neg_zero]
+        rw [ite_eq_right rowLast, neg_zero]
       · by_cases columnLast : column = cut.last
         · subst column
           rw [target.skew, cut.after_zero target counts cut.last row (Or.inr rfl), neg_zero]
           change pivot.reduced row pivot.last = _
           rw [pivot.reduced_skew source.skew, pivot.reduced_last source.skew]
           change -(if row = cut.first then -1 else 0 : Int) = 0
-          rw [if_neg rowFirst, neg_zero]
+          rw [ite_eq_right rowFirst, neg_zero]
         · exact cut.reduced_remaining source target counts closed row column rowFirst rowLast columnFirst columnLast
 
 end InterlacedWord

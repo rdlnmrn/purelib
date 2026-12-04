@@ -1,5 +1,7 @@
 module
 public import Purelib.Approximation.ElementaryFunction.Exponential.Operational.Inverse
+public import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
+import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Congruence
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Addition
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
@@ -13,7 +15,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 
@@ -23,6 +24,7 @@ namespace Purelib.Approximation.Gaussian.Exponential.Laws
 
 open Purelib.Approximation.ElementaryFunction.Exponential.Operational
 open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic
@@ -80,6 +82,44 @@ difference is operationally exact one. -/
           Addition.automaticExp_add right negativeLeft))
     (NamedEquivalent.trans products
       (Inverse.automaticExp_mul_neg left))
+
+/-- Addition preserves the actual operational unit-exponential certificates of two supplied coherent names. -/
+def exp_add_unit (left right : CoherentNamed)
+    (leftUnit : NamedEquivalent (Name.named left.name) (Named.exact 1))
+    (rightUnit : NamedEquivalent (Name.named right.name) (Named.exact 1)) :
+    NamedEquivalent (Name.named (CoherentNamed.add left right).name) (Named.exact 1) := by
+  let one := Coherence.exact 1
+  have product := Congruence.coherentMul_respects (Coherent.exp left.name) one (Coherent.exp right.name) one
+    leftUnit rightUnit
+  exact (Addition.automaticExp_add left right).symm.trans
+    (product.trans (Arithmetic.Mul.coherentMul_one_right one))
+
+/-- Negation preserves a supplied operational unit-exponential certificate without selecting a period count. -/
+def exp_neg_unit (value : CoherentNamed)
+    (unit : NamedEquivalent (Name.named value.name) (Named.exact 1)) :
+    NamedEquivalent (Name.named (CoherentNamed.neg value).name) (Named.exact 1) := by
+  let zero := Coherence.exact 0
+  let difference := Difference.difference value zero
+  have differenceUnit := exp_difference_unit value zero (Exact.automaticExp_zero.trans unit.symm)
+  have eliminate : NamedEquivalent difference.name (CoherentNamed.neg value).name :=
+    Arithmetic.Add.coherentAdd_zero_left (CoherentNamed.neg value)
+  exact (Progressive.Range.Congruence.automaticExp_respects difference (CoherentNamed.neg value) eliminate).symm.trans
+    differenceUnit
+
+/-- Every finite natural multiple of a supplied unit-exponential name retains that same proved validity. -/
+def exp_natMultiple_unit (value : CoherentNamed)
+    (unit : NamedEquivalent (Name.named value.name) (Named.exact 1)) : ∀ count,
+    NamedEquivalent (Name.named (Multiple.natMultiple count value).name) (Named.exact 1)
+  | 0 => Exact.automaticExp_zero
+  | count + 1 => exp_add_unit value (Multiple.natMultiple count value) unit (exp_natMultiple_unit value unit count)
+
+/-- Every signed finite multiple preserves unit exponential; its integer is an input, never a classification result. -/
+def exp_intMultiple_unit (value : CoherentNamed)
+    (unit : NamedEquivalent (Name.named value.name) (Named.exact 1)) (count : Int) :
+    NamedEquivalent (Name.named (Multiple.intMultiple count value).name) (Named.exact 1) := by
+  cases count with
+  | ofNat count => exact exp_natMultiple_unit value unit count
+  | negSucc count => exact exp_neg_unit _ (exp_natMultiple_unit value unit (count + 1))
 
 end
 

@@ -43,7 +43,7 @@ theorem horizon_column (basis : Hermite blocks differences word) (count : Nat) (
 theorem horizon_initial_row (basis : Hermite blocks differences word) (count : Nat)
     (index : Fin count) (bound : index.val < word.length) (column : Fin word.length) :
     basis.horizon count index column = basis.matrix ⟨index.val, bound⟩ column := by
-  rw [horizon, vectorOfFn_apply, readRow, dif_pos bound]
+  rw [horizon, vectorOfFn_apply, readRow, dite_eq_left bound]
 
 /-- Consecutive original mode rows are the same initial horizon followed by the canonical finite shift power.
 
@@ -128,7 +128,7 @@ basis is computed.
 theorem coordinatesOfHorizon_of_le (basis : Hermite blocks differences word) {count : Nat}
     (values : Vec K count) (enough : word.length ≤ count) :
     basis.coordinatesOfHorizon values = basis.coordinates (Split.take enough values) := by
-  rewrite [coordinatesOfHorizon, dif_pos enough]
+  rewrite [coordinatesOfHorizon, dite_eq_left enough]
   rfl
 
 variable [DecidableEq K] {polynomial : DensePolynomial K}
@@ -212,7 +212,7 @@ theorem horizon_reconstruct_any (bank : Bank polynomial) (companion : Companion 
     exact horizon_reconstruct bank companion basis size orders values enough equations
   · let bound := Nat.le_of_lt (Nat.lt_of_not_ge enough)
     let padded := Split.join bound values (vectorOfFn fun _ => (0 : K))
-    rewrite [coordinatesOfHorizon, dif_neg enough]
+    rewrite [coordinatesOfHorizon, dite_eq_right enough]
     apply vector_ext
     intro index
     have initialBound : index.val < word.length := Nat.lt_of_lt_of_le index.isLt bound

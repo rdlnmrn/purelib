@@ -6,8 +6,6 @@ public import Purelib.Geometry.Projective.SectorBlock.Safe.Basic
 public import Purelib.Geometry.Projective.SectorBlock.Tail
 import Purelib.Geometry.Rational.Sector.Eight.Cell
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib
 
 open Purelib.Data.ComplexContinuedFraction.Encoding
@@ -17,7 +15,7 @@ open Purelib.Geometry.Projective.SectorBlock
 open Purelib.Geometry.Rational.Sector.Eight
 
 section
-@[expose] public section
+public section
 
 /-!
 # Completed-block contraction for redundant CCL choices

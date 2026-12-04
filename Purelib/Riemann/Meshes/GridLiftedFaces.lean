@@ -28,7 +28,6 @@ public import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 public import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.Data.Rat.Fraction.Arithmetic

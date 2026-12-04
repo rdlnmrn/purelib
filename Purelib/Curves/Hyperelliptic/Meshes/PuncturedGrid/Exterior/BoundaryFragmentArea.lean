@@ -25,7 +25,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentQueries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 public import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Integration.Path.PairedAreaBlocks
@@ -43,10 +42,7 @@ import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Riemann.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RegularClosedBoundary
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwnerRequest
-import Purelib.Integration.Path.OwnedPathComparison
 import Purelib.Integration.Path.HomogeneousOwnedPathComparison
 import Purelib.Integration.Path.CenteredPathIncrements
 public import Purelib.Integration.Path.Dyadic.SourceSampleResampling
@@ -67,7 +63,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -88,7 +83,6 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.RectangularFaceModels
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
@@ -103,9 +97,6 @@ import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Tactic.Ring
 
 open Purelib.Riemann.Readings
@@ -1247,10 +1238,10 @@ theorem
     change Basic.LessEqual _ _ at bound ⊢
     simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using bound
   exact ⟨⟨canonicalBound (BoundaryFragmentArea.endpoint_transfer (leftError
-    0) (leftError (Fin.last count)) (oldBound (le_min query.1
+    0) (leftError (Fin.last count)) (oldBound (Basic.le_min query.1
     trace.1))),
       canonicalBound (BoundaryFragmentArea.endpoint_transfer (rightError 0)
-        (rightError (Fin.last count)) (oldBound (le_min query.2 trace.2)))⟩,
+        (rightError (Fin.last count)) (oldBound (Basic.le_min query.2 trace.2)))⟩,
 
       source_increment
       comparison occurrence i piece _ _ (inside 0) (inside (Fin.last count))⟩

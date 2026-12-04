@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Power.Gaussian
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Data.Nat.Subtraction
-import Purelib.Data.List.Replicate
 
 /-!
 # Operational evaluation of power-polynomial coefficient tables

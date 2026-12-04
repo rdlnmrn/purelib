@@ -24,12 +24,10 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchHoleCancellation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryComponents
-import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

@@ -47,7 +47,7 @@ open Purelib.NumberTheory
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # The finite Goh--Wildberger spread-cyclotomic factorization
@@ -144,9 +144,9 @@ theorem
         2 ≤ divisor.castSucc.val ∧ divisor.castSucc.val ∣ number := by
       simpa only [Fin.val_castSucc] using selected
     rw [Cyclotomic.Integer.properCyclotomicFactorCoefficients,
-      dif_pos selectedCast,
+      dite_eq_left selectedCast,
         IntegerPolynomial.properSpreadCyclotomicFactorCoefficients,
-      dif_pos selected]
+      dite_eq_left selected]
     have quotientTwoLe : 2 ≤ number / divisor.val :=
       Divisor.divisorQuotient_two_le
         (by omega0) selected.2 divisor.isLt
@@ -158,9 +158,9 @@ theorem
         ¬(2 ≤ divisor.castSucc.val ∧ divisor.castSucc.val ∣ number) := by
       simpa only [Fin.val_castSucc] using selected
     rw [Cyclotomic.Integer.properCyclotomicFactorCoefficients,
-      dif_neg selectedCast,
+      dite_eq_right selectedCast,
         IntegerPolynomial.properSpreadCyclotomicFactorCoefficients,
-      dif_neg selected,
+      dite_eq_right selected,
       IntegerPolynomial.eval_normCoefficients]
     have subZero (scalar : K) : scalar - 0 = scalar := by
       exact (@SubNegMonoid.sub_eq_add_neg K
@@ -213,7 +213,7 @@ theorem
     simp only [Fin.val_last]
     exact ⟨twoLe, dvd_refl number⟩
   rw [Cyclotomic.Integer.properCyclotomicFactorCoefficients,
-    dif_pos lastSelected, Fin.val_last, Data.Nat.Division.div_self (by omega0),
+    dite_eq_left lastSelected, Fin.val_last, Data.Nat.Division.div_self (by omega0),
 
       ExerciseEightThirteen.IntegerPolynomial.eval_norm_cyclotomicCoefficients_one]
   ring0

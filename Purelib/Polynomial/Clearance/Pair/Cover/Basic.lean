@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.List.Membership
-meta import Lean.Elab.Tactic.RCases
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Interval.Basic

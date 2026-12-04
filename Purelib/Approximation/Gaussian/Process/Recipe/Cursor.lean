@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Process.Recipe.Basic
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Data.Gaussian.Basic
 import Init.Prelude
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

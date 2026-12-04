@@ -170,17 +170,15 @@ theorem original_paired_regions_area_partition (ordered :
       (of_decide_eq_true left) (of_decide_eq_true right)
   have total := paired_cells_area_partition surface
     ordered.prepared.ordered.tree.cells complete disjoint primitive selected
-  have split :=
-    CircuitPartition.compileResplit_cell_sum
+  let cellArea (cell : Cell curve.polynomial (Hyperelliptic.Branches.Cuts.Ambient curve)) :=
+    edgeListArea primitive ((selected cell).triangles.flatMap OrientedTriangle.boundary)
+  let regularArea := sumValues (fun occurrence => cellArea occurrence.cell) compiled.regulars
+  have split := CircuitPartition.compileResplit_cell_sum
     grid.shrunk.included current.edges current.vertices
     reference (Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.FramedBranchCellBank.baseMember base.bank)
-      ordered.prepared.partition newSheet (fun cell => edgeListArea primitive ((selected cell).triangles.flatMap
-      OrientedTriangle.boundary))
-  rw [CircuitPartition.kept_cell_sum] at split
-  have labels := congrArg (sumValues (fun index => edgeListArea primitive ((selected
-    (base.bank.cell index)).triangles.flatMap OrientedTriangle.boundary))) ordered.prepared.labels_eq
-  exact (congrArg (fun area => sumValues (fun occurrence => edgeListArea primitive ((selected
-    occurrence.cell).triangles.flatMap OrientedTriangle.boundary)) compiled.regulars + area) labels).trans
-    (split.trans total)
+    ordered.prepared.partition newSheet cellArea
+  have kept := CircuitPartition.kept_cell_sum ordered.prepared.partition cellArea
+  have labels := congrArg (sumValues (fun index => cellArea (base.bank.cell index))) ordered.prepared.labels_eq
+  exact (congrArg (fun area => regularArea + area) (labels.trans kept.symm)).trans (split.trans total)
 
 end Purelib.Riemann.RootContinuation.NewtonOriginalPairedPartition.Ordered

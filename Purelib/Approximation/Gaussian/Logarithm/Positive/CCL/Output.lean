@@ -12,7 +12,6 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -76,7 +75,7 @@ theorem log_bitstream_and_error (input :
   CCL.Contract.refined_bitstream_and_error (Name.logOutput input positive) target targetPositive count
 
 /-- Every positive accuracy and finite bit request for the certified positive-real logarithm satisfies the enclosure,
-prefix, length and exact-parser contract. -/
+monotone prefix extension across arbitrary ordered bit counts, exact length, and exact-parser contract. -/
 theorem log_ccl_computable (input :
   Gaussian.Name.Basic.Named)
     (positive : Name.PositiveReal input)
@@ -84,9 +83,11 @@ theorem log_ccl_computable (input :
     ((Name.logRequest input positive target targetPositive).process.ball
         (Name.logRequest input positive target targetPositive).state).radiusSq <
           target ∧
-      (Name.logRequest input positive target targetPositive).machine.emitted.IsPrefix
+      (∀ {first second : Nat}, first ≤ second →
         (Advance.advance
-          (Name.logRequest input positive target targetPositive).machine count).emitted ∧
+          (Name.logRequest input positive target targetPositive).machine first).emitted.IsPrefix
+          (Advance.advance
+            (Name.logRequest input positive target targetPositive).machine second).emitted) ∧
       (Advance.advance
           (Name.logRequest input positive target targetPositive).machine count).emitted.length =
         count ∧
@@ -95,8 +96,8 @@ theorem log_ccl_computable (input :
         (Name.logRequest input positive target targetPositive).state
         (Advance.advance
           (Name.logRequest input positive target targetPositive).machine count) :=
-  log_bitstream_and_error input positive target
-    targetPositive count
+  CCL.Contract.refined_bitstream_monotone_and_error (Name.logOutput input positive)
+    target targetPositive count
 end Purelib.Approximation.Gaussian.Logarithm.Positive.CCL.Output
 
 end

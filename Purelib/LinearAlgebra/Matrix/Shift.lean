@@ -40,7 +40,7 @@ theorem mul_first (value : SquareMatrix K (dimension + 1)) (column : Fin (dimens
       apply sumFin_congr
       intro middle
       have different : (0 : Nat) ≠ middle.val + 1 := fun equal => Nat.noConfusion equal
-      rw [matrix_apply, if_neg different, zero_mul]
+      rw [matrix_apply, ite_eq_right different, zero_mul]
     _ = 0 := sumFin_zero
 
 /-- Left multiplication by the original shift retains the preceding original row. -/
@@ -56,11 +56,11 @@ theorem mul_succ (value : SquareMatrix K (dimension + 1)) (row : Fin dimension)
       by_cases same : middle = row.castSucc
       · have values := congrArg Fin.val same
         have position : row.succ.val = middle.val + 1 := congrArg (· + 1) values.symm
-        rw [if_pos position, if_pos same, one_mul]
+        rw [ite_eq_left position, ite_eq_left same, one_mul]
       · have different : row.succ.val ≠ middle.val + 1 := by
           intro equal
           exact same (Fin.ext (Nat.add_right_cancel equal).symm)
-        rw [if_neg different, if_neg same, zero_mul]
+        rw [ite_eq_right different, ite_eq_right same, zero_mul]
     _ = _ := sumFin_ite_eq row.castSucc (fun middle => value middle column)
 
 /-- Every original finite shift power reads exactly its natural coordinate displacement.
@@ -75,8 +75,8 @@ theorem power_apply (exponent : Nat) (row column : Fin dimension) :
   | zero =>
       rw [Arithmetic.power_zero, Multiplication.scaleIdentity_apply, Nat.add_zero]
       by_cases same : row = column
-      · rw [if_pos same, if_pos (congrArg Fin.val same)]
-      · rw [if_neg same, if_neg (fun equal => same (Fin.ext equal))]
+      · rw [ite_eq_left same, ite_eq_left (congrArg Fin.val same)]
+      · rw [ite_eq_right same, ite_eq_right (fun equal => same (Fin.ext equal))]
   | succ exponent previous =>
       rw [Arithmetic.power_succ, Multiplication.mul_apply]
       by_cases bounded : column.val + 1 < dimension
@@ -88,8 +88,8 @@ theorem power_apply (exponent : Nat) (row column : Fin dimension) :
             intro middle
             rw [previous row middle, matrix_apply]
             by_cases same : middle = next
-            · rw [if_pos same, if_pos (congrArg Fin.val same), mul_one]
-            · rw [if_neg same, if_neg (fun equal => same (Fin.ext equal)), mul_zero]
+            · rw [ite_eq_left same, ite_eq_left (congrArg Fin.val same), mul_one]
+            · rw [ite_eq_right same, ite_eq_right (fun equal => same (Fin.ext equal)), mul_zero]
           _ = (if row.val = next.val + exponent then 1 else 0) :=
             sumFin_ite_eq next (fun middle => if row.val = middle.val + exponent then 1 else 0)
           _ = _ := by
@@ -101,7 +101,7 @@ theorem power_apply (exponent : Nat) (row column : Fin dimension) :
       · have impossible : row.val ≠ column.val + (exponent + 1) := by
           have rowBound := row.isLt
           omega0
-        rw [if_neg impossible]
+        rw [ite_eq_right impossible]
         calc
           _ = sumFin (fun _ : Fin dimension => (0 : K)) := by
             apply sumFin_congr
@@ -109,7 +109,7 @@ theorem power_apply (exponent : Nat) (row column : Fin dimension) :
             have missing : middle.val ≠ column.val + 1 := by
               have middleBound := middle.isLt
               omega0
-            rw [matrix_apply, if_neg missing, mul_zero]
+            rw [matrix_apply, ite_eq_right missing, mul_zero]
           _ = 0 := sumFin_zero
 
 /-- The dimension-th original shift power is the original structural zero matrix. -/
@@ -120,7 +120,7 @@ theorem nilpotent : Arithmetic.power (matrix K dimension) dimension = Arithmetic
   have impossible : row.val ≠ column.val + dimension := by
     have rowBound := row.isLt
     omega0
-  rw [if_neg impossible]
+  rw [ite_eq_right impossible]
 
 end Purelib.LinearAlgebra.Matrix.Shift
 

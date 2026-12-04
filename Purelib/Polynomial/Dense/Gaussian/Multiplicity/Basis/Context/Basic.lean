@@ -3,8 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Map
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 
-import Purelib.Tactic.QuotientFreeOmega
-
 open Purelib.Polynomial
 
 section
@@ -128,16 +126,6 @@ end
 section
 public section
 
-/-!
-# Constructive signed multiplicity sites
-
-A squarefree factor track represents one geometric zero location.  This
-module attaches the factor's complete finite multiplicity while protecting
-the same box from both the remaining same-side factors and the opposite
-rational-function cofactor.  One minimum of two positive rational requests
-provides both protections simultaneously.
--/
-
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 end Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 
@@ -145,15 +133,6 @@ end
 
 section
 public section
-
-/-!
-# Total finite rational-function zero and pole sites
-
-This module packages the signed multiplicity theorem over every finite
-degree branch.  Linear factors return only exact displayed Gaussian-rational
-zeros or poles.  Higher factors retain shrinking box tracks.  Constants have
-no finite sites, and the identically-zero numerator has its own constructor.
--/
 
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 end Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic

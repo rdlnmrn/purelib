@@ -7,7 +7,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -35,7 +35,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Mathlib.Order.Basic
@@ -43,6 +42,8 @@ import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -76,7 +77,6 @@ open Purelib.Riemann.Readings.PreparedPrimitiveRequests (Coordinate)
 open Purelib.Riemann.Periods.PreparedPeriodPrimitiveDecay (DecayBudget)
 open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
 open Purelib.Riemann.Integration.PreparedRefinementMovement (movementMass movementMass_nonnegative)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_nonneg quarterRadius_antitone)
 
 set_option genInjectivity false in
 open Purelib.Approximation.Rational in
@@ -123,7 +123,7 @@ maxima without changing either target. -/
     exact (Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_right _ _)
   have secondScaleBound : quarterRadius secondScale index ≤
       quarterRadius second index := by
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Basic.le_max_left _ _)
       (Arithmetic.pow_nonneg_direct (by decide) index)
@@ -197,7 +197,7 @@ containment and the proper parent edge are preserved. -/
     by
     change 4 * numeratorBound * quarterRadius neighborhood.inverseErrorScale selected.index =
       quarterRadius (4 * numeratorBound * neighborhood.inverseErrorScale) selected.index
-    rw [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+    rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1
   exact coefficientEq.trans_lt selected.second_accurate
 
@@ -247,9 +247,9 @@ the resulting maximum bound retains that exact list. -/
         change (if localCoefficient head.localRequest ≤ coefficientMaximum remaining.requests then
           coefficientMaximum remaining.requests else localCoefficient head.localRequest) < coefficientTarget
         by_cases ordered : localCoefficient head.localRequest ≤ coefficientMaximum remaining.requests
-        · rw [if_pos ordered]
+        · rw [ite_eq_left ordered]
           exact remaining.coefficient_accurate
-        · rw [if_neg ordered]
+        · rw [ite_eq_right ordered]
           exact head.coefficient_accurate),
         head.index_ge, remaining.indices_ge⟩
 termination_by structural covered

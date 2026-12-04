@@ -2,9 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Factors
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Arithmetic
-import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Tactic.Ring
 
 /-! # Full cubic values on actual retained factor certificates
 

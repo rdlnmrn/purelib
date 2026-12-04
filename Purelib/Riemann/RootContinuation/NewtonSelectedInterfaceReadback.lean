@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Data.List.Flatten
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
@@ -31,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
@@ -150,9 +148,9 @@ private theorem sum_side {stage : Nat} {cache : Meshes.PuncturedGrid.RegularDoma
   by_cases active : side.Matches (grid.faces.regulars[p.val]'p.isLt).cell.box
     (grid.faces.regulars[next.val]'next.isLt).cell.box ∧
       fineMask excision p = true ∧ fineMask excision next = false
-  · simp only [-eq_self, -iff_self, if_pos active]
+  · simp only [-eq_self, -iff_self, ite_eq_left active]
     rfl
-  · simp only [-eq_self, -iff_self, if_neg active, FiniteSum.Fin.sumFin_zero]
+  · simp only [-eq_self, -iff_self, ite_eq_right active, FiniteSum.Fin.sumFin_zero]
     rfl
 
 open Purelib.Algebra in

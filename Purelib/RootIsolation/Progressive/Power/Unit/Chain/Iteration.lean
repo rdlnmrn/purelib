@@ -1,10 +1,8 @@
 module
 
 public import Purelib.Data.Fin.Bijection.Iteration
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
-import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.Power.Unit.Chain.Basic
 public import Purelib.RootIsolation.Power.Unit.Chain.Iteration
 import Purelib.RootIsolation.Progressive.Chamber.Path.Transport

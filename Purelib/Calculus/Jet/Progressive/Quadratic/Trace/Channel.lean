@@ -3,7 +3,6 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Approximation.Gaussian.Sequence.Geometric (Channel)
 open Purelib.Data.Gaussian.Basic (Canonical)

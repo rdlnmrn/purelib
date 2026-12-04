@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Riemann.Paths.RectangularSeamTraceBounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Tactic.Ring
 
 @[expose] public section
 

@@ -70,63 +70,62 @@ constructive_injectivity Result
 
 /-- Forward the original left runner operation. -/
 @[expose] def leftHandler (question : Runner.Question left) :
-    Program (Query left right alignment) (Reply left right alignment) (Except (Failure left right alignment)
+    Protocol (Query left right alignment) (Reply left right alignment) (Except (Failure left right alignment)
       (Runner.Reply left)) :=
-  .request (.inl question) fun returned => match returned with
-    | .inl reply => .pure (.ok reply)
-    | .inr _ => .pure (.error (.leftOwner question))
+  (Protocol.query (.inl question)).map fun returned => match returned with
+    | .inl reply => .ok reply
+    | .inr _ => .error (.leftOwner question)
 
 /-- Forward the original right runner operation, retaining the completed left runner. -/
 @[expose] def rightHandler (first : Runner.Result left) (question : Runner.Question right) :
-    Program (Query left right alignment) (Reply left right alignment) (Except (Failure left right alignment)
+    Protocol (Query left right alignment) (Reply left right alignment) (Except (Failure left right alignment)
       (Runner.Reply right)) :=
-  .request (.inr (.inl question)) fun returned => match returned with
-    | .inr (.inl reply) => .pure (.ok reply)
-    | _ => .pure (.error (.rightOwner first question))
+  (Protocol.query (.inr (.inl question))).map fun returned => match returned with
+    | .inr (.inl reply) => .ok reply
+    | _ => .error (.rightOwner first question)
 
 /-- Forward an aligned source reply; a different outer operation becomes a local missing reply. -/
 @[expose] def comparisonHandler (question : Observation.Independent.Query alignment) :
-    Program (Query left right alignment) (Reply left right alignment) (Except (Failure left right alignment)
+    Protocol (Query left right alignment) (Reply left right alignment) (Except (Failure left right alignment)
       (Option (Observation.Independent.Reply alignment))) :=
-  .request (.inr (.inr question)) fun returned => match returned with
-    | .inr (.inr reply) => .pure (.ok (some reply))
-    | _ => .pure (.ok none)
+  (Protocol.query (.inr (.inr question))).map fun returned => match returned with
+    | .inr (.inr reply) => .ok (some reply)
+    | _ => .ok none
 
 /-- Execute both original runners and compare their actual returned path frontiers in aligned order.
 
 Both original runner receipt banks and selected compilations remain in the
 returned records. The initial common-reading cache is empty; the returned
 comparison retains every actual per-segment coordinate budget. -/
-@[expose] def computation : Program (Query left right alignment) (Reply left right alignment)
+@[expose] def computation : Protocol (Query left right alignment) (Reply left right alignment)
     (Except (Failure left right alignment) (Result left right alignment)) :=
-  ((Runner.computation left).substituteChecked (leftHandler left right alignment)).bind fun first =>
+  Protocol.bind (Runner.computationUsing left (leftHandler left right alignment)) fun first =>
     match first with
     | .error invalid => .pure (.error invalid)
-    | .ok execution => match execution.value with
+    | .ok returned => match returned with
       | .error invalid => .pure (.error (.left invalid))
-      | .ok first => ((Runner.computation right).substituteChecked (rightHandler left right alignment first)).bind
+      | .ok first => Protocol.bind (Runner.computationUsing right (rightHandler left right alignment first))
           fun second => match second with
           | .error invalid => .pure (.error invalid)
-          | .ok execution => match execution.value with
+          | .ok returned => match returned with
             | .error invalid => .pure (.error (.right first invalid))
             | .ok second =>
-                ((Observation.Independent.computationOptional alignment first.real second.real
+                Protocol.map (fun compared => match compared with
+                  | .error invalid => .error invalid
+                  | .ok returned => match returned with
+                    | .error invalid => .error (.comparison first second invalid)
+                    | .ok result => .ok ⟨first, second, result⟩)
+                  (Observation.Independent.computationUsing alignment first.real second.real
                     first.imaginary second.imaginary
-                      (Observation.Independent.emptyCache alignment first.real second.real
-                        first.imaginary second.imaginary)).substituteChecked
-                        (comparisonHandler left right alignment)).map fun compared =>
-                    match compared with
-                    | .error invalid => .error invalid
-                    | .ok execution => match execution.value with
-                      | .error invalid => .error (.comparison first second invalid)
-                      | .ok result => .ok ⟨first, second, result⟩
+                    (Observation.Independent.emptyCache alignment first.real second.real
+                      first.imaginary second.imaginary) (comparisonHandler left right alignment))
 
 /-- Original replies return both original runner results and their actual aligned common readings. -/
 theorem computation_original :
     ∃ result : Result left right alignment,
-      ((computation left right alignment).protocol.run (original left right alignment)).value = .ok result ∧
-      ((Runner.computation left).protocol.run (Runner.originalReply left)).value = .ok result.left ∧
-      ((Runner.computation right).protocol.run (Runner.originalReply right)).value = .ok result.right ∧
+      ((computation left right alignment).run (original left right alignment)).value = .ok result ∧
+      ((Runner.computation left).run (Runner.originalReply left)).value = .ok result.left ∧
+      ((Runner.computation right).run (Runner.originalReply right)).value = .ok result.right ∧
       result.comparison = Observation.Independent.originalResult alignment result.left.real result.right.real
         result.left.imaginary result.right.imaginary := by
   obtain ⟨first, firstOk, _⟩ := Runner.computation_original left
@@ -134,45 +133,37 @@ theorem computation_original :
   refine ⟨⟨first, second, Observation.Independent.originalResult alignment first.real second.real
     first.imaginary second.imaginary⟩, ?_, firstOk, secondOk, rfl⟩
   unfold computation
-  rw [Program.bind_execution, Protocol.bind_run_value]
-  have firstForward := Program.substituteChecked_value (leftHandler left right alignment) (Runner.computation left)
-    (original left right alignment) (Runner.originalReply left) (by intro; rfl)
-  rw [firstForward]
+  rw [Protocol.bind_run_value]
+  have firstForward := Runner.computationUsing_original left (leftHandler left right alignment)
+    (original left right alignment) (by intro; rfl)
+  rw [firstForward, firstOk]
   dsimp only
-  rw [firstOk]
+  rw [Protocol.bind_run_value]
+  have secondForward := Runner.computationUsing_original right (rightHandler left right alignment first)
+    (original left right alignment) (by intro; rfl)
+  rw [secondForward, secondOk]
   dsimp only
-  rw [Program.bind_execution, Protocol.bind_run_value]
-  have secondForward := Program.substituteChecked_value (rightHandler left right alignment first)
-    (Runner.computation right)
-    (original left right alignment) (Runner.originalReply right) (by intro; rfl)
-  rw [secondForward]
-  dsimp only
-  rw [secondOk]
-  dsimp only
-  rw [Program.map_execution, Protocol.map_run_value]
-  have compared := Program.substituteChecked_value (comparisonHandler left right alignment)
-    (Observation.Independent.computationOptional alignment first.real second.real first.imaginary second.imaginary
-      (Observation.Independent.emptyCache alignment first.real second.real first.imaginary second.imaginary))
-    (original left right alignment) (fun question => some (Observation.Independent.original alignment question))
-    (by intro; rfl)
+  rw [Protocol.map_run_value]
+  have compared := Observation.Independent.computationUsing_original alignment first.real second.real
+    first.imaginary second.imaginary
+    (Observation.Independent.emptyCache alignment first.real second.real first.imaginary second.imaginary)
+    (comparisonHandler left right alignment) (original left right alignment) (by intro; rfl)
   rw [compared]
-  dsimp only
-  rw [Observation.Independent.computationOptional_original]
 
 /-- Exact replay recovers the actual returned runners, common readings and typed failures. -/
 theorem replay (oracle : Query left right alignment → Reply left right alignment) :
     let program := computation left right alignment
-    program.protocol.replayExact (program.protocol.run oracle).trace = .ok (program.protocol.run oracle).value :=
-  (computation left right alignment).protocol.replayExact_run oracle
+    program.replayExact (program.run oracle).trace = .ok (program.run oracle).value :=
+  (computation left right alignment).replayExact_run oracle
 
 /-- Replies outside the displayed runner and aligned point requests preserve the complete execution. -/
 theorem payload_erasure (oracle : Query left right alignment → Reply left right alignment) {Payload : Type}
     (payload : Payload)
     (outside : Payload → Query left right alignment → Reply left right alignment) :
     let program := computation left right alignment
-    program.protocol.run (Boundary.Trace.overlay (program.protocol.run oracle).trace
-      (outside payload)) = program.protocol.run oracle :=
-  (computation left right alignment).protocol.annotation_erasure oracle payload outside
+    program.run (Boundary.Trace.overlay (program.run oracle).trace
+      (outside payload)) = program.run oracle :=
+  (computation left right alignment).annotation_erasure oracle payload outside
 
 /-- The actual common-point budgets bound the original selected Gaussian runner samples. -/
 theorem Result.samples_normSq_le (result : Result left right alignment) :
@@ -196,17 +187,17 @@ theorem Result.samples_normSq_le (result : Result left right alignment) :
       result.left.imaginary result.right.imaginary result.comparison)
 
 /-- The exact retained comparison returns unchanged without another source request. -/
-theorem Result.recompare_reused (result : Result left right alignment) :
-    result.recompare = .pure (.ok result.comparison) :=
+theorem Result.recompare_reused (result : Result left right alignment)
+    (oracle : Observation.Independent.Query alignment → Option (Observation.Independent.Reply alignment)) :
+    result.recompare.run oracle = ⟨.ok result.comparison, []⟩ :=
   Observation.Independent.computationOptional_reused alignment result.left.real result.right.real
-    result.left.imaginary result.right.imaginary result.comparison
+    result.left.imaginary result.right.imaginary result.comparison oracle
 
 /-- Reobserving those exact returned owners makes no source call for any supplied replies. -/
 theorem Result.recompare_trace (result : Result left right alignment)
     (oracle : Observation.Independent.Query alignment → Option (Observation.Independent.Reply alignment)) :
-    (result.recompare.protocol.run oracle).trace = [] := by
+    (result.recompare.run oracle).trace = [] := by
   rw [Result.recompare_reused]
-  rfl
 
 end Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observation.Runner.Independent
 

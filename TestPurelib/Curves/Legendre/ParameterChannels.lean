@@ -9,7 +9,6 @@ import Purelib.Curves.Legendre.PicardFuchs.Polynomials
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
 import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Data.Fin.Two
-import Purelib.Data.Rat.Fraction.Cast
 
 /-! # Original parallel sources and their fixed-spatial-point parameter channels
 
@@ -240,6 +239,7 @@ theorem jet_target_observation (site : Fin 2) (quarter : UnitCircuitQuarter) :
   unfold jet
   exact Roots.Sampling.Jet.ofPair_targetObservation (observations site quarter) rfl
 
+attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.Certificate.castParameter in
 /-- The source state is the original cached process state under the complete certificate value equality. -/
 theorem jet_source_state (site : Fin 2) (quarter : UnitCircuitQuarter) :
     Coherent.CoherentNamed.castState (Roots.Sampling.Jet.sourceRoot_value (roots site quarter))
@@ -247,6 +247,7 @@ theorem jet_source_state (site : Fin 2) (quarter : UnitCircuitQuarter) :
   unfold jet
   exact Roots.Sampling.Jet.ofPair_sourceState (observations site quarter) rfl
 
+attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.Certificate.castParameter in
 /-- The target state is the original distinct cached state under its complete target value equality. -/
 theorem jet_target_state (site : Fin 2) (quarter : UnitCircuitQuarter) :
     Coherent.CoherentNamed.castState (Roots.Sampling.Jet.targetRoot_value (roots site quarter))

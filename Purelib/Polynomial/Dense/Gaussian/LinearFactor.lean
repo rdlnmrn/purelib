@@ -3,9 +3,6 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Evaluation
-import Mathlib.Algebra.Ring.Defs
-import Purelib.Algebra.Field.ExplicitField
-import Mathlib.Algebra.GroupWithZero.NeZero
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 

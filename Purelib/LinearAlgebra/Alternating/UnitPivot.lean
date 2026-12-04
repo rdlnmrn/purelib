@@ -4,7 +4,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Int.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
-import Mathlib.Tactic.Linter.Lint
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -68,10 +67,10 @@ Its coefficients vanish at both pivot coordinates and retain their exact structu
     index pivot.last
   right := Data.Vector.Basic.vectorOfFn fun index => if index = pivot.first ∨ index = pivot.last then 0 else matrix
     index pivot.first
-  left_first := by rw [Data.Vector.Basic.vectorOfFn_apply, if_pos (Or.inl rfl)]
-  left_last := by rw [Data.Vector.Basic.vectorOfFn_apply, if_pos (Or.inr rfl)]
-  right_first := by rw [Data.Vector.Basic.vectorOfFn_apply, if_pos (Or.inl rfl)]
-  right_last := by rw [Data.Vector.Basic.vectorOfFn_apply, if_pos (Or.inr rfl)]
+  left_first := by rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_left (Or.inl rfl)]
+  left_last := by rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_left (Or.inr rfl)]
+  right_first := by rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_left (Or.inl rfl)]
+  right_last := by rw [Data.Vector.Basic.vectorOfFn_apply, ite_eq_left (Or.inr rfl)]
 
 /-- Compute the matrix congruence by the original pivot shear.
 
@@ -105,14 +104,14 @@ theorem reduced_first (pivot : UnitPivot matrix) (skew : ∀ row column, matrix 
   · subst column
     rw [pivot.shear.left_first, pivot.shear.right_first, Arithmetic.zero_mul, Arithmetic.zero_mul, Int.add_zero,
       Int.add_zero, diagonal,
-      if_neg (pivot.distinct skew)]
+      ite_eq_right (pivot.distinct skew)]
   · by_cases isLast : column = pivot.last
     · subst column
       rw [pivot.shear.left_last, pivot.shear.right_last, Arithmetic.zero_mul, Arithmetic.zero_mul, Int.add_zero,
-        Int.add_zero, pivot.value, if_pos rfl]
+        Int.add_zero, pivot.value, ite_eq_left rfl]
     · have neither : ¬ (column = pivot.first ∨ column = pivot.last) := fun equal => equal.elim isFirst isLast
-      simp only [UnitPivot.shear, Data.Vector.Basic.vectorOfFn_apply, if_neg neither]
-      rw [diagonal, pivot.value, if_neg isLast, skew column pivot.first]
+      simp only [UnitPivot.shear, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right neither]
+      rw [diagonal, pivot.value, ite_eq_right isLast, skew column pivot.first]
       ring1
 
 /-- The retained pivot reduction preserves the original skew symmetry.
@@ -146,14 +145,14 @@ theorem reduced_last (pivot : UnitPivot matrix) (skew : ∀ row column, matrix r
   by_cases isFirst : column = pivot.first
   · subst column
     rw [pivot.shear.left_first, pivot.shear.right_first, Arithmetic.zero_mul, Arithmetic.zero_mul, Int.add_zero,
-      Int.add_zero, opposite, if_pos rfl]
+      Int.add_zero, opposite, ite_eq_left rfl]
   · by_cases isLast : column = pivot.last
     · subst column
       rw [pivot.shear.left_last, pivot.shear.right_last, Arithmetic.zero_mul, Arithmetic.zero_mul, Int.add_zero,
-        Int.add_zero, diagonal, if_neg isFirst]
+        Int.add_zero, diagonal, ite_eq_right isFirst]
     · have neither : ¬ (column = pivot.first ∨ column = pivot.last) := fun equal => equal.elim isFirst isLast
-      simp only [UnitPivot.shear, Data.Vector.Basic.vectorOfFn_apply, if_neg neither]
-      rw [diagonal, opposite, if_neg isFirst, skew column pivot.last]
+      simp only [UnitPivot.shear, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right neither]
+      rw [diagonal, opposite, ite_eq_right isFirst, skew column pivot.last]
       ring1
 
 /-- Read a non-pivot output entry by the explicit two-product correction formula.
@@ -170,7 +169,7 @@ theorem reduced_remaining (pivot : UnitPivot matrix) (skew : ∀ row column, mat
   have columnNeither : ¬ (column = pivot.first ∨ column = pivot.last) := fun equal => equal.elim columnFirst columnLast
   change pivot.shear.transform matrix row column = _
   rw [SquareMatrix.Integral.Shear.transform_apply]
-  simp only [UnitPivot.shear_left, UnitPivot.shear_right, if_neg rowNeither, if_neg columnNeither,
+  simp only [UnitPivot.shear_left, UnitPivot.shear_right, ite_eq_right rowNeither, ite_eq_right columnNeither,
     firstDiagonal, lastDiagonal, Int.mul_zero, Int.add_zero]
   rw [skew pivot.first column, skew pivot.last column, skew pivot.last pivot.first, pivot.value]
   ring1

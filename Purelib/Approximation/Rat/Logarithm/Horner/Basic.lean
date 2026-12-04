@@ -6,12 +6,10 @@ public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
@@ -125,20 +123,6 @@ end Purelib.Approximation.Rat.Logarithm.Horner.Basic
 end
 
 public section
-
-/-!
-# Finite complex logarithm on a reduced Gaussian-rational disk
-
-For a displayed Gaussian rational `z` with `normSq z <= 1/9`, this module
-computes finite truncations of
-
-`2 z (1 + z^2/3 + z^4/5 + ...)`.
-
-The ellipsis is descriptive only.  The implementation is a finite Horner
-recurrence indexed by a natural depth.  The input is already the reduced
-argument `(u - 1) / (u + 1)`; constructing that quotient, proving its
-denominator apart, and selecting a logarithm branch are handled separately.
--/
 
 namespace Purelib.Approximation.Rat.Logarithm.Horner.Basic.ComplexLog
 

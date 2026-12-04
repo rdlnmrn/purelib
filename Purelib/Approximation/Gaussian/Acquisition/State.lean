@@ -7,7 +7,6 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

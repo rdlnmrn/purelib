@@ -38,7 +38,7 @@ any requested finite number of entries it repeatedly combines two adjacent
 signed lengths.  There is no infinite sequence or completed polygon.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Trigonometry.QuadTriple.Chain.ClosedSteps
 

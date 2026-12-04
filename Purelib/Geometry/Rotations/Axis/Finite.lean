@@ -13,7 +13,6 @@ import Purelib.Data.List.CountWhere
 public import Purelib.Data.List.Filter
 import Purelib.Data.List.Map
 import Purelib.Data.List.Fold
-import Purelib.Data.List.Nodup
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.Subtraction
@@ -135,7 +134,7 @@ variable (presentation : FiniteOddFieldPresentation K)
 /-- The original finite scalar-anchor list contains exactly the nonzero scales with nonzero original denominators. -/
 theorem mem_admissibleScales_iff (quadrance scale : K) :
     scale ∈ admissibleScales presentation quadrance ↔ scale ≠ 0 ∧ scaleDenominator quadrance scale ≠ 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   constructor
   · intro member
     exact of_decide_eq_true (Filter.mem_filter.mp member).2
@@ -146,7 +145,7 @@ theorem mem_admissibleScales_iff (quadrance scale : K) :
 theorem mem_admissibleAmounts_iff (quadrance amount : K) :
     amount ∈ admissibleAmounts presentation quadrance ↔
       amount ≠ 0 ∧ amount ≠ 1 ∧ ∃ root : K, root ^ 2 = squareValue quadrance amount := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   constructor
   · intro member
     have both := (Decide.and_true_iff _ _).mp (Filter.mem_filter.mp member).2
@@ -227,7 +226,7 @@ private def scaleFiber (quadrance amount scale : K) : Bool := by
 private theorem scaleFiber_true_iff (quadrance amount scale : K) :
     scaleFiber presentation quadrance amount scale = true ↔
       scale ≠ 0 ∧ scaleDenominator quadrance scale ≠ 0 ∧ halfSpreadOfScale quadrance scale = amount := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   constructor
   · intro accepted
     have both := (Decide.and_true_iff _ _).mp accepted
@@ -241,7 +240,7 @@ private theorem scaleFiber_eq_square (quadrance amount scale : K) (quadranceNonz
     (amountNonzero : amount ≠ 0) (amountNotOne : amount ≠ 1) :
     scaleFiber presentation quadrance amount scale =
       (letI : DecidableEq K := presentation.eqDecidable; decide (scale ^ 2 = scaleSquare quadrance amount)) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   apply Decide.eq_of_true_iff
   constructor
   · intro accepted
@@ -267,7 +266,7 @@ private theorem scaleFiber_eq_square (quadrance amount scale : K) (quadranceNonz
 private theorem scaleFiber_count_of_member (quadrance amount : K) (quadranceNonzero : quadrance ≠ 0)
     (member : amount ∈ admissibleAmounts presentation quadrance) :
     CountWhere.listCountWhere presentation.carrier (scaleFiber presentation quadrance amount) = 2 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have endpoints := (mem_admissibleAmounts_iff presentation quadrance amount).mp member
   let certificate := amountCertificate presentation quadrance amount quadranceNonzero member
   have square : anchorScale quadrance amount certificate ^ 2 = scaleSquare quadrance amount :=
@@ -314,7 +313,7 @@ private theorem scaleFiber_count (quadrance amount : K) (quadranceNonzero : quad
 private theorem amountFiber_count (quadrance scale : K) :
     CountWhere.listCountWhere presentation.carrier (fun amount => scaleFiber presentation quadrance amount scale) =
       if admissibleScale presentation quadrance scale then 1 else 0 := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   cases accepted : admissibleScale presentation quadrance scale with
   | false =>
       apply CountWhere.listCountWhere_eq_zero_of_reject
@@ -415,7 +414,7 @@ private def denominatorSquareRootBijection (quadrance : K) (quadranceNonzero : q
 /-- The forbidden-scale count equals the original square-root count of the negative original quadrance. -/
 theorem denominatorZeroScales_length (quadrance : K) (quadranceNonzero : quadrance ≠ 0) :
     (denominatorZeroScales presentation quadrance).length = presentation.squareRootCount (-quadrance) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   exact Bijection.ListBijection.length_eq (denominatorSquareRootBijection presentation quadrance quadranceNonzero)
     (Filter.pairwise_filter _ presentation.carrierNodup) (presentation.squareRootFiber_nodup _)
 
@@ -424,7 +423,7 @@ private theorem rejectedScale_indicator (quadrance scale : K) (quadranceNonzero 
     (if !admissibleScale presentation quadrance scale then 1 else 0) =
       (letI : DecidableEq K := presentation.eqDecidable
        (if decide (scale = 0) then 1 else 0) + (if decide (scaleDenominator quadrance scale = 0) then 1 else 0)) := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   change (if !admissibleScale presentation quadrance scale then 1 else 0) =
     (if decide (scale = 0) then 1 else 0) + (if decide (scaleDenominator quadrance scale = 0) then 1 else 0)
   cases presentation.eqDecidable scale 0 with
@@ -454,7 +453,7 @@ private theorem rejectedScale_indicator (quadrance scale : K) (quadranceNonzero 
 theorem admissibleScales_partition (quadrance : K) (quadranceNonzero : quadrance ≠ 0) :
     (admissibleScales presentation quadrance).length + presentation.squareRootCount (-quadrance) + 1 =
       presentation.carrier.length := by
-  letI : DecidableEq K := presentation.eqDecidable
+  let : DecidableEq K := presentation.eqDecidable
   have partition := CountWhere.listCountWhere_add_complement presentation.carrier
     (admissibleScale presentation quadrance)
   have indicators := Map.map_congr_left (values := presentation.carrier)

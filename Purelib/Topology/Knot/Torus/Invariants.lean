@@ -62,6 +62,18 @@ theorem TorusKnotInvariantCertificate.isKnot
   Torus.PowerSingularity.closure_isKnot_of_gcdOne
     singularity certificate.gcdOne
 
+/-- Family constructor: build the complete torus-knot invariant certificate directly from coprimality of `(p, q)`. -/
+def torusKnotInvariantCertificateOfGcdOne
+    (singularity : Torus.Basic.PowerSingularity)
+    (gcdOne : (Extended.compute singularity.p singularity.q).gcd = 1) :
+    TorusKnotInvariantCertificate singularity where
+  gcdOne := gcdOne
+  surface := Surface.canonicalSurfaceCertificateOfGcdOne singularity gcdOne
+  alexander := Alexander.alexanderCertificateOfGcdOne singularity.p singularity.q
+    singularity.pPositive singularity.qPositive gcdOne
+  alexanderDegree_eq_twiceGenus :=
+    Surface.conductor_eq_twice_canonicalGenus_of_gcdOne singularity.p singularity.q gcdOne
+
 end Purelib.Topology.Knot.Torus.Invariants
 
 end

@@ -3,15 +3,13 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Sequence
 import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 public import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sensitivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -19,6 +17,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib
@@ -27,7 +26,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local
 
 open Purelib.Approximation.Gaussian.Logarithm.Local.Horner
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -92,7 +90,7 @@ theorem sampleFrom_input_effect (source
       (source.bound newIndex) (source.bound oldIndex) oldIndex
   have movement :
       Basic.normSq (source.value newIndex - source.value oldIndex) ≤
-        Geometric.Basic.quarterRadius 4 oldIndex :=
+        quarterRadius 4 oldIndex :=
     source.close order
   calc
     Basic.normSq
@@ -103,12 +101,12 @@ theorem sampleFrom_input_effect (source
         Sensitivity.sampleInputScale *
           Basic.normSq (source.value newIndex - source.value oldIndex) := sensitivity
     _ ≤ Sensitivity.sampleInputScale *
-        Geometric.Basic.quarterRadius 4 oldIndex :=
+        quarterRadius 4 oldIndex :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct movement
         (by rw [Sensitivity.sampleInputScale]; decide)
     _ = inputEffectScale * (1 / 4 : Fraction.Rational)
       ^ oldIndex := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
+      rw [quarterRadius_eq_mul_pow,
         inputEffectScale,
           Sensitivity.sampleInputScale]
       ring1
@@ -137,7 +135,7 @@ theorem sampleFrom_later_close (source
     Basic.normSq
       (sampleFrom source newIndex -
       sampleFrom source oldIndex) ≤
-      Geometric.Basic.quarterRadius errorScale
+      quarterRadius errorScale
         oldIndex := by
   have truncation :
       Basic.normSq
@@ -182,9 +180,9 @@ theorem sampleFrom_later_close (source
             simpa only [truncationScale]
               using truncation)
           inputEffect) (by decide)
-    _ = Geometric.Basic.quarterRadius errorScale
+    _ = quarterRadius errorScale
       oldIndex := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
+      rw [quarterRadius_eq_mul_pow,
         errorScale,
         truncationScale]
       ring1

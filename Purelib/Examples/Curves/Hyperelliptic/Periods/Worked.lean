@@ -28,9 +28,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Topology.BranchedCover
 import Purelib.Curves.Hyperelliptic.Topology.Profile
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -219,7 +217,7 @@ theorem cubic_a_b_intersection :
       (cubicBasis.aTrace 0) (cubicBasis.bTrace
         0) = 1 := by
   exact (cubicBasis.a_b (0 : Fin 1) (0 : Fin 1)).trans
-    (if_pos rfl)
+    (ite_eq_left rfl)
 
 /-- The original quartic basis a- and b-traces have intersection one. -/
 theorem quartic_a_b_intersection :
@@ -227,7 +225,7 @@ theorem quartic_a_b_intersection :
       (quarticBasis.aTrace 0)
         (quarticBasis.bTrace 0) = 1 := by
   exact (quarticBasis.a_b (0 : Fin 1) (0 : Fin 1)).trans
-    (if_pos rfl)
+    (ite_eq_left rfl)
 
 /-- The retained quintic a- and b-traces have the identity intersection matrix.
 
@@ -587,9 +585,9 @@ theorem coupledGenusTwoOmega_form
     coupledGenusTwoOmega_apply,
     coupledGenusTwoOmega_apply,
       coupledGenusTwoOmega_apply]
-  simp only [-eq_self, -iff_self, if_pos (rfl : (0 : Fin 2) = 0),
-    if_pos (rfl : (1 : Fin 2) = 1), if_neg (by decide : (0 : Fin 2) ≠ 1),
-    if_neg (by decide : (1 : Fin 2) ≠ 0), exactGaussianI,
+  simp only [-eq_self, -iff_self, ite_eq_left (rfl : (0 : Fin 2) = 0),
+    ite_eq_left (rfl : (1 : Fin 2) = 1), ite_eq_right (by decide : (0 : Fin 2) ≠ 1),
+    ite_eq_right (by decide : (1 : Fin 2) ≠ 0), exactGaussianI,
     exactGaussianTwoI]
   ring1
 
@@ -612,7 +610,7 @@ theorem coupledGenusTwoOmega_symmetric (row column : Fin 2)
   by_cases equal : row = column
   · subst column
     rfl
-  · rw [if_neg equal, if_neg (fun reverse => equal reverse.symm)]
+  · rw [ite_eq_right equal, ite_eq_right (fun reverse => equal reverse.symm)]
 
 /-- The one-dimensional imaginary energy is positive at every nonzero vector.
 

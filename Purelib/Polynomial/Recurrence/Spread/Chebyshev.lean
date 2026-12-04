@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Recurrence.Chebyshev.First.Basic
 public import Purelib.Polynomial.Recurrence.Spread.Basic
@@ -13,7 +12,7 @@ open Purelib.Algebra.Field
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 8: the finite Chebyshev identity

@@ -4,26 +4,24 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Order
 public import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib.Approximation.Rational.Geometric.Order (quarterRadius_succ_le)
@@ -81,7 +79,7 @@ def expSample {source : Nat →
         Basic.normSq
             (Sample.sample (source later) (later + 1) -
               Sample.sample (source later) (earlier + 1)) ≤
-          Geometric.Basic.quarterRadius 10 earlier :=
+          quarterRadius 10 earlier :=
       truncationRaw.trans (quarterRadius_succ_le 10 (by decide) earlier)
     have inputEffectRaw := Sample.sample_input_close
       (source later) (source earlier) (unit later) (unit earlier)
@@ -90,7 +88,7 @@ def expSample {source : Nat →
         Basic.normSq
             (Sample.sample (source later) (earlier + 1) -
               Sample.sample (source earlier) (earlier + 1)) ≤
-          16 * Geometric.Basic.quarterRadius
+          16 * quarterRadius
             channel.errorScale earlier :=
       inputEffectRaw.trans
         (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
@@ -107,16 +105,16 @@ def expSample {source : Nat →
               (Sample.sample (source later) (earlier + 1) -
                 Sample.sample (source earlier)
                   (earlier + 1))) := Bounds.normSq_sub_le_via _ _ _
-      _ ≤ 2 * (Geometric.Basic.quarterRadius 10 earlier +
-          16 * Geometric.Basic.quarterRadius
+      _ ≤ 2 * (quarterRadius 10 earlier +
+          16 * quarterRadius
             channel.errorScale earlier) :=
         Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add truncation inputEffect) (by decide)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
           (2 * (10 + 16 * channel.errorScale)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := 10
   centerBound_nonneg := by decide

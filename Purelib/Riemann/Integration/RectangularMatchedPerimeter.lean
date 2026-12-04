@@ -21,7 +21,7 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Tactic.QuotientFreeOmega
 
-@[expose] public section
+public section
 
 /-! Read whole matched traces back into the cached face perimeter. -/
 section

@@ -1,7 +1,6 @@
 module
 
 import Purelib.Data.CCL.Transducer.Machine.History
-import Purelib.Data.Rat.Fraction.Cast
 
 /-! # One final cursor witness realizes every original chronological enclosure -/
 

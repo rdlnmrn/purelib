@@ -5,21 +5,20 @@ public import Purelib.Approximation.Gaussian.Logarithm.Rational.Sample
 import Purelib.Approximation.Gaussian.Logarithm.Rational.Sensitivity
 public import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Sequence
 public import Purelib.Approximation.Rat.Logarithm.Horner.Sensitivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Norm
 
@@ -31,7 +30,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local
 
 open Purelib.Approximation.Rat.Logarithm.Horner
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -77,7 +75,7 @@ theorem sampleFrom_input_effect (source :
         Sensitivity.sampleInputScale *
           (source.value newIndex - source.value oldIndex) ^ 2 := sensitivity
     _ ≤ Sensitivity.sampleInputScale *
-        Geometric.Basic.quarterRadius 4 oldIndex :=
+        quarterRadius 4 oldIndex :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct movement
         (by
           rw [Sensitivity.sampleInputScale]
@@ -85,7 +83,7 @@ theorem sampleFrom_input_effect (source :
             (add_nonneg (by decide) (by decide)))
     _ = (Sensitivity.sampleInputScale * 4) *
         (1 / 4 : Fraction.Rational) ^ oldIndex := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow]
+      rw [quarterRadius_eq_mul_pow]
       ring1
 
 /-- The real-logarithm input sensitivity scale multiplied by the canonical scale-four input movement allowance. -/
@@ -115,7 +113,7 @@ theorem sampleFrom_later_close (source :
     {oldIndex newIndex : Nat} (indexOrder : oldIndex ≤ newIndex) :
     Basic.normSq (sampleFrom
       source newIndex - sampleFrom source oldIndex) ≤
-      Geometric.Basic.quarterRadius errorScale oldIndex
+      quarterRadius errorScale oldIndex
         := by
   have truncation := Sample.sample_later_close
     (source.half newIndex) (source.two newIndex) indexOrder
@@ -131,17 +129,17 @@ theorem sampleFrom_later_close (source :
           (Sample.sample (source.value newIndex) oldIndex -
             Sample.sample (source.value oldIndex) oldIndex)) :=
       Bounds.normSq_sub_le_via _ _ _
-    _ ≤ 2 * (Geometric.Basic.quarterRadius 1 oldIndex +
+    _ ≤ 2 * (quarterRadius 1 oldIndex +
         inputEffectScale * (1 / 4 : Fraction.Rational) ^
           oldIndex) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct
         (add_le_add truncation (by
           simpa only [inputEffectScale] using
             inputEffect)) (by decide)
-    _ = Geometric.Basic.quarterRadius errorScale oldIndex
+    _ = quarterRadius errorScale oldIndex
       := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow,
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow,
           errorScale]
       ring1
 end Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Sample

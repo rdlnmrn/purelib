@@ -1,28 +1,12 @@
 module
 import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.Observation.WorkedExamples
-import Purelib.Integration.Program.Gaussian.Cached.Basic
-import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.WorkedExamples
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
 import Purelib.CCL.Progressive.IntegrationQueries
-import Purelib.Computation.Query.Boundary
-import Purelib.Examples.Integration.Exponential.CCL.Replay.WorkedExamples
-import Purelib.Examples.Integration.Exponential.Program.WorkedExamples
-import Purelib.Examples.Integration.Program.Gaussian.Schedule.WorkedExamples
-import Purelib.Integration.Exponential.CCL.Observation
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Contract
-import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Noninterference
-import Purelib.Integration.Program.Gaussian.Polynomial.CCL.Observation
-import Purelib.CCL.Progressive.IntegrationPrograms
-import Purelib.Computation.Query.Basic
-import Purelib.Computation.Query.Computation
-import Purelib.Data.CCL.Transducer.Replay.Failure
-import Purelib.Integration.Exponential.Program
-import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
-import Purelib.Integration.Program.Gaussian.Cached.Schedule
 
 /-! Regression checks for the retained integration program gaussian ccl replay observation contracts. -/
 

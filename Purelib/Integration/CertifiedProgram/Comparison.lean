@@ -5,13 +5,17 @@ public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Arithmetic.Sampling
+public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
+import Purelib.Approximation.Gaussian.Sequence.Name
+public import Purelib.Approximation.Gaussian.Geometric.Comparison
 import Purelib.Data.Rat.SmallWidth
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Bounded changes of actual certified-program samples
 
 The original cache carriers and operations remain distinct. A proved
@@ -29,6 +33,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Nat
 open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -55,18 +60,15 @@ select another model index or construct replacement integration models.
 theorem geometric_sample (program : Program operations) (index : Nat) :
     program.geometric.sample index = (program.stage index).sample := rfl
 
-/-- Compare the original certified output with the coherent name of its same-sample geometric view.
+/-- The original output and its geometric view use the same finite approximation.
 
-Both actual approximation owners are retained. Their exact cached samples
-agree at every original index, so the existing finite sample comparison
-supplies the operational agreement without assuming an output identity.
+Both views retain the same stage samples, geometric error scale and original
+refinement search. Their names agree by reduction, so the original reflexive
+comparison suffices without unfolding a constructor's equation theorem.
 -/
 @[expose] def output_equivalent_geometric (program : Program operations) :
-    NamedEquivalent program.output.name (CoherentNamed.ofApproximation program.geometric.toApproximation).name := by
-  simpa only [CoherentNamed.ofApproximation, output] using
-    Sequence.Name.Equivalence.approximationEquivalent_toNamed
-      (Sequence.Equivalence.approximationEquivalentOfSamplesEq
-        program.approximation program.geometric.toApproximation (fun _ => rfl))
+    NamedEquivalent program.output.name (CoherentNamed.ofApproximation program.geometric.toApproximation).name :=
+  NamedEquivalent.refl _
 
 /-- The exact three-leg Cauchy scale of a geometric change to the original sample caches. -/
 @[expose] def perturbationScale (program : Program operations) (bridge : Coordinate) : Coordinate :=
@@ -90,7 +92,7 @@ the new stage family.
 def perturb (program : Program operations) (stage : Nat → CachedModel otherOperations)
     (bridge : Coordinate) (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq ((stage index).sample - (program.stage index).sample) ≤
-      Basic.quarterRadius bridge index)
+      quarterRadius bridge index)
     (allowances : Allowances stage (program.perturbationScale bridge)) : Program otherOperations where
   stage := stage
   errorScale := program.perturbationScale bridge
@@ -98,21 +100,21 @@ def perturb (program : Program operations) (stage : Nat → CachedModel otherOpe
   modelAllowance_le := allowances
   later_close := by
     intro earlier later ordered
-    have first := (distance later).trans (Basic.quarterRadius_antitone nonnegative ordered)
+    have first := (distance later).trans (quarterRadius_antitone nonnegative ordered)
     have middle := program.later_close ordered
     have last := distance earlier
     rewrite [Norm.Bounds.normSq_sub_symm] at last
     have actual := Norm.Bounds.normSq_sub_le_weighted_sum
       (stage later).sample (program.stage later).sample (program.stage earlier).sample (stage earlier).sample
-      (Basic.quarterRadius bridge earlier) (Basic.quarterRadius program.errorScale earlier)
-      (Basic.quarterRadius bridge earlier) first middle last
-    exact actual.trans_eq (Basic.quarterRadius_weighted_sum bridge program.errorScale bridge earlier)
+      (quarterRadius bridge earlier) (quarterRadius program.errorScale earlier)
+      (quarterRadius bridge earlier) first middle last
+    exact actual.trans_eq (quarterRadius_weighted_sum bridge program.errorScale bridge earlier)
   centerBound := 2 * (bridge + program.centerBound)
   centerBound_nonneg := Arithmetic.mul_nonneg_direct (by decide)
     (add_nonneg nonnegative program.centerBound_nonneg)
   sample_bounded := by
     intro index
-    have paid := (distance index).trans (Basic.quarterRadius_le_scale nonnegative index)
+    have paid := (distance index).trans (quarterRadius_le_scale nonnegative index)
     have original := program.sample_bounded index
     have identity : (stage index).sample =
         ((stage index).sample - (program.stage index).sample) + (program.stage index).sample := by ring1
@@ -125,7 +127,7 @@ def perturb (program : Program operations) (stage : Nat → CachedModel otherOpe
 theorem perturb_stage (program : Program operations) (stage : Nat → CachedModel otherOperations)
     (bridge : Coordinate) (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq ((stage index).sample - (program.stage index).sample) ≤
-      Basic.quarterRadius bridge index)
+      quarterRadius bridge index)
     (allowances : Allowances stage (program.perturbationScale bridge)) (index : Nat) :
     ((program.perturb stage bridge nonnegative distance allowances).stage index) = stage index := by
   unfold perturb
@@ -138,10 +140,10 @@ bridge scale above both independently requested starts. The returned
 comparison retains those paid indices and bounds every permitted later
 pair of original cached samples.
 -/
-def output_equivalent_of_samples_close (first : Program operations) (last : Program otherOperations)
+@[expose] def output_equivalent_of_samples_close (first : Program operations) (last : Program otherOperations)
     (bridge : Coordinate) (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq ((first.stage index).sample - (last.stage index).sample) ≤
-      Basic.quarterRadius bridge index) : NamedEquivalent first.output.name last.output.name := by
+      quarterRadius bridge index) : NamedEquivalent first.output.name last.output.name := by
   let equivalent := Geometric.GeometricApproximation.equivalentOfSamplesClose first.geometric last.geometric
     bridge nonnegative distance
   exact Sequence.Name.Equivalence.approximationEquivalent_toNamed
@@ -157,7 +159,7 @@ of the two outputs is assumed beyond the displayed actual sample bound.
 def compareGeometric (first : Program operations) (last : Geometric.GeometricApproximation)
     (offset bridge : Coordinate) (nonnegative : 0 ≤ bridge)
     (distance : ∀ index, Norm.Basic.normSq ((first.stage index).sample - last.sample index) ≤
-      offset + Basic.quarterRadius bridge index)
+      offset + quarterRadius bridge index)
     (leftStart rightStart : Nat) (target : Coordinate) (positive : 0 < target) :
     Equivalence.Comparison (Name.Sampling.approximation first.output.name)
       (Name.Sampling.approximation last.toApproximation.toNamed) leftStart rightStart (32 * offset + target) := by
@@ -179,13 +181,13 @@ in their actual order derives the original Cauchy bound; both indices
 remain above the earlier requested floor. The source error and center
 scales and the complete supplied source cache values are retained.
 -/
-def selectStages (program : Program operations) (indices : Nat → Nat)
+@[expose] def selectStages (program : Program operations) (indices : Nat → Nat)
     (floor : ∀ index, index ≤ indices index) : Program operations where
   stage index := program.stage (indices index)
   errorScale := program.errorScale
   errorScale_nonneg := program.errorScale_nonneg
   modelAllowance_le := fun index => (program.modelAllowance_le (indices index)).trans
-    (Basic.quarterRadius_antitone program.errorScale_nonneg (floor index))
+    (quarterRadius_antitone program.errorScale_nonneg (floor index))
   later_close := Geometric.GeometricApproximation.selectedSamples_close program.geometric indices floor
   centerBound := program.centerBound
   centerBound_nonneg := program.centerBound_nonneg
@@ -205,7 +207,7 @@ starts. It consumes the supplied whole selected programme and uses the source
 Cauchy bound at each actual selected index. The default is the original
 stage-selection procedure; no monotonic schedule or output identity is assumed.
 -/
-def selectedStages_output_equivalent (program : Program operations) (indices : Nat → Nat)
+@[expose] def selectedStages_output_equivalent (program : Program operations) (indices : Nat → Nat)
     (floor : ∀ index, index ≤ indices index)
     (selected : { value : Program operations // value = program.selectStages indices floor } :=
       ⟨program.selectStages indices floor, rfl⟩) :
@@ -217,6 +219,58 @@ def selectedStages_output_equivalent (program : Program operations) (indices : N
         (congrArg (fun value => value.sample) (selectStages_stage program indices floor index))
       rewrite [same, Norm.Bounds.normSq_sub_symm]
       exact program.later_close (floor index))
+
+/-- Equal retained samples identify outputs of the supplied original programs.
+
+The programs may have different original model owners, allowances and error
+scales. Only their displayed cached samples are identified at each stage.
+-/
+def output_equivalent_of_samples_eq (left : Program operations) (right : Program otherOperations)
+    (samples : ∀ index, (left.stage index).sample = (right.stage index).sample) :
+    Equivalence.NamedEquivalent left.output.name right.output.name :=
+  Sequence.Name.Equivalence.approximationEquivalent_toNamed
+    (Sequence.Equivalence.approximationEquivalentOfSamplesEq left.approximation right.approximation samples)
+
+/-- A geometric stream with the same paired cached samples realizes the original output sum.
+
+The target is supplied separately from both original programs. Its exact
+sample equation compares their stateful output addition at original indices.
+-/
+def add_output_equivalent_of_samples_eq (left : Program operations) (right : Program otherOperations)
+    (sum : GeometricApproximation)
+    (samples : ∀ index, sum.sample index = (left.stage index).sample + (right.stage index).sample) :
+    Equivalence.NamedEquivalent (CoherentNamed.add left.output right.output).name
+      (CoherentNamed.ofApproximation sum.toApproximation).name := by
+  simpa only [output, CoherentNamed.add, CoherentNamed.ofApproximation] using
+    Arithmetic.Sampling.addToNamed_equivalent_pointwise left.approximation right.approximation
+      sum.toApproximation samples
+
+/-- Actual addition of two supplied cached outputs realizes their original equal-index geometric sum.
+
+Both geometric inputs read the original stage caches. Stateful output addition
+is compared with that same finite sum, without constructing another program.
+-/
+def add_output_equivalent_geometric (left : Program operations) (right : Program otherOperations) :
+    Equivalence.NamedEquivalent (CoherentNamed.add left.output right.output).name
+      (CoherentNamed.ofApproximation (left.geometric.add right.geometric).toApproximation).name :=
+  add_output_equivalent_of_samples_eq left right (left.geometric.add right.geometric) (fun _ => rfl)
+
+/-- Compare the same supplied original output and cached geometric view without replaying either factory.
+
+Both equations are exact original-cache provenance. The existing output
+process supplies its reflexive choosing and readback, transported to the
+same program-stage geometry; no canonical sampling view or proposed output
+comparison is substituted for that geometry.
+-/
+def output_equivalent_geometric_ofObservations (program : Program operations)
+    (output : CoherentNamed) (geometric : GeometricApproximation)
+    (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric) :
+    Equivalence.NamedEquivalent output.name geometric.toApproximation.toNamed := by
+  have same : output.name = geometric.toApproximation.toNamed :=
+    (congrArg (fun value : CoherentNamed => value.name) outputOriginal).trans
+      (congrArg (fun value : GeometricApproximation => value.toApproximation.toNamed) geometricOriginal).symm
+  exact Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent output.name name)
+    (Equivalence.NamedEquivalent.refl output.name) same
 
 end Purelib.Integration.CertifiedProgram.Program
 

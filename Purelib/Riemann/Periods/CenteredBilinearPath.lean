@@ -7,10 +7,8 @@ import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 public import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 
 import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Periods.BilinearBoundaryRibbon
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Tactic.Ring
 
@@ -23,7 +21,6 @@ open Purelib.Topology
 open Purelib.Algebra
 open Purelib.Data
 
-open Purelib.Riemann.Periods.BilinearBoundaryRibbon
 open Purelib.Topology.Surface.Boundary.HandleAreaBounds
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)

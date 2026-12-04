@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -43,7 +42,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
@@ -64,13 +62,13 @@ import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Algebra
 
 open Purelib.Algebra.FiniteSum.Rational
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -203,7 +201,7 @@ theorem chart_boundary_bound (energy : RequestedBasisEnergy path.segments polyno
             segment.first.root.coordinate)) +
         RootRadialGeometry.radialArea (polynomials.value coefficients) energy.request.depth after.root.coordinate -
         RootRadialGeometry.radialArea (polynomials.value coefficients) energy.request.depth before.root.coordinate)) ≤
-      Geometric.Basic.quarterRadius (basisArcScale basis slope) depth *
+      quarterRadius (basisArcScale basis slope) depth *
         (coefficientNormSq coefficients) ^ 2 := by
   have mapped := congrArg (List.map (fun segment => RootRadialGeometry.arcArea (polynomials.value coefficients)
     energy.request.depth
@@ -231,7 +229,7 @@ theorem chart_lower (energy : RequestedBasisEnergy path.segments polynomials ene
     (branch : HyperellipticReciprocal.originOrder curve = 1)
     (geometry : Path.BasisArcGeometry path slope)
     (allowance : Coordinate) (nonnegative : 0 ≤ allowance)
-    (paid : Geometric.Basic.quarterRadius (basisArcScale basis slope) depth ≤ (4 * allowance) ^ 2) :
+    (paid : quarterRadius (basisArcScale basis slope) depth ≤ (4 * allowance) ^ 2) :
     -((energy.error + allowance) * coefficientNormSq coefficients) ≤
       (-IncrementArea.traceArea (polynomials.value coefficients before.root.coordinate)
         (path.segments.map (fun segment =>

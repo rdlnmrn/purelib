@@ -129,11 +129,11 @@ theorem x_spine (shared : SharedExteriorCuts partitions preparations)
       (List.OfFn.Basic.ofFn_map_cast partition.cuts.x.intervals
         (PieceIndices.columns_eq partition) restrict)
     rw [shared.piece_x_intervals position ((PieceIndices.pieceIndex partition)
-      column row) sheet wholeDepth pieceDepth,
-      RegularMeshes.build_x_intervals,
-        (PieceIndices.piece_box partition)]
+      column row) sheet wholeDepth pieceDepth]
+    rewrite (config := {transparency := .default})
+      [RegularMeshes.build_x_intervals, PieceIndices.piece_box partition]
     rfl
-  rw [RegularMeshes.build_x_intervals]
+  rw (config := {transparency := .default}) [RegularMeshes.build_x_intervals]
   exact (PreparedAxisPartitionRestriction.intervals_flatMap outer partition.cuts.x retained).trans
     ((List.Flatten.flatMap_eq partition.cuts.x.intervals restrict).trans (congrArg List.flatten pieces).symm)
 
@@ -197,11 +197,11 @@ theorem y_spine (shared : SharedExteriorCuts partitions preparations)
       (List.OfFn.Basic.ofFn_map_cast partition.cuts.y.intervals
         (PieceIndices.rows_eq partition) restrict)
     rw [shared.piece_y_intervals position ((PieceIndices.pieceIndex partition)
-      column row) sheet wholeDepth pieceDepth,
-      RegularMeshes.build_y_intervals,
-        (PieceIndices.piece_box partition)]
+      column row) sheet wholeDepth pieceDepth]
+    rewrite (config := {transparency := .default})
+      [RegularMeshes.build_y_intervals, PieceIndices.piece_box partition]
     rfl
-  rw [RegularMeshes.build_y_intervals]
+  rw (config := {transparency := .default}) [RegularMeshes.build_y_intervals]
   exact (PreparedAxisPartitionRestriction.intervals_flatMap outer partition.cuts.y retained).trans
     ((List.Flatten.flatMap_eq partition.cuts.y.intervals restrict).trans (congrArg List.flatten pieces).symm)
 

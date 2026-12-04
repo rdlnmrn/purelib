@@ -25,7 +25,6 @@ public import Purelib.Riemann.Periods.NewtonRawPeriodSamples
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.OriginalLower
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid

@@ -1,7 +1,6 @@
 module
 
 import Purelib.Polynomial.Laurent.Toeplitz.Product
-import Purelib.System.IO
 
 /-!
 # Actual recurrence boundary indices of normalized Laurent products
@@ -12,6 +11,10 @@ evaluations are checked together with the three actual recurrence defects.
 -/
 
 namespace TestPurelib.Polynomial.Laurent.Toeplitz.Product
+
+/-- Compare the retained signed readings by exact integer equality. -/
+local instance (priority := high) : BEq Int :=
+  ⟨fun left right => @decide _ (Int.decEq left right)⟩
 
 open Purelib
 open Purelib.Polynomial.Laurent

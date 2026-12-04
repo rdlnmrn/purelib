@@ -9,7 +9,6 @@ import Purelib.Polynomial.Dense.Leading
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Gaussian.Field
@@ -173,3 +172,49 @@ public theorem normalized_product
       ((eval_factorization factorization point).trans (DensePolynomial.eval_mul left right point).symm))
 
 end Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
+
+public section
+
+namespace Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
+
+/-- Cancel a coprime polynomial factor using the original retained Bezout coefficients and cached quotient.
+
+The actual other-times-target product is a displayed multiple of the
+original divisor. Its original unit identity computes the missing quotient
+as left-times-target plus right-times-factor. The supplied quotient and its
+factory equation retain that exact computation without rebuilding either
+Bezout coefficient or an original Euclidean result.
+-/
+theorem cancel_product (divisor other target factor left right quotient : CoefficientPolynomial)
+    (quotientOriginal : quotient = left * target + right * factor)
+    (unit : ∀ point : Canonical, 1 = left.eval point * divisor.eval point + right.eval point * other.eval point)
+    (factorization : ProductIdentity (other * target) divisor factor) :
+    ProductIdentity target divisor quotient := by
+  apply factorizationOfCandidateEvals
+  intro point _
+  have original := (DensePolynomial.eval_mul other target point).symm.trans
+    (eval_factorization factorization point)
+  have cached := (congrArg (fun polynomial : CoefficientPolynomial => polynomial.eval point) quotientOriginal).trans
+    ((DensePolynomial.eval_add _ _ _).trans (congrArg₂ (fun first last : Canonical => first + last)
+      (DensePolynomial.eval_mul _ _ _) (DensePolynomial.eval_mul _ _ _)))
+  have scalar (divisor other target factor left right : Canonical)
+      (unit : (1 : Canonical) = left * divisor + right * other)
+      (product : other * target = divisor * factor) :
+      target = divisor * (left * target + right * factor) := by
+    calc
+      _ = target * 1 := by ring1
+      _ = target * (left * divisor + right * other) := congrArg (fun value : Canonical => target * value) unit
+      _ = divisor * (left * target) + right * (other * target) := by ring1
+      _ = divisor * (left * target) + right * (divisor * factor) :=
+        congrArg (fun value : Canonical => divisor * (left * target) + right * value) product
+      _ = _ := by ring1
+  exact (scalar _ _ _ _ _ _ (unit point) original).trans
+    (congrArg (fun value : Canonical => divisor.eval point * value) cached.symm)
+
+end Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
+
+end

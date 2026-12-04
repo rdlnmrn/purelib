@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 public import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Distance.Power
@@ -13,7 +12,6 @@ public import Purelib.Measure.Sampling.Statistic
 import Purelib.Measure.Weighted.Integral
 
 import Purelib.Geometry.Projective.Line.Basic
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Distribution.Expectation
@@ -74,17 +72,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Simultaneous finite CCL threshold-frequency estimation
-
-One finite iid sample of a compatible realization table can estimate a
-displayed list of chordal threshold probabilities simultaneously.  A common
-positive witness margin identifies each encoded threshold probability with
-the exact probability computed from the original affine Gaussian inputs.
-The result is a finite survival-function grid certificate; no continuum of
-thresholds or infinite sample stream is introduced.
--/
-
 namespace Purelib.Measure.Distribution.Projective.Chordal
 
 open Purelib
@@ -133,15 +120,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Finite frequency estimation of CCL threshold events
-
-A displayed rational margin makes the threshold decision of every compatible
-CCL realization equal to the decision on the original affine input.  The
-constructive Bernoulli sample-count request then estimates that exact finite
-threshold probability by a finite sample frequency.
--/
-
 namespace Purelib.Measure.Distribution.Projective.Chordal
 
 open Purelib in
@@ -172,19 +150,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Finite transport from actual CCL encoder tables
-
-The same displayed source row canonically couples a compatible realization
-with the original affine Gaussian input.  Squared rational separation is the
-transport cost, so the exact cost is the source powered-L2 distance and CCL
-cylinder contraction bounds it by an executable rational prefix budget.
-
-This is the law-level approximation appropriate to nearby unequal atoms;
-total variation need not become small in that situation.  No square root,
-infimum over couplings, or completed Wasserstein space is introduced.
--/
 
 namespace Purelib.Measure.Distribution.Projective.Chordal
 
@@ -243,17 +208,7 @@ end Purelib.Measure.Distribution.Projective.Chordal
 end
 
 section
-section
 @[expose] public section
-
-/-!
-# Empirical quantiles of actual CCL encoder probes
-
-The encoder's computed homogeneous point and its reconstructed affine input
-have exactly the same chordal distance-to-`omega` value.  Consequently their
-finite pushforward tables are equal, and the constructive empirical-quantile
-request applies directly to samples of the encoded observable.
--/
 
 namespace Purelib.Measure.Distribution.Projective.Chordal
 
@@ -269,7 +224,5 @@ def affineChordalOmegaProbeLaw {index : Type}
   distribution.map fun item =>
     Chordal.Probe.chordalOmegaProbe (Line.Proj.affine (fraction item).value)
 end Purelib.Measure.Distribution.Projective.Chordal
-
-end
 
 end

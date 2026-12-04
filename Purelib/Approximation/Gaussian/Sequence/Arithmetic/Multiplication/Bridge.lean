@@ -1,7 +1,6 @@
 module
 import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Equivalence.Sampling
 public import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -19,20 +18,17 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Purelib.Data.Nat.Order
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Multiplication
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Approximation.Gaussian.Sequence.Process
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring

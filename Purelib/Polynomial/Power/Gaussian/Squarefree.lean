@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Power.Gaussian
 public import Purelib.Polynomial.Power.Gaussian.Bezout

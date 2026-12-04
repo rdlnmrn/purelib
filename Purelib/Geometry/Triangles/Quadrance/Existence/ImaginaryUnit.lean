@@ -4,15 +4,13 @@ public import Purelib.Geometry.Triangles.Quadrance.Realization
 import Purelib.Geometry.Trigonometry.QuadTriple.Basic
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Geometry.QuadraticForm.Binary.SumOfSquares
-import Mathlib.Algebra.Group.Basic
+import Purelib.Geometry.Quadratic.Binary.SumOfSquares
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-import Mathlib.Logic.Nontrivial.Defs
+import Mathlib.Basic.Nontrivial.Defs
 
 open Purelib.Algebra.Field
 
@@ -44,7 +42,7 @@ any requested finite number of entries it repeatedly combines two adjacent
 signed lengths.  There is no infinite sequence or completed polygon.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Geometry.Triangles.Quadrance.Existence.ImaginaryUnit
 

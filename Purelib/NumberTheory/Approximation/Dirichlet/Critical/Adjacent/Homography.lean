@@ -691,9 +691,7 @@ theorem homographic_upperQuadrance_ordered
         rewrite [Fraction.Cast.natCast_eq_fromInt 9, Fraction.Cast.natCast_eq_fromInt 4,
           Fraction.Cast.natCast_eq_fromInt 27, Fraction.Cast.natCast_eq_fromInt 8]
         decide)
-    _ = (denominatorNorm * (9 * firstQuadrance)) * (3 / 8) := by
-      rewrite [show (27 / 8 : Fraction.Rational) = 9 * (3 / 8) by decide]
-      ring1
+    _ = (denominatorNorm * (9 * firstQuadrance)) * (3 / 8) := splitFactor denominatorNorm firstQuadrance
     _ < (denominatorNorm * secondQuadrance) * (3 / 8) :=
       Arithmetic.mul_lt_mul_of_pos_right_direct
         (Arithmetic.mul_lt_mul_of_pos_left_direct denominatorPositive originalGrowth) (by decide)
@@ -705,6 +703,12 @@ theorem homographic_upperQuadrance_ordered
           (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)))
     _ = (Best.Error.denominatorQuadrance ((Pair.criticalUpperPair secondTarget).transform matrix) :
         Fraction.Rational) := secondIdentity.symm
+where
+  /-- Split the paid scalar factor before comparing the next original denominator. -/
+  splitFactor (denominator quadrance : Fraction.Rational) :
+      denominator * quadrance * (27 / 8) = denominator * (9 * quadrance) * (3 / 8) := by
+    rewrite [show (27 / 8 : Fraction.Rational) = 9 * (3 / 8) by decide +kernel]
+    ring1
 
 /-- The homographic cylinder neighbourhood is positive under the computed denominator correction budget. -/
 theorem homographicExteriorDistanceSq_pos

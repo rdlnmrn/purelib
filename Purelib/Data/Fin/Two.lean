@@ -1,6 +1,5 @@
 module
 
-meta import Lean.Elab.Tactic.RCases
 -- Public finite numeral signatures retain the owned successor certificates.
 public import Purelib.Data.Nat.Order
 

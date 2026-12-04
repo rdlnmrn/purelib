@@ -3,9 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
 public import Purelib.Geometry.Rational.Box.Square.Centered.Separation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Curves.Legendre.Degeneration.UnitRoot
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Bounds
 import Purelib.Data.Rat.Bounds.Square
@@ -395,15 +393,10 @@ private theorem signed_square_projection (exactOrdinate chartOffset spatialOffse
         Arithmetic.mul_le_mul_direct sampleNorm spatialNorm (Norm.Basic.normSq_nonneg _)
           (Arithmetic.mul_nonneg_direct (by decide +kernel) gapNonnegative)
       _ = ((75 / 16) * (1 / 512)) * gapNorm ^ 2 := by ring1
-      _ = (75 / 8192) * gapNorm ^ 2 := congrArg (fun scalar => scalar * gapNorm ^ 2)
-        (by decide +kernel : ((75 / 16) * (1 / 512) : Fraction.Rational) = 75 / 8192)
-      _ ≤ (49 / 4096) * gapNorm ^ 2 :=
+      _ ≤ ((7 / 64 : Fraction.Rational) ^ 2) * gapNorm ^ 2 :=
         Arithmetic.mul_le_mul_of_nonneg_right_direct
-          (by decide +kernel : (75 / 8192 : Fraction.Rational) ≤ 49 / 4096) gapSquareNonnegative
-      _ = ((7 / 64 : Fraction.Rational) ^ 2) * gapNorm ^ 2 :=
-        congrArg (fun scalar => scalar * gapNorm ^ 2)
-          (by decide +kernel : (49 / 4096 : Fraction.Rational) = (7 / 64) ^ 2)
-      _ = _ := by ring1
+          (by decide +kernel) gapSquareNonnegative
+      _ = _ := (Fraction.Field.mul_pow_direct _ _ 2).symm
   have spatialSigned := Bounds.Square.signed_bounds_of_sq_le_sq
     (Arithmetic.mul_nonneg_direct (by decide +kernel) gapNonnegative) spatialError
   calc

@@ -10,8 +10,6 @@ public import Purelib.Polynomial.Dense.Leading
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.NeZero
-import Mathlib.Algebra.GroupWithZero.NeZero
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 

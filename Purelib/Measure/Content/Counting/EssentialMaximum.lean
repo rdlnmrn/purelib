@@ -2,28 +2,16 @@ module
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Content.Basic
 public import Purelib.Measure.Content.Counting
 public import Purelib.Measure.Sampling.Maximum
 import Purelib.Measure.Weighted.Unit
-import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Classified.Basic
-import Purelib.Measure.Filtration.Basic
-import Purelib.Measure.Distribution.Partition.Basic
-import Purelib.Measure.Distribution.Partition.Positive
-import Purelib.Measure.EventAlgebra.Simple.Basic
-import Purelib.Measure.Event.Chain
-import Purelib.Approximation.OneSided.Basic
-import Purelib.Measure.Classified.FixedLawProcess
-import Purelib.Approximation.OneSided.Located
 public import Purelib.Measure.Content.EssentialMaximum.Basic
 import Purelib.Measure.Weighted.Basic
 import Purelib.Measure.Weighted.EssentialMaximum
-import Purelib.Measure.EventAlgebra.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Lp quantities of explicit empirical distributions
@@ -47,7 +35,7 @@ theorem countingContent_essentialMaximumMagnitude {α : Type}
       unfold countingContent Content.essentialMaximumMagnitude
       simp only [-eq_self, -iff_self, unitAtoms, essentialMaximumMagnitudeOn]
       have oneNonzero : (1 : Fraction.Rational) ≠ 0 := by decide
-      rewrite [if_neg oneNonzero]
+      rewrite [ite_eq_right oneNonzero]
       change max (Distance.rationalSeparation (value item) 0)
           ((countingContent remaining).essentialMaximumMagnitude value) = _
       rw [inductionHypothesis]

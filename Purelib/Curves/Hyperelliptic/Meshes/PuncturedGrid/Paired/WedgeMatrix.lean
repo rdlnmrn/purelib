@@ -19,13 +19,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ClosedCoordinatePairing
 public import Purelib.Riemann.Readings.EnergyMatrixEntries
 import Init.Data.Int.Basic
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh

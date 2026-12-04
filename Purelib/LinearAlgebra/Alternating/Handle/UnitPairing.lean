@@ -5,7 +5,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 public import Purelib.LinearAlgebra.Alternating.Handle.Pairing
 import Purelib.LinearAlgebra.Vector.Unit
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.Ring
 
 section
@@ -43,7 +42,8 @@ theorem handlePairing_unit_unused (raw : List (Handle.Basic.PivotIndices n)) (ro
         rw [← same]; exact List.mem_cons_of_mem _ List.mem_cons_self)
       have tail : row ∉ Handle.Basic.handleIndices rest := fun member =>
         unused (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ member))
-      rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, if_neg first, if_neg last, ih
+      rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, ite_eq_right first,
+        ite_eq_right last, ih
         tail]
       ring1
 
@@ -66,11 +66,13 @@ theorem handlePairing_unit_handle (raw : List (Handle.Basic.PivotIndices n)) (di
       rcases Data.List.Membership.mem_cons.mp member with same | tailMember
       · subst pair
         constructor
-        · rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, if_pos rfl, if_neg (Ne.symm
+        · rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, ite_eq_left rfl,
+          ite_eq_right (Ne.symm
             distinct),
             Handle.UnitPairing.handlePairing_unit_unused rest head.1 values firstTail]
           ring1
-        · rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, if_neg distinct, if_pos rfl,
+        · rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply,
+          ite_eq_right distinct, ite_eq_left rfl,
             Handle.UnitPairing.handlePairing_unit_unused rest head.2 values (fun found => lastClear _ found rfl)]
           ring1
       · have coordinateMember (position : Fin n) (either : position = pair.1 ∨ position = pair.2) :
@@ -85,7 +87,8 @@ theorem handlePairing_unit_handle (raw : List (Handle.Basic.PivotIndices n)) (di
               rest (Unit.unitVector position) values := by
           have atFirst : head.1 ≠ position := fun same => firstTail (same.symm ▸ coordinateMember position either)
           have atLast : head.2 ≠ position := fun same => lastClear position (coordinateMember position either) same
-          rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply, if_neg atFirst, if_neg atLast]
+          rw [Handle.Pairing.handlePairing, Unit.unitVector_apply, Unit.unitVector_apply,
+            ite_eq_right atFirst, ite_eq_right atLast]
           ring1
         obtain ⟨first, last⟩ := ih tailUnique tailMember
         exact ⟨(zero _ (Or.inl rfl)).trans first, (zero _ (Or.inr rfl)).trans last⟩
@@ -136,7 +139,7 @@ theorem handlePairing_units_first_first (disjoint : (Handle.Basic.handleIndices 
     Handle.Pairing.handlePairing raw (Unit.unitVector first.1 : Data.Vector Int n) (Unit.unitVector last.1)
       = 0 := by
   rw [(Handle.UnitPairing.handlePairing_unit_handle raw disjoint first firstMember _).1, Unit.unitVector_apply]
-  exact if_neg (Ne.symm (Handle.Basic.handle_first_ne_last disjoint last first lastMember firstMember))
+  exact ite_eq_right (Ne.symm (Handle.Basic.handle_first_ne_last disjoint last first lastMember firstMember))
 
 /-- Last-coordinate unit vectors pair to zero for disjoint handles. -/
 theorem handlePairing_units_last_last (disjoint : (Handle.Basic.handleIndices raw).Nodup)
@@ -144,7 +147,7 @@ theorem handlePairing_units_last_last (disjoint : (Handle.Basic.handleIndices ra
     Handle.Pairing.handlePairing raw (Unit.unitVector first.2 : Data.Vector Int n) (Unit.unitVector last.2)
       = 0 := by
   rw [(Handle.UnitPairing.handlePairing_unit_handle raw disjoint first firstMember _).2, Unit.unitVector_apply,
-    if_neg (Handle.Basic.handle_first_ne_last disjoint first last firstMember lastMember), neg_zero]
+    ite_eq_right (Handle.Basic.handle_first_ne_last disjoint first last firstMember lastMember), neg_zero]
 
 /-- A first unit pairs with a last unit as the indicator that their handles coincide. -/
 theorem handlePairing_units_first_last (disjoint : (Handle.Basic.handleIndices raw).Nodup)
@@ -154,8 +157,9 @@ theorem handlePairing_units_first_last (disjoint : (Handle.Basic.handleIndices r
       if first = last then 1 else 0 := by
   rw [(Handle.UnitPairing.handlePairing_unit_handle raw disjoint first firstMember _).1, Unit.unitVector_apply]
   by_cases same : first = last
-  · rw [if_pos same, if_pos (congrArg Prod.snd same)]
-  · rw [if_neg same, if_neg (fun equal => same ((Handle.Basic.handle_last_eq_last disjoint first last firstMember
+  · rw [ite_eq_left same, ite_eq_left (congrArg Prod.snd same)]
+  · rw [ite_eq_right same,
+    ite_eq_right (fun equal => same ((Handle.Basic.handle_last_eq_last disjoint first last firstMember
       lastMember).mp equal))]
 
 /-- A last unit pairs with a first unit as the negative indicator that their handles coincide. -/
@@ -167,8 +171,8 @@ theorem handlePairing_units_last_first (disjoint : (Handle.Basic.handleIndices r
   rw [Handle.UnitPairing.handlePairing_skew, Handle.UnitPairing.handlePairing_units_first_last disjoint last first
     lastMember firstMember]
   by_cases same : first = last
-  · rw [if_pos same, if_pos same.symm]
-  · rw [if_neg same, if_neg (Ne.symm same)]
+  · rw [ite_eq_left same, ite_eq_left same.symm]
+  · rw [ite_eq_right same, ite_eq_right (Ne.symm same)]
 
 end Purelib.LinearAlgebra.Alternating.Handle.UnitPairing
 

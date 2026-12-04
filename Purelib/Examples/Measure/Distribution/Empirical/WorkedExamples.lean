@@ -107,8 +107,8 @@ example : observedHistogram.essentialMaximumMagnitude
     (fun value : Nat => (value : Fraction.Rational)) = 4 := by
   unfold observedHistogram
     observedRolls
-  rw [empiricalHistogram_essentialMaximumMagnitude]
-  decide
+  erw [empiricalHistogram_essentialMaximumMagnitude]
+  decide +kernel
 
 /-- Consolidation leaves three distinct atom payloads. -/
 example : consolidatedObservedDistribution.atoms.length = 3 := by
@@ -200,24 +200,24 @@ example : observedDistribution.poweredL2
     (fun value : Nat => (value : Fraction.Rational)) = 25 / 4 := by
   unfold observedDistribution
     observedRolls
-  rw [empiricalDistribution_poweredL2]
-  decide
+  erw [empiricalDistribution_poweredL2]
+  decide +kernel
 
 /-- The empirical coordinate has essential maximum magnitude four. -/
 example : observedDistribution.essentialMaximumMagnitude
     (fun value : Nat => (value : Fraction.Rational)) = 4 := by
   unfold observedDistribution
     observedRolls
-  rw [empiricalDistribution_essentialMaximumMagnitude]
-  decide
+  erw [empiricalDistribution_essentialMaximumMagnitude]
+  decide +kernel
 
 /-- The coordinate's essential maximum distance from the constant two is two. -/
 example : observedDistribution.essentialMaximumDistance
     (fun value : Nat => (value : Fraction.Rational)) (fun _ => 2) = 2 := by
   unfold observedDistribution
     observedRolls
-  rw [empiricalDistribution_essentialMaximumDistance]
-  decide
+  erw [empiricalDistribution_essentialMaximumDistance]
+  decide +kernel
 
 /-- The empirical expectation equals the original finite sample mean. -/
 example : observedDistribution.expectation

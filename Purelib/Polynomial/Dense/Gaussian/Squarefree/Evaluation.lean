@@ -8,7 +8,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic

@@ -1,0 +1,63 @@
+--- a/Lean/Elab/DocString.lean
++++ b/Lean/Elab/DocString.lean
+@@ -676,8 +676,8 @@
+       if let some argType := argType then
+         checkContentParamType declName argType
+         withLocalDecl (← mkFreshBinderName) .default argType fun i => do
+-          mkLambdaFVars #[i] (← build 0 argSpec #[] (some i))
+-      else build 0 argSpec #[] none
++          mkLambdaFVars #[i] (← build argSpec.size argSpec (Nat.le_refl _) #[] (some i))
++      else build argSpec.size argSpec (Nat.le_refl _) #[] none
+     let parserTy ← inferType parser
+     let name := declName ++ `getArgs
+     -- Re-use an existing wrapper instead of generating a new one with a conflicting name. This can
+@@ -704,35 +704,40 @@
+   else
+     throwError m!"`{MessageData.ofConstName declName}` not found"
+ where
+-  build (i : Nat) (argSpec : Array ArgSpec) (args : Array Expr) (body : Option Expr): MetaM Expr := do
+-    if h : i < argSpec.size then
+-      match argSpec[i] with
++  build (remaining : Nat) (argSpec : Array ArgSpec) (bound : remaining ≤ argSpec.size)
++      (args : Array Expr) (body : Option Expr) : MetaM Expr :=
++    match (generalizing := true) remaining with
++    | remaining + 1 => do
++      let i := argSpec.size - (remaining + 1)
++      have indexBound : i < argSpec.size := by omega
++      have nextBound : remaining ≤ argSpec.size := Nat.le_trans (Nat.le_succ _) bound
++      match argSpec[i]'indexBound with
+       | .positional name type =>
+         let arg ← mkAppOptM ``Lean.Doc.takePositional #[type, none, toExpr name]
+         let k ← withLocalDecl name .default type fun v => do
+-            mkLambdaFVars #[v] (← build (i + 1) argSpec (args.push v) body)
++            mkLambdaFVars #[v] (← build remaining argSpec nextBound (args.push v) body)
+         mkAppM ``Bind.bind #[arg, k]
+       | .named name type default =>
+         let arg ← mkAppOptM ``Lean.Doc.takeNamed #[type, none, toExpr name, default]
+         let k ← withLocalDecl name .default type fun v => do
+-            mkLambdaFVars #[v] (← build (i + 1) argSpec (args.push v) body)
++            mkLambdaFVars #[v] (← build remaining argSpec nextBound (args.push v) body)
+         mkAppM ``Bind.bind #[arg, k]
+       | .many name type =>
+         let arg ← mkAppOptM ``Lean.Doc.takeMany #[type, none, toExpr name]
+         let k ← withLocalDecl name .default (← mkAppM ``Array #[type]) fun v => do
+-            mkLambdaFVars #[v] (← build (i + 1) argSpec (args.push v) body)
++            mkLambdaFVars #[v] (← build remaining argSpec nextBound (args.push v) body)
+         mkAppM ``Bind.bind #[arg, k]
+       | .flag name default =>
+         let arg ← mkAppM ``Lean.Doc.takeFlag #[toExpr name, toExpr default]
+         let k ← withLocalDecl name .default (.const ``Bool []) fun v => do
+-            mkLambdaFVars #[v] (← build (i + 1) argSpec (args.push v) body)
++            mkLambdaFVars #[v] (← build remaining argSpec nextBound (args.push v) body)
+         mkAppM ``Bind.bind #[arg, k]
+       | .view name type get =>
+         let arg := .const get []
+         let k ← withLocalDecl name .default type fun v => do
+-            mkLambdaFVars #[v] (← build (i + 1) argSpec (args.push v) body)
++            mkLambdaFVars #[v] (← build remaining argSpec nextBound (args.push v) body)
+         mkAppM ``Bind.bind #[arg, k]
+-    else
++    | 0 => do
+       let last ← mkAppM ``Lean.Doc.noMoreArgs #[]
+       let m ← mkAppM ``StateT #[← mkAppM ``Array #[tSyntaxOfCat ``Parser.arg], ← mkAppM ``DocM #[]]
+       let k ← withLocalDecl (← mkFreshBinderName) .default (.const ``Unit []) fun u => do

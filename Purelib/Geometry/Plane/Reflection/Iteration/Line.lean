@@ -14,7 +14,7 @@ open Purelib.Geometry.Plane.Line
 open Purelib.Geometry.Plane.Reflection
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 14 examples

@@ -7,7 +7,6 @@ public import Purelib.Calculus.Jet.Quadratic.Polynomial.Bounds
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Tactic.Ring
 
 /-! # Fixed-box bounds on the original sampled inverse and cubic caches
 
@@ -84,17 +83,27 @@ theorem inverseCeiling_nonnegative (spatialBox : Box) {sourceFloor targetFloor s
 /-- Three positive actual margins give a nonnegative fixed-box cubic-cache factor ceiling. -/
 theorem cubicCeiling_nonnegative (spatialBox inverseBox : Box) {sourceFloor targetFloor sumFloor : Fraction.Rational}
     (sourcePositive : 0 < sourceFloor) (targetPositive : 0 < targetFloor) (sumPositive : 0 < sumFloor) :
-    0 ≤ cubicCeiling spatialBox inverseBox sourceFloor targetFloor sumFloor :=
-  Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 2)
-    (Arithmetic.add_le_add_direct
-      (Arithmetic.mul_nonneg_direct
-        (Bounds.Box.denseHornerNormBounds_nonneg (GCD.derivative (Power.Coordinate.coordinatePositivePower 2))
-          inverseBox).1
-        (inverseCeiling_nonnegative spatialBox sourcePositive targetPositive sumPositive))
-      (Arithmetic.mul_nonneg_direct
-        (Bounds.Box.Taylor.denseHornerTaylorNormBounds_nonneg (Power.Coordinate.coordinatePositivePower 2)
-          inverseBox).2.2
-        (Arithmetic.sq_nonneg_direct _)))
+    0 ≤ cubicCeiling spatialBox inverseBox sourceFloor targetFloor sumFloor := by
+  have derivativeNonnegative :=
+    (Bounds.Box.denseHornerNormBounds_nonneg
+      (GCD.derivative (Power.Coordinate.coordinatePositivePower 2)) inverseBox).1
+  have inverseNonnegative :=
+    inverseCeiling_nonnegative spatialBox sourcePositive targetPositive sumPositive
+  have taylorNonnegative :=
+    (Bounds.Box.Taylor.denseHornerTaylorNormBounds_nonneg
+      (Power.Coordinate.coordinatePositivePower 2) inverseBox).2.2
+  have squareNonnegative := Arithmetic.sq_nonneg_direct
+    (2 * (inverseSlopeCeiling spatialBox sourceFloor +
+      inverseCeiling spatialBox sourceFloor targetFloor sumFloor))
+  have firstTermNonnegative := Arithmetic.mul_nonneg_direct
+    derivativeNonnegative inverseNonnegative
+  have lastTermNonnegative := Arithmetic.mul_nonneg_direct
+    taylorNonnegative squareNonnegative
+  have sumNonnegative := Arithmetic.add_le_add_direct
+    firstTermNonnegative lastTermNonnegative
+  have bound := Arithmetic.mul_nonneg_direct
+    (by decide +kernel : (0 : Fraction.Rational) ≤ 2) sumNonnegative
+  exact bound
 
 /-- The original scale, numerator box fold and positive margins give a nonnegative scalar value-row ceiling. -/
 theorem valueCeiling_nonnegative (coordinate : Fin 2) (spatialBox : Box)

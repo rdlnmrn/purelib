@@ -4,17 +4,15 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Kernel.Basic
-import Purelib.Data.List.Event
 public import Purelib.Measure.Distribution.Lp.Natural
 import Purelib.Measure.Distribution.Lp.L2
 import Purelib.Measure.Distribution.Lp.L1
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Powered Lp laws on explicit finite products

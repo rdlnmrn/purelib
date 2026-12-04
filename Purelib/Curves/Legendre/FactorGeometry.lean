@@ -15,7 +15,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Constants
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Constant
 import Purelib.Polynomial.Winding.Box.HalfPlane
@@ -24,8 +23,6 @@ import Purelib.Polynomial.Winding.Box.Affine.Outside
 import Purelib.Polynomial.Clearance.Box.Interior
 
 public import Purelib.Curves.Legendre.Paths
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Curves.Legendre.Squarefree
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring

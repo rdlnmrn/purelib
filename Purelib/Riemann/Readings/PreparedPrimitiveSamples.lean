@@ -1,6 +1,6 @@
 module
 import Purelib.Riemann.Normalization.InverseRootComparison
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -39,6 +39,7 @@ import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Integration.Polynomial.Gaussian
@@ -153,7 +154,7 @@ theorem root_inverse_error (patch : ContinuedNeighborhood curve.polynomial count
     (rootBox : prepared.cached.preparedOwner.track.initial.box.Refines patch.base.seed.owner.track.initial.box)
     (small : relativeError patch prepared <= 1 / 4096) (index : Nat) :
     normSq ((patch.base.refine index).value.eval (prepared.point 0) - inv prepared.residualRootCenter) <=
-      (Geometric.Basic.quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower := by
+      (quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower := by
   have rootInside := rootBox.contains prepared.residualRootCenter_in_cachedBox
   have rootLower := patch.root_lower rootInside
   have rootPositive := patch.rootLower_positive.trans_le rootLower
@@ -169,7 +170,7 @@ theorem root_inverse_error (patch : ContinuedNeighborhood curve.polynomial count
     calc
       _ <= (1 / 256 : Coordinate) + 16 * (1 / 4096) := add_le_add le_rfl
         (Arithmetic.mul_le_mul_of_nonneg_left_direct small (by decide))
-      _ <= 1 / 64 := by decide +kernel
+      _ <= 1 / 64 := ContinuedNeighborhood.Point.maximum_mismatch_le_cap
   have bound := (InverseRootComparison.Model.refine_inverse_error patch.base.model) (prepared.point 0)
     (patch.box_refines.contains inside)
     prepared.residualRootCenter nonzero (relativeError_positive patch prepared).le
@@ -182,7 +183,7 @@ theorem root_inverse_error (patch : ContinuedNeighborhood curve.polynomial count
     with_unfolding_all exact (Field.inv_eq prepared.residualRootCenter).symm
   rw [inverse_eq] at bound
   exact bound.trans (Field.div_le_div_of_nonneg_left_direct
-    (add_nonneg (Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+    (add_nonneg (quarterRadius_nonneg (by decide +kernel) index)
       (Arithmetic.mul_nonneg_direct (by decide) (relativeError_positive patch prepared).le))
     patch.rootLower_positive rootLower)
 
@@ -196,7 +197,7 @@ def canonicalError {patch : ContinuedNeighborhood curve.polynomial count} {index
     (prepared : PreparedEdge curve differential) : Coordinate :=
   2 * (model.primitive.remainderBound * prepared.pointMovement ^ 2 +
     normSq ((differentialNumerator differential).eval (prepared.point 0)) *
-      ((Geometric.Basic.quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower) *
+      ((quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower) *
       prepared.pointMovement)
 
 open Purelib.Data.Gaussian in
@@ -326,7 +327,7 @@ allowance majorant. -/
 def coefficientError (patch : ContinuedNeighborhood curve.polynomial count)
     (index : Nat) (numeratorBound error : Coordinate) : Coordinate :=
   4 * numeratorBound *
-    ((Geometric.Basic.quarterRadius (1 / 256) index +
+    ((quarterRadius (1 / 256) index +
       16 * (error / (patch.base.site.denominatorValue / 4))) / patch.rootLower) + 8 * error
 
 open Purelib.Approximation.Rational in
@@ -341,7 +342,7 @@ theorem coefficientError_nonnegative (patch : ContinuedNeighborhood curve.polyno
     (Arithmetic.mul_nonneg_direct
       (Arithmetic.mul_nonneg_direct (by decide) numeratorNonnegative)
       (Field.div_nonneg_direct
-        (add_nonneg (Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+        (add_nonneg (quarterRadius_nonneg (by decide +kernel) index)
           (Arithmetic.mul_nonneg_direct (by decide)
             (Field.div_nonneg_direct errorNonnegative
               (Field.div_pos_direct patch.base.site.denominatorValue_positive (by decide)).le)))
@@ -375,16 +376,16 @@ theorem centered_integral_error_uniform {patch : ContinuedNeighborhood curve.pol
   have errorNonnegative := prepared.modelErrorAllowance_positive.le.trans errorLe
   have movementNonnegative : 0 ≤ prepared.pointMovement := Norm.Basic.normSq_nonneg _
   have inverseLe :
-      (Geometric.Basic.quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower ≤
-        (Geometric.Basic.quarterRadius (1 / 256) index +
+      (quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower ≤
+        (quarterRadius (1 / 256) index +
           16 * (error / (patch.base.site.denominatorValue / 4))) / patch.rootLower :=
     Arithmetic.mul_le_mul_of_nonneg_right_direct
       (add_le_add le_rfl (Arithmetic.mul_le_mul_of_nonneg_left_direct relativeLe (by decide)))
       (Field.inv_pos_direct patch.rootLower_positive).le
   have inverseNonnegative : 0 ≤
-      (Geometric.Basic.quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower :=
+      (quarterRadius (1 / 256) index + 16 * relativeError patch prepared) / patch.rootLower :=
     Field.div_nonneg_direct
-      (add_nonneg (Geometric.Basic.quarterRadius_nonneg (by decide +kernel) index)
+      (add_nonneg (quarterRadius_nonneg (by decide +kernel) index)
         (Arithmetic.mul_nonneg_direct (by decide) (relativeError_positive patch prepared).le))
       patch.rootLower_positive.le
   have numeratorTerm := Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -398,7 +399,7 @@ theorem centered_integral_error_uniform {patch : ContinuedNeighborhood curve.pol
   calc
     _ ≤ 2 * (canonicalError model prepared + 4 * prepared.modelErrorAllowance * prepared.pointMovement) := localBound
     _ ≤ 2 * (2 * (model.primitive.remainderBound * prepared.pointMovement ^ 2 +
-        numeratorBound * ((Geometric.Basic.quarterRadius (1 / 256) index +
+        numeratorBound * ((quarterRadius (1 / 256) index +
           16 * (error / (patch.base.site.denominatorValue / 4))) / patch.rootLower) * prepared.pointMovement) +
         4 * error * prepared.pointMovement) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct

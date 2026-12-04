@@ -12,19 +12,15 @@ public import Purelib.RootIsolation.Exact.State
 import Purelib.RootIsolation.Refinement.Basic
 import Purelib.RootIsolation.Track.Newton.Build
 
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.RootIsolation.Newton.Extraction.Initial.Build
 public import Purelib.Data.Int.Order
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Winding.Box.Grid.Central.Basic
-import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.Raw.FromRegion
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic

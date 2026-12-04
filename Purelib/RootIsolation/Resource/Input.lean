@@ -8,9 +8,7 @@ import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.RootIsolation.State.Raw
 public import Purelib.RootIsolation.Subdivision.Raw.Request
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -63,14 +61,6 @@ end
 section
 public section
 
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
-
 namespace Purelib.RootIsolation.Resource.Input
 namespace StageThreeInput
 
@@ -85,14 +75,6 @@ end
 
 section
 public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Resource.Input
 namespace StageThreeInput
@@ -109,14 +91,6 @@ end
 
 section
 public section
-
-/-!
-# RFAP-I calculation-size certificate
-
-This module composes the normalized eliminant/Bézout, Sturm endpoint,
-safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
-The resulting `T` and `B` are finite recurrences in displayed input data.
--/
 
 namespace Purelib.RootIsolation.Resource.Input
 namespace StageThreeInput

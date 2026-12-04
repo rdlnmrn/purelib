@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Request.Addition
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -20,6 +20,7 @@ import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Subtraction
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 section
 public section
 
@@ -101,19 +102,19 @@ open Purelib.Approximation.Gaussian in
 open Purelib.Approximation.Rational in
 /-- The retained Horner source radius is strictly below the original reference stage's refinement target. -/
 theorem reference_source_radius (index : Nat) :
-    Geometric.Basic.quarterRadius 10 (referenceSourceIndex index) < Process.Sampling.refinementTarget index := by
+    quarterRadius 10 (referenceSourceIndex index) < Process.Sampling.refinementTarget index := by
   have accurate := Process.Sampling.stateAt_accurate
     exponentialMinusOne.process exponentialMinusOne.state index
-  change 2 * (Geometric.Basic.quarterRadius 10 (referenceSourceIndex index) + 0) <
+  change 2 * (quarterRadius 10 (referenceSourceIndex index) + 0) <
     Process.Sampling.refinementTarget index at accurate
   apply lt_of_le_of_lt _ accurate
   calc
-    Geometric.Basic.quarterRadius 10 (referenceSourceIndex index) =
-        0 + Geometric.Basic.quarterRadius 10 (referenceSourceIndex index) := by ring1
-    _ ≤ Geometric.Basic.quarterRadius 10 (referenceSourceIndex index) + Geometric.Basic.quarterRadius 10
+    quarterRadius 10 (referenceSourceIndex index) =
+        0 + quarterRadius 10 (referenceSourceIndex index) := by ring1
+    _ ≤ quarterRadius 10 (referenceSourceIndex index) + quarterRadius 10
       (referenceSourceIndex index) :=
-      add_le_add (Geometric.Basic.quarterRadius_nonneg (by decide) _) le_rfl
-    _ = 2 * (Geometric.Basic.quarterRadius 10 (referenceSourceIndex index) + 0) := by ring1
+      add_le_add (quarterRadius_nonneg (by decide) _) le_rfl
+    _ = 2 * (quarterRadius 10 (referenceSourceIndex index) + 0) := by ring1
 end Purelib.Integration.Exponential.Equivalence.Reference
 
 end

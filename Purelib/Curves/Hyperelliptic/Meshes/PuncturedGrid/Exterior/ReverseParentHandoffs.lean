@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Map
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -20,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceRe
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.SourceIntervals
 import Purelib.Riemann.Integration.PreparedParentAxisLocation
@@ -28,7 +26,6 @@ import Purelib.Riemann.Integration.PreparedParentSplitSelection
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalParentHandoffs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -40,7 +37,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPoi
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
@@ -144,7 +140,8 @@ theorem reverse_occurrence_parent_handoff
     have separated := IndexedParentOrder.indexed_parents_separated evaluated project
       (fun parent member => (ordered parent member).le) before.index after.index backwards
     have opposite := Fraction.Order.Arithmetic.neg_le_neg_direct separated
-    simp only [project, SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true from Bool.noConfusion),
+    simp only [project, SourceBlockParameters.signedAxis,
+      ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
       neg_neg, -eq_self, -iff_self] at opposite
     have physical : beforePhysical.lower < afterPhysical.upper :=
       beforePhysical.ordered.trans_le (consecutive.symm.trans_le afterPhysical.ordered.le)
@@ -156,7 +153,8 @@ theorem reverse_occurrence_parent_handoff
   · have separated := IndexedParentOrder.indexed_parents_separated evaluated project
       (fun parent member => (ordered parent member).le) after.index before.index next
     have opposite := Fraction.Order.Arithmetic.neg_le_neg_direct separated
-    simp only [project, SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true from Bool.noConfusion),
+    simp only [project, SourceBlockParameters.signedAxis,
+      ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion),
       neg_neg, -eq_self, -iff_self] at opposite
     have endpoints := before.handoff_of_separated after consecutive opposite
     change before.lastParameter = 0 ∧ after.firstParameter = 1 at endpoints
@@ -194,7 +192,7 @@ private theorem reverse_parent_bounds {physical : PreparedAxisPartitions.Interva
   rw [read] at bounds
   have first := Fraction.Order.Arithmetic.neg_le_neg_direct bounds.1
   have last := Fraction.Order.Arithmetic.neg_le_neg_direct bounds.2
-  simp only [SourceBlockParameters.signedAxis, if_neg (show (false : Bool) ≠ true from Bool.noConfusion), neg_neg,
+  simp only [SourceBlockParameters.signedAxis, ite_eq_right (show (false : Bool) ≠ true from Bool.noConfusion), neg_neg,
     -eq_self, -iff_self] at first last
   exact ⟨first, last⟩
 

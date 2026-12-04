@@ -113,16 +113,16 @@ private theorem sum_unique {Alpha : Type} {count : Nat} (key : Alpha → Fin cou
   | [], _, found => by obtain ⟨_, member, _⟩ := found; cases member
   | head :: tail, unique, found => by
       by_cases same : key head = index
-      · rw [sumValues, if_pos same]
+      · rw [sumValues, ite_eq_left same]
         have zero : sumValues (fun entry => if key entry = index then value else 0) tail = 0
           := by
           rw [sumValues_congr _ (fun _ => 0) tail (by
             intro entry member
             have different : key entry ≠ index := fun equal =>
               (List.pairwise_cons.mp unique).1 entry member (same.trans equal.symm)
-            rw [if_neg different]), sumValues_zero]
+            rw [ite_eq_right different]), sumValues_zero]
         rw [zero, add_zero]
-      · rw [sumValues, if_neg same, zero_add]
+      · rw [sumValues, ite_eq_right same, zero_add]
         apply sum_unique key index value tail (List.pairwise_cons.mp unique).2
         obtain ⟨entry, member, equal⟩ := found
         rcases Membership.mem_cons.mp member with rfl | member
@@ -149,11 +149,11 @@ private theorem hole_sum (grid : NewtonGrid preparation target radius) (index :
       · have inside : hole.cell.box.Refines (original.cell index).box := by
           rw [hole.cell_eq, same]
           exact (Rational.Box.Refinement.StrictInterior.refines (grid.shrunk.cell_strict index))
-        rw [if_pos inside, if_pos same, hole.cell_eq, same]
+        rw [ite_eq_left inside, ite_eq_left same, hole.cell_eq, same]
         rfl
       · have outside : ¬hole.cell.box.Refines (original.cell index).box := fun inside => same (original_hole_index grid
           hole index inside)
-        rw [if_neg outside, if_neg same])]
+        rw [ite_eq_right outside, ite_eq_right same])]
   exact sum_unique (fun hole => hole.index) index _ grid.faces.holes grid.faces.holes_pairwise (grid.faces.hole_complete
     index)
 
@@ -223,12 +223,12 @@ theorem between_partition (outer : OriginalAnnularFaces grid index) (inner :
   by_cases band : face.cell.box.Refines (grid.bands.box index)
   · have original : face.cell.box.Refines (original.cell index).box := band.trans
       (Rational.Box.Refinement.StrictInterior.refines (grid.bands.strict_original index))
-    rw [if_pos original, if_neg (not_not_intro band), if_pos band, if_pos original]
+    rw [ite_eq_left original, ite_eq_right (not_not_intro band), ite_eq_left band, ite_eq_left original]
     exact Gaussian.Basic.zero_add _
   · by_cases original : face.cell.box.Refines (original.cell index).box
-    · rw [if_pos original, if_pos band, if_neg band, if_pos original]
+    · rw [ite_eq_left original, ite_eq_left band, ite_eq_right band, ite_eq_left original]
       exact Gaussian.Basic.add_zero _
-    · rw [if_neg original, if_neg band, if_neg original]
+    · rw [ite_eq_right original, ite_eq_right band, ite_eq_right original]
       exact Gaussian.Basic.add_zero _
 
 open Purelib.Curves in

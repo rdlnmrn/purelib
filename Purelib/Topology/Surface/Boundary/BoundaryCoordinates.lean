@@ -16,7 +16,6 @@ import Purelib.Topology.Surface.Word.SignedWord
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Topology.Surface.Cut.BoundaryWord
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Batteries.Logic
 import Purelib.Tactic.Ring
@@ -102,7 +101,7 @@ theorem Selected.projected (bank : BoundaryWord.CutAlphabet labels boundary) {ed
     rewrite [entry.projected_eq]
     cases backwards <;> cases reversed : entry.letter.reversed
     all_goals dsimp only [Selected.letter, letterEdge]
-    all_goals try rewrite [reversed]
+    all_goals rewrite [reversed]
     all_goals exact Eq.refl _
 
 /-- Select the first retained cut occurrence realizing an edge or its reverse.
@@ -226,13 +225,13 @@ private theorem combine_letter {count : Nat} (letter : SignedWord.SignedGenerato
     intro index
     rewrite [SignedGenerator.coefficients, Data.Vector.Basic.vectorOfFn_apply]
     by_cases same : index = letter.index
-    · rewrite [if_pos same, if_pos same]
+    · rewrite [ite_eq_left same, ite_eq_left same]
       cases letter.reversed
       · change (1 : Gaussian.Basic.Canonical) * values index = values index
         ring1
       · change (-1 : Gaussian.Basic.Canonical) * values index = -values index
         ring1
-    · rewrite [if_neg same, if_neg same]
+    · rewrite [ite_eq_right same, ite_eq_right same]
       change (0 : Gaussian.Basic.Canonical) * values index = 0
       ring1
   exact expanded.trans (FiniteSum.Fin.sumFin_ite_eq letter.index _)
@@ -307,9 +306,9 @@ private theorem letter_boundary (bank : BoundaryWord.CutAlphabet labels boundary
           index)) vertex))
     rewrite [SignedGenerator.coefficients, Data.Vector.Basic.vectorOfFn_apply]
     by_cases same : index = letter.index
-    · rewrite [if_pos same, if_pos same]
+    · rewrite [ite_eq_left same, ite_eq_left same]
       exact Eq.refl _
-    · rewrite [if_neg same, if_neg same]
+    · rewrite [ite_eq_right same, ite_eq_right same]
       exact zero_mul _
   rewrite [single]
   unfold BoundaryCoordinates.letterEdge

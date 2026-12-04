@@ -1,33 +1,18 @@
 module
 import Purelib.CCL.Progressive.IntegrationPrograms
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Gaussian.Process.Recipe.Request
-import Purelib.Computation.Query.Basic
-import Purelib.Data.CCL.Transducer.Emission.Initial.Budget
-import Purelib.Data.CCL.Transducer.Initial.Observation
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 import Purelib.Integration.CertifiedProgram
-import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Integration.Program.Gaussian.CCL.Replay.MachineProjection
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
-import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Representation
-import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.CCL.Progressive.IntegrationQueries
-import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Computation.Query.Replay
-import Purelib.Data.CCL.Transducer.Replay.Failure
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 
 @[expose] public section

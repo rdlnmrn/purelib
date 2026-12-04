@@ -32,7 +32,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -128,7 +127,7 @@ private theorem masked_pairError_bound (request : Surface.ConjugateRequest
     exact (Surface.ConjugateRequest.pairError_bound request later samples
       first second position piece).le
   | false =>
-      simp only [-eq_self, -iff_self, if_neg (by decide : ¬ false = true), Gaussian.Norm.Basic.normSq_zero]
+      simp only [-eq_self, -iff_self, ite_eq_right (by decide : ¬ false = true), Gaussian.Norm.Basic.normSq_zero]
       have positive : 0 < request.perFace := by
         rw [request.perFace_eq]
         exact Aggregate.perTerm_positive request.positive _

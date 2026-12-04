@@ -12,7 +12,7 @@ import Purelib.Riemann.Paths.PreparedBoundarySegments
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Approximation.Rational.Budget.Weighted
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -29,22 +29,19 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Integration.Path.PairedIncrementArea
 public import Purelib.Riemann.RootContinuation.RequestedNewtonPrimitivePolygon
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBank
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Paths.PreparedTraceBudget
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveAreaReadback
 import Purelib.Topology.Polygon.Stokes
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -197,7 +194,7 @@ The retained side, coverage, owner and sheet supply the exact parent geometry an
       have scalar := UniformPreparedBoundarySegments.CoveredSegment.parent_movement covered member
       rw [← Norm.Basic.normSq_eq_canonical] at scalar
       exact scalar.le.trans
-        (Geometric.Basic.quarterRadius_le_scale
+        (quarterRadius_le_scale
           (normSq_nonneg _) covered.mesh.depth))
     areaTarget positive
 

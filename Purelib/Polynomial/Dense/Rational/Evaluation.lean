@@ -165,9 +165,9 @@ public theorem Prepared.evaluate_eq {coefficients : List Fraction.Rational}
     prepared.evaluate point = Basic.DensePolynomial.evalCoeffs point coefficients := by
   rw [Prepared.evaluate, Prepared.evaluateNumerator]
   by_cases zero : prepared.numerator point = 0
-  · rw [if_pos zero]
+  · rw [ite_eq_left zero]
     exact ((prepared.numerator_zero_iff point).mp zero).symm
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     dsimp only
     rw [← Fraction.Cast.intCast_eq_fromInt,
       ← Fraction.Cast.intCast_eq_fromInt (Int.ofNat
@@ -289,19 +289,25 @@ public theorem Prepared.zeroTestUsing_eq {coefficients : List Fraction.Rational}
         if zero : prepared.numerator point = 0 then .isTrue zero else .isFalse zero⟩ := by
   by_cases nonzero : Integer.Homogeneous.modularEval modulus
       (Fraction.Basic.representative point).num (Fraction.Basic.representative point).den residues ≠ 0
-  · rewrite [Prepared.zeroTestUsing, dif_pos nonzero]
+  · rewrite [Prepared.zeroTestUsing, dite_eq_left nonzero]
     have original := prepared.numerator_ne_zero_of_modular modulus residues correct point nonzero
-    rewrite [dif_neg original]
+    rewrite [dite_eq_right original]
     rfl
-  · rewrite [Prepared.zeroTestUsing, dif_neg nonzero]
+  · rewrite [Prepared.zeroTestUsing, dite_eq_right nonzero]
     by_cases zero : prepared.numerator point = 0
-    · rewrite [dif_pos zero, dif_pos zero]
+    · rewrite [dite_eq_left zero, dite_eq_left zero]
       rfl
-    · rewrite [dif_neg zero, dif_neg zero]
+    · rewrite [dite_eq_right zero, dite_eq_right zero]
       rfl
 
-/-- Decide original rational evaluation zero with one retained modular table and exact fallback. -/
-public def Prepared.zeroDecisionMod {coefficients : List Fraction.Rational}
+/-- Decide original rational evaluation zero with an exact positive or negative witness.
+
+One retained modular table can establish nonzeroness before constructing the
+full integer numerator. A zero residue falls back to that exact numerator.
+The witness identifies the corresponding original rational evaluation.
+-/
+@[expose] public def Prepared.zeroDecision
+    {coefficients : List Fraction.Rational}
     (prepared : Prepared coefficients) (point : Fraction.Rational) :
     Decidable (Basic.DensePolynomial.evalCoeffs point coefficients = 0) :=
   prepared.withResidues fun modulus [_modulusInstance : NeZero modulus] residues correct =>
@@ -311,31 +317,25 @@ public def Prepared.zeroDecisionMod {coefficients : List Fraction.Rational}
     | .isFalse nonzero =>
         .isFalse (fun vanished => nonzero ((prepared.numerator_zero_iff point).mpr vanished))
 
-/-- Decide original rational evaluation zero with an exact positive or negative witness.
+/-- The modular decision has the same complete result as deciding the original integer numerator.
 
-The decision retains the same point and prepared integer table. Its witness
-identifies the corresponding zero or nonzero original rational evaluation.
+The retained point and prepared table are the same on both sides, including
+the exact fallback when the residue vanishes without the numerator vanishing.
 -/
-@[expose, implemented_by Prepared.zeroDecisionMod] public def Prepared.zeroDecision
-    {coefficients : List Fraction.Rational}
+public theorem Prepared.zeroDecision_readback {coefficients : List Fraction.Rational}
     (prepared : Prepared coefficients) (point : Fraction.Rational) :
-    Decidable (Basic.DensePolynomial.evalCoeffs point coefficients = 0) :=
-  if zero : prepared.numerator point = 0 then
-    .isTrue ((prepared.numerator_zero_iff point).mp zero)
-  else .isFalse (fun vanished => zero ((prepared.numerator_zero_iff point).mpr vanished))
-
-/-- The modular implementation preserves the complete original rational zero decision for every input. -/
-public theorem Prepared.zeroDecisionMod_eq {coefficients : List Fraction.Rational}
-    (prepared : Prepared coefficients) (point : Fraction.Rational) :
-    prepared.zeroDecisionMod point = prepared.zeroDecision point := by
-  unfold Prepared.zeroDecisionMod
+    prepared.zeroDecision point =
+      if zero : prepared.numerator point = 0 then
+        .isTrue ((prepared.numerator_zero_iff point).mp zero)
+      else .isFalse (fun vanished => zero ((prepared.numerator_zero_iff point).mpr vanished)) := by
+  unfold Prepared.zeroDecision
   apply prepared.withResidues_result
   intro modulus modulusInstance residues correct
   rewrite [Prepared.zeroTestUsing_eq]
   by_cases zero : prepared.numerator point = 0
-  · rewrite [dif_pos zero, Prepared.zeroDecision, dif_pos zero]
+  · rewrite [dite_eq_left zero, dite_eq_left zero]
     rfl
-  · rewrite [dif_neg zero, Prepared.zeroDecision, dif_neg zero]
+  · rewrite [dite_eq_right zero, dite_eq_right zero]
     rfl
 
 /-- Compute the zero Boolean from the same prepared integer numerator. -/

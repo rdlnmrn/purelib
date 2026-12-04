@@ -16,7 +16,7 @@ namespace TestPurelib.Curves.Legendre.VaryingBasepoint
 open Purelib.Examples.Curves.Legendre.RegularCycle
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Data.Gaussian
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 /-- Construct the original schedule with its six actual certified programs and internally admitted primitive banks. -/
 def schedule (sheet : Fin 2) : Schedule sheet := Schedule.build sheet

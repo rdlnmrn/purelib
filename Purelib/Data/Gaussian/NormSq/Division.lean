@@ -10,7 +10,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite rational geometry of CCL comparisons

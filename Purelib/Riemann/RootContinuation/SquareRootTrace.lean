@@ -25,7 +25,6 @@ public import Purelib.Riemann.RootContinuation.SquareRootTraceHomotopy
 import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Nat.Coprime.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

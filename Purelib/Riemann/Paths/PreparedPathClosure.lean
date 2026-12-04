@@ -23,7 +23,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Prepare

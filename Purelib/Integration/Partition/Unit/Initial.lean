@@ -3,6 +3,7 @@ public import Purelib.Integration.Partition.Length
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Algebra.Ring.Normalization
 import Purelib.Tactic.Ring
 
 /-!
@@ -46,30 +47,35 @@ theorem initialLength_le (partition : Normalized) (endpoint radius : Fraction.Ra
     change (0 : Fraction.Rational) ≤ 0
     decide
   have coverUpper : cover.finish ≤ 1 := Fraction.Order.Basic.min_le_left _ _
-  have each : ∀ interval ∈ partition.intervals,
-      (if interval.start ≤ endpoint then interval.signedLength else 0) ≤ cover.clampedLength interval := by
+  let markedLength (interval : Interval) : Fraction.Rational :=
+    if interval.start ≤ endpoint then interval.signedLength else 0
+  let clippedLength : Interval → Fraction.Rational := cover.clampedLength
+  have each : ∀ interval ∈ partition.intervals, markedLength interval ≤ clippedLength interval := by
     intro interval member
+    dsimp only [markedLength, clippedLength]
     have valid := partition.valid interval member
     by_cases marked : interval.start ≤ endpoint
-    · rw [if_pos marked]
+    · rw [ite_eq_left marked]
       have shifted := Fraction.Order.Arithmetic.add_le_add_direct marked (small interval member).le
       have lengthIdentity : interval.start + interval.signedLength = interval.finish := by
         dsimp [Interval.signedLength]
         ring1
-      rw [lengthIdentity] at shifted
-      have inside : interval.finish ≤ cover.finish := Fraction.Order.Basic.le_min valid.2.2 shifted
-      have equal := cover.clamp_child_length interval valid.1 valid.2.1.le inside
-      change cover.clampedLength interval = interval.signedLength at equal
-      rw [equal]
-    · rw [if_neg marked]
+      have finish_le : interval.finish ≤ endpoint + radius := lengthIdentity ▸ shifted
+      have inside : interval.finish ≤ cover.finish := Fraction.Order.Basic.le_min valid.2.2 finish_le
+      have equal : cover.clampedLength interval = interval.signedLength :=
+        cover.clamp_child_length interval valid.1 valid.2.1.le inside
+      exact (Fraction.Order.Basic.le_refl interval.signedLength).trans_eq equal.symm
+    · rw [ite_eq_right marked]
       exact cover.clampedLength_nonnegative interval valid.2.1.le
-  have bounded := sum_le (fun interval => if interval.start ≤ endpoint then interval.signedLength else 0)
-    (fun interval => cover.clampedLength interval) partition.intervals each
+  have bounded := @sum_le Interval markedLength clippedLength partition.intervals each
   have total := partition.clampedLength_sum_of_bounds cover coverLower coverNonnegative coverUpper
-  rw [total] at bounded
-  have coverLength : cover.signedLength = min 1 (endpoint + radius) := by dsimp [cover, Interval.signedLength]; ring1
-  rw [coverLength] at bounded
-  exact bounded.trans (Fraction.Order.Basic.min_le_right _ _)
+  have coverLength : cover.signedLength = cover.finish :=
+    Purelib.Algebra.Ring.Normalization.sub_zero cover.finish
+  calc
+    partition.initialLength endpoint ≤ (partition.intervals.map cover.clampedLength).sum := bounded
+    _ = cover.signedLength := total
+    _ = cover.finish := coverLength
+    _ ≤ endpoint + radius := Fraction.Order.Basic.min_le_right 1 (endpoint + radius)
 
 end Purelib.Integration.Partition.Unit.Normalized
 

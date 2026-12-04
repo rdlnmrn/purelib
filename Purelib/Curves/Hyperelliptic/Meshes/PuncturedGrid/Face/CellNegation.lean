@@ -18,14 +18,12 @@ import Purelib.Riemann.Normalization.InverseModelOverlap
 import Purelib.Riemann.Normalization.InverseModelOverlapCocycle
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.TransportedFaceInverseModels
-import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.TransportNegation
 import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -97,7 +95,7 @@ private theorem opposite_of_flipped {polynomial : InverseRootPolynomial.Polynomi
       Basic.normSq (left.value.eval point - right.value.eval point) := by
   have nearest := sample.alignment.nearest
   have difference : sample.leftValue - -sample.rightValue = sample.leftValue + sample.rightValue := by ring1
-  rewrite [sample.alignment.value_eq, flipped, if_pos (Eq.refl true), difference,
+  rewrite [sample.alignment.value_eq, flipped, ite_eq_left (Eq.refl true), difference,
     ← Data.Gaussian.Basic.Canonical.sub_eq_add_neg,
     sample.leftValue_eq, sample.rightValue_eq] at nearest
   rewrite [Basic.normSq_eq_canonical,

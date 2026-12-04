@@ -28,7 +28,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.GaussianInt.Pair.LinearCombination
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.NumberTheory.Approximation.Best.Basic
+public import Purelib.NumberTheory.Approximation.Best.Basic
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Basic
 import Purelib.NumberTheory.Approximation.Best.Consecutive.RepeatedIndex
 import Purelib.NumberTheory.Approximation.Best.Error
@@ -79,13 +79,10 @@ import Purelib.Data.ComplexContinuedFraction.Hurwitz.Trace
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Tactic.QuotientFreeOmega
 public import papers.RFAP.Chapters.Paper
-import Purelib.NumberTheory.Approximation.Best.Successor.Dynamics
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Index
 import Purelib.NumberTheory.Approximation.Best.Consecutive.NormalForm
 import Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 import Batteries.Data.List.Basic
-import Mathlib.Algebra.Group.Int.Defs
-import Mathlib.Algebra.GroupWithZero.Nat
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
@@ -138,6 +135,7 @@ adds only explicitly bounded approximation constructions.
 namespace Purelib.Papers.RFAP.Approximation
 
 open Purelib.NumberTheory.Approximation.Dirichlet.Window.IndexTwo.Bounds
+open Purelib.NumberTheory.Approximation.Dirichlet.Critical
 
 /-- The canonical rational coordinate type retained from the first RFAP paper. -/
 abbrev Coordinate := Paper.Coordinate
@@ -387,6 +385,53 @@ theorem bestResidualSample_is_optimal
   Approximation.BestResidual.best_is_optimal selection realBound imaginaryBound
     denominatorBounded
 
+/-- The selected residual sample lies within the requested numerator and denominator window. -/
+theorem bestResidualSample_bounds
+    {p : GaussianPolynomial} {numeratorBound denominatorBound : Nat}
+    {selected : GaussianFraction}
+    (selection : bestResidualSample p numeratorBound denominatorBound =
+      some selected) :
+    selected.numerator.re.natAbs ≤ numeratorBound ∧
+      selected.numerator.im.natAbs ≤ numeratorBound ∧
+      selected.denominator ≤ denominatorBound :=
+  Approximation.BestResidual.best_bounds selection
+
+/-- Total non-`Option` best-residual sample when the denominator bound is positive. -/
+def bestResidualSampleTotal (p : GaussianPolynomial) (numeratorBound : Nat)
+    {denominatorBound : Nat} (positive : 0 < denominatorBound) :
+    GaussianFraction :=
+  Approximation.BestResidual.bestTotal p numeratorBound positive
+
+/-- The total best-residual sample agrees with the `Option`-valued scan when the denominator bound is positive. -/
+theorem bestResidualSample_eq_some_total (p : GaussianPolynomial)
+    (numeratorBound : Nat) {denominatorBound : Nat}
+    (positive : 0 < denominatorBound) :
+    bestResidualSample p numeratorBound denominatorBound =
+      some (bestResidualSampleTotal p numeratorBound positive) :=
+  Approximation.BestResidual.best_eq_some_bestTotal p numeratorBound positive
+
+/-- The total best-residual sample minimizes residual quadrance over the requested bounded window. -/
+theorem bestResidualSampleTotal_is_optimal
+    {p : GaussianPolynomial} {numeratorBound denominatorBound : Nat}
+    (positive : 0 < denominatorBound) {candidate : GaussianFraction}
+    (realBound : candidate.numerator.re.natAbs ≤ numeratorBound)
+    (imaginaryBound : candidate.numerator.im.natAbs ≤ numeratorBound)
+    (denominatorBounded : candidate.denominator ≤ denominatorBound) :
+    Approximation.BestResidual.score p
+        (bestResidualSampleTotal p numeratorBound positive) ≤
+      Approximation.BestResidual.score p candidate :=
+  Approximation.BestResidual.bestTotal_is_optimal positive
+    realBound imaginaryBound denominatorBounded
+
+/-- The total best-residual sample satisfies the requested numerator and denominator window bounds. -/
+theorem bestResidualSampleTotal_bounds
+    {p : GaussianPolynomial} {numeratorBound denominatorBound : Nat}
+    (positive : 0 < denominatorBound) :
+    (bestResidualSampleTotal p numeratorBound positive).numerator.re.natAbs ≤ numeratorBound ∧
+      (bestResidualSampleTotal p numeratorBound positive).numerator.im.natAbs ≤ numeratorBound ∧
+      (bestResidualSampleTotal p numeratorBound positive).denominator ≤ denominatorBound :=
+  Approximation.BestResidual.bestTotal_bounds positive
+
 /-- Construct the denominator-controlled residual sample for a protected
 rational-function site.  Swapping source and opposite gives the pole result
 for the reciprocal residual. -/
@@ -514,6 +559,14 @@ theorem allBestGaussianApproximations_nonempty (source : HurwitzFraction) :
     allBestGaussianApproximations source ≠ [] :=
   Hurwitz.Lakein.allBest_nonempty source
 
+/-- Best approximation is equivalent to Gauss-lattice minimality in the closed
+product cylinder. -/
+theorem isBest_iff_isGaussLatticeMinimal
+    (source : Gaussian) (reference : HurwitzConvergentPair) :
+    Best.Basic.IsBest source reference ↔
+      Best.Basic.IsGaussLatticeMinimal source reference :=
+  Best.Basic.isBest_iff_isGaussLatticeMinimal source reference
+
 /-- Execute the finite all-best calculation on the certified rational sample
 returned by one RAT response. -/
 def ratResponseBestApproximations (sample : GaussianFraction) :
@@ -562,6 +615,15 @@ theorem nextRATResponseBestApproximation_or_exactTerminal
           sample.value lower next) ∨
       Best.Error.errorQuadrance sample.value lower = 0 :=
   Best.RootIsolation.nextBestApproximation_or_exactTerminal lowerBest
+
+/-- The RAT-response next-best selector terminates with `none` exactly when the
+supplied best pair already has zero error. -/
+theorem nextRATResponseBestApproximation?_eq_none_iff
+    {sample : GaussianFraction} {lower : HurwitzConvergentPair}
+    (lowerBest : Best.Basic.IsBest sample.value lower) :
+    nextRATResponseBestApproximation? sample lower = none ↔
+      Best.Error.errorQuadrance sample.value lower = 0 :=
+  Best.RootIsolation.nextBestApproximation?_eq_none_iff lowerBest
 
 /-- Complete RFAP-II arithmetic response attached directly to one finite call
 of any RFAP-I root-approximation track.  It retains the refined box, canonical
@@ -851,28 +913,6 @@ theorem consecutiveBest_exists_centeredCoefficientPair
   (Best.Consecutive.Index.AreConsecutiveBest.exists_centeredCoefficientPair consecutive) indexTwo
     leftCoefficient rightCoefficient leftNotDivisible rightNotDivisible
 
-/-- Coefficient normal form for two consecutive index-two transitions. -/
-theorem consecutiveBest_indexTwoTransition
-    (source : HurwitzFraction)
-    (lower middle upper : HurwitzConvergentPair)
-    (first : Best.Consecutive.Basic.AreConsecutiveBest
-      source.value lower middle)
-    (second : Best.Consecutive.Basic.AreConsecutiveBest
-      source.value middle upper)
-    (leftIndexTwo : coefficientIndexQuadrance lower middle = 2)
-    (rightIndexTwo : coefficientIndexQuadrance middle upper = 2) :
-    ∃ lowerCoefficient middleCoefficient :
-        Data.GaussianInt,
-      Data.GaussianInt.normNat
-          lowerCoefficient = 1 ∧
-      Divisibility.Basic.Divides
-        (Pair.LinearCombination.coefficientDeterminant lower middle)
-          middleCoefficient ∧
-      upper = Pair.LinearCombination.linearCombination lower middle
-        lowerCoefficient middleCoefficient :=
-  (Best.Consecutive.NormalForm.AreConsecutiveBest.integralTransition_with_divisible_middleCoefficient first) second
-    leftIndexTwo rightIndexTwo
-
 /-- Uniform square-root-free error-ratio bound for an index-two consecutive
 best pair. -/
 theorem consecutiveBest_indexTwoErrorRatio
@@ -885,27 +925,6 @@ theorem consecutiveBest_indexTwoErrorRatio
       4 * Best.Error.errorQuadrance source.value upper :=
   (Best.Consecutive.NormalForm.AreConsecutiveBest.errorQuadrance_lower_lt_four_mul_upper_of_index_two consecutive)
     indexTwo
-
-/-- Fully finite repeated-index normal form.  The Gaussian step is one of the
-twelve nonzero integral values having quadrance one, two, or four. -/
-theorem consecutiveBest_indexTwoEnumeratedTransition
-    (source : HurwitzFraction)
-    (lower middle upper : HurwitzConvergentPair)
-    (first : Best.Consecutive.Basic.AreConsecutiveBest
-      source.value lower middle)
-    (second : Best.Consecutive.Basic.AreConsecutiveBest
-      source.value middle upper)
-    (leftIndexTwo : coefficientIndexQuadrance lower middle = 2)
-    (rightIndexTwo : coefficientIndexQuadrance middle upper = 2) :
-    ∃ lowerUnit step : Data.GaussianInt,
-      Data.GaussianInt.normNat lowerUnit = 1 ∧
-      (Data.GaussianInt.normNat step = 1 ∨
-        Data.GaussianInt.normNat step = 2 ∨
-        Data.GaussianInt.normNat step = 4) ∧
-      upper = Pair.LinearCombination.linearCombination lower middle lowerUnit
-        (Pair.LinearCombination.coefficientDeterminant lower middle * step) :=
-  (Best.Consecutive.NormalForm.AreConsecutiveBest.repeatedIndexTwo_enumeratedNormalForm first) second leftIndexTwo
-    rightIndexTwo
 
 /-- Two successive consecutive best transitions cannot both have
 coefficient-index quadrance two. -/
@@ -1563,7 +1582,7 @@ theorem gapThreshold_mul_consecutiveDirichletWindow_le_one
 /-- Executable Pell stage selected for a proposed sharper rational threshold
 and a requested finite scale. -/
 def sharpnessStage (threshold : Coordinate) (requestedScale : Nat) : Nat :=
-  Dirichlet.Critical.Sharpness.sharpnessStage threshold requestedScale
+  Sharpness.sharpnessStage threshold requestedScale
 
 /-- Displayed rational source computed at the selected sharpness stage. -/
 def sharpnessSource (threshold : Coordinate) (requestedScale : Nat) :
@@ -1613,15 +1632,50 @@ theorem sharperGapThreshold_has_counterexample
           (sharpnessLowerPair threshold requestedScale)
           (sharpnessUpperPair threshold requestedScale) := by
   have certificate :
-      Dirichlet.Critical.Sharpness.IsSharperWindowThreshold threshold := by
+      Sharpness.IsSharperWindowThreshold threshold := by
     exact ⟨threeFourthsLe, thresholdLtOne, by
-      unfold Dirichlet.Critical.Sharpness.windowBoundaryPolynomial
+      unfold Sharpness.windowBoundaryPolynomial
       exact quadraticNegative⟩
   simpa only [sharpnessStage, sharpnessSource,
     sharpnessLowerPair, sharpnessUpperPair,
     sharpnessDenominatorScale, consecutiveDirichletWindowQuadrance] using
-      Dirichlet.Critical.Sharpness.criticalWindowSharpness
+      Sharpness.criticalWindowSharpness
         certificate requestedScale
+
+/-- Executable Pell stage selected for any proposed sharper threshold without an artificial `threshold < 1` cap. -/
+def unboundedSharpnessStage (threshold : Coordinate) (requestedScale : Nat) : Nat :=
+  Sharpness.unboundedSharpnessStage threshold requestedScale
+
+/-- Unbounded finite constructive sharpness of the rational-cut window theorem, dropping the `threshold < 1` cap:
+any rational threshold `≥ 3/4` that is either `≥ 1` or on the negative side of `t² - 12t + 9` fails on an explicit
+consecutive-best Pell window beyond every requested finite scale. -/
+theorem sharperGapThreshold_unbounded_has_counterexample
+    (threshold : Coordinate)
+    (threeFourthsLe : (3 / 4 : Coordinate) ≤ threshold)
+    (sharper : (1 : Coordinate) ≤ threshold ∨ threshold ^ 2 - 12 * threshold + 9 < 0)
+    (requestedScale : Nat) :
+    requestedScale <
+        Best.Error.denominatorQuadrance
+          (Dirichlet.Critical.Pair.criticalUpperPair
+            (unboundedSharpnessStage threshold requestedScale)) ∧
+      Best.Consecutive.Basic.AreConsecutiveBest
+        (Dirichlet.Critical.Pair.criticalSource
+          (unboundedSharpnessStage threshold requestedScale)).value
+        (Dirichlet.Critical.Pair.criticalLowerPair
+          (unboundedSharpnessStage threshold requestedScale))
+        (Dirichlet.Critical.Pair.criticalUpperPair
+          (unboundedSharpnessStage threshold requestedScale)) ∧
+      1 < threshold *
+        consecutiveDirichletWindowQuadrance
+          (Dirichlet.Critical.Pair.criticalSource
+            (unboundedSharpnessStage threshold requestedScale))
+          (Dirichlet.Critical.Pair.criticalLowerPair
+            (unboundedSharpnessStage threshold requestedScale))
+          (Dirichlet.Critical.Pair.criticalUpperPair
+            (unboundedSharpnessStage threshold requestedScale)) := by
+  simpa only [unboundedSharpnessStage, consecutiveDirichletWindowQuadrance] using
+    Sharpness.criticalWindowSharpness_unbounded
+      threeFourthsLe sharper requestedScale
 
 /-- Public result type for an arbitrary finite same-source sharpness run and
 one rational box on which every selected window remains valid. -/
@@ -1637,7 +1691,7 @@ uniformly. -/
 def robustSharpnessRun
     {threshold : Coordinate}
     (certificate :
-      Dirichlet.Critical.Sharpness.IsSharperWindowThreshold threshold)
+      Sharpness.IsSharperWindowThreshold threshold)
     (requestedScale count : Nat) :
     RobustSharpnessRun threshold requestedScale count :=
   Dirichlet.Critical.Robust.Run.criticalFullyRobustRun

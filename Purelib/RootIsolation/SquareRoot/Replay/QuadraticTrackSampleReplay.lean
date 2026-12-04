@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Bounds.AccuracyRadius
@@ -12,7 +12,6 @@ public import Purelib.Riemann.Transport.PreparedCenterReplay
 import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticTrackReplay
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -29,6 +28,7 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.RootIsolation.Track.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Riemann.RootContinuation
 
 open Purelib
@@ -94,7 +94,7 @@ constructive_injectivity Cursor
 /-- Compute the next replay accuracy from the cursor's retained original scale. -/
 @[expose] def Cursor.epsilon {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
     {index : Nat} (cursor : Cursor track index) : Coordinate :=
-  Data.Rat.Bounds.AccuracyRadius.accuracyRadius (Approximation.Rational.Geometric.Basic.quarterRadius cursor.scale
+  Data.Rat.Bounds.AccuracyRadius.accuracyRadius (quarterRadius cursor.scale
     (index + 1))
 
 /-- The computed replay accuracy equals the original track's prescribed next accuracy. -/

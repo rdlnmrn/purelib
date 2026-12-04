@@ -1,10 +1,11 @@
 module
 
-import Purelib.Data.List.Control
+import Init.Data.List.Control
 
 import Purelib.System.FilePath
 
 import Purelib.System.IO
+import Init.Control.Except
 
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Printer
@@ -39,7 +40,6 @@ open Purelib.LinearAlgebra
 open Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String Purelib.Data.List
 open Purelib.Data.Json (toJson)
 
 public section
@@ -50,6 +50,14 @@ The checks validate local arithmetic again; they do not claim a cached proof
 of that arithmetic or a completed genus-two observation. -/
 
 namespace PolynomialInverseCheckpointHarness
+
+/-- Compare the original retained text by exact string equality. -/
+local instance (priority := high) : BEq String :=
+  ⟨fun left right => @decide _ (_root_.String.decEq left right)⟩
+
+/-- Compare the actual exit codes by exact fixed-width equality. -/
+local instance (priority := high) : BEq UInt32 :=
+  ⟨fun left right => @decide _ (UInt32.decEq left right)⟩
 
 open PolynomialInverseCheckpoint IntegrationCheckpoint
 open Purelib.LinearAlgebra.PolynomialMatrix
@@ -85,7 +93,7 @@ Check equality with the original inverse data and the exact counts of generated 
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"counts-{mode}.json")))) counts
     Purelib.System.IO.println (toJson counts).compress
   let (result, _) ← Execution.run action {}
-  (@IO.ofExcept IO.Error _ ⟨Purelib.System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Invoke one checkpoint phase through the current executable and retained diagnostic deadline.
 

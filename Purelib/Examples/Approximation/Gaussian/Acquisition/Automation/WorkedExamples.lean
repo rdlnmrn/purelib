@@ -15,7 +15,6 @@ import Purelib.RootIsolation.SquareRoot.Observation.Annotated
 import Purelib.Approximation.Gaussian.Acquisition.Provenance
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
-import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Division.Gap
@@ -23,7 +22,6 @@ import Purelib.Approximation.Gaussian.Division.Acquisition.Report
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Polynomial.Multivariate.Sparse
 
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
@@ -107,7 +105,7 @@ theorem squaredRoot_value :
   emptyEnvironment).rationalValue = some two
   := by
   unfold squaredRoot Expr.compile
-  rewrite [Expr.retain_mul, dif_pos rfl]
+  rewrite [Expr.retain_mul, dite_eq_left rfl]
   exact Annotated.root_square_value two 0
 
 /-- The compiled expression subtracting two from its repeated square root product. -/
@@ -241,7 +239,7 @@ theorem commuted_zero_value (first second : CoherentNamed) :
   · rfl
   · unfold Expr.normalize Compiled.normalize
     dsimp only
-    rewrite [Construction.normalize_form]
+    rewrite (config := {transparency := .default}) [Construction.normalize_form]
     dsimp only [Compiled.bindings]
     change (Sparse.sub
       (Sparse.add (Sparse.atom (⟨0, by decide⟩ : Fin 4))
@@ -272,7 +270,7 @@ theorem expanded_unit_value (first second : CoherentNamed) :
   · rfl
   · unfold Expr.normalize Compiled.normalize
     dsimp only
-    rewrite [Construction.normalize_form]
+    rewrite (config := {transparency := .default}) [Construction.normalize_form]
     dsimp only [Compiled.bindings]
     change (Sparse.sub
       (Sparse.sub
@@ -297,7 +295,7 @@ theorem expanded_zero_value (first second : CoherentNamed) :
   · rfl
   · unfold Expr.normalize Compiled.normalize
     dsimp only
-    rewrite [Construction.normalize_form]
+    rewrite (config := {transparency := .default}) [Construction.normalize_form]
     dsimp only [Compiled.bindings]
     change (Sparse.sub (Sparse.sub
       (Sparse.sub

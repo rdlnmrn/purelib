@@ -436,7 +436,7 @@ theorem replyEq {process : Gaussian.Process} {initial : process.State}
 end RequestResult
 
 /-- Repeat an actual cached occurrence without refining or rereading its original source state. -/
-@[expose] def recall {process : Gaussian.Process} {initial : process.State}
+@[expose] def «recall» {process : Gaussian.Process} {initial : process.State}
     (recording : Recording process initial) (occurrence : Occurrence process initial)
     (member : occurrence ∈ recording.occurrences) : Recording process initial :=
   { current := recording.current

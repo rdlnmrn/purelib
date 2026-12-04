@@ -7,7 +7,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-!
 # Finite primitive comparison for actual path samples

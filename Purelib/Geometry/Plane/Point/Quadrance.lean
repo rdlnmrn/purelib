@@ -7,7 +7,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -47,16 +46,7 @@ end Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral
 
 end
 
-section
 @[expose] public section
-
-/-!
-# Divine Proportions, Chapter 5: quadrance
-
-Quadrance is a polynomial, so its basic geometry works uniformly over the
-constructive rationals and finite fields.  The few exclusions below are
-stated explicitly: midpoint and Triple-quad arguments require `2 ≠ 0`.
--/
 
 namespace Purelib.Geometry.Plane.Point.Quadrance
 
@@ -81,19 +71,8 @@ end Purelib.Geometry.Plane.Point.Quadrance
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, §15.4 and Exercise 19.3: quadrolas
-
-A quadrola is given by one finite Archimedes polynomial in the two focal
-quadrances and its associated quadrance.  The apparent quartic terms cancel
-to an explicit conic.  Its gradient tangent satisfies the equal-spread
-reflection property by a denominator-cleared polynomial identity.
--/
 
 namespace Purelib.Geometry.Plane.Point.Quadrance.Quadrola
 

@@ -41,7 +41,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Topology.Surface.Sewing.SewingConnected
-import Mathlib.Data.Nat.Init
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Surface.Cut.Patch

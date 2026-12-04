@@ -1,8 +1,6 @@
 module
 import Purelib.Data.Rat.Bounds.Radius
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Rational.Box.Band.Basic

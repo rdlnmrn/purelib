@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 public import Purelib.Integration.Path.Dyadic.SourceListResampling
 import Purelib.Integration.Path.Dyadic.SourceResampling
@@ -197,7 +196,7 @@ private theorem reference_readback (evaluated :
     (runs.map ResampledSourceRun.referencePath).flatten
       =
       (evaluated.pairs.map Prod.fst).flatten.map conjugateFirst := by
-  rw [evaluated.pairs_eq, ← ordered, List.Map.map_map]
+  rw (config := {transparency := .default}) [evaluated.pairs_eq, ← ordered, List.Map.map_map]
   change (runs.map
     ResampledSourceRun.referencePath).flatten =
     ((runs.map ResampledSourceRun.entry).map (fun entry

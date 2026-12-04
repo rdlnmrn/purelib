@@ -26,9 +26,7 @@ public import Purelib.RootIsolation.State.WindingOne.Family.Later
 public import Purelib.RootIsolation.State.WindingOne.Region
 import Purelib.RootIsolation.Track.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Projective.Hermitian.Basic

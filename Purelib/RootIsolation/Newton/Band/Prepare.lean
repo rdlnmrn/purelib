@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Square.Centered.Interior
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
+import Purelib.Polynomial.Clearance.Box.Line.Bezout
 public import Purelib.Polynomial.Clearance.Box.Line.Elimination.Band
 import Purelib.Polynomial.Clearance.Box.ProtectedRadius
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
@@ -30,7 +31,6 @@ import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -73,6 +73,7 @@ open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Basic (VerticalLineClearance HorizontalLineClearance)
+open Purelib.Polynomial.Clearance.Box.Line
 open Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 
 /-- A retained local Newton output equal to the original extraction result on the same state and request. -/
@@ -193,20 +194,37 @@ theorem Lines.identify_self {p : CoefficientPolynomial} {degreeBound : Nat}
     {current ambient : Box} {center : Gaussian.Basic.Canonical} {radius : Fraction.Rational} {positive : 0 < radius}
     (lines : Lines elimination current ambient center positive) : lines.identify rfl rfl positive = lines := rfl
 
-/-- Construct the exact original eight line certificates for the selected Newton band. -/
+/-- Construct the exact original eight line certificates for the selected Newton band.
+
+The original band and each original side's coprimality certificate are computed
+once. Both original box-specific clearances consume that same side certificate.
+-/
 def Lines.canonical {p : CoefficientPolynomial}
     {degreeBound : Nat}
     (elimination : AxisEliminationCertificate p degreeBound)
     (current ambient : Box) (center : Gaussian.Basic.Canonical) {radius : Fraction.Rational}
-    (positive : 0 < radius) : Lines elimination current ambient center positive where
-  left := ⟨⟨Band.selectedBandLeftClearance elimination current center positive, rfl⟩,
-    ⟨Band.selectedBandLeftClearance elimination ambient center positive, rfl⟩⟩
-  right := ⟨⟨Band.selectedBandRightClearance elimination current center positive, rfl⟩,
-    ⟨Band.selectedBandRightClearance elimination ambient center positive, rfl⟩⟩
-  bottom := ⟨⟨Band.selectedBandBottomClearance elimination current center positive, rfl⟩,
-    ⟨Band.selectedBandBottomClearance elimination ambient center positive, rfl⟩⟩
-  top := ⟨⟨Band.selectedBandTopClearance elimination current center positive, rfl⟩,
-    ⟨Band.selectedBandTopClearance elimination ambient center positive, rfl⟩⟩
+    (positive : 0 < radius) : Lines elimination current ambient center positive := by
+  let band := Elimination.Axis.Band.selectedBand elimination center radius positive
+  let left := elimination.vertical_coprime band.box.xLower
+    (Elimination.Axis.Band.selectedBand_left_nonzero elimination center positive)
+  let right := elimination.vertical_coprime band.box.xUpper
+    (Elimination.Axis.Band.selectedBand_right_nonzero elimination center positive)
+  let bottom := elimination.horizontal_coprime band.box.yLower
+    (Elimination.Axis.Band.selectedBand_bottom_nonzero elimination center positive)
+  let top := elimination.horizontal_coprime band.box.yUpper
+    (Elimination.Axis.Band.selectedBand_top_nonzero elimination center positive)
+  let currentLeft := Bezout.verticalOfCoprime p current band.box.xLower left
+  let ambientLeft := Bezout.verticalOfCoprime p ambient band.box.xLower left
+  let currentRight := Bezout.verticalOfCoprime p current band.box.xUpper right
+  let ambientRight := Bezout.verticalOfCoprime p ambient band.box.xUpper right
+  let currentBottom := Bezout.horizontalOfCoprime p current band.box.yLower bottom
+  let ambientBottom := Bezout.horizontalOfCoprime p ambient band.box.yLower bottom
+  let currentTop := Bezout.horizontalOfCoprime p current band.box.yUpper top
+  let ambientTop := Bezout.horizontalOfCoprime p ambient band.box.yUpper top
+  exact ⟨⟨⟨currentLeft, rfl⟩, ⟨ambientLeft, rfl⟩⟩,
+    ⟨⟨currentRight, rfl⟩, ⟨ambientRight, rfl⟩⟩,
+    ⟨⟨currentBottom, rfl⟩, ⟨ambientBottom, rfl⟩⟩,
+    ⟨⟨currentTop, rfl⟩, ⟨ambientTop, rfl⟩⟩⟩
 
 /-- Construct the original Newton output using its actual retained selected band and eight original lines.
 

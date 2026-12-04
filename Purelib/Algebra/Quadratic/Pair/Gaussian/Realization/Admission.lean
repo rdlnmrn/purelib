@@ -200,9 +200,9 @@ theorem inspectRoot_zero {generator : CoherentNamed} (root : SquareRootSidecar.S
   cases zero
   unfold inspectRoot Cast.inspectReal
   dsimp only
-  rewrite [dif_pos (Eq.refl _)]
+  rewrite [dite_eq_left (Eq.refl _)]
   dsimp only
-  rewrite [dif_pos (Eq.refl _)]
+  rewrite [dite_eq_left (Eq.refl _)]
   exact ⟨_, rfl, rfl⟩
 
 /-- Every supplied positive nonsquare real rational parameter produces an admitted original realization. -/
@@ -225,7 +225,7 @@ theorem inspectRoot_positive {generator : CoherentNamed} (root : SquareRootSidec
         Cast.ofCoordinate_injective (coefficient_eq.symm.trans same)
       cases coordinate_eq
       dsimp only
-      rewrite [dif_neg nonzero, dif_pos positive]
+      rewrite [dite_eq_right nonzero, dite_eq_left positive]
       split
       · rename_i candidate selected
         cases selected.symm.trans missing

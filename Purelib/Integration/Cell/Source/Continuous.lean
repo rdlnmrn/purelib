@@ -2,7 +2,7 @@ module
 public import Purelib.Integration.Cell.Source
 public import Purelib.Integration.Partition.Uniform.Grid
 public import Purelib.Approximation.Rational.Uniform.Modulus
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Data.Rat.Interval.Bisection
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

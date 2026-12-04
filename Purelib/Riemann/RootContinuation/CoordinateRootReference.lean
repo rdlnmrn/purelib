@@ -14,13 +14,10 @@ import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Coordinate
-import Purelib.Riemann.Paths.PreparedPathClosure
 import Purelib.Riemann.Paths.PreparedPathWinding
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 public import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -202,7 +199,10 @@ public theorem square_winding (base : Gaussian.Basic.Canonical) : Paths.Prepared
     simp only [Paths.PreparedPathWinding.ClearPath.rawWinding,
       Paths.PreparedPathWinding.ClearSegment.rawWinding_eq_coordinateWinding,
       Paths.PreparedPathWinding.ClearSegment.coordinateWinding]
-    rw [Winding.Box.Basic.quadrupledBoxWinding_eq]
+    rewrite (config := {transparency := .default})
+      [Paths.PreparedPathWinding.ClearSegment.rawWinding_eq_coordinateWinding]
+    dsimp only [Paths.PreparedPathWinding.ClearSegment.coordinateWinding]
+    rewrite [Winding.Box.Basic.quadrupledBoxWinding_eq]
     ring1
   exact equal.trans (Winding.Box.Coordinate.coordinate_symmetric_normalization (radius_positive base)).1
 

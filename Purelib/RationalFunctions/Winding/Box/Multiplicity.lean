@@ -4,7 +4,6 @@ public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
 import Purelib.RootIsolation.Multiplicity.Site.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.Multiplicity.Site.Winding
 import Purelib.RootIsolation.Multiplicity.Site.Protection
 import Purelib.Tactic.Ring
@@ -12,7 +11,7 @@ import Purelib.Tactic.Ring
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Constructive signed multiplicity sites

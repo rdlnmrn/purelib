@@ -3,17 +3,17 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Relative.Sample
 public import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation.Gaussian.Exponential.Horner.Relative
@@ -49,9 +49,9 @@ def expRelApproximation (z :
   Data.Gaussian.Basic.Canonical)
     (unitInput : Data.Gaussian.Norm.Basic.normSq z ≤ 1) : ApproximationData where
   sample := Sample.expRelSample z
-  radiusSq := Geometric.Basic.quarterRadius 10
+  radiusSq := quarterRadius 10
   radiusSq_nonneg :=
-    Geometric.Basic.quarterRadius_nonneg (by decide)
+    quarterRadius_nonneg (by decide)
   later_close := Sample.expRelSample_later_close unitInput
   refineIndex current target _ :=
     Search.firstQuarterBelow 10 current target

@@ -15,7 +15,6 @@ public import Purelib.Polynomial.Elimination.Separated.Replay
 public import Purelib.Polynomial.Elimination.Separated.Replay.Computation
 import Purelib.Polynomial.Elimination.Separated.Scalar
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Arithmetic
@@ -23,7 +22,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Rational.Basic
-import Purelib.Polynomial.Elimination.Separated.Bezout.Normalized
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Substitution

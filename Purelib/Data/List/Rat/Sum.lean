@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order
 import Purelib.Tactic.Ring
@@ -22,9 +22,27 @@ namespace Purelib.Data.List.Rat
 
 open Purelib.Algebra
 
+open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction
 
 open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Bounds.Abs
+
+/-- Two finite folds are close when their actual corresponding entries pay the supplied local errors. -/
+theorem sum_sub_le {Item : Type} (first last error : Item → Rational) :
+    ∀ items : List Item, (∀ item ∈ items, Fraction.abs (first item - last item) ≤ error item) →
+      Fraction.abs ((items.map first).sum - (items.map last).sum) ≤ (items.map error).sum
+  | [], _ => by
+      change Fraction.abs ((0 : Rational) - 0) ≤ 0
+      decide +kernel
+  | head :: tail, paid => by
+      let a := (tail.map first).sum
+      let b := (tail.map last).sum
+      change Fraction.abs ((first head + a) - (last head + b)) ≤ error head + _
+      rw [show (first head + a) - (last head + b) = (first head - last head) + (a - b) by ring1]
+      exact (abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct
+        (paid head (List.Mem.head _)) (sum_sub_le first last error tail
+          (fun item member => paid item (List.Mem.tail head member))))
 
 /-- Bound a finite rational sum by its number of entries times a common upper bound.
 

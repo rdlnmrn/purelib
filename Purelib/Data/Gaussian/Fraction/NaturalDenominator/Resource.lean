@@ -1,8 +1,6 @@
 module
 
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Fraction.NaturalDenominator
-import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Resource
 import Purelib.Data.Nat.BitWidth
 

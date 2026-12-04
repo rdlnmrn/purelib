@@ -20,24 +20,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalCompone
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
 public import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalEndpointReadback
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.EndpointReadback
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.EndpointComponents
-import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
+import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 
 open Purelib
 
@@ -66,6 +61,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (Numerics)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
@@ -123,11 +119,20 @@ theorem commonBasis_component_endpoints (prepared : ExteriorProgram.AllSurfacePr
       EndpointComponents.componentCachedEndpoints component cache coefficients)) =
       PerimeterSamples.componentSum neighbors .exterior (PerimeterSamples.cachedEndpointSideSum cache coefficients) :=
         by
-  have combined := EndpointComponents.componentCachedEndpoints_sum prepared neighbors cache coefficients
-  simp only [-eq_self, -iff_self, SelectedPhysicalComponents.componentEvaluation, SelectedSides.value,
-    PerimeterSamples.componentSum,
-    PerimeterSamples.commonBasis_endpoint_eq_cached, PerimeterSamples.cachedEndpointSideSum] at combined ⊢
-  exact combined
+  apply (componentCachedEndpoints_sum prepared neighbors cache coefficients).trans
+  let endpoint := fun (side : GridSide) (position : Fin grid.faces.regulars.length) =>
+    sumFin (fun sheet => Exterior.Basis.EndpointReadback.SharedPerimeter.cachedEndpoint cache coefficients
+      position sheet side)
+  have sides (side : GridSide) (position : Fin grid.faces.regulars.length) :
+      endpoint side position = cachedEndpointSideSum cache coefficients side position :=
+    sumFin_congr (fun sheet => commonBasis_endpoint_eq_cached position sheet side)
+  have sums (side : GridSide) :=
+    sumFin_congr (fun position => congrArg (fun value =>
+      PhysicalComponentValues.SideNeighbor.componentValue
+        (NeighborPerimeterSums.BranchCellBank.PuncturedFaces.FaceNeighbors.at (neighbors.entries.get position) side)
+        .exterior value) (sides side position))
+  exact congrArg₂ (· - ·) (congrArg₂ (· - ·) (sums .right) (sums .left))
+    (congrArg₂ (· - ·) (sums .top) (sums .bottom))
 
 end SynchronizedSurfaceRequests.PerimeterSamples
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.EndpointComponents

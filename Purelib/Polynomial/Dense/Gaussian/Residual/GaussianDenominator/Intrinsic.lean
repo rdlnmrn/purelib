@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Polynomial
 public import Purelib.Polynomial.Dense.Gaussian.Residual.GaussianDenominator
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Fraction.Canonical

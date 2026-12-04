@@ -1,7 +1,5 @@
 module
 
-import Lean.Elab.Tactic.Omega
-import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

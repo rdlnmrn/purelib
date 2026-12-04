@@ -12,7 +12,6 @@ import Purelib.RootIsolation.Newton.Restart.Separated.Basic
 public import Purelib.RootIsolation.Newton.Restart.Separated.State
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

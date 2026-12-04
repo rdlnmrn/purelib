@@ -227,7 +227,7 @@ theorem cropAt_head : cropAt trace centers ⟨0, Nat.zero_lt_succ _⟩ lower upp
         (edgeOfStep curve differential segment within current inherited request cached accepted small sheet)
         budget fits.1 fits.2.1 lower upper lowerInside upperInside ordered source target⟩ := by
   unfold cropAt
-  rewrite [atParent_head]
+  rewrite (config := {transparency := .default}) [atParent_head]
   rfl
 
 /-- A successor crop passes the SAME literal tailTrace and original center tail without reconstructing either. -/
@@ -235,7 +235,7 @@ theorem cropAt_succ (index : Fin (centeredEdges curve differential sheet remaini
     cropAt trace centers index.succ lower upper lowerInside upperInside ordered =
       cropAt (View.build trace).tailTrace centers.2 index lower upper lowerInside upperInside ordered := by
   unfold cropAt
-  rewrite [atParent_succ]
+  rewrite (config := {transparency := .default}) [atParent_succ]
   rfl
 
 end Readbacks

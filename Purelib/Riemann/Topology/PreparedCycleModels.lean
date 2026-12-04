@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -48,7 +48,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Data.Gaussian.Field
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
@@ -56,6 +55,7 @@ import Purelib.Data.List.Append
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Integration.Polynomial.Gaussian.Path.Constant.PathModel
@@ -90,7 +90,6 @@ open Purelib.Geometry.Path.Gaussian
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Approximation.Gaussian
 open Purelib.RootIsolation
-open Purelib.Approximation.Rational
 open Purelib.Integration.Polynomial.Gaussian.Path
 open Purelib.Riemann.Periods
 
@@ -234,8 +233,9 @@ retains the displayed Gaussian sample. -/
     (coordinate : Gaussian) (sheet : Fin 2) :
     (Basic.PathModel.mk
       (switch curve differential coordinate sheet).cells).integralSample = 0 := by
-  unfold switch Basic.PathModel.integralSample
-    Basic.CellModel.integralSample
+  unfold switch
+  rewrite [Basic.PathModel.integralSample_eq_foldr]
+  unfold Basic.CellModel.integralSample
     Basic.CellModel.displacement
     Basic.CellModel.exact
   rewrite [List.foldr_cons, List.foldr_nil, Basic.sub_self, Basic.zero_mul, Basic.zero_add]
@@ -527,8 +527,8 @@ theorem certifiedModel_integralSample {genus : Nat}
             (CertifiedLift.ofPreparedPath curve differential 1
               data.backward).cells).integralSample := by
   unfold certifiedModel
-  repeat' rewrite [CertifiedLift.append_integralSample]
-  repeat' rewrite [CertifiedLift.switch_integralSample]
+  repeat' rewrite (config := {transparency := .default}) [CertifiedLift.append_integralSample]
+  repeat' rewrite (config := {transparency := .default}) [CertifiedLift.switch_integralSample]
   repeat' first | rewrite [Basic.zero_add] | rewrite [Basic.add_zero]
   exact Eq.refl _
 
@@ -999,8 +999,8 @@ theorem certifiedModel_integralSample {genus : Nat}
                 (CertifiedLift.ofPreparedPath curve differential 1
                   data.leftBoundary).cells).integralSample)) := by
   unfold certifiedModel
-  repeat' rewrite [CertifiedLift.append_integralSample]
-  repeat' rewrite [CertifiedLift.switch_integralSample]
+  repeat' rewrite (config := {transparency := .default}) [CertifiedLift.append_integralSample]
+  repeat' rewrite (config := {transparency := .default}) [CertifiedLift.switch_integralSample]
   repeat' first | rewrite [Basic.zero_add] | rewrite [Basic.add_zero]
   exact Eq.refl _
 
@@ -1660,7 +1660,7 @@ structure SequentialCompatibleDifferentialCore {genus : Nat}
   /-- The retained comparison allowance satisfies its stated geometric radius bound at the earlier stage. -/
     comparisonAllowance_le : forall index,
     (CompatibleConstantPathRefinement.comparisonAllowance (steps index)) <=
-      Geometric.Basic.quarterRadius stepScale index
+      quarterRadius stepScale index
 
 constructive_injectivity SequentialCompatibleDifferentialCore
 
@@ -1719,12 +1719,12 @@ structure StrictCompatibleDifferentialCore {genus : Nat}
   /-- Each stage's aggregate allowance satisfies its retained geometric radius bound. -/ modelAllowance_le : forall
     index,
     ((geometry.data index).pathModel differential).aggregateAllowance <=
-      Geometric.Basic.quarterRadius modelScale index
+      quarterRadius modelScale index
   /-- The retained comparison allowance satisfies its stated geometric radius bound at the earlier stage. -/
     comparisonAllowance_le : forall {earlier later : Nat}
       (order : earlier < later),
     (CompatibleConstantPathRefinement.comparisonAllowance (laterRefinements order)) <=
-      Geometric.Basic.quarterRadius (4 * modelScale) earlier
+      quarterRadius (4 * modelScale) earlier
 
 constructive_injectivity StrictCompatibleDifferentialCore
 
@@ -1748,7 +1748,7 @@ structure CompatibleDifferentialCore {genus : Nat}
     comparisonAllowance_le : forall {earlier later : Nat}
       (order : earlier <= later),
     (CompatibleConstantPathRefinement.comparisonAllowance (refinements order)) <=
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
 
 constructive_injectivity CompatibleDifferentialCore
 
@@ -1776,10 +1776,10 @@ theorem errorScale_nonnegative {genus : Nat}
 /-- A nonnegative model scale's quarter allowance is bounded by that of its factor-four comparison scale. -/
 private theorem quarterRadius_model_le_errorScale
     {scale : Coordinate} (nonnegative : 0 <= scale) (index : Nat) :
-    Geometric.Basic.quarterRadius scale index <=
-      Geometric.Basic.quarterRadius (4 * scale) index := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius scale index <=
+      quarterRadius (4 * scale) index := by
+  rw [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]
   have powerNonnegative :
       0 <= (1 / 4 : Coordinate) ^ index :=
     Arithmetic.pow_nonneg_direct (by decide) index
@@ -1816,7 +1816,7 @@ theorem modelAllowance_le_errorScale {genus : Nat}
     (core : StrictCompatibleDifferentialCore curve geometry differential)
     (index : Nat) :
     ((geometry.data index).pathModel differential).aggregateAllowance <=
-      Geometric.Basic.quarterRadius core.errorScale index :=
+      quarterRadius core.errorScale index :=
   (core.modelAllowance_le index).trans
     (quarterRadius_model_le_errorScale core.modelScale_nonnegative index)
 
@@ -1831,24 +1831,24 @@ theorem refinements_comparisonAllowance_le {genus : Nat}
     (core : StrictCompatibleDifferentialCore curve geometry differential)
     {earlier later : Nat} (order : earlier <= later) :
     (CompatibleConstantPathRefinement.comparisonAllowance (core.refinements order)) <=
-      Geometric.Basic.quarterRadius core.errorScale earlier := by
+      quarterRadius core.errorScale earlier := by
   by_cases equal : earlier = later
   · subst later
     unfold refinements
-    rewrite [dif_pos (Eq.refl earlier)]
+    rewrite [dite_eq_left (Eq.refl earlier)]
     rw [CompatibleConstantPathRefinement.comparisonAllowance_refl_eq]
     calc
       4 * ((geometry.data earlier).pathModel differential).aggregateAllowance <=
-          4 * Geometric.Basic.quarterRadius core.modelScale earlier :=
+          4 * quarterRadius core.modelScale earlier :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (core.modelAllowance_le earlier) (by decide)
-      _ = Geometric.Basic.quarterRadius core.errorScale earlier := by
+      _ = quarterRadius core.errorScale earlier := by
         unfold errorScale
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   · unfold refinements
-    rewrite [dif_neg equal]
+    rewrite [dite_eq_right equal]
     exact core.comparisonAllowance_le (Nat.lt_of_le_of_ne order equal)
 
 /-- Retain the exact original strict core as a weak-order core with its certified factor-four comparison scale. -/
@@ -1884,12 +1884,12 @@ structure CompatibleDifferentialSchedule {genus : Nat}
   /-- Each stage's aggregate allowance satisfies its retained geometric radius bound. -/ modelAllowance_le : forall
     index,
     ((geometry.data index).pathModel differential).aggregateAllowance <=
-      Geometric.Basic.quarterRadius errorScale index
+      quarterRadius errorScale index
   /-- The retained comparison allowance satisfies its stated geometric radius bound at the earlier stage. -/
     comparisonAllowance_le : forall {earlier later : Nat}
       (order : earlier <= later),
     (CompatibleConstantPathRefinement.comparisonAllowance (refinements order)) <=
-      Geometric.Basic.quarterRadius errorScale earlier
+      quarterRadius errorScale earlier
   /-- A uniform rational bound on the squared norms of the integral samples. -/ centerBound : Coordinate
   /-- The uniform squared-norm bound is nonnegative. -/ centerBound_nonnegative : 0 <= centerBound
   /-- Every retained model's integral sample satisfies the uniform squared-norm bound. -/ sample_bounded : forall index,
@@ -1950,7 +1950,7 @@ theorem modelAllowance_le {genus : Nat}
     (core : CompatibleDifferentialCore curve geometry differential)
     (index : Nat) :
     ((geometry.data index).pathModel differential).aggregateAllowance <=
-      Geometric.Basic.quarterRadius core.errorScale index := by
+      quarterRadius core.errorScale index := by
   calc
     ((geometry.data index).pathModel differential).aggregateAllowance <=
         (CompatibleConstantPathRefinement.comparisonAllowance (core.refinements
@@ -1958,7 +1958,7 @@ theorem modelAllowance_le {genus : Nat}
       (CompatibleConstantPathRefinement.childAggregateAllowance_le_comparisonAllowance
         (core.refinements
         (Nat.le_refl index)))
-    _ <= Geometric.Basic.quarterRadius core.errorScale index :=
+    _ <= quarterRadius core.errorScale index :=
       core.comparisonAllowance_le (Nat.le_refl index)
 
 /-- Twice the sum of the initial sample squared norm and the retained comparison scale. -/
@@ -2029,10 +2029,10 @@ private theorem sample_sub_initial_bounded {genus : Nat}
       by simpa only [Norm.Basic.normSq_eq_canonical] using
         (CompatibleConstantPathRefinement.integral_difference_le (core.refinements
         (Nat.zero_le index)))
-    _ <= Geometric.Basic.quarterRadius core.errorScale 0 :=
+    _ <= quarterRadius core.errorScale 0 :=
       core.comparisonAllowance_le (Nat.zero_le index)
     _ <= core.errorScale :=
-      Geometric.Basic.quarterRadius_le_scale
+      quarterRadius_le_scale
         core.errorScale_nonnegative 0
 
 /-- Every original cycle sample satisfies the bound derived from its exact initial sample and comparison scale. -/

@@ -1,5 +1,6 @@
 module
 
+import Init.Data.Nat.Lemmas
 import Purelib.Data.List.Occurrences
 
 /-!
@@ -21,7 +22,9 @@ private def retained := Occurrences.prepare word
 
 /-- The actual cached occurrence orders have the independent expected finite table. -/
 private theorem orders : ∀ index : Fin 7,
-    retained.orders index = ([0, 0, 1, 2, 1, 0, 3] : List Nat)[index.val]'index.isLt := by decide +kernel
+    retained.orders index = ([0, 0, 1, 2, 1, 0, 3] : List Nat)[index.val]'index.isLt := by
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => instDecidableEqNat _ _)) ?_
+  decide +kernel
 
 /-- The actual cached predecessors retain the independent original position table. -/
 private theorem predecessors : ∀ index : Fin 7,
@@ -32,6 +35,7 @@ private theorem predecessors : ∀ index : Fin 7,
 /-- Prepending consumes the retained original tail through the same public branch. -/
 private theorem shared_prepend : ∀ index : Fin 7,
     (Occurrences.prepend 0 (Occurrences.prepare [1, 0, 0, 1, 2, 0])).orders index = retained.orders index := by
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => instDecidableEqNat _ _)) ?_
   decide +kernel
 
 /-- Extract the same original three-tag prefix from the already prepared complete cache. -/

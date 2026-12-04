@@ -16,9 +16,7 @@ import Purelib.RootIsolation.Resource.Input
 import Purelib.RootIsolation.Subdivision.Raw.Request
 import Purelib.RootIsolation.Subdivision.Raw.Resource
 import Purelib.RootIsolation.Subdivision.Raw.Resource.Winding
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Basic

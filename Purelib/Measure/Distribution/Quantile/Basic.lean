@@ -14,10 +14,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
-import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Data.Rat.Fraction.Order
-import Purelib.Data.List.Event
-import Purelib.Measure.Distribution.Equivalence
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -248,17 +244,7 @@ end Purelib.Measure
 
 end
 section
-section
 public section
-
-/-!
-# Uniform stability of constructive finite quantiles
-
-Finite lower quantiles are stable under a displayed uniform rational
-perturbation of the source observable.  The proof compares the two executable
-cumulative events atom by atom and applies the exact finite generalized-inverse
-law.  No infimum, limiting distribution, or completed metric space occurs.
--/
 
 namespace Purelib.Measure
 
@@ -320,7 +306,5 @@ end EvaluationEquivalent
 end Distribution
 
 end Purelib.Measure
-
-end
 
 end

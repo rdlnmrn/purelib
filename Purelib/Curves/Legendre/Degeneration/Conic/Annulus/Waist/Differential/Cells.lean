@@ -1,7 +1,5 @@
 module
 
-import Purelib.Polynomial.Dense.Gaussian.Basic
-
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
@@ -53,8 +51,13 @@ variable {site : Fin 2} {parameter : Canonical} {differential : OddPowerDifferen
 variable {quarter : UnitCircuitQuarter} {regular : parameter ≠ criticalValue site}
 variable {bound : normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
 variable {span : Interval.Bounds}
-variable {unit : Owner ((unitPolynomial site).eval
-  (point site parameter (direction quarter span.lower) regular bound).base)}
+variable {unit : Conic.Lift.CofactorOwner
+  (point site parameter (direction quarter span.lower) regular bound)}
+
+section RetainedCofactorFields
+
+-- The cofactor index reads the original point through this computed coordinate.
+attribute [local irreducible] Conic.Point.base
 
 set_option genInjectivity false in
 /-- One constant parameter-integration cell retaining the original differential, span and actual starting cubic lift.
@@ -64,7 +67,8 @@ determines the sampled root and window, and the same numerical budget pays
 the chart-width and root-window contributions separately.
 -/
 structure Model (data : Bounds.Data site parameter differential) (simple : differential.denominatorPairs = 0)
-    (lift : Conic.Lift (point site parameter (direction quarter span.lower) regular bound) unit) where
+    (lift : Conic.Lift (site := site) (parameter := parameter)
+      (point site parameter (direction quarter span.lower) regular bound) unit) where
   /-- The actual supplied cofactor owner's retained original root window. -/
   rootBox : Box
   /-- The window belongs to the complete original cached cofactor owner. -/
@@ -98,6 +102,8 @@ structure Model (data : Bounds.Data site parameter differential) (simple : diffe
   allowance_nonnegative : 0 ≤ allowance
 
 constructive_injectivity Model
+
+end RetainedCofactorFields
 
 namespace Model
 

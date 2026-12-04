@@ -3,16 +3,12 @@ import Purelib.Data.Int.Arithmetic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Bilinear.Integral
-import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 import Purelib.LinearAlgebra.Vector.Weighted
 
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
 public import Purelib.Topology.Surface.Cut.Spanning
-import Purelib.Topology.Surface.Sewing.CutIntersection
-import Purelib.LinearAlgebra.Bilinear.Matrix.Wedge
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 

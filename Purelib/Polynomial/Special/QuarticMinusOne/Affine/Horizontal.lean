@@ -1,5 +1,5 @@
 module
-import Purelib.Algebra.Polynomial.Dense.SmallCoefficients
+import Purelib.Polynomial.Dense.SmallCoefficients
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Basic
@@ -240,7 +240,7 @@ theorem horizontalQuarticCache_eq (origin :
           · apply congrArg₂ List.cons
             · ring1
             · rfl
-  rw [mulEq, Algebra.Polynomial.Dense.SmallCoefficients.quartic_add_constant _ _ _ _ _
+  rw [mulEq, Polynomial.Dense.SmallCoefficients.quartic_add_constant _ _ _ _ _
     (Gaussian.Power.pow_ne_zero_direct
       horizontalCellDirection (by with_unfolding_all decide) 4)]
   unfold horizontalQuarticCache

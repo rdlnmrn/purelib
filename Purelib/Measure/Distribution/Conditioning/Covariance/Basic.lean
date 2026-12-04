@@ -2,16 +2,13 @@ module
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Distribution.Conditioning.Mean
-import Purelib.Measure.Distribution.Partition.Positive
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
-section
 section
 @[expose] public section
 
@@ -79,19 +76,8 @@ end Purelib.Measure
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Finite law of total covariance
-
-For a displayed positive event partition, exact covariance splits into the
-weighted within-cell conditional covariances and the covariance of the
-displayed conditional means.  The proof is finite linearity over the listed
-partition cells.
--/
 
 namespace Purelib.Measure
 

@@ -1,14 +1,24 @@
 module
 import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.Reverse
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Data.Nat.Positive
+public import Purelib.Data.Nat.GCD.Extended
+import Purelib.Data.Nat.GCD.Coprime
+public import Purelib.Data.Nat.Coprime.Basic
+import Purelib.Data.Nat.Division
+import Purelib.Data.Int.Division
 public import Purelib.NumberTheory.NumericalSemigroup.TwoGenerator
 import Purelib.Polynomial.Ascending.Integer.Basic
 public import Purelib.Polynomial.Ascending.Integer.Comparison
 public import Purelib.Polynomial.Ascending.Integer.Products
 public import Purelib.Topology.Knot.Torus.Basic
+import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Tactic.Ring
 
 open Purelib.Data.Nat
+open Purelib.Data.Int
+open Purelib.Data.Nat.GCD
 
 open Purelib.Data.List
 
@@ -121,28 +131,1028 @@ def alexanderCertificate (p q : Nat)
   leadingOne := leadingOne
   symmetric := symmetric
   quotientIdentity := identity
+
+/-! ## General family theorems for coprime positive torus knots -/
+
+private theorem list_any_eq_true_iff {α : Type*} (l : List α) (f : α → Bool) :
+    l.any f = true ↔ ∃ x ∈ l, f x = true := by
+  induction l with
+  | nil =>
+      constructor
+      · intro h; cases h
+      · rintro ⟨_, hx, _⟩; cases hx
+  | cons a t ih =>
+      change (f a || t.any f) = true ↔ _
+      cases hfa : f a
+      · simp only [Bool.false_or]
+        constructor
+        · intro ht
+          rcases ih.mp ht with ⟨x, hx, hfx⟩
+          exact ⟨x, List.mem_cons_of_mem a hx, hfx⟩
+        · rintro ⟨x, hx, hfx⟩
+          cases hx with
+          | head => rw [hfa] at hfx; cases hfx
+          | tail _ hx' => exact ih.mpr ⟨x, hx', hfx⟩
+      · constructor
+        · intro _; exact ⟨a, List.mem_cons_self, hfa⟩
+        · intro _; rfl
+
+private theorem mem_range_loop_iff : ∀ (n : Nat) (acc : List Nat) (x : Nat),
+    x ∈ List.range.loop n acc ↔ x < n ∨ x ∈ acc
+  | 0, acc, x =>
+      ⟨fun hx => Or.inr hx, fun h => by
+        rcases h with hlt | hx
+        · exact False.elim (Nat.not_lt_zero x hlt)
+        · exact hx⟩
+  | n + 1, acc, x => by
+      change x ∈ List.range.loop n (n :: acc) ↔ _
+      constructor
+      · intro hx
+        rcases (mem_range_loop_iff n (n :: acc) x).mp hx with hlt | hmem
+        · exact Or.inl (by omega)
+        · cases hmem with
+          | head => exact Or.inl (by omega)
+          | tail _ hacc => exact Or.inr hacc
+      · rintro (hlt | hacc)
+        · by_cases heq : x = n
+          · subst x
+            exact (mem_range_loop_iff n (n :: acc) n).mpr (Or.inr List.mem_cons_self)
+          · exact (mem_range_loop_iff n (n :: acc) x).mpr (Or.inl (by omega))
+        · exact (mem_range_loop_iff n (n :: acc) x).mpr (Or.inr (List.mem_cons_of_mem n hacc))
+
+private theorem mem_range_iff (m x : Nat) : x ∈ List.range m ↔ x < m := by
+  change x ∈ List.range.loop m [] ↔ x < m
+  constructor
+  · intro hx
+    rcases (mem_range_loop_iff m [] x).mp hx with hlt | hnil
+    · exact hlt
+    · cases hnil
+  · intro hlt
+    exact (mem_range_loop_iff m [] x).mpr (Or.inl hlt)
+
+private theorem int_mul_le_mul_natCast_right {a b : Int} (c : Nat) (hab : a ≤ b) :
+    a * (c : Int) ≤ b * (c : Int) := by
+  induction c with
+  | zero =>
+      change a * 0 ≤ b * 0
+      omega
+  | succ k ih =>
+      have hStepA : a * ((k + 1 : Nat) : Int) = a * (k : Int) + a := by
+        have hc : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
+        rw [hc]; ring1
+      have hStepB : b * ((k + 1 : Nat) : Int) = b * (k : Int) + b := by
+        have hc : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
+        rw [hc]; ring1
+      rw [hStepA, hStepB]
+      omega
+
+private theorem int_mul_lt_mul_natCast_right {a b : Int} {c : Nat} (hcPos : 0 < c) (hab : a < b) :
+    a * (c : Int) < b * (c : Int) := by
+  cases c with
+  | zero => exact False.elim (Nat.lt_irrefl 0 hcPos)
+  | succ k =>
+      have hLe := int_mul_le_mul_natCast_right k (by omega : a ≤ b)
+      have hStepA : a * ((k + 1 : Nat) : Int) = a * (k : Int) + a := by
+        have hc : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
+        rw [hc]; ring1
+      have hStepB : b * ((k + 1 : Nat) : Int) = b * (k : Int) + b := by
+        have hc : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
+        rw [hc]; ring1
+      rw [hStepA, hStepB]
+      omega
+
+private theorem int_mul_nonneg_natCast_right {a : Int} (c : Nat) (ha : 0 ≤ a) :
+    0 ≤ a * (c : Int) := by
+  have h := int_mul_le_mul_natCast_right c ha
+  have h0 : (0 : Int) * (c : Int) = 0 := by ring1
+  rw [h0] at h
+  exact h
+
+/-- For positive generators `p` and `q`, `semigroupMember p q n = true` iff `n = a * p + b * q`. -/
+theorem semigroupMember_true_iff {p q : Nat} (pPos : 0 < p) (qPos : 0 < q) (n : Nat) :
+    TwoGenerator.semigroupMember p q n = true ↔ ∃ a b : Nat, a * p + b * q = n := by
+  unfold TwoGenerator.semigroupMember
+  constructor
+  · intro h
+    rcases (list_any_eq_true_iff _ _).mp h with ⟨a, _, ha⟩
+    rcases (list_any_eq_true_iff _ _).mp ha with ⟨b, _, hb⟩
+    exact ⟨a, b, of_decide_eq_true hb⟩
+  · rintro ⟨a, b, hab⟩
+    have haLt : a < n + 1 := by
+      have h1 : a ≤ a * p := Nat.le_mul_of_pos_right a pPos
+      omega
+    have hbLt : b < n + 1 := by
+      have h2 : b ≤ b * q := Nat.le_mul_of_pos_right b qPos
+      omega
+    apply (list_any_eq_true_iff _ _).mpr
+    refine ⟨a, (mem_range_iff (n + 1) a).mpr haLt, ?_⟩
+    apply (list_any_eq_true_iff _ _).mpr
+    exact ⟨b, (mem_range_iff (n + 1) b).mpr hbLt, decide_eq_true hab⟩
+
+/-- Unique representation of any integer as `a * p + b * q` with `0 ≤ a < q` when `p` and `q` are coprime. -/
+private theorem bezout_unique_repr {p q : Nat} (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) (n : Int) :
+    ∃ a : Nat, ∃ b : Int, a < q ∧ (a : Int) * (p : Int) + b * (q : Int) = n := by
+  let a : Nat := Division.remNat (n * coprime.left) q
+  let k : Int := (n * coprime.left) / (q : Int)
+  have haLt : a < q := Division.remNat_lt (n * coprime.left) qPos
+  have hDivMod : (q : Int) * k + (a : Int) = n * coprime.left :=
+    Division.ediv_add_remNat (n * coprime.left) qPos
+  refine ⟨a, n * coprime.right + k * (p : Int), haLt, ?_⟩
+  have hid := coprime.identity
+  calc
+    (a : Int) * (p : Int) + (n * coprime.right + k * (p : Int)) * (q : Int) =
+        ((q : Int) * k + (a : Int)) * (p : Int) + n * coprime.right * (q : Int) := by ring1
+    _ = (n * coprime.left) * (p : Int) + n * coprime.right * (q : Int) := by rw [hDivMod]
+    _ = n * (coprime.left * (p : Int) + coprime.right * (q : Int)) := by ring1
+    _ = n * 1 := by rw [hid]
+    _ = n := by ring1
+
+private theorem bezout_repr_unique {p q : Nat} (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q)
+    {a₁ a₂ : Nat} {b₁ b₂ : Int} (ha₁ : a₁ < q) (ha₂ : a₂ < q)
+    (heq : (a₁ : Int) * (p : Int) + b₁ * (q : Int) = (a₂ : Int) * (p : Int) + b₂ * (q : Int)) :
+    a₁ = a₂ ∧ b₁ = b₂ := by
+  have coprimeSwap : Coprime.Basic.CoprimeCertificate q p :=
+    ⟨coprime.right, coprime.left, by
+      have hid := coprime.identity
+      calc
+        coprime.right * (q : Int) + coprime.left * (p : Int) =
+            coprime.left * (p : Int) + coprime.right * (q : Int) := by ring1
+        _ = 1 := hid⟩
+  have hDiff : ∀ {x y : Nat} {u v : Int}, x < q → y < q → x ≤ y →
+      (x : Int) * (p : Int) + u * (q : Int) = (y : Int) * (p : Int) + v * (q : Int) → x = y := by
+    intro x y u v hx hy hle heq'
+    have hProd : ((y - x : Nat) : Int) * (p : Int) = (u - v) * (q : Int) := by
+      have hSub : ((y - x : Nat) : Int) = (y : Int) - (x : Int) := by omega
+      rw [hSub]
+      calc
+        ((y : Int) - (x : Int)) * (p : Int) =
+            ((y : Int) * (p : Int) + v * (q : Int)) - ((x : Int) * (p : Int) + u * (q : Int)) +
+              (u - v) * (q : Int) := by ring1
+        _ = (u - v) * (q : Int) := by rw [heq']; ring1
+    have hNonneg : 0 ≤ u - v := by
+      by_cases hneg : u - v < 0
+      · have h1 : (u - v) * (q : Int) < 0 := by
+          have h := int_mul_lt_mul_natCast_right qPos hneg
+          have h0 : (0 : Int) * (q : Int) = 0 := by ring1
+          rw [h0] at h
+          exact h
+        have h2 : (0 : Int) ≤ ((y - x : Nat) : Int) * (p : Int) :=
+          int_mul_nonneg_natCast_right p (Int.natCast_nonneg _)
+        omega
+      · omega
+    have hNatEq : ∃ k : Nat, (y - x) * p = k * q := by
+      cases hUV : u - v with
+      | negSucc _ =>
+          rw [hUV] at hNonneg
+          exact False.elim (by cases hNonneg)
+      | ofNat k =>
+          refine ⟨k, ?_⟩
+          rw [hUV] at hProd
+          have hCast : (((y - x) * p : Nat) : Int) = ((k * q : Nat) : Int) := by
+            rw [Int.natCast_mul, Int.natCast_mul]
+            exact hProd
+          omega
+    rcases hNatEq with ⟨kNat, hkNat⟩
+    have hdvd : q ∣ (y - x) * p := ⟨kNat, by rw [Nat.mul_comm q]; exact hkNat⟩
+    have hdvdDiff : q ∣ (y - x) := coprimeSwap.dvd_of_dvd_mul_right hdvd
+    rcases hdvdDiff with ⟨m, hm⟩
+    have hmZero : m = 0 := by
+      by_cases hm0 : m = 0
+      · exact hm0
+      · have hmPos : 1 ≤ m := by omega
+        have hGe : q ≤ q * m := Nat.le_mul_of_pos_right q hmPos
+        omega
+    subst hmZero
+    omega
+  have haEq : a₁ = a₂ := by
+    by_cases hle : a₁ ≤ a₂
+    · exact hDiff ha₁ ha₂ hle heq
+    · exact (hDiff ha₂ ha₁ (by omega) heq.symm).symm
+  subst haEq
+  have hbEq : b₁ = b₂ := by
+    have hqMul : (b₁ - b₂) * (q : Int) = 0 := by
+      calc
+        (b₁ - b₂) * (q : Int) =
+            ((a₁ : Int) * (p : Int) + b₁ * (q : Int)) -
+              ((a₁ : Int) * (p : Int) + b₂ * (q : Int)) := by ring1
+        _ = 0 := by rw [heq]; ring1
+    by_cases hb : b₁ = b₂
+    · exact hb
+    · by_cases hlt : b₁ < b₂
+      · have : (b₁ - b₂) * (q : Int) < 0 := by
+          have h := int_mul_lt_mul_natCast_right qPos (by omega : b₁ - b₂ < 0)
+          have h0 : (0 : Int) * (q : Int) = 0 := by ring1
+          rw [h0] at h
+          exact h
+        omega
+      · have : 0 < (b₁ - b₂) * (q : Int) := by
+          have h := int_mul_lt_mul_natCast_right qPos (by omega : (0 : Int) < b₁ - b₂)
+          have h0 : (0 : Int) * (q : Int) = 0 := by ring1
+          rw [h0] at h
+          exact h
+        omega
+  exact ⟨rfl, hbEq⟩
+
+/-- Signed extension of the semigroup indicator: zero on negative integers, `semigroupIndicator` on nonnegatives. -/
+def signedIndicator (p q : Nat) : Int → Int
+  | Int.ofNat n => TwoGenerator.semigroupIndicator p q n
+  | Int.negSucc _ => 0
+
+/-- On nonnegative integers, `signedIndicator` agrees with `TwoGenerator.semigroupIndicator`. -/
+theorem signedIndicator_ofNat (p q n : Nat) :
+    signedIndicator p q (n : Int) = TwoGenerator.semigroupIndicator p q n := rfl
+
+private theorem signedIndicator_neg_of_lt_zero (p q : Nat) {n : Int} (h : n < 0) :
+    signedIndicator p q n = 0 := by
+  cases n with
+  | ofNat m =>
+      change (m : Int) < 0 at h
+      omega
+  | negSucc _ => rfl
+
+private theorem signedIndicator_eq_of_repr {p q : Nat} (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q)
+    {n : Int} {a : Nat} {b : Int} (ha : a < q)
+    (hrepr : (a : Int) * (p : Int) + b * (q : Int) = n) :
+    signedIndicator p q n = if 0 ≤ b then 1 else 0 := by
+  by_cases hb : 0 ≤ b
+  · rw [ite_eq_left hb]
+    cases b with
+    | negSucc _ => exact False.elim (by cases hb)
+    | ofNat bNat =>
+        have hnEq : n = ((a * p + bNat * q : Nat) : Int) := by
+          rw [← hrepr, Int.natCast_add, Int.natCast_mul, Int.natCast_mul]
+          rfl
+        rw [hnEq, signedIndicator_ofNat]
+        unfold TwoGenerator.semigroupIndicator
+        rw [(semigroupMember_true_iff pPos qPos _).mpr ⟨a, bNat, rfl⟩]
+        rfl
+  · rw [ite_eq_right hb]
+    cases n with
+    | negSucc _ => rfl
+    | ofNat nNat =>
+        change TwoGenerator.semigroupIndicator p q nNat = 0
+        unfold TwoGenerator.semigroupIndicator
+        cases hMem : TwoGenerator.semigroupMember p q nNat
+        · rfl
+        · exfalso
+          rcases (semigroupMember_true_iff pPos qPos nNat).mp hMem with ⟨a', b', hab'⟩
+          have hRem : a' % q < q := Nat.mod_lt a' qPos
+          have hDivMod : a' = (a' / q) * q + a' % q := by
+            have h := Purelib.Data.Nat.Division.mod_add_div a' q
+            calc
+              a' = a' % q + q * (a' / q) := h.symm
+              _ = (a' / q) * q + a' % q := by ring1
+          have hRepr' : ((a' % q : Nat) : Int) * (p : Int) +
+              ((b' + (a' / q) * p : Nat) : Int) * (q : Int) = Int.ofNat nNat := by
+            change ((a' % q : Nat) : Int) * (p : Int) +
+              ((b' + (a' / q) * p : Nat) : Int) * (q : Int) = (nNat : Int)
+            rw [← hab']
+            have hNat : a' % q * p + (b' + a' / q * p) * q = a' * p + b' * q := by
+              calc
+                a' % q * p + (b' + a' / q * p) * q =
+                    ((a' / q) * q + a' % q) * p + b' * q := by ring1
+                _ = a' * p + b' * q := by rw [← hDivMod]
+            have hCast := congrArg (fun k : Nat => (k : Int)) hNat
+            simpa only [Int.natCast_add, Int.natCast_mul] using hCast
+          have hUniq := bezout_repr_unique qPos coprime ha hRem (hrepr.trans hRepr'.symm)
+          have hbNonneg : 0 ≤ ((b' + (a' / q) * p : Nat) : Int) := by omega
+          rw [← hUniq.2] at hbNonneg
+          exact hb hbNonneg
+
+/-- Every integer at or above the conductor `(p - 1)(q - 1)` lies in the coprime semigroup `⟨p, q⟩`. -/
+theorem signedIndicator_eq_one_of_ge_conductor {p q : Nat} (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) {n : Int}
+    (hge : (Torus.Basic.conductor p q : Int) ≤ n) :
+    signedIndicator p q n = 1 := by
+  rcases bezout_unique_repr qPos coprime n with ⟨a, b, ha, hrepr⟩
+  rw [signedIndicator_eq_of_repr pPos qPos coprime ha hrepr]
+  have hbNonneg : 0 ≤ b := by
+    have hCond : (Torus.Basic.conductor p q : Int) = ((p : Int) - 1) * ((q : Int) - 1) := by
+      unfold Torus.Basic.conductor
+      have hp1 : ((p - 1 : Nat) : Int) = (p : Int) - 1 := by omega
+      have hq1 : ((q - 1 : Nat) : Int) = (q : Int) - 1 := by omega
+      rw [Int.natCast_mul, hp1, hq1]
+    have haLe : (a : Int) ≤ (q : Int) - 1 := by omega
+    have hbq : b * (q : Int) = n - (a : Int) * (p : Int) := by omega
+    have hApLe : (a : Int) * (p : Int) ≤ ((q : Int) - 1) * (p : Int) :=
+      int_mul_le_mul_natCast_right p haLe
+    have hCondDiff : ((p : Int) - 1) * ((q : Int) - 1) - ((q : Int) - 1) * (p : Int) = -((q : Int) - 1) := by
+      ring1
+    have hBound : -((q : Int) - 1) ≤ b * (q : Int) := by omega
+    by_cases hneg : b < 0
+    · have hbLe : b ≤ -1 := by omega
+      have hMulLe : b * (q : Int) ≤ (-1) * (q : Int) :=
+        int_mul_le_mul_natCast_right q hbLe
+      omega
+    · omega
+  rw [ite_eq_left hbNonneg]
+
+/-- Sylvester duality for the signed semigroup indicator of coprime positive generators. -/
+theorem signedIndicator_duality {p q : Nat} (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) (n : Int) :
+    signedIndicator p q ((Torus.Basic.conductor p q : Int) - 1 - n) =
+      1 - signedIndicator p q n := by
+  rcases bezout_unique_repr qPos coprime n with ⟨a, b, ha, hrepr⟩
+  have hDualRepr : ((q - 1 - a : Nat) : Int) * (p : Int) + (-1 - b) * (q : Int) =
+      (Torus.Basic.conductor p q : Int) - 1 - n := by
+    have hCond : (Torus.Basic.conductor p q : Int) = ((p : Int) - 1) * ((q : Int) - 1) := by
+      unfold Torus.Basic.conductor
+      have hp1 : ((p - 1 : Nat) : Int) = (p : Int) - 1 := by omega
+      have hq1 : ((q - 1 : Nat) : Int) = (q : Int) - 1 := by omega
+      rw [Int.natCast_mul, hp1, hq1]
+    have haSub : ((q - 1 - a : Nat) : Int) = (q : Int) - 1 - (a : Int) := by omega
+    rw [haSub, hCond, ← hrepr]
+    ring1
+  have haDual : q - 1 - a < q := by omega
+  rw [signedIndicator_eq_of_repr pPos qPos coprime haDual hDualRepr,
+    signedIndicator_eq_of_repr pPos qPos coprime ha hrepr]
+  by_cases hb : 0 ≤ b
+  · have hNot : ¬ (0 ≤ -1 - b) := by omega
+    rw [ite_eq_left hb, ite_eq_right hNot]
+    ring1
+  · have hPos : 0 ≤ -1 - b := by omega
+    rw [ite_eq_right hb, ite_eq_left hPos]
+    ring1
+
+private def isMultipleBelow (p q : Nat) (n : Int) : Bool :=
+  decide (0 ≤ n) && decide (n < ((p * q : Nat) : Int)) && decide (n % (p : Int) = 0)
+
+private theorem bool_and_elim {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
+  cases a with
+  | false => cases h
+  | true => exact ⟨rfl, h⟩
+
+private theorem isMultipleBelow_eq_true_iff {p q : Nat} (pPos : 0 < p) (n : Int) :
+    isMultipleBelow p q n = true ↔ ∃ a : Nat, a < q ∧ (a : Int) * (p : Int) = n := by
+  unfold isMultipleBelow
+  constructor
+  · intro h
+    have h12 := bool_and_elim h
+    have h1 := bool_and_elim h12.1
+    have hn0 : 0 ≤ n := of_decide_eq_true h1.1
+    have hnLt : n < ((p * q : Nat) : Int) := of_decide_eq_true h1.2
+    have hnMod : n % (p : Int) = 0 := of_decide_eq_true h12.2
+    have hDivMod : (p : Int) * (n / (p : Int)) = n := by
+      have hEmod := Division.emod_def n pPos
+      omega
+    have hDivNonneg : 0 ≤ n / (p : Int) := by
+      by_cases hneg : n / (p : Int) < 0
+      · have h1 : (n / (p : Int)) * (p : Int) < 0 := by
+          have h := int_mul_lt_mul_natCast_right pPos hneg
+          have h0 : (0 : Int) * (p : Int) = 0 := by ring1
+          rw [h0] at h
+          exact h
+        have hComm : (p : Int) * (n / (p : Int)) = (n / (p : Int)) * (p : Int) := by ring1
+        omega
+      · omega
+    cases hQ : n / (p : Int) with
+    | negSucc _ =>
+        rw [hQ] at hDivNonneg
+        exact False.elim (by cases hDivNonneg)
+    | ofNat aNat =>
+        rw [hQ] at hDivMod
+        have hComm : (aNat : Int) * (p : Int) = (p : Int) * (aNat : Int) := by ring1
+        refine ⟨aNat, ?_, ?_⟩
+        · have hMul : aNat * p < q * p := by
+            have hCast : ((aNat * p : Nat) : Int) = n := by
+              rw [Int.natCast_mul, hComm]
+              exact hDivMod
+            have hPQ : ((q * p : Nat) : Int) = ((p * q : Nat) : Int) := by
+              rw [Nat.mul_comm]
+            omega
+          by_cases hge : q ≤ aNat
+          · have := Nat.mul_le_mul_right p hge
+            omega
+          · omega
+        · exact hComm.trans hDivMod
+  · rintro ⟨a, ha, haEq⟩
+    have hn0 : 0 ≤ n := by
+      rw [← haEq]
+      exact int_mul_nonneg_natCast_right p (Int.natCast_nonneg a)
+    have hnLt : n < ((p * q : Nat) : Int) := by
+      rw [← haEq]
+      have hNat : a * p < p * q := by
+        rw [Nat.mul_comm p q]
+        exact Nat.mul_lt_mul_of_pos_right ha pPos
+      have hCast : ((a * p : Nat) : Int) < ((p * q : Nat) : Int) := by omega
+      simpa only [Int.natCast_mul] using hCast
+    have hnMod : n % (p : Int) = 0 := by
+      have hComm : (a : Int) * (p : Int) = (p : Int) * (a : Int) := by ring1
+      rw [← haEq, Division.emod_def _ pPos, hComm,
+        Division.mul_ediv_cancel_left (a : Int) (by omega)]
+      ring1
+    rw [decide_eq_true hn0, decide_eq_true hnLt, decide_eq_true hnMod]
+    rfl
+
+private theorem signedIndicator_diff_q {p q : Nat} (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) (n : Int) :
+    signedIndicator p q n - signedIndicator p q (n - (q : Int)) =
+      if isMultipleBelow p q n then 1 else 0 := by
+  rcases bezout_unique_repr qPos coprime n with ⟨a, b, ha, hrepr⟩
+  have hShift : (a : Int) * (p : Int) + (b - 1) * (q : Int) = n - (q : Int) := by
+    rw [← hrepr]; ring1
+  rw [signedIndicator_eq_of_repr pPos qPos coprime ha hrepr,
+    signedIndicator_eq_of_repr pPos qPos coprime ha hShift]
+  by_cases hb0 : b = 0
+  · subst hb0
+    have hEx : isMultipleBelow p q n = true :=
+      (isMultipleBelow_eq_true_iff pPos n).mpr ⟨a, ha, by rw [← hrepr]; ring1⟩
+    rw [ite_eq_left (by omega : (0 : Int) ≤ 0), ite_eq_right (by omega : ¬ (0 : Int) ≤ 0 - 1), hEx]
+    rfl
+  · have hNotEx : isMultipleBelow p q n = false := by
+      cases hBool : isMultipleBelow p q n
+      · rfl
+      · exfalso
+        rcases (isMultipleBelow_eq_true_iff pPos n).mp hBool with ⟨a', ha', ha'Eq⟩
+        have hZero : (a' : Int) * (p : Int) + (0 : Int) * (q : Int) = n := by
+          rw [ha'Eq]; ring1
+        have hUniq := bezout_repr_unique qPos coprime ha ha' (hrepr.trans hZero.symm)
+        exact hb0 hUniq.2
+    rw [hNotEx]
+    by_cases hb : 0 ≤ b
+    · have hb1 : 0 ≤ b - 1 := by omega
+      rw [ite_eq_left hb, ite_eq_left hb1]
+      rfl
+    · have hb1 : ¬ (0 ≤ b - 1) := by omega
+      rw [ite_eq_right hb, ite_eq_right hb1]
+      rfl
+
+private theorem signedIndicator_four_point {p q : Nat} (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) (n : Int) :
+    signedIndicator p q n - signedIndicator p q (n - (p : Int)) -
+        signedIndicator p q (n - (q : Int)) + signedIndicator p q (n - (p : Int) - (q : Int)) =
+      (if n = 0 then 1 else 0) - (if n = ((p * q : Nat) : Int) then 1 else 0) := by
+  have h1 := signedIndicator_diff_q pPos qPos coprime n
+  have h2 := signedIndicator_diff_q pPos qPos coprime (n - (p : Int))
+  have hAssoc : signedIndicator p q n - signedIndicator p q (n - (p : Int)) -
+      signedIndicator p q (n - (q : Int)) + signedIndicator p q (n - (p : Int) - (q : Int)) =
+      (signedIndicator p q n - signedIndicator p q (n - (q : Int))) -
+        (signedIndicator p q (n - (p : Int)) - signedIndicator p q (n - (p : Int) - (q : Int))) := by
+    ring1
+  rw [hAssoc, h1, h2]
+  by_cases hn0 : n = 0
+  · subst hn0
+    have hEx1 : isMultipleBelow p q 0 = true :=
+      (isMultipleBelow_eq_true_iff pPos 0).mpr ⟨0, qPos, by ring1⟩
+    have hNotEx2 : isMultipleBelow p q (0 - (p : Int)) = false := by
+      cases hBool : isMultipleBelow p q (0 - (p : Int))
+      · rfl
+      · exfalso
+        rcases (isMultipleBelow_eq_true_iff pPos _).mp hBool with ⟨a, _, haEq⟩
+        have : (0 : Int) ≤ (a : Int) * (p : Int) :=
+          int_mul_nonneg_natCast_right p (Int.natCast_nonneg _)
+        omega
+    have hNePQ : (0 : Int) ≠ ((p * q : Nat) : Int) := by
+      have hMulPos : 0 < p * q := Nat.mul_pos pPos qPos
+      omega
+    rw [hEx1, hNotEx2, ite_eq_left rfl, ite_eq_right hNePQ]
+    rfl
+  · by_cases hnPQ : n = ((p * q : Nat) : Int)
+    · subst hnPQ
+      have hNotEx1 : isMultipleBelow p q ((p * q : Nat) : Int) = false := by
+        cases hBool : isMultipleBelow p q ((p * q : Nat) : Int)
+        · rfl
+        · exfalso
+          rcases (isMultipleBelow_eq_true_iff pPos _).mp hBool with ⟨a, ha, haEq⟩
+          have hCast : ((a * p : Nat) : Int) = ((q * p : Nat) : Int) := by
+            rw [Int.natCast_mul, Int.natCast_mul, haEq, Int.natCast_mul]
+            ring1
+          have hLt : a * p < q * p := Nat.mul_lt_mul_of_pos_right ha pPos
+          omega
+      have hEx2 : isMultipleBelow p q (((p * q : Nat) : Int) - (p : Int)) = true := by
+        apply (isMultipleBelow_eq_true_iff pPos _).mpr
+        refine ⟨q - 1, by omega, ?_⟩
+        have hqSub : ((q - 1 : Nat) : Int) = (q : Int) - 1 := by omega
+        rw [hqSub, Int.natCast_mul]
+        ring1
+      rw [hNotEx1, hEx2, ite_eq_right hn0, ite_eq_left (rfl : ((p * q : Nat) : Int) = ((p * q : Nat) : Int))]
+      rfl
+    · rw [ite_eq_right hn0, ite_eq_right hnPQ]
+      cases hEx1 : isMultipleBelow p q n
+      · have hNotEx2 : isMultipleBelow p q (n - (p : Int)) = false := by
+          cases hBool : isMultipleBelow p q (n - (p : Int))
+          · rfl
+          · exfalso
+            rcases (isMultipleBelow_eq_true_iff pPos _).mp hBool with ⟨a', ha', ha'Eq⟩
+            by_cases ha'Last : a' + 1 = q
+            · apply hnPQ
+              have hSub : (a' : Int) + 1 = (q : Int) := by omega
+              calc
+                n = (a' : Int) * (p : Int) + (p : Int) := by omega
+                _ = ((a' : Int) + 1) * (p : Int) := by ring1
+                _ = (q : Int) * (p : Int) := by rw [hSub]
+                _ = ((p * q : Nat) : Int) := by rw [Int.natCast_mul]; ring1
+            · have hTrue : isMultipleBelow p q n = true := by
+                apply (isMultipleBelow_eq_true_iff pPos n).mpr
+                refine ⟨a' + 1, by omega, ?_⟩
+                have hAdd : ((a' + 1 : Nat) : Int) = (a' : Int) + 1 := by omega
+                rw [hAdd]
+                calc
+                  ((a' : Int) + 1) * (p : Int) = (a' : Int) * (p : Int) + (p : Int) := by ring1
+                  _ = n := by omega
+              rw [hTrue] at hEx1
+              cases hEx1
+        rw [hNotEx2]
+        rfl
+      · rcases (isMultipleBelow_eq_true_iff pPos n).mp hEx1 with ⟨a, ha, haEq⟩
+        have haPos : 0 < a := by
+          by_cases ha0 : a = 0
+          · subst ha0
+            exact False.elim (hn0 (by rw [← haEq]; ring1))
+          · omega
+        have hEx2 : isMultipleBelow p q (n - (p : Int)) = true := by
+          apply (isMultipleBelow_eq_true_iff pPos _).mpr
+          refine ⟨a - 1, by omega, ?_⟩
+          have haSub : ((a - 1 : Nat) : Int) = (a : Int) - 1 := by omega
+          rw [haSub, ← haEq]
+          ring1
+        rw [hEx2]
+        rfl
+
+/-! ## Coefficient extraction lemmas for ascending integer polynomials -/
+
+private theorem coefficient_add (left right : CoefficientList) (n : Nat) :
+    Integer.Basic.coefficient (TorusInvariants.add left right) n =
+      Integer.Basic.coefficient left n + Integer.Basic.coefficient right n := by
+  induction left generalizing right n with
+  | nil =>
+      change Integer.Basic.coefficient right n = 0 + Integer.Basic.coefficient right n
+      ring1
+  | cons a atail ih =>
+      cases right with
+      | nil =>
+          change Integer.Basic.coefficient (a :: atail) n =
+            Integer.Basic.coefficient (a :: atail) n + 0
+          ring1
+      | cons b btail =>
+          cases n with
+          | zero => rfl
+          | succ k => exact ih btail k
+
+private theorem coefficient_scale (c : Int) (poly : CoefficientList) (n : Nat) :
+    Integer.Basic.coefficient (TorusInvariants.scale c poly) n =
+      c * Integer.Basic.coefficient poly n := by
+  induction poly generalizing n with
+  | nil =>
+      change (0 : Int) = c * 0
+      ring1
+  | cons a tail ih =>
+      cases n with
+      | zero => rfl
+      | succ k => exact ih k
+
+private theorem coefficient_monomial (d : Nat) (c : Int) (n : Nat) :
+    Integer.Basic.coefficient (Products.TorusInvariants.monomial d c) n =
+      if n = d then c else 0 := by
+  induction d generalizing n with
+  | zero =>
+      cases n with
+      | zero => rfl
+      | succ k =>
+          change Integer.Basic.coefficient [] k = if k + 1 = 0 then c else 0
+          rw [ite_eq_right (by omega)]
+          rfl
+  | succ d ih =>
+      cases n with
+      | zero =>
+          change (0 : Int) = if 0 = d + 1 then c else 0
+          rw [ite_eq_right (by omega)]
+      | succ k =>
+          have hStep : Products.TorusInvariants.monomial (d + 1) c =
+              0 :: Products.TorusInvariants.monomial d c := by
+            unfold Products.TorusInvariants.monomial
+            rw [List.replicate_succ, List.cons_append]
+          rw [hStep]
+          change Integer.Basic.coefficient (Products.TorusInvariants.monomial d c) k = _
+          rw [ih k]
+          by_cases hk : k = d
+          · subst hk; rw [ite_eq_left rfl, ite_eq_left rfl]
+          · rw [ite_eq_right hk, ite_eq_right (by omega)]
+
+private theorem coefficient_oneSubPower (m : Nat) (n : Nat) :
+    Integer.Basic.coefficient (Products.oneSubPower m) n =
+      (if n = 0 then 1 else 0) - (if n = m then 1 else 0) := by
+  unfold Products.oneSubPower
+  rw [coefficient_add, coefficient_monomial]
+  cases n with
+  | zero =>
+      change (1 : Int) + (if 0 = m then -1 else 0) = 1 - (if 0 = m then 1 else 0)
+      by_cases hm : 0 = m
+      · rw [ite_eq_left hm, ite_eq_left hm]; ring1
+      · rw [ite_eq_right hm, ite_eq_right hm]; ring1
+  | succ k =>
+      change (0 : Int) + (if k + 1 = m then -1 else 0) = 0 - (if k + 1 = m then 1 else 0)
+      by_cases hm : k + 1 = m
+      · rw [ite_eq_left hm, ite_eq_left hm]; ring1
+      · rw [ite_eq_right hm, ite_eq_right hm]; ring1
+
+private theorem coefficient_mul_oneSubPower (poly : CoefficientList) {m : Nat} (mPos : 0 < m)
+    (n : Nat) :
+    Integer.Basic.coefficient (TorusInvariants.mul poly (Products.oneSubPower m)) n =
+      Integer.Basic.coefficient poly n -
+        (if m ≤ n then Integer.Basic.coefficient poly (n - m) else 0) := by
+  induction poly generalizing n with
+  | nil =>
+      change (0 : Int) = 0 - (if m ≤ n then 0 else 0)
+      by_cases h : m ≤ n
+      · rw [ite_eq_left h]; ring1
+      · rw [ite_eq_right h]; ring1
+  | cons a tail ih =>
+      unfold TorusInvariants.mul
+      rw [coefficient_add, coefficient_scale, coefficient_oneSubPower]
+      cases n with
+      | zero =>
+          rw [ite_eq_left (rfl : (0 : Nat) = 0), ite_eq_right (by omega : ¬ (0 = m)),
+            ite_eq_right (by omega : ¬ (m ≤ 0))]
+          change a * (1 - 0) + 0 = a - 0
+          ring1
+      | succ k =>
+          rw [ite_eq_right (by omega : ¬ (k + 1 = 0))]
+          change a * (0 - (if k + 1 = m then 1 else 0)) +
+              Integer.Basic.coefficient (TorusInvariants.mul tail (Products.oneSubPower m)) k =
+            Integer.Basic.coefficient tail k -
+              (if m ≤ k + 1 then Integer.Basic.coefficient (a :: tail) (k + 1 - m) else 0)
+          rw [ih k]
+          by_cases hlt : k + 1 < m
+          · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+            ring1
+          · by_cases heq : k + 1 = m
+            · have hSub : k + 1 - m = 0 := by omega
+              rw [ite_eq_left heq, ite_eq_right (by omega : ¬ (m ≤ k)),
+                ite_eq_left (by omega : m ≤ k + 1), hSub]
+              change a * (0 - 1) + (Integer.Basic.coefficient tail k - 0) =
+                Integer.Basic.coefficient tail k - a
+              ring1
+            · have hSub : k + 1 - m = (k - m) + 1 := by omega
+              rw [ite_eq_right heq, ite_eq_left (by omega : m ≤ k),
+                ite_eq_left (by omega : m ≤ k + 1), hSub]
+              change a * (0 - 0) + (Integer.Basic.coefficient tail k - Integer.Basic.coefficient tail (k - m)) =
+                Integer.Basic.coefficient tail k - Integer.Basic.coefficient tail (k - m)
+              ring1
+
+private theorem coefficient_alexanderDenominator {p q : Nat} (qPos : 0 < q) (n : Nat) :
+    Integer.Basic.coefficient (alexanderDenominator p q) n =
+      (if n = 0 then 1 else 0) - (if n = p then 1 else 0) -
+        (if n = q then 1 else 0) + (if n = p + q then 1 else 0) := by
+  unfold alexanderDenominator
+  rw [coefficient_mul_oneSubPower _ qPos n, coefficient_oneSubPower]
+  by_cases hq : q ≤ n
+  · rw [ite_eq_left hq, coefficient_oneSubPower]
+    by_cases hnq : n = q
+    · have hnq0 : n - q = 0 := by omega
+      rw [ite_eq_left hnq0, ite_eq_left hnq]
+      by_cases hnpq : n = p + q
+      · rw [ite_eq_left (by omega : n - q = p), ite_eq_left hnpq]; ring1
+      · rw [ite_eq_right (by omega : n - q ≠ p), ite_eq_right hnpq]; ring1
+    · rw [ite_eq_right (by omega : n - q ≠ 0), ite_eq_right hnq]
+      by_cases hnpq : n = p + q
+      · rw [ite_eq_left (by omega : n - q = p), ite_eq_left hnpq]; ring1
+      · rw [ite_eq_right (by omega : n - q ≠ p), ite_eq_right hnpq]; ring1
+  · rw [ite_eq_right hq, ite_eq_right (by omega : n ≠ q), ite_eq_right (by omega : n ≠ p + q)]
+    ring1
+
+private theorem coefficient_mul_alexanderDenominator (poly : CoefficientList)
+    {p q : Nat} (pPos : 0 < p) (qPos : 0 < q) (n : Nat) :
+    Integer.Basic.coefficient (TorusInvariants.mul poly (alexanderDenominator p q)) n =
+      Integer.Basic.coefficient poly n -
+        (if p ≤ n then Integer.Basic.coefficient poly (n - p) else 0) -
+        (if q ≤ n then Integer.Basic.coefficient poly (n - q) else 0) +
+        (if p + q ≤ n then Integer.Basic.coefficient poly (n - (p + q)) else 0) := by
+  induction poly generalizing n with
+  | nil =>
+      change (0 : Int) = 0 - (if p ≤ n then 0 else 0) - (if q ≤ n then 0 else 0) +
+        (if p + q ≤ n then 0 else 0)
+      have hIteZero : ∀ (P : Prop) [Decidable P], (if P then (0 : Int) else 0) = 0 := by
+        intro P _
+        by_cases h : P
+        · rw [ite_eq_left h]
+        · rw [ite_eq_right h]
+      rw [hIteZero (p ≤ n), hIteZero (q ≤ n), hIteZero (p + q ≤ n)]
+      ring1
+  | cons a tail ih =>
+      unfold TorusInvariants.mul
+      rw [coefficient_add, coefficient_scale, coefficient_alexanderDenominator qPos]
+      cases n with
+      | zero =>
+          rw [ite_eq_left (rfl : (0 : Nat) = 0),
+            ite_eq_right (by omega : ¬ (0 = p)), ite_eq_right (by omega : ¬ (0 = q)),
+            ite_eq_right (by omega : ¬ (0 = p + q)),
+            ite_eq_right (by omega : ¬ (p ≤ 0)), ite_eq_right (by omega : ¬ (q ≤ 0)),
+            ite_eq_right (by omega : ¬ (p + q ≤ 0))]
+          change a * (1 - 0 - 0 + 0) + 0 = a - 0 - 0 + 0
+          ring1
+      | succ k =>
+          rw [ite_eq_right (by omega : ¬ (k + 1 = 0))]
+          change a * (0 - (if k + 1 = p then 1 else 0) - (if k + 1 = q then 1 else 0) +
+              (if k + 1 = p + q then 1 else 0)) +
+              Integer.Basic.coefficient (TorusInvariants.mul tail (alexanderDenominator p q)) k =
+            Integer.Basic.coefficient tail k -
+              (if p ≤ k + 1 then Integer.Basic.coefficient (a :: tail) (k + 1 - p) else 0) -
+              (if q ≤ k + 1 then Integer.Basic.coefficient (a :: tail) (k + 1 - q) else 0) +
+              (if p + q ≤ k + 1 then Integer.Basic.coefficient (a :: tail) (k + 1 - (p + q)) else 0)
+          rw [ih k]
+          have hTerm : ∀ m : Nat, 0 < m →
+              (if k + 1 = m then a else 0) +
+                (if m ≤ k then Integer.Basic.coefficient tail (k - m) else 0) =
+              (if m ≤ k + 1 then Integer.Basic.coefficient (a :: tail) (k + 1 - m) else 0) := by
+            intro m hmPos
+            by_cases hlt : k + 1 < m
+            · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]; ring1
+            · by_cases heq : k + 1 = m
+              · rw [ite_eq_left heq, ite_eq_right (by omega), ite_eq_left (by omega),
+                  show k + 1 - m = 0 by omega]
+                change a + 0 = a; ring1
+              · rw [ite_eq_right heq, ite_eq_left (by omega), ite_eq_left (by omega),
+                  show k + 1 - m = (k - m) + 1 by omega]
+                change 0 + Integer.Basic.coefficient tail (k - m) =
+                  Integer.Basic.coefficient tail (k - m); ring1
+          have hP := hTerm p pPos
+          have hQ := hTerm q qPos
+          have hPQ := hTerm (p + q) (by omega)
+          have hA : ∀ (c : Prop) [Decidable c], a * (if c then (1 : Int) else 0) = if c then a else 0 := by
+            intro c _
+            by_cases hc : c
+            · rw [ite_eq_left hc, ite_eq_left hc]; ring1
+            · rw [ite_eq_right hc, ite_eq_right hc]; ring1
+          calc
+            a * (0 - (if k + 1 = p then 1 else 0) - (if k + 1 = q then 1 else 0) +
+                  (if k + 1 = p + q then 1 else 0)) +
+                (Integer.Basic.coefficient tail k -
+                  (if p ≤ k then Integer.Basic.coefficient tail (k - p) else 0) -
+                  (if q ≤ k then Integer.Basic.coefficient tail (k - q) else 0) +
+                  (if p + q ≤ k then Integer.Basic.coefficient tail (k - (p + q)) else 0)) =
+              Integer.Basic.coefficient tail k -
+                (a * (if k + 1 = p then 1 else 0) +
+                  (if p ≤ k then Integer.Basic.coefficient tail (k - p) else 0)) -
+                (a * (if k + 1 = q then 1 else 0) +
+                  (if q ≤ k then Integer.Basic.coefficient tail (k - q) else 0)) +
+                (a * (if k + 1 = p + q then 1 else 0) +
+                  (if p + q ≤ k then Integer.Basic.coefficient tail (k - (p + q)) else 0)) := by
+              ring1
+            _ = _ := by rw [hA, hA, hA, hP, hQ, hPQ]
+
+private theorem allZero_of_coefficient_zero (l : CoefficientList)
+    (hZero : ∀ n, Integer.Basic.coefficient l n = 0) :
+    Comparison.allZero l = true := by
+  induction l with
+  | nil => rfl
+  | cons a tail ih =>
+      unfold Comparison.allZero
+      have ha : a = 0 := hZero 0
+      rw [decide_eq_true ha, ih (fun n => hZero (n + 1))]
+      rfl
+
+/-- Two ascending integer polynomials with identical coefficients at every degree are `Comparison.Same`. -/
+theorem same_of_coefficient_eq (left right : CoefficientList)
+    (hEq : ∀ n, Integer.Basic.coefficient left n = Integer.Basic.coefficient right n) :
+    Comparison.Same left right := by
+  unfold Comparison.Same
+  induction left generalizing right with
+  | nil =>
+      unfold Comparison.same?
+      exact allZero_of_coefficient_zero right (fun n => (hEq n).symm)
+  | cons a atail ih =>
+      cases right with
+      | nil =>
+          unfold Comparison.same?
+          have ha : a = 0 := hEq 0
+          rw [decide_eq_true ha, allZero_of_coefficient_zero atail (fun n => hEq (n + 1))]
+          rfl
+      | cons b btail =>
+          unfold Comparison.same?
+          have hab : a = b := hEq 0
+          rw [decide_eq_true hab, ih btail (fun n => hEq (n + 1))]
+          rfl
+
+/-- Coefficient at degree `k` of `List.ofFn f`. -/
+theorem coefficient_ofFn : ∀ {n : Nat} (f : Fin n → Int) (k : Nat),
+    Integer.Basic.coefficient (List.ofFn f) k =
+      if hk : k < n then f ⟨k, hk⟩ else 0
+  | 0, f, k => by
+      rw [List.ofFn_zero, dite_eq_right (Nat.not_lt_zero k)]
+      rfl
+  | n + 1, f, 0 => by
+      rw [OfFn.Basic.ofFn_succ, dite_eq_left (Nat.zero_lt_succ n)]
+      rfl
+  | n + 1, f, k + 1 => by
+      rw [OfFn.Basic.ofFn_succ]
+      change Integer.Basic.coefficient (List.ofFn (fun i : Fin n => f i.succ)) k = _
+      rw [coefficient_ofFn (fun i : Fin n => f i.succ) k]
+      by_cases hk : k < n
+      · rw [dite_eq_left hk, dite_eq_left (Nat.succ_lt_succ hk)]
+        rfl
+      · rw [dite_eq_right hk, dite_eq_right (by omega : ¬ k + 1 < n + 1)]
+
+private theorem reverse_ofFn : ∀ {n : Nat} (f : Fin n → Int),
+    (List.ofFn f).reverse = List.ofFn (fun i : Fin n => f ⟨n - 1 - i.val, by omega⟩)
+  | 0, _ => by
+      rw [List.ofFn_zero, List.ofFn_zero]
+      rfl
+  | n + 1, f => by
+      rw [OfFn.Basic.ofFn_succ, Reverse.reverse_cons, reverse_ofFn (fun i : Fin n => f i.succ),
+        OfFn.Basic.ofFn_succ_last]
+      apply congrArg₂ List.append
+      · apply OfFn.Basic.ofFn_congr
+        intro i
+        apply congrArg f
+        apply Fin.ext
+        change (n - 1 - i.val) + 1 = (n + 1) - 1 - i.val
+        omega
+      · apply congrArg List.singleton
+        apply congrArg f
+        apply Fin.ext
+        change 0 = (n + 1) - 1 - n
+        omega
+
+private theorem coefficient_alexanderPolynomial_eq_signedDiff {p q : Nat}
+    (pPos : 0 < p) (qPos : 0 < q) (coprime : Coprime.Basic.CoprimeCertificate p q) (n : Nat) :
+    Integer.Basic.coefficient (TorusInvariants.alexanderPolynomial p q) n =
+      signedIndicator p q (n : Int) - signedIndicator p q ((n : Int) - 1) := by
+  unfold TorusInvariants.alexanderPolynomial
+  rw [coefficient_ofFn]
+  by_cases hlt : n < Torus.Basic.conductor p q + 1
+  · rw [dite_eq_left hlt]
+    unfold alexanderCoefficient
+    cases n with
+    | zero =>
+        rw [ite_eq_left (rfl : (0 : Nat) = 0), signedIndicator_ofNat,
+          signedIndicator_neg_of_lt_zero p q (by omega : ((0 : Nat) : Int) - 1 < 0)]
+        ring1
+    | succ k =>
+        rw [ite_eq_right (by omega : ¬ (k + 1 = 0)), signedIndicator_ofNat,
+          show ((k + 1 : Nat) : Int) - 1 = (k : Int) by omega, signedIndicator_ofNat]
+        rfl
+  · rw [dite_eq_right hlt]
+    have hGe1 : (Torus.Basic.conductor p q : Int) ≤ (n : Int) := by omega
+    have hGe2 : (Torus.Basic.conductor p q : Int) ≤ (n : Int) - 1 := by omega
+    rw [signedIndicator_eq_one_of_ge_conductor pPos qPos coprime hGe1,
+      signedIndicator_eq_one_of_ge_conductor pPos qPos coprime hGe2]
+    ring1
+
+/-- The constant coefficient of the torus Alexander polynomial is `1` for every positive pair `(p, q)`. -/
+theorem alexanderPolynomial_constantOne (p q : Nat) (pPos : 0 < p) (qPos : 0 < q) :
+    Integer.Basic.coefficient (TorusInvariants.alexanderPolynomial p q) 0 = 1 := by
+  unfold TorusInvariants.alexanderPolynomial
+  rw [coefficient_ofFn, dite_eq_left (Nat.zero_lt_succ _)]
+  unfold alexanderCoefficient
+  rw [ite_eq_left (rfl : (0 : Nat) = 0)]
+  unfold TwoGenerator.semigroupIndicator
+  have hMem : TwoGenerator.semigroupMember p q 0 = true :=
+    (semigroupMember_true_iff pPos qPos 0).mpr ⟨0, 0, by ring1⟩
+  rw [hMem]
+  rfl
+
+/-- The leading (conductor-degree) coefficient of the torus Alexander polynomial is `1` for every coprime positive
+pair. -/
+theorem alexanderPolynomial_leadingOne (p q : Nat) (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) :
+    Integer.Basic.coefficient (TorusInvariants.alexanderPolynomial p q)
+      (Torus.Basic.conductor p q) = 1 := by
+  rw [coefficient_alexanderPolynomial_eq_signedDiff pPos qPos coprime]
+  have hCond := signedIndicator_eq_one_of_ge_conductor pPos qPos coprime (Int.le_refl (Torus.Basic.conductor p q : Int))
+  have hDual := signedIndicator_duality pPos qPos coprime 0
+  have hZero : signedIndicator p q 0 = 1 := by
+    change TwoGenerator.semigroupIndicator p q 0 = 1
+    unfold TwoGenerator.semigroupIndicator
+    rw [(semigroupMember_true_iff pPos qPos 0).mpr ⟨0, 0, by ring1⟩]
+    rfl
+  have hPrev : signedIndicator p q ((Torus.Basic.conductor p q : Int) - 1) = 0 := by
+    have hEq : (Torus.Basic.conductor p q : Int) - 1 - 0 = (Torus.Basic.conductor p q : Int) - 1 := by ring1
+    rw [hEq, hZero] at hDual
+    omega
+  rw [hCond, hPrev]
+  ring1
+
+/-- The torus Alexander polynomial is palindromic (`Symmetric`) for every coprime positive pair `(p, q)`. -/
+theorem alexanderPolynomial_symmetric (p q : Nat) (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) :
+    Comparison.Symmetric (TorusInvariants.alexanderPolynomial p q) := by
+  unfold Comparison.Symmetric TorusInvariants.alexanderPolynomial
+  rw [reverse_ofFn]
+  apply OfFn.Basic.ofFn_congr
+  intro i
+  have hCoefAt : ∀ k : Nat, k < Torus.Basic.conductor p q + 1 →
+      alexanderCoefficient p q k =
+        signedIndicator p q (k : Int) - signedIndicator p q ((k : Int) - 1) := by
+    intro k hk
+    have hCoef := coefficient_alexanderPolynomial_eq_signedDiff pPos qPos coprime k
+    unfold TorusInvariants.alexanderPolynomial at hCoef
+    rw [coefficient_ofFn, dite_eq_left hk] at hCoef
+    exact hCoef
+  have hRevIdx : Torus.Basic.conductor p q + 1 - 1 - i.val = Torus.Basic.conductor p q - i.val := by
+    omega
+  rw [hCoefAt (Torus.Basic.conductor p q + 1 - 1 - i.val) (by omega), hCoefAt i.val i.isLt]
+  have hCast : ((Torus.Basic.conductor p q + 1 - 1 - i.val : Nat) : Int) =
+      (Torus.Basic.conductor p q : Int) - (i.val : Int) := by
+    rw [hRevIdx]; omega
+  rw [hCast]
+  have h1 := signedIndicator_duality pPos qPos coprime ((i.val : Int) - 1)
+  have h2 := signedIndicator_duality pPos qPos coprime (i.val : Int)
+  have hEq1 : (Torus.Basic.conductor p q : Int) - 1 - ((i.val : Int) - 1) =
+      (Torus.Basic.conductor p q : Int) - (i.val : Int) := by ring1
+  have hEq2 : (Torus.Basic.conductor p q : Int) - 1 - (i.val : Int) =
+      (Torus.Basic.conductor p q : Int) - (i.val : Int) - 1 := by ring1
+  rw [hEq1] at h1
+  rw [hEq2] at h2
+  rw [h1, h2]
+  ring1
+
+/-- The torus Alexander polynomial satisfies `Δ(t)(1 - t^p)(1 - t^q) = (1 - t^{pq})(1 - t)` coefficientwise for every
+coprime positive pair `(p, q)`. -/
+theorem alexanderPolynomial_quotientIdentity (p q : Nat) (pPos : 0 < p) (qPos : 0 < q)
+    (coprime : Coprime.Basic.CoprimeCertificate p q) :
+    Comparison.Same
+      (TorusInvariants.mul (TorusInvariants.alexanderPolynomial p q)
+        (alexanderDenominator p q))
+      (alexanderNumerator p q) := by
+  apply same_of_coefficient_eq
+  intro n
+  rw [coefficient_mul_alexanderDenominator _ pPos qPos n]
+  unfold alexanderNumerator
+  rw [coefficient_mul_oneSubPower _ (by decide : 0 < 1) n, coefficient_oneSubPower]
+  have hDiff : ∀ (m : Nat),
+      (if m ≤ n then Integer.Basic.coefficient (TorusInvariants.alexanderPolynomial p q) (n - m) else 0) =
+        signedIndicator p q ((n : Int) - (m : Int)) - signedIndicator p q ((n : Int) - (m : Int) - 1) := by
+    intro m
+    by_cases hle : m ≤ n
+    · rw [ite_eq_left hle, coefficient_alexanderPolynomial_eq_signedDiff pPos qPos coprime]
+      have hSub : ((n - m : Nat) : Int) = (n : Int) - (m : Int) := by omega
+      rw [hSub]
+    · rw [ite_eq_right hle,
+        signedIndicator_neg_of_lt_zero p q (by omega : (n : Int) - (m : Int) < 0),
+        signedIndicator_neg_of_lt_zero p q (by omega : (n : Int) - (m : Int) - 1 < 0)]
+      ring1
+  have h0 := coefficient_alexanderPolynomial_eq_signedDiff pPos qPos coprime n
+  have hP := hDiff p
+  have hQ := hDiff q
+  have hPQ := hDiff (p + q)
+  rw [h0, hP, hQ, hPQ]
+  have h4Now := signedIndicator_four_point pPos qPos coprime (n : Int)
+  have h4Prev := signedIndicator_four_point pPos qPos coprime ((n : Int) - 1)
+  have hRewrite :
+      (signedIndicator p q (n : Int) - signedIndicator p q ((n : Int) - 1)) -
+        (signedIndicator p q ((n : Int) - (p : Int)) - signedIndicator p q ((n : Int) - (p : Int) - 1)) -
+        (signedIndicator p q ((n : Int) - (q : Int)) - signedIndicator p q ((n : Int) - (q : Int) - 1)) +
+        (signedIndicator p q ((n : Int) - ((p + q : Nat) : Int)) -
+          signedIndicator p q ((n : Int) - ((p + q : Nat) : Int) - 1)) =
+      (signedIndicator p q (n : Int) - signedIndicator p q ((n : Int) - (p : Int)) -
+          signedIndicator p q ((n : Int) - (q : Int)) +
+          signedIndicator p q ((n : Int) - (p : Int) - (q : Int))) -
+        (signedIndicator p q ((n : Int) - 1) - signedIndicator p q ((n : Int) - 1 - (p : Int)) -
+          signedIndicator p q ((n : Int) - 1 - (q : Int)) +
+          signedIndicator p q ((n : Int) - 1 - (p : Int) - (q : Int))) := by
+    have h1 : (n : Int) - ((p + q : Nat) : Int) = (n : Int) - (p : Int) - (q : Int) := by omega
+    have h2 : (n : Int) - ((p + q : Nat) : Int) - 1 = (n : Int) - 1 - (p : Int) - (q : Int) := by omega
+    have h3 : (n : Int) - (p : Int) - 1 = (n : Int) - 1 - (p : Int) := by omega
+    have h4 : (n : Int) - (q : Int) - 1 = (n : Int) - 1 - (q : Int) := by omega
+    rw [h2, h1, h3, h4]
+    ring1
+  rw [hRewrite, h4Now, h4Prev]
+  cases n with
+  | zero =>
+      have hMulPos : 0 < p * q := Nat.mul_pos pPos qPos
+      rw [ite_eq_right (by omega : ¬ (1 ≤ 0)),
+        ite_eq_left (rfl : (0 : Nat) = 0),
+        ite_eq_left (by omega : ((0 : Nat) : Int) = 0),
+        ite_eq_right (by omega : ¬ (((0 : Nat) : Int) - 1 = 0)),
+        ite_eq_right (by omega : ¬ (((0 : Nat) : Int) - 1 = ((p * q : Nat) : Int))),
+        ite_eq_right (by omega : ¬ (0 = p * q)),
+        ite_eq_right (by omega : ¬ (((0 : Nat) : Int) = ((p * q : Nat) : Int)))]
+      ring1
+  | succ k =>
+      rw [ite_eq_left (by omega : 1 ≤ k + 1), coefficient_oneSubPower]
+      have hSub : k + 1 - 1 = k := by omega
+      rw [hSub, ite_eq_right (by omega : ¬ (((k + 1 : Nat) : Int) = 0)),
+        ite_eq_right (by omega : ¬ (k + 1 = 0))]
+      have hIte : ∀ (P Q : Prop) [Decidable P] [Decidable Q], (P → Q) → (Q → P) →
+          (if P then (1 : Int) else 0) = (if Q then 1 else 0) := by
+        intro P Q _ _ hpq hqp
+        by_cases hp : P
+        · rw [ite_eq_left hp, ite_eq_left (hpq hp)]
+        · rw [ite_eq_right hp, ite_eq_right (fun hq => hp (hqp hq))]
+      rw [hIte (((k + 1 : Nat) : Int) - 1 = 0) (k = 0) (by omega) (by omega),
+        hIte (((k + 1 : Nat) : Int) = ((p * q : Nat) : Int)) (k + 1 = p * q) (by omega) (by omega),
+        hIte (((k + 1 : Nat) : Int) - 1 = ((p * q : Nat) : Int)) (k = p * q) (by omega) (by omega)]
+
+/-- Automatic constructor of the full normalized torus Alexander certificate directly from coprimality of `(p, q)`. -/
+def alexanderCertificateOfGcdOne (p q : Nat) (pPos : 0 < p) (qPos : 0 < q)
+    (gcdOne : (Extended.compute p q).gcd = 1) : AlexanderCertificate p q :=
+  let coprime := Coprime.coprimeCertificateOfGcdOne p q gcdOne
+  alexanderCertificate p q
+    (alexanderPolynomial_constantOne p q pPos qPos)
+    (alexanderPolynomial_leadingOne p q pPos qPos coprime)
+    (alexanderPolynomial_symmetric p q pPos qPos coprime)
+    (alexanderPolynomial_quotientIdentity p q pPos qPos coprime)
+
 end Purelib.Topology.Knot.Torus.Alexander
 
 end
 
 section
 @[expose] public section
-
-/-!
-# The explicit power-polynomial loop has torus-band monodromy
-
-For every displayed degree `p >= 2`, `PowerMonodromy` supplies an explicit
-rational coefficient circuit for `Z^p-w`, all of its finite Rouché chamber
-steps, and a proof that the resulting owner permutation is one `p`-cycle.
-Inverse-orbit labelling identifies that cycle with the cyclic predecessor,
-which is exactly the endpoint permutation of the positive Artin band
-`sigma_1 ... sigma_(p-1)`.
-
-Repeating the rational circuit `q` times therefore produces the precise word
-`(sigma_1 ... sigma_(p-1))^q` in the displayed labelling.  The extracted
-closure is definitionally the finite torus-link model after the word theorem,
-so the component, knot, surface, and Alexander interfaces apply directly.
--/
 
 namespace Purelib.Topology.Knot.Torus.Alexander.PowerTorusBridge
 

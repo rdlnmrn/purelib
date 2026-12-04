@@ -1,13 +1,13 @@
 module
-import Purelib.Data.Nat.Addition
-import Purelib.Data.Nat.Multiplication
 import Purelib.Data.List.Filter
+import Purelib.Data.List.Flatten
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Reverse
 import Purelib.Data.List.Map
 public import Purelib.Data.List.GetD
 import Purelib.Data.List.Pairwise
 import Purelib.Data.List.Append
+import Purelib.Data.List.Flatten
 
 import Purelib.Data.List.Membership
 
@@ -64,6 +64,45 @@ theorem nodup_map_of_injective {function : Alpha → Beta}
       apply injective
       exact equal.trans sourceEqual.symm
 
+universe z
+
+/-- Distinct original input tags separate duplicate-free mapped fibers with their exact tag readbacks.
+
+The original input order and every fiber order are unchanged. Each
+output key retains its supplied input tag, so equality between two
+fiber keys would identify two original input tags. Structural append
+induction retains empty fibers and repeated equal-valued payloads;
+only their supplied structural keys must be distinct.
+-/
+theorem nodup_map_flatMap_of_key
+    (key : Beta → Gamma) {Tag : Type z} (inputTag : Alpha → Tag) (keyTag : Gamma → Tag)
+    (fiber : Alpha → List Beta) :
+    ∀ {inputs : List Alpha}, (inputs.map inputTag).Nodup →
+      (∀ input ∈ inputs, ((fiber input).map key).Nodup) →
+      (∀ input ∈ inputs, ∀ item ∈ fiber input, keyTag (key item) = inputTag input) →
+      ((inputs.flatMap fiber).map key).Nodup
+  | [], _, _, _ => List.Pairwise.nil
+  | first :: remaining, distinct, within, tagged => by
+      change ((fiber first ++ remaining.flatMap fiber).map key).Nodup
+      rewrite [Map.map_append]
+      apply nodup_append (within first List.mem_cons_self)
+        (nodup_map_flatMap_of_key key inputTag keyTag fiber
+          (List.pairwise_cons.mp distinct).2
+          (fun input member => within input (List.mem_cons_of_mem first member))
+          (fun input member => tagged input (List.mem_cons_of_mem first member)))
+      intro left leftMember right rightMember equal
+      rcases Map.mem_map.mp leftMember with ⟨leftItem, leftWithin, leftRead⟩
+      rcases Map.mem_map.mp rightMember with ⟨rightItem, rightWithin, rightRead⟩
+      rcases Flatten.mem_flatMap.mp rightWithin with ⟨last, lastMember, rightWithin⟩
+      have sameKey : key leftItem = key rightItem :=
+        leftRead.trans (equal.trans rightRead.symm)
+      have sameTag : inputTag first = inputTag last :=
+        (tagged first List.mem_cons_self leftItem leftWithin).symm.trans
+          ((congrArg keyTag sameKey).trans
+            (tagged last (List.mem_cons_of_mem first lastMember) rightItem rightWithin))
+      exact (List.pairwise_cons.mp distinct).1 (inputTag last)
+        (Map.mem_map_of_mem lastMember) sameTag
+
 /-- A duplicate-free subcollection cannot exceed its displayed carrier's length.
 
 The supplied containment transports each actual occurrence into the original
@@ -110,6 +149,47 @@ end Purelib.Data.List.Nodup
 end
 
 namespace Purelib.Data.List.Nodup
+
+/-- Flattening duplicate-free disjoint fibers over a duplicate-free original list preserves unique occurrences.
+
+Each source entry retains its actual fiber. Distinct source entries have
+disjoint fibers, and the original outer order determines concatenation. -/
+public theorem flatMap {Source Target : Type} (fiber : Source → List Target) :
+    ∀ {values : List Source}, values.Nodup →
+      (∀ source ∈ values, (fiber source).Nodup) →
+      (∀ first ∈ values, ∀ second ∈ values, first ≠ second →
+        ∀ entry ∈ fiber first, entry ∉ fiber second) →
+      (values.flatMap fiber).Nodup
+  | [], _, _, _ => .nil
+  | head :: tail, unique, fibers, disjoint => by
+      have parts := List.pairwise_cons.mp unique
+      apply nodup_append (fibers head (List.Mem.head tail))
+        (flatMap fiber parts.2 (fun source member => fibers source (List.Mem.tail head member))
+          (fun first firstMember second secondMember => disjoint first (List.Mem.tail head firstMember)
+            second (List.Mem.tail head secondMember)))
+      intro first visited second member same
+      rcases Flatten.mem_flatMap.mp member with ⟨source, sourceMember, retained⟩
+      exact disjoint head (List.Mem.head tail) source (List.Mem.tail head sourceMember)
+        (parts.1 source sourceMember) first visited (same.symm ▸ retained)
+
+/-- A Boolean filter preserves the original list's absence of repeated entries.
+
+Accepted heads retain their original inequality with every surviving tail
+member. Rejected heads leave the same duplicate-free filtered tail. -/
+public theorem filter {Item : Type} (predicate : Item → Bool) :
+    ∀ {values : List Item}, values.Nodup → (values.filter predicate).Nodup
+  | [], _ => .nil
+  | head :: tail, unique => by
+      have parts := List.pairwise_cons.mp unique
+      cases selected : predicate head with
+      | false =>
+          rewrite [Filter.filter_cons_of_neg (by rewrite [selected]; intro impossible; cases impossible)]
+          exact filter predicate parts.2
+      | true =>
+          rewrite [Filter.filter_cons_of_pos selected]
+          exact List.Pairwise.cons
+            (fun value member equal => parts.1 value (Filter.mem_filter.mp member).1 equal)
+            (filter predicate parts.2)
 
 /-- Reversing a retained list preserves the absence of repeated entries.
 
@@ -219,7 +299,7 @@ public theorem
     (involutive : ∀ value ∈ values, involution (involution value) = value)
     (fixedPointFree : ∀ value ∈ values, involution value ≠ value) :
     ∃ half : Nat, values.length = half + half := by
-  letI : DecidableEq Alpha := eqDecidable
+  let : DecidableEq Alpha := eqDecidable
   cases values with
   | nil => exact ⟨0, rfl⟩
   | cons head tail =>
@@ -310,7 +390,7 @@ public theorem
     (contained : ∀ value ∈ selected, value ∈ carrier)
     (lengthEqual : selected.length = carrier.length)
     {value : Alpha} (valueMember : value ∈ carrier) : value ∈ selected := open Purelib in by
-  letI : DecidableEq Alpha := eqDecidable
+  let : DecidableEq Alpha := eqDecidable
   by_cases selectedMember : value ∈ selected
   · exact selectedMember
   · have extendedNodup : (value :: selected).Nodup := by

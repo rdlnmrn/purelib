@@ -6,7 +6,6 @@ import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Conjugate
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.GaussianInt.Norm.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 
 open Purelib.Data
 

@@ -7,7 +7,7 @@ import Purelib.Geometry.Projective.Homography.Inverse
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Pulling finite CCL comparisons back to the original coordinate
@@ -44,16 +44,7 @@ end Purelib.Data.CCL.Encoding.Parser
 end
 
 section
-@[expose] public section
-
-/-!
-# Finite Hermitian formulas for one raw CCL bit
-
-Before a completed sector, the proposed child is just the next parser-state
-formula at the unchanged affine tail.  On the third sector bit, the formula
-checks the selected completed block and excludes its zero residual.  The
-result is exactly the constructive one-bit semantic decision.
--/
+public section
 
 namespace Purelib.Data.CCL.Encoding.Parser
 

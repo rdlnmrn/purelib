@@ -5,7 +5,7 @@ import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -19,9 +19,8 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
 public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticTrackReplay
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-import Purelib.RootIsolation.SquareRoot.Replay.PreparedTrackReplay
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 namespace Purelib.Riemann.Transport.PreparedDirectRefinementReplay
@@ -127,13 +126,13 @@ and root-diameter error bounds. -/
             geometricMovement parent.edge.segment left.parameter
               right.parameter :=
           movementEqual
-        _ = Basic.quarterRadius
+        _ = quarterRadius
             (geometricMovement parent.edge.segment left.parameter
               right.parameter) 0 := by
-          simp only [Basic.quarterRadius_eq_mul_pow, pow_zero,
+          simp only [quarterRadius_eq_mul_pow, pow_zero,
             Fraction.Field.mul_one_direct, -eq_self, -iff_self]
           rfl
-        _ <= Basic.quarterRadius
+        _ <= quarterRadius
             (geometricMovement parent.edge.segment left.parameter
               right.parameter) 0 := le_rfl
     · exact child.edge.preparedRootDiameter_lt_requested.le
@@ -149,7 +148,7 @@ and root-diameter error bounds. -/
       (child.edge.centeredValidCertificate curve differential child.center) (.nil _))
     (ChildMovementBound.cons (by
       rw [movementEqual]
-      simpa only [Basic.quarterRadius_eq_mul_pow, pow_zero,
+      simpa only [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct, -eq_self, -iff_self] using
           (le_refl (geometricMovement parent.edge.segment left.parameter right.parameter))) (ChildMovementBound.nil))
     (ChildModelErrorBound.cons childError (ChildModelErrorBound.nil))
@@ -172,7 +171,9 @@ theorem localBlockAtCenter_eq {genus : Nat} {curve : Hyperelliptic.Basic.Hyperel
     localBlockAtCenter parent left right diameter leaf proper center =
       localBlockOfLeaf parent left right diameter leaf proper := by
   cases same
-  simp only [localBlockAtCenter, deferredRoot_eq, -eq_self, -iff_self]
+  unfold localBlockAtCenter localBlockOfLeaf
+  dsimp only
+  rewrite (config := {transparency := .default}) [deferredRoot_eq]
   rfl
 
 open Purelib.Curves in

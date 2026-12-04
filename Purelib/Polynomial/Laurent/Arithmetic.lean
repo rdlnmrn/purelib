@@ -2,10 +2,8 @@ module
 
 public import Purelib.Polynomial.Laurent.Evaluation
 import Purelib.Algebra.Power.Gaussian.Signed.Secant
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
-import Purelib.Data.List.Append
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

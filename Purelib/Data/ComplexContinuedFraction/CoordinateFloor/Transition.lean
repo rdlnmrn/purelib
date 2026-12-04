@@ -18,7 +18,6 @@ import Purelib.Data.GaussianInt.Norm.Basic
 public import Purelib.Data.GaussianInt.Constants
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.GaussianInt.Basic
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section

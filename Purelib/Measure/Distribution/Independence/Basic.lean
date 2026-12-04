@@ -106,16 +106,6 @@ end
 section
 @[expose] public section
 
-/-!
-# Second moments of finite event counts
-
-Expanding the square of a displayed occurrence count gives the exact sum of
-the individual probabilities and twice the pair-intersection sum.  Applying
-the finite Paley--Zygmund inequality at fraction zero then gives the standard
-second-moment lower bound for a finite union.  All sums and events are
-displayed and finite.
--/
-
 namespace Purelib.Measure
 namespace Distribution
 

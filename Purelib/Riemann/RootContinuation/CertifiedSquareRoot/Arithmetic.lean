@@ -6,7 +6,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Apart.Exact
-import Purelib.Data.Gaussian.Power
 import Purelib.Tactic.Ring
 
 /-! # Root certificates on retained arithmetic processes

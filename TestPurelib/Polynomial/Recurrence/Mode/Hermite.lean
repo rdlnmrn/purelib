@@ -1,9 +1,9 @@
 module
 
+import Init.Data.Nat.Lemmas
 import Purelib.Polynomial.Recurrence.Mode.Hermite.Shift
 import Purelib.Polynomial.Recurrence.Mode.Hermite.Solution
 import Purelib.Algebra.Quadratic.Pair.Basic
-import Purelib.Data.Gaussian.Field
 
 /-!
 # Original confluent modes over a ring with zero divisors
@@ -52,19 +52,29 @@ private def basis : Hermite blocks differences word := Hermite.prepare blocks di
 
 /-- The retained orders are exactly the displayed interleaved confluent orders. -/
 private theorem orders : ∀ index : Fin 3, basis.occurrences.orders index =
-    if index.val = 2 then 1 else 0 := by decide +kernel
+    if index.val = 2 then 1 else 0 := by
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => instDecidableEqNat _ _)) ?_
+  decide +kernel
 
 /-- The actual matrix is the independently specified zero-root confluent table. -/
 private theorem entries : ∀ row column : Fin 3, basis.matrix row column =
     if row.val = 0 then if column.val = 2 then 0 else 1
     else if row.val = 1 then if column.val = 0 then 0 else if column.val = 1 then 1 + epsilon else 1
-    else if column.val = 1 then 1 + 2 * epsilon else 0 := by decide +kernel
+    else if column.val = 1 then 1 + 2 * epsilon else 0 := by
+  let equal : DecidableEq Dual := inferInstance
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _
+    (fun _ => @Nat.decidableForallFin _ _ (fun _ => equal _ _))) ?_
+  decide +kernel
 
 /-- The complete constructed inverse agrees with the independent literal table. -/
 private theorem inverse_entries : ∀ row column : Fin 3, basis.inverse.inverse row column =
     if row.val = 0 then if column.val = 0 then 1 else if column.val = 1 then 0 else -(1 - 2 * epsilon)
     else if row.val = 1 then if column.val = 2 then 1 - 2 * epsilon else 0
-    else if column.val = 0 then 0 else if column.val = 1 then 1 else -(1 - epsilon) := by decide +kernel
+    else if column.val = 0 then 0 else if column.val = 1 then 1 else -(1 - epsilon) := by
+  let equal : DecidableEq Dual := inferInstance
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _
+    (fun _ => @Nat.decidableForallFin _ _ (fun _ => equal _ _))) ?_
+  decide +kernel
 
 /-- Extraction reads the independently calculated coefficient vector. -/
 private theorem extracted : basis.coordinates (.cons 1 (.cons 2 (.cons 3 .nil))) =
@@ -75,6 +85,8 @@ private theorem extracted : basis.coordinates (.cons 1 (.cons 2 (.cons 3 .nil)))
       basis.coordinates (.cons 1 (.cons 2 (.cons 3 .nil))) position =
         (.cons (-2 + 6 * epsilon) (.cons (3 - 6 * epsilon) (.cons (-1 + 3 * epsilon) .nil)) :
           Vec Dual 3) position := by
+    let equal : DecidableEq Dual := inferInstance
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => equal _ _)) ?_
     decide +kernel
   exact readings index
 
@@ -94,13 +106,16 @@ private theorem late_recovery (start : Nat) (coefficients : Vec Dual word.length
 private theorem late_recovery_values :
     basis.coordinates (Rectangular.apply (basis.horizonFrom 4 word.length)
       (.cons 2 (.cons 3 (.cons 5 .nil)))) = .cons 0 (.cons (3 + 12 * epsilon) (.cons 0 .nil)) := by
-  rewrite [basis.coordinates_horizonFrom]
+  refine (basis.coordinates_horizonFrom 4 _).trans ?_
   apply vector_ext
   intro index
   have readings : ∀ position : Fin 3,
       Rectangular.apply (Arithmetic.power (Hermite.Shift.transition (Hermite.point blocks) word basis.occurrences) 4)
         (.cons 2 (.cons 3 (.cons 5 .nil))) position =
-      (.cons 0 (.cons (3 + 12 * epsilon) (.cons 0 .nil)) : Vec Dual 3) position := by decide +kernel
+      (.cons 0 (.cons (3 + 12 * epsilon) (.cons 0 .nil)) : Vec Dual 3) position := by
+    let equal : DecidableEq Dual := inferInstance
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => equal _ _)) ?_
+    decide +kernel
   exact readings index
 
 /-- A zero-start consecutive horizon preserves the complete original horizon value. -/
@@ -130,7 +145,9 @@ private theorem bank_word : ∀ index : Fin 3,
 
 /-- The automatic original bank basis has exactly the retained zero-block jet orders. -/
 private theorem bank_orders : ∀ index : Fin 3,
-    (Hermite.ofBank bank).occurrences.orders index = if index.val = 1 then 1 else 0 := by decide +kernel
+    (Hermite.ofBank bank).occurrences.orders index = if index.val = 1 then 1 else 0 := by
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => instDecidableEqNat _ _)) ?_
+  decide +kernel
 
 /-- The automatic original bank constructor reconstructs every degree-sized initial vector. -/
 private theorem bank_reconstruct (values : Vec Dual (Word.expand bank.blocks).length) :
@@ -198,15 +215,26 @@ private def modeShift : Hermite.Shift blocks unitWord unitBasis.occurrences :=
 
 /-- The retained original shift is the independently specified repeated-root Jordan table. -/
 private theorem shift_entries : ∀ row column : Fin 2, modeShift.matrix row column =
-    if row = column then 1 + epsilon else if row.val = 0 then 1 else 0 := by decide +kernel
+    if row = column then 1 + epsilon else if row.val = 0 then 1 else 0 := by
+  let equal : DecidableEq Dual := inferInstance
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _
+    (fun _ => @Nat.decidableForallFin _ _ (fun _ => equal _ _))) ?_
+  decide +kernel
 
 /-- Its actual retained inverse is the independent exact nilpotent table. -/
 private theorem shift_inverse_entries : ∀ row column : Fin 2, modeShift.inverse.inverse row column =
-    if row = column then 1 - epsilon else if row.val = 0 then -(1 - 2 * epsilon) else 0 := by decide +kernel
+    if row = column then 1 - epsilon else if row.val = 0 then -(1 - 2 * epsilon) else 0 := by
+  let equal : DecidableEq Dual := inferInstance
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _
+    (fun _ => @Nat.decidableForallFin _ _ (fun _ => equal _ _))) ?_
+  decide +kernel
 
 /-- Later horizon rows use the exact original repeated-root readings beyond the cached initial rows. -/
 private theorem later_horizon : ∀ column : Fin 2, unitBasis.horizon 5 ⟨4, by decide⟩ column =
-    if column.val = 0 then 1 + 4 * epsilon else 4 + 12 * epsilon := by decide +kernel
+    if column.val = 0 then 1 + 4 * epsilon else 4 + 12 * epsilon := by
+  let equal : DecidableEq Dual := inferInstance
+  refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => equal _ _)) ?_
+  decide +kernel
 
 /-- The original complete initial horizon is the same retained matrix. -/
 private theorem initial_horizon : unitBasis.horizon unitWord.length = unitBasis.matrix := unitBasis.horizon_initial
@@ -271,7 +299,10 @@ private theorem automatic_coefficients : (Hermite.ofBank bank).coordinates (.con
   have readings : ∀ position : Fin 3,
       (Hermite.ofBank bank).coordinates (.cons 1 (.cons 2 (.cons 3 .nil))) position =
         (.cons (-2 + 6 * epsilon) (.cons (-1 + 3 * epsilon) (.cons (3 - 6 * epsilon) .nil)) : Vec Dual 3)
-          position := by decide +kernel
+          position := by
+    let equal : DecidableEq Dual := inferInstance
+    refine @of_decide_eq_true _ (@Nat.decidableForallFin _ _ (fun _ => equal _ _)) ?_
+    decide +kernel
   exact readings index
 
 /-- The same computed mode combination reads the independently calculated later nilpotent values. -/

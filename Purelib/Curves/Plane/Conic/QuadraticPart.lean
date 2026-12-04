@@ -6,8 +6,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib.Curves.Plane
 
@@ -36,15 +34,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Divine Proportions, Exercise 15.14
-
-The quadratic coefficients of a grammola determine a binary quadratic whose
-two factors are its diagonal directions.  This avoids diagonalizing a matrix
-or selecting square roots.  The unique center then restores the affine line
-offsets, and evaluation at that center restores the associated quadrance.
--/
 
 namespace Purelib.Curves.Plane.Conic.QuadraticPart.Grammola
 

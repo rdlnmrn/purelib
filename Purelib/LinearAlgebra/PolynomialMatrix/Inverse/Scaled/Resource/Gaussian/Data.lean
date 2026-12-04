@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Resource.Model
 import Purelib.Data.Nat.Bounds.Linear
 
 import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Block
@@ -24,7 +23,6 @@ import Purelib.Polynomial.Dense.Resource
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Fin
 import Purelib.Data.Nat.Order
-import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
@@ -436,7 +434,7 @@ theorem scaledInverseData_within :
 
 section
 /-- Increasing the shared magnitude bound preserves the retained inverse-data certificate. -/
-private theorem dataWithin_mono {count : Nat}
+theorem dataWithin_mono {count : Nat}
     {data : Basic.GaussianScaledInverseData count}
     {left right : Nat}
     (resource :

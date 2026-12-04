@@ -4,12 +4,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Ring.IntCast
-import Purelib.Data.List.Append
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
 import Purelib.Data.Nat.Subtraction
-import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Integer
@@ -19,12 +17,10 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.AscendingInteger.Basic
 public import Purelib.Polynomial.Dense.Rational.IntegerCoefficients.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Mathlib.Data.List.Basic
 
 /-!
 # Certificates for retained ascending integer coefficient tables

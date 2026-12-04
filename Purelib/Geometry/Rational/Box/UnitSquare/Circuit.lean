@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Subdivision
-import Purelib.Polynomial.Dense.Basic
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -35,7 +34,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-! ## The explicit rational parameter circuit -/
@@ -71,7 +69,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- A rational parameter on one oriented side, with the common parameter running from `-1` to `1`. -/
@@ -104,7 +101,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- No point of any displayed circuit side is the excluded parameter zero. The certificate is coordinatewise and does
@@ -153,7 +149,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The four rational affine sides join in cyclic order. -/
@@ -190,7 +185,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The closed unit square centered at zero, containing the four oriented circuit sides. -/
@@ -219,7 +213,6 @@ permutation.
 -/
 
 namespace Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-open Purelib.Algebra.Polynomial.DensePolynomial
 open Purelib.Data.Gaussian
 
 /-- The unit parameter square has strictly positive width and height. -/

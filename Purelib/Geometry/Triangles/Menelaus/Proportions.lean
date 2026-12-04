@@ -10,7 +10,7 @@ open Purelib
 open Purelib.Algebra.Field
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 11: Menelaus and Ceva

@@ -101,6 +101,21 @@ public theorem abs_ne_zero_direct {x : Fraction.Rational} (nonzero : x ≠ 0) :
   · rw [abs_of_nonnegative positive.le]
     exact nonzero
 
+/-- The retained absolute value of a nonzero rational is strictly positive. -/
+public theorem abs_pos_direct {value : Fraction.Rational} (nonzero : value ≠ 0) :
+    0 < Fraction.abs value := by
+  have nonnegative := Order.Arithmetic.abs_nonneg_direct value
+  exact ⟨nonnegative, fun reverse => abs_ne_zero_direct nonzero
+    (Order.Basic.le_antisymm _ _ reverse nonnegative)⟩
+
+/-- Negating the original rational preserves its retained absolute value. -/
+public theorem abs_neg_direct (value : Fraction.Rational) : Fraction.abs (-value) = Fraction.abs value := by
+  have factor : -value = (-1 : Fraction.Rational) * value := by ring1
+  rewrite [factor, abs_mul_direct]
+  have minusOne : Fraction.abs (-1 : Fraction.Rational) = 1 := by decide
+  rewrite [minusOne, one_mul]
+  rfl
+
 /-- Taking the retained rational absolute value leaves its square unchanged.
 
 The original maximum selects the input or its negation according to its

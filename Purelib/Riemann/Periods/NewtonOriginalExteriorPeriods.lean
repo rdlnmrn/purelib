@@ -5,7 +5,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
 import Purelib.Riemann.RootContinuation.NewtonBoundaryDepthRefinement
@@ -27,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.ExteriorBoundary
-import Purelib.Riemann.Periods.NewtonStandardExteriorPeriods
 public import Purelib.Riemann.RootContinuation.NewtonRequestedExteriorDepth
 public import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Tactic.QuotientFreeOmega
@@ -55,7 +53,6 @@ open Purelib.Riemann.RootContinuation.NewtonRequestedExteriorDepth (ExteriorSour
 open Purelib.Riemann.RootContinuation.NewtonRequestedExteriorRemainder (ComponentCanonicalPeriodBound)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation SurfaceComponent)
-open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid (PhysicalLoopSplit)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing (CutPairingRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing.CutPairingRequest (Readings)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues (edgeValuation)

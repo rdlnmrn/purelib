@@ -1,16 +1,13 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Algebra.NatCast
 import Purelib.Algebra.Semiring.Normalization
-import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Affine
@@ -19,7 +16,6 @@ public import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -31,13 +27,13 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
-import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -78,13 +74,13 @@ open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- Dividing the initial scale by four advances the quarter-radius depth by one. -/
 private theorem quarterRadius_div_four (scale : Coordinate) (depth : Nat) :
-    Geometric.Basic.quarterRadius (scale / 4) depth =
-      Geometric.Basic.quarterRadius scale (depth + 1) := by
+    quarterRadius (scale / 4) depth =
+      quarterRadius scale (depth + 1) := by
   have scaleDiv : scale / 4 = scale * (1 / 4 : Coordinate) := by
     rw [Field.ExplicitField.div_eq_mul_inv, Field.ExplicitField.div_eq_mul_inv,
       Fraction.Field.one_mul]
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
+  rw [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
   ring1
 
 open Purelib.Approximation.Rational in
@@ -94,12 +90,12 @@ open Purelib.Integration.Algebraic.SquareFactor in
 theorem dyadic_width_sq (depth : Nat) (left right : Endpoint) (edge : ParameterEdge)
     (member : edge ∈ ClearSheetContinuation.Subdivision.dyadicEdges depth left right) :
     (edge.right.parameter - edge.left.parameter) ^ 2 =
-      Geometric.Basic.quarterRadius ((right.parameter - left.parameter) ^ 2) depth := by
+      quarterRadius ((right.parameter - left.parameter) ^ 2) depth := by
   induction depth generalizing left right with
   | zero =>
       have equal : edge = ⟨left, right⟩ := Data.List.Membership.mem_singleton.mp member
       cases equal
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow, pow_zero,
+      rw [quarterRadius_eq_mul_pow, pow_zero,
         Fraction.Field.mul_one_direct]
   | succ depth ih =>
       rcases Data.List.Membership.mem_append.mp member with member | member
@@ -118,7 +114,7 @@ theorem dyadic_width_sq (depth : Nat) (left right : Endpoint) (edge : ParameterE
               ring1
             _ = ((right.parameter - left.parameter) ^ 2 / 4) * 4 :=
               (Fraction.Field.div_mul_cancel_of_ne _ 4 (by decide)).symm
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
           ((ClearSheetContinuation.midpoint left.parameter right.parameter - left.parameter) ^ 2) depth = _
         rw [halfWidth, quarterRadius_div_four]
       · rw [ih _ _ member]
@@ -136,7 +132,7 @@ theorem dyadic_width_sq (depth : Nat) (left right : Endpoint) (edge : ParameterE
               ring1
             _ = ((right.parameter - left.parameter) ^ 2 / 4) * 4 :=
               (Fraction.Field.div_mul_cancel_of_ne _ 4 (by decide)).symm
-        change Geometric.Basic.quarterRadius
+        change quarterRadius
           ((right.parameter - ClearSheetContinuation.midpoint left.parameter right.parameter) ^ 2) depth = _
         rw [halfWidth, quarterRadius_div_four]
 
@@ -231,7 +227,7 @@ open Purelib.Data.List in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- Every retained compiled cell has squared parameter width equal to the unit quarter radius at the selected depth. -/
 theorem width_sq (cell : Cell safe) (member : cell ∈ compiled.cells) :
-    cell.edge.span.width ^ 2 = Geometric.Basic.quarterRadius 1
+    cell.edge.span.width ^ 2 = quarterRadius 1
       compiled.depth := by
   have edgeMember : (⟨cell.edge.left, cell.edge.step.endpoint⟩ : ParameterEdge) ∈
       compiled.cells.map (fun child => (⟨child.edge.left, child.edge.step.endpoint⟩ : ParameterEdge)) :=
@@ -260,14 +256,14 @@ open Purelib.Integration.Algebraic.SquareFactor in
 /-- Every retained compiled cell's squared displacement is the direction-norm quarter radius at the selected depth. -/
 theorem displacement_sq (cell : Cell safe) (member : cell ∈ compiled.cells) :
     Norm.Basic.normSq cell.model.cell.displacement =
-      Geometric.Basic.quarterRadius (Norm.Basic.normSq segment.direction)
+      quarterRadius (Norm.Basic.normSq segment.direction)
         compiled.depth := by
   change Norm.Basic.normSq (segment.point cell.edge.span.interval.upper -
     segment.point cell.edge.span.interval.lower) = _
   rw [pointMovement]
   change Norm.Basic.normSq segment.direction * cell.edge.span.width ^ 2 = _
-  rw [width_sq compiled cell member, Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, Fraction.Field.one_mul]
+  rw [width_sq compiled cell member, quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, Fraction.Field.one_mul]
 
 open Purelib.Integration.Algebraic.SquareFactor.MeshBounds.CompiledRun in
 open Purelib.Approximation.Rational in
@@ -281,7 +277,7 @@ The parameter and root contributions retain their distinct coefficient slopes an
 -/
 theorem aggregateAllowance_le :
     compiled.pathModel.aggregateAllowance ≤ Norm.Basic.normSq segment.direction *
-      (CoefficientBounds.parameterSlope data * Geometric.Basic.quarterRadius 1
+      (CoefficientBounds.parameterSlope data * quarterRadius 1
         compiled.depth + CoefficientBounds.rootSlope data * rootDiameter) := by
   apply Basic.PathModel.uniform_aggregateAllowance_le compiled.pathModel
     compiled.depth _ _ (Norm.Basic.normSq_nonneg segment.direction)

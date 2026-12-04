@@ -15,12 +15,9 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Polynomial.Quadratic.Split
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Tactic.Ring
 
 /-! # Signed cofactor roots over the actual conic meridian images
 

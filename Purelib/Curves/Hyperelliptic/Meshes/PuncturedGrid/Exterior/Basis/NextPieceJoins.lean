@@ -33,7 +33,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SideJoins
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentHandoffs
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -49,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -200,8 +198,8 @@ theorem horizontalJunctions_handoff
     (fun parent member => by
     have ordered := BoundaryAxisLocation.source_parent_ordered
       (ParentIndices.occurrenceAt prepared.occurrences outer) member
-    simpa only [axis, orientation, SourceBlockParameters.signedAxis, if_pos
-      (rfl : true = true), if_neg Bool.false_ne_true, -eq_self, -iff_self] using ordered) consecutive
+    simpa only [axis, orientation, SourceBlockParameters.signedAxis, ite_eq_left
+      (rfl : true = true), ite_eq_right Bool.false_ne_true, -eq_self, -iff_self] using ordered) consecutive
   have lastRead : (junction).lastParameter = before.lastParameter :=
     JunctionParameterReadback.horizontalJunctions_last retained inputs
       outer trace blocks sourceFirst sourceLast
@@ -302,8 +300,8 @@ theorem verticalJunctions_handoff
     (fun parent member => by
     have ordered := BoundaryAxisLocation.source_parent_ordered
       (ParentIndices.occurrenceAt prepared.occurrences outer) member
-    simpa only [axis, orientation, SourceBlockParameters.signedAxis, if_pos
-      (rfl : true = true), if_neg Bool.false_ne_true, -eq_self, -iff_self] using ordered) consecutive
+    simpa only [axis, orientation, SourceBlockParameters.signedAxis, ite_eq_left
+      (rfl : true = true), ite_eq_right Bool.false_ne_true, -eq_self, -iff_self] using ordered) consecutive
   have lastRead : (junction).lastParameter = before.lastParameter :=
     JunctionParameterReadback.verticalJunctions_last retained inputs
       outer trace blocks sourceFirst sourceLast

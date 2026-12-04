@@ -10,7 +10,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 
 section
-@[expose] public section
+public section
 
 /-!
 # Independence of finite rational events

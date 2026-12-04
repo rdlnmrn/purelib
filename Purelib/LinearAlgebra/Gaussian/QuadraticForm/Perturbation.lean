@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -27,7 +26,7 @@ open Purelib.Data.Rat
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite robustness certificates for period-matrix positivity

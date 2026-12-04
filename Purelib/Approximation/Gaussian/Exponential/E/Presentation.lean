@@ -5,6 +5,7 @@ public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Sampl
 public import Purelib.Approximation.Gaussian.Name.UnitDisk
 import Purelib.Approximation.Rational.Geometric.Search
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 namespace Purelib.Approximation.Gaussian.Exponential.E
 
 open Purelib.Approximation.Rational.Geometric
@@ -33,7 +34,7 @@ theorem exactOneSamples_unit (index : Nat) :
 theorem exactOneSamples_close {earlier later : Nat} (order : earlier ≤ later) :
     Purelib.Data.Gaussian.Norm.Basic.normSq
         (exactOneSamples.value later - exactOneSamples.value earlier) ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius 4 earlier :=
+      quarterRadius 4 earlier :=
   exactOneSamples.close order
 
 /-- A stock e sample executes the original finite Horner recurrence at one.

@@ -2,7 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Evaluation.Norm.Weighted
 import Purelib.Tactic.Ring
 

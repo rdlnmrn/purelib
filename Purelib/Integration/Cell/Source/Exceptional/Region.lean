@@ -1,5 +1,5 @@
 module
-public import Purelib.Approximation.AccuracyRequest
+public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Integration.Cell.Source
 public import Purelib.Integration.Partition.Exceptional.Region
 import Purelib.Data.List.Rat.Linear
@@ -20,7 +20,6 @@ public section
 
 namespace Purelib.Integration.SourceFrontier.Exceptional.Region
 
-open Purelib.Approximation
 open Purelib.Data.Rat
 open Purelib.Data.List.Rat.Linear
 open Purelib.Integration.Partition
@@ -85,7 +84,7 @@ theorem cell_reading_of_unmarked {original target : Fraction.Rational → Fracti
     (unmarked : retained.item.interval.regionMarked regions = false) :
     (cell regions global agreement retained).item.reading = retained.item.reading := by
   change (if retained.item.interval.regionMarked regions then target retained.item.point else retained.item.reading) = _
-  rw [if_neg (not_true_of_false unmarked)]
+  rw [ite_eq_right (not_true_of_false unmarked)]
 
 /-- Transport a retained source frontier through equality outside the finite closed regions.
 
@@ -119,13 +118,13 @@ their original source range and cached reading. -/
         change (if originalCell.item.interval.regionMarked regions then global.lower else originalCell.lower) ≤
           target query ∧ target query ≤
             (if originalCell.item.interval.regionMarked regions then global.upper else originalCell.upper)
-        rw [if_pos marked, if_pos marked]
+        rw [ite_eq_left marked, ite_eq_left marked]
         exact bounded query (valid.1.trans lower) (upper.trans valid.2.2)
     | false =>
         change (if originalCell.item.interval.regionMarked regions then global.lower else originalCell.lower) ≤
           target query ∧ target query ≤
             (if originalCell.item.interval.regionMarked regions then global.upper else originalCell.upper)
-        rw [if_neg (not_true_of_false marked), if_neg (not_true_of_false marked)]
+        rw [ite_eq_right (not_true_of_false marked), ite_eq_right (not_true_of_false marked)]
         rw [agreement query (outside_of_unmarked originalCell.item.interval regions marked query lower upper)]
         exact retained.source_range originalCell originalMember query lower upper
 
@@ -140,7 +139,7 @@ private theorem cell_oscillation_le {original target : Fraction.Rational → Fra
   | true =>
       change (if retained.item.interval.regionMarked regions then global.upper else retained.upper) -
         (if retained.item.interval.regionMarked regions then global.lower else retained.lower) ≤ _
-      rw [if_pos marked, if_pos marked]
+      rw [ite_eq_left marked, ite_eq_left marked]
       change global.width ≤ retained.oscillation + global.width
       have shifted := Fraction.Order.Arithmetic.add_le_add_right_direct retained.oscillation_nonneg global.width
       rw [Fraction.Field.zero_add] at shifted
@@ -148,7 +147,7 @@ private theorem cell_oscillation_le {original target : Fraction.Rational → Fra
   | false =>
       change (if retained.item.interval.regionMarked regions then global.upper else retained.upper) -
         (if retained.item.interval.regionMarked regions then global.lower else retained.lower) ≤ _
-      rw [if_neg (not_true_of_false marked), if_neg (not_true_of_false marked)]
+      rw [ite_eq_right (not_true_of_false marked), ite_eq_right (not_true_of_false marked)]
       change retained.oscillation ≤ retained.oscillation + 0
       have identity : retained.oscillation + 0 = retained.oscillation := by ring1
       rewrite [identity]
@@ -196,17 +195,17 @@ theorem replace_oscillation_le {original target : Fraction.Rational → Fraction
     change retainedCell.weight * (replacement retainedCell).oscillation ≤ _ at scaled
     cases marked : retainedCell.item.interval.regionMarked regions with
     | false =>
-        rw [if_neg (not_true_of_false marked)] at scaled
+        rw [ite_eq_right (not_true_of_false marked)] at scaled
         dsimp only [markedWeight]
-        rw [if_neg (not_true_of_false marked)]
+        rw [ite_eq_right (not_true_of_false marked)]
         have identity : retainedCell.weight * (retainedCell.oscillation + 0) =
             retainedCell.weight * retainedCell.oscillation + 0 * global.width := by ring1
         rw [identity] at scaled
         exact scaled
     | true =>
-        rw [if_pos marked] at scaled
+        rw [ite_eq_left marked] at scaled
         dsimp only [markedWeight]
-        rw [if_pos marked]
+        rw [ite_eq_left marked]
         have identity : retainedCell.weight * (retainedCell.oscillation + global.width) =
             retainedCell.weight * retainedCell.oscillation + retainedCell.weight * global.width := by ring1
         rw [identity] at scaled

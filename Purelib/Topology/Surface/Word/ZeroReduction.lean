@@ -90,8 +90,8 @@ private theorem opposite_coefficient (index column : Fin count) :
     -Data.Vector.Basic.vectorOfFn (fun position => if position = index then (1 : Int) else 0) column
   rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
   by_cases same : column = index
-  · rw [if_pos same, if_pos same]
-  · rw [if_neg same, if_neg same, neg_zero]
+  · rw [ite_eq_left same, ite_eq_left same]
+  · rw [ite_eq_right same, ite_eq_right same, neg_zero]
 
 /-- Balanced inside and outside segments split the original chord pairing into their two pairing matrices. -/
 theorem pairing_split (chord : ChordWord count)

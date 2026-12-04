@@ -6,9 +6,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 public import Purelib.RootIsolation.FTA.Squarefree.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive

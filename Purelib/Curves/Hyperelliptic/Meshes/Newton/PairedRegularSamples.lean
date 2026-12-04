@@ -27,11 +27,9 @@ import Purelib.Integration.Surface.Sewn.Selection.Paired
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.PairedRegion
-import Purelib.Riemann.RootContinuation.NewtonOriginalPairedPartition
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic

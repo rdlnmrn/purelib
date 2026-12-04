@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 public import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
 public import Purelib.Riemann.RootContinuation.PreparedNewtonBandBank
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedConstantModels
 public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -34,6 +33,7 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.RootIsolation.Newton.Band.Basic
 import Mathlib.Order.Basic
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-!
@@ -191,7 +191,7 @@ theorem bound (side : RefinedBoundarySide request segment within owner sheet) : 
       (request.sample.output.band.diagonalSq_le request.sample.output.radiusPositive)
   have movements : ∀ parent ∈ side.covered.parents,
       PreparedPrimitiveRequests.movement parent ≤
-        Geometric.Basic.quarterRadius
+        quarterRadius
           (Data.Gaussian.Norm.Basic.normSq (finish - start)) side.covered.mesh.depth := by
     intro parent member
     rw [Norm.Basic.normSq_eq_canonical (finish - start)]

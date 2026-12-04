@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Winding.Box.Grid.Central.Additivity
 public import Purelib.Polynomial.Winding.Box.Grid.Central.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction

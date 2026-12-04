@@ -15,10 +15,10 @@ import Purelib.Polynomial.Winding.Polygon.Stationary
 public import Purelib.RootIsolation.SquareRoot.Preparation.Handoff.Trace
 public import Purelib.Riemann.Paths.PreparedTraceEdges
 public import Purelib.Riemann.Paths.OwnerTracePath
+public import Purelib.Riemann.Paths.OwnerTracePath.Reverse
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -51,6 +51,7 @@ open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renami
 
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint Subdivision StepRequest)
+open Purelib.RootIsolation.SquareRoot.Preparation
 
 /-- The original rational Gaussian box carrier. -/
 abbrev Box := Purelib.Geometry.Rational.Box
@@ -79,8 +80,8 @@ def ownerPath (budget : PreparedTraceBudget segment left right)
   | current, owner, .stop _ _, _ => .nil (segment.pointAt current.parameter) owner
   | current, owner, .next _ _ request cached ordered safe remaining, fits =>
       let sourceJoin :=
-        SquareRoot.Preparation.Handoff.Trace.CachedSource.traceJoin cached
-      let targetJoin := SquareRoot.Preparation.Handoff.Trace.advanceTraceJoin
+        Handoff.Trace.CachedSource.traceJoin cached
+      let targetJoin := Handoff.Trace.advanceTraceJoin
         segment within current owner request safe
       let moving : OwnerLink polynomial (segment.pointAt current.parameter)
           (segment.pointAt request.endpoint.parameter) cached.preparedOwner
@@ -98,6 +99,44 @@ def ownerPath (budget : PreparedTraceBudget segment left right)
         (.cons moving
           (.cons (OwnerLink.stationary polynomial (segment.pointAt request.endpoint.parameter) targetJoin)
             (ownerPath budget remaining fits.2.2)))
+
+open Purelib.Riemann.Branches in
+open Purelib.Riemann.Paths in
+open Purelib.RootIsolation in
+/-- The given accepted subdivision pays reversal of every original trace link.
+
+The same request-fit certificate pays the reversed moving chord, and the
+stationary handoffs have symmetric comparisons on their original tails.
+This existence proof reconstitutes the original handoff expressions only
+in Prop; it is not an execution-cache reuse interface.
+-/
+theorem ownerPath_reversible (budget : PreparedTraceBudget segment left right)
+    {within : segment.WithinAmbient} :
+    ∀ {current : Endpoint} {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+      (subdivision : Subdivision segment within current owner)
+      (fits : budget.RequestsFit current subdivision.requests),
+      ∃ _paid : OwnerPath.Reversals (ownerPath budget subdivision fits), True
+  | _, _, .stop _ _, _ => ⟨PUnit.unit, True.intro⟩
+  | current, owner, .next _ _ request cached ordered safe remaining, fits => by
+      let sourceJoin := Handoff.Trace.CachedSource.traceJoin cached
+      let targetJoin := Handoff.Trace.advanceTraceJoin
+        segment within current owner request safe
+      have sourceLower : sourceJoin.leftTail.lower = sourceJoin.rightTail.lower :=
+        Handoff.Trace.CachedSource.traceJoin_lower_eq cached
+      have targetLower : targetJoin.leftTail.lower = targetJoin.rightTail.lower :=
+        Handoff.Trace.advanceTraceJoin_lower_eq
+          segment within current owner request safe
+      let sourceReverse := OwnerLink.stationaryReverseData
+        (polynomial := polynomial) (segment.pointAt current.parameter) sourceJoin sourceLower
+        ⟨sourceJoin.symm sourceLower, rfl⟩
+      let targetReverse := OwnerLink.stationaryReverseData
+        (polynomial := polynomial) (segment.pointAt request.endpoint.parameter) targetJoin targetLower
+        ⟨targetJoin.symm targetLower, rfl⟩
+      obtain ⟨tailPaid, _⟩ := ownerPath_reversible budget remaining fits.2.2
+      refine ⟨⟨sourceReverse, ?_, targetReverse, tailPaid⟩, True.intro⟩
+      intro first last _firstLater _lastLater forward
+      exact PreparedTraceEdges.PreparedTraceBudget.reverseEdge budget within current owner request cached
+        ordered safe fits.1 fits.2.1 first last forward
 
 /-- The retained trace has exactly three original links for every stored subdivision step.
 

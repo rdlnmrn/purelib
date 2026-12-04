@@ -48,11 +48,11 @@ theorem Intersection.firstIntersection?_eq_some [DecidableEq Alpha]
       nomatch impossible
   | head :: tail, right, found => by
       by_cases headMember : head ∈ right
-      · rw [Intersection.firstIntersection?, if_pos headMember] at found
+      · rw [Intersection.firstIntersection?, ite_eq_left headMember] at found
         injection found with equal
         cases equal
         exact ⟨List.Mem.head tail, headMember⟩
-      · rw [Intersection.firstIntersection?, if_neg headMember] at found
+      · rw [Intersection.firstIntersection?, ite_eq_right headMember] at found
         rcases Intersection.firstIntersection?_eq_some found with
           ⟨tailMember, rightMember⟩
         exact ⟨List.mem_cons_of_mem head tailMember, rightMember⟩
@@ -70,9 +70,9 @@ theorem Intersection.firstIntersection?_eq_none [DecidableEq Alpha] :
       nomatch impossible
   | head :: tail, right, failed, leftValue, leftMember => by
       by_cases headMember : head ∈ right
-      · rw [Intersection.firstIntersection?, if_pos headMember] at failed
+      · rw [Intersection.firstIntersection?, ite_eq_left headMember] at failed
         nomatch failed
-      · rw [Intersection.firstIntersection?, if_neg headMember] at failed
+      · rw [Intersection.firstIntersection?, ite_eq_right headMember] at failed
         cases leftMember with
         | head =>
             intro rightValue rightMember equal

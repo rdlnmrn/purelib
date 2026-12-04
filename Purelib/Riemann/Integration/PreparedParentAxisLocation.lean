@@ -17,7 +17,6 @@ public import Purelib.Riemann.Integration.PreparedParentSplitSelection
 public import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Field
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

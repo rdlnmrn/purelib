@@ -1,9 +1,8 @@
 module
 import Purelib.Algebra.NatCast
-import Purelib.Data.List.Map
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -21,7 +20,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.AnalyticCompar
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
@@ -45,7 +43,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SharedComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -59,13 +56,13 @@ import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Approximation.Rational.Budget
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets.BranchCellBank
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
 
 public section
 
@@ -132,7 +129,7 @@ theorem meshBudget_scalar (assigned :
       (ScalarAccuracy.scalarBudget assigned budgets).meshBudget points := by
   unfold BankReadings.meshBudget
     ScalarAccuracy.scalarBudget
-  rw [FaceScalarBudgets.meshes_get, ←
+  rw (config := {transparency := .default}) [FaceScalarBudgets.meshes_get, ←
     FaceScalarBudget.castFace_meshes,
     FaceScalarBudget.meshes_atSheet,
       DomainScalarBudget.castDomain_meshBudget]
@@ -146,7 +143,7 @@ theorem scalarBudget_minimum_le (assigned :
     (ScalarAccuracy.scalarBudget assigned budgets).certificate.minimumIndex
       ≤ FaceScalarBudgets.index budgets := by
   unfold ScalarAccuracy.scalarBudget
-  rw [DomainScalarBudget.castDomain_minimumIndex]
+  rw (config := {transparency := .default}) [DomainScalarBudget.castDomain_minimumIndex]
   exact ((FaceScalarBudget.atSheet _
     _).certificate.grid_ge.trans
     (FaceScalarBudget.atSheet_le _ _)).trans
@@ -157,10 +154,10 @@ theorem scalarBudget_minimum_le (assigned :
 private theorem uniform_residual {polynomial : Normalization.InverseRootPolynomial.Polynomial} {box :
   Normalization.InverseRootPolynomial.Box} (model : Model polynomial box)
     {minimum index : Nat} (later : minimum ≤ index) :
-    Rational.Geometric.Basic.quarterRadius model.bound index ≤
-      Rational.Geometric.Basic.quarterRadius (1 / 16) minimum :=
+    quarterRadius model.bound index ≤
+      quarterRadius (1 / 16) minimum :=
   (quarterRadius_antitone model.bound_nonnegative later).trans (by
-    simp only [Rational.Geometric.Basic.quarterRadius_eq_mul_pow]
+    simp only [quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_small
       (Arithmetic.pow_nonneg_direct (by decide) minimum))
 
@@ -178,8 +175,8 @@ theorem pieceCharge_accurate (assigned :
     (leftLater : budget.minimumIndex ≤ index) (rightLater : budget.minimumIndex ≤ request.request.index) :
     2 * AnalyticComparison.pieceCharge assigned bounds piece index <
       budget.perFragment / 2 := open Data in by
-  let residual := Rational.Geometric.Basic.quarterRadius (1 / 16) budget.minimumIndex
-  have residualNonnegative : 0 ≤ residual := Rational.Geometric.Basic.quarterRadius_nonneg (by decide +kernel) _
+  let residual := quarterRadius (1 / 16) budget.minimumIndex
+  have residualNonnegative : 0 ≤ residual := quarterRadius_nonneg (by decide +kernel) _
   have left := ScalarAccuracy.uniform_residual
     (assigned.domain.patch.transported.cell piece.column piece.row).model
     (leftLater.trans (Nat.le_add_right _ 2))

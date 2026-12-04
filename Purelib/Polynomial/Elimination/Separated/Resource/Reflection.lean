@@ -24,10 +24,8 @@ import Purelib.Polynomial.Dense.Gaussian.Resource.List
 
 import Purelib.Polynomial.Dense.Resource
 public import Purelib.Polynomial.Elimination.Separated.Sylvester
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Field
-import Mathlib.Algebra.GroupWithZero.Nat
 
 open Purelib.Algebra.Field.Resource
 open Purelib.Polynomial.Dense.Bivariate.Gaussian.Reflection.Basic

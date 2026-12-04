@@ -15,6 +15,7 @@ import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # The original regular parallel circuit with actual continuous sheet owners
 
@@ -46,7 +47,6 @@ open Purelib.RootIsolation
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Bounds (Horner)
 open Purelib.Approximation.Rational
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Integration.Path.Dyadic
 
 set_option genInjectivity false in
@@ -80,6 +80,22 @@ def ofQuarter {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuart
     sourcePrepared := source.parallelPrepared regular
     target := target
     targetPrepared := target.parallelPrepared regular }
+
+/-- The original quarter constructor's cached source is its exact once-produced time-zero query. -/
+theorem ofQuarter_source_eq {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+    (regular : parameter ≠ criticalValue site) (actual : Quarter site parameter 2 quarter (by decide +kernel)) :
+    (ofQuarter regular actual).source =
+      Reading.build (ofQuarter regular actual).actual 0 (by decide +kernel) := by
+  unfold ofQuarter
+  rfl
+
+/-- The original quarter constructor's cached target is its exact once-produced time-one query. -/
+theorem ofQuarter_target_eq {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+    (regular : parameter ≠ criticalValue site) (actual : Quarter site parameter 2 quarter (by decide +kernel)) :
+    (ofQuarter regular actual).target =
+      Reading.build (ofQuarter regular actual).actual 1 (by decide +kernel) := by
+  unfold ofQuarter
+  rfl
 
 /-- The retained source cofactor is precisely the original preparation's source, with only its exact index re-read. -/
 theorem source_unit {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
@@ -119,14 +135,14 @@ def readingAt {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuart
 theorem readingAt_zero {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
     (leg : Leg site parameter quarter) : leg.readingAt 0 (by decide +kernel) = leg.source := by
   unfold readingAt
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- A finish-time request retains the identical complete original target Reading. -/
 theorem readingAt_one {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
     (leg : Leg site parameter quarter) : leg.readingAt 1 (by decide +kernel) = leg.target := by
   unfold readingAt
-  rewrite [dif_neg (by decide +kernel : (1 : Fraction.Rational) ≠ 0), dif_pos rfl]
+  rewrite [dite_eq_right (by decide +kernel : (1 : Fraction.Rational) ≠ 0), dite_eq_left rfl]
   rfl
 
 /-- A time equal to one reads the identical complete original finish cache with only its time index transported. -/
@@ -228,8 +244,8 @@ theorem edge_paid_lt (budget : TraceBudget leg accuracy)
         DyadicTrace.indexed 0
           (DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1) edge.castSucc) ^ 2 := by
       ring1
-    _ = Geometric.Basic.quarterRadius 1 budget.selection.stage * ((1 : Fraction.Rational) - 0) ^ 2 := width
-    _ = Geometric.Basic.quarterRadius 1 budget.selection.stage := by ring1
+    _ = quarterRadius 1 budget.selection.stage * ((1 : Fraction.Rational) - 0) ^ 2 := width
+    _ = quarterRadius 1 budget.selection.stage := by ring1
     _ < _ := budget.selection.later_accurate (Nat.le_refl _)
 
 /-- Every actual adjacent edge also satisfies the original weak trace-time payment contract. -/
@@ -491,6 +507,84 @@ def build (site : Fin 2) (parameter : Canonical) (regular : parameter ≠ critic
   | .second => circuit.second
   | .third => circuit.third
   | .fourth => circuit.fourth
+
+/-- Every retained source query of the original four-quarter constructor has its complete original factory. -/
+theorem ofQuarters_source_eq {site : Fin 2} {parameter : Canonical}
+    (regular : parameter ≠ criticalValue site)
+    (firstQuarter : Quarter site parameter 2 .first (by decide +kernel))
+    (secondQuarter : Quarter site parameter 2 .second (by decide +kernel))
+    (thirdQuarter : Quarter site parameter 2 .third (by decide +kernel))
+    (fourthQuarter : Quarter site parameter 2 .fourth (by decide +kernel))
+    (quarter : UnitCircuitQuarter) :
+    ((ofQuarters regular firstQuarter secondQuarter thirdQuarter fourthQuarter).leg quarter).source =
+      Reading.build ((ofQuarters regular firstQuarter secondQuarter thirdQuarter fourthQuarter).leg quarter).actual
+        0 (by decide +kernel) := by
+  cases quarter with
+  | first => exact Leg.ofQuarter_source_eq regular firstQuarter
+  | second => exact Leg.ofQuarter_source_eq regular secondQuarter
+  | third => exact Leg.ofQuarter_source_eq regular thirdQuarter
+  | fourth => exact Leg.ofQuarter_source_eq regular fourthQuarter
+
+/-- Every retained target query of the original four-quarter constructor has its complete original factory. -/
+theorem ofQuarters_target_eq {site : Fin 2} {parameter : Canonical}
+    (regular : parameter ≠ criticalValue site)
+    (firstQuarter : Quarter site parameter 2 .first (by decide +kernel))
+    (secondQuarter : Quarter site parameter 2 .second (by decide +kernel))
+    (thirdQuarter : Quarter site parameter 2 .third (by decide +kernel))
+    (fourthQuarter : Quarter site parameter 2 .fourth (by decide +kernel))
+    (quarter : UnitCircuitQuarter) :
+    ((ofQuarters regular firstQuarter secondQuarter thirdQuarter fourthQuarter).leg quarter).target =
+      Reading.build ((ofQuarters regular firstQuarter secondQuarter thirdQuarter fourthQuarter).leg quarter).actual
+        1 (by decide +kernel) := by
+  cases quarter with
+  | first => exact Leg.ofQuarter_target_eq regular firstQuarter
+  | second => exact Leg.ofQuarter_target_eq regular secondQuarter
+  | third => exact Leg.ofQuarter_target_eq regular thirdQuarter
+  | fourth => exact Leg.ofQuarter_target_eq regular fourthQuarter
+
+/-- The shared-budget circuit retains authentic source query factories on all four actual legs. -/
+theorem ofBudget_source_eq (site : Fin 2) (parameter : Canonical)
+    (regular : parameter ≠ criticalValue site)
+    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
+    (source : Owner (UnitRoot.seed site ^ 2)) (source_eq : source = UnitRoot.Transport.source site)
+    (budget : FixedRootBoxBudget.Budget source) (movement_eq : budget.movement = 1 / 2)
+    (quarter : UnitCircuitQuarter) :
+    ((ofBudget site parameter regular bound source source_eq budget movement_eq).leg quarter).source =
+      Reading.build ((ofBudget site parameter regular bound source source_eq budget movement_eq).leg quarter).actual
+        0 (by decide +kernel) := by
+  unfold ofBudget
+  exact ofQuarters_source_eq regular _ _ _ _ quarter
+
+/-- The shared-budget circuit retains authentic target query factories on all four actual legs. -/
+theorem ofBudget_target_eq (site : Fin 2) (parameter : Canonical)
+    (regular : parameter ≠ criticalValue site)
+    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
+    (source : Owner (UnitRoot.seed site ^ 2)) (source_eq : source = UnitRoot.Transport.source site)
+    (budget : FixedRootBoxBudget.Budget source) (movement_eq : budget.movement = 1 / 2)
+    (quarter : UnitCircuitQuarter) :
+    ((ofBudget site parameter regular bound source source_eq budget movement_eq).leg quarter).target =
+      Reading.build ((ofBudget site parameter regular bound source source_eq budget movement_eq).leg quarter).actual
+        1 (by decide +kernel) := by
+  unfold ofBudget
+  exact ofQuarters_target_eq regular _ _ _ _ quarter
+
+/-- The intrinsic circuit acquisition retains authentic source query factories on its four actual cached legs. -/
+theorem build_source_eq (site : Fin 2) (parameter : Canonical) (regular : parameter ≠ criticalValue site)
+    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
+    (quarter : UnitCircuitQuarter) :
+    ((build site parameter regular bound).leg quarter).source =
+      Reading.build ((build site parameter regular bound).leg quarter).actual 0 (by decide +kernel) := by
+  unfold build
+  exact ofBudget_source_eq site parameter regular bound _ rfl _ rfl quarter
+
+/-- The intrinsic circuit acquisition retains authentic target query factories on its four actual cached legs. -/
+theorem build_target_eq (site : Fin 2) (parameter : Canonical) (regular : parameter ≠ criticalValue site)
+    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
+    (quarter : UnitCircuitQuarter) :
+    ((build site parameter regular bound).leg quarter).target =
+      Reading.build ((build site parameter regular bound).leg quarter).actual 1 (by decide +kernel) := by
+  unfold build
+  exact ofBudget_target_eq site parameter regular bound _ rfl _ rfl quarter
 
 end Circuit
 

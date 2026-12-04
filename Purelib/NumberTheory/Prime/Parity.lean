@@ -265,7 +265,7 @@ same source. Its retained ordered support supplies the kernel readback. -/
 theorem oddPrimeKernel_of_positive (source : Nat) (sourcePositive : 0 < source) :
     oddPrimeKernel source = (decompose source sourcePositive).primes.prod := by
   unfold oddPrimeKernel
-  exact dif_pos sourcePositive
+  exact dite_eq_left sourcePositive
 
 end Purelib.NumberTheory.Prime.Parity
 

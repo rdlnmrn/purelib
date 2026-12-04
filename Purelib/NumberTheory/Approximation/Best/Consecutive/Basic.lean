@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Group.Basic
-import Purelib.Algebra.NatCast
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
@@ -13,7 +12,6 @@ public import Purelib.NumberTheory.Approximation.Best.Basic
 import Purelib.NumberTheory.Approximation.Best.Error
 import Purelib.NumberTheory.Approximation.Best.Search
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Basic

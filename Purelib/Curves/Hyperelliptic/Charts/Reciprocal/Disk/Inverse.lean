@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -12,7 +12,6 @@ import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -22,9 +21,7 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -33,6 +30,7 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -50,7 +48,6 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Inverse
 
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Branches
 
@@ -262,7 +259,7 @@ theorem disk_refine_residual (data : ReciprocalInnerInverse.Data curve collar) (
   Gaussian}
     (inside : Reciprocal.Bounds.InDisk curve.polynomial point) :
     Norm.Basic.normSq ((data.model.refine index).residual.eval point) ≤
-      Geometric.Basic.quarterRadius (1 / 256) index := by
+      quarterRadius (1 / 256) index := by
   let model := diskPointModel data point inside
   have bounded := (model.refine index).residualBound point
     (pointBox_contains point)

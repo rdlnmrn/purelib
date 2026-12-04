@@ -1,11 +1,9 @@
 module
 import Purelib.Data.Nat.Subtraction
 
-import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Rational.Box.UnitSquare.Circuit
-import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 public import Purelib.Polynomial.Winding.Box.Basic
@@ -25,7 +23,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite monodromy for `Z^d - w`
@@ -72,22 +70,7 @@ end Purelib.RootIsolation.Winding.Box.UnitSquare
 end
 
 section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+public section
 
 namespace Purelib.RootIsolation.Winding.Box.UnitSquare
 
@@ -104,22 +87,7 @@ end Purelib.RootIsolation.Winding.Box.UnitSquare
 end
 
 section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+public section
 
 namespace Purelib.RootIsolation.Winding.Box.UnitSquare
 

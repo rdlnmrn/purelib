@@ -5,7 +5,6 @@ import Purelib.Data.List.Flatten
 public import Purelib.LinearAlgebra.Matrix.Basic
 
 section
-section
 public section
 
 /-! Coordinate-unit readings of the retained disjoint finite handle form. -/
@@ -49,8 +48,6 @@ end Purelib.LinearAlgebra.Alternating.Handle.Basic
 
 end
 
-end
-
 section
 public section
 
@@ -87,6 +84,10 @@ The flattened list retains each first coordinate immediately before its matching
 @[expose] def handleIndices (raw : List (PivotIndices n)) : List (Fin n) := raw.flatMap fun indices =>
   [indices.1, indices.2]
 
+/-- Decide whether the coordinate occurs in the original ordered handle list. -/
+def decideHandleIndex (raw : List (PivotIndices n)) (index : Fin n) : Decidable (index ∈ handleIndices raw) :=
+  @Purelib.Data.List.Membership.decideEq (Fin n) (instDecidableEqFin n) index (handleIndices raw)
+
 /-- An unused row coordinate has zero entries in the handle matrix. -/
 theorem handleEntry_unused (raw : List (PivotIndices n)) (row column : Fin n)
     (unused : row ∉ handleIndices raw) : handleEntry raw row column = 0 := by
@@ -101,7 +102,7 @@ theorem handleEntry_unused (raw : List (PivotIndices n)) (row column : Fin n)
         rw [equal]; exact List.mem_cons_of_mem _ List.mem_cons_self)
       have tail : row ∉ handleIndices remaining := fun member =>
         unused (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ member))
-      rw [handleEntry, if_neg (fun both => first both.1), if_neg (fun both => last both.1), ih tail]
+      rw [handleEntry, ite_eq_right (fun both => first both.1), ite_eq_right (fun both => last both.1), ih tail]
       rfl
 end Purelib.LinearAlgebra.Alternating.Handle.Basic
 
@@ -109,14 +110,6 @@ end
 
 section
 public section
-
-/-!
-# Intersection of the computed integral cycle rows
-
-The actual cycle change of basis has the same signed unit-handle form as
-the reduced matrix. These finite integer identities do not assume a
-geometric genus or a preassigned ordering of branch labels.
--/
 
 namespace Purelib.LinearAlgebra.Alternating.Handle.Basic
 

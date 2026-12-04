@@ -27,7 +27,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Proper
 import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
 import Purelib.RootIsolation.Curve.Chart.Analysis
 

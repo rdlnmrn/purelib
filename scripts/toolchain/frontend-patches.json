@@ -12,22 +12,160 @@
       "archive_instance": 1,
       "archive_member_count": 1,
       "initializer": "initialize_Lean_Meta_AbstractNestedProofs",
-      "original_member_sha256": "42834899256b0023b24f9065edb404bd64d3e4a6832c1d015e70b18ce3d4ff55"
+      "original_member_sha256": "6fd4f3358e2489a15b5125e93267fb88cf66bebdc2d2821fd988e6c46714ce05"
     },
     {
       "module": "Lean.Compiler.LCNF.Types",
       "source": "src/lean/Lean/Compiler/LCNF/Types.lean",
-      "original_source_sha256": "66faec7a6974d2ab29b302a06ceed44d5af1c40f009ac700a088eec6c1f8d0ae",
+      "original_source_sha256": "2f6ec0f6e8999bd47edf761ffd3f9978b06c6aa7fb1eed37c941eaa3ec77c8ba",
       "patch": "frontend/Lean/Compiler/LCNF/Types.patch",
-      "patch_sha256": "c11e582e6d680ff2dec629aed76f70e665bcda465be5260e6e67a57dc33f69e1",
-      "candidate_source_sha256": "7ad5a9ff2f326a112dccb902671193c1ec9e8fc3bff2cfb877930907b9e57ab8",
+      "patch_sha256": "973141f5af228a3149ff25a8a69d05b4cb24d5f47139c302a3ce814eceb572b1",
+      "candidate_source_sha256": "b27ee22f438294aafee45fa5f53bcb7c51a3e6848d483a5816e2fe04f242921c",
       "archive_member": "Types.c.o.export",
       "archive_instance": 6,
-      "archive_member_count": 17,
+      "archive_member_count": 18,
       "initializer": "initialize_Lean_Compiler_LCNF_Types",
-      "original_member_sha256": "10b7d0cbad210496a3e5f226e45d90ed975f9c3b5c0db67272fde710e89130a7"
+      "original_member_sha256": "b4703b1e3c040c82a720f48352bfc4ae2881ef2fc2a95f9bc2aedc9ce41b027d"
+    },
+    {
+      "module": "Lean.Expr",
+      "source": "src/lean/Lean/Expr.lean",
+      "patch": "frontend/Lean/Expr.patch",
+      "original_source_sha256": "3b518a0c39625e2feedf008ea540c47f39afc195d19c13619d466971c94cf05f",
+      "candidate_source_sha256": "e7e21b5d04102cdeb0103fc03ff0c45151c2e82a17c50a5579dad6d7836310c9",
+      "patch_sha256": "2f47c617195ed83f7234b7048831e603caa39bef2d1d641d1fa5361b5786ffbc",
+      "archive_member": "Expr.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 1,
+      "initializer": "initialize_Lean_Expr",
+      "original_member_sha256": "5519ccac7dc46f81b7cff4d607652e9c05476cf605317efe3146e605928a2d8d"
+    },
+    {
+      "module": "Lean.AddDecl",
+      "source": "src/lean/Lean/AddDecl.lean",
+      "patch": "frontend/Lean/AddDecl.patch",
+      "original_source_sha256": "61653771dbdaa3571671d1534782bdf83719f224c6b19c6b6faadea9921c1a8e",
+      "candidate_source_sha256": "e4052466833db30612581e702d5c08fe42c79a6341c69418702b00ea64021cb2",
+      "patch_sha256": "ccabf7d17b923da193a5ade3b252d45c0edd02f4ccd1dd8b963c0acf365a6575",
+      "archive_member": "AddDecl.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 1,
+      "initializer": "initialize_Lean_AddDecl",
+      "original_member_sha256": "380f87c8ff75a644b86fca612db75662088497ee8a64dde4fce017cb00a92e6c"
+    },
+    {
+      "module": "Lean.PrettyPrinter.Delaborator.Builtins",
+      "source": "src/lean/Lean/PrettyPrinter/Delaborator/Builtins.lean",
+      "patch": "frontend/Lean/PrettyPrinter/Delaborator/Builtins.patch",
+      "original_source_sha256": "b2e0356eed2079d1fa78aac1fc4f927ff0038440505d0793807eef6bf4ed687c",
+      "candidate_source_sha256": "e890c8a0ff8770bd89812839f9cfbe8f46e0169a7346df790038e890c89fd305",
+      "patch_sha256": "5b846a4935f49d9207e60ccb99d90f6eb6497eecc21f1f6afe78d5812b3fa5e9",
+      "archive_member": "Builtins.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 2,
+      "initializer": "initialize_Lean_PrettyPrinter_Delaborator_Builtins",
+      "original_member_sha256": "c9dd8eb9522754d49a0a8fa03061167c0e9cf38cbde6f160fa5511565978cdde"
+    },
+    {
+      "module": "Lean.Elab.Binders",
+      "source": "src/lean/Lean/Elab/Binders.lean",
+      "patch": "frontend/Lean/Elab/Binders.patch",
+      "original_source_sha256": "ab286e710611d4dd0c56ae4ca0c8f050fb687aa94cd5ae286b9a4448d9e135e0",
+      "candidate_source_sha256": "8b466d0fd2edb68e371eea86a1fefc9cb0d4a2a41fdd74ca41bc12cb50874712",
+      "patch_sha256": "5100d142b85b2b79d2181d051a13164e162a1183b4803b059879f6e9474569cb",
+      "archive_member": "Binders.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 1,
+      "initializer": "initialize_Lean_Elab_Binders",
+      "original_member_sha256": "b8f87655d36a59e7d964aa96967288d8825fcadc24a96a88053d6e4aeb5a9b32"
+    },
+    {
+      "module": "Lean.Elab.App",
+      "source": "src/lean/Lean/Elab/App.lean",
+      "patch": "frontend/Lean/Elab/App.patch",
+      "original_source_sha256": "7178194b115d59aea4f8add55b44af5a44fbbe23b44aad20ab5a55175ea69788",
+      "candidate_source_sha256": "63262bb5fb6e46cf2ff393d9b1c87bffc1c0eafb3a761fdaa95a2aa35ca121e6",
+      "patch_sha256": "05dc180f61bb7fd2c85d02036cd8ae127d467c6049d87237dc2842db24a02fe6",
+      "archive_member": "App.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 3,
+      "initializer": "initialize_Lean_Elab_App",
+      "original_member_sha256": "7bc67cf88dbf25279cea1c0e43573c5e23cef1afc3e9e737d4199646ce6c1d04"
+    },
+    {
+      "module": "Lean.Meta.Tactic.FunInd",
+      "source": "src/lean/Lean/Meta/Tactic/FunInd.lean",
+      "patch": "frontend/Lean/Meta/Tactic/FunInd.patch",
+      "original_source_sha256": "a1d09d07be65c5fd72a84b8e9412df7b9e5ce11d698451c7a459c3e9e0cd180e",
+      "candidate_source_sha256": "a3d2d1ab8ea6f48c5861c5750c6aee71e56ede572f451f8f19eff291c1562777",
+      "patch_sha256": "31f43ff3ff65c30558768a128b0e2a341f08c9b69ad1a92181ce134bb55a0bb3",
+      "archive_member": "FunInd.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 1,
+      "initializer": "initialize_Lean_Meta_Tactic_FunInd",
+      "original_member_sha256": "d857b47e06024ad1f4f533958afb354c4a78a2ca1b4f5d9d72f99ef1be1c96c8"
+    },
+    {
+      "module": "Lean.Elab.StructInst",
+      "source": "src/lean/Lean/Elab/StructInst.lean",
+      "patch": "frontend/Lean/Elab/StructInst.patch",
+      "original_source_sha256": "da1fbbe15f1ba38ce374ef6e0ed279ef17c3a4f9b595192858f521c561ced401",
+      "candidate_source_sha256": "c4666dc933e60c047efd98fbb44f575d07ad5b3c8a726f2509dfa513c22f0a5f",
+      "patch_sha256": "69c03c92b0fd28ba1d2dc2a0862025fe94e50de74029a6bdde677858c08df725",
+      "archive_member": "StructInst.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 1,
+      "initializer": "initialize_Lean_Elab_StructInst",
+      "original_member_sha256": "3ffd285330ff7e4d4685456642be39ab02e9e9ea438030d5bc933c9546c4b0f3"
+    },
+    {
+      "module": "Lean.Elab.Structure",
+      "source": "src/lean/Lean/Elab/Structure.lean",
+      "patch": "frontend/Lean/Elab/Structure.patch",
+      "original_source_sha256": "31355f0703fa886927216865ce891ec9a0cb2412d94552121ba330be04447f6a",
+      "candidate_source_sha256": "3f059c4affe5fb60047372ece6b9f12db232d58b9a7dde37664b0f4735c5b499",
+      "patch_sha256": "267c8a14b58f6532179bc8eb555961945bb692362bd9902f29bdbae8615ec5e6",
+      "archive_member": "Structure.c.o.export",
+      "archive_instance": 3,
+      "archive_member_count": 3,
+      "initializer": "initialize_Lean_Elab_Structure",
+      "original_member_sha256": "307db94d0308e918b42d2ad28635821744c772eb6827119e22834522ef39e088"
+    },
+    {
+      "module": "Lean.Elab.Print",
+      "source": "src/lean/Lean/Elab/Print.lean",
+      "patch": "frontend/Lean/Elab/Print.patch",
+      "original_source_sha256": "fe14f5d5a25f4d5c3448a4eef029500e67d55e53a6e4a53ec3b6644c549fd703",
+      "candidate_source_sha256": "545964a4d85ecd1b325765413503116cb54c9627096e342f77f835b2bc2a902c",
+      "patch_sha256": "8ff2a31714454d5d68700a8ceb70f2498e303ae45ed538c96e6417432cdd3a14",
+      "archive_member": "Print.c.o.export",
+      "archive_instance": 1,
+      "archive_member_count": 1,
+      "initializer": "initialize_Lean_Elab_Print",
+      "original_member_sha256": "24adcefa3233ea3c52c0d0f6cb52a9e8f665ef33844da58a57dfcd6f1eb29148"
     }
   ],
   "driver": "core-toolchain/PrivateLeanCLI.lean.in",
-  "driver_sha256": "062df7edd859021669f8a41b02351a344bb9ef54e08fdec9018ddd18916e7a6b"
+  "driver_sha256": "062df7edd859021669f8a41b02351a344bb9ef54e08fdec9018ddd18916e7a6b",
+  "additional_imports": {
+    "Lean.AddDecl": [
+      "Lean.Util.ForEachExpr",
+      "Lean.ExtraModUses"
+    ],
+    "Lean.Elab.Binders": [
+      "Lean.Compiler.MetaAttr"
+    ],
+    "Lean.Elab.App": [
+      "Lean.ExtraModUses"
+    ],
+    "Lean.Elab.StructInst": [
+      "Lean.ExtraModUses"
+    ],
+    "Lean.Elab.Print": [
+      "Lean.ExtraModUses"
+    ],
+    "Lean.PrettyPrinter.Delaborator.Builtins": [
+      "Lean.ExtraModUses"
+    ]
+  }
 }

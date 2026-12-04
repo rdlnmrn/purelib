@@ -10,7 +10,6 @@ import Purelib.Polynomial.Winding.Box.Residual.Nearby
 public import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -32,7 +31,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 # Excluding a displayed clear point from a winding-one track

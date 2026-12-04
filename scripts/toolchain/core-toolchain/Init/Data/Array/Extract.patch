@@ -9,9 +9,9 @@
 +  have maxLeft : ∀ (a b : Nat), b ≤ a → max a b = a := by
 +    intro a b h
 +    by_cases reverse : a ≤ b
-+    · exact (if_pos reverse).trans (Nat.le_antisymm h reverse)
-+    · exact if_neg reverse
-+  have zeroMax : ∀ (k : Nat), max 0 k = k := fun k => if_pos (Nat.zero_le k)
++    · exact (ite_eq_left reverse).trans (Nat.le_antisymm h reverse)
++    · exact ite_eq_right reverse
++  have zeroMax : ∀ (k : Nat), max 0 k = k := fun k => ite_eq_left (Nat.zero_le k)
 +  have maxZero : ∀ (j : Nat), max j 0 = j := fun j => maxLeft j 0 (Nat.zero_le j)
 +  have succMax : ∀ (j k : Nat), max (j + 1) (k + 1) = max j k + 1 := by
 +    intro j k

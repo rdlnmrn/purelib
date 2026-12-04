@@ -24,7 +24,6 @@ public import Purelib.Topology.Surface.CellularHomology
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -539,11 +538,12 @@ def doubleLiftWithBoundaryOwners
       leftState.box.anchor rightState.box.anchor) :
     (doubleLiftWithBoundaryOwners leftState rightState path).cellCount =
       2 * path.segmentCount + 8 := by
-  simp only [doubleLiftWithBoundaryOwners, ClosedLiftedPath.cellCount,
-    LiftedPath.cellCount_append, ClearPath.liftOnSheet_cellCount,
-    ClearPath.segmentCount_reverse,
-      ownerBoundarySwapLift,
-    LiftedPath.cellCount]
+  change ((ClearPath.liftOnSheet 0 path).append ((ownerBoundarySwapLift rightState 0).append
+    ((ClearPath.liftOnSheet 1 (ClearPath.reverse path)).append (ownerBoundarySwapLift leftState 1)))).cellCount = _
+  rewrite (config := {transparency := .default})
+    [LiftedPath.cellCount_append, LiftedPath.cellCount_append, LiftedPath.cellCount_append,
+      ClearPath.liftOnSheet_cellCount, ClearPath.liftOnSheet_cellCount, ClearPath.segmentCount_reverse,
+      ownerBoundarySwapLift_cellCount]
   omega0
 
 /-- The canonical closed two-bank lift of one finite clear cut path. -/

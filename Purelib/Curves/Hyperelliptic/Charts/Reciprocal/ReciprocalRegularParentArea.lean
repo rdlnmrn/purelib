@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentEndpoints
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentTrace
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.JoinedTraceIncrements
 import Purelib.Integration.Path.PairedBlockComparison
@@ -39,7 +38,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -210,8 +208,12 @@ theorem Evaluation.source_parent_area_bound (evaluated : request.Evaluation)
     have before := BlockBank.joined_source_bound (evaluated.entries.get i) (CommonChartBlockComparison.blockBank
       (evaluated.entries.get i)) small
     rw [(CommonChartBlockComparison.blockBank (evaluated.entries.get i)).source.area_eq] at before
-    exact before.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
-      (Algebra.FiniteSum.Fin.Rational.le_maximum _ i) request.positive.le)
+    have compared := before.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
+      (Algebra.FiniteSum.Fin.Rational.le_maximum
+        (fun row : Fin original.plans.length =>
+          CommonRequestedBoundary.joinedBlockScale (ChartParent original row).common) i)
+      request.positive.le)
+    exact compared
   have totals : ∀ pair ∈ pairs,
       PrimitivePoint.Bounded ((PairedIncrementArea.total pair.1).sub (PairedIncrementArea.total pair.2))
         (16 * request.allowance) := by

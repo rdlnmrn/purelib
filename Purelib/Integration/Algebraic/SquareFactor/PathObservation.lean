@@ -101,8 +101,12 @@ open Purelib.Integration.Algebraic.SquareFactor in
 theorem Source.ofInitial_eq_canonical (safe : data.Safe) (sheet : Fin 2) (start : IntegrationLayers.Layer safe 0)
     (same : start = IntegrationLayers.initial safe sheet) :
     Source.ofInitial safe sheet start same = Source.canonical safe sheet := by
-  cases same
-  rfl
+  have identify (program : Program.Gaussian.Cached.Basic.CachedProgram)
+      (original : program = IntegrationProgram.cached safe sheet) :
+      (⟨safe, program, original⟩ : Source data sheet) = Source.canonical safe sheet := by
+    cases original
+    rfl
+  exact identify _ (IntegrationProgram.cachedFrom_eq_cached safe sheet start same)
 
 variable {sheet : Fin 2}
 

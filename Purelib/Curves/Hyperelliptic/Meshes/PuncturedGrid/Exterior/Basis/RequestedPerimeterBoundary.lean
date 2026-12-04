@@ -45,7 +45,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
@@ -212,7 +211,8 @@ theorem centered_add_endpoints :
     (ParentIndices.occurrenceAt prepared.occurrences
       outer).sideOccurrence.side).decomposition
   cases (ParentIndices.occurrenceAt prepared.occurrences
-    outer).sourceForward <;> simp only [if_pos (Eq.refl true), if_neg (by decide : ¬ false = true), -eq_self, -iff_self]
+    outer).sourceForward <;> simp only [ite_eq_left (Eq.refl true), ite_eq_right (by decide : ¬ false = true),
+      -eq_self, -iff_self]
   · rw [equal]
     ring1
   · exact equal.symm

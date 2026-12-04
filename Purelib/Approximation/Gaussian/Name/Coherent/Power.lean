@@ -15,14 +15,11 @@ import Purelib.Approximation.Gaussian.Process.Multiplication
 public import Purelib.Data.Gaussian.Natural
 import Purelib.Data.Gaussian.Norm.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Mul
 import Purelib.Approximation.Gaussian.Process.Coherence.Addition
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
-import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 import Purelib.Approximation.Gaussian.Request.Basic
 import Purelib.Approximation.Gaussian.Request.Multiplication
 import Purelib.Data.Rat.Fraction

@@ -29,6 +29,13 @@ def transvection (delta gamma :
   Data.Vector.Basic.vectorOfFn fun coordinate =>
     gamma coordinate +
       CellularHomology.intersection gamma delta * delta coordinate
+
+/-- The inverse (minus-sign) transvection along `delta`, corresponding to a negative Dehn twist. -/
+def inverseTransvection (delta gamma :
+  GenusOne.Basic.Homology) : GenusOne.Basic.Homology :=
+  Data.Vector.Basic.vectorOfFn fun coordinate =>
+    gamma coordinate -
+      CellularHomology.intersection gamma delta * delta coordinate
 end Purelib.Topology.Surface.CellularHomology.GenusOne.Transvection
 
 end

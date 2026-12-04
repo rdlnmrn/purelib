@@ -51,6 +51,7 @@ open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
 open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 
 /-- The actual sum/difference coordinate product compares with its displayed smoothing parameter.
@@ -70,9 +71,9 @@ private def conicProduct (abscissa smoothing : Canonical) (ordinate : CoherentNa
   let left := (first.add second).mul (first.sub second)
   let right := (first.mul first).sub (second.mul second)
   have forms : left.form.terms = right.form.terms := by
-    dsimp only [left, right, first, second]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.sub_form, Normalized.atom_form,
-      -eq_self, -iff_self]
+    let a : Sparse Canonical 2 := Sparse.atom 0
+    let b : Sparse Canonical 2 := Sparse.atom 1
+    change ((a.add b).mul (a.sub b)).terms = ((a.mul a).sub (b.mul b)).terms
     decide +kernel
   have factorized := left.compare right forms
   have firstSquare : NamedEquivalent
@@ -113,14 +114,16 @@ private def recoverPair (first second : CoherentNamed) :
   let sum := half.mul (plus.add minus)
   let difference := half.mul (plus.sub minus)
   have sumForms : sum.form.terms = a.form.terms := by
-    dsimp only [sum, plus, minus, half, a, b]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.sub_form,
-      Normalized.constant_form, Normalized.atom_form, -eq_self, -iff_self]
+    let x : Sparse Canonical 2 := Sparse.atom 0
+    let y : Sparse Canonical 2 := Sparse.atom 1
+    let scale : Sparse Canonical 2 := Sparse.constant (1 / 2)
+    change (scale.mul ((x.add y).add (x.sub y))).terms = x.terms
     decide +kernel
   have differenceForms : difference.form.terms = b.form.terms := by
-    dsimp only [difference, plus, minus, half, a, b]
-    simp only [Normalized.mul_form, Normalized.add_form, Normalized.sub_form,
-      Normalized.constant_form, Normalized.atom_form, -eq_self, -iff_self]
+    let x : Sparse Canonical 2 := Sparse.atom 0
+    let y : Sparse Canonical 2 := Sparse.atom 1
+    let scale : Sparse Canonical 2 := Sparse.constant (1 / 2)
+    change (scale.mul ((x.add y).sub (x.sub y))).terms = y.terms
     decide +kernel
   exact ⟨sum.compare a sumForms, difference.compare b differenceForms⟩
 
@@ -343,6 +346,11 @@ def readOrdinate_agrees (channels : CoordinateChannels site parameter point sour
 
 end CoordinateChannels
 
+section
+
+-- Keep the original scalar operations folded only during record and equality-helper formation.
+attribute [local irreducible] Data.Rat.Fraction.add Data.Rat.Fraction.mul Data.Rat.Fraction.sub
+
 set_option genInjectivity false in
 /-- Cached nodal coordinate programs retaining the complete original cubic and cofactor owners.
 
@@ -391,6 +399,8 @@ structure Coordinates (site : Fin 2) (parameter point : Canonical)
   product : NamedEquivalent (plus.mul minus).name (Named.exact (smoothing site parameter))
 
 constructive_injectivity Coordinates
+
+end
 
 namespace Coordinates
 

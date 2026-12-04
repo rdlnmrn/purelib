@@ -3,13 +3,10 @@ public import Purelib.Approximation.Gaussian.Process.Sampling
 public import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.Integration.Program.Gaussian.Approximation
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 

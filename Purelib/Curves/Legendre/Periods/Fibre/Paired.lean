@@ -3,10 +3,7 @@ public import Purelib.Curves.Legendre.Periods.Fibre
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PrefixValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations
 import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Map
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 namespace Purelib.Curves.Legendre.Periods.Fibre
@@ -178,7 +175,7 @@ theorem waist_value (labels : BranchLabels frame base.bank.toBranchCellBank)
   have prefixValue := PrefixValues.Prepared.bWord_prefix_value paired prepared value 0
   have empty : sumFin (fun earlier : Fin 1 => if earlier.val < 0 then
       wordValue value (prepared.aWord earlier) else 0) = 0 :=
-    (Purelib.Algebra.FiniteSum.Fin.sumFin_congr (fun earlier => if_neg (Nat.not_lt_zero earlier.val))).trans
+    (Purelib.Algebra.FiniteSum.Fin.sumFin_congr (fun earlier => ite_eq_right (Nat.not_lt_zero earlier.val))).trans
       Purelib.Algebra.FiniteSum.Fin.sumFin_zero
   have b : wordValue value (prepared.bWord 0) = wordValue value (paired.row 0).row.b.closed.indexed :=
     prefixValue.trans ((congrArg (wordValue value (paired.row 0).row.b.closed.indexed + ·) empty).trans

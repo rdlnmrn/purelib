@@ -27,7 +27,6 @@ import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshEndpoints
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PerimeterCornerReadback
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -40,7 +39,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
@@ -224,15 +222,15 @@ private theorem signed_endpoint (occurrence :
       [SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence.sourceForward,
       SideOccurrenceReadings.BranchCellBank.LiftedMesh.SideOccurrence.oriented,
       side, backward,
-      if_pos (by decide : GridSide.top = .top ∨
+      ite_eq_left (by decide : GridSide.top = .top ∨
         GridSide.top = .left),
-      if_pos (by decide : GridSide.left = .top ∨
+      ite_eq_left (by decide : GridSide.left = .top ∨
         GridSide.left = .left),
-      if_neg (by decide : ¬ (GridSide.bottom = .top ∨
+      ite_eq_right (by decide : ¬ (GridSide.bottom = .top ∨
         GridSide.bottom = .left)),
-      if_neg (by decide : ¬ (GridSide.right = .top ∨
+      ite_eq_right (by decide : ¬ (GridSide.right = .top ∨
         GridSide.right = .left)),
-      if_pos (Eq.refl true), if_neg (by decide : ¬ false = true), -eq_self, -iff_self] <;>
+      ite_eq_left (Eq.refl true), ite_eq_right (by decide : ¬ false = true), -eq_self, -iff_self] <;>
       first | rfl | ring1
 
 namespace Readings

@@ -3,20 +3,20 @@ public import Purelib.Approximation.Gaussian.Name.Sampling
 public import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Domain
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 
 open Purelib
@@ -27,7 +27,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local
 
 open Purelib.Approximation.Gaussian.Name.Sampling
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -80,7 +79,7 @@ theorem inputSample_later_close {input :
     {oldIndex newIndex : Nat} (indexOrder : oldIndex ≤ newIndex) :
     (inputSample input newIndex -
       inputSample input oldIndex) ^ 2 ≤
-      Geometric.Basic.quarterRadius 4 oldIndex := by
+      quarterRadius 4 oldIndex := by
   have movement := Gaussian.Process.Sampling.witnessAt_later_close
     input.process input.state indexOrder
   have newImaginary := (inputWitness_chart chart

@@ -5,7 +5,6 @@ public import Purelib.Data.Rat.Fraction.Field
 meta import Purelib.Elab.Deriving.Repr
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Order.Basic
 
 open Purelib.Data.Rat.Fraction.Order
 

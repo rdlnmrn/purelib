@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Endpoint
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Observation
 import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -170,6 +169,10 @@ def request (original : Vertex parameter point) (target : Rational) (positive : 
 
 end Vertex
 
+section
+
+attribute [local irreducible] Paths.polynomial
+
 set_option genInjectivity false in
 /-- A common original root owner inside two continued point owners at the same original coordinate.
 
@@ -189,6 +192,8 @@ structure RootBranch {parameter point : Canonical} {firstCount secondCount : Nat
   secondStrict : common.track.initial.box.StrictInterior second.owner.track.initial.box
 
 constructive_injectivity RootBranch
+
+end
 
 namespace RootBranch
 

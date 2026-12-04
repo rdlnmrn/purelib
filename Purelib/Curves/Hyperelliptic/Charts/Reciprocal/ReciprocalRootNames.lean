@@ -32,7 +32,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Boundary
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
@@ -242,7 +241,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 
 The radicand readback comes from the original source-factor equation. The
 inverse pair uses that retained value, without reevaluating the chart table
-or selecting a different root occurrence.
+or selecting a different root occurrence. The exact inverse comparison is
+computed once when a client first consumes it.
 -/
 def build (source : CertifiedSquareRoot.Certificate parameter) (factor : Gaussian) (nonzero : factor ≠ 0)
     (radicand : HyperellipticReciprocal.GaussianPolynomial) (point : Gaussian)
@@ -276,8 +276,22 @@ def build (source : CertifiedSquareRoot.Certificate parameter) (factor : Gaussia
   let algebraic := Expression.retainValue expression point prepared.denominator defined
     (PowerIdentity.ofSquare square) value valueEq
   let inverse := CoherentNamed.div (exact 1) prepared.denominator prepared.apart
+  let comparison : Thunk ((retained : Expression.Denotation expression point prepared.denominator) ×
+      NamedEquivalent inverse.name retained.channel.name) :=
+    ⟨fun _ => ⟨algebraic, algebraic.inverseRoot_reciprocal prepared.apart⟩⟩
+  have retained : comparison.get.1 = algebraic := rfl
   exact ⟨target, rfl, identity, prepared, square, algebraic, inverse, rfl,
-    algebraic.inverseRoot_reciprocal prepared.apart⟩
+    ⟨fun first last target positive =>
+      (show NamedEquivalent inverse.name algebraic.channel.name from retained ▸ comparison.get.2).compare
+        first last target positive⟩⟩
+
+/-- The inverse comparison of a scaled root pays the original algebraic reciprocal request. -/
+theorem build_inverse_equivalent (source : CertifiedSquareRoot.Certificate parameter)
+    (factor : Gaussian) (nonzero : factor ≠ 0)
+    (radicand : HyperellipticReciprocal.GaussianPolynomial) (point : Gaussian)
+    (identity : factor * factor * parameter = radicand.eval point) :
+    let root := build source factor nonzero radicand point identity
+    root.inverse_equivalent = root.algebraic.inverseRoot_reciprocal root.prepared.apart := (rfl)
 
 /-- Read the original cached prepared root and its square equation at the actual chart radicand. -/
 def certificate (root : ScaledRoot source factor radicand point) :
@@ -664,33 +678,45 @@ theorem factor_nonzero {parameter factor point : Gaussian}
       rewrite [zero, Data.Gaussian.Basic.zero_mul, Data.Gaussian.Basic.zero_mul]
       rfl
 
+/-- Reciprocal-to-affine polynomial scaling identity at a nonzero reciprocal coordinate. -/
+theorem affine_identity {genus : Nat} (curve : HyperellipticCurve genus) {point : Gaussian} (nonzero : point ≠ 0) :
+    (point⁻¹) ^ (genus + 1) * (point⁻¹) ^ (genus + 1) *
+      (HyperellipticReciprocal.polynomial curve).eval point = curve.polynomial.eval point⁻¹ := by
+  rewrite [HyperellipticReciprocal.polynomial_identity curve point nonzero,
+    ← pow_add, show genus + 1 + (genus + 1) = 2 * genus + 2 by omega0]
+  calc
+    _ = ((point⁻¹) ^ (2 * genus + 2) * point ^ (2 * genus + 2)) *
+        curve.polynomial.eval point⁻¹ := by ring1
+    _ = (point⁻¹ * point) ^ (2 * genus + 2) * curve.polynomial.eval point⁻¹ := by
+      rewrite [Algebra.Semiring.Normalization.product_pow]
+      rfl
+    _ = _ := by
+      rewrite [Data.Gaussian.Basic.Canonical.inv_mul_cancel point nonzero, one_pow, Data.Gaussian.Basic.one_mul]
+      rfl
+
 /-- Scale the supplied original reciprocal root into its guarded affine chart presentation.
 
 The same reciprocal polynomial identity certifies the target at `1/w`.
 Both numerical clients consume this one original scaled-root construction;
 its input certificate and nonzero coordinate remain exact retained indices.
 -/
-def affine {genus : Nat} {curve : HyperellipticCurve genus} {point : Gaussian}
+@[expose] def affine {genus : Nat} {curve : HyperellipticCurve genus} {point : Gaussian}
     (source : CertifiedSquareRoot.Certificate ((HyperellipticReciprocal.polynomial curve).eval point))
     (nonzero : point ≠ 0) :
-    ScaledRoot source ((point⁻¹) ^ (genus + 1)) curve.polynomial point⁻¹ := by
-  have inverseNonzero := Algebra.Field.ExplicitField.inv_ne_zero nonzero
-  have factorNonzero := Algebra.Field.ExplicitField.pow_ne_zero_of_ne_zero inverseNonzero (genus + 1)
-  have identity : (point⁻¹) ^ (genus + 1) * (point⁻¹) ^ (genus + 1) *
-      (HyperellipticReciprocal.polynomial curve).eval point = curve.polynomial.eval point⁻¹ := by
-    rewrite [HyperellipticReciprocal.polynomial_identity curve point nonzero,
-      ← pow_add, show genus + 1 + (genus + 1) = 2 * genus + 2 by omega0]
-    calc
-      _ = ((point⁻¹) ^ (2 * genus + 2) * point ^ (2 * genus + 2)) *
-          curve.polynomial.eval point⁻¹ := by ring1
-      _ = (point⁻¹ * point) ^ (2 * genus + 2) * curve.polynomial.eval point⁻¹ := by
-        rewrite [Algebra.Semiring.Normalization.product_pow]
-        rfl
-      _ = _ := by
-        rewrite [Data.Gaussian.Basic.Canonical.inv_mul_cancel point nonzero, one_pow, Data.Gaussian.Basic.one_mul]
-        rfl
-  exact ReciprocalRootNames.ScaledRoot.build source ((point⁻¹) ^ (genus + 1)) factorNonzero
-    curve.polynomial point⁻¹ identity
+    ScaledRoot source ((point⁻¹) ^ (genus + 1)) curve.polynomial point⁻¹ :=
+  let inverseNonzero := Algebra.Field.ExplicitField.inv_ne_zero nonzero
+  let factorNonzero := Algebra.Field.ExplicitField.pow_ne_zero_of_ne_zero inverseNonzero (genus + 1)
+  ReciprocalRootNames.ScaledRoot.build source ((point⁻¹) ^ (genus + 1)) factorNonzero
+    curve.polynomial point⁻¹ (affine_identity curve nonzero)
+
+/-- The affine root retains the original prepared scale of its supplied reciprocal certificate. -/
+theorem affine_prepared {genus : Nat} {curve : HyperellipticCurve genus} {point : Gaussian}
+    (source : CertifiedSquareRoot.Certificate ((HyperellipticReciprocal.polynomial curve).eval point))
+    (nonzero : point ≠ 0) :
+    (affine source nonzero).prepared =
+      prepareScaled ((point⁻¹) ^ (genus + 1))
+        (Algebra.Field.ExplicitField.pow_ne_zero_of_ne_zero
+          (Algebra.Field.ExplicitField.inv_ne_zero nonzero) _) source.value source.apart := (rfl)
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.ScaledRoot
 

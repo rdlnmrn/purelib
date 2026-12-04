@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Integration.Energy.Polygon
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 public import Purelib.Integration.Path.BoundaryRibbon

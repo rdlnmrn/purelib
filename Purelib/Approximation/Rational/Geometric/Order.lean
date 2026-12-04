@@ -1,16 +1,14 @@
 module
 
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Rational.Geometric.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
-open Purelib.Approximation.Rational
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat
 
@@ -21,7 +19,7 @@ At a nonnegative scale, advancing one finite quarter-power stage cannot increase
 the original displayed radius.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Approximation.Rational.Geometric.Order
 
@@ -29,10 +27,10 @@ namespace Purelib.Approximation.Rational.Geometric.Order
 theorem quarterRadius_succ_le (scale :
   Fraction.Rational)
     (scaleNonnegative : 0 ≤ scale) (index : Nat) :
-    Geometric.Basic.quarterRadius scale (index + 1) ≤
-      Geometric.Basic.quarterRadius scale index := by
-  rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow, pow_succ]
+    quarterRadius scale (index + 1) ≤
+      quarterRadius scale index := by
+  rw [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow, pow_succ]
   calc
     scale * ((1 / 4 : Fraction.Rational) ^ index * (1 / 4)) =
         (scale * (1 / 4 : Fraction.Rational) ^ index) * (1 / 4) := by ring1

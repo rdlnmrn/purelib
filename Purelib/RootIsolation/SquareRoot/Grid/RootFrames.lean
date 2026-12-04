@@ -12,8 +12,6 @@ public import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -113,7 +111,7 @@ public theorem lookup_append (base : Gaussian.Basic.Canonical) (entries added : 
   | cons head tail retained =>
       intro original combined
       by_cases same : base = head.point
-      · simp only [List.cons_append, lookup, dif_pos same, -eq_self, -iff_self]
+      · simp only [List.cons_append, lookup, dite_eq_left same, -eq_self, -iff_self]
         rfl
       · have inTail : base ∈ tail.map point := by
           rcases Membership.mem_cons.mp original with equal | remaining
@@ -123,7 +121,7 @@ public theorem lookup_append (base : Gaussian.Basic.Canonical) (entries added : 
           rcases Membership.mem_cons.mp combined with equal | remaining
           · exact (same equal).elim
           · exact remaining
-        simp only [List.cons_append, lookup, dif_neg same, -eq_self, -iff_self]
+        simp only [List.cons_append, lookup, dite_eq_right same, -eq_self, -iff_self]
         exact retained inTail inCombined
 
 /-- The first appended occurrence wins when the complete earlier key prefix rejects this point.
@@ -141,7 +139,7 @@ public theorem lookup_appended_first (base : Gaussian.Basic.Canonical)
   induction before with
   | nil =>
       intro _ member
-      simp only [-eq_self, -iff_self, List.nil_append, lookup, dif_pos rfl, frameAt]
+      simp only [-eq_self, -iff_self, List.nil_append, lookup, dite_eq_left rfl, frameAt]
       rfl
   | cons head tail retained =>
       intro absent member
@@ -155,7 +153,7 @@ public theorem lookup_appended_first (base : Gaussian.Basic.Canonical)
         rcases Membership.mem_cons.mp member with same | found
         · exact (different same).elim
         · exact found
-      simp only [List.cons_append, lookup, dif_neg different]
+      simp only [List.cons_append, lookup, dite_eq_right different]
       exact retained remaining memberTail
 
 end RootFrames.RootFrameEntry
@@ -263,7 +261,7 @@ public def extend {small : Box} (frames : RootFrames grid) (fine : Geometry.Grid
     refine ⟨vertical, verticalMember, Flatten.mem_flatMap.mpr ⟨horizontal, horizontalMember, ?_⟩⟩
     change entry ∈ (if Components.Basic.point vertical.coordinate horizontal.coordinate ∈ keys
       then [] else [RootFrameEntry.ofLines vertical horizontal])
-    rewrite [if_neg absent]
+    rewrite [ite_eq_right absent]
     exact Membership.mem_cons.mpr (Or.inl rfl)
 
 /-- Taking the complete original entry count after extension returns those SAME retained frame entries.
@@ -360,51 +358,42 @@ public theorem restrict_frameAt {small : Box} (frames : RootFrames grid)
     (point : Gaussian.Basic.Canonical) (member : FromStates.ContainsVertex smallGrid point) :
     (frames.restrict smallGrid onGrid).frameAt point member = frames.frameAt point (onGrid point member) := by rfl
 
+end
+
+set_option genInjectivity false in
 /-- The local four-side grid and its SAME old root-frame entries are retained with complete original factory laws. -/
-public abbrev CellRestriction (frames : RootFrames grid) (cell : Geometry.Grid.ClearGrid.Cell polynomial ambient)
-    (listed : cell ∈ grid.cells) :=
-  Σ smallGrid : {value : Geometry.Grid.ClearGrid polynomial cell.box // value = cell.grid},
-  Σ _selected : {value : {entry : Geometry.Grid.ClearGrid.Cell polynomial cell.box //
-      entry ∈ smallGrid.val.cells ∧ entry.box = cell.box} // value = cell.cachedCell smallGrid.val smallGrid.property},
-  {value : RootFrames smallGrid.val // value = frames.restrict smallGrid.val
-    (fun _ member => cell.grid_vertex_of_eq listed smallGrid.property member)}
+public structure CellRestriction {baseGrid : Geometry.Grid.ClearGrid polynomial ambient}
+    (original : RootFrames baseGrid) (sourceCell : Geometry.Grid.ClearGrid.Cell polynomial ambient)
+    (listed : sourceCell ∈ baseGrid.cells) where
+  /-- The actual once-built cell grid with the SAME four restricted line payloads. -/
+  grid : Geometry.Grid.ClearGrid polynomial sourceCell.box
+  /-- The retained local grid is its complete original cell-restriction factory. -/
+  grid_eq : grid = sourceCell.grid
+  /-- The sole actual local cell, retaining its exact cached-grid membership and original box identity. -/
+  cell : {value : Geometry.Grid.ClearGrid.Cell polynomial sourceCell.box //
+    value ∈ grid.cells ∧ value.box = sourceCell.box}
+  /-- The actual local cell is the whole cached selection from the SAME retained grid. -/
+  cell_eq : cell = sourceCell.cachedCell grid grid_eq
+  /-- The complete retained frame list on the actual cached local grid. -/
+  frames : RootFrames grid
+  /-- The retained local frame owner is its complete original list-restriction factory on that SAME cached grid. -/
+  frames_eq : frames = original.restrict grid
+    (fun _ member => sourceCell.grid_vertex_of_eq listed grid_eq member)
 
 /-- Restrict the four line certificates and retain the SAME original frame entries at their corners. -/
-public def restrictCell (frames : RootFrames grid) (cell : Geometry.Grid.ClearGrid.Cell polynomial ambient)
+public def restrictCell {grid : Geometry.Grid.ClearGrid polynomial ambient}
+    (frames : RootFrames grid) (cell : Geometry.Grid.ClearGrid.Cell polynomial ambient)
     (listed : cell ∈ grid.cells) : frames.CellRestriction cell listed :=
   let smallGrid := cell.grid
   let selected := cell.cachedCell smallGrid rfl
   let restricted := frames.restrict smallGrid (fun _ member => cell.grid_vertex listed member)
-  ⟨⟨smallGrid, rfl⟩, ⟨selected, rfl⟩, ⟨restricted, rfl⟩⟩
-
-end
+  ⟨smallGrid, rfl, selected, rfl, restricted, rfl⟩
 
 namespace CellRestriction
 
 variable {baseGrid : Geometry.Grid.ClearGrid polynomial ambient}
 variable {original : RootFrames baseGrid} {sourceCell : Geometry.Grid.ClearGrid.Cell polynomial ambient}
 variable {listed : sourceCell ∈ baseGrid.cells} (restricted : original.CellRestriction sourceCell listed)
-
-/-- Read the actual once-built cell grid with the SAME four restricted line payloads. -/
-public def grid : Geometry.Grid.ClearGrid polynomial sourceCell.box := restricted.1.val
-
-/-- Read the complete retained frame list on the actual cached local grid. -/
-public def frames : RootFrames restricted.grid := restricted.2.2.val
-
-/-- Read the sole actual local cell, retaining its exact cached-grid membership and original box identity. -/
-public def cell : {value : Geometry.Grid.ClearGrid.Cell polynomial sourceCell.box //
-    value ∈ restricted.grid.cells ∧ value.box = sourceCell.box} := restricted.2.1.val
-
-/-- The retained local grid is its complete original cell-restriction factory. -/
-public theorem grid_eq : restricted.grid = sourceCell.grid := restricted.1.property
-
-/-- The retained local frame owner is its complete original list-restriction factory on that SAME cached grid. -/
-public theorem frames_eq : restricted.frames = original.restrict restricted.grid
-    (fun _ member => sourceCell.grid_vertex_of_eq listed restricted.grid_eq member) := restricted.2.2.property
-
-/-- The actual local cell is the whole cached selection from the SAME retained grid. -/
-public theorem cell_eq : restricted.cell = sourceCell.cachedCell restricted.grid restricted.grid_eq :=
-  restricted.2.1.property
 
 /-- The restricted result keeps every original cached frame entry without root preparation. -/
 public theorem entries_eq : restricted.frames.entries = original.entries :=

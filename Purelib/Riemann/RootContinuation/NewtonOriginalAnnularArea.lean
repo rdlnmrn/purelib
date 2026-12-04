@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Meshes.GridLiftedFaceSelection
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -81,7 +80,8 @@ theorem between_area (outer : OriginalAnnularFaces grid index) {inner :
     lifted.edges.edgeValues_walk lifted.vertices primitive
       (fun point member => (Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy.BranchCellBank.referenceAt
         grid.shrunk.prepared.toBranchCellBank point member).toLoop) walk
-  rw [(betweenLifted outer lifted).triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
+  rw (config := {transparency := .default})
+    [(betweenLifted outer lifted).triangleEdges_area primitive, LiftedFaces.actualBoundaries_area]
   have readback := Geometry.Grid.CellBoundary.sumValues_congr
     (fun face : RegularFace grid.shrunk.prepared.toBranchCellBank => lifted.edges.twoSheetArea lifted.vertices primitive
       face.boundary)

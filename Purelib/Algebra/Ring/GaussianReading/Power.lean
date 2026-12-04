@@ -2,7 +2,6 @@ module
 
 public import Purelib.Algebra.Ring.GaussianReading
 public import Purelib.Data.Vector.Scan
-import Purelib.Data.Gaussian.Power
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.NatCast

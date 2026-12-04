@@ -1,6 +1,5 @@
 module
 import Purelib.Algebra.Semiring.Normalization
-import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction
@@ -12,7 +11,6 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field

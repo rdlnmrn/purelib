@@ -23,11 +23,9 @@ import Purelib.Polynomial.Winding.Box.Rouche
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Algebra.Group.Negation
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Gaussian

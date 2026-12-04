@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Geometry.ClearPath
 
 public import Purelib.Riemann.Readings.BoundedPreparedSource
-import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Cache
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 public import Purelib.Riemann.Paths.PreparedClearPathModels
 
@@ -66,7 +65,14 @@ inductive StepFailure {polynomial : GaussianPolynomial} {ambient : Box}
         (advanceCached segment within current owner request accepted.cached accepted.small) remaining) :
       StepFailure segment within current owner (request :: remaining)
 
+section
+
+-- Keep rational addition folded while reconstructing the indexed constructor certificates.
+attribute [local irreducible] Purelib.Data.Rat.Fraction.add
+
 constructive_injectivity StepFailure
+
+end
 
 open Purelib.Polynomial in
 set_option genInjectivity false in
@@ -108,9 +114,9 @@ theorem prepend_success {polynomial : GaussianPolynomial} {ambient : Box}
       cases cached with
       | mk preparedOwner preparedOwnerEq =>
           cases preparedOwnerEq
-          rw [Subdivision.trySteps, dif_pos ordered]
+          rw [Subdivision.trySteps, dite_eq_left ordered]
           simp only [CachedSource.canonical]
-          rw [dif_pos small, tail.success]
+          rw (config := {transparency := .default}) [dite_eq_left small, tail.success]
 
 /-- Scan the displayed requests with bounded source preparation.
 
@@ -150,9 +156,9 @@ theorem StepFailure.steps_error {polynomial : GaussianPolynomial} {ambient : Box
     steps segment within current owner requests = .error failure := by
   induction failure with
   | unordered current owner request remaining violated =>
-      rw [steps, dif_neg violated]
+      rw [steps, dite_eq_right violated]
   | unresolved current owner request remaining ordered report =>
-      rw [steps, dif_pos ordered]
+      rw [steps, dite_eq_left ordered]
       split
       · rename_i other found
         have equal : other = report := Except.error.inj (found.symm.trans report.check_error)
@@ -162,7 +168,7 @@ theorem StepFailure.steps_error {polynomial : GaussianPolynomial} {ambient : Box
         have impossible := found.symm.trans report.check_error
         cases impossible
   | next current owner request remaining ordered accepted found tail ih =>
-      rw [steps, dif_pos ordered]
+      rw [steps, dite_eq_left ordered]
       split
       · rename_i other observed
         have impossible := observed.symm.trans found
@@ -258,6 +264,7 @@ theorem prepend_path_success {polynomial : GaussianPolynomial} {ambient : Box}
   have headSuccess : Subdivision.tryDyadic head within.head zeroEndpoint oneEndpoint
       (ownerAtStart head owner) depth diameter positive = some accepted.subdivision := accepted.success
   rw [PreparedPath.tryDyadic]
+  dsimp only
   split
   · rename_i found
     have impossible := found.symm.trans headSuccess

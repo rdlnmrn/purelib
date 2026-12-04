@@ -4,10 +4,6 @@ import Purelib.Data.Int.Arithmetic
 
 import Purelib.Tactic.Ring
 
-import Lean.Elab.Tactic.Omega
-meta import Lean.Elab.Tactic.Omega.Frontend
-meta import Lean.Elab.Tactic.Omega.OmegaM
-
 section
 
 /-!

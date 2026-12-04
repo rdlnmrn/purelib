@@ -23,9 +23,7 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularEstimates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedSigns
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentComparison
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentCells

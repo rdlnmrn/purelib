@@ -5,7 +5,6 @@ public import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning
 public import Purelib.RootIsolation.Progressive.Chamber.Path.Transport
 public import Purelib.RootIsolation.Owner.Local.Track
 public import Purelib.RootIsolation.Owner.Local.Preparation
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Geometry.Rational.Box.Refinement
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -448,7 +447,7 @@ theorem reverse_endpoint {start finish : ChamberFrame} {path : ChamberPath start
         congrArg (Root.transport (appendIndex.symm.trans fullIndex)) endpointReading
       _ = source := by
         change Root.transport (appendIndex.symm.trans fullIndex) (Root.transport same.symm source) = source
-        rewrite [Root.transport_trans]
+        rewrite (config := {transparency := .default}) [Root.transport_trans]
         rfl
 
 set_option genInjectivity false in

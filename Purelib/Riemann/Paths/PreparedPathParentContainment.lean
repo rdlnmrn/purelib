@@ -9,8 +9,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
 
-import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover

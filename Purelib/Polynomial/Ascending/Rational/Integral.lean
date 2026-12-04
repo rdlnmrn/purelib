@@ -7,8 +7,9 @@ import Purelib.Polynomial.Ascending.Rational.Basic
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 public import Purelib.Polynomial.Ascending.Rational.Secant
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Natural
+import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Ascending.Rational.Basic (CoefficientPolynomial)
@@ -123,6 +124,145 @@ theorem integralKernel_diagonal (polynomial :
   rw [integralKernel,
     Secant.polynomialKernel_diagonal]
   rw [Antiderivative.derivative_antiderivative]
+open Purelib.Polynomial.Ascending.Rational
+
+/-- Coefficientwise agreement of the actual original integrands preserves their exact endpoint integrals. -/
+theorem definiteIntegral_coefficientwise {left right : CoefficientPolynomial}
+    (same : Coefficientwise.CoefficientwiseEqual left right) (start finish : Gaussian.Basic.Canonical) :
+    definiteIntegral left start finish = definiteIntegral right start finish :=
+  congrArg₂ (fun first last : Gaussian.Basic.Canonical => first - last)
+    (GaussianEvaluation.eval_eq_of_coefficientwise (Antiderivative.coefficientwise_antiderivative 0 same) finish)
+    (GaussianEvaluation.eval_eq_of_coefficientwise (Antiderivative.coefficientwise_antiderivative 0 same) start)
+
+/-- Evaluation of the integrated original derivative recovers its primitive up to that primitive's original constant. -/
+private theorem eval_antiderivative_derivative (polynomial : CoefficientPolynomial)
+    (point : Gaussian.Basic.Canonical) :
+    GaussianEvaluation.eval (Antiderivative.antiderivative 0 (Derivative.derivative polynomial)) point =
+      GaussianEvaluation.eval polynomial point - GaussianEvaluation.eval polynomial 0 := by
+  cases polynomial with
+  | mk coefficients =>
+      cases coefficients with
+      | nil =>
+          change Gaussian.Scale.scale 0 1 + point * 0 = (0 : Gaussian.Basic.Canonical) - 0
+          apply Gaussian.Basic.ext <;>
+            simp only [Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
+              Gaussian.Basic.mul_re, Gaussian.Basic.mul_im, Gaussian.Scale.scale_re, Gaussian.Scale.scale_im,
+              Gaussian.Basic.zero_re, Gaussian.Basic.zero_im, Gaussian.Basic.one_re, Gaussian.Basic.one_im] <;> ring1
+      | cons constant remaining =>
+          change GaussianEvaluation.evalCoefficients point
+              (0 :: Antiderivative.integrateCoefficients 1 (Derivative.derivativeFrom 1 remaining)) =
+            GaussianEvaluation.evalCoefficients point (constant :: remaining) -
+              GaussianEvaluation.evalCoefficients 0 (constant :: remaining)
+          rewrite [Antiderivative.integrateCoefficients_derivativeFrom 1 (by decide) remaining]
+          change Gaussian.Scale.scale 0 1 + point * GaussianEvaluation.evalCoefficients point remaining =
+            (Gaussian.Scale.scale constant 1 + point * GaussianEvaluation.evalCoefficients point remaining) -
+              (Gaussian.Scale.scale constant 1 + 0 * GaussianEvaluation.evalCoefficients 0 remaining)
+          apply Gaussian.Basic.ext <;>
+            simp only [Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
+              Gaussian.Basic.mul_re, Gaussian.Basic.mul_im, Gaussian.Scale.scale_re, Gaussian.Scale.scale_im,
+              Gaussian.Basic.zero_re, Gaussian.Basic.zero_im, Gaussian.Basic.one_re, Gaussian.Basic.one_im] <;> ring1
+
+/-- The exact derivative integral reads the same original primitive's terminal minus initial value. -/
+theorem definiteIntegral_derivative (primitive : CoefficientPolynomial) (start finish : Gaussian.Basic.Canonical) :
+    definiteIntegral (Derivative.derivative primitive) start finish =
+      GaussianEvaluation.eval primitive finish - GaussianEvaluation.eval primitive start := by
+  dsimp only [definiteIntegral]
+  rewrite [eval_antiderivative_derivative primitive finish, eval_antiderivative_derivative primitive start]
+  apply Gaussian.Basic.ext <;>
+    simp only [Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;> ring1
+
+/-- A supplied polynomial primitive with checked coefficient derivative gives the actual original endpoint integral. -/
+theorem definiteIntegral_of_primitive (integrand primitive : CoefficientPolynomial)
+    (derivative_eq : Coefficientwise.CoefficientwiseEqual (Derivative.derivative primitive) integrand)
+    (start finish : Gaussian.Basic.Canonical) : definiteIntegral integrand start finish =
+      GaussianEvaluation.eval primitive finish - GaussianEvaluation.eval primitive start :=
+  (definiteIntegral_coefficientwise derivative_eq start finish).symm.trans
+    (definiteIntegral_derivative primitive start finish)
+
+/-- Exact finite integration by parts uses the original product primitive and its actual endpoint readings. -/
+theorem definiteIntegral_parts (left right : CoefficientPolynomial) (start finish : Gaussian.Basic.Canonical) :
+    definiteIntegral (Basic.mul left (Derivative.derivative right)) start finish =
+      GaussianEvaluation.eval left finish * GaussianEvaluation.eval right finish -
+        GaussianEvaluation.eval left start * GaussianEvaluation.eval right start -
+          definiteIntegral (Basic.mul (Derivative.derivative left) right) start finish := by
+  have productFTC := definiteIntegral_derivative (Basic.mul left right) start finish
+  have productRule := definiteIntegral_coefficientwise (Derivative.derivative_mul left right) start finish
+  rewrite [definiteIntegral_add] at productRule
+  rewrite [GaussianEvaluation.eval_mul, GaussianEvaluation.eval_mul] at productFTC
+  have combined := productRule.symm.trans productFTC
+  apply Gaussian.Basic.ext
+  · have scalar := congrArg Gaussian.Basic.Canonical.re combined
+    simp only [Gaussian.Basic.add_re, Gaussian.Basic.sub_re] at scalar ⊢
+    calc
+      _ = (_ + _) - _ := by ring1
+      _ = _ := congrArg (· - _) scalar
+  · have scalar := congrArg Gaussian.Basic.Canonical.im combined
+    simp only [Gaussian.Basic.add_im, Gaussian.Basic.sub_im] at scalar ⊢
+    calc
+      _ = (_ + _) - _ := by ring1
+      _ = _ := congrArg (· - _) scalar
+
+/-- The exact rational interval moment of a unit monomial at its original ordered endpoints. -/
+def moment (degree : Nat) (start finish : Fraction.Rational) : Fraction.Rational :=
+  (finish ^ (degree + 1) - start ^ (degree + 1)) / ((degree + 1 : Nat) : Fraction.Rational)
+
+/-- A retained monomial has its exact rational interval moment by the original finite coefficient FTC. -/
+theorem definiteIntegral_monomial (degree : Nat) (coefficient start finish : Fraction.Rational) :
+    definiteIntegral (Monomial.monomial degree coefficient) ⟨start, 0⟩ ⟨finish, 0⟩ =
+      ⟨coefficient * moment degree start finish, 0⟩ := by
+  have degreeNonzero := Natural.degreeCast_ne_zero (degree + 1) (Nat.zero_lt_succ degree)
+  have cancelled : ((degree + 1 : Nat) : Fraction.Rational) *
+      (coefficient / ((degree + 1 : Nat) : Fraction.Rational)) = coefficient :=
+    (Fraction.mul_comm _ _).trans (Fraction.Field.div_mul_cancel_of_ne _ _ degreeNonzero)
+  have checked := Derivative.derivative_monomial_succ degree
+    (coefficient / ((degree + 1 : Nat) : Fraction.Rational))
+  rewrite [cancelled] at checked
+  have original := definiteIntegral_of_primitive (Monomial.monomial degree coefficient)
+    (Monomial.monomial (degree + 1) (coefficient / ((degree + 1 : Nat) : Fraction.Rational)))
+      checked ⟨start, 0⟩ ⟨finish, 0⟩
+  apply original.trans
+  change GaussianEvaluation.eval _ (Gaussian.RationalEmbedding.ComplexLog.scalar finish) -
+    GaussianEvaluation.eval _ (Gaussian.RationalEmbedding.ComplexLog.scalar start) = _
+  rewrite [GaussianEvaluation.eval_scalar finish, GaussianEvaluation.eval_scalar start,
+    Evaluation.scalarEval_monomial, Evaluation.scalarEval_monomial]
+  apply Gaussian.Basic.ext <;>
+    simp only [moment, Gaussian.RationalEmbedding.ComplexLog.scalar, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
+      Fraction.Field.div_eq_mul_inv_direct] <;> ring1
+
+/-- The exact moment of a monomial derivative recovers the original endpoint power difference, including degree zero. -/
+theorem moment_derivative (degree : Nat) (start finish : Fraction.Rational) :
+    (degree : Fraction.Rational) * moment (degree - 1) start finish = finish ^ degree - start ^ degree := by
+  cases degree with
+  | zero => change 0 * moment _ _ _ = 1 - 1; ring1
+  | succ degree =>
+      change ((degree + 1 : Nat) : Fraction.Rational) *
+        ((finish ^ (degree + 1) - start ^ (degree + 1)) / ((degree + 1 : Nat) : Fraction.Rational)) = _
+      exact (Fraction.mul_comm _ _).trans (Fraction.Field.div_mul_cancel_of_ne _ _
+        (Natural.degreeCast_ne_zero _ (Nat.zero_lt_succ degree)))
+
+/-- Reversing the original ordered endpoints negates the same exact monomial moment. -/
+theorem moment_reverse (degree : Nat) (start finish : Fraction.Rational) :
+    moment degree finish start = -moment degree start finish := by
+  dsimp only [moment]
+  rewrite [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
+  ring1
+
+/-- Exact monomial moments add across the same original shared middle endpoint. -/
+theorem moment_concat (degree : Nat) (start middle finish : Fraction.Rational) :
+    moment degree start finish = moment degree start middle + moment degree middle finish := by
+  dsimp only [moment]
+  simp only [Fraction.Field.div_eq_mul_inv_direct]
+  ring1
+
+/-- The original empty polynomial has exact zero integral at every original pair of Gaussian endpoints. -/
+theorem definiteIntegral_zero (start finish : Gaussian.Basic.Canonical) :
+    definiteIntegral Basic.zero start finish = 0 := by
+  have original := definiteIntegral_of_primitive Basic.zero Basic.zero Derivative.derivative_zero start finish
+  apply original.trans
+  change (0 : Gaussian.Basic.Canonical) - 0 = 0
+  apply Gaussian.Basic.ext <;>
+    simp only [Gaussian.Basic.sub_re, Gaussian.Basic.sub_im, Gaussian.Basic.zero_re, Gaussian.Basic.zero_im] <;> ring1
+
 end Purelib.Polynomial.Ascending.Rational.Integral
 
 end

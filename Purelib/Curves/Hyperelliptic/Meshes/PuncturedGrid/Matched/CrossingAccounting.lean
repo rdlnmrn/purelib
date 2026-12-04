@@ -22,7 +22,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingTotal
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
@@ -190,7 +189,7 @@ theorem
     CrossingAccounting.CrossingRequests.endpointSpecification
   simp only [HorizontalPrepared.Sample.endpointDifference_eq_specification,
     VerticalPrepared.Sample.endpointDifference_eq_specification, -eq_self, -iff_self]
-  try rfl
+  rfl
 
 /-- The canonical signed endpoint-jump sum on the retained crossing requests and numerical cache. -/
 def CrossingAccounting.CrossingRequests.jumpSpecification (allocated : CrossingRequests
@@ -213,7 +212,7 @@ theorem
     CrossingAccounting.CrossingRequests.jumpSpecification
   simp only [HorizontalPrepared.Sample.endpointJump_eq_specification,
     VerticalPrepared.Sample.endpointJump_eq_specification, -eq_self, -iff_self]
-  try rfl
+  rfl
 
 /-- The actual signed crossing residual total is its area difference minus its endpoint difference. -/
 theorem

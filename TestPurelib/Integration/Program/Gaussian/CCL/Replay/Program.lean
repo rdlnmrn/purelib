@@ -18,7 +18,6 @@ import Purelib.Computation.Query.Basic
 import Purelib.Data.CCL.Transducer.Emission.Initial.Budget
 import Purelib.Data.CCL.Transducer.Initial.Observation
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
@@ -31,7 +30,6 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Computation.Query.Replay
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.List.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
 /-! Regression checks for the retained integration program gaussian ccl replay program contracts. -/
@@ -80,7 +78,7 @@ theorem polynomial_actual_first_bit :
   change (13 / 6 : Fraction.Rational) < Data.Gaussian.Norm.Basic.normSq
     ((polynomialProgram Partition.WorkedExamples.repeatedPath
       Partition.WorkedExamples.alternatingPolicy).approximation.sample _)
-  rw [polynomialProgram_sample]
+  rewrite (config := {transparency := .default}) [polynomialProgram_sample]
   decide
 
 /-- The replay control with zero center and zero allowance bounds. -/
@@ -136,11 +134,11 @@ theorem nonpositive_request :
 
 /-- A negative-target integration request returns its nonpositive-target certificate. -/
 theorem negative_request :
-  Request.checked 7 (-1) = .error ⟨7, -1, by decide⟩ := by decide +kernel
+  Request.checked 7 (-1) = .error ⟨7, -1, by decide⟩ := rfl
 
 /-- A target-one integration request is accepted with its retained start index. -/
 theorem positive_request :
-  Request.checked 7 1 = .ok ⟨7, 1, by decide⟩ := by decide +kernel
+  Request.checked 7 1 = .ok ⟨7, 1, by decide⟩ := rfl
 
 end TestPurelib.Integration.Program.Gaussian.CCL.Replay.Program
 

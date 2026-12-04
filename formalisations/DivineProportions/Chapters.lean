@@ -1,14 +1,12 @@
 module
-import Purelib.Algebra.FiniteSum.List.Basic
 public import Purelib.Geometry.Circles.Chord.CenterSpreads
-public import Purelib.Geometry.Curves.Folium.Formula
-public import Purelib.Geometry.QuadraticForm.Binary.SumOfSquares
+public import Purelib.Curves.Plane.Folium.Formula
+public import Purelib.Geometry.Quadratic.Binary.SumOfSquares
 public import Purelib.Geometry.Triangles.Circumcenter.NullSides
 public import Purelib.Geometry.Triangles.Circumquadrance.RightCriterion
 public import Purelib.Geometry.Triangles.Inquadrance.BranchProduct
 public import Purelib.Geometry.Triangles.Quadrance.Completion
 public import Purelib.Geometry.Triangles.Quadrance.Existence.ImaginaryUnit
-import Purelib.Geometry.Trigonometry.QuadTriple.Chain.Basic
 public import Purelib.Geometry.Trigonometry.QuadTriple.Chain.ClosedSteps
 public import Purelib.Geometry.Trigonometry.QuadTriple.Chain.Quintuple
 public import Purelib.Geometry.Trigonometry.Spread.Triple.AlternateRoot
@@ -39,7 +37,6 @@ public import formalisations.DivineProportions.Chapters.Examples.ChapterSevenFie
 public import formalisations.DivineProportions.Chapters.Trigonometry.ChapterSevenInequalities
 
 -- Chapter 8
-import Purelib.Polynomial.Recurrence.Spread.Values
 public import formalisations.DivineProportions.Chapters.Examples.ChapterEightFields
 public import formalisations.DivineProportions.Chapters.Trigonometry.ChapterEightInnerProduct
 public import formalisations.DivineProportions.Chapters.Trigonometry.ChapterEightRemaining

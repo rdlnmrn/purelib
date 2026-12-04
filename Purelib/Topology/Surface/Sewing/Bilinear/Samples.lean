@@ -12,10 +12,8 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
-import Purelib.Topology.Surface.Sewing.CenteredSewnSamples
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

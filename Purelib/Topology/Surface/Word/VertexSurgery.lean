@@ -10,7 +10,6 @@ import Purelib.Topology.Surface.Word.Selection
 import Purelib.Topology.Surface.Word.SignedWord
 public import Purelib.Topology.Surface.Word.Surgery
 public import Purelib.Topology.Surface.Word.Vertices
-import Purelib.Topology.Surface.Word.VertexRotation
 import Purelib.Topology.Chain.PathBoundary
 
 section
@@ -48,7 +47,6 @@ namespace Purelib.Topology.Surface.Word.VertexSurgery
 
 open Purelib.Topology.Chain
 
-open Purelib.Topology.Surface.Word.VertexRotation
 open Purelib.Topology.Surface.Word.Surgery (InterlacedWord)
 open Purelib.Topology.Surface.Word.SignedWord (SignedGenerator)
 open Purelib.Topology.Surface.Word.Vertices (WordVertexRealization WordVertexModel)
@@ -69,7 +67,7 @@ theorem mem_after_iff (cut : Surgery.InterlacedWord count) (letter : SignedWord.
     (notFirst : letter.index ≠ cut.first) (notLast : letter.index ≠ cut.last) :
     letter ∈ cut.after ↔ letter ∈ cut.before := by
   have same := cut.occurrences_before letter
-  rw [if_neg notFirst, if_neg notLast, Nat.add_zero, ← cut.occurrences_after] at same
+  rw [ite_eq_right notFirst, ite_eq_right notLast, Nat.add_zero, ← cut.occurrences_after] at same
   constructor <;> intro member
   · exact (SignedGenerator.locate letter cut.before (same.symm ▸ SignedGenerator.occurrences_positive letter cut.after
       member)).member
@@ -180,17 +178,17 @@ open Purelib.Topology.Surface.Word.VertexSurgery.InterlacedWord.VertexCorners
 /-- The first restored pivot joins junction a to the shorter-word anchor. -/
 theorem edges_first (corners : InterlacedWord.VertexCorners cut model) : corners.edges cut.first = ⟨corners.a,
   model.anchor⟩ := by
-  rw [edges, Data.Vector.Basic.vectorOfFn_apply, if_pos rfl]
+  rw [edges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
 
 /-- The last restored pivot joins junction c to junction d. -/
 theorem edges_last (corners : InterlacedWord.VertexCorners cut model) : corners.edges cut.last = ⟨corners.c, corners.d⟩
   := by
-  rw [edges, Data.Vector.Basic.vectorOfFn_apply, if_neg (Ne.symm cut.distinct), if_pos rfl]
+  rw [edges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right (Ne.symm cut.distinct), ite_eq_left rfl]
 
 /-- Every nonpivot generator retains its original shorter-word edge. -/
 theorem edges_other (corners : InterlacedWord.VertexCorners cut model) (index : Fin count)
     (first : index ≠ cut.first) (last : index ≠ cut.last) : corners.edges index = model.edges index := by
-  rw [edges, Data.Vector.Basic.vectorOfFn_apply, if_neg first, if_neg last]
+  rw [edges, Data.Vector.Basic.vectorOfFn_apply, ite_eq_right first, ite_eq_right last]
 
 end
 

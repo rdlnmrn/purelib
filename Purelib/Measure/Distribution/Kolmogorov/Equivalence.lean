@@ -3,7 +3,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Measure.Distribution.Basic
-import Purelib.Measure.Content.Basic
 import Purelib.Measure.Distribution.Content
 import Purelib.Measure.Weighted.Consolidation
 public import Purelib.Measure.Distribution.Kolmogorov.Basic
@@ -12,13 +11,12 @@ import Purelib.Measure.Distribution.Kolmogorov.Atomic
 import Purelib.Measure.Content.Histogram
 import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Measure.Distribution.Consolidation
-import Purelib.Measure.Content.Density.Witness
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact finite Kolmogorov distance

@@ -7,7 +7,6 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.SumsOfSquares.Four
 public import Purelib.NumberTheory.FourSquares.Natural
 public import Purelib.NumberTheory.SquareClass.Rational.Basic
-import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Algebra.Field.SquareClass.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.AccuracyRequest
+import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Bound.Operational
 import Purelib.Approximation.Bound.Process
 import Purelib.Approximation.CCL.BoxedName.Observation
@@ -139,7 +139,7 @@ def rationalSpike_equalExceptNull :
       · exact equal
       · have spikeZero : rationalSpike point = 0 := by
           rw [rationalSpike]
-          exact if_neg equal
+          exact ite_eq_right equal
         exact (different spikeZero).elim)
 
 /-! ## CCL finite area observations -/
@@ -187,7 +187,7 @@ example (name : Boxed.Process.ProgressiveName) :
 Any two possible Gaussian points of the actual resulting state are closer than the selected request's positive
 tolerance. -/
 example (name : Boxed.Process.ProgressiveName)
-    (requests : List Approximation.AccuracyRequest) (request : Approximation.AccuracyRequest)
+    (requests : List Data.Rat.AccuracyRequest) (request : Data.Rat.AccuracyRequest)
     (member : request ∈ requests) {left right : Basic.Canonical}
     (leftPossible :
       (name.certificate

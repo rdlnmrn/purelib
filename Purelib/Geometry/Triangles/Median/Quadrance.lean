@@ -2,7 +2,6 @@ module
 
 import Purelib.Algebra.Field.Midpoint
 public import Purelib.Geometry.Plane.Medians
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Plane.Point.Affine.Quadrance
@@ -13,7 +12,6 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -27,7 +25,7 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Plane.Point.Affine
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 10: right triangles
@@ -78,16 +76,7 @@ end Purelib.Geometry.Triangles.Median.Quadrance
 end
 
 section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 11: median quadrance
-
-The denominator-cleared identity already proved for right midpoints gives the
-median formula directly.  The source's extra `Q₁ ≠ 0` hypothesis is not needed;
-only characteristic two is excluded so that the displayed midpoint and `/4`
-normalization have their intended meaning.
--/
+public section
 
 namespace Purelib.Geometry.Triangles.Median.Quadrance
 
@@ -180,16 +169,7 @@ end Purelib.Geometry.Triangles.Median.Quadrance
 
 end
 
-section
-@[expose] public section
-
-/-!
-# Divine Proportions, Chapter 5 triangle exercises
-
-The centroid calculation is reduced to two finite affine-scaling identities.
-All divisions retain explicit characteristic-two and characteristic-three
-certificates.
--/
+public section
 
 namespace Purelib.Geometry.Triangles.Median.Quadrance
 
@@ -287,7 +267,5 @@ theorem centroid_quadrance_ratios
       ring1)⟩
 
 end Purelib.Geometry.Triangles.Median.Quadrance
-
-end
 
 end

@@ -2,10 +2,8 @@ module
 import Purelib.Data.Nat.Order
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Resource
-import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.Nat.BitWidth
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Derivative
@@ -15,7 +13,6 @@ import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Evaluation.Resource
 import Purelib.Polynomial.Dense.Gaussian.Evaluation.Trace
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Resource

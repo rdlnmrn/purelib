@@ -2,9 +2,9 @@ module
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Transport
 public import Purelib.Approximation.Gaussian.Logarithm.Relation.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Approximation.Relation.Refinement
+public import Purelib.Data.Relation.Refinement
 import Init.Prelude
-import Purelib.Approximation.Relation.Fibre
+import Purelib.Data.Relation.Fibre
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Approximation.Gaussian.Logarithm.Relation.Basic (Candidate)
@@ -17,9 +17,9 @@ open Purelib.Approximation.Gaussian.Logarithm.Chart
 
 open Purelib.Approximation.Gaussian.Name
 
-open Purelib.Approximation.Relation
+open Purelib.Data.Relation
 
-open Purelib.Approximation.Relation.Refinement
+open Purelib.Data.Relation.Refinement
 
 section
 @[expose] public section
@@ -75,9 +75,9 @@ def refinement {Owner : Type u}
   {count : Nat}
     {source : Fin count → Candidate Owner}
     (transport : Approximation.Gaussian.Logarithm.Relation.Transport.TransportFamily source) :
-    Approximation.Relation.Refinement
+    Data.Relation.Refinement
       (Relation.Basic.localFibre source) (Relation.Basic.localFibre transport.candidate) Relation.Basic.Continues :=
-  Approximation.Relation.Refinement.ofLabelEquivalence
+  Data.Relation.Refinement.ofLabelEquivalence
     (fun label => label) (fun label => label) (fun _ => rfl)
     (fun _ => rfl)
 

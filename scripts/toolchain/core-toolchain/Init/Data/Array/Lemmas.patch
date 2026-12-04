@@ -1,6 +1,6 @@
 --- a/Init/Data/Array/Lemmas.lean
 +++ b/Init/Data/Array/Lemmas.lean
-@@ -180,9 +180,17 @@
+@@ -190,9 +190,17 @@
    rw [Array.size] at h
    simp only [push, ← getElem_toList, List.concat_eq_append, List.getElem_append_left, h]
  
@@ -21,7 +21,7 @@
  
  @[grind =] theorem getElem_push {xs : Array α} {x : α} {i : Nat} (h : i < (xs.push x).size) :
      (xs.push x)[i] = if h : i < xs.size then xs[i] else x := by
-@@ -1188,8 +1196,36 @@
+@@ -1198,8 +1206,36 @@
    simp
  
  @[simp, grind =] theorem size_map {f : α → β} {xs : Array α} : (xs.map f).size = xs.size := by
@@ -46,12 +46,12 @@
 +        change (step ⟨i, bs⟩ (fun next smaller => WellFounded.Nat.fix.go measure step fuel next
 +          (Nat.lt_of_lt_of_le smaller (Nat.le_of_lt_add_one bound)))).size = bs.size + (xs.size - i)
 +        by_cases hlt : i < xs.size
-+        · simp only [step, dif_pos hlt]
++        · simp only [step, dite_eq_left hlt]
 +          rewrite [ih, size_push]
 +          change bs.size + 1 + (xs.size - (i + 1)) = bs.size + (xs.size - i)
 +          rewrite [Nat.sub_succ, Nat.add_assoc, Nat.add_comm 1]
 +          exact congrArg (bs.size + ·) (Nat.succ_pred_eq_of_pos (Nat.sub_pos_of_lt hlt))
-+        · simp only [step, dif_neg hlt]
++        · simp only [step, dite_eq_right hlt]
 +          rewrite [Nat.sub_eq_zero_of_le (Nat.le_of_not_lt hlt)]
 +          exact (Nat.add_zero bs.size).symm
 +  delta map mapM mapM.map mapM.map._unary
@@ -60,7 +60,7 @@
  
  -- The argument `f : α → β` is explicit, to facilitate rewriting from right to left.
  @[simp, grind =] theorem getElem_map (f : α → β) {xs : Array α} {i : Nat} (hi : i < (xs.map f).size) :
-@@ -1758,7 +1794,7 @@
+@@ -1768,7 +1804,7 @@
  /-! ### append -/
  
  @[simp, grind =] theorem size_append {xs ys : Array α} : (xs ++ ys).size = xs.size + ys.size := by
@@ -69,7 +69,7 @@
  
  @[simp, grind _=_] theorem push_append {a : α} {xs ys : Array α} : (xs ++ ys).push a = xs ++ ys.push a := by
    cases xs
-@@ -1833,10 +1869,22 @@
+@@ -1843,10 +1879,22 @@
  @[simp]
  theorem getElem_append_right {xs ys : Array α} {h : i < (xs ++ ys).size} (hle : xs.size ≤ i) :
      (xs ++ ys)[i] = ys[i - xs.size]'(Nat.sub_lt_left_of_lt_add hle (size_append .. ▸ h)) := by
@@ -96,7 +96,7 @@
  
  theorem getElem?_append_left {xs ys : Array α} {i : Nat} (hn : i < xs.size) :
      (xs ++ ys)[i]? = xs[i]? := by
-@@ -2801,7 +2849,7 @@
+@@ -2811,7 +2859,7 @@
    induction size using Nat.recAux generalizing start ys with
    | zero =>
      rw [size_extract_loop, Nat.zero_min, Nat.add_zero] at h
@@ -105,7 +105,16 @@
    | succ size ih =>
      have h' : start + i - ys.size < xs.size := getElem_extract_loop_ge_aux hge h
      have : start < xs.size := by
-@@ -4441,7 +4489,7 @@
+@@ -2844,7 +2892,7 @@
+ @[simp, grind =] theorem getElem_extract {xs : Array α} {start stop : Nat}
+     (h : i < (xs.extract start stop).size) :
+     (xs.extract start stop)[i] = xs[start + i]'(getElem_extract_aux h) := by
+-  simp [extract, getElem_extract_loop_ge]
++  exact getElem_extract_loop_ge (ys := #[]) (Nat.zero_le i) h
+ 
+ theorem getElem?_extract {xs : Array α} {start stop : Nat} :
+     (xs.extract start stop)[i]? = if i < min stop xs.size - start then xs[start + i]? else none := by
+@@ -4450,7 +4498,7 @@
  
  theorem size_uset {xs : Array α} {v : α} {i : USize} (h : i.toNat < xs.size) :
      (uset xs i v h).size = xs.size := by

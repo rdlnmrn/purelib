@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
@@ -37,11 +36,9 @@ import Purelib.Riemann.RootContinuation.RootRadialBoundary
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisBoundary
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisGeometry
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcCoarsening
@@ -66,9 +63,9 @@ import Purelib.Riemann.RootContinuation.RootRadialGeometry
 import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-open Purelib.Approximation.Rational
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -160,7 +157,7 @@ structure BasisBoundaryBudget (evaluated : AreaRequest.Evaluation charts origina
     ReciprocalPaddedBasisBounds.BasisBounds request.energyBounds
   /-- The cached scalar allowance for this actual chart boundary comparison. -/ bound : InverseRootPolynomial.Coordinate
   /-- The allowance is the exact original basis arc scale at the retained spatial refinement depth. -/ bound_eq : bound
-    = Geometric.Basic.quarterRadius (ChartBasisArcs.basisArcScale basis request.coordinateBounds.slope)
+    = quarterRadius (ChartBasisArcs.basisArcScale basis request.coordinateBounds.slope)
     request.spatial.depth
   /-- The actual cached chart boundary allowance is nonnegative. -/ nonnegative : 0 ≤ bound
   /-- The original chart request pays the cached boundary allowance strictly below its target. -/ paid : bound < target
@@ -174,18 +171,18 @@ namespace BasisBoundaryBudget
   Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisBudget.AreaRequest.Evaluation.BasisBoundaryBudget evaluated :=
   by
   let basis := request.basisBounds
-  let bound := Geometric.Basic.quarterRadius (ChartBasisArcs.basisArcScale basis request.coordinateBounds.slope)
+  let bound := quarterRadius (ChartBasisArcs.basisArcScale basis request.coordinateBounds.slope)
     request.spatial.depth
   have nonnegative : 0 ≤ ChartBasisArcs.basisArcScale basis request.coordinateBounds.slope :=
     Fraction.Order.Arithmetic.mul_nonneg_direct
       (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide +kernel) (Fraction.Order.Arithmetic.sq_nonneg_direct _))
       (Fraction.Order.Arithmetic.sq_nonneg_direct _)
   have paid : bound < target := by
-    change Geometric.Basic.quarterRadius (64 * request.basisBounds.coefficient^2 * (request.coordinateBounds.slope +
+    change quarterRadius (64 * request.basisBounds.coefficient^2 * (request.coordinateBounds.slope +
       4)^2) request.spatial.depth < target
     rw [← request.basisScale_eq]
     exact request.basis_paid
-  exact ⟨basis, bound, rfl, Geometric.Basic.quarterRadius_nonneg nonnegative _, paid⟩
+  exact ⟨basis, bound, rfl, quarterRadius_nonneg nonnegative _, paid⟩
 
 /-- The actual chart basis energy differs from its full oriented trace-and-radial boundary by the retained allowance
 times the squared coefficient norm. -/

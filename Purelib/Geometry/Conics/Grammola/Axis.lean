@@ -2,8 +2,6 @@ module
 
 import Purelib.Algebra.Field.Ratio
 
-import Purelib.Data.Rat.Fraction.Order.Cast
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Squares
 import Purelib.Curves.Plane.Conic.Center
@@ -26,9 +24,7 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 
@@ -57,7 +53,7 @@ open Purelib.Geometry.Plane.Reflection.Line
 open Purelib.Geometry.Plane.Reflection.Point
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Exercise 15.18

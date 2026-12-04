@@ -12,16 +12,13 @@ public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Arithmetic
 public import Purelib.Polynomial.Dense.Gaussian.Path.Components
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Sign.Interval.Uniform
 
-import Purelib.Riemann.Normalization.InverseModelOverlapCocycle
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring

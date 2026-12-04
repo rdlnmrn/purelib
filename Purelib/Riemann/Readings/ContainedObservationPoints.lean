@@ -20,9 +20,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Dimensions
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplication
-import Purelib.Polynomial.Dense.Multiplication
 
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
 import Purelib.Tactic.Ring
 
 open Purelib.Approximation.Rational.Budget

@@ -16,7 +16,7 @@ import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Sampling
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -26,14 +26,11 @@ import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Tactic.QuotientFreeOmega
-import Init.Data.Nat.MinMax
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
@@ -48,11 +45,11 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
 open Purelib.Approximation.Gaussian.Exponential
 open Purelib.Approximation.Gaussian.Exponential.Progressive.Local
 open Purelib.Data.Rat.Fraction.Order
-
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone quarterRadius_scale_mono)
 
 public section
 
@@ -177,7 +174,7 @@ reading the progressive local logarithm at its own requested source indices. -/
           Search.firstQuarterBelow_ge
             dynamicLocalExpLogReindexMasterScale start smallTarget
         have masterSmall :
-            Basic.quarterRadius
+            quarterRadius
                 dynamicLocalExpLogReindexMasterScale rightIndex <
                   smallTarget :=
           Search.firstQuarterBelow_accurate
@@ -240,7 +237,7 @@ reading the progressive local logarithm at its own requested source indices. -/
                     (source.sample leftIndex) (2 * leftIndex + 1) -
                   Horner.Sample.sample
                     (source.sample sourceIndex) rightIndex) <
-              Basic.quarterRadius
+              quarterRadius
 
                   dynamicLocalExpLogReindexDirectScale
                   rightIndex := by
@@ -263,20 +260,20 @@ reading the progressive local logarithm at its own requested source indices. -/
                         (source.sample sourceIndex) rightIndex)) :=
               Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _
             _ < 2 *
-                (Basic.quarterRadius 10 rightIndex +
+                (quarterRadius 10 rightIndex +
                   16 * Process.Sampling.refinementTarget
                     rightIndex) :=
               Bounds.Sum.twice_add_lt_twice_add_of_le_of_lt truncation inputStrict
-            _ = Basic.quarterRadius
+            _ = quarterRadius
 
                   dynamicLocalExpLogReindexDirectScale
                   rightIndex := by
               unfold
                 dynamicLocalExpLogReindexDirectScale
-              rw [Basic.quarterRadius_eq_mul_pow,
+              rw [quarterRadius_eq_mul_pow,
                 Process.Sampling.refinementTarget,
-                Basic.quarterRadius_eq_mul_pow,
-                Basic.quarterRadius_eq_mul_pow]
+                quarterRadius_eq_mul_pow,
+                quarterRadius_eq_mul_pow]
               ring1
         have directSmall := direct.trans
           ((quarterRadius_scale_mono
@@ -295,9 +292,9 @@ reading the progressive local logarithm at its own requested source indices. -/
                 (Diagonal.dynamicLocalExpLogApproximation input disk).later_close
                   leftOrder
               have leftRadiusToMaster :
-                  Basic.quarterRadius
+                  quarterRadius
                       Diagonal.dynamicLocalExpLogErrorScale leftIndex ≤
-                    Basic.quarterRadius
+                    quarterRadius
                       dynamicLocalExpLogReindexMasterScale rightIndex :=
                 (quarterRadius_scale_mono
                     dynamicLocalExpLogScale_le_reindexMaster

@@ -105,8 +105,7 @@ private theorem Cells.CompiledCells.fold_allowance {source : PolynomialSegment} 
         (⟨rest⟩ : Path.Basic.PathModel).totalWeightedAllowance
   | [], _ => rfl
   | child :: children, rest => by
-      change child.model.weightedAllowance +
-        (⟨(children.map Child.model) ++ rest⟩ : Path.Basic.PathModel).totalWeightedAllowance = _
+      simp only [List.map_cons, List.cons_append, Path.Basic.PathModel.totalWeightedAllowance_cons]
       rw [child.weightedAllowance_zero, Fraction.Field.zero_add,
         Purelib.Integration.Polynomial.Gaussian.Partition.Cells.CompiledCells.fold_allowance]
 

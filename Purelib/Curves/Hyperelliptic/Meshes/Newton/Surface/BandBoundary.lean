@@ -10,8 +10,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.BasisReadings
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.CenteredPerimeters
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterLengths
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterTraces
@@ -35,16 +33,13 @@ import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.BandArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideBoundaryGeometry
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

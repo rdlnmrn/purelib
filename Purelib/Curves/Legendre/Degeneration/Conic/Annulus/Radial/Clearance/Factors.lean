@@ -13,6 +13,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid factor movements in an original parallel spatial square
 
 The original branch-factor square gives simultaneous budgets on normalized
@@ -188,7 +189,7 @@ ordinate lies in the same original square without constructing a target seed.
 theorem quarter_ordinate_inside (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (first last : Fraction.Rational)
     (separation : Separation (Parameter.sourcePoint site parameter (Waist.direction quarter first)).ordinate)
-    (paid : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7) :
+    (paid : (last - first) ^ 2 ≤ quarterRadius 1 7) :
     (Box.Square.Centered.Affine.centeredSquare
       (Parameter.sourcePoint site parameter (Waist.direction quarter first)).ordinate separation.radius
       separation.positive.le).Contains
@@ -330,15 +331,20 @@ theorem normalized_sum_lower (site : Fin 2) (parameter : Canonical)
         (by decide +kernel : (Fraction.Cast.fromInt 801 / Fraction.Cast.fromInt 256 : Fraction.Rational) ≤ 4)
         positive.le)
   have dot := Norm.Bounds.projection_sq_le_normSq_mul (firstSample + lastSample) offset
+  have regroup (first second value : Fraction.Rational) :
+      (first * value) * (second * value) = (first * second) * value ^ 2 := by
+    ring1
+  have coefficient : ((1 / 4096) * 4 : Fraction.Rational) = (1 / 32) ^ 2 := by
+    change ((1 : Fraction.Rational) / ((4096 : Nat) : Fraction.Rational)) * 4 = (1 / 32) ^ 2
+    rewrite [Fraction.Cast.natCast_eq_fromInt 4096]
+    decide +kernel
+  have paidSquare := (regroup (1 / 4096) 4 gapNorm).trans
+    ((congrArg (fun scalar : Fraction.Rational => scalar * gapNorm ^ 2) coefficient).trans
+      (Fraction.Field.mul_pow_direct (1 / 32) gapNorm 2).symm)
   apply Arithmetic.le_of_mul_le_mul_right_direct (c := 4 * gapNorm) _
     (Arithmetic.mul_pos_direct (by decide +kernel) positive)
   calc
-    _ = ((1 / 4096) * 4) * gapNorm ^ 2 := by ring1
-    _ = ((1 / 32 : Fraction.Rational) ^ 2) * gapNorm ^ 2 :=
-      congrArg (fun scalar => scalar * gapNorm ^ 2)
-        (by decide +kernel : ((1 / 4096) * 4 : Fraction.Rational) = (1 / 32) ^ 2)
-    _ = ((1 / 32) * gapNorm) ^ 2 := by ring1
-    _ ≤ ((firstSample + lastSample) * Basic.conj offset).re ^ 2 := lowerSquare
+    _ ≤ ((firstSample + lastSample) * Basic.conj offset).re ^ 2 := paidSquare.trans_le lowerSquare
     _ = ((firstSample + lastSample).re * offset.re + (firstSample + lastSample).im * offset.im) ^ 2 := by
       simp only [Basic.mul_re, Basic.conj]
       ring1

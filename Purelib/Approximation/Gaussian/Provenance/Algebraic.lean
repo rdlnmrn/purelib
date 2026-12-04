@@ -11,6 +11,7 @@ public import Purelib.Polynomial.Approximation.Gaussian.Arithmetic
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.Power
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Division
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
+public import Purelib.Polynomial.Approximation.Gaussian.Residual.Factor
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.Origin
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
@@ -179,6 +180,12 @@ inductive Cached : {channel : CoherentNamed} → Origin channel →
       (same : sourcePolynomial = polynomial) :
       Cached original polynomial (same ▸ prepared.scheduledResidual input)
 
+  /-- Use a certified factor residual while keeping the original complete root or arithmetic cache. -/
+  | factor {channel : CoherentNamed} {original : Origin channel} {polynomial factor}
+      {residual : PolynomialResidual polynomial channel} (child : Cached original polynomial residual)
+      (selected : PolynomialResidual.FactorResidual residual factor) :
+      Cached original factor selected.residual
+
 constructive_injectivity Cached
 
 set_option genInjectivity false in
@@ -212,6 +219,7 @@ rather than synthesizing a root owner from their coefficient polynomial.
   | .samples child _ => child.root?
   | .rootSamples child _ _ _ => child.root?
   | .reconditioned _ child _ _ _ => child.root?
+  | .factor child _ => child.root?
   | .rational _ | .powZero _ | .recondition _ _ _ | .arithmetic _ _ _ _ | .quadraticSum _ _ _ _ _ _ _ |
     .neg _ | .conj _ | .reciprocal _ _ _ => none
 
@@ -309,6 +317,9 @@ certificate; no repeated root localization or replacement inverse is used.
   | .samples child _ => child.scalar?
   | .rootSamples child _ _ _ => child.scalar?
   | .reconditioned _ child _ _ _ => child.scalar?
+  | .factor child refinement => match child.scalar? with
+      | some retained => some retained
+      | none => refinement.residual.scalar?
 
 namespace Cached
 
@@ -352,6 +363,7 @@ def inspectExact {channel : CoherentNamed} {origin : Origin channel} {polynomial
   | .rootSamples child retainedRoot entries same => .rootSamples (child.inspectExact start) retainedRoot entries same
   | .reconditioned retainedRoot child input prepared same =>
       .reconditioned retainedRoot (child.inspectExact start) input prepared same
+  | .factor child refinement => .factor (child.inspectExact start) refinement
   | .rational reading => .rational reading
   | .powZero child => .powZero child
   | .root sidecar => .root sidecar
@@ -443,6 +455,7 @@ theorem root?_inspectExact {channel : CoherentNamed} {origin : Origin channel} {
       rewrite [previous]
       rfl
   | reconditioned root child input prepared same previous => exact previous
+  | factor child refinement previous => exact previous
   | samples child observations previous => exact previous
   | rootSamples child root entries same previous => exact previous
 
@@ -502,6 +515,9 @@ theorem inspectExact_idempotent {channel : CoherentNamed} {origin : Origin chann
   | reconditioned root child input prepared same previous =>
       change Cached.reconditioned root ((child.inspectExact first).inspectExact second) input prepared same = _
       exact congrArg (fun retained => Cached.reconditioned root retained input prepared same) previous
+  | factor child refinement previous =>
+      change Cached.factor ((child.inspectExact first).inspectExact second) refinement = _
+      exact congrArg (fun retained => Cached.factor retained refinement) previous
 
 end Cached
 
@@ -523,6 +539,40 @@ theorem ofRoot_polynomial {channel : CoherentNamed} (sidecar : PolynomialRoot.Si
 /-- Root sidecars read the same actual original owner cache in every numerical residual sample. -/
 theorem ofRoot_sample {channel : CoherentNamed} (sidecar : PolynomialRoot.Sidecar channel) (index : Nat) :
     (ofRoot sidecar).residual.source.sample index = sidecar.residualCertificate.2.source.sample index := rfl
+
+/-- Use the selected original factor as annihilator on the same coherent channel.
+
+The factor residual is indexed by the original sidecar's actual residual.
+The original origin and complete cache remain the parent of the refined
+annihilator and its finite quantitative tail.
+-/
+def withFactor {channel : CoherentNamed} (original : Sidecar channel) {factor : CoefficientPolynomial}
+    (selected : PolynomialResidual.FactorResidual original.residual factor) : Sidecar channel :=
+  ⟨original.origin, factor, selected.residual, .factor original.cached selected⟩
+
+/-- The refined annihilator retains the original construction and its complete mathematical owner. -/
+theorem withFactor_origin {channel : CoherentNamed} (original : Sidecar channel) {factor : CoefficientPolynomial}
+    (selected : PolynomialResidual.FactorResidual original.residual factor) :
+    (original.withFactor selected).origin = original.origin := (rfl)
+
+/-- Factor refinement exposes the original full root cache on the unchanged channel. -/
+theorem withFactor_root {channel : CoherentNamed} (original : Sidecar channel) {factor : CoefficientPolynomial}
+    (selected : PolynomialResidual.FactorResidual original.residual factor) :
+    (original.withFactor selected).cached.root? = original.cached.root? := (rfl)
+
+/-- The sidecar's numerical polynomial is the same selected coefficient factor. -/
+theorem withFactor_polynomial {channel : CoherentNamed} (original : Sidecar channel) {factor : CoefficientPolynomial}
+    (selected : PolynomialResidual.FactorResidual original.residual factor) :
+    (original.withFactor selected).polynomial = factor := (rfl)
+
+/-- The refined sidecar reads the original sampler at the selected finite tail index. -/
+theorem withFactor_sample {channel : CoherentNamed} (original : Sidecar channel) {factor : CoefficientPolynomial}
+    (selected : PolynomialResidual.FactorResidual original.residual factor) (index : Nat) :
+    (original.withFactor selected).residual.source.sample index =
+      original.residual.source.sample (selected.start + index) := by
+  change selected.residual.source.sample index = _
+  rewrite [selected.source_eq]
+  rfl
 
 /-- Optionally inspect the same existing selected cache without changing any original owner or numerical field.
 
@@ -987,7 +1037,7 @@ theorem pow_zero_residual {channel : CoherentNamed} (sidecar : Sidecar channel) 
 theorem pow_zero_sample {channel : CoherentNamed} (sidecar : Sidecar channel) (index : Nat) :
     (sidecar.pow 0).residual.source.sample index = 1 := by
   change ((PolynomialResidual.exact 1).transport (RationalSidecar.exact 1).equivalent).source.sample index = 1
-  rewrite [PolynomialResidual.transport_source]
+  rewrite (config := {transparency := .default}) [PolynomialResidual.transport_source]
   exact PolynomialResidual.exact_sample 1 index
 
 /-- A positive power retains the same recursive arithmetic operation and both actual intermediate child caches. -/

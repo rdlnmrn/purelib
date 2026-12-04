@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Certificate
 import Purelib.Data.Function.Rat.Algebra
@@ -36,7 +35,7 @@ enough mass at or below it, expressed as a lower-threshold test of the
 negated probe.  No infimum or completed number is used.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure.CCL.Prefix
 

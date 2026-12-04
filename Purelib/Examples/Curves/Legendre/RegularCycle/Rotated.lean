@@ -4,6 +4,7 @@ public import Purelib.Examples.Curves.Legendre.RegularCycle.Periods
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Curves.Legendre.Periods.Jets.Source.Stage
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Closed regular representatives with different starting vertices
 
@@ -173,7 +174,7 @@ theorem models_sample (program : RefinementProgram) (index : Nat) :
 /-- The rotated models retain the original numerical program's count-weighted local allowances. -/
 theorem models_allowance (program : RefinementProgram) (index : Nat) :
     (models program index).aggregateAllowance ≤
-      Purelib.Approximation.Rational.Geometric.Basic.quarterRadius program.errorScale index := by
+      quarterRadius program.errorScale index := by
   cases index with
   | zero => exact program.modelAllowance_le 0
   | succ later =>

@@ -4,7 +4,7 @@ import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 
 section
-@[expose] public section
+public section
 
 /-!
 # Raw-grammar certificate for progressive arithmetic output

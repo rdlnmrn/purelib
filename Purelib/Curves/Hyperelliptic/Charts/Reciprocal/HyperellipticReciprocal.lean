@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Curves.Hyperelliptic.Charts.Infinity
 public import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs

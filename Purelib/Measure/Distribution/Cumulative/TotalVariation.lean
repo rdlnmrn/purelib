@@ -1,6 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Distribution.Cumulative.Basic
 public import Purelib.Measure.Distribution.TotalVariation.Basic
@@ -8,13 +6,12 @@ import Purelib.Measure.Event.RationalOrder
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 public import Purelib.Measure.Distribution.Cumulative.Grid
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
 section
-@[expose] public section
+public section
 
 /-!
 # Stability of finite cumulative laws

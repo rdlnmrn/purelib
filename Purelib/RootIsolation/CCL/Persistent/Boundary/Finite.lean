@@ -5,10 +5,9 @@ import Purelib.Geometry.Projective.Hermitian.Atom
 public import Purelib.Geometry.Projective.Hermitian.Formula.Box.Override
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.CCL.Persistent.State.Basic
+import Purelib.RootIsolation.CCL.Persistent.State
 public import Purelib.RootIsolation.CCL.Persistent.Terminal.Finite
 import Purelib.RootIsolation.Track.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

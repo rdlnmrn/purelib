@@ -11,7 +11,6 @@ import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Power
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
 import Purelib.Data.Gaussian.Cast
-import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.NatCast
 import Purelib.Tactic.Ring

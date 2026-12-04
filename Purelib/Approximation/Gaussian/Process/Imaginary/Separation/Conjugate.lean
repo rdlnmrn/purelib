@@ -188,6 +188,13 @@ def separation {original : CoherentNamed}
       _ = value.im ^ 2 * 16 + 264 * gap ^ 2 := by ring1
   exact Arithmetic.le_of_mul_le_mul_right_direct reduced (by decide)
 
+/-- The separation uses the same original input state retained by its paid observation. -/
+theorem separation_state {original : CoherentNamed}
+    {prepared : Division.Prepared (conjugateDifference original)} {gap : Fraction.Rational}
+    (observed : ConjugateObservations original prepared (gap ^ 2)) (positive : 0 < gap)
+    (paid : 280 * gap ^ 2 ≤ prepared.apart.certificate.lowerSq) :
+    (observed.separation positive paid).state = observed.source.reading.state := (rfl)
+
 end ConjugateObservations
 
 /-- The finite comparison overhead is a positive rational scalar. -/

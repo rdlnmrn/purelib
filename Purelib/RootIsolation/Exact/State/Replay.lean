@@ -5,7 +5,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.Polynomial.Winding.Box.Region.Sum
 public import Purelib.RootIsolation.Exact.State
 import Purelib.RootIsolation.Track.Basic

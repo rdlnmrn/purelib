@@ -33,7 +33,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -149,8 +148,8 @@ theorem corrected_area (retained : request.OccurrencePerimeter cache first secon
   have decomposition := entry.centered_add_endpoint retained
   rw [← decomposition]
   cases direction : occurrence.sourceForward <;>
-    simp only [PhysicalArcAggregation.physicalArcValue, direction, if_pos
-      (rfl : true = true), if_neg (by decide : false ≠ true), -eq_self, -iff_self] <;> ring1
+    simp only [PhysicalArcAggregation.physicalArcValue, direction, ite_eq_left
+      (rfl : true = true), ite_eq_right (by decide : false ≠ true), -eq_self, -iff_self] <;> ring1
 
 end OccurrenceReadings
 

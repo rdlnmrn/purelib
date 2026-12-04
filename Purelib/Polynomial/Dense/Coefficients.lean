@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Notation.Defs
+public import Init.Data.List.Basic
 
 /-! Exact retained endpoints of descending coefficient tables. -/
 
@@ -13,7 +13,7 @@ Its certificates preserve that same observation under prefix removal and appendi
 
 namespace Purelib.Polynomial.Dense.Coefficients
 
-variable {K : Type*} [Zero K]
+variable {K : Type u_1} [Zero K]
 
 /-- Last coefficient, with zero only for the empty list.
 

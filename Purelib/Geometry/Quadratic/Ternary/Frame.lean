@@ -1,5 +1,4 @@
 module
-import Purelib.Algebra.Clifford.Ternary.Basic
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quadratic.Ternary.Basic
@@ -10,7 +9,6 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
 open Purelib
 

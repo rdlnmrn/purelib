@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -31,9 +31,9 @@ import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius_antitone)
+open Purelib.Data.Rat.Fraction.Order
 
 @[expose] public section
 
@@ -106,15 +106,15 @@ def build (coefficientScale diameter target : Fraction.Rational)
   let threshold := target / (scale + 1)
   have thresholdPositive : 0 < threshold := Field.div_pos_direct targetPositive denominatorPositive
   let index := Geometric.Search.firstQuarterBelow 1 0 threshold
-  let epsilon := Geometric.Basic.quarterRadius 1 index
-  have positive : 0 < epsilon := Geometric.Basic.quarterRadius_pos (by decide) index
+  let epsilon := quarterRadius 1 index
+  have positive : 0 < epsilon := quarterRadius_pos (by decide) index
   have accurate : epsilon < threshold := Geometric.Search.firstQuarterBelow_accurate 1 (by decide) 0 threshold
     thresholdPositive
   have paid : epsilon * (scale + 1) < target := (Field.lt_div_iff_pos denominatorPositive).mp accurate
   exact
     { epsilon := epsilon
       positive := positive
-      le_one := Geometric.Basic.quarterRadius_le_scale (by decide) index
+      le_one := quarterRadius_le_scale (by decide) index
       accurate := by
         calc
           scale * epsilon ≤ (scale + 1) * epsilon :=
@@ -195,11 +195,11 @@ structure PrimitiveSurfaceBudget {polynomial : Polynomial} {siteCount count : Na
   /-- The basis retains the exact original preflight Taylor scale. -/ taylorScale_eq : basis.taylorScale =
     preflight.taylorScale
   /-- The retained reading allowance is at most the exact tolerance squared. -/ reading_small :
-    Geometric.Basic.quarterRadius basis.readingScale index ≤ tolerance.epsilon ^ 2
+    quarterRadius basis.readingScale index ≤ tolerance.epsilon ^ 2
   /-- The retained geometric subdivision depth. -/ depth : Nat
   /-- The cached original diameter after its geometric quarter refinement. -/ leafDiameter : Fraction.Rational
   /-- The leaf diameter is exactly the original diameter's quarter radius at the retained depth. -/ leafDiameter_eq :
-    leafDiameter = Geometric.Basic.quarterRadius diameter depth
+    leafDiameter = quarterRadius diameter depth
   /-- The retained Taylor scale times that exact leaf diameter is at most tolerance squared. -/ taylor_small :
     basis.taylorScale * leafDiameter ≤ tolerance.epsilon ^ 2
   /-- The uniform product budgets indexed by the exact original coefficient, tolerance and leaf diameter. -/ products :
@@ -224,8 +224,8 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 /-- Multiplying a geometric quarter radius by a scale equals the quarter radius of the scaled original diameter. -/
 private theorem quarterRadius_mul (scale diameter : Fraction.Rational) (depth : Nat) :
-    scale * Geometric.Basic.quarterRadius diameter depth = Geometric.Basic.quarterRadius (scale * diameter) depth := by
-  simp only [Geometric.Basic.quarterRadius, Field.ExplicitField.div_eq_mul_inv]
+    scale * quarterRadius diameter depth = quarterRadius (scale * diameter) depth := by
+  simp only [quarterRadius, Field.ExplicitField.div_eq_mul_inv]
   ring1
 
 open Purelib.Approximation.Rational in
@@ -243,9 +243,9 @@ def acquire (preflight : PrimitiveBasisPreflight patch count) (diameter target :
   let index := Geometric.Search.firstQuarterBelow preflight.readingScale 0 (tolerance.epsilon ^ 2)
   let depth := Geometric.Search.firstQuarterBelow (preflight.taylorScale * diameter) 0 (tolerance.epsilon ^ 2)
   let basis := PrimitiveBasis.ofPreflight preflight index
-  let leafDiameter := Geometric.Basic.quarterRadius diameter depth
+  let leafDiameter := quarterRadius diameter depth
   let products := TriangleProductBudget.uniform preflight.coefficientScale tolerance.epsilon leafDiameter
-    preflight.coefficientScale_nonnegative tolerance.positive.le tolerance.le_one (Geometric.Basic.quarterRadius_nonneg
+    preflight.coefficientScale_nonnegative tolerance.positive.le tolerance.le_one (quarterRadius_nonneg
       diameterNonnegative depth)
   { diameter_nonnegative := diameterNonnegative
     target_positive := targetPositive
@@ -305,7 +305,7 @@ def refineIndex (budget : PrimitiveSurfaceBudget preflight diameter target) (ind
 theorem leafDiameter_nonnegative (budget : PrimitiveSurfaceBudget preflight diameter target) : 0 ≤ budget.leafDiameter
   := by
   rw [budget.leafDiameter_eq]
-  exact Geometric.Basic.quarterRadius_nonneg budget.diameter_nonnegative budget.depth
+  exact quarterRadius_nonneg budget.diameter_nonnegative budget.depth
 
 end
 
@@ -317,8 +317,8 @@ open Purelib.Algebra in
 At depth `depth`, multiplying the diameter's quarter-radius scale by twice
 four raised to that depth gives twice the original diameter. -/
 theorem face_count_cancel (diameter : Fraction.Rational) (depth : Nat) :
-    ((2 * 4 ^ depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius diameter depth = 2 * diameter := by
-  simp only [NatCast.mul, NatCast.pow, Nat.cast_ofNat, Geometric.Basic.quarterRadius]
+    ((2 * 4 ^ depth : Nat) : Fraction.Rational) * quarterRadius diameter depth = 2 * diameter := by
+  simp only [NatCast.mul, NatCast.pow, Nat.cast_ofNat, quarterRadius]
   calc
     _ = 2 * ((diameter / (4 : Fraction.Rational) ^ depth) * (4 : Fraction.Rational) ^ depth) := by ring1
     _ = _ := by rw [Fraction.Field.div_mul_cancel_of_ne _ _
@@ -335,7 +335,7 @@ theorem total_faceBudget_lt (budget : PrimitiveSurfaceBudget preflight diameter 
   apply initial.trans_lt
   calc
     _ = budget.tolerance.epsilon * (2 * preflight.coefficientScale + 3) *
-        (((2 * 4 ^ budget.depth : Nat) : Fraction.Rational) * Geometric.Basic.quarterRadius diameter budget.depth) := by
+        (((2 * 4 ^ budget.depth : Nat) : Fraction.Rational) * quarterRadius diameter budget.depth) := by
           ring1
     _ = budget.tolerance.epsilon * (2 * preflight.coefficientScale + 3) * (2 * diameter) := by rw [face_count_cancel]
     _ = 2 * diameter * (2 * preflight.coefficientScale + 3) * budget.tolerance.epsilon := by ring1
@@ -361,7 +361,7 @@ theorem incrementScale_le (budget : PrimitiveSurfaceBudget preflight diameter ta
       _))
   calc
     _ = (budget.basis.taylorScale * normSq (second - first)) * normSq (second - first) +
-        Geometric.Basic.quarterRadius budget.basis.readingScale budget.index * normSq (second - first) := by
+        quarterRadius budget.basis.readingScale budget.index * normSq (second - first) := by
           unfold PrimitiveBasis.incrementScale; ring1
     _ ≤ _ := (add_le_add taylor reading).trans_eq (by ring1)
 

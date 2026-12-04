@@ -7,7 +7,6 @@ public import Purelib.Data.List.BinaryPrefix.Minimax
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data.List
@@ -84,15 +83,6 @@ end
 section
 public section
 
-/-!
-# Symbolic dyadic weight of raw CCL prefixes
-
-This is the fair-bit valuation on the raw binary address tree.  It is a
-symbolic prefix weight, not geometric area and not the pushforward of
-Lebesgue measure through the CCL decoder.  The distinction is explicit in the
-API.
--/
-
 namespace Purelib.Data.List.BinaryPrefix
 
 /-- Compute the symbolic dyadic weight (1/2)^length of a finite Boolean prefix. -/
@@ -111,13 +101,13 @@ theorem rawPrefixWeight_pos (word : MeasureWord) :
 
 /-- The empty prefix has symbolic dyadic weight one. -/
 @[simp] theorem rawPrefixWeight_nil : rawPrefixWeight [] = 1 := by
-  simp only [-eq_self, -iff_self, rawPrefixWeight, List.length_nil, pow_zero]; try rfl
+  simp only [-eq_self, -iff_self, rawPrefixWeight, List.length_nil, pow_zero]; rfl
 
 /-- The symbolic weight of a concatenation is the product of its two prefix weights. -/
 theorem rawPrefixWeight_append (left right : MeasureWord) :
     rawPrefixWeight (left ++ right) =
       rawPrefixWeight left * rawPrefixWeight right := by
-  simp only [-eq_self, -iff_self, rawPrefixWeight, Append.length_append, pow_add]; try rfl
+  simp only [-eq_self, -iff_self, rawPrefixWeight, Append.length_append, pow_add]; rfl
 
 /-- Appending one bit halves the symbolic dyadic weight. -/
 theorem rawPrefixWeight_child (word : MeasureWord) (bit : Bool) :

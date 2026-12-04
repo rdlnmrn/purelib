@@ -10,7 +10,6 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Topology.Surface.Cut.Patch
-import Purelib.Tactic.Ring
 
 public section
 

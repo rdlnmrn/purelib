@@ -48,6 +48,26 @@ theorem midpoint_le_upper (parameters : Data.Rat.Interval.Bounds) :
       Arithmetic.add_le_add_direct parameters.valid le_rfl
     _ = parameters.upper * 2 := by ring1
 
+/-- Strictly ordered original endpoints place the same rational midpoint strictly above the original lower endpoint. -/
+theorem lower_lt_midpoint (parameters : Data.Rat.Interval.Bounds) (proper : parameters.lower < parameters.upper) :
+    parameters.lower < midpoint parameters := by
+  apply Arithmetic.lt_of_mul_lt_mul_right_direct (c := 2) _ (by decide)
+  rewrite [midpoint, Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]
+  calc
+    parameters.lower * 2 = parameters.lower + parameters.lower := by ring1
+    _ < parameters.lower + parameters.upper :=
+      Arithmetic.add_lt_add_left_direct proper parameters.lower
+
+/-- Strictly ordered original endpoints place the same rational midpoint strictly below the original upper endpoint. -/
+theorem midpoint_lt_upper (parameters : Data.Rat.Interval.Bounds) (proper : parameters.lower < parameters.upper) :
+    midpoint parameters < parameters.upper := by
+  apply Arithmetic.lt_of_mul_lt_mul_right_direct (c := 2) _ (by decide)
+  rewrite [midpoint, Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]
+  calc
+    parameters.lower + parameters.upper < parameters.upper + parameters.upper :=
+      Arithmetic.add_lt_add_right_direct proper parameters.upper
+    _ = parameters.upper * 2 := by ring1
+
 /-- Division by two is multiplication by one half. -/
 private theorem div_two_eq_mul_half (value : Fraction.Rational) :
     value / 2 = value * (1 / 2) := by

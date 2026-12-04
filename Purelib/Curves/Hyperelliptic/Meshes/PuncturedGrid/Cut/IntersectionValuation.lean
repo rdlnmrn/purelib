@@ -6,10 +6,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
@@ -25,7 +21,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -164,6 +159,31 @@ theorem intersection_value {firstWord : List (OrientedEdge lifted.vertices.count
   · change (first.coordinates.totals index : Gaussian.Basic.Canonical) * 0 =
       ((first.coordinates.totals index - first.coordinates.totals index) * row.span.coefficients index : Int)
     rw [sub_self, zero_mul, IntCast.cast_zero, mul_zero]
+
+/-- Actual signed face corrections preserve the intersection against the given retained dual row.
+
+The dual is built on the same original triangulation and annihilates
+each face. The Gaussian readback determines the exact integer pairing.
+-/
+theorem intersection_eq_of_faceCorrection {firstWord lastWord : List (OrientedEdge lifted.vertices.count)}
+    (first : Paired.PeriodCoordinates.ClosedCoordinates firstWord integral)
+    (last : Paired.PeriodCoordinates.ClosedCoordinates lastWord integral)
+    (correction : List (FaceTerm lifted.mesh.triangles.length))
+    (values : ∀ value : OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical,
+      (∀ edge, value edge.reverse = -value edge) →
+      wordValue value firstWord =
+        faceValue lifted.mesh.triangulation.faces value correction + wordValue value lastWord) :
+    SpanningCoordinates.intersection first.span row.span = SpanningCoordinates.intersection last.span row.span := by
+  let dual := ClosedCoordinates.dualValuation row
+  have retained := values dual.value dual.value_reverse
+  rw [IntersectionValuation.faceValue_zero lifted.mesh.triangulation.faces dual.value dual.face_zero correction,
+    zero_add] at retained
+  have equal := (ClosedCoordinates.intersection_value row first).symm.trans
+    (retained.trans (ClosedCoordinates.intersection_value row last))
+  apply Rat.Fraction.Cast.Compatibility.intCast_injective_direct
+  have real := congrArg Gaussian.Basic.Canonical.re equal
+  rw [Gaussian.Cast.gaussian_int_re, Gaussian.Cast.gaussian_int_re] at real
+  exact real
 
 end ClosedCoordinates
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.IntersectionValuation

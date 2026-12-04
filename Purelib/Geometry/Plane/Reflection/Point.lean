@@ -4,7 +4,6 @@ import Purelib.Algebra.Field.Characteristic.Nonzero
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
-import Purelib.Algebra.Field.Cancellation
 import Purelib.Geometry.Plane.Line.Relations
 import Purelib.Geometry.Plane.Line.Altitude
 import Purelib.Geometry.Plane.Line.Basic
@@ -20,14 +19,11 @@ import Purelib.Geometry.Plane.Point.Quadrance
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.HalfTurn.Basic
 import Purelib.Geometry.Plane.Transformation.Affine
-import Purelib.Tactic.QuotientFreeOmega
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Tactic.Ring
 
 section
@@ -45,8 +41,6 @@ attribute [local instance 2000] Purelib.Data.Nat.successorNeZero
   Purelib.Data.Nat.successorAtLeastTwo
   Algebra.Group.Negation.subNegZeroMonoid
 
-section
-section
 public section
 
 /-!
@@ -223,21 +217,8 @@ end
 
 end
 
-end
-
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, conic axes
-
-An axis is retained as an explicit non-null mirror together with the finite
-equation-preservation identity from Exercise 15.8.  The elementary reflection
-lemmas below construct the two mirrors used for quadrolas without selecting
-any roots or completed geometric object.
--/
 
 section
 
@@ -265,18 +246,6 @@ end
 
 section
 public section
-
-/-!
-# Divine Proportions, Exercise 15.18
-
-The two axes of a grammola are constructed from an explicit square witness
-for the product of its diagonal norms.  Reflection in either normalized
-vertex bisector swaps the two weighted squared line values, so it preserves
-the grammola equation.  Conversely, two finite reflection probes show that
-every axis satisfies the equal-spread bisector equation.
--/
-
-section
 
 section
 
@@ -353,19 +322,8 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Exercise 13.3: central reflection mirrors
-
-Reflection in a non-null central line has the book's central-reflection
-coordinates.  Conversely, a unit parameter pair constructively determines a
-central non-null mirror, unique up to the project's quotient-free
-`Line.Equivalent` relation.
--/
 
 section
 
@@ -443,15 +401,6 @@ end
 
 end
 
-section
-/-!
-# Divine Proportions, §13.1: translations, rotations, and reflections
-
-This file gives executable isometries for the coordinate transformations in
-Examples 13.1–13.3 and proves the composition calculations requested in
-Exercises 13.2, 13.4, and 13.5.
--/
-
 public section
 
 section
@@ -498,19 +447,8 @@ end
 
 end
 
-end
-
 section
 public section
-
-/-!
-# Divine Proportions, Theorem 98: polygon corner triangles
-
-The source construction uses only three successive polygon vertices and the
-three finite reflections relating them.  `PolygonTriangleConfiguration`
-stores precisely that finite window; no polygon indexed by all integers is
-introduced.
--/
 
 section
 
@@ -548,21 +486,7 @@ end
 
 end
 
-section
 public section
-
-/-!
-# Divine Proportions, regular polygon construction
-
-The source uses a doubly infinite reflection sequence.  Here every line and
-point is obtained from the already executable natural-number iterator.  A
-request for vertex `k` computes exactly the first `k` reflection steps.
-
-The point-reflection product identity below is the finite natural-index form
-of Exercise 14.1.  It is then used to prove that the closed formula
-`A₂ₖ = σ_{lₖ}(A₀)` agrees with the source's successive construction through
-the intervening mirrors `l₂ₖ₊₁`.
--/
 
 section
 
@@ -672,8 +596,6 @@ theorem reflectPoint_fixed_of_contains_direct
     ring1
 
 end Purelib.Geometry.Plane.Reflection.Point.RegularConstruction
-
-end
 
 end
 

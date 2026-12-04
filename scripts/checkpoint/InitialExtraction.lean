@@ -2,6 +2,7 @@ module
 import Purelib.Data.Int.Order
 
 import Purelib.System.IO
+import Init.Control.Except
 import Purelib.System.FilePath
 
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -148,7 +149,6 @@ open Purelib.RootIsolation.Subdivision.Raw.Iteration
 open Purelib.RootIsolation.Track.Newton
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String
 open Purelib.Data.Json (toJson)
 
 public section
@@ -712,7 +712,7 @@ retains the fallback's original counters next to its band witnesses.
     NewtonExtractionCheckpoint.band squarefree elimination current 1 (by decide)
       degreeAtLeastTwo fallbackControl (Purelib.System.FilePath.join directory "fallback")
   let (result, counts) ← PolynomialInverseCheckpoint.Execution.run action {}
-  let saved ← (@IO.ofExcept IO.Error _ ⟨System.IO.Error.toString⟩) result
+  let saved ← liftExcept result
   recordCounts (Purelib.System.FilePath.join directory "fallback-counts.json") counts
   return saved
 
@@ -937,7 +937,7 @@ the complete original isolation, without substituting the canonical family. -/
     fallback control directory
   let (result, counts) ← RootRefinementCheckpoint.Execution.run action {}
   recordCounts (Purelib.System.FilePath.join directory "proposal-counts.json") counts
-  (@IO.ofExcept IO.Error _ ⟨System.IO.Error.toString⟩) result
+  liftExcept result
 
 /-- Restore the complete original prepared input family from its checked numerical checkpoints.
 
@@ -999,7 +999,7 @@ saved-only policies and equality of every returned field are retained.
     fallback initial count raw control directory request
   let (result, counts) ← RootRefinementCheckpoint.Execution.run action {}
   recordCounts (Purelib.System.FilePath.join directory "proposal-counts.json") counts
-  let restored ← (@IO.ofExcept IO.Error _ ⟨System.IO.Error.toString⟩) result
+  let restored ← liftExcept result
   return ⟨restored.val, restored.property.trans (by
     rcases elimination with ⟨degree, degreeEq, certificate, same⟩
     cases degreeEq

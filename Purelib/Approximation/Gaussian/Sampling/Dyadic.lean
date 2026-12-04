@@ -1,20 +1,18 @@
 module
 public import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation
 
-open Purelib.Approximation.Rational
 
 section
 @[expose] public section
@@ -36,11 +34,11 @@ namespace Purelib.Approximation.Gaussian.Sampling.Dyadic
 /-- The scale-four quarter-radius allowance is four times the indexed process sampling request. -/
 public theorem quarterRadius_four_eq_four_refinementTarget (index
   : Nat) :
-    Geometric.Basic.quarterRadius 4 index =
+    quarterRadius 4 index =
       4 * Gaussian.Process.Sampling.refinementTarget index := by
   rw [Gaussian.Process.Sampling.refinementTarget,
-    Geometric.Basic.quarterRadius_eq_mul_pow,
-    Geometric.Basic.quarterRadius_eq_mul_pow]
+    quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]
   ring1
 
 end Purelib.Approximation.Gaussian.Sampling.Dyadic

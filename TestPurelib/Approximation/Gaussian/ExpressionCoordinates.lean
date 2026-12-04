@@ -52,7 +52,7 @@ private theorem coordinates (generator : CoherentNamed) (sidecar : SquareRootSid
   let bindings := (expression.retain (environment generator sidecar)).bindings
   unfold Expr.normalize Compiled.normalize
   dsimp only
-  rewrite [Construction.normalize_form]
+  rewrite (config := {transparency := .default}) [Construction.normalize_form]
   generalize cacheEq : Binding.inspect bindings = cache
   have cachedNone : (cache.get bindings (⟨0, by change 0 < 1; decide⟩ : Fin bindings.length)).scalar = none := by
     rewrite [← cacheEq]

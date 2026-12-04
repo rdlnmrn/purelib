@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Approximation.Gaussian.Arithmetic
 public import Purelib.Polynomial.Approximation.Gaussian.Localization.Selection
-import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

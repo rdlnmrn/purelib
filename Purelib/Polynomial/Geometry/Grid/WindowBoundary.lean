@@ -81,7 +81,7 @@ theorem sumValues_filter {Alpha : Type} (keep : Alpha → Prop) [decision : Deci
               (tail.filter (fun entry => decide (keep entry))) =
             (if keep head then value head else 0) + CellBoundary.sumValues
               (fun entry => if keep entry then value entry else 0) tail
-          rw [if_pos kept]
+          rw [ite_eq_left kept]
           exact congrArg (fun total => value head + total) ih
       | isFalse rejected =>
           have refused : ¬ @decide (keep head) (decision head) = true := by
@@ -94,7 +94,7 @@ theorem sumValues_filter {Alpha : Type} (keep : Alpha → Prop) [decision : Deci
               (tail.filter (fun entry => decide (keep entry))) =
             (if keep head then value head else 0) + CellBoundary.sumValues
               (fun entry => if keep entry then value entry else 0) tail
-          rw [if_neg rejected, Gaussian.Basic.zero_add]
+          rw [ite_eq_right rejected, Gaussian.Basic.zero_add]
           exact ih
 
 section Grid
@@ -295,21 +295,21 @@ theorem sum_cells (window : Window grid box) (value : ClearGrid.Cell
   intro x _
   rw [CellBoundary.sumValues_map]
   by_cases xInside : box.xLower ≤ x.lower.coordinate ∧ x.upper.coordinate ≤ box.xUpper
-  · rw [if_pos xInside, yEdges, sumValues_filter]
+  · rw [ite_eq_left xInside, yEdges, sumValues_filter]
     apply CellBoundary.sumValues_congr
     intro y _
     by_cases yInside : box.yLower ≤ y.lower.coordinate ∧ y.upper.coordinate ≤ box.yUpper
     · have inside : (ClearGrid.Cell.mk x y).box.Refines box := ⟨xInside.1, xInside.2, yInside⟩
-      rw [if_pos inside, if_pos yInside]
+      rw [ite_eq_left inside, ite_eq_left yInside]
     · have outside : ¬(ClearGrid.Cell.mk x y).box.Refines box := fun inside => yInside inside.2.2
-      rw [if_neg outside, if_neg yInside]
-  · rw [if_neg xInside]
+      rw [ite_eq_right outside, ite_eq_right yInside]
+  · rw [ite_eq_right xInside]
     trans CellBoundary.sumValues (fun _ => 0) grid.yIntervals
     · apply CellBoundary.sumValues_congr
       intro y _
       have outside : ¬(ClearGrid.Cell.mk x y).box.Refines box := fun inside => xInside ⟨inside.1,
         inside.2.1⟩
-      exact if_neg outside
+      exact ite_eq_right outside
     · exact CellBoundary.sumValues_zero _
 
 /-- Every internal adjacent edge cancels, while all intermediate boundary

@@ -6,10 +6,10 @@ public import Purelib.Examples.Curves.Legendre.Frame
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Attachment
 public import Purelib.Curves.Legendre.Periods.Jets.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Certified periods on the original regular four-sided cycle
 
@@ -96,7 +96,7 @@ end Cells
 
 /-- The six original uniform request caches retained at each geometric local allowance. -/
 @[expose] def UniformRequests (bounds : UniformBounds (patch sheet)) (floors : Nat → Nat) :=
-  (index : Nat) → IntegrandRequests bounds (floors index) (Geometric.Basic.quarterRadius 1 index / 4)
+  (index : Nat) → IntegrandRequests bounds (floors index) (quarterRadius 1 index / 4)
 
 namespace Programs
 
@@ -112,20 +112,22 @@ def certifiedValue (programs : Programs sources) (requests : UniformRequests bou
   certificates := by
     intro index
     by_cases zero : coordinate = 0
-    · rewrite [value, if_pos zero, programs.valueZero_eq, program_model, zero]
+    · rewrite (config := {transparency := .default})
+        [value, ite_eq_left zero, programs.valueZero_eq, program_model, zero]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.valueZero)
         (fun {_ _} _ _ _ retained => retained.valueZero)
-        (Geometric.Basic.quarterRadius_pos (by decide) index) (paid index)
-    · rewrite [value, if_neg zero, programs.valueOne_eq, program_model]
+        (quarterRadius_pos (by decide) index) (paid index)
+    · rewrite (config := {transparency := .default})
+        [value, ite_eq_right zero, programs.valueOne_eq, program_model]
       have sameSpecification : Specification.valueSpecification 2 coordinate =
           Specification.valueSpecification 2 1 := by
         unfold Specification.valueSpecification Specification.valueNumerator
-        rewrite [if_neg zero, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+        rewrite [ite_eq_right zero, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
         rfl
       rewrite [sameSpecification]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.valueOne)
         (fun {_ _} _ _ _ retained => retained.valueOne)
-        (Geometric.Basic.quarterRadius_pos (by decide) index) (paid index)
+        (quarterRadius_pos (by decide) index) (paid index)
 
 /-- The value certification retains the same original numerical refinement program. -/
 theorem certifiedValue_integral (programs : Programs sources) (requests : UniformRequests bounds uniformFloors)
@@ -143,20 +145,22 @@ def certifiedFirst (programs : Programs sources) (requests : UniformRequests bou
   certificates := by
     intro index
     by_cases zero : coordinate = 0
-    · rewrite [first, if_pos zero, programs.firstZero_eq, program_model, zero]
+    · rewrite (config := {transparency := .default})
+        [first, ite_eq_left zero, programs.firstZero_eq, program_model, zero]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.firstZero)
         (fun {_ _} _ _ _ retained => retained.firstZero)
-        (Geometric.Basic.quarterRadius_pos (by decide) index) (paid index)
-    · rewrite [first, if_neg zero, programs.firstOne_eq, program_model]
+        (quarterRadius_pos (by decide) index) (paid index)
+    · rewrite (config := {transparency := .default})
+        [first, ite_eq_right zero, programs.firstOne_eq, program_model]
       have sameSpecification : Specification.firstDerivativeSpecification 2 coordinate =
           Specification.firstDerivativeSpecification 2 1 := by
         unfold Specification.firstDerivativeSpecification Specification.firstDerivativeNumerator
-        rewrite [if_neg zero, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+        rewrite [ite_eq_right zero, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
         rfl
       rewrite [sameSpecification]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.firstOne)
         (fun {_ _} _ _ _ retained => retained.firstOne)
-        (Geometric.Basic.quarterRadius_pos (by decide) index) (paid index)
+        (quarterRadius_pos (by decide) index) (paid index)
 
 /-- The first certification retains the same original numerical refinement program. -/
 theorem certifiedFirst_integral (programs : Programs sources) (requests : UniformRequests bounds uniformFloors)
@@ -174,20 +178,22 @@ def certifiedSecond (programs : Programs sources) (requests : UniformRequests bo
   certificates := by
     intro index
     by_cases zero : coordinate = 0
-    · rewrite [second, if_pos zero, programs.secondZero_eq, program_model, zero]
+    · rewrite (config := {transparency := .default})
+        [second, ite_eq_left zero, programs.secondZero_eq, program_model, zero]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.secondZero)
         (fun {_ _} _ _ _ retained => retained.secondZero)
-        (Geometric.Basic.quarterRadius_pos (by decide) index) (paid index)
-    · rewrite [second, if_neg zero, programs.secondOne_eq, program_model]
+        (quarterRadius_pos (by decide) index) (paid index)
+    · rewrite (config := {transparency := .default})
+        [second, ite_eq_right zero, programs.secondOne_eq, program_model]
       have sameSpecification : Specification.secondDerivativeSpecification 2 coordinate =
           Specification.secondDerivativeSpecification 2 1 := by
         unfold Specification.secondDerivativeSpecification Specification.secondDerivativeNumerator
-        rewrite [if_neg zero, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+        rewrite [ite_eq_right zero, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
         rfl
       rewrite [sameSpecification]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.secondOne)
         (fun {_ _} _ _ _ retained => retained.secondOne)
-        (Geometric.Basic.quarterRadius_pos (by decide) index) (paid index)
+        (quarterRadius_pos (by decide) index) (paid index)
 
 /-- The second certification retains the same original numerical refinement program. -/
 theorem certifiedSecond_integral (programs : Programs sources) (requests : UniformRequests bounds uniformFloors)
@@ -207,37 +213,43 @@ def attachment (programs : Programs sources) (requests : UniformRequests bounds 
   valueZero_eq := by
     intro index
     rewrite [sources_eq index]
-    rewrite [certifiedValue_integral, value, if_pos rfl,
+    rewrite (config := {transparency := .default})
+      [certifiedValue_integral, value, ite_eq_left rfl,
       programs.valueZero_eq, program_model]
     rfl
   valueOne_eq := by
     intro index
     rewrite [sources_eq index]
-    rewrite [certifiedValue_integral, value, if_neg (by decide : (1 : Fin 2) ≠ 0),
+    rewrite (config := {transparency := .default})
+      [certifiedValue_integral, value, ite_eq_right (by decide : (1 : Fin 2) ≠ 0),
       programs.valueOne_eq, program_model]
     rfl
   firstZero_eq := by
     intro index
     rewrite [sources_eq index]
-    rewrite [certifiedFirst_integral, first, if_pos rfl,
+    rewrite (config := {transparency := .default})
+      [certifiedFirst_integral, first, ite_eq_left rfl,
       programs.firstZero_eq, program_model]
     rfl
   firstOne_eq := by
     intro index
     rewrite [sources_eq index]
-    rewrite [certifiedFirst_integral, first, if_neg (by decide : (1 : Fin 2) ≠ 0),
+    rewrite (config := {transparency := .default})
+      [certifiedFirst_integral, first, ite_eq_right (by decide : (1 : Fin 2) ≠ 0),
       programs.firstOne_eq, program_model]
     rfl
   secondZero_eq := by
     intro index
     rewrite [sources_eq index]
-    rewrite [certifiedSecond_integral, second, if_pos rfl,
+    rewrite (config := {transparency := .default})
+      [certifiedSecond_integral, second, ite_eq_left rfl,
       programs.secondZero_eq, program_model]
     rfl
   secondOne_eq := by
     intro index
     rewrite [sources_eq index]
-    rewrite [certifiedSecond_integral, second, if_neg (by decide : (1 : Fin 2) ≠ 0),
+    rewrite (config := {transparency := .default})
+      [certifiedSecond_integral, second, ite_eq_right (by decide : (1 : Fin 2) ≠ 0),
       programs.secondOne_eq, program_model]
     rfl
 
@@ -299,8 +311,8 @@ def build (sheet : Fin 2) : Schedule sheet := by
   let plans : ∀ index, EndpointPlans (Vertices.build sheet) index :=
     fun index => EndpointPlans.build vertices index
   let requests : UniformRequests bounds id := fun index => IntegrandRequests.build bounds index
-    (Geometric.Basic.quarterRadius 1 index / 4)
-    (Order.Field.div_pos_direct (Geometric.Basic.quarterRadius_pos (by decide) index) (by decide))
+    (quarterRadius 1 index / 4)
+    (Order.Field.div_pos_direct (quarterRadius_pos (by decide) index) (by decide))
   let sources : Sources cache (fun index => max (requests index).stage (plans index).stage)
       (fun index => (plans index).targets.sourceTarget cost) :=
     fun index => (requests index).modelRequest cache (plans index).stage
@@ -348,7 +360,7 @@ theorem endpoint_stage_paid (schedule : Schedule sheet) (index : Nat) :
 def lowerQuery (schedule : Schedule sheet) (index : Nat) : Cell.Query (schedule.sides index).lower :=
   let query := Cell.Query.ofModels (lifted := lowerSide sheet) (schedule.sources index)
     (schedule.programs.cells index).lower (lowerLeft_inside sheet) (lowerRight_inside sheet)
-    (schedule.requests index) (Geometric.Basic.quarterRadius_pos (by decide) index) (schedule.stage_paid index)
+    (schedule.requests index) (quarterRadius_pos (by decide) index) (schedule.stage_paid index)
     (schedule.sides index).lower (schedule.sides index).lower_eq
   query
 
@@ -356,7 +368,7 @@ def lowerQuery (schedule : Schedule sheet) (index : Nat) : Cell.Query (schedule.
 def rightQuery (schedule : Schedule sheet) (index : Nat) : Cell.Query (schedule.sides index).right :=
   let query := Cell.Query.ofModels (lifted := rightSide sheet) (schedule.sources index)
     (schedule.programs.cells index).right (lowerRight_inside sheet) (upperRight_inside sheet)
-    (schedule.requests index) (Geometric.Basic.quarterRadius_pos (by decide) index) (schedule.stage_paid index)
+    (schedule.requests index) (quarterRadius_pos (by decide) index) (schedule.stage_paid index)
     (schedule.sides index).right (schedule.sides index).right_eq
   query
 

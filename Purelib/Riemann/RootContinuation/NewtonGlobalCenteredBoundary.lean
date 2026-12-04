@@ -128,9 +128,9 @@ private theorem pairSum_split (side : GridSide)
   intro b
   by_cases matching : side.Matches (grid.faces.regulars[a.val]'a.isLt).cell.box
     (grid.faces.regulars[b.val]'b.isLt).cell.box
-  · rw [if_pos matching, if_pos matching, if_pos matching, firstEq a, lastEq b]
+  · rw [ite_eq_left matching, ite_eq_left matching, ite_eq_left matching, firstEq a, lastEq b]
     ring1
-  · rw [if_neg matching, if_neg matching, if_neg matching, add_zero]
+  · rw [ite_eq_right matching, ite_eq_right matching, ite_eq_right matching, add_zero]
 
 /-- Pointwise centered and endpoint decompositions split the complete matching-pair sum. -/
 theorem pairSum_split_for_boundary (side : GridSide)
@@ -149,9 +149,9 @@ theorem pairSum_split_for_boundary (side : GridSide)
   intro b
   by_cases matching : side.Matches (grid.faces.regulars[a.val]'a.isLt).cell.box
     (grid.faces.regulars[b.val]'b.isLt).cell.box
-  · rw [if_pos matching, if_pos matching, if_pos matching, firstEq a, lastEq b]
+  · rw [ite_eq_left matching, ite_eq_left matching, ite_eq_left matching, firstEq a, lastEq b]
     ring1
-  · rw [if_neg matching, if_neg matching, if_neg matching, add_zero]
+  · rw [ite_eq_right matching, ite_eq_right matching, ite_eq_right matching, add_zero]
 
 end
 
@@ -198,9 +198,9 @@ private theorem pairSum_bound (side : GridSide)
             by
     by_cases matching : side.Matches (grid.faces.regulars[first.val]'first.isLt).cell.box
       (grid.faces.regulars[last.val]'last.isLt).cell.box
-    · rw [if_pos matching]
+    · rw [ite_eq_left matching]
       exact bounded first last matching
-    · rw [if_neg matching]
+    · rw [ite_eq_right matching]
       exact nonnegative
   have rows (first : Fin grid.faces.regulars.length) :=
     Indexed.normSq_sumFin_le _ allowance (pointwise first)
@@ -227,9 +227,9 @@ theorem pairSum_bound_for_boundary (side : GridSide)
             by
     by_cases matching : side.Matches (grid.faces.regulars[first.val]'first.isLt).cell.box
       (grid.faces.regulars[last.val]'last.isLt).cell.box
-    · rw [if_pos matching]
+    · rw [ite_eq_left matching]
       exact bounded first last matching
-    · rw [if_neg matching]
+    · rw [ite_eq_right matching]
       exact nonnegative
   have rows (first : Fin grid.faces.regulars.length) :=
     Indexed.normSq_sumFin_le _ allowance (pointwise first)

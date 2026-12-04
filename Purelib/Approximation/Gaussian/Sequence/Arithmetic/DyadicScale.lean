@@ -5,7 +5,6 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.ContractiveScale
 public import Purelib.Data.Gaussian.Dyadic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 

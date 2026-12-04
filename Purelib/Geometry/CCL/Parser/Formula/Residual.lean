@@ -60,7 +60,7 @@ theorem eval_residualForm
       Data.Gaussian.Basic.one_mul,
       Data.Gaussian.Basic.zero_add,
       Data.Gaussian.Basic.add_zero] <;>
-    congr 1 <;>
+    apply congrArg Data.Gaussian.Norm.Basic.normSq <;>
     apply Data.Gaussian.Basic.ext <;>
       simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im, Data.Gaussian.Basic.mul_re,
         Data.Gaussian.Basic.mul_im, Data.Gaussian.Basic.add_re, Data.Gaussian.Basic.add_im,

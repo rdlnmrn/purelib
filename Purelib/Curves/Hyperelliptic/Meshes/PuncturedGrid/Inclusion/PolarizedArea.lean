@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -134,8 +133,8 @@ theorem resplitInternalArea_extract (bank : LiftedPuncturedGrid.BasedBranchBank 
           newSheet
           (BilinearPolarization.mix first second coefficient) rest) := by
       unfold BilinearPolarization.extract
-      dsimp only [PairedArea.resplitInternalArea, List.map_cons, Data.Gaussian.Norm.Sum.Basic.gaussianSum,
-        firstWord, secondWord]
+      simp only [PairedArea.resplitInternalArea, List.map_cons, Data.Gaussian.Norm.Sum.Basic.gaussianSum,
+        firstWord, secondWord, -eq_self, -iff_self]
       ring1
     rw [split, BilinearPolarization.extract_wordArea_mix, BilinearPolarization.extract_wordArea_mix, ih]
     rfl

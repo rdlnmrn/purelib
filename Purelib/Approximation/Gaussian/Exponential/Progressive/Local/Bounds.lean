@@ -4,14 +4,12 @@ import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Budget
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Sample
 public import Purelib.Approximation.Gaussian.Sequence.UnitDisk
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -19,6 +17,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 
 open Purelib
@@ -29,7 +28,6 @@ open Purelib.Approximation.Gaussian.Exponential.Progressive.Local
 
 open Purelib.Approximation.Gaussian.Sequence
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -68,11 +66,11 @@ theorem sampleFrom_input_effect (source :
         (Horner.Sample.sample (source.value newIndex) oldIndex -
           Horner.Sample.sample (source.value oldIndex) oldIndex) ≤
         16 * Basic.normSq (source.value newIndex - source.value oldIndex) := sensitivity
-    _ ≤ 16 * Geometric.Basic.quarterRadius 4 oldIndex :=
+    _ ≤ 16 * quarterRadius 4 oldIndex :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct movement
         (by decide)
     _ = Budget.inputErrorScale * (1 / 4 : Fraction.Rational) ^ oldIndex := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
+      rw [quarterRadius_eq_mul_pow,
         Budget.inputErrorScale]
       ring1
 
@@ -82,7 +80,7 @@ theorem sampleFrom_later_close (source :
     {oldIndex newIndex : Nat} (indexOrder : oldIndex ≤ newIndex) :
     Basic.normSq (Sample.sampleFrom source.value newIndex -
       Sample.sampleFrom source.value oldIndex) ≤
-      Geometric.Basic.quarterRadius Budget.errorScale oldIndex := by
+      quarterRadius Budget.errorScale oldIndex := by
   have truncation := Sample.sample_later_close
     (source.value newIndex) (source.unit newIndex) indexOrder
   have inputEffect := sampleFrom_input_effect source
@@ -97,13 +95,13 @@ theorem sampleFrom_later_close (source :
           (Horner.Sample.sample (source.value newIndex) oldIndex -
             Horner.Sample.sample (source.value oldIndex) oldIndex)) :=
       Bounds.normSq_sub_le_via _ _ _
-    _ ≤ 2 * (Geometric.Basic.quarterRadius 10 oldIndex +
+    _ ≤ 2 * (quarterRadius 10 oldIndex +
         Budget.inputErrorScale * (1 / 4 : Fraction.Rational) ^ oldIndex) :=
       Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
         (add_le_add truncation inputEffect) (by decide)
-    _ = Geometric.Basic.quarterRadius Budget.errorScale oldIndex := by
-      rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-        Geometric.Basic.quarterRadius_eq_mul_pow, Budget.errorScale]
+    _ = quarterRadius Budget.errorScale oldIndex := by
+      rw [quarterRadius_eq_mul_pow,
+        quarterRadius_eq_mul_pow, Budget.errorScale]
       ring1
 end Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Bounds
 

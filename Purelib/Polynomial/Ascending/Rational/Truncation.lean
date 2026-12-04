@@ -7,7 +7,6 @@ import Purelib.Polynomial.Ascending.Rational.Coefficientwise
 import Purelib.Polynomial.Ascending.Rational.Convolution
 public import Purelib.Polynomial.Ascending.Rational.Monomial
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -125,7 +124,7 @@ theorem vanishesBelow_monomial (count degree : Nat) (order :
       (Monomial.monomial degree value) := by
   intro outputDegree below
   rw [Monomial.coefficient_monomial,
-    if_neg (Nat.ne_of_lt (below.trans_le order))]
+    ite_eq_right (Nat.ne_of_lt (below.trans_le order))]
 
 /-- A product vanishes below any bound below which its left factor vanishes. -/
 theorem vanishesBelow_mul_left {count : Nat} {left :

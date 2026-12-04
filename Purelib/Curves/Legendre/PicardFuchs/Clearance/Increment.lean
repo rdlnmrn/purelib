@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Legendre.PicardFuchs.Clearance
 import Purelib.Data.Gaussian.Norm.Separation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

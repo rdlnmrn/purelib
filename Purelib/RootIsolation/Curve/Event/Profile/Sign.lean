@@ -6,7 +6,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Order.Square
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Data.Rat.Interval.Proper
 import Purelib.Data.Rat.List.Minimum

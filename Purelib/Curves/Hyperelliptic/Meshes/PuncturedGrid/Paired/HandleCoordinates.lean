@@ -20,14 +20,12 @@ import Purelib.Topology.Surface.Sewing.CutIntersection
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 import Init.Data.Int.Basic
 import Init.Prelude
-import Mathlib.Algebra.Ring.Int.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.Dual
 import Purelib.Polynomial.Dense.Basic

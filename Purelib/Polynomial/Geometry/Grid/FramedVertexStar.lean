@@ -15,7 +15,7 @@ open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
 
-@[expose] public section
+public section
 
 /-!
 # Nonempty vertex neighborhoods on a proper enclosing frame

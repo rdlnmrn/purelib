@@ -1,8 +1,6 @@
 module
 
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.List.NormBounds
 import Purelib.Data.Gaussian.List.Proximity
@@ -22,7 +20,7 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Progressive-coefficient polynomial roots
@@ -59,21 +57,7 @@ end Purelib.Polynomial.Dense.Gaussian.Bounds.Derivative.Uniform
 end
 
 section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
+public section
 
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Derivative.Uniform
 open Purelib.Data.Gaussian
@@ -97,21 +81,7 @@ end Purelib.Polynomial.Dense.Gaussian.Bounds.Derivative.Uniform
 end
 
 section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
+public section
 
 namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Derivative.Uniform
 open Purelib.Data.Gaussian

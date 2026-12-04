@@ -390,7 +390,7 @@ theorem other_bisectors_geometry :
         · apply Gaussian.Basic.ext <;> decide
         · constructor
           · apply Gaussian.Basic.ext <;> decide
-          · apply Gaussian.Basic.ext <;> decide
+          · apply Gaussian.Basic.ext <;> decide +kernel
 
 /-- The first other Gaussian incenter with its exact displayed rational coordinates. -/
 def firstOtherIncenter : Point Gaussian.Basic.Canonical :=
@@ -525,7 +525,7 @@ theorem displayed_inquadrance_values :
   unfold HasCommonInquadrance
   repeat' apply And.intro
   all_goals rw [Line.Quadrance.pointLineQuadrance_formula]
-  all_goals apply Gaussian.Basic.ext <;> decide
+  all_goals apply Gaussian.Basic.ext <;> decide +kernel
 
 /-- The displayed Gaussian quadrea of the triangle, with exact rational components. -/
 def printedQuadrea : Gaussian.Basic.Canonical :=
@@ -566,7 +566,7 @@ theorem incenter_spread_values :
   · apply Gaussian.Basic.ext <;> decide
   · constructor
     · apply Gaussian.Basic.ext <;> decide
-    · apply Gaussian.Basic.ext <;> decide
+    · apply Gaussian.Basic.ext <;> decide +kernel
 
 /-- The source's two main scalar checks for Example 12.2. -/
 theorem quadrea_and_circumquadrea_values :
@@ -575,7 +575,7 @@ theorem quadrea_and_circumquadrea_values :
         Point.Quadrance.quadrance second third * Point.Quadrance.quadrance first third *
           Point.Quadrance.quadrance first second := by
   constructor
-  · apply Gaussian.Basic.ext <;> decide
+  · apply Gaussian.Basic.ext <;> decide +kernel
   · apply Gaussian.Basic.ext <;> decide +kernel
 
 /-- The literal values check both the Inquadrance theorem and Exercise

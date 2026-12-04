@@ -8,7 +8,6 @@ import Purelib.Polynomial.Dense.Gaussian.Components
 public import Purelib.Polynomial.Dense.Gaussian.Components.Selection
 public import Purelib.Polynomial.Elimination.Separated.Bezout
 import Purelib.Polynomial.Elimination.Separated.Sylvester
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -26,7 +25,6 @@ open Purelib.Data.Rat
 
 open Purelib.Polynomial
 
-section
 section
 @[expose] public section
 
@@ -63,19 +61,8 @@ end Purelib.Polynomial.Elimination.Separated.Scalar
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite Bézout extraction from the separated Sylvester inverse
-
-This module turns the first column of the fraction-free scaled inverse into
-two explicit dense cofactors.  The only summation identity involved is a
-finite shifted coefficient-list calculation.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Scalar
 
@@ -91,19 +78,8 @@ end Purelib.Polynomial.Elimination.Separated.Scalar
 
 end
 
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite Bézout extraction from the separated Sylvester inverse
-
-This module turns the first column of the fraction-free scaled inverse into
-two explicit dense cofactors.  The only summation identity involved is a
-finite shifted coefficient-list calculation.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Scalar
 
@@ -123,19 +99,8 @@ end Purelib.Polynomial.Elimination.Separated.Scalar
 
 end
 
-end
-
 section
 @[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Scalar
 
@@ -156,15 +121,6 @@ end
 
 section
 @[expose] public section
-
-/-!
-# Normalized separated-Sylvester eliminants
-
-The separated-variable preparation and fraction-free Schur data use the
-established implementations directly on the same canonical Gaussian scalar.  Thus every persistent Gaussian-rational
-coefficient in this
-execution is canonical while the paper-facing algebraic API remains stable.
--/
 
 namespace Purelib.Polynomial.Elimination.Separated.Scalar
 

@@ -8,7 +8,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -221,7 +220,7 @@ private theorem radius_le_strictCoordinateGap
         Arithmetic.add_lt_add_right_direct top (-point.im)
       _ = box.yUpper - point.im := by ring1
   unfold strictCoordinateGap
-  exact le_min leftGap.le (le_min rightGap.le (le_min bottomGap.le topGap.le))
+  exact Basic.le_min leftGap.le (Basic.le_min rightGap.le (Basic.le_min bottomGap.le topGap.le))
 
 /-- The uniform four-coordinate strip supplies the same ordinary distance lower bound at every point carrying it. -/
 theorem interiorStripRadius_sq_le_normSq_sub_of_outside

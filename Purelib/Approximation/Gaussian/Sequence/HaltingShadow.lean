@@ -11,13 +11,13 @@ import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Constant
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Approximation.Rational.Geometric.Basic
-import Purelib.Data.Rat.Dyadic.Power
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Total coherent shadows of finite machine computations
 
@@ -69,7 +69,7 @@ end Code
 @[expose] def point (stage : Nat) : Gaussian.Basic.Canonical := ⟨amplitude stage, 0⟩
 
 /-- The shadow's displayed squared allowance is the quarter power at the successor stage. -/
-@[expose] def radiusSq (index : Nat) : Fraction.Rational := Geometric.Basic.quarterRadius 1 (index + 1)
+@[expose] def radiusSq (index : Nat) : Fraction.Rational := quarterRadius 1 (index + 1)
 
 /-- Every halting amplitude is strictly positive. -/
 theorem amplitude_pos (stage : Nat) : 0 < amplitude stage :=
@@ -89,15 +89,15 @@ theorem point_normSq (stage : Nat) : Gaussian.Norm.Basic.normSq (point stage) = 
     _ = (1 / 4 : Fraction.Rational) ^ (stage + 1) := square
     _ = radiusSq stage := by
       unfold radiusSq
-      rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Fraction.Field.one_mul]
+      rewrite [quarterRadius_eq_mul_pow, Fraction.Field.one_mul]
       rfl
 
 /-- Every displayed shadow allowance is positive at its finite stage. -/
-theorem radiusSq_pos (index : Nat) : 0 < radiusSq index := Geometric.Basic.quarterRadius_pos (by decide) _
+theorem radiusSq_pos (index : Nat) : 0 < radiusSq index := quarterRadius_pos (by decide) _
 
 /-- Advancing the stage weakly decreases the original squared allowance. -/
 theorem radiusSq_antitone {earlier later : Nat} (order : earlier ≤ later) : radiusSq later ≤ radiusSq earlier :=
-  Geometric.Basic.quarterRadius_antitone (by decide) (Nat.succ_le_succ order)
+  quarterRadius_antitone (by decide) (Nat.succ_le_succ order)
 
 namespace Code
 
@@ -147,7 +147,7 @@ theorem sample_bounded (code : Code) (index : Nat) : Gaussian.Norm.Basic.normSq 
   | some stage =>
       have equal := code.sample_after observed (Nat.le_refl index)
       rewrite [equal, point_normSq]
-      exact Geometric.Basic.quarterRadius_le_scale (by decide) _
+      exact quarterRadius_le_scale (by decide) _
 
 /-- Compute a finite refinement stage from the owned quarter-power search and the original current-stage floor. -/
 @[expose] def refineIndex (current : Nat) (target : Fraction.Rational) : Nat :=
@@ -165,7 +165,7 @@ theorem refineIndex_accurate (current : Nat) (target : Fraction.Rational) (posit
     rewrite [refineIndex, Data.Nat.Order.max_eq_natMax]
     exact Data.Nat.Order.le_max_right _ _
   have successorLe := Nat.le_trans requestedLe (Nat.le_succ (refineIndex current target))
-  exact (Geometric.Basic.quarterRadius_antitone (by decide) successorLe).trans_lt
+  exact (quarterRadius_antitone (by decide) successorLe).trans_lt
     (Geometric.Search.firstQuarterBelow_accurate 1 (by decide) 0 target positive)
 
 /-- Package the original bounded simulation as total finite Gaussian approximation data with its proved allowances. -/
@@ -238,11 +238,11 @@ theorem noHalt_of_zero (code : Code)
 theorem reachedIndex_ge (code : Code) (bound : Nat) : bound ≤ code.reachedIndex bound := by
   have accurate := Process.Sampling.stateAt_accurate code.process
     (show code.process.State from (0 : Nat)) bound
-  change radiusSq (code.reachedIndex bound) < Geometric.Basic.quarterRadius 1 bound at accurate
+  change radiusSq (code.reachedIndex bound) < quarterRadius 1 bound at accurate
   apply Nat.le_of_not_gt
   intro earlier
   have order : code.reachedIndex bound + 1 ≤ bound := Nat.succ_le_of_lt earlier
-  have reverse := Geometric.Basic.quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) order
+  have reverse := quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) order
   exact (not_lt_of_ge reverse) accurate
 
 set_option genInjectivity false in

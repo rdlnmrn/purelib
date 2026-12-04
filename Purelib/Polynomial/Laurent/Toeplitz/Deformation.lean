@@ -2,6 +2,8 @@ module
 
 public import Purelib.Polynomial.Laurent.Toeplitz
 public import Purelib.Polynomial.Laurent.Circle.Deformation
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -19,7 +21,7 @@ namespace Purelib.Polynomial.Laurent.Toeplitz.Deformation
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Circle.Deformation (Uniform)
-open Path (Parameter)
+open Purelib.Polynomial.Laurent.Path (Parameter)
 
 set_option genInjectivity false in
 /-- One actual parameter's original circle result and its own recurrence boundary ledger. -/
@@ -173,6 +175,89 @@ theorem restore (comparison : Comparison uniform) : comparison = prepare uniform
       exact ofCaches_eq_prepare circle circleEq initial initialEq terminal terminalEq
 
 end Comparison
+
+section ArbitraryInterval
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Rat.Fraction.Order
+open Purelib.Polynomial.Laurent.Path (IntervalParameter)
+
+set_option genInjectivity false in
+/-- A common positive original-symbol margin across every rational parameter in an arbitrary closed interval
+`[left, right]` and every rational unit-circle point. -/
+structure UniformOn (path : Path) (left right : Rational) where
+  /-- The interval endpoints are ordered. -/
+  ordered : left ≤ right
+  /-- The shared positive quadrance lower bound on the unit circle. -/
+  bound : Rational
+  /-- The shared boundary clearance is strictly positive. -/
+  positive : 0 < bound
+  /-- Every rational parameter in `[left, right]` satisfies the uniform unit-circle clearance. -/
+  lower : ∀ parameter, IntervalParameter left right parameter → ∀ point : Canonical, point.normSq = 1 →
+    bound ≤ Data.Gaussian.Norm.Basic.normSq ((path.symbol parameter).eval point)
+
+constructive_injectivity UniformOn
+
+namespace UniformOn
+
+/-- Affine transport of a uniform clearance on `[left, right]` onto the reparameterized unit-cell path. -/
+@[expose] def toUniform {path : Path} {left right : Rational} (uniform : UniformOn path left right) :
+    Uniform (path.reparameterize left right) where
+  bound := uniform.bound
+  positive := uniform.positive
+  lower := by
+    intro u hU point hUnit
+    have hSpanNonneg : 0 ≤ right - left := Arithmetic.sub_nonneg_direct uniform.ordered
+    have hProdNonneg : 0 ≤ u * (right - left) := Arithmetic.mul_nonneg_direct hU.1 hSpanNonneg
+    have hProdLe : u * (right - left) ≤ right - left := by
+      have hM := Arithmetic.mul_le_mul_of_nonneg_right_direct hU.2 hSpanNonneg
+      have hOne : (1 : Rational) * (right - left) = right - left := by ring1
+      rw [hOne] at hM
+      exact hM
+    have hLeftLe : left ≤ left + u * (right - left) := by
+      have h := Arithmetic.add_le_add_direct (Basic.le_refl left) hProdNonneg
+      have hZ : left + 0 = left := by ring1
+      rw [hZ] at h
+      exact h
+    have hLeRight : left + u * (right - left) ≤ right := by
+      have h := Arithmetic.add_le_add_direct (Basic.le_refl left) hProdLe
+      have hR : left + (right - left) = right := by ring1
+      rw [hR] at h
+      exact h
+    rw [path.reparameterize_symbol]
+    exact uniform.lower (left + u * (right - left)) ⟨hLeftLe, hLeRight⟩ point hUnit
+
+end UniformOn
+
+/-- Deformation comparison across an arbitrary closed rational interval `[left, right]`. -/
+abbrev IntervalComparison {path : Path} {left right : Rational} (uniform : UniformOn path left right) :=
+  Comparison uniform.toUniform
+
+namespace IntervalComparison
+
+variable {path : Path} {left right : Rational} {uniform : UniformOn path left right}
+
+/-- Construct the Toeplitz deformation comparison on `[left, right]` via affine reparameterization. -/
+@[expose] def prepare (uniform : UniformOn path left right) : IntervalComparison uniform :=
+  Comparison.prepare uniform.toUniform
+
+/-- The initial endpoint of the interval comparison evaluates the original path at `left`. -/
+theorem initial_symbol_eq : (path.reparameterize left right).symbol 0 = path.symbol left :=
+  path.reparameterize_symbol_zero left right
+
+/-- The terminal endpoint of the interval comparison evaluates the original path at `right`. -/
+theorem terminal_symbol_eq : (path.reparameterize left right).symbol 1 = path.symbol right :=
+  path.reparameterize_symbol_one left right
+
+/-- Endpoint Toeplitz Fredholm indices agree across any uniformly clear closed rational interval `[left, right]`. -/
+theorem index_eq (comparison : IntervalComparison uniform) :
+    comparison.terminal.result.index = comparison.initial.result.index :=
+  Comparison.index_eq comparison
+
+end IntervalComparison
+
+end ArbitraryInterval
+
 end Purelib.Polynomial.Laurent.Toeplitz.Deformation
 
 end

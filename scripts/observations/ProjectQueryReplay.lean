@@ -1,6 +1,6 @@
 module
 
--- The exposed original main body retains its original printing owner.
+-- Retain the original public IO dependency for consumers.
 public import Purelib.System.IO
 
 -- Public JSON APIs and exposed wire operations retain the owned codec path.
@@ -21,7 +21,6 @@ open Purelib.Computation.Query.Basic
 open Purelib.Examples.Approximation.Queries.Adaptive
 
 open Purelib.Data (Json)
-open scoped Purelib.Data.String
 open Purelib.Data.Json (toJson)
 
 public section

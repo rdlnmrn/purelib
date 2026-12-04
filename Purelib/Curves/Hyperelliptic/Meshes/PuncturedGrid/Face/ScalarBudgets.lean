@@ -24,7 +24,6 @@ import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -322,6 +321,14 @@ theorem meshes_index {face : Meshes.PuncturedGridFaces.RegularFace bank} {domain
     (budget : FaceScalarBudget domains source
       fragments target) : FaceScalarBudget
       (domains.castFace equal) source fragments target := by
+  cases equal
+  exact budget
+
+/-- Transport both retained sheet budgets along an equality of their face-domain cache. -/
+@[expose] def castDomains {face : Meshes.PuncturedGridFaces.RegularFace bank}
+    {first last : DomainBanks.FaceDomains frames face} (equal : first = last)
+    (budget : FaceScalarBudget first source fragments target) :
+    FaceScalarBudget last source fragments target := by
   cases equal
   exact budget
 

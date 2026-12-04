@@ -8,7 +8,6 @@ public import Purelib.RootIsolation.Exact.LargeSquare
 public import Purelib.Polynomial.Elimination.Axis.Replay
 import Purelib.Polynomial.Elimination.Separated.Bezout.Replay
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
@@ -19,7 +18,7 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 
 section
-@[expose] public section
+public section
 
 /-!
 Retain the original ordered isolation and its canonical refinement functions

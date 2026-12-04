@@ -13,7 +13,6 @@ import Purelib.Measure.BinaryPrefix.Decision.Valuation
 import Purelib.Measure.Classified.Basic
 import Purelib.Measure.Content.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 
@@ -123,7 +122,7 @@ theorem completedPrefixWeight_append (stem suffix : List Data.CCL.Encoding.Block
     completedPrefixWeight (stem ++ suffix) =
       completedPrefixWeight stem * completedPrefixWeight suffix := by
   simp only [-eq_self, -iff_self, completedPrefixWeight, Cylinder.rawWord_append,
-    List.BinaryPrefix.rawPrefixWeight_append]; try rfl
+    List.BinaryPrefix.rawPrefixWeight_append]; rfl
 
 /-- Appending blocks cannot increase a completed prefix's weight. -/
 theorem completedPrefixWeight_le_of_append (stem suffix : List

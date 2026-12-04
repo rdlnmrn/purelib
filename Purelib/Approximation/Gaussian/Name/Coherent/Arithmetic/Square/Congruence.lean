@@ -6,7 +6,6 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Square.Bri
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Square
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Name
 

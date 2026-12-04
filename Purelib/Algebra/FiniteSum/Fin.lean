@@ -238,10 +238,10 @@ theorem sumFin_ite_eq {n : Nat} (target : Fin n) (values : Fin n → K) :
       cases value with
       | zero =>
           change sumFin (fun i : Fin (n + 1) => if i = 0 then values i else 0) = values 0
-          rw [sumFin_succ, if_pos rfl]
+          rw [sumFin_succ, ite_eq_left rfl]
           have tailZero : sumFin (fun i : Fin n => if i.succ = 0 then values i.succ else 0) =
               sumFin (fun _ : Fin n => (0 : K)) :=
-            sumFin_congr (fun i => if_neg (fun impossible =>
+            sumFin_congr (fun i => ite_eq_right (fun impossible =>
               Nat.noConfusion (congrArg Fin.val impossible)))
           rw [tailZero, sumFin_zero]
           exact add_zero _
@@ -249,7 +249,7 @@ theorem sumFin_ite_eq {n : Nat} (target : Fin n) (values : Fin n → K) :
           let targetTail : Fin n := ⟨value, Nat.lt_of_succ_lt_succ bound⟩
           change sumFin (fun i : Fin (n + 1) =>
             if i = targetTail.succ then values i else 0) = values targetTail.succ
-          rw [sumFin_succ, if_neg (fun impossible =>
+          rw [sumFin_succ, ite_eq_right (fun impossible =>
             Nat.noConfusion (congrArg Fin.val impossible).symm)]
           have tailEqual : sumFin (fun i : Fin n =>
               if i.succ = targetTail.succ then values i.succ else 0) =
@@ -258,8 +258,8 @@ theorem sumFin_ite_eq {n : Nat} (target : Fin n) (values : Fin n → K) :
             intro i
             by_cases equal : i = targetTail
             · cases equal
-              rw [if_pos rfl, if_pos rfl]
-            · rw [if_neg equal, if_neg (fun successorEqual =>
+              rw [ite_eq_left rfl, ite_eq_left rfl]
+            · rw [ite_eq_right equal, ite_eq_right (fun successorEqual =>
                 equal (Fin.ext (Nat.succ.inj (congrArg Fin.val successorEqual))))]
           rw [tailEqual, zero_add]
           exact ih targetTail (fun i => values i.succ)

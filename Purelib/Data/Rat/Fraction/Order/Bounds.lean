@@ -10,7 +10,7 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Divine Proportions, Chapter 20: finite triangle spread rules

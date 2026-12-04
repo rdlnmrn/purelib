@@ -6,7 +6,6 @@ public import Purelib.Approximation.Gaussian.Acquisition.Expression.Enclosure
 public import Purelib.Approximation.Gaussian.Geometric.Enclosure.Inverse
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Context
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision
-import Purelib.Approximation.Gaussian.Enclosure.Residual
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public section

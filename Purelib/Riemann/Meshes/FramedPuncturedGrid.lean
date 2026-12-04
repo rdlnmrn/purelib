@@ -21,7 +21,6 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Data.Gaussian.Field
 
 public section
 

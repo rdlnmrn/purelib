@@ -1,13 +1,11 @@
 module
 import Purelib.Tactic.Ring
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Basic
 public import Purelib.Data.Rat.Fraction.Field
 
-import Mathlib.Algebra.Ring.MinimalAxioms
 -- The exposed Gaussian ring retains the constructor's original recursive operations.
 import Purelib.Algebra.Ring.Basic
 import Purelib.Algebra.Ring.Multiplication
@@ -733,8 +731,6 @@ end Purelib.Data.Gaussian.Basic
 end
 
 section
-@[expose] public section
-end
 
 section
 @[expose] public section

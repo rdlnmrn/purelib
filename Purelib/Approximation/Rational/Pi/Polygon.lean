@@ -5,10 +5,11 @@ public import Purelib.Geometry.Gaussian.UnitCircle.Polygon
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Semiring.Normalization
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Range.Basic
+import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -18,6 +19,7 @@ import Purelib.Integration.Partition.Uniform.Grid
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Endpoint bounds for rational circle polygons
 
@@ -351,12 +353,12 @@ public theorem doubled_frontier_refines (extra : Nat) :
     exact upperSum
 
 /-- The number of interior cuts on the dyadic mesh with `2 ^ stage` cells. -/
-@[expose] public def dyadicExtra (stage : Nat) : Nat := 2 ^ stage - 1
+@[expose] public def dyadicExtra (stage : Nat) : Nat := Data.Nat.Multiplication.twoPow stage - 1
 
 /-- The dyadic mesh has the requested positive number of original cells. -/
 public theorem dyadicExtra_cells (stage : Nat) : dyadicExtra stage + 1 = 2 ^ stage := by
-  unfold dyadicExtra
-  exact Nat.sub_add_cancel (Nat.pow_pos (by decide))
+  rw [dyadicExtra, Data.Nat.Multiplication.twoPow_eq]
+  exact Nat.sub_add_cancel (Nat.pow_pos (by decide +kernel : 0 < 2))
 
 /-- The next dyadic stage doubles the preceding cell count. -/
 public theorem dyadicExtra_succ (stage : Nat) :
@@ -452,7 +454,7 @@ public theorem dyadic_area_normSq_difference_le {earlier later : Nat} (ordered :
 /-- The squared dyadic endpoint width is the scale-four quarter-radius allowance. -/
 public theorem dyadic_mesh_width_sq (earlier : Nat) :
     (2 / ((2 ^ earlier : Nat) : Fraction.Rational)) ^ 2 =
-      Geometric.Basic.quarterRadius 4 earlier := by
+      quarterRadius 4 earlier := by
   have castPower : ((2 ^ earlier : Nat) : Fraction.Rational) = (2 : Fraction.Rational) ^ earlier :=
     Purelib.Algebra.NatCast.pow 2 earlier
   have powerSquare : ((2 : Fraction.Rational) ^ earlier) ^ 2 = (4 : Fraction.Rational) ^ earlier := by
@@ -467,7 +469,7 @@ public theorem dyadic_mesh_width_sq (earlier : Nat) :
     ← Fraction.Field.inv_pow_direct, powerSquare]
   have fourSquare : (2 : Fraction.Rational) ^ 2 = 4 := by decide
   rw [fourSquare]
-  change Geometric.Basic.quarterRadius 4 earlier = _
+  change quarterRadius 4 earlier = _
   rfl
 
 /-- The dyadic polygon squared-distance bound is the original quarter-radius schedule. -/
@@ -477,7 +479,7 @@ public theorem dyadic_area_normSq_difference_le_quarter {earlier later : Nat} (o
         RationalEmbedding.realPoint (UnitCircle.Polygon.area (dyadicExtra earlier))) ≤
       4 * (1 / 4 : Fraction.Rational) ^ earlier := by
   have bound := dyadic_area_normSq_difference_le ordered
-  rw [dyadic_mesh_width_sq, Geometric.Basic.quarterRadius_eq_mul_pow] at bound
+  rw [dyadic_mesh_width_sq, quarterRadius_eq_mul_pow] at bound
   exact bound
 
 end Purelib.Approximation.Rational.Pi.Polygon

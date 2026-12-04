@@ -113,7 +113,7 @@ theorem queryCrop_vertices
     (vertices : (physical.2 query upper.query).vertices = [parent.edge.point interval.upper]) :
     (upper.queryCrop physical query).vertices = [fragment.last] := by
   unfold queryCrop
-  rewrite [OwnerPath.castEndpoints_vertices]
+  rewrite (config := {transparency := .default}) [OwnerPath.castEndpoints_vertices]
   exact vertices.trans (congrArg (fun point : Canonical => [point]) fragment.last_eq.symm)
 
 /-- Five complete retained results and their exact original factories on the supplied physical crop and Queries.

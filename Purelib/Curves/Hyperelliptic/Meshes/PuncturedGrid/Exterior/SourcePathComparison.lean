@@ -22,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparis
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceRunEndpoints
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.Dyadic.SourceListResampling
@@ -36,15 +35,12 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceRunOrder
 import Purelib.Integration.Path.Dyadic.SourceDyadicResampling
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -52,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryAxisLocation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryFragmentArea
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -255,7 +250,7 @@ private theorem orient_blocks (blocks : List (List Stokes.PrimitivePoint)) :
     rw [ih]
     simp only
       [orientIncrements,
-      if_neg Bool.false_ne_true, Reverse.reverse_append, Map.map_append, -eq_self, -iff_self]
+      ite_eq_right Bool.false_ne_true, Reverse.reverse_append, Map.map_append, -eq_self, -iff_self]
     rfl
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -303,7 +298,7 @@ private theorem source_reference_area (comparison : prepared.ClosedBoundaryCompa
       DyadicPairedPrimitivePaths.increments (comparison.sourceValues index) (comparison.sourceReferenceDepth index) 0 1
         := by
     dsimp only [ClosedBoundaryComparison.sourcePaths, SourceComparison.sourceReferencePaths, -eq_self, -iff_self]
-    rw [OfFn.Basic.getElem_ofFn]
+    rewrite (config := {transparency := .default}) [OfFn.Basic.getElem_ofFn]
     rfl
   exact
     (normalized_source_area
@@ -413,7 +408,7 @@ private theorem sourcePath_total (comparison : prepared.ClosedBoundaryComparison
       comparison).symm)) =
       SourceChordRuns.sourceParentIncrement comparison true index := by
   dsimp only [ClosedBoundaryComparison.sourcePaths, SourceComparison.sourceReferencePaths, -eq_self, -iff_self]
-  rw [OfFn.Basic.getElem_ofFn]
+  rewrite (config := {transparency := .default}) [OfFn.Basic.getElem_ofFn]
   exact DyadicPairedPrimitivePaths.increments_total _ _ 0 1
 
 /-- The oriented retained source path's total is its original parent endpoint increment in the same direction. -/
@@ -440,7 +435,8 @@ private theorem sourcePath_oriented_total (comparison : prepared.ClosedBoundaryC
   | false =>
     apply oriented.trans ((congrArg (PrimitivePoint.zero.sub) bound).trans ?_)
     apply congrArg₂ PrimitivePoint.mk <;>
-      simp only [SourceChordRuns.sourceParentIncrement, if_pos (rfl : true = true), if_neg Bool.false_ne_true,
+      simp only [SourceChordRuns.sourceParentIncrement, ite_eq_left (rfl : true = true),
+        ite_eq_right Bool.false_ne_true,
         PrimitivePoint.sub, PrimitivePoint.zero, -eq_self, -iff_self] <;> ring1
 
 /-- Select the occurrence's actual source paths from one retained bank read, reversing stored increments when the

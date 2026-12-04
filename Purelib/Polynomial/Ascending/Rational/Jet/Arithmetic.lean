@@ -19,7 +19,7 @@ open Purelib.Data
 open Purelib.Polynomial
 
 section
-@[expose] public section
+public section
 
 /-!
 # Finite higher, Taylor, directional, and multivariable jets

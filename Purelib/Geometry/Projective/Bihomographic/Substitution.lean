@@ -17,7 +17,7 @@ open Purelib.Geometry.Projective.Line.Basic
 open Purelib.LinearAlgebra.Coordinates2.Matrix
 
 section
-@[expose] public section
+public section
 
 /-!
 # Bihomographic semantics of progressive arithmetic

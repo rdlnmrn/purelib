@@ -20,7 +20,7 @@ Raw words, decoder matrices, determinants, and the strict post-inversion norm
 estimate are all finite computations over constructive Gaussian fractions.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Data.CCL.Encoding.Block.Descent
 

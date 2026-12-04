@@ -1,27 +1,24 @@
 module
 
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
-import Purelib.Data.Gaussian.Field
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-meta import Mathlib.Tactic.Linter.Lint
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -31,7 +28,6 @@ open Purelib
 
 open Purelib.Approximation.Gaussian.Sequence.Geometric
 
-open Purelib.Approximation.Rational
 
 open Purelib.Data.Rat
 
@@ -65,7 +61,7 @@ def exact (value :
   later_close := by
     intro earlier later order
     rw [_root_.sub_self, Basic.normSq_zero,
-      Geometric.Basic.quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow,
       Fraction.Field.zero_mul_direct]
   centerBound := Basic.normSq value
   centerBound_nonneg := Basic.normSq_nonneg value
@@ -118,18 +114,18 @@ def add {left right : Nat →
             Basic.normSq (right later - right earlier)) :=
         Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
-          (Geometric.Basic.quarterRadius
+          (quarterRadius
               leftChannel.errorScale earlier +
-            Geometric.Basic.quarterRadius
+            quarterRadius
               rightChannel.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add (leftChannel.later_close order)
             (rightChannel.later_close order)) (by decide)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
           (2 * (leftChannel.errorScale + rightChannel.errorScale)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := 2 * (leftChannel.centerBound + rightChannel.centerBound)
   centerBound_nonneg :=
@@ -213,17 +209,17 @@ def mul {left right : Nat →
     rw [identity]
     have first :
         Basic.normSq ((left later - left earlier) * right later) ≤
-          Geometric.Basic.quarterRadius
+          quarterRadius
               leftChannel.errorScale earlier * rightChannel.centerBound := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct
         (leftChannel.later_close order) (rightChannel.bounded later)
-        (Basic.normSq_nonneg _) (Geometric.Basic.quarterRadius_nonneg
+        (Basic.normSq_nonneg _) (quarterRadius_nonneg
           leftChannel.errorScale_nonneg earlier)
     have second :
         Basic.normSq (left earlier * (right later - right earlier)) ≤
           leftChannel.centerBound *
-            Geometric.Basic.quarterRadius
+            quarterRadius
               rightChannel.errorScale earlier := by
       rw [Basic.normSq_mul]
       exact Arithmetic.mul_le_mul_direct
@@ -236,19 +232,19 @@ def mul {left right : Nat →
             Basic.normSq (left earlier * (right later - right earlier))) :=
         Bounds.normSq_add_le_two _ _
       _ ≤ 2 *
-          (Geometric.Basic.quarterRadius
+          (quarterRadius
               leftChannel.errorScale earlier * rightChannel.centerBound +
             leftChannel.centerBound *
-              Geometric.Basic.quarterRadius
+              quarterRadius
                 rightChannel.errorScale earlier) :=
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (add_le_add first second) (by decide)
-      _ = Geometric.Basic.quarterRadius
+      _ = quarterRadius
           (2 * (leftChannel.errorScale * rightChannel.centerBound +
             leftChannel.centerBound * rightChannel.errorScale)) earlier := by
-        rw [Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow,
-          Geometric.Basic.quarterRadius_eq_mul_pow]
+        rw [quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow,
+          quarterRadius_eq_mul_pow]
         ring1
   centerBound := leftChannel.centerBound * rightChannel.centerBound
   centerBound_nonneg :=

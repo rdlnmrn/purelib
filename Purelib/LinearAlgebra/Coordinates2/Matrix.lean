@@ -4,10 +4,7 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.GaussianInt.Basic
 import Purelib.Elab.Deriving.Repr
-import Purelib.Tactic.QuotientFreeOmega
 
-import Purelib.Data.Gaussian.Field
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -110,6 +107,10 @@ namespace Matrix
 /-- Add corresponding entries of two displayed matrices. -/
 @[expose] def add [Add K] (left right : Matrix K) : Matrix K :=
   ⟨left.a + right.a, left.b + right.b, left.c + right.c, left.d + right.d⟩
+
+/-- Subtract corresponding entries of the two original coordinate matrices. -/
+@[expose] def sub [Sub K] (left right : Matrix K) : Matrix K :=
+  ⟨left.a - right.a, left.b - right.b, left.c - right.c, left.d - right.d⟩
 
 open _root_.Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
 /-- Multiply each retained matrix entry by the supplied scalar. -/
@@ -369,6 +370,26 @@ open _root_.Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
 theorem mul_assoc (first second third : Matrix2 K) :
     mul (mul first second) third = mul first (mul second third) := by
   ext <;> unfold mul <;> ring1
+
+/-- Multiplying the original matrix by a retained matrix sum distributes over its two original terms. -/
+theorem mul_add (matrix left right : Matrix K) :
+    mul matrix (add left right) = add (mul matrix left) (mul matrix right) := by
+  apply Matrix.ext <;> dsimp only [mul, add] <;> ring1
+
+/-- Multiplying a retained matrix sum by the original matrix distributes over its two original terms. -/
+theorem add_mul (left right matrix : Matrix K) :
+    mul (add left right) matrix = add (mul left matrix) (mul right matrix) := by
+  apply Matrix.ext <;> dsimp only [mul, add] <;> ring1
+
+/-- Transposing the original matrix product reverses the same two factor transposes. -/
+theorem transpose_mul (left right : Matrix K) :
+    transpose (mul left right) = mul right.transpose left.transpose := by
+  apply Matrix.ext <;> dsimp only [mul, transpose] <;> ring1
+
+/-- Transposing the original matrix sum transposes the same original two terms. -/
+theorem transpose_add (left right : Matrix K) :
+    transpose (add left right) = add left.transpose right.transpose := rfl
+
 end Matrix
 end Purelib.LinearAlgebra.Coordinates2
 

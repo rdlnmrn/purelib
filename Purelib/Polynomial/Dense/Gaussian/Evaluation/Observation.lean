@@ -61,7 +61,7 @@ theorem request_value (polynomial : CoefficientPolynomial) (point : Canonical) :
     Except.ok ⟨ofPoint polynomial point, same⟩ else
       Except.error (⟨point, (ofPoint polynomial point).point, same⟩ : Mismatch)) :
     Except Mismatch {reply : Reading polynomial // reply.point = point}) = _
-  rewrite [dif_pos (show (ofPoint polynomial point).point = point from rfl)]
+  rewrite [dite_eq_left (show (ofPoint polynomial point).point = point from rfl)]
   rfl
 
 /-- A polynomial request records precisely the original point and its complete certified reply. -/

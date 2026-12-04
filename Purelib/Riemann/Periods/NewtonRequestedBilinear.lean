@@ -19,7 +19,7 @@ public import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBilinearRequest
 import Purelib.Tactic.Ring
 
-@[expose] public section
+public section
 
 /-! Requested two-function wedge control over every retained observation
 piece. Both the growing local face counts and the complete piece count are

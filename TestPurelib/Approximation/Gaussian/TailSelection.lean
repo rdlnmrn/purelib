@@ -3,11 +3,11 @@ module
 import Purelib.Algebra.Ring.Normalization
 import Purelib.Approximation.Gaussian.Sequence.Selection.Separation
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Data.Gaussian.Field
 meta import Purelib.Approximation.Gaussian.Sequence.Selection.Separation
 meta import Purelib.Approximation.Gaussian.Geometric
 meta import Purelib.Data.Gaussian.Field
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Original candidate prefixes and retained tail separation
 
@@ -39,9 +39,9 @@ private def prefixed (value : Canonical) (quadrance : normSq value = 4) : Geomet
       | zero =>
         change normSq ((0 : Canonical) - 0) ≤ _
         rewrite [sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-        exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide +kernel) _
+        exact quarterRadius_nonneg (by decide +kernel) _
       | succ later =>
-        change normSq (value - 0) ≤ Approximation.Rational.Geometric.Basic.quarterRadius 4 0
+        change normSq (value - 0) ≤ quarterRadius 4 0
         rewrite [Algebra.Ring.Normalization.sub_zero, quadrance]
         exact Fraction.Order.Basic.le_refl _
     | succ earlier =>
@@ -50,7 +50,7 @@ private def prefixed (value : Canonical) (quadrance : normSq value = 4) : Geomet
       | succ later =>
         change normSq (value - value) ≤ _
         rewrite [sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-        exact Approximation.Rational.Geometric.Basic.quarterRadius_nonneg (by decide +kernel) _
+        exact quarterRadius_nonneg (by decide +kernel) _
   centerBound := 4
   centerBound_nonneg := by decide +kernel
   sample_bounded := by

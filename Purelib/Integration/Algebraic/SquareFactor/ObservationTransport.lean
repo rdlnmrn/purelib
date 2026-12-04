@@ -16,7 +16,6 @@ import Purelib.Integration.Algebraic.SquareFactor.PathInput
 import Purelib.Integration.Algebraic.SquareFactor.PathObservation
 public import Purelib.Integration.Algebraic.SquareFactor.SourceTransport
 public import Purelib.Integration.Algebraic.SquareFactor.PolynomialObservation
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Name.Basic

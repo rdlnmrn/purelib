@@ -1,5 +1,4 @@
 module
-import Purelib.Data.Rat.Fraction.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
@@ -7,10 +6,8 @@ public import Purelib.RootIsolation.Exact.Ownership.Prepare
 public import Purelib.RootIsolation.Exact.Ownership.Cardinality
 import Purelib.RootIsolation.FTA.Squarefree.Input
 
-import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
@@ -176,17 +173,6 @@ end Purelib.RootIsolation.FTA.Squarefree.Build.BoxFTA
 end
 section
 @[expose] public section
-
-/-!
-# Choice-free box/CCL finite FTA interface
-
-The winding calculation supplies the exact degree-many family and the total
-shrinking box tracks.  Each finite accuracy request computes a nonzero
-rational sample of its refined box, converts that sample to a canonical
-Gaussian-integer fraction, and runs the terminating CCL encoder.  Thus the box
-and projective records are carried together without extracting a quotient
-representative or naming a completed root.
--/
 
 namespace Purelib.RootIsolation.FTA.Squarefree.Build.Box
 

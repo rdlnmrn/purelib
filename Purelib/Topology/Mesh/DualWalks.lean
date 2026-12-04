@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Sewing.SewingForest
 
 open Purelib.Topology.Polygon
 

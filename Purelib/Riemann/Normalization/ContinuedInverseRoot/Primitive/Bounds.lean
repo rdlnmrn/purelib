@@ -6,10 +6,11 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Stage-independent primitive reading ceilings
 
@@ -30,7 +31,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
-open Purelib.Approximation.Rational
 
 variable {polynomial : Coefficients} {count : Nat}
     {patch : ContinuedNeighborhood polynomial count} {point : Canonical}
@@ -120,7 +120,7 @@ theorem inverseScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bound
     (add_nonneg patch.inverseErrorScale_positive.le
       (Order.Arithmetic.mul_nonneg_direct
         (Order.Arithmetic.mul_nonneg_direct bounds.lowerInverse_nonnegative
-          (Order.Arithmetic.mul_nonneg_direct (by decide +kernel) sample.parameterNorm_positive.le))
+          (Order.Arithmetic.mul_nonneg_direct relativeRootError_base_positive.le sample.parameterNorm_positive.le))
         bounds.inverseNorm_nonnegative))
 
 /-- The retained cubic-reading scale is nonnegative. -/
@@ -157,13 +157,13 @@ variable {sample : Point patch point} {depth : Nat} {model : Model polynomial pa
 theorem generator_error_le_scale (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.inverse - reading.root * bounds.parameterInverse) ≤
-      Geometric.Basic.quarterRadius bounds.inverseScale depth := by
+      quarterRadius bounds.inverseScale depth := by
   rewrite [bounds.parameterInverse_eq]
   have estimate := reading.generator_error_le inside
-  have scalar : reading.generatorBound = Geometric.Basic.quarterRadius bounds.inverseScale depth := by
-    rewrite [generatorBound, Geometric.Basic.quarterRadius_eq_mul_pow, bounds.inverseScale_eq,
+  have scalar : reading.generatorBound = quarterRadius bounds.inverseScale depth := by
+    rewrite [generatorBound, quarterRadius_eq_mul_pow, bounds.inverseScale_eq,
       bounds.lowerInverse_eq, bounds.inverseNorm_eq, bounds.parameterInverse_eq, relativeRootError,
-      Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow]
+      quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1
   exact estimate.trans_eq scalar
 
@@ -200,18 +200,18 @@ theorem cube_difference (reading : PrimitiveReading sample depth model powers) (
 theorem cube_error_le_scale (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.cube - reading.root * bounds.parameterInverse ^ 2) ≤
-      Geometric.Basic.quarterRadius bounds.cubeScale depth := by
+      quarterRadius bounds.cubeScale depth := by
   have inverseBound := reading.generator_error_le_scale bounds inside
   have valueBound := reading.inverse_norm_le inside
   rewrite [← bounds.lowerInverse_eq, ← bounds.valueCeiling_eq] at valueBound
   have residualBound := reading.residual_le inside
   have first : Norm.Basic.normSq
       ((reading.inverse - reading.root * bounds.parameterInverse) * bounds.parameterInverse) ≤
-      Geometric.Basic.quarterRadius bounds.inverseScale depth * bounds.inverseNorm := by
+      quarterRadius bounds.inverseScale depth * bounds.inverseNorm := by
     rewrite [Norm.Basic.normSq_mul, ← bounds.inverseNorm_eq]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct inverseBound bounds.inverseNorm_nonnegative
   have second : Norm.Basic.normSq (reading.inverse * reading.residual * bounds.parameterInverse) ≤
-      bounds.valueCeiling * Geometric.Basic.quarterRadius patch.base.model.bound depth * bounds.inverseNorm := by
+      bounds.valueCeiling * quarterRadius patch.base.model.bound depth * bounds.inverseNorm := by
     rewrite [Norm.Basic.normSq_mul, Norm.Basic.normSq_mul, ← bounds.inverseNorm_eq]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Order.Arithmetic.mul_le_mul_direct valueBound residualBound
@@ -220,8 +220,8 @@ theorem cube_error_le_scale (reading : PrimitiveReading sample depth model power
   have estimate := (Norm.Bounds.normSq_sub_le_two _ _).trans
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add first second) (by decide))
   exact estimate.trans_eq (by
-    rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-      Geometric.Basic.quarterRadius_eq_mul_pow, bounds.cubeScale_eq]
+    rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow, bounds.cubeScale_eq]
     ring1)
 
 /-- The actual fifth-power discrepancy retains both the linear and squared source residual contributions. -/
@@ -240,15 +240,15 @@ theorem fifth_difference (reading : PrimitiveReading sample depth model powers) 
 theorem double_residual_error_le (reading : PrimitiveReading sample depth model powers)
     (inside : patch.box.Contains point) :
     Norm.Basic.normSq (2 * reading.residual - reading.residual ^ 2) ≤
-      (8 + 2 * patch.base.model.bound) * Geometric.Basic.quarterRadius patch.base.model.bound depth := by
+      (8 + 2 * patch.base.model.bound) * quarterRadius patch.base.model.bound depth := by
   have residualBound := reading.residual_le inside
-  have small := (Geometric.Basic.quarterRadius_le_scale patch.base.model.bound_nonnegative depth)
+  have small := (quarterRadius_le_scale patch.base.model.bound_nonnegative depth)
   have first : Norm.Basic.normSq (2 * reading.residual) ≤
-      4 * Geometric.Basic.quarterRadius patch.base.model.bound depth := by
+      4 * quarterRadius patch.base.model.bound depth := by
     rewrite [Norm.Basic.normSq_mul, show Norm.Basic.normSq (2 : Canonical) = 4 by decide +kernel]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_left_direct residualBound (by decide)
   have second : Norm.Basic.normSq (reading.residual ^ 2) ≤
-      patch.base.model.bound * Geometric.Basic.quarterRadius patch.base.model.bound depth := by
+      patch.base.model.bound * quarterRadius patch.base.model.bound depth := by
     rewrite [Power.normSq_pow, pow_two]
     exact Order.Arithmetic.mul_le_mul_direct (residualBound.trans small) residualBound
       (Norm.Basic.normSq_nonneg _) patch.base.model.bound_nonnegative
@@ -260,7 +260,7 @@ theorem double_residual_error_le (reading : PrimitiveReading sample depth model 
 theorem fifth_error_le_scale (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.fifth - reading.root * bounds.parameterInverse ^ 3) ≤
-      Geometric.Basic.quarterRadius bounds.fifthScale depth := by
+      quarterRadius bounds.fifthScale depth := by
   have inverseBound := reading.generator_error_le_scale bounds inside
   have valueBound := reading.inverse_norm_le inside
   rewrite [← bounds.lowerInverse_eq, ← bounds.valueCeiling_eq] at valueBound
@@ -270,14 +270,14 @@ theorem fifth_error_le_scale (reading : PrimitiveReading sample depth model powe
     rfl
   have first : Norm.Basic.normSq
       ((reading.inverse - reading.root * bounds.parameterInverse) * bounds.parameterInverse ^ 2) ≤
-      Geometric.Basic.quarterRadius bounds.inverseScale depth * bounds.inverseNorm ^ 2 := by
+      quarterRadius bounds.inverseScale depth * bounds.inverseNorm ^ 2 := by
     rewrite [Norm.Basic.normSq_mul, squareNorm]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct inverseBound
       (Order.Arithmetic.sq_nonneg_direct _)
   have second : Norm.Basic.normSq
       (reading.inverse * (2 * reading.residual - reading.residual ^ 2) * bounds.parameterInverse ^ 2) ≤
       bounds.valueCeiling * ((8 + 2 * patch.base.model.bound) *
-        Geometric.Basic.quarterRadius patch.base.model.bound depth) * bounds.inverseNorm ^ 2 := by
+        quarterRadius patch.base.model.bound depth) * bounds.inverseNorm ^ 2 := by
     rewrite [Norm.Basic.normSq_mul, Norm.Basic.normSq_mul, squareNorm]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Order.Arithmetic.mul_le_mul_direct valueBound residualBound
@@ -287,8 +287,8 @@ theorem fifth_error_le_scale (reading : PrimitiveReading sample depth model powe
   have estimate := (Norm.Bounds.normSq_sub_le_two _ _).trans
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add first second) (by decide))
   exact estimate.trans_eq (by
-    rewrite [Geometric.Basic.quarterRadius_eq_mul_pow, Geometric.Basic.quarterRadius_eq_mul_pow,
-      Geometric.Basic.quarterRadius_eq_mul_pow, bounds.fifthScale_eq]
+    rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
+      quarterRadius_eq_mul_pow, bounds.fifthScale_eq]
     ring1)
 
 end PrimitiveReading

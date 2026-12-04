@@ -5,7 +5,6 @@ public import Purelib.Polynomial.Multivariate.Gaussian.Operational
 public import Purelib.Polynomial.Multivariate.PowerReduction
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Polynomial.Approximation.CoherentEvaluation
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
@@ -260,7 +259,7 @@ theorem Sums.findMonomial_head {arity : Nat} {environment : Fin arity → Cohere
     (Sums.cons first remaining head tailChannel tail channel same).findMonomial first.monomial =
       some head.monomial := by
   unfold findMonomial
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- Read a monomial from the same original cached term-list construction. -/
@@ -481,7 +480,7 @@ theorem findPower_retainPowersWith_preserves (generator : CoherentNamed) (expone
           have kept : findPower generator exponent
               (⟨next, ⟨Power.namedPower generator next, rfl⟩⟩ :: retained) = some power := by
             unfold findPower
-            rewrite [dif_neg different]
+            rewrite [dite_eq_right different]
             exact known
           unfold retainPowersWith
           rewrite [selected]
@@ -516,7 +515,7 @@ theorem findPower_retainPowersWith_requested (generator : CoherentNamed) (expone
         | none =>
             refine ⟨⟨Power.namedPower generator next, rfl⟩, ?_⟩
             unfold findPower
-            rewrite [dif_pos rfl]
+            rewrite [dite_eq_left rfl]
             rfl
       cases mem_cons.mp present with
       | inl same =>
@@ -559,7 +558,7 @@ theorem findPower_cons_same (generator : CoherentNamed) (exponent : Nat)
     (powers : List (PowerEntry generator)) :
     findPower generator exponent (⟨exponent, power⟩ :: powers) = some power := by
   unfold findPower
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- Prepending a missing exponent preserves every successful original lookup literally. -/
@@ -576,7 +575,7 @@ theorem findPower_cons_preserves (generator : CoherentNamed) (exponent other : N
     have incompatible := missing.symm.trans known
     cases incompatible
   unfold findPower
-  rewrite [dif_neg different]
+  rewrite [dite_eq_right different]
   exact known
 
 /-- Build one missing successor power from its actual stored predecessor.
@@ -700,7 +699,7 @@ theorem Sums.findReplacement_exists {arity : Nat} {bindings : Fin arity → Cohe
       · rcases ready with ⟨power, stored⟩
         refine ⟨matched ▸ head.monomial.products.replaceAt index (target.exponentAt index)
           power.val power.property, ?_⟩
-        rewrite [dif_pos matched, stored]
+        rewrite [dite_eq_left matched, stored]
         rfl
       · rcases origin with ⟨term, present, changed⟩
         have later : ReplacementOrigin index remaining target := by
@@ -709,7 +708,7 @@ theorem Sums.findReplacement_exists {arity : Nat} {bindings : Fin arity → Cohe
               cases equal
               exact False.elim (matched changed)
           | inr present => exact ⟨term, present, changed⟩
-        rewrite [dif_neg matched]
+        rewrite [dite_eq_right matched]
         exact Sums.findReplacement_exists index powers target tail later ready
 
 /-- The original complete lookup returns an existing monomial or an actual retained selected-coordinate replacement. -/
@@ -818,7 +817,7 @@ theorem findCache_head {arity : Nat} {environment : Fin arity → CoherentNamed}
     (monomial : Monomial arity) (retained : Denotation monomial environment) (remaining : Caches environment) :
     findCache monomial (⟨monomial, retained⟩ :: remaining) = some retained := by
   unfold findCache
-  rewrite [dif_pos rfl]
+  rewrite [dite_eq_left rfl]
   rfl
 
 /-- Read an actual retained product's suffix without rebuilding its powers or numerical channel. -/
@@ -1146,6 +1145,7 @@ end Terms
 
 namespace Terms.Denotation
 
+set_option genInjectivity false in
 /-- Original input and computed-output interpretation caches for one exact coefficient construction.
 
 This is an indexed view of existing coefficient forms, dependent power banks
@@ -1153,47 +1153,24 @@ and complete denotations. Its proof binds the stored form to the original
 coefficient operation and bounds every original input and output exponent.
 It stores no alternative polynomial syntax or operational equivalence.
 -/
-abbrev Prepared {arity : Nat} (environment : Fin arity → CoherentNamed)
-    (sources : Terms.Caches environment) (target : Sparse Coefficient arity) :=
-  (bounds : Fin arity → Nat) × Monomial.PowerBanks environment bounds ×
-    (form : Sparse Coefficient arity) × Terms.Denotation environment form.terms ×
-      PLift (form = target ∧ Terms.Bounded bounds form.terms ∧
-        ∀ terms retained, (⟨terms, retained⟩ : (items : List (Term Coefficient arity)) ×
-          Terms.Denotation environment items) ∈ sources → Terms.Bounded bounds terms)
-
-namespace Prepared
-
-variable {arity : Nat} {environment : Fin arity → CoherentNamed}
-  {sources : Terms.Caches environment} {target : Sparse Coefficient arity}
-
-/-- Read the stored original finite exponent ceilings. -/
-abbrev bounds (prepared : Prepared environment sources target) := prepared.1
-
-/-- Read the actual stored original-variable power banks. -/
-abbrev banks (prepared : Prepared environment sources target) := prepared.2.1
-
-/-- Read the actual computed coefficient form. -/
-abbrev form (prepared : Prepared environment sources target) := prepared.2.2.1
-
-/-- Read the actual output interpretation built from the original retained powers and suffix products. -/
-abbrev denotation (prepared : Prepared environment sources target) := prepared.2.2.2.1
-
-/-- The stored coefficient form is the original specified coefficient operation. -/
-theorem form_eq (prepared : Prepared environment sources target) : prepared.form = target :=
-  prepared.2.2.2.2.down.1
-
-/-- Every stored output exponent is covered by the same actual retained power banks. -/
-theorem bounded (prepared : Prepared environment sources target) : Terms.Bounded prepared.bounds prepared.form.terms :=
-  prepared.2.2.2.2.down.2.1
-
-/-- Every actual original source occurrence is covered by those same retained power banks. -/
-theorem source_bounded (prepared : Prepared environment sources target)
-    {terms : List (Term Coefficient arity)} (retained : Terms.Denotation environment terms)
-    (present : (⟨terms, retained⟩ : (items : List (Term Coefficient arity)) ×
-      Terms.Denotation environment items) ∈ sources) : Terms.Bounded prepared.bounds terms :=
-  prepared.2.2.2.2.down.2.2 terms retained present
-
-end Prepared
+structure Prepared {arity : Nat} (environment : Fin arity → CoherentNamed)
+    (sources : Terms.Caches environment) (target : Sparse Coefficient arity) where
+  /-- The stored original finite exponent ceilings. -/
+  bounds : Fin arity → Nat
+  /-- The actual stored original-variable power banks. -/
+  banks : Monomial.PowerBanks environment bounds
+  /-- The actual computed coefficient form. -/
+  form : Sparse Coefficient arity
+  /-- The actual output interpretation built from the original retained powers and suffix products. -/
+  denotation : Terms.Denotation environment form.terms
+  /-- The stored coefficient form is the original specified coefficient operation. -/
+  form_eq : form = target
+  /-- Every stored output exponent is covered by the same actual retained power banks. -/
+  bounded : Terms.Bounded bounds form.terms
+  /-- Every actual original source occurrence is covered by those same retained power banks. -/
+  source_bounded : ∀ {terms : List (Term Coefficient arity)} (retained : Terms.Denotation environment terms),
+    (⟨terms, retained⟩ : (items : List (Term Coefficient arity)) ×
+      Terms.Denotation environment items) ∈ sources → Terms.Bounded bounds terms
 
 /-- Prepare one actual coefficient form using the original retained powers and monomial suffix caches.
 
@@ -1222,9 +1199,9 @@ its actual ordered original denotations.
   let denotation := match retained with
     | some denotation => denotation
     | none => Terms.retainWithBanks environment bounds banks (Terms.monomials sources) target.terms below
-  exact ⟨bounds, banks, target, denotation, ⟨⟨rfl, below, fun terms retained present index =>
+  exact ⟨bounds, banks, target, denotation, rfl, below, fun {terms} retained present index =>
     Terms.exponentBelow_mono index (Order.le_max_right _ _) terms
-      (Terms.cacheBound_below index sources terms retained present)⟩⟩⟩
+      (Terms.cacheBound_below index sources terms retained present)⟩
 
 /-- Preparation stores the complete original computed coefficient form literally. -/
 theorem prepare_form {arity : Nat} (environment : Fin arity → CoherentNamed)

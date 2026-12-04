@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -25,7 +24,6 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartPat
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Mathlib.Data.Nat.Init
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReadings
@@ -147,8 +145,8 @@ theorem Evaluation.regular_chartPoint (readings : Evaluation request stage)
       ⟨readings.first.coordinate * sample.primitive.value.eval (parent.edge.point parameter)⁻¹,
        readings.first.coordinate * otherSample.primitive.value.eval (parent.edge.point parameter)⁻¹⟩ := by
   apply congrArg₂ PrimitivePoint.mk
-  · exact readings.firstChart.value_eq.trans (if_pos regular)
-  · exact (readings.otherChart.value_eq.trans (if_pos regular)).trans
+  · exact readings.firstChart.value_eq.trans (ite_eq_left regular)
+  · exact (readings.otherChart.value_eq.trans (ite_eq_left regular)).trans
       (congrArg (fun coordinate => coordinate * otherSample.primitive.value.eval (parent.edge.point parameter)⁻¹)
         readings.coordinate_eq.symm)
 

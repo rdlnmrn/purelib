@@ -10,13 +10,11 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Matrix
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Algebra.Group.Basic
-import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
 section
-@[expose] public section
+public section
 
 /-!
 # Exact semantics of redundant progressive CCL blocks

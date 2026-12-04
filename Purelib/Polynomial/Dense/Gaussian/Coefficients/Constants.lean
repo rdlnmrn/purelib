@@ -3,12 +3,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Polynomial.Dense.Leading
 
-import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 
 open Purelib.Data
@@ -59,7 +57,7 @@ normalization or new coefficient table is computed by this certificate. -/
 @[simp] theorem parameterConstant_zero :
     SeparatedVariables.parameterConstant (0 : Gaussian.Basic.Canonical) = 0 := by
   rewrite [SeparatedVariables.parameterConstant,
-    if_pos (Eq.refl (0 : Gaussian.Basic.Canonical))]
+    ite_eq_left (Eq.refl (0 : Gaussian.Basic.Canonical))]
   exact Eq.refl _
 
 /-- A normalized parameter constant has degree at most zero.
@@ -69,9 +67,9 @@ nonzero scalar's degree-zero leading-term certificate. -/
 theorem parameterConstant_atMost (a : Gaussian.Basic.Canonical) :
     Dense.Leading.DegreeAtMost (SeparatedVariables.parameterConstant a) 0 := by
   by_cases zero : a = 0
-  · rw [SeparatedVariables.parameterConstant, if_pos zero]
+  · rw [SeparatedVariables.parameterConstant, ite_eq_left zero]
     exact Dense.Leading.DegreeAtMost.zero 0
-  · rw [SeparatedVariables.parameterConstant, if_neg zero]
+  · rw [SeparatedVariables.parameterConstant, ite_eq_right zero]
     exact (Dense.Leading.LeadingTerm.constant zero).atMost
 
 /-- A nonzero parameter constant retains degree zero and its original leading scalar.
@@ -80,7 +78,7 @@ The supplied scalar nonzero witness selects the original constant branch and
 certifies its unchanged normalized one-entry coefficient table. -/
 theorem parameterConstant_leading {a : Gaussian.Basic.Canonical} (nonzero : a ≠ 0) :
     Dense.Leading.LeadingTerm (SeparatedVariables.parameterConstant a) 0 a := by
-  rw [SeparatedVariables.parameterConstant, if_neg nonzero]
+  rw [SeparatedVariables.parameterConstant, ite_eq_right nonzero]
   exact Dense.Leading.LeadingTerm.constant nonzero
 
 /-- Retain the Gaussian parameter polynomial `2T`.

@@ -12,13 +12,10 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.Approximation.Bound.Observation
 import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.CCL.Prefix.Process
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Process
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order
 import Purelib.Measure.Distribution.Expectation
 import Purelib.Measure.Distribution.Enclosure.Basic
-import Purelib.Approximation.OneSided.BoundProcess
 public import Purelib.Measure.Distribution.Enclosure.Process
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.CCL.Encoding.Block.Basic
@@ -41,10 +38,6 @@ finite-request process.  Its states remain ordinary finite prefix families.
 One request computes a finite block count large enough for both the centred
 second-deviation enclosure and the squared mean-radius correction.
 -/
-
-section
-
-section
 
 section
 open Purelib
@@ -179,25 +172,8 @@ end
 
 end
 
-end
-
-end
-
-section
 section
 @[expose] public section
-
-/-!
-# Finite-request processes of CCL prefixes
-
-This module packages the operational use of progressively longer finite CCL
-prefixes.  A request supplies a natural-number block count and returns one
-new finite state whose displayed prefixes extend the current ones and meet
-that count.  There is no stream of states and no eventual CCL value.
--/
-
-section
-section
 
 section
 open Purelib
@@ -324,12 +300,6 @@ theorem request_probeExpectations_pairwise_separation_lt
       probe factor factorPositive sensitive requested rightPoints rightRealize
 
 end Purelib.Data.CCL.Encoding.Cylinder.PrefixFamilyProcess
-
-end
-
-end
-
-end
 
 end
 

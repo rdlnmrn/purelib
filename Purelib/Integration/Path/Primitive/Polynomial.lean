@@ -6,7 +6,6 @@ import Purelib.Integration.Program.Comparison
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -26,7 +25,7 @@ namespace Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
@@ -229,7 +228,7 @@ namespace Purelib.Integration.Path.Primitive.ClosedPrimitiveBoundary
 open Purelib
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
@@ -284,11 +283,12 @@ theorem ofClosedSampleComparison_nonempty (source : CoherentNamed) (program : Re
   let original := (Comparison.output_equivalent_geometric carrier).symm.trans
     (Comparison.ofCoherentNamed_output_equivalent source).symm
   refine ⟨edge.changeEndpoints source source original original, ?_, rfl⟩
-  exact PrimitiveEdge.ofSampleComparison_program carrier.geometric carrier.geometric
+  have retained := PrimitiveEdge.ofSampleComparison_program carrier.geometric carrier.geometric
     program scale nonnegative (by
       intro index
       rw [Basic.sub_self, Basic.sub_zero]
       exact samples index)
+  exact retained
 
 /-- The retained closed edge sum is the original program output with its empty-tail zero. -/
 theorem ofClosedSampleComparison_integralSum (source : CoherentNamed) (program : RefinementProgram)

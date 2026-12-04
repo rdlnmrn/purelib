@@ -1,19 +1,18 @@
 module
 import Purelib.Data.Fin
 import Purelib.Data.List.Append
-import Purelib.Data.List.Map
 import Purelib.Algebra.Semiring.Normalization
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
 
 /-! Exact widths and counts for the retained dyadic vertex list. -/
@@ -113,9 +112,9 @@ a half power; squaring that product gives the displayed quarter power. -/
 theorem Steps.width_square {depth : Nat} {first last : Fraction.Rational} {rest : List Fraction.Rational}
     (steps : DyadicSteps.Steps first rest ((last - first) * (1 / 2) ^ depth)) (edge : Fin rest.length) :
     (DyadicTrace.indexed first rest edge.succ - DyadicTrace.indexed first rest edge.castSucc) ^ 2 =
-      Geometric.Basic.quarterRadius 1 depth * (last - first) ^ 2 := by
+      quarterRadius 1 depth * (last - first) ^ 2 := by
   rw [steps.indexed, Purelib.Algebra.Semiring.Normalization.product_pow, ← pow_mul, Nat.mul_comm depth 2, pow_mul,
-    show (1 / 2 : Fraction.Rational) ^ 2 = 1 / 4 by decide, Geometric.Basic.quarterRadius_eq_mul_pow]
+    show (1 / 2 : Fraction.Rational) ^ 2 = 1 / 4 by decide, quarterRadius_eq_mul_pow]
   ring1
 
 section Location
@@ -168,7 +167,7 @@ theorem Steps.locate_eq {first step : Fraction.Rational} {rest : List Fraction.R
       · intro past before
         change time ≤ next at before
         unfold DyadicTrace.locate
-        rewrite [dif_pos before]
+        rewrite [dite_eq_left before]
         rfl
       · intro past before
         have after : ¬time ≤ next := by
@@ -176,7 +175,7 @@ theorem Steps.locate_eq {first step : Fraction.Rational} {rest : List Fraction.R
           change DyadicTrace.indexed next rest edge.castSucc < time at past
           exact (start.trans_lt past).not_ge
         unfold DyadicTrace.locate
-        rewrite [dif_neg after]
+        rewrite [dite_eq_right after]
         exact congrArg Fin.succ (retained steps.2 _ _ _ edge past before)
 
 /-- Every displayed equal-width interval is the same original indexed edge of its endpoint trace.

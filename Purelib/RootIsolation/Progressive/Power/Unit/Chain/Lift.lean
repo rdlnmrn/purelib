@@ -581,7 +581,7 @@ theorem closedHomotopyFormula_of_return
       vertex.unit degree degreeAtLeastTwo degreeIndex).Contains base := by
     unfold base degreeIndex Basic.UnitVertex.ownerAnchor
       Basic.UnitVertex.frame
-    rw [Frame.robustChamberFrame_owner_box]
+    rw (config := {transparency := .default}) [Frame.robustChamberFrame_owner_box]
     exact Box.contains_anchor _
   have openFormula := chain.liftHomotopy index
   have liftEndpoint := chain.liftVertices_terminal index
@@ -647,7 +647,7 @@ telescope, including its final rational segment back to the initial anchor. -/
       vertex.unit degree degreeAtLeastTwo degreeIndex).Contains base := by
     unfold base degreeIndex Basic.UnitVertex.ownerAnchor
       Basic.UnitVertex.frame
-    rw [Frame.robustChamberFrame_owner_box]
+    rw (config := {transparency := .default}) [Frame.robustChamberFrame_owner_box]
     exact Box.contains_anchor _
   have openFormula := chain.liftPhaseFormula index
   have endpoint := chain.liftVertices_terminal index
@@ -720,7 +720,7 @@ theorem closedProductFormula_of_return
       vertex.unit degree degreeAtLeastTwo degreeIndex).Contains base := by
     unfold base degreeIndex Basic.UnitVertex.ownerAnchor
       Basic.UnitVertex.frame
-    rw [Frame.robustChamberFrame_owner_box]
+    rw (config := {transparency := .default}) [Frame.robustChamberFrame_owner_box]
     exact Box.contains_anchor _
   have openFormula := chain.liftProductFormula index exponent
   have endpoint := chain.liftVertices_terminal index

@@ -15,7 +15,6 @@ import Init.Core
 import Init.Data.List.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -108,9 +107,9 @@ def singleHole (index : BranchIsolation.Data.Index branches) :
       rcases location with ⟨position, hole, indexed, cellEq⟩
       cases cellEq
       exact ⟨hole, (List.cons.inj equal).1, _, rfl⟩
-  | _, .append first last, equal => by
-      cases firstEq : first.labels with
-      | nil =>
+  | _, .append first last, equal =>
+      match firstEq : first.labels with
+      | [] => by
           have lastEq : last.labels = [index] := by
             change first.labels ++ last.labels = [index] at equal
             rw [firstEq, List.nil_append] at equal
@@ -120,7 +119,7 @@ def singleHole (index : BranchIsolation.Data.Index branches) :
           change first.kept.product.append last.kept.product = _
           rw [Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.kept_nil_of_labels_nil first firstEq]
           exact found.product_eq
-      | cons head tail =>
+      | head :: tail => by
           have parts : head = index ∧ tail ++ last.labels = [] := by
             change first.labels ++ last.labels = [index] at equal
             rw [firstEq, List.cons_append] at equal

@@ -7,7 +7,6 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Semiring.Normalization
 public import Purelib.Algebra.Group.Negation
 public import Purelib.Algebra.FiniteSum.Prefix
-import Mathlib.Algebra.Group.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 

@@ -6,7 +6,6 @@ public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial.Observation
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Uniform
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Observation.Precision
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Observation
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 

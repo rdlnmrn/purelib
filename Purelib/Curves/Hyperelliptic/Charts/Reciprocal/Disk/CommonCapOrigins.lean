@@ -30,7 +30,6 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Cut.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonOrigins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RecastJoins
 import Init.Prelude
@@ -213,8 +212,8 @@ theorem Entry.cap_area_unsigned (entry : Entry request sample otherSample source
           capValues,
           Entry.capOrigin,
           PrimitivePoint.sub] <;>
-        simp only [entry.left.primitive_eq, entry.right.primitive_eq, ← same, bit, if_neg (show (false : Bool) ≠ true
-          from fun h => Bool.noConfusion h), point, -eq_self, -iff_self]
+        simp only [entry.left.primitive_eq, entry.right.primitive_eq, ← same, bit,
+          ite_eq_right (show (false : Bool) ≠ true from fun h => Bool.noConfusion h), point, -eq_self, -iff_self]
       all_goals rfl
   | true =>
       rw [← dyadicArea_joint_neg (fun
@@ -228,7 +227,7 @@ theorem Entry.cap_area_unsigned (entry : Entry request sample otherSample source
           capValues,
           Entry.capOrigin,
           PrimitivePoint.sub] <;>
-        simp only [entry.left.primitive_eq, entry.right.primitive_eq, ← same, bit, if_pos (rfl : true = true),
+        simp only [entry.left.primitive_eq, entry.right.primitive_eq, ← same, bit, ite_eq_left (rfl : true = true),
           DensePolynomial.eval_neg, point, -eq_self, -iff_self] <;> ring1
 
 /-- Adding the actual retained cap-origin correction recovers the unanchored paired dyadic area. -/

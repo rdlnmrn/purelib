@@ -4,7 +4,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
-import Purelib.Polynomial.Dense.Basic
 public import Purelib.RootIsolation.Power.Unit.Circuit.Point
 import Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
 import Purelib.Data.Rat.Fraction

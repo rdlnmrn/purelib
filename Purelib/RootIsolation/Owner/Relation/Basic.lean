@@ -2,7 +2,7 @@ module
 
 public import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
-public import Purelib.Approximation.Relation.Fibre
+public import Purelib.Data.Relation.Fibre
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Relation
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -47,9 +47,9 @@ supplies the retained finite fibre relation without choosing new owners. -/
 @[expose] def ownerFibre {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
   {count : Nat}
     (family : Owner.Family.Basic.OwnerFamily polynomial count) :
-    Approximation.Relation.Fibre Box Box.Relation.BoxSeparated (Owner.Relation.Basic.RootWitness
+    Data.Relation.Fibre Box Box.Relation.BoxSeparated (Owner.Relation.Basic.RootWitness
       polynomial) :=
-  Approximation.Relation.Fibre.ofPairwiseSeparated count
+  Data.Relation.Fibre.ofPairwiseSeparated count
     (fun label => (family.owner label).box)
     (fun label => ⟨family.owner label, rfl⟩)
     (fun left right different =>

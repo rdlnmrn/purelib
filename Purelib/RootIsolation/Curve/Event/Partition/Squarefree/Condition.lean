@@ -11,7 +11,6 @@ public import Purelib.RootIsolation.Curve.Event.Partition.Squarefree.Resolution
 import Purelib.RootIsolation.Sturm.Event.Resolution
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Width
 import Purelib.Polynomial.Dense.Rational.Basic

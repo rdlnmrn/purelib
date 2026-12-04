@@ -9,7 +9,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 public import Purelib.RootIsolation.SquareRoot.Preparation.Terminal
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -78,10 +77,10 @@ abbrev Checked (current : Endpoint)
     (miss : ¬ current.parameter ≤ request.endpoint.parameter) :
     Checked segment within current owner (request :: requests) := by
   refine ⟨TerminalAcquisition.Attempt.declined ?_, ?_⟩
-  · simp only [Subdivision.trySteps, dif_neg miss, -eq_self]
+  · simp only [Subdivision.trySteps, dite_eq_right miss, -eq_self]
     rfl
   · dsimp only [TerminalAcquisition.attempt]
-    simp only [dif_neg miss, -eq_self]
+    simp only [dite_eq_right miss, -eq_self]
     rfl
 
 /-- Restore a declined attempt whose first variation bound fails the cached source's clearance test. -/
@@ -97,9 +96,9 @@ abbrev Checked (current : Endpoint)
   have same := cached.eq_canonical
   cases same
   refine ⟨TerminalAcquisition.Attempt.declined ?_, ?_⟩
-  · rw [Subdivision.trySteps, dif_pos ordered, dif_neg miss]
+  · rw [Subdivision.trySteps, dite_eq_left ordered, dite_eq_right miss]
   · dsimp only [TerminalAcquisition.attempt]
-    simp only [dif_pos ordered, dif_neg miss, -eq_self]
+    simp only [dite_eq_left ordered, dite_eq_right miss, -eq_self]
     rfl
 
 /-- Prepend one checked cached-source step to an exactly restored tail execution.
@@ -132,11 +131,11 @@ execution. -/
   cases tail with
   | declined failure =>
       refine ⟨TerminalAcquisition.Attempt.declined ?_, ?_⟩
-      · rw [Subdivision.trySteps, dif_pos ordered, dif_pos small]
+      · rw [Subdivision.trySteps, dite_eq_left ordered, dite_eq_left small]
         dsimp only
         rw [failure]
       · dsimp only [TerminalAcquisition.attempt]
-        simp only [dif_pos ordered, dif_pos small, ← tailEq, -eq_self]
+        simp only [dite_eq_left ordered, dite_eq_left small, ← tailEq, -eq_self]
         rfl
   | accepted rest =>
       refine ⟨TerminalAcquisition.Attempt.accepted
@@ -148,7 +147,7 @@ execution. -/
           ((Subdivision.nextCached_endpoint ..).trans
           (TerminalAcquisition.Execution.endpoint_eq rest))
         (TerminalAcquisition.Execution.terminalOwner rest) ?_), ?_⟩
-      · rw [Subdivision.trySteps, dif_pos ordered, dif_pos small]
+      · rw [Subdivision.trySteps, dite_eq_left ordered, dite_eq_left small]
         dsimp only
         rw [(TerminalAcquisition.Execution.success rest)]
       · exact (TerminalAcquisition.Execution.terminalOwner_heq rest).trans
@@ -158,7 +157,7 @@ execution. -/
               canonicalSmall)
           (TerminalAcquisition.Execution.subdivision rest)).symm
       · dsimp only [TerminalAcquisition.attempt]
-        simp only [dif_pos ordered, dif_pos small, ← tailEq, -eq_self]
+        simp only [dite_eq_left ordered, dite_eq_left small, ← tailEq, -eq_self]
         rfl
 
 /-- Successful acquisitions at one depth have the same entire retained data,
@@ -247,7 +246,7 @@ theorem acquired_eq_preferred (owner : Owner (polynomial.eval start)) (diameter 
   apply same.trans
   symm
   unfold AcquiredDyadic.acquire
-  simp only [if_pos shorter]
+  simp only [ite_eq_left shorter]
   cases found : TerminalAcquisition.attempt segment within
     zeroEndpoint (ownerAtStart segment
     owner)
@@ -277,7 +276,7 @@ theorem acquired_eq_without_preferred (owner : Owner (polynomial.eval start)) (d
   apply same.trans
   symm
   unfold AcquiredDyadic.acquire
-  simp only [if_neg notShorter]
+  simp only [ite_eq_right notShorter]
   cases found : TerminalAcquisition.attempt segment within
     zeroEndpoint (ownerAtStart segment
     owner)
@@ -312,7 +311,7 @@ theorem acquired_eq_after_decline (owner : Owner (polynomial.eval start)) (diame
   apply same.trans
   symm
   unfold AcquiredDyadic.acquire
-  simp only [if_pos shorter]
+  simp only [ite_eq_left shorter]
   cases found : TerminalAcquisition.attempt segment within
     zeroEndpoint (ownerAtStart segment
     owner)

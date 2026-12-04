@@ -16,7 +16,7 @@ every executable event.  The proof intersects the two explicit singularity
 separators and uses only finite additivity and nonnegative event weights.
 -/
 
-@[expose] public section
+public section
 
 namespace Purelib.Measure
 

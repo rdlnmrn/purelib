@@ -8,7 +8,6 @@ import Purelib.Data.CCL.Transducer.Emission.Initial.Preparation
 public import Purelib.Data.CCL.Transducer.Emission.Low.Preparation
 import Purelib.Data.CCL.Transducer.Mode.Basic
 
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.CCL.Transducer.Emission.Basic
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
@@ -22,7 +21,6 @@ import Purelib.Data.List.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -249,12 +247,12 @@ public theorem initialStep_eq (current : Mode.Basic.InitialState) : initialStep 
   unfold Selection.decide
   split
   · rename_i normalized
-    rewrite [dif_pos normalized]
+    rewrite [dite_eq_left normalized]
     cases Enclosure.Sector.Decision.decide (current.process.ball base) normalized uniform with
     | unary certificate => rfl
     | sector sector certificate => rfl
   · rename_i normalized
-    rewrite [dif_neg normalized]
+    rewrite [dite_eq_right normalized]
     rfl
 
 end Purelib.Data.CCL.Transducer.Emission.Initial

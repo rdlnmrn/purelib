@@ -3,11 +3,12 @@ public import Purelib.Algebra.FiniteSum.List.Basic
 public import Batteries.Data.List.Basic
 import Purelib.Data.List.Map
 import Purelib.Algebra.NatCast
+import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Gaussian.Norm.Sum.Basic
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -74,6 +75,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
+open Purelib.Algebra.FiniteSum.Rational
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Algebra.FiniteSum.List.Basic (scalarSum)
 
 /-- Ordered pointwise squared-norm payments bound the same finite sum of squared norms.
@@ -110,6 +113,111 @@ public theorem normSq_gaussianSum_map_sub_le {Alpha : Type u} (values : List Alp
     exact small original member)
   rw [Norm.Sum.Basic.gaussianSum_map_sub, Data.List.Map.length_map] at estimate
   exact estimate
+
+/-- A scalar occurrence count moves through the same original finite quarter-radius payment. -/
+private theorem count_quarter (count scale : Fraction.Rational) (stage : Nat) :
+    count * (count * quarterRadius scale stage) =
+      quarterRadius (count ^ 2 * scale) stage := by
+  have scalar (count scale power : Fraction.Rational) : count * (count * (scale * power)) =
+      (count ^ 2 * scale) * power := by ring1
+  rewrite [quarterRadius_eq_mul_pow,
+    quarterRadius_eq_mul_pow]
+  exact scalar _ _ _
+
+/-- Genuine uniform finite quarter-radius errors pay both ordered sums at their actual length-squared scale.
+
+Each original entry retains both readings and its genuine same-stage
+squared error. The original finite Gaussian sum bound and scalar decay
+identity derive the displayed whole comparison without a limit object.
+-/
+theorem normSq_gaussianSum_map_sub_quarter_le {Item : Type u} (items : List Item)
+    (left right : Item → Basic.Canonical) {scale : Fraction.Rational} (stage : Nat)
+    (bounded : ∀ item ∈ items, Basic.normSq (left item - right item) ≤
+      quarterRadius scale stage) :
+    Basic.normSq (Basic.gaussianSum (items.map left) - Basic.gaussianSum (items.map right)) ≤
+      quarterRadius ((items.length : Fraction.Rational) ^ 2 * scale) stage := by
+  have original := normSq_gaussianSum_map_sub_le items left right bounded
+  rewrite [count_quarter] at original
+  exact original
+
+/-- Original per-entry bounds pay the sum of the same retained Gaussian squared norms.
+
+The original occurrence list controls both mapped lists, including repeated
+positions. Scalar induction retains the actual head bound and unchanged
+tail, without replacing heterogeneous budgets by a maximum.
+-/
+theorem normSum_map_le {Item : Type u} (items : List Item) (value : Item → Basic.Canonical)
+    (bound : Item → Fraction.Rational)
+    (bounded : ∀ item ∈ items, Basic.normSq (value item) ≤ bound item) :
+    Norm.Sum.Basic.gaussianNormSqSum (items.map value) ≤
+      Squares.coordinateSum (items.map bound) := by
+  induction items with
+  | nil => exact Fraction.Order.Basic.le_refl _
+  | cons item tail retained =>
+      change Basic.Canonical.normSq (value item) + Norm.Sum.Basic.gaussianNormSqSum (tail.map value) ≤
+        bound item + Squares.coordinateSum (tail.map bound)
+      have head := bounded item (List.Mem.head tail)
+      rewrite [Basic.normSq_eq_canonical] at head
+      exact Fraction.Order.Arithmetic.add_le_add_direct head
+        (retained (fun other member => bounded other (List.Mem.tail item member)))
+
+/-- Different original per-entry discrepancies pay two retained Gaussian sums with the genuine occurrence count.
+
+The bound is list length times the sum of those same squared-discrepancy
+budgets. Both original readings, the ordering and every repeated occurrence
+remain explicit; no desired equality or comparison of sums is assumed.
+-/
+theorem normSq_gaussianSum_map_sub_le_sum {Item : Type u} (items : List Item)
+    (left right : Item → Basic.Canonical) (bound : Item → Fraction.Rational)
+    (bounded : ∀ item ∈ items, Basic.normSq (left item - right item) ≤ bound item) :
+    Basic.normSq (Basic.gaussianSum (items.map left) - Basic.gaussianSum (items.map right)) ≤
+      (items.length : Fraction.Rational) *
+        Squares.coordinateSum (items.map bound) := by
+  have original := Norm.Sum.Basic.normSq_gaussianSum_le (items.map (fun item => left item - right item))
+  rewrite [← Basic.normSq_eq_canonical, Norm.Sum.Basic.gaussianSum_map_sub,
+    Data.List.Map.length_map] at original
+  exact original.trans (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (normSum_map_le items (fun item => left item - right item) bound bounded)
+    (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)))
+
+/-- The finite heterogeneous quarter-radius budget sum retains its original scalar scale. -/
+private theorem sum_quarters {Item : Type u} (items : List Item)
+    (scale : Item → Fraction.Rational) (stage : Nat) :
+    Squares.coordinateSum (items.map (fun item => quarterRadius (scale item) stage)) =
+      quarterRadius (Squares.coordinateSum (items.map scale)) stage := by
+  induction items with
+  | nil =>
+      change (0 : Fraction.Rational) = quarterRadius 0 stage
+      rewrite [quarterRadius_eq_mul_pow]
+      exact (Fraction.Field.zero_mul_direct _).symm
+  | cons item tail retained =>
+      change quarterRadius (scale item) stage +
+        Squares.coordinateSum (tail.map (fun entry => quarterRadius (scale entry) stage)) =
+          quarterRadius (scale item + Squares.coordinateSum (tail.map scale)) stage
+      rewrite [retained, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+      generalize (1 / 4 : Fraction.Rational) ^ stage = decay
+      ring1
+
+/-- Genuine heterogeneous finite sample errors pay the same ordered sum at its actual occurrence scale.
+
+Each entry keeps its own true quarter-radius budget, without replacing
+those budgets by a maximum or equating stages. The bound retains list
+order and repeated occurrences, and uses the original finite sum of
+squared discrepancies and the exact scalar decay identity.
+-/
+theorem normSq_gaussianSum_map_sub_quarter_le_sum {Item : Type u} (items : List Item)
+    (left right : Item → Basic.Canonical) (scale : Item → Fraction.Rational) (stage : Nat)
+    (bounded : ∀ item ∈ items, Basic.normSq (left item - right item) ≤ quarterRadius (scale item) stage) :
+    Basic.normSq (Basic.gaussianSum (items.map left) - Basic.gaussianSum (items.map right)) ≤
+      quarterRadius ((items.length : Fraction.Rational) * Squares.coordinateSum (items.map scale)) stage := by
+  have actual := normSq_gaussianSum_map_sub_le_sum items left right
+    (fun item => quarterRadius (scale item) stage) bounded
+  rewrite [sum_quarters] at actual
+  apply actual.trans_eq
+  have scalar (count scale decay : Fraction.Rational) : count * (scale * decay) = (count * scale) * decay := by
+    ring1
+  rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+  exact scalar _ _ _
 
 end Purelib.Data.Gaussian.Norm.Sum.Bounds
 

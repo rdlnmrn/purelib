@@ -4,6 +4,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.ShiftedRe
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # A genuine sufficient-stage source request on the same original covered cycle
 
 The original covered parents and centered geometric chain precede the finite
@@ -20,7 +21,6 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Stage
 open Purelib.Approximation.Rational.Geometric
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Approximation.Rational
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)

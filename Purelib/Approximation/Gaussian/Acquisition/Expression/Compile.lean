@@ -51,14 +51,14 @@ theorem Expr.compile_reduced_value {arity : Nat} (environment : Fin arity → An
 theorem Expr.compile_cancel {arity : Nat} (environment : Fin arity → Annotated) (expression : Expr arity) :
     ((Expr.sub expression expression).compile environment).rationalValue = some 0 := by
   unfold Expr.compile
-  rewrite [Expr.retain_sub, dif_pos rfl]
+  rewrite [Expr.retain_sub, dite_eq_left rfl]
   rfl
 
 /-- Addition of an expression and its syntactic negation retains rational provenance with exact value zero. -/
 theorem Expr.compile_add_neg {arity : Nat} (environment : Fin arity → Annotated) (expression : Expr arity) :
     ((Expr.add expression (.neg expression)).compile environment).rationalValue = some 0 := by
   unfold Expr.compile
-  rewrite [Expr.retain_add, dif_pos rfl]
+  rewrite [Expr.retain_add, dite_eq_left rfl]
   rfl
 
 end Purelib.Approximation.Gaussian.Acquisition.Expression.Basic

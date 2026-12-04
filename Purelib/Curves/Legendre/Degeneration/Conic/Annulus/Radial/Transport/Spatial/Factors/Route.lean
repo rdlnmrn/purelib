@@ -3,6 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Path
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
+open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Factor caches on the identical original sharp spatial route
 
 The supplied original Geometry already retains its complete source/target
@@ -28,7 +29,7 @@ variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside
 variable {lastInside : FixedRootBoxPath.Inside last}
 variable {source : Transport.Reading actual first firstInside} {anchor : Parameter.Anchor source.lift}
 variable {targetReading : Transport.Reading actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ Approximation.Rational.Geometric.Basic.quarterRadius 1 7}
+variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- The existing factor-path cache type on exactly the supplied original geometry's stored route and ambient witness. -/
 @[expose] def RoutePath (budgets : Budgets anchor)

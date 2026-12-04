@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Approximation.Rational.Geometric.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
@@ -46,7 +46,7 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Comparison)
-open Purelib.Approximation.Rational.Geometric.Basic (quarterRadius quarterRadius_antitone)
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 variable {polynomial : Polynomial} {count : Nat}
@@ -198,7 +198,7 @@ geometric search use the same positive target and requested floor. -/
   have numeratorPositive : 0 < numeratorTarget := Field.div_pos_direct
     (Arithmetic.mul_pos_direct budgetPositive patch.rootLower_positive) (by decide)
   let error := min (1 / 4096) (numeratorTarget / 16)
-  have errorPositive : 0 < error := Basic.lt_min (by decide +kernel)
+  have errorPositive : 0 < error := Basic.lt_min ContinuedNeighborhood.relativeRootError_base_positive
     (Field.div_pos_direct numeratorPositive (by decide))
   let state := sample.residualState error errorPositive
   let observation := RebasedReading.build sample.certificate.value state owner.value.name equivalent

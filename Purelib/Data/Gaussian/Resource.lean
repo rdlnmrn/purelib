@@ -18,8 +18,7 @@ open Purelib.Data Purelib.Data.Gaussian Purelib.Data.Rat.Fraction.Resource
 
 open Purelib.Data.Rat
 
-section
-section
+@[expose] public section
 
 /-!
 # Normalized Gaussian-rational working arithmetic
@@ -27,18 +26,6 @@ section
 Gaussian computations use two canonical rational-coordinate records.  The
 working and semantic carriers now coincide structurally; this module retains
 the published normalized-operation and calculation-size API.
--/
-
-section
-@[expose] public section
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
 -/
 
 namespace Purelib.Data.Gaussian.Resource.ClearingCalculationSize
@@ -55,22 +42,6 @@ def coefficientComponentMagnitude (coefficient :
       (Fraction.Basic.ofRational coefficient.im))
 end Purelib.Data.Gaussian.Resource.ClearingCalculationSize
 
-end
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource.GaussianNormalized
 
 /-! ## Component envelopes -/
@@ -83,31 +54,6 @@ def componentMagnitude (source : Basic.Number) : Nat :=
     (Components.NormalizedFraction.componentMagnitude source.im)
 end Purelib.Data.Gaussian.Resource.GaussianNormalized
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Rat in
@@ -118,31 +64,6 @@ bounds. -/
 def addMagnitudeEnvelope (left right : Nat) : Nat :=
   Components.additiveMagnitudeEnvelope left right
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -157,31 +78,6 @@ theorem addMagnitudeEnvelope_mono
   Components.additiveMagnitudeEnvelope_mono leftLe rightLe
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Rat in
@@ -193,31 +89,6 @@ def addStepEnvelope (left right : Nat) : Nat :=
   Clauses.addStepEnvelope left right +
     Clauses.addStepEnvelope left right
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -232,31 +103,6 @@ theorem addStepEnvelope_mono
     (Clauses.addStepEnvelope_mono leftLe rightLe)
     (Clauses.addStepEnvelope_mono leftLe rightLe)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -273,31 +119,6 @@ def addSteps (left right : Basic.Number) : Nat :=
     Clauses.addSteps left.im right.im
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 /-- The imaginary component magnitude is bounded by the displayed component maximum.
@@ -309,31 +130,6 @@ theorem imaginaryMagnitude_le (source : Basic.Number) :
       GaussianNormalized.componentMagnitude source :=
   Nat.Order.le_max_right _ _
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -347,31 +143,6 @@ def mulMagnitudeEnvelope (left right : Nat) : Nat :=
     Components.multiplicativeMagnitudeEnvelope left right
   Components.additiveMagnitudeEnvelope product product
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -396,31 +167,6 @@ theorem mulMagnitudeEnvelope_mono
     productLe productLe
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Rat in
@@ -438,31 +184,6 @@ def mulStepEnvelope (left right : Nat) : Nat :=
     Clauses.subStepEnvelope product product +
     Clauses.addStepEnvelope product product
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -499,31 +220,6 @@ theorem mulStepEnvelope_mono
     addition
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -545,31 +241,6 @@ def mulSteps (left right : Basic.Number) : Nat :=
     Clauses.addSteps imaginaryLeft imaginaryRight
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Rat in
@@ -582,31 +253,6 @@ def negStepEnvelope (source : Nat) : Nat :=
     Clauses.negStepEnvelope source
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -618,31 +264,6 @@ theorem negStepEnvelope_mono {source bound : Nat} (sourceLe : source ≤ bound) 
     (Clauses.negStepEnvelope_mono sourceLe)
     (Clauses.negStepEnvelope_mono sourceLe)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -657,31 +278,6 @@ def negSteps (source : Basic.Number) : Nat :=
     Clauses.negSteps source.im
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Rat in
@@ -694,31 +290,6 @@ def normSqMagnitudeEnvelope (source : Nat) : Nat :=
     Components.multiplicativeMagnitudeEnvelope source source
   Components.additiveMagnitudeEnvelope square square
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -733,31 +304,6 @@ def invMagnitudeEnvelope (source : Nat) : Nat :=
     (normSqMagnitudeEnvelope source)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -768,31 +314,6 @@ the inverse magnitude envelope into the multiplication envelope. -/
 def divMagnitudeEnvelope (left right : Nat) : Nat :=
   mulMagnitudeEnvelope left (invMagnitudeEnvelope right)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -809,31 +330,6 @@ theorem normSqMagnitudeEnvelope_mono {source bound : Nat}
     squareLe squareLe
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -847,31 +343,6 @@ theorem invMagnitudeEnvelope_mono {source bound : Nat}
     sourceLe (normSqMagnitudeEnvelope_mono sourceLe)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -884,31 +355,6 @@ theorem divMagnitudeEnvelope_mono
   unfold divMagnitudeEnvelope
   exact mulMagnitudeEnvelope_mono leftLe (invMagnitudeEnvelope_mono rightLe)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -924,31 +370,6 @@ def normSqStepEnvelope (source : Nat) : Nat :=
     Clauses.mulStepEnvelope source source +
     Clauses.addStepEnvelope square square
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -966,31 +387,6 @@ def invStepEnvelope (source : Nat) : Nat :=
     Clauses.divStepEnvelope source normBound
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1001,31 +397,6 @@ the inverse magnitude envelope into the multiplication envelope. -/
 def divStepEnvelope (left right : Nat) : Nat :=
   invStepEnvelope right + mulStepEnvelope left (invMagnitudeEnvelope right)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1053,31 +424,6 @@ theorem normSqStepEnvelope_mono {source bound : Nat}
     addition
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1102,31 +448,6 @@ theorem invStepEnvelope_mono {source bound : Nat} (sourceLe : source ≤ bound) 
     division
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1139,31 +460,6 @@ theorem divStepEnvelope_mono
   exact Nat.add_le_add (invStepEnvelope_mono rightLe)
     (mulStepEnvelope_mono leftLe (invMagnitudeEnvelope_mono rightLe))
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1180,31 +476,6 @@ def normSqSteps (source : Basic.Number) : Nat :=
     Clauses.mulSteps source.im source.im +
     Clauses.addSteps realSquare imaginarySquare
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1223,31 +494,6 @@ def invSteps (source : Basic.Number) : Nat :=
       (Fraction.Arithmetic.neg source.im) denominator
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1258,31 +504,6 @@ the inverse magnitude envelope into the multiplication envelope. -/
 def divSteps (left right : Basic.Number) : Nat :=
   invSteps right + mulSteps left (Field.GaussianNormalized.inv right)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1295,31 +516,6 @@ theorem realMagnitude_le (source : Basic.Number) :
       GaussianNormalized.componentMagnitude source :=
   Nat.Order.le_max_left _ _
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1341,31 +537,6 @@ theorem addSteps_le_envelope (left right : Basic.Number) :
         (imaginaryMagnitude_le left) (imaginaryMagnitude_le right)))
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 /-- The displayed sum magnitude is bounded by the two-input addition envelope.
@@ -1386,31 +557,6 @@ theorem componentMagnitude_add_le (left right : Basic.Number) :
         (Components.additiveMagnitudeEnvelope_mono
           (imaginaryMagnitude_le left) (imaginaryMagnitude_le right))
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1453,31 +599,6 @@ theorem componentMagnitude_mul_le (left right : Basic.Number) :
         imaginaryLeft imaginaryRight)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 /-- Negating a Gaussian rational does not increase its component magnitude.
@@ -1493,31 +614,6 @@ theorem componentMagnitude_neg_le (source : Basic.Number) :
   · exact (Components.componentMagnitude_neg_le source.im).trans
       (imaginaryMagnitude_le source)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1545,31 +641,6 @@ theorem componentMagnitude_normSq_le (source : Basic.Number) :
       realSquare imaginarySquare)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 /-- The displayed inverse magnitude is bounded by the original inverse envelope.
@@ -1589,31 +660,6 @@ theorem componentMagnitude_inv_le (source : Basic.Number) :
         ((Components.componentMagnitude_neg_le source.im).trans
           (imaginaryMagnitude_le source)) denominatorBound)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1642,31 +688,6 @@ theorem componentMagnitude_div_le (left right : Basic.Number) :
           (le_refl _) (componentMagnitude_inv_le right))
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1681,31 +702,6 @@ theorem componentMagnitude_sub_le (left right : Basic.Number) :
     (Components.additiveMagnitudeEnvelope_mono (le_refl _)
       (componentMagnitude_neg_le right))
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1781,31 +777,6 @@ theorem mulSteps_le_envelope (left right : Basic.Number) :
     sixth
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1823,31 +794,6 @@ theorem negSteps_le_envelope (source : Basic.Number) :
       (Clauses.negStepEnvelope_mono
         (imaginaryMagnitude_le source)))
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -1890,31 +836,6 @@ theorem normSqSteps_le_envelope (source : Basic.Number) :
   exact Nat.add_le_add (Nat.add_le_add first second) third
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1948,31 +869,6 @@ theorem invSteps_le_envelope (source : Basic.Number) :
   simpa only [invSteps, invStepEnvelope, denominator, normBound] using combined
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -1994,31 +890,6 @@ theorem divSteps_le_envelope (left right : Basic.Number) :
   exact Nat.add_le_add inverseSteps multiplication
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -2029,31 +900,6 @@ separate negation and addition costs. -/
 def subStepEnvelope (left right : Nat) : Nat :=
   negStepEnvelope right + addStepEnvelope left right
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -2068,31 +914,6 @@ theorem subStepEnvelope_mono
     (addStepEnvelope_mono leftLe rightLe)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -2103,31 +924,6 @@ separate negation and addition costs. -/
 def subSteps (left right : Basic.Number) : Nat :=
   negSteps right + addSteps left (Basic.neg right)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-section
-@[expose] public section
-
-/-!
-# Normalized Gaussian-rational working arithmetic
-
-Gaussian computations use two canonical rational-coordinate records.  The
-working and semantic carriers now coincide structurally; this module retains
-the published normalized-operation and calculation-size API.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 
@@ -2150,32 +946,6 @@ theorem subSteps_le_envelope (left right : Basic.Number) :
   exact Nat.add_le_add negBound (addBound.trans addEnvelopeBound)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-/-!
-# Finite resource bounds for coefficient clearing
-
-The least-common-denominator construction is bounded by the displayed product
-of the canonical coordinate denominators.  This is deliberately coarse, but
-it bounds the scale and every Gaussian-integer coefficient produced by the
-actual finite clearing routine.
--/
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -2185,21 +955,6 @@ def workingGaussianWidth (value : Basic.Number) : Nat :=
   BitWidth.natWidth (GaussianNormalized.componentMagnitude value)
 end Purelib.Data.Gaussian.Resource
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Explicit arithmetic envelopes for RFAP-II
-
-This module bounds the finite post-processing performed in the second RFAP
-paper.  It covers the square-threshold request, displayed grid record,
-homogeneous Gaussian-integer evaluation, and finite Hurwitz recursion.  The
-eliminant, Sturm, and repeated-subdivision costs used to produce the imported
-RFAP-I Newton state are deliberately outside this module.
--/
-
 namespace Purelib.Data.Gaussian.Resource
 
 open Purelib.Data.Gaussian in
@@ -2207,21 +962,6 @@ open Purelib.Data.Gaussian in
 def gaussianRecordWidth (value : Basic.Canonical) : Nat :=
   workingGaussianWidth (Basic.ofGaussian value)
 end Purelib.Data.Gaussian.Resource
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Traced normalized Gaussian-polynomial evaluation
-
-This module runs dense Horner evaluation entirely through reduced Gaussian
-rational working records.  Its trace lists every accumulator, its arithmetic
-count is computed alongside the same recursion, and source-only recurrences
-bound both the count and every intermediate component.  Erasing the final
-working record gives the existing dense-polynomial evaluation exactly.
--/
 
 namespace Purelib.Data.Gaussian.Resource
 

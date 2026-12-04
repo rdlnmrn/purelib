@@ -8,6 +8,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Literal stationary and moving primitive increments on one retained subdivision
 
 Both actual stationary handoffs and the original moving error consume the
@@ -22,7 +23,6 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace
 
 open Purelib
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Data.Gaussian
@@ -80,18 +80,22 @@ namespace Cache
     {owner : Owner ((Paths.polynomial parameter).eval (segment.pointAt current.parameter))} →
     (subdivision : Subdivision segment within current owner) →
     Sources (frame := frame) (basis := basis) (targets := targets)
-      (count := count) (floor := floor) (sheet := sheet) subdivision → List Canonical
-  | _, _, .stop _ _, _ => []
-  | _, _, .next _ _ _ _ _ _ remaining, sources => by
+      (count := count) (floor := floor) (sheet := sheet) subdivision → List Canonical :=
+  Subdivision.fold
+    (motive := fun {_current _owner} subdivision =>
+      Sources (frame := frame) (basis := basis) (targets := targets)
+        (count := count) (floor := floor) (sheet := sheet) subdivision → List Canonical)
+    (fun _ _ _ => [])
+    (fun _current _owner _request _cached _ordered _small remaining delayed sources => by
       cases sources with
       | mk centers rest =>
         cases rest with
         | mk covered prepared =>
           cases covered with
           | cons _ _ covered =>
-            exact (row.cell prepared.1.preparation.models).integralSample ::
-              integrals row remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩
-termination_by structural _ _ subdivision _ => subdivision
+            let head := (row.cell prepared.1.preparation.models).integralSample
+            let following := delayed () ⟨centers.2, ⟨covered, prepared.2⟩⟩
+            exact head :: following)
 
 /-- The actual integral list contains one unchanged original row sample for each retained subdivision request. -/
 theorem integrals_length (row : Row) : ∀ {current : Endpoint}
@@ -99,17 +103,21 @@ theorem integrals_length (row : Row) : ∀ {current : Endpoint}
     (subdivision : Subdivision segment within current owner)
     (sources : Sources (frame := frame) (basis := basis) (targets := targets)
         (count := count) (floor := floor) (sheet := sheet) subdivision),
-    (integrals row (frame := frame) (basis := basis) subdivision sources).length = subdivision.requests.length
-  | _, _, .stop _ _, _ => rfl
-  | _, _, .next _ _ _ _ _ _ remaining, sources => by
+    (integrals row (frame := frame) (basis := basis) subdivision sources).length = subdivision.requests.length := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop =>
+      intro sources
+      rfl
+  | next current owner request cached ordered small remaining ih =>
+      intro sources
       cases sources with
       | mk centers rest =>
         cases rest with
         | mk covered prepared =>
           cases covered with
           | cons _ _ covered =>
-            exact congrArg Nat.succ (integrals_length row remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩)
-termination_by structural _ _ subdivision _ => subdivision
+            exact congrArg Nat.succ (ih ⟨centers.2, ⟨covered, prepared.2⟩⟩)
 
 /-- Record each actual full old three-link increment minus its SAME original source integral.
 
@@ -127,9 +135,18 @@ their production roles even when a moving link has coincident base points.
     (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
     (observed : Observations row budget subdivision fits first) →
     Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed → List
-      Canonical
-  | _, _, .stop _ _, _, _, _, _, _ => []
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, first, observed, retained => by
+      Canonical :=
+  Subdivision.fold
+    (motive := fun {current owner} subdivision =>
+      (sources : Sources (frame := frame) (basis := basis) (targets := targets)
+        (count := count) (floor := floor) (sheet := sheet) subdivision) →
+      (fits : budget.RequestsFit current subdivision.requests) →
+      (first : ObservedVertex row (accuracy := accuracy) (segment.pointAt current.parameter) owner) →
+      (observed : Observations row budget subdivision fits first) →
+      Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits first observed →
+        List Canonical)
+    (fun _ _ _ _ _ _ _ => [])
+    (fun _current _owner _request _cached _ordered _small remaining delayed sources fits first observed retained => by
       cases sources with
       | mk centers rest =>
         cases rest with
@@ -138,9 +155,8 @@ their production roles even when a moving link has coincident base points.
           | cons _ _ covered =>
             exact ((observed.2.2.2.2.1.value - first.value) - (row.cell prepared.1.preparation.models).integralSample)
               ::
-              blockErrors row budget allocation remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2
-termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
+              delayed () ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
+                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
 
 /-- The actual complete-block error list has the SAME original moving-request count. -/
 theorem blockErrors_length (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -157,19 +173,23 @@ theorem blockErrors_length (row : Row) (budget : PreparedTraceBudget segment lef
         observed),
       (blockErrors row (frame := frame) (basis := basis)
           budget allocation subdivision sources fits first observed retained).length =
-        subdivision.requests.length
-  | _, _, .stop _ _, _, _, _, _, _ => rfl
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, _first, observed, retained => by
+        subdivision.requests.length := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop =>
+      intro sources fits first observed retained
+      rfl
+  | next current owner request cached ordered small remaining ih =>
+      intro sources fits first observed retained
       cases sources with
       | mk centers rest =>
         cases rest with
         | mk covered prepared =>
           cases covered with
           | cons _ _ covered =>
-            exact congrArg Nat.succ (blockErrors_length row budget allocation remaining
+            exact congrArg Nat.succ (ih
               ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
               observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
-termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
 
 /-- The literal stationary handoffs and existing moving comparisons pay every original complete block. -/
 theorem blockErrors_bounded (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -186,10 +206,14 @@ theorem blockErrors_bounded (row : Row) (budget : PreparedTraceBudget segment le
         observed),
       ∀ error ∈ blockErrors row (frame := frame) (basis := basis)
           budget allocation subdivision sources fits first observed retained,
-        Norm.Basic.normSq error ≤ 26 * targets.endpoint
-  | _, _, .stop _ _, _, _, _, _, _, _, member => by cases member
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, first, observed,
-      retained, _, member => by
+        Norm.Basic.normSq error ≤ 26 * targets.endpoint := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop =>
+      intro sources fits first observed retained error member
+      cases member
+  | next current owner request cached ordered small remaining ih =>
+      intro sources fits first observed retained error member
       cases sources with
       | mk centers rest =>
         cases rest with
@@ -208,9 +232,8 @@ theorem blockErrors_bounded (row : Row) (budget : PreparedTraceBudget segment le
                   (row.cell prepared.1.preparation.models).integralSample accuracy.tolerance targets.endpoint
                   prepared.1.preparation.cell.primitives.bound source target moving ceiling allocation
             | tail _ member =>
-                exact blockErrors_bounded row budget allocation remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
+                exact ih ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
                   observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2 _ member
-termination_by structural _ _ subdivision _ _ _ _ _ _ _ => subdivision
 
 /-- The actual complete-block sum is exactly the last-minus-first old value minus the SAME retained source integrals.
 
@@ -234,18 +257,22 @@ theorem blockErrors_sum_eq (row : Row) (budget : PreparedTraceBudget segment lef
           budget allocation subdivision sources fits first observed retained) =
         (Primitive.Tail.last (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget
           subdivision fits) first observed).value - first.value -
-          Norm.Sum.Basic.gaussianSum (integrals row (frame := frame) (basis := basis) subdivision sources)
-  | _, _, .stop _ _, _, _, first, _, _ => by
+          Norm.Sum.Basic.gaussianSum (integrals row (frame := frame) (basis := basis) subdivision sources) := by
+  intro current owner subdivision
+  induction subdivision with
+  | stop =>
+      intro sources fits first observed retained
       change (0 : Canonical) = first.value - first.value - 0
       ring1
-  | _, _, .next _ _ _ _ _ _ remaining, sources, fits, first, observed, retained => by
+  | next current owner request cached ordered small remaining ih =>
+      intro sources fits first observed retained
       cases sources with
       | mk centers rest =>
         cases rest with
         | mk covered prepared =>
           cases covered with
           | cons _ _ covered =>
-            have tail := blockErrors_sum_eq row budget allocation remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
+            have tail := ih ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
               observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2
             change ((observed.2.2.2.2.1.value - first.value) - (row.cell
               prepared.1.preparation.models).integralSample) +
@@ -259,7 +286,6 @@ theorem blockErrors_sum_eq (row : Row) (budget : PreparedTraceBudget segment lef
                     remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩))
             rewrite [tail]
             ring1
-termination_by structural _ _ subdivision _ _ _ _ _ => subdivision
 
 /-- The SAME full old stationary/moving telescope has the derived count-squared source-allocation bound. -/
 theorem integral_error_le (row : Row) (budget : PreparedTraceBudget segment left right)

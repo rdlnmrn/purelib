@@ -4,7 +4,6 @@ public import Purelib.Calculus.Jet.Quadratic.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 public import Purelib.Geometry.Rational.Box.Hull
 public import Purelib.Geometry.Rational.Box.Point
-import Purelib.Data.Gaussian.Field
 
 /-! # Quadratic certificates from the original polynomial Horner bounds
 

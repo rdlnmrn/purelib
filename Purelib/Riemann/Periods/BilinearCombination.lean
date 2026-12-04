@@ -16,7 +16,8 @@ namespace Purelib.Riemann.Periods.BilinearCombination
 open Purelib.Topology.Polygon.Stokes (OrientedEdge edgeArea edgeListArea)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add sumFin_sub sumFin_mul_left sumFin_mul_right)
+open Purelib.Algebra.FiniteSum.Fin
+  (sumFin sumFin_congr sumFin_add sumFin_sub sumFin_zero sumFin_mul_left sumFin_mul_right)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_mul normSq_nonneg)
 
@@ -51,6 +52,39 @@ theorem edgeArea_combination {leftCount rightCount : Nat}
   conv_rhs => simp only [sumFin_sub, sumFin_mul_left, sumFin_mul_right,
     edgeArea]
 
+/-- The coefficient-weighted pair sum of zero entries is zero. -/
+theorem sumFin_pair_zero {leftCount rightCount : Nat}
+    (left : Fin leftCount → Canonical) (right : Fin rightCount → Canonical) :
+    sumFin (fun i => sumFin (fun j => left i * right j * 0)) = 0 :=
+  (sumFin_congr (fun i =>
+    (sumFin_congr (fun j => mul_zero (left i * right j))).trans sumFin_zero)).trans sumFin_zero
+
+/-- Adding two pair families distributes through their same finite coefficient-weighted sums. -/
+theorem sumFin_pair_add {leftCount rightCount : Nat}
+    (left : Fin leftCount → Canonical) (right : Fin rightCount → Canonical)
+    (first second : Fin leftCount → Fin rightCount → Canonical) :
+    sumFin (fun i => sumFin (fun j => left i * right j * (first i j + second i j))) =
+      sumFin (fun i => sumFin (fun j => left i * right j * first i j)) +
+        sumFin (fun i => sumFin (fun j => left i * right j * second i j)) :=
+  (sumFin_congr (fun i =>
+    (sumFin_congr (fun j => mul_add (left i * right j) (first i j) (second i j))).trans
+      (sumFin_add (fun j => left i * right j * first i j) (fun j => left i * right j * second i j)))).trans
+    (sumFin_add (fun i => sumFin (fun j => left i * right j * first i j))
+      (fun i => sumFin (fun j => left i * right j * second i j)))
+
+/-- Subtracting two pair families distributes through their same finite coefficient-weighted sums. -/
+theorem sumFin_pair_sub {leftCount rightCount : Nat}
+    (left : Fin leftCount → Canonical) (right : Fin rightCount → Canonical)
+    (first second : Fin leftCount → Fin rightCount → Canonical) :
+    sumFin (fun i => sumFin (fun j => left i * right j * (first i j - second i j))) =
+      sumFin (fun i => sumFin (fun j => left i * right j * first i j)) -
+        sumFin (fun i => sumFin (fun j => left i * right j * second i j)) :=
+  (sumFin_congr (fun i =>
+    (sumFin_congr (fun j => mul_sub (left i * right j) (first i j) (second i j))).trans
+      (sumFin_sub (fun j => left i * right j * first i j) (fun j => left i * right j * second i j)))).trans
+    (sumFin_sub (fun i => sumFin (fun j => left i * right j * first i j))
+      (fun i => sumFin (fun j => left i * right j * second i j)))
+
 /-- Expand a finite edge-word area into all coefficient-weighted basis-pair areas.
 
 The same ordered word is used for every pair, preserving all endpoint contributions. -/
@@ -65,11 +99,18 @@ theorem edgeListArea_combination {leftCount rightCount vertices : Nat}
         vertex => ⟨first i vertex, second j vertex⟩) word)) := by
   induction word with
   | nil =>
-      conv_lhs => simp only [edgeListArea, mul_zero, FiniteSum.Fin.sumFin_zero]
-      conv_rhs => simp only [edgeListArea, mul_zero, FiniteSum.Fin.sumFin_zero]
+      change 0 = sumFin (fun i => sumFin (fun j => left i * right j * 0))
+      symm
+      refine (sumFin_congr ?_).trans FiniteSum.Fin.sumFin_zero
+      intro i
+      exact (sumFin_congr (fun j => mul_zero (left i * right j))).trans FiniteSum.Fin.sumFin_zero
   | cons edge word ih =>
-      simp only [edgeListArea, mul_add, sumFin_add]
-      rw [edgeArea_combination, ih]
+      change edgeArea _ _ + edgeListArea _ word = _
+      rw [edgeArea_combination, ih, ← sumFin_add]
+      apply sumFin_congr
+      intro i
+      rw [← sumFin_add]
+      exact sumFin_congr (fun j => (mul_add _ _ _).symm)
 
 end
 

@@ -1,9 +1,10 @@
 module
 
-import all Purelib.Riemann.Paths.PreparedSubdivisionTrace.RootChain
-import all Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.RootChain
+import Purelib.Riemann.Paths.PreparedSubdivisionTrace.RootChain
+import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.RootChain
 import Purelib.Riemann.Topology.PreparedBankRootChains
 
+open Purelib.Data.Rat (AccuracyRequest)
 /-! # Whole original root-chain computations
 
 The historical complete definitions are verifier-only copies. The explicit
@@ -188,7 +189,6 @@ private theorem cached_eq_former :
 
 section Acquisition
 
-open Purelib.Approximation (AccuracyRequest)
 open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
 open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.Acquisition
 

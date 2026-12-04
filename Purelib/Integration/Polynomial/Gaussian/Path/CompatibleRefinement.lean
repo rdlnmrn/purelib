@@ -126,28 +126,6 @@ private theorem child_weightedAllowance_le_comparisonCell
   exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     childAllowance_le (Basic.Canonical.normSq_nonneg child.displacement)
 
-/-- Appending retained cell lists adds their exact total weighted allowances. -/
-private theorem totalWeightedAllowance_append
-    (first second : List Basic.CellModel) :
-    (Basic.PathModel.mk (first ++ second)).totalWeightedAllowance =
-      (Basic.PathModel.mk first).totalWeightedAllowance +
-        (Basic.PathModel.mk second).totalWeightedAllowance := by
-  induction first with
-  | nil =>
-      simp only [List.nil_append, Basic.PathModel.totalWeightedAllowance, List.foldr_nil]
-      rw [_root_.zero_add]
-  | cons cell remaining inductionHypothesis =>
-      simp only [List.cons_append, Basic.PathModel.totalWeightedAllowance, List.foldr_cons]
-      change
-        (remaining ++ second).foldr
-            (fun cell total => cell.weightedAllowance + total) 0 =
-          remaining.foldr
-              (fun cell total => cell.weightedAllowance + total) 0 +
-            second.foldr
-              (fun cell total => cell.weightedAllowance + total) 0 at inductionHypothesis
-      rw [inductionHypothesis]
-      ring1
-
 /-- The retained child total weighted allowance is bounded by that of its parent comparison block. -/
 private theorem totalWeightedAllowance_le_comparisonBlock
     (parent : Basic.CellModel) (children : List Basic.CellModel) :
@@ -156,8 +134,7 @@ private theorem totalWeightedAllowance_le_comparisonBlock
   induction children with
   | nil => exact Purelib.Data.Rat.Fraction.Order.Basic.le_refl _
   | cons child remaining inductionHypothesis =>
-      simp only [Basic.PathModel.totalWeightedAllowance, List.foldr_cons, Basic.PathModel.comparisonBlock,
-        List.map_cons]
+      simp only [Basic.PathModel.totalWeightedAllowance_cons, Basic.PathModel.comparisonBlock, List.map_cons]
       exact Purelib.Data.Rat.Fraction.Order.Arithmetic.add_le_add_direct
         (child_weightedAllowance_le_comparisonCell
           parent child)
@@ -246,19 +223,13 @@ private theorem refl_comparisonCells_totalWeightedAllowance :
           (refl constant))).totalWeightedAllowance =
         4 * (Basic.PathModel.mk cells).totalWeightedAllowance
   | [], .nil => by
-      unfold Basic.PathModel.totalWeightedAllowance
+      rewrite [Basic.PathModel.totalWeightedAllowance_eq_foldr]
       rfl
   | cell :: cells, .cons head tail => by
       simp only [refl,
         comparisonCells,
-        Basic.PathModel.comparisonBlock, List.map, List.singleton_append]
-      change
-        (Basic.PathModel.comparisonCell cell cell).weightedAllowance +
-            (Basic.PathModel.mk
-              (comparisonCells
-                (refl tail))).totalWeightedAllowance =
-          4 * (cell.weightedAllowance +
-            (Basic.PathModel.mk cells).totalWeightedAllowance)
+        Basic.PathModel.comparisonBlock, List.map, List.singleton_append,
+        Basic.PathModel.totalWeightedAllowance_cons]
       rw
         [refl_comparisonCells_totalWeightedAllowance
         tail]
@@ -286,7 +257,7 @@ private theorem children_totalWeightedAllowance_le_comparisonCells :
         (Basic.PathModel.mk (childCells ++ children)).totalWeightedAllowance =
           (Basic.PathModel.mk childCells).totalWeightedAllowance +
             (Basic.PathModel.mk children).totalWeightedAllowance from
-        totalWeightedAllowance_append childCells
+        Basic.PathModel.totalWeightedAllowance_append childCells
           children]
       rw [show
         (Basic.PathModel.mk
@@ -297,7 +268,7 @@ private theorem children_totalWeightedAllowance_le_comparisonCells :
               (Basic.PathModel.mk childCells)).totalWeightedAllowance +
             (Basic.PathModel.mk (comparisonCells
               remaining)).totalWeightedAllowance from
-        totalWeightedAllowance_append _ _]
+        Basic.PathModel.totalWeightedAllowance_append _ _]
       exact Purelib.Data.Rat.Fraction.Order.Arithmetic.add_le_add_direct
         (totalWeightedAllowance_le_comparisonBlock
           parent childCells)

@@ -3,10 +3,7 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Polynomial.Dense.Multiplication.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Evaluation
 
-import Lean.Elab.Tactic.Omega
-import Mathlib.Tactic.Ring.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
@@ -91,7 +88,7 @@ theorem zero_add_normalize (p : Basic.DensePolynomial K) :
   rw [show (0 : Basic.DensePolynomial K) = ⟨[]⟩ from rfl]
   have maximum : max 0 p.coeffs.length = p.coeffs.length := by
     change (if 0 ≤ p.coeffs.length then p.coeffs.length else 0) = p.coeffs.length
-    rewrite [if_pos (Nat.zero_le _)]
+    rewrite [ite_eq_left (Nat.zero_le _)]
     exact Eq.refl _
   change (List.zipWith (· + ·)
     (List.replicate (max 0 p.coeffs.length - 0) 0 ++ [])
@@ -126,9 +123,9 @@ theorem add_zero_normalize (p : Basic.DensePolynomial K) :
   have maximum : max p.coeffs.length 0 = p.coeffs.length := by
     change (if p.coeffs.length ≤ 0 then 0 else p.coeffs.length) = p.coeffs.length
     by_cases emptyLength : p.coeffs.length ≤ 0
-    · rewrite [if_pos emptyLength]
+    · rewrite [ite_eq_left emptyLength]
       exact (Nat.le_antisymm emptyLength (Nat.zero_le _)).symm
-    · rewrite [if_neg emptyLength]
+    · rewrite [ite_eq_right emptyLength]
       exact Eq.refl _
   change (List.zipWith (· + ·)
     (List.replicate (max p.coeffs.length 0 - p.coeffs.length) 0 ++ p.coeffs)
@@ -156,9 +153,9 @@ private theorem add_coeffs_of_left_longer
     by
       change (if p.coeffs.length ≤ q.coeffs.length then q.coeffs.length else p.coeffs.length) = p.coeffs.length
       by_cases forward : p.coeffs.length ≤ q.coeffs.length
-      · rewrite [if_pos forward]
+      · rewrite [ite_eq_left forward]
         exact Nat.le_antisymm hle forward
-      · rewrite [if_neg forward]
+      · rewrite [ite_eq_right forward]
         exact Eq.refl _
   have hsubpos : 0 < p.coeffs.length - q.coeffs.length := by
     apply Nat.pos_of_ne_zero
@@ -248,7 +245,7 @@ private theorem mulStep_preserves_leading_shape
   have hnormalize : acc.normalize = acc :=
     Basic.DensePolynomial.normalize_eq_self_of_coeffs_cons hcoeffs ha
   have hshift : (Basic.DensePolynomial.shift 1 acc).coeffs = a :: (as ++ [0]) := by
-    rw [Basic.DensePolynomial.shift, if_neg (fun impossible => Bool.noConfusion (hzero.symm.trans impossible)),
+    rw [Basic.DensePolynomial.shift, ite_eq_right (fun impossible => Bool.noConfusion (hzero.symm.trans impossible)),
       hnormalize, hcoeffs]
     rfl
   have hscale : (Basic.DensePolynomial.scale b q).coeffs.length ≤ q.normalize.coeffs.length := by
@@ -387,7 +384,7 @@ private theorem mulStep_preserves_hasLeadingAtLeast (q : Basic.DensePolynomial K
   have hnormalize : acc.normalize = acc :=
     Basic.DensePolynomial.normalize_eq_self_of_coeffs_cons hcoeffs ha
   have hshift : (Basic.DensePolynomial.shift 1 acc).coeffs = a :: (as ++ [0]) := by
-    rw [Basic.DensePolynomial.shift, if_neg (fun impossible => Bool.noConfusion (hzero.symm.trans impossible)),
+    rw [Basic.DensePolynomial.shift, ite_eq_right (fun impossible => Bool.noConfusion (hzero.symm.trans impossible)),
       hnormalize, hcoeffs]
     rfl
   have hscale : (Basic.DensePolynomial.scale b q).coeffs.length ≤ q.normalize.coeffs.length := by
@@ -450,7 +447,7 @@ private theorem foldl_mulStep_dropWhile_zero (q : Basic.DensePolynomial K)
         rw [show Basic.DensePolynomial.shift 1 (0 : Basic.DensePolynomial K) + Basic.DensePolynomial.scale 0 q = 0 by
           rw [Basic.DensePolynomial.scale_zero_left]
           change Basic.DensePolynomial.add (Basic.DensePolynomial.shift 1 0) 0 = 0
-          rw [Basic.DensePolynomial.shift, if_pos (show (0 : Basic.DensePolynomial K).isZero = true by rfl)]
+          rw [Basic.DensePolynomial.shift, ite_eq_left (show (0 : Basic.DensePolynomial K).isZero = true by rfl)]
           rfl]
         exact ih
       · rewrite [DropWhile.cons_of_false (fun value : K => decide (value = 0)) a as
@@ -478,7 +475,7 @@ theorem mul_eq_zero_of_isZero_right {p q : Basic.DensePolynomial K}
   | nil => rfl
   | cons a remaining inductionHypothesis =>
       rw [List.foldl_cons, Basic.DensePolynomial.scale_eq_zero_of_isZero a hq]
-      rw [Basic.DensePolynomial.shift, if_pos (show (0 : Basic.DensePolynomial K).isZero = true by rfl)]
+      rw [Basic.DensePolynomial.shift, ite_eq_left (show (0 : Basic.DensePolynomial K).isZero = true by rfl)]
       change remaining.foldl
         (fun value a => Basic.DensePolynomial.shift 1 value + Basic.DensePolynomial.scale a q) 0 = 0
       exact inductionHypothesis
@@ -587,7 +584,7 @@ theorem mul_coeffs_shape {p q : Basic.DensePolynomial K}
   let base := Basic.DensePolynomial.shift 1 (0 : Basic.DensePolynomial K) + Basic.DensePolynomial.scale pa q
   have hbase : base = Basic.DensePolynomial.scale pa q := by
     dsimp only [base]
-    rw [Basic.DensePolynomial.shift, if_pos (show (0 : Basic.DensePolynomial K).isZero = true by rfl),
+    rw [Basic.DensePolynomial.shift, ite_eq_left (show (0 : Basic.DensePolynomial K).isZero = true by rfl),
       Basic.DensePolynomial.zero_add_normalize, Basic.DensePolynomial.normalize_scale]
   have hbaseCoeffs : base.coeffs =
       pa * qa :: qas.map (pa * ·) := by
@@ -690,7 +687,7 @@ theorem isZero_mul_eq_false {p q : Basic.DensePolynomial K}
       (Basic.DensePolynomial.shift 1 (0 : Basic.DensePolynomial K) + Basic.DensePolynomial.scale pa q) := by
     rw [show Basic.DensePolynomial.shift 1 (0 : Basic.DensePolynomial K) + Basic.DensePolynomial.scale pa q =
       Basic.DensePolynomial.scale pa q by
-      rw [Basic.DensePolynomial.shift, if_pos (show (0 : Basic.DensePolynomial K).isZero = true by rfl),
+      rw [Basic.DensePolynomial.shift, ite_eq_left (show (0 : Basic.DensePolynomial K).isZero = true by rfl),
         Basic.DensePolynomial.zero_add_normalize, Basic.DensePolynomial.normalize_scale]]
     refine ⟨pa * qa, qas.map (pa * ·), ?_, Basic.DensePolynomial.mul_ne_zero_direct hpa hqa, ?_⟩
     · rw [Basic.DensePolynomial.scale_coeffs_of_ne_zero hpa, hqcoeffs]

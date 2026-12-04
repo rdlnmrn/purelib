@@ -3,7 +3,6 @@ module
 import Purelib.Approximation.Gaussian.Observation.Observer.Source
 public import Purelib.Approximation.Gaussian.Observation.Transcript
 public import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 

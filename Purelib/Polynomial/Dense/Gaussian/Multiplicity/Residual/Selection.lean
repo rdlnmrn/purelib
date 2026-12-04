@@ -9,7 +9,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -69,11 +68,11 @@ theorem findSmallIndex_sound
   | [], index, _ => Fin.elim0 index
   | entry :: entries, index, found => by
       by_cases headSmall : Gaussian.Norm.Basic.normSq (entry.part.polynomial.eval point) < delta
-      · rw [findSmallIndex, if_pos headSmall] at found
+      · rw [findSmallIndex, ite_eq_left headSmall] at found
         have indexZero : index = 0 := Option.some.inj found.symm
         subst index
         exact headSmall
-      · rw [findSmallIndex, if_neg headSmall] at found
+      · rw [findSmallIndex, ite_eq_right headSmall] at found
         cases recursive : findSmallIndex point delta entries with
         | none => rw [recursive] at found; contradiction
         | some tailIndex =>
@@ -94,9 +93,9 @@ theorem all_lower_of_findSmallIndex_eq_none
   | [], _, entry, member => (List.not_mem_nil member).elim
   | head :: entries, found, entry, member => by
       by_cases headSmall : Gaussian.Norm.Basic.normSq (head.part.polynomial.eval point) < delta
-      · rw [findSmallIndex, if_pos headSmall] at found
+      · rw [findSmallIndex, ite_eq_left headSmall] at found
         contradiction
-      · rw [findSmallIndex, if_neg headSmall] at found
+      · rw [findSmallIndex, ite_eq_right headSmall] at found
         cases recursive : findSmallIndex point delta entries with
         | some index => rw [recursive] at found; contradiction
         | none =>
