@@ -14,8 +14,8 @@ project's finite-construction rules. We patch parts of Lean's `Core` library
 to supply constructions and proofs that follow those rules.
 
 One goal of ours is to give a rational exposition of theories whose statements
-and proofs hinge on objects we regard as metamathematically unworkable. We
-eschew infinite sets, completed real numbers, quotient types, and σ-algebras.
+and proofs normally hinge on objects we regard as metamathematically unworkable.
+We eschew infinite sets, completed real numbers, quotient types, and σ-algebras.
 We want to find other ways to express and prove results about those same
 phenomena using finite, rational data.
 
