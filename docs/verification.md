@@ -79,11 +79,12 @@ standalone targets (each also runnable individually):
 - `verifyModules` — per-module source policy, environment lint, and prepared
   projection checks.
 - `verifyRegressions` — designated native runtime regressions (one Lake job per
-  executable; expensive numerical observations remain opt-in).
+  executable, with a separate watchdog for each configured mode).
 - `verifyAxioms` — authoritative axiom, constructive-exclusion, and physical IR
-  execution-coverage audit across the full configured scope (including
-  configured script owners), run in one multi-threaded Babashka controller with
-  live progress (`axioms:k/16`).
+  execution-coverage audit across the full configured scope, including
+  configured script owners. The JVM controller bounds reader concurrency
+  by host resources. On small runners it caps the number of roots in an
+  ordinary batch and the imports added beyond its largest individual closure.
 - `verifyModular` — both independent modular proof checkers (`con-leche` and
   `con-ron`) over the resolved compiled artifact graph (including private parts
   and generated declarations), with live progress (`modular:graph`,

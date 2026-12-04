@@ -333,19 +333,16 @@ private def checkRootArcs (saved : SectionInput.Prepared input equation)
         throw (IO.userError "The original sphere facet arc did not return to its own directed slot.")
   else throw (IO.userError "The sphere shell has no original triangle.")
 
-/-- Check the sphere meshes, a return from an exact zero, and the original curvature readings. -/
-public def main (args : List String) : IO Unit := do
-  let compare ← match args with
-    | [] => pure false
-    | ["--graph-resample"] => pure true
-    | _ => throw (IO.userError "Expected no arguments or --graph-resample.")
-  if compare then
-    return ← TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkIndependentNativeGrids
-  let request := Request.ofPositive 1 (by decide +kernel)
-  let referenceTask ← IO.asTask (computeReferenceTotal request)
-  let generatedTask ← IO.asTask (computeGeneratedSphere request)
-  let contractionTask ← IO.asTask TestPurelib.Geometry.ImplicitGaussContraction.check
-  let normalCellTask ← IO.asTask TestPurelib.Geometry.ImplicitSphereNormalCell.check
+/-- Report the elapsed time and start the next original sphere regression phase. -/
+private def reportPhase (name : String) (started : Nat) : IO Nat := do
+  let stopped ← IO.monoMsNow
+  Purelib.System.IO.println s!"Implicit sphere {name} finished in {stopped - started} ms"
+  return stopped
+
+/-- Compare the retained original and refined meshes and the curved reference. -/
+private def checkMeshes (request : Request)
+    (readReference : IO { reading : Rational // (reading - 2) ^ 2 < request.targetSq }) : IO Unit := do
+  let started ← IO.monoMsNow
   let .prepared saved := prepare
     | throw (IO.userError "The unit-sphere subdivision did not certify all original tetrahedra.")
   checkProjectedPivot saved
@@ -393,6 +390,7 @@ public def main (args : List String) : IO Unit := do
   let quarter := QuarterPeriod.Quadrature.build 5
   unless mesh.euler = 2 do
     throw (IO.userError "The original unit-sphere mesh Euler count changed.")
+  let started ← reportPhase "original mesh geometry" started
   let original := saved.readCurvature mesh 0 0 quarter
   let .paid _ _ := original.checkEuler request
     | throw (IO.userError "The implicit mesh's signed curvature did not agree with its checked Euler count.")
@@ -435,6 +433,7 @@ public def main (args : List String) : IO Unit := do
     Purelib.System.IO.println "The two original signed sphere curvature readings meet the same squared-error request."
   else
     throw (IO.userError "The combined original sphere Euler allowances exceeded the comparison request.")
+  let started ← reportPhase "refined mesh and curvature" started
   let ranges := SecantRanges.ofEquation equation domain
   let shellComponents := mesh.manifold.incidence.components
   let activeComponents := activeMesh.manifold.incidence.components
@@ -526,16 +525,40 @@ public def main (args : List String) : IO Unit := do
       throw (IO.userError "The round trip did not return to the original sphere mesh face.")
     unless ∀ axis : Fin 3, comparison.rates.get axis < 1 / 16 do
       throw (IO.userError "The paid return coordinate bound was not below one sixteenth.")
-  for task in [contractionTask, normalCellTask] do
-    match task.get with
-    | .ok () => pure ()
-    | .error err => throw err
-  let referenceTotal ← match referenceTask.get with
-    | .ok val => pure val
-    | .error err => throw err
-  let generatedTotal ← match generatedTask.get with
-    | .ok val => pure val
-    | .error err => throw err
-  checkGeneratedSphereComparison request generatedTotal referenceTotal
-  unless (original.value - referenceTotal.val) ^ 2 < request.targetSq do
+  let started ← reportPhase "component transport and return" started
+  let reference ← readReference
+  unless (original.value - reference.val) ^ 2 < request.targetSq do
     throw (IO.userError "The implicit mesh's signed curvature did not agree with the curved-sphere reading.")
+  discard <| reportPhase "curved reference comparison" started
+
+/-- Compare the generated mesh with the retained curved reference at the same accuracy. -/
+private def checkGeneratedCurvature (request : Request)
+    (reference : { reading : Rational // (reading - 2) ^ 2 < request.targetSq }) : IO Unit := do
+  let started ← IO.monoMsNow
+  let generated ← computeGeneratedSphere request
+  checkGeneratedSphereComparison request generated reference
+  discard <| reportPhase "generated curvature comparison" started
+
+/-- Run the local contraction and normal-cell checks. -/
+private def checkLocalCurvature : IO Unit := do
+  let started ← IO.monoMsNow
+  TestPurelib.Geometry.ImplicitGaussContraction.check
+  let started ← reportPhase "Gauss contraction" started
+  TestPurelib.Geometry.ImplicitSphereNormalCell.check
+  discard <| reportPhase "normal cell" started
+
+/-- Check the complete implicit sphere fixture or one selected comparison. -/
+public def main (args : List String) : IO Unit := do
+  let request := Request.ofPositive 1 (by decide +kernel)
+  match args with
+  | [] =>
+    let reference ← computeReferenceTotal request
+    checkMeshes request (pure reference)
+    checkGeneratedCurvature request reference
+    checkLocalCurvature
+  | ["meshes"] => checkMeshes request (computeReferenceTotal request)
+  | ["generated-curvature"] => checkGeneratedCurvature request (← computeReferenceTotal request)
+  | ["local-curvature"] => checkLocalCurvature
+  | ["--graph-resample"] => TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkIndependentNativeGrids
+  | _ => throw (IO.userError
+    "Expected meshes, generated-curvature, local-curvature, --graph-resample, or no arguments.")

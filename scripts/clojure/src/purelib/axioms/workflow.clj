@@ -1,6 +1,6 @@
 (ns purelib.axioms.workflow
   "One checked audit request with retained inputs, isolated readers and atomic pass publication."
-  (:require [clojure.string :as str] [purelib.cli :as cli] [purelib.axioms.lake-prepared :as lake-prepared]
+  (:require [clojure.set :as set] [clojure.string :as str] [purelib.cli :as cli] [purelib.axioms.lake-prepared :as lake-prepared]
             [purelib.artifacts.bytes :as b] [purelib.artifacts.names :as names]
             [purelib.artifacts.execution-coverage :as execution-coverage]
             [purelib.artifacts.imports :as imports] [purelib.artifacts.inputs :as compiled]
@@ -97,10 +97,26 @@
      :selected (vec (sort names/string-compare (conj (set (if (seq targets) targets all)) regression)))
      :scope (if (seq targets) "scoped" "full")}))
 
+(defn- bounded-groups
+  "Bound the extra imports beyond the largest individual closure in a batch."
+  [records graph chunk-size additional-import-limit]
+  (loop [remaining (seq records) batch [] imported #{} largest 0 batches []]
+    (if-let [[surface name :as record] (first remaining)]
+      (let [closure (if (= surface "project") (planning/closure graph [name]) #{})
+            combined (set/union imported closure)
+            next-largest (max largest (count closure))]
+        (if (and (seq batch)
+                 (or (>= (count batch) chunk-size)
+                     (> (- (count combined) next-largest) additional-import-limit)))
+          (recur (next remaining) [record] closure (count closure) (conj batches batch))
+          (recur (next remaining) (conj batch record) combined next-largest batches)))
+      (cond-> batches (seq batch) (conj batch)))))
+
 (defn groups
   "Isolate standalone owners and their importers into separate reader environments."
   ([records graph config] (groups records graph config 160))
-  ([records graph config chunk-size]
+  ([records graph config chunk-size] (groups records graph config chunk-size nil))
+  ([records graph config chunk-size additional-import-limit]
    (b/require! (= (count records) (count (set records))) "duplicate selected audit record")
    (let [chunk-size (max 1 (long chunk-size))
          isolated (planning/importers graph (planning/entrypoints config))
@@ -112,17 +128,19 @@
          grouped (group-by separate? records)
          standalone (get grouped true)
          ordinary (get grouped false)
-         result (into (if (seq ordinary) (mapv vec (partition-all chunk-size ordinary)) [])
+         batches (if additional-import-limit
+                   (bounded-groups ordinary graph chunk-size additional-import-limit)
+                   (mapv vec (partition-all chunk-size ordinary)))
+         result (into batches
                       (map vector) standalone)]
      (b/require! (= (frequencies records) (frequencies (mapcat identity result))) "audit plan omitted selected records")
      result)))
 
-(defn- adaptive-chunk-size [records workers]
-  (let [n (count records)
-        w (max 1 (long workers))]
-    (if (<= n (* 160 w))
-      160
-      (min 1024 (max 160 (quot (+ n w -1) w))))))
+(defn- planned-groups [records graph config {:keys [workers cores]}]
+  (let [small? (or (<= cores 4) (= workers 1))
+        chunk-size (min (if small? 256 1024)
+                        (max 160 (quot (+ (count records) workers -1) workers)))]
+    (groups records graph config chunk-size (when small? 800))))
 
 (defn controller-budget
   "Reserve a bounded audit heap within the caller's host/cgroup memory headroom."
@@ -193,7 +211,11 @@
         request {"project" all "assigned" assigned "canonical" canonical?
                  "search" (mapv str (:search (:context prepared)))
                  "report_ir_only" (boolean (:ir options)) "result" (str result)}
-        out (java.io.StringWriter.)]
+        out (java.io.StringWriter.)
+        started (System/nanoTime)]
+    (println "axiom audit: starting batch" index "with" (count records) "records"
+             (or (first assigned) "@canonical"))
+    (flush)
     (when (:report options)
       (text! (.resolve ^Path directory (str "project-modules." index ".txt")) (str (str/join "\n" assigned) (when (seq assigned) "\n")))
       (tsv! (.resolve ^Path directory (str "assignments." index ".tsv")) records)
@@ -215,6 +237,9 @@
                                               :check-execution-coverage (boolean (:check-execution-coverage options))}))]
                                (check!) (println (str (when-not (:ok value) "error: ") (:message value))) value)))
                          (catch Exception error (println (str "error: " (.getMessage error))) {:ok false :message (.getMessage error)})))]
+      (println "axiom audit: finished batch" index "in"
+               (quot (- (System/nanoTime) started) 1000000) "ms")
+      (flush)
       (when (:report options) (text! (.resolve ^Path directory (str "ProjectAxiomAudit." index ".log")) (str out)))
       (assoc (select-keys outcome [:ok :execution-coverage :logical-root-bindings])
              :index index :records records :result result :log (str out)))))
@@ -487,9 +512,8 @@
                                                        [(subvec row 0 4) row]))) old)
                             hits (mapv indexed (filter indexed wanted)) misses (vec (remove indexed wanted))
                             miss-records (mapv #(subvec % 0 2) misses)
-                            target-workers (:workers (jobs environment (max 1 (count miss-records))))
-                            worker-groups (groups miss-records (:graph prepared) @(:config session)
-                                                  (adaptive-chunk-size miss-records target-workers))
+                            worker-groups (planned-groups miss-records (:graph prepared) @(:config session)
+                                                          (jobs environment (count miss-records)))
                             budget (jobs environment (count worker-groups))
                             _ (when (:report options) (text! (.resolve directory "input-modules.txt") (str (str/join "\n" (get-in prepared [:response :inventory :roots])) "\n")))
                             _ (println (str "axiom audit: " (count worker-groups) " environments, " (:workers budget) " reader workers"))
@@ -512,9 +536,10 @@
                                                (preparation/verify-packages! prepared)))
                                 execution-report (when combined?
                                                    (let [hit-records (mapv #(subvec % 0 2) hits)
-                                                         census-target (:workers (census-jobs environment (max 1 (count hit-records))))
-                                                         cached-groups (groups hit-records (:graph prepared) @(:config session)
-                                                                               (adaptive-chunk-size hit-records census-target))
+                                                         cached-groups (planned-groups hit-records (:graph prepared)
+                                                                                       @(:config session)
+                                                                                       (census-jobs environment
+                                                                                                    (count hit-records)))
                                                          cached (when (seq cached-groups)
                                                                   (workers! cached-groups prepared all
                                                                             (assoc options :execution-coverage-only true :report nil :ir false)

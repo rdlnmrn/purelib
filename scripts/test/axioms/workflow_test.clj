@@ -26,6 +26,15 @@
     (is (= [160 160 30] (mapv count partitioned)))
     (is (= ordinary (vec (mapcat identity partitioned))))))
 
+(deftest batches-share-imports-and-isolate-expensive-roots
+  (let [records (mapv #(vector "project" %) ["A" "B" "C" "Large" "D" "Script"])
+        graph {"A" ["X"] "B" ["X"] "C" ["U"] "Large" ["X" "Y" "Z"] "D" ["Y"]
+               "Script" ["X"] "U" [] "X" [] "Y" [] "Z" []}
+        config {"lean_exe" [{"root" "Script"}]}]
+    (is (= [[(nth records 0) (nth records 1)] [(nth records 2)]
+            [(nth records 3) (nth records 4)] [(nth records 5)]]
+           (workflow/groups records graph config 10 1)))))
+
 (deftest memory-and-core-admission
   (with-redefs [resources/cpus (constantly 8) resources/available-memory (constantly (* 32 resources/gib))]
     (doseq [[heap expected] [[4 1] [8 2] [16 2]]]
