@@ -895,7 +895,8 @@ private def regressionModes (name : Lean.Name) : Array (Array String) :=
   else if name == `sphere_gauss_bonnet_regression then
     #[#["stellar-mesh"], #["holonomy"], #["mixed-fillings"]]
   else if name == `implicit_sphere_shell_regression then
-    #[#["meshes"], #["generated-curvature"], #["local-curvature"]]
+    #[#["mesh-transport"], #["mesh-curvature"], #["mesh-reference"],
+      #["generated-curvature"], #["local-curvature"]]
   else #[#[]]
 
 /-- The effective regression environment and its cache identity. -/

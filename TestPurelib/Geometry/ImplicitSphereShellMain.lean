@@ -337,21 +337,43 @@ private def checkRootArcs (saved : SectionInput.Prepared input equation)
 private def reportPhase (name : String) (started : Nat) : IO Nat := do
   let stopped ← IO.monoMsNow
   Purelib.System.IO.println s!"Implicit sphere {name} finished in {stopped - started} ms"
+  (← IO.getStdout).flush
   return stopped
 
-/-- Compare the retained original and refined meshes and the curved reference. -/
-private def checkMeshes (request : Request)
-    (readReference : IO { reading : Rational // (reading - 2) ^ 2 < request.targetSq }) : IO Unit := do
+set_option genInjectivity false in
+/-- An original prepared sphere and its checked closed triangulation. -/
+private structure ClosedMesh (source : SectionInput domain) where
+  /-- The original certified section data. -/
+  prepared : SectionInput.Prepared source equation
+  /-- The mesh assembled from those exact sections. -/
+  mesh : SectionMesh (MeshProposal.ofSource prepared.flat.source)
+
+/-- Retain the original preparation once and check its mesh and Euler counts. -/
+private def withClosedMesh {source : SectionInput domain} (label : String) (faces : Nat)
+    (outcome : SectionInput.Outcome source equation) (check : ClosedMesh source → IO Unit) : IO Unit := do
+  let .prepared prepared := outcome
+    | throw (IO.userError s!"The {label} sphere subdivision did not certify all original tetrahedra.")
+  let .ready mesh := prepared.triangulate
+    | throw (IO.userError s!"The {label} sphere sections did not give a certified closed mesh.")
+  unless prepared.flat.faceCount = faces ∧ mesh.euler = 2 do
+    throw (IO.userError s!"The {label} sphere mesh counts changed.")
+  check ⟨prepared, mesh⟩
+
+/-- Read the signed sphere curvature at the original quarter-period accuracy. -/
+private def ClosedMesh.readCurvature {source : SectionInput domain} (closed : ClosedMesh source)
+    (quarter : QuarterPeriod.Quadrature) :=
+  closed.prepared.readCurvature closed.mesh 0 0 quarter
+
+/-- Check the original geometry, the active refinement and the retained return transports. -/
+private def checkTransport (first : ClosedMesh input) (last : ClosedMesh activeRefinedInput) : IO Unit := do
   let started ← IO.monoMsNow
-  let .prepared saved := prepare
-    | throw (IO.userError "The unit-sphere subdivision did not certify all original tetrahedra.")
+  let saved := first.prepared
+  let mesh := first.mesh
+  let active := last.prepared
+  let activeMesh := last.mesh
   checkProjectedPivot saved
   checkAffineSegmentZeros saved
-  let .ready mesh := saved.triangulate
-    | throw (IO.userError "The original unit-sphere sections did not give a certified closed mesh.")
   TestPurelib.Geometry.ImplicitSphereProjectedEuler.check saved mesh
-  unless saved.flat.faceCount = 144 do
-    throw (IO.userError "The original unit-sphere mesh counts changed.")
   checkRootArcs saved mesh
   let .located value value_eq _ _ origin _ := saved.observeFace point
     | throw (IO.userError "The checker could not locate the given rational point on the unit sphere.")
@@ -387,13 +409,7 @@ private def checkMeshes (request : Request)
   let density := sample.preparePeriodDensity (PolynomialJet.ofRanges first) (Nat.le_refl _)
   unless 0 < density.val (1 / 2) do
     throw (IO.userError "The rational period density of the lifted sphere face was nonpositive.")
-  let quarter := QuarterPeriod.Quadrature.build 5
-  unless mesh.euler = 2 do
-    throw (IO.userError "The original unit-sphere mesh Euler count changed.")
   let started ← reportPhase "original mesh geometry" started
-  let original := saved.readCurvature mesh 0 0 quarter
-  let .paid _ _ := original.checkEuler request
-    | throw (IO.userError "The implicit mesh's signed curvature did not agree with its checked Euler count.")
   unless refinedInput.partition.leaves.length = 36 do
     throw (IO.userError "The conforming refinement did not retain its 36 original leaves.")
   let .prepared refined := refinedInput.prepare equation
@@ -402,38 +418,13 @@ private def checkMeshes (request : Request)
     | throw (IO.userError "The refined sphere sections did not give a certified closed mesh.")
   unless refined.flat.faceCount = 144 ∧ refinedMesh.euler = 2 do
     throw (IO.userError "The refined sphere mesh counts changed.")
-  let .prepared active := activeRefinedInput.prepare equation
-    | throw (IO.userError "The active sphere refinement did not certify all original tetrahedra.")
   checkAffineRootComparison saved active
   TestPurelib.Geometry.ImplicitSphereGraphCoverage.check saved active
   TestPurelib.Geometry.ImplicitSphereCut.check saved active mesh
-  let .ready activeMesh := active.triangulate
-    | throw (IO.userError "The active sphere refinement did not certify its closed mesh.")
-  let homotopyEuler ← TestPurelib.Geometry.ImplicitSphereTriangleTransfer.check saved active mesh activeMesh
   TestPurelib.Geometry.ImplicitSphereTriangleTransfer.checkAxisSlabSeam saved active activeMesh
-  let refinedReading := active.readCurvature activeMesh 0 0 quarter
-  TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkNativeTags original refinedReading
-  let _ ← TestPurelib.Geometry.ImplicitSphereProjectedEuler.checkIndependent saved mesh active activeMesh
-    original refinedReading
   TestPurelib.Geometry.ImplicitSphereExterior.check mesh activeMesh
   TestPurelib.Geometry.ImplicitSphereExteriorCycle.check mesh activeMesh
-  unless active.flat.faceCount = 200 ∧ activeMesh.euler = 2 do
-    throw (IO.userError "The active sphere refinement changed its face or Euler count.")
-  let .paid _ _ := refinedReading.checkEuler request
-    | throw (IO.userError "The refined sphere's signed curvature did not agree with its checked Euler count.")
-  have equal : original.mesh.euler = refinedReading.mesh.euler := by
-    change (saved.readCurvature mesh 0 0 quarter).mesh.euler = (active.readCurvature activeMesh 0 0 quarter).mesh.euler
-    rw [saved.readCurvature_mesh, active.readCurvature_mesh]
-    exact homotopyEuler.down
-  let firstAllowance := ratAbs (original.value - (original.mesh.euler : Rational))
-  let lastAllowance := ratAbs (refinedReading.value - (refinedReading.mesh.euler : Rational))
-  if paid : (firstAllowance + lastAllowance) ^ 2 < request.targetSq then
-    have _comparison := curvature_gap_sq_paid_of_euler_eq equal
-      (Basic.le_refl firstAllowance) (Basic.le_refl lastAllowance) request paid
-    Purelib.System.IO.println "The two original signed sphere curvature readings meet the same squared-error request."
-  else
-    throw (IO.userError "The combined original sphere Euler allowances exceeded the comparison request.")
-  let started ← reportPhase "refined mesh and curvature" started
+  let started ← reportPhase "refined mesh geometry" started
   let ranges := SecantRanges.ofEquation equation domain
   let shellComponents := mesh.manifold.incidence.components
   let activeComponents := activeMesh.manifold.incidence.components
@@ -525,9 +516,50 @@ private def checkMeshes (request : Request)
       throw (IO.userError "The round trip did not return to the original sphere mesh face.")
     unless ∀ axis : Fin 3, comparison.rates.get axis < 1 / 16 do
       throw (IO.userError "The paid return coordinate bound was not below one sixteenth.")
-  let started ← reportPhase "component transport and return" started
+  discard <| reportPhase "component transport and return" started
+
+/-- Check both independently prepared curvatures and their common Euler comparison. -/
+private def checkRefinedCurvature (request : Request) (first : ClosedMesh input)
+    (last : ClosedMesh activeRefinedInput) : IO Rational := do
+  let started ← IO.monoMsNow
+  let saved := first.prepared
+  let mesh := first.mesh
+  let active := last.prepared
+  let activeMesh := last.mesh
+  let quarter := QuarterPeriod.Quadrature.build 5
+  let original := first.readCurvature quarter
+  let .paid _ _ := original.checkEuler request
+    | throw (IO.userError "The implicit mesh's signed curvature did not agree with its checked Euler count.")
+  let started ← reportPhase "original mesh curvature" started
+  let homotopyEuler ← TestPurelib.Geometry.ImplicitSphereTriangleTransfer.check saved active mesh activeMesh
+  let refinedReading := last.readCurvature quarter
+  TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkNativeTags original refinedReading
+  let _ ← TestPurelib.Geometry.ImplicitSphereProjectedEuler.checkIndependent saved mesh active activeMesh
+    original refinedReading
+  let .paid _ _ := refinedReading.checkEuler request
+    | throw (IO.userError "The refined sphere's signed curvature did not agree with its checked Euler count.")
+  have equal : original.mesh.euler = refinedReading.mesh.euler := by
+    change (saved.readCurvature mesh 0 0 quarter).mesh.euler =
+      (active.readCurvature activeMesh 0 0 quarter).mesh.euler
+    rw [saved.readCurvature_mesh, active.readCurvature_mesh]
+    exact homotopyEuler.down
+  let firstAllowance := ratAbs (original.value - (original.mesh.euler : Rational))
+  let lastAllowance := ratAbs (refinedReading.value - (refinedReading.mesh.euler : Rational))
+  if paid : (firstAllowance + lastAllowance) ^ 2 < request.targetSq then
+    have _comparison := curvature_gap_sq_paid_of_euler_eq equal
+      (Basic.le_refl firstAllowance) (Basic.le_refl lastAllowance) request paid
+    Purelib.System.IO.println "The two original signed sphere curvature readings meet the same squared-error request."
+  else
+    throw (IO.userError "The combined original sphere Euler allowances exceeded the comparison request.")
+  discard <| reportPhase "refined mesh curvature" started
+  return original.value
+
+/-- Compare the original implicit reading with the independently checked curved reference. -/
+private def checkMeshReference (request : Request) (reading : Rational)
+    (readReference : IO { value : Rational // (value - 2) ^ 2 < request.targetSq }) : IO Unit := do
+  let started ← IO.monoMsNow
   let reference ← readReference
-  unless (original.value - reference.val) ^ 2 < request.targetSq do
+  unless (reading - reference.val) ^ 2 < request.targetSq do
     throw (IO.userError "The implicit mesh's signed curvature did not agree with the curved-sphere reading.")
   discard <| reportPhase "curved reference comparison" started
 
@@ -552,13 +584,29 @@ public def main (args : List String) : IO Unit := do
   let request := Request.ofPositive 1 (by decide +kernel)
   match args with
   | [] =>
-    let reference ← computeReferenceTotal request
-    checkMeshes request (pure reference)
-    checkGeneratedCurvature request reference
-    checkLocalCurvature
-  | ["meshes"] => checkMeshes request (computeReferenceTotal request)
+    withClosedMesh "original" 144 prepare fun first =>
+      withClosedMesh "active" 200 (activeRefinedInput.prepare equation) fun last => do
+        checkTransport first last
+        let reading ← checkRefinedCurvature request first last
+        let reference ← computeReferenceTotal request
+        checkMeshReference request reading (pure reference)
+        checkGeneratedCurvature request reference
+        checkLocalCurvature
+  | ["mesh-transport"] =>
+    withClosedMesh "original" 144 prepare fun first =>
+      withClosedMesh "active" 200 (activeRefinedInput.prepare equation) fun last =>
+        checkTransport first last
+  | ["mesh-curvature"] =>
+    withClosedMesh "original" 144 prepare fun first =>
+      withClosedMesh "active" 200 (activeRefinedInput.prepare equation) fun last =>
+        discard <| checkRefinedCurvature request first last
+  | ["mesh-reference"] =>
+    withClosedMesh "original" 144 prepare fun first =>
+      let reading := (first.readCurvature (QuarterPeriod.Quadrature.build 5)).value
+      checkMeshReference request reading (computeReferenceTotal request)
   | ["generated-curvature"] => checkGeneratedCurvature request (← computeReferenceTotal request)
   | ["local-curvature"] => checkLocalCurvature
   | ["--graph-resample"] => TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkIndependentNativeGrids
   | _ => throw (IO.userError
-    "Expected meshes, generated-curvature, local-curvature, --graph-resample, or no arguments.")
+    ("Expected mesh-transport, mesh-curvature, mesh-reference, " ++
+      "generated-curvature, local-curvature, --graph-resample, or no arguments."))
