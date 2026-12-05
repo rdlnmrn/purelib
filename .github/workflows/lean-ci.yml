@@ -108,8 +108,8 @@ jobs:
             .lake/module-toolchain
           key: sdk-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.resources.outputs.sdk-host }}-${{ hashFiles('lean-toolchain', 'scripts/toolchain/**', 'scripts/verification/*.c', 'scripts/clojure/src/purelib/toolchain/**') }}
 
+      # The tooling suite also runs a fixture using both pinned checkers.
       - name: Restore pinned modular checkers
-        if: matrix.stage == 'modular'
         id: checker-cache
         uses: actions/cache/restore@v5
         with:
@@ -144,7 +144,6 @@ jobs:
           use-mathlib-cache: true
 
       - name: Install the pinned Rust toolchain for con-ron
-        if: matrix.stage == 'modular'
         run: rustup toolchain install 1.95.0 --profile minimal
 
       - name: Prepare checked SDK
@@ -166,7 +165,6 @@ jobs:
           key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
 
       - name: Prepare pinned modular checkers
-        if: matrix.stage == 'modular'
         shell: bash
         run: |
           supervisor=$(./scripts/run-lake.sh --print-supervisor 2> >(tee .lake/ci-logs/supervisor.log >&2))
@@ -174,7 +172,7 @@ jobs:
           df -h . | tee -a .lake/ci-logs/disk.log
 
       - name: Save pinned modular checkers
-        if: success() && matrix.stage == 'modular' && steps.checker-cache.outputs.cache-hit != 'true'
+        if: success() && steps.checker-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:
           path: .external/modular-checkers
