@@ -26,7 +26,7 @@ jobs:
         include:
           - stage: build
             name: Build, regressions, axiom audit, and tooling
-            targets: verifyAxioms verifyTooling verifyRegressions verifyModules
+            targets: verifyAxioms verifyTooling verifyModules
           - stage: modular
             name: Modular proof checkers
             targets: verifyModular
@@ -185,6 +185,19 @@ jobs:
         run: |
           read -r -a targets <<< "$PURELIB_CI_TARGETS"
           ./scripts/run-lake.sh --no-ansi build "${targets[@]}" 2>&1 | tee .lake/ci-logs/verify.log
+
+      # The preceding build has linked the regressions. Run the watchdog-bound
+      # modes with the CPUs free of compilation and tooling work.
+      - name: Run native runtime regressions
+        if: matrix.stage == 'build'
+        shell: bash
+        run: |
+          regression_jobs=$LEAN_NUM_THREADS
+          if (( regression_jobs <= 4 )); then
+            regression_jobs=1
+          fi
+          LEAN_NUM_THREADS="$regression_jobs" ./scripts/run-lake.sh --no-ansi build verifyRegressions \
+            2>&1 | tee .lake/ci-logs/regressions.log
 
       # Save this job's validated checkpoints after its checks pass.
       - name: Save Lean and proof-check caches

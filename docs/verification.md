@@ -286,9 +286,11 @@ For scoped construction or execution diagnostics (which disable pass reuse):
 Verification manifests live under `.lake/verification/`. GitHub Actions CI
 (`.github/workflows/lean-ci.yml`) runs checked Lake on pushes to `master`,
 non-draft PRs targeting `master`, and manual dispatches. One job runs
-`verifyAxioms verifyTooling verifyRegressions verifyModules` and the other
-runs `verifyModular`, giving the independent proof checkers their own
-hosted-runner time budget. The `Build and audit` check requires both jobs.
+`verifyAxioms verifyTooling verifyModules` and then `verifyRegressions`,
+when compilation and tooling have finished. The regression step uses one
+worker on runners with four or fewer CPUs so its native checks can use a
+core for the duration of each watchdog. The other job runs `verifyModular`.
+The `Build and audit` check requires both jobs.
 Each job builds its own inputs and saves its Lean and proof checkpoints
 after its checks pass. The workflow also saves the checked SDK and pinned
 checker installations after setup and uploads each job's logs and timings.
