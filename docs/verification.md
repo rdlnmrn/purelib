@@ -284,10 +284,11 @@ For scoped construction or execution diagnostics (which disable pass reuse):
   roots by `(module, declaration)` since standalone scripts share `main`.
 
 Verification manifests live under `.lake/verification/`. GitHub Actions CI
-(`.github/workflows/lean-ci.yml`) runs `scripts/run-lake.sh --no-ansi build verify`
-on pushes to `master`, non-draft PRs targeting `master`, and manual dispatches.
-It saves the checked SDK and pinned checker installations after their setup
-steps succeed, and saves the Lean build and proof checkpoints after full
-verification succeeds. It uploads available records under
-`.lake/verification/full/`, `.lake/module-times/`, and `.lake/ci-logs/`,
-including setup output and disk usage.
+(`.github/workflows/lean-ci.yml`) runs checked Lake on pushes to `master`,
+non-draft PRs targeting `master`, and manual dispatches. One job runs
+`verifyAxioms verifyTooling verifyRegressions verifyModules` and the other
+runs `verifyModular`, giving the independent proof checkers their own
+hosted-runner time budget. The `Build and audit` check requires both jobs.
+Each job builds its own inputs and saves its Lean and proof checkpoints
+after its checks pass. The workflow also saves the checked SDK and pinned
+checker installations after setup and uploads each job's logs and timings.
