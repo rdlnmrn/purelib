@@ -1,7 +1,12 @@
 module
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Coframe
 
-public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Source.Construction
+public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word
+public import Purelib.Geometry.Plane.Metric.Connection.Transport
+public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Path.Angular.Source
+public import Purelib.Integration.Program.Gaussian.Rational.Affine
+public import Purelib.Integration.Program.Gaussian.Admission.Restriction
+public import Purelib.RationalFunctions.Curve.Turning.HalfPlane
 import Purelib.Integration.Program.Gaussian.Admission
 import Purelib.Geometry.Plane.Metric.Connection.Frame
 

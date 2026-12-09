@@ -34,9 +34,10 @@ result.
 
 This work began with a finite, purely rational statement and proof of the
 Fundamental Theorem of Algebra and has since grown wildly in many directions.
-We now have results in finite measure theory, algebraic geometry, rational
-trigonometry, monodromy, and knot theory. We also formalise work by others who
-share the same mathematical outlook.
+We now have results in finite measure theory, game theory and linear
+programming, spectral and symplectic index theory, algebraic geometry,
+rational trigonometry, monodromy, and knot theory. We also formalise work by
+others who share the same mathematical outlook.
 
 We check the compiled proofs independently with `con-leche` and `con-ron` to
 guard against possible Lean bugs. We wouldn't want to be wrong. The size and
@@ -181,17 +182,21 @@ theorem poncelet_general_pencil_porism [DecidableEq K] (hTwo : (2 : K) ≠ 0)
     (pencilWalk hTwo steps s₁).Eq s₁ ↔ (pencilWalk hTwo steps s₂).Eq s₂
 ```
 
-#### Riemann's period theorem for hyperelliptic curves
+#### Riemann's period theorem for superelliptic curves
 
-Given a hyperelliptic curve of any genus, the construction supplies a period
-basis and procedures for computing its normalised period matrix. It certifies
-symmetry and supplies a positive rational lower bound for the imaginary
-quadratic form at each nonzero rational vector.
-[Lean source](Purelib/Riemann/Periods/PeriodTheorem.lean#L350)
+Given any squarefree superelliptic curve `y^m = f(x)` (`m ≥ 2`, `deg(f) ≥ 1`,
+arbitrary `gcd(m, deg(f))`, specializing to hyperelliptic curves at `m = 2`),
+the construction computes the holomorphic differential basis of dimension equal
+to the Riemann–Hurwitz genus and procedures for its `A`, `B`, and normalised
+period matrices `Ω = A⁻¹ B`. It certifies `A Bᵀ = B Aᵀ`, symmetry `Ω = Ωᵀ`,
+and a strictly positive rational lower bound for the imaginary quadratic form
+at every nonzero rational vector.
+[Lean source](Purelib/Curves/Superelliptic/Periods.lean#L268)
 
 ```lean
-@[expose] def riemann_period_theorem {genus : Nat}
-    (curve : Basic.HyperellipticCurve genus) : Result curve
+@[nospecialize] public def Curve.preparePeriods {sheets : Nat}
+    {DegreeShape : CoefficientPolynomial → Type}
+    (curve : Curve sheets DegreeShape) [Curve.Bounds curve] : SuperellipticPeriods curve
 ```
 
 #### Picard–Lefschetz monodromy in arbitrary genus
@@ -229,6 +234,38 @@ theorem index_eq_neg_winding_det {n : Nat} {F : MatrixLaurent n} (comp : MatrixC
     comp.index = -comp.detWinding
 ```
 
+#### Discrete Morse–Maslov index theorem
+
+For any regular finite Dirichlet Jacobi operator with rational diagonal and
+nonzero off-diagonal couplings, the symplectic Maslov index of its spatial
+transfer path equals its negative inertia—computed purely from rational
+Sturm–Liouville transfers and diagonalization, without ODEs, eigenvalues, or
+square roots. The same atlas count agrees with the open Souriau Maslov index.
+[Lean source](Purelib/LinearAlgebra/SpectralFlow/Maslov/Algebraic/SturmLiouville.lean#L582)
+
+```lean
+theorem discrete_morse_maslov_eq_negative_inertia {n : Nat} (b : Fin n → Rational)
+    (c : Fin (n - 1) → Rational) (hc : ∀ i, c i ≠ 0)
+    (reg : Matrix.Determinant.Laplace.scalarDeterminant n (jacobiMatrix b c) ≠ 0) :
+    sturmLiouvilleMaslovTotal b c hc =
+      ((Diagonalization.build (jacobiMatrix b c) (jacobiMatrix_hermitian b c)).signCounts.negative : Int)
+```
+
+#### Exact rational Nash equilibria
+
+Given any nonempty two-player game with rational payoff matrices, the
+Lemke–Howson complementary pivoting construction returns exact rational mixed
+strategies certified to be mutual best responses—no real numbers, no
+fixed-point theorems, and no `ε`. The same rational simplex and pivoting engine
+also supplies exact `von_neumann_minimax`, optimal transport
+(`solveLawCoupling`), and the finite fundamental theorem of asset pricing.
+[Lean source](Purelib/GameTheory/Bimatrix/LemkeHowson.lean#L210)
+
+```lean
+public def lemkeHowson (hm : 0 < m) (hn : 0 < n) (A B : Fin m → Fin n → Rational) :
+    NashSolution A B
+```
+
 ### Lean facades
 
 | Area | Facade |
@@ -243,9 +280,11 @@ theorem index_eq_neg_winding_det {n : Nat} {F : MatrixLaurent n} (comp : MatrixC
 | Analytic Berry holonomy & FHS Chern comparisons | `Purelib.Topology.Chern.Analytic` |
 | Quantitative transcendence of `e`, `pi`, `e^alpha`, `cos`, `sin`, `log` | `Purelib.NumberTheory.Transcendence` |
 | Complex continued logarithms | `papers.CCL.Chapters.Paper` |
-| Finite constructive measure theory | `Purelib.Measure` |
+| Finite constructive measure theory, optimal transport & no-arbitrage | `Purelib.Measure` |
+| Exact rational Nash equilibria & minimax | `Purelib.GameTheory.Bimatrix.LemkeHowson`, `Purelib.GameTheory.ZeroSum` |
+| Rational linear programming, strong duality & Stiemke | `Purelib.LinearAlgebra.LinearProgramming.Duality`, `Purelib.LinearAlgebra.LinearProgramming.Stiemke` |
 | Hyperelliptic periods (curve-only) | `Purelib.Riemann` |
-| Superelliptic periods (arbitrary degree & genus) | `Purelib.Curves.Superelliptic.Periods` |
+| Superelliptic curves & periods (arbitrary degree & genus) | `Purelib.Curves.Superelliptic` |
 | Arbitrary-genus Picard–Lefschetz & Gauss–Manin | `Purelib.Curves.Hyperelliptic` |
 | Legendre monodromy, Gauss–Manin & based-loop classification | `Purelib.Curves.Legendre` |
 | Finite braid and knot constructions | `Purelib.Topology.Knot` |

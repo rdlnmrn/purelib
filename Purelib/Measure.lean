@@ -118,9 +118,10 @@ public import Purelib.Measure.Filtration.Martingale.QuadraticVariation
 public import Purelib.Measure.Filtration.Martingale.Stopping
 public import Purelib.Measure.Filtration.Maximal.L1
 public import Purelib.Measure.Filtration.Maximal.L2
+public import Purelib.Measure.Filtration.NoArbitrage.Theorem
 public import Purelib.Measure.IntervalIntegration
 public import Purelib.Measure.Jensen
-public import Purelib.Measure.MaximalCoupling
+public import Purelib.Measure.OptimalTransport.MaximalCoupling
 public import Purelib.Measure.SignedContent.Jordan
 public import Purelib.Measure.SignedContent.Variation.Bounds
 public import Purelib.Measure.Uniformity

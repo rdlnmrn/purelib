@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Galois.Constructible
 import Purelib.Algebra.Galois.Correspondence
-public import Purelib.Algebra.Galois.CyclotomicRadical
+import Purelib.Algebra.Galois.CyclotomicRadical
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Algebra.Galois.Factorizer
 public import Purelib.Algebra.Galois.FactorizerLift

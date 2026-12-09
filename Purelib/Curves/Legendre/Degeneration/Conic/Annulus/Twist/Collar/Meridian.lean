@@ -1,6 +1,9 @@
 module
 
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Annulus
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Preparation
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Transport
+public import Purelib.Curves.Legendre.Degeneration.Conic
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Annulus
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Boundary
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence

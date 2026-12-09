@@ -2,6 +2,7 @@ module
 
 public import Purelib.Dynamics.Interval.EndpointCover
 import Purelib.Dynamics.Interval.PolyIVT
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence

@@ -61,21 +61,6 @@ variable (radius : ParameterRadius retained movementStart) (branch : BranchPayme
   {budget : ParameterBudget saved.framed.bank.ambient.normSqBound⁻¹
     (saved.framed.bank.radius ^ 2)⁻¹ degree}
 
-/-- Read one original paid Point at its retained bounded target position.
-
-This reads the same dependent point product used by the q transport.
-The original matching, component label and signed sample programs stay
-attached to that target and its physical source sheet.
--/
-public def targetPoint (vertices : PaidVertices (saved := saved) (source := source) (coordinates := coordinates)
-      (sheet := sheet) radius branch initial requested degree budget)
-    (index : Fin (targets radius branch vertices).length) :
-    ComponentPoint saved radius.payment source coordinates sheet requested
-      ((targets radius branch vertices).get index) := by
-  rcases vertices with ⟨_endpoints, _reciprocal, ⟨_native,
-    _qDepth, _floor, _sampling, word, entries⟩, _sourceFibre, _fibres, ⟨_transport, _payments, _steps, _rows⟩⟩
-  exact List.DependentProduct.get word.val entries.val index
-
 /-- Read the original dependent target Point spine retained by the signed vertex word.
 
 This reads the same complete word supplied to parameter and native transport.
@@ -88,6 +73,19 @@ The index family uses the original paid word without recasting its clocks.
       (coordinates := coordinates) (sheet := sheet) (requested := requested) (targets radius branch vertices) :=
   vertices.entries.val
 
+/-- Read one original paid Point at its retained bounded target position.
+
+This reads the same dependent point product used by the q transport.
+The original matching, component label and signed sample programs stay
+attached to that target and its physical source sheet.
+-/
+public def targetPoint (vertices : PaidVertices (saved := saved) (source := source) (coordinates := coordinates)
+      (sheet := sheet) radius branch initial requested degree budget)
+    (index : Fin (targets radius branch vertices).length) :
+    ComponentPoint saved radius.payment source coordinates sheet requested
+      ((targets radius branch vertices).get index) :=
+  List.DependentProduct.get (targets radius branch vertices) (targetEntries radius branch vertices) index
+
 /-- A target Point is the indexed field of the same complete retained spine. -/
 public theorem targetPoint_get
     (vertices : PaidVertices (saved := saved) (source := source) (coordinates := coordinates)
@@ -95,8 +93,6 @@ public theorem targetPoint_get
     (index : Fin (targets radius branch vertices).length) :
     targetPoint radius branch vertices index =
       List.DependentProduct.get (targets radius branch vertices) (targetEntries radius branch vertices) index := by
-  rcases vertices with ⟨_endpoints, _reciprocal, ⟨_native,
-    _qDepth, _floor, _sampling, word, entries⟩, _sourceFibre, _fibres, ⟨_transport, _payments, _steps, _rows⟩⟩
   rfl
 
 /-- The actual paid target Point lies in the same original component as its source Point. -/

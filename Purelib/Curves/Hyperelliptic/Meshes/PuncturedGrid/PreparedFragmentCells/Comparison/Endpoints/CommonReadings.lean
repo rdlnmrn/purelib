@@ -533,6 +533,7 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Approximation.Gaussian.Process.Apart.Preparation.apartify
+  Purelib.Riemann.Topology.SquareRootContinuationChain.Owner.certificate
   DomainPrimitives.build DomainMeshReadings.build summarize Requests Summaries
 
 set_option genInjectivity false in

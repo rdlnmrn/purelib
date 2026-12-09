@@ -35,6 +35,11 @@ import TestPurelib.Dynamics.Rational.Spread
 import TestPurelib.Dynamics.Rational.ImportIsolation
 import TestPurelib.Data.Rat.Interval.SignBracket
 import TestPurelib.LinearAlgebra.ImportIsolation
+import TestPurelib.LinearAlgebra.LinearProgramming
+import TestPurelib.GameTheory.ZeroSum
+import TestPurelib.GameTheory.LemkeHowson
+import TestPurelib.Measure.NoArbitrage
+import TestPurelib.Measure.OptimalTransport
 import TestPurelib.LinearAlgebra.Matrix.Determinant
 import TestPurelib.LinearAlgebra.Matrix.HermitianInertia
 import TestPurelib.LinearAlgebra.SpectralFlow
@@ -77,6 +82,8 @@ import TestPurelib.Integration.Cell.Numerical.Refinement
 import TestPurelib.Approximation.Gaussian.Provenance.Rational
 import TestPurelib.Approximation.Gaussian.Process.Coordinate
 import TestPurelib.Integration.Exponential.Real
+import TestPurelib.Integration.Exponential.RealPaired
+import TestPurelib.Integration.Exponential.RealProperties
 import TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
 import TestPurelib.Integration.Polynomial.Rational.Continuous.Model
 import TestPurelib.Integration.MultivariateCoordinatePrimitive
@@ -442,6 +449,7 @@ import TestPurelib.Approximation.Gaussian.Logarithm.CircleSegment
 import TestPurelib.Approximation.Gaussian.Logarithm.Diamond
 import TestPurelib.Approximation.Gaussian.Logarithm.Filling
 import TestPurelib.Approximation.Gaussian.Logarithm.LinePath
+import TestPurelib.Approximation.Gaussian.Logarithm.LinePathSignedRadius
 import TestPurelib.Approximation.Gaussian.Logarithm.MixedPath
 import TestPurelib.Approximation.Gaussian.Logarithm.MixedStationaryRestriction
 import TestPurelib.Approximation.Gaussian.Logarithm.NegativeProduct
@@ -475,6 +483,7 @@ import TestPurelib.Geometry.MetricPullback
 import TestPurelib.Geometry.MetricReversals
 import TestPurelib.Geometry.MetricSimilarities
 import TestPurelib.Geometry.MetricTransport
+import TestPurelib.Geometry.MetricTransportExactPath
 import TestPurelib.Geometry.MetricTransportPaidWith
 import TestPurelib.Geometry.MetricTransportHorizontalDifferential
 import TestPurelib.Geometry.HorizontalScalarDifferential
@@ -877,5 +886,8 @@ import TestPurelib.Calculus.Analytic.ContinuationAndMonodromy
 import TestPurelib.Algebra.Box
 import TestPurelib.NumberTheory.Dirichlet.RationalTier
 import TestPurelib.NumberTheory.Dirichlet.Zeta
+import TestPurelib.Polynomial.Piecewise
+import TestPurelib.LinearAlgebra.SpectralFlow.SpectralInequalities
+import TestPurelib.LinearAlgebra.SpectralFlow.JacobiOscillation
 
 /-! # Purelib regression tests -/

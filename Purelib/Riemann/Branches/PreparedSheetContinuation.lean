@@ -10,6 +10,7 @@ import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 public import Purelib.RootIsolation.SquareRoot.Owner.Transport
 
 public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+public import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Geometry.Rational.Box.Basic

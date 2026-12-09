@@ -44,6 +44,21 @@ open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
 /-! ## 1. Rational Hermitian shifts, inertia counts, and strict monotonicity -/
 
+/-- Sum of two Hermitian matrices is Hermitian. -/
+theorem isHermitian_add {n : Nat} {A B : SquareMatrix Canonical n}
+    (hA : IsHermitian A) (hB : IsHermitian B) :
+    IsHermitian (SquareMatrix.Arithmetic.add A B) := by
+  intro r c
+  rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.add_apply,
+    Gaussian.Basic.conj_add, hA r c, hB r c]
+
+/-- Negation of a Hermitian matrix is Hermitian. -/
+theorem isHermitian_neg {n : Nat} {A : SquareMatrix Canonical n} (hA : IsHermitian A) :
+    IsHermitian (SquareMatrix.Arithmetic.neg A) := by
+  intro r c
+  rw [SquareMatrix.Arithmetic.neg_apply, SquareMatrix.Arithmetic.neg_apply,
+    show conj (-A c r) = -conj (A c r) from rfl, hA r c]
+
 /-- Rational scalar shift `A - μ I` of a finite Gaussian matrix. -/
 @[expose] def shiftHermitian {n : Nat} (A : SquareMatrix Canonical n) (μ : Rational) :
     SquareMatrix Canonical n :=
@@ -98,6 +113,94 @@ theorem zeroInertiaAt_zero_eq {n : Nat} (A : SquareMatrix Canonical n) (hA : IsH
     zeroInertiaAt A hA 0 = (Diagonalization.build A hA).signCounts.zero :=
   congrArg SignCounts.zero
     (signCounts_eq_of_matrix_eq (shiftHermitian_zero A) (isHermitian_shiftHermitian hA 0) hA)
+
+/-- `posInertiaAt A hA 0` equals `(Diagonalization.build A hA).signCounts.positive`. -/
+theorem posInertiaAt_zero_eq {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A) :
+    posInertiaAt A hA 0 = (Diagonalization.build A hA).signCounts.positive :=
+  congrArg SignCounts.positive
+    (signCounts_eq_of_matrix_eq (shiftHermitian_zero A) (isHermitian_shiftHermitian hA 0) hA)
+
+/-- Iterated rational shift: `(H - c I) - t I = H - (t + c) I`. -/
+theorem shiftHermitian_shiftHermitian {n : Nat} (H : SquareMatrix Canonical n) (c t : Rational) :
+    shiftHermitian (shiftHermitian H c) t = shiftHermitian H (t + c) := by
+  apply SquareMatrix.matrix_ext
+  intro r col
+  unfold shiftHermitian
+  rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
+    SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
+    SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
+    scaleIdentity_apply, scaleIdentity_apply, scaleIdentity_apply]
+  by_cases eq : r = col
+  · rw [ite_eq_left eq, ite_eq_left eq, ite_eq_left eq]
+    apply Gaussian.Basic.ext
+    · change ((H r col).re + -c) + -t = (H r col).re + -(t + c); ring1
+    · change ((H r col).im + -(0 : Rational)) + -(0 : Rational) = (H r col).im + -(0 : Rational); ring1
+  · rw [ite_eq_right eq, ite_eq_right eq, ite_eq_right eq]
+    apply Gaussian.Basic.ext
+    · change ((H r col).re + -(0 : Rational)) + -(0 : Rational) = (H r col).re + -(0 : Rational); ring1
+    · change ((H r col).im + -(0 : Rational)) + -(0 : Rational) = (H r col).im + -(0 : Rational); ring1
+
+/-- Quadratic form of `scaleIdentity ⟨c, 0⟩` has real part `c * Norm.vector v`. -/
+theorem quadraticForm_scaleIdentity_re {n : Nat} (c : Rational) (v : Data.Vector Canonical n) :
+    (quadraticForm (scaleIdentity (n := n) ⟨c, 0⟩) v).re = c * Norm.vector v := by
+  have hDiag : IsDiagonal (scaleIdentity (n := n) (⟨c, 0⟩ : Canonical)) := fun r j hNe => by
+    rw [scaleIdentity_apply, ite_eq_right hNe]
+  have hReal : ∀ i : Fin n, (scaleIdentity (n := n) (⟨c, 0⟩ : Canonical) i i).im = 0 := fun i => by
+    rw [scaleIdentity_apply, ite_eq_left rfl]
+  rw [quadraticForm_diagonal_re hDiag hReal v]
+  unfold Norm.vector
+  rw [← sumFin_mul_left]
+  apply sumFin_congr
+  intro i
+  rw [scaleIdentity_apply, ite_eq_left rfl]
+  unfold Canonical.normSq Gaussian.Norm.Basic.normSq
+  dsimp only
+  ring1
+
+/-- Real part of the quadratic form of a shifted Hermitian matrix:
+`Re ⟨v, (H - t I) v⟩ = Re ⟨v, H v⟩ - t ‖v‖²`. -/
+theorem quadraticForm_shiftHermitian_re {n : Nat} (H : SquareMatrix Canonical n) (t : Rational)
+    (v : Data.Vector Canonical n) :
+    (quadraticForm (shiftHermitian H t) v).re = (quadraticForm H v).re - t * Norm.vector v := by
+  unfold shiftHermitian
+  rw [quadraticForm_add, quadraticForm_neg, Gaussian.Basic.add_re, Gaussian.Basic.neg_re,
+    quadraticForm_scaleIdentity_re]
+  ring1
+
+/-- Loewner order is preserved by simultaneous rational scalar shifts. -/
+theorem loewnerLe_shiftHermitian {n : Nat} {A B : SquareMatrix Canonical n}
+    (hLe : LoewnerLe A B) (t : Rational) :
+    LoewnerLe (shiftHermitian A t) (shiftHermitian B t) :=
+  (loewnerLe_iff_quadraticForm_le _ _).mpr fun v => by
+    have h := (loewnerLe_iff_quadraticForm_le A B).mp hLe v
+    rw [quadraticForm_shiftHermitian_re, quadraticForm_shiftHermitian_re]
+    have hAdd := add_le_add_direct h (_root_.le_refl (-(t * Norm.vector v)))
+    have hA : (quadraticForm A v).re + -(t * Norm.vector v) =
+        (quadraticForm A v).re - t * Norm.vector v := by ring1
+    have hB : (quadraticForm B v).re + -(t * Norm.vector v) =
+        (quadraticForm B v).re - t * Norm.vector v := by ring1
+    rwa [hA, hB] at hAdd
+
+/-- Negative inertia of a shifted matrix `H - c I` at `t` equals that of `H` at `t + c`. -/
+theorem negInertiaAt_shiftHermitian {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H)
+    (c t : Rational) :
+    negInertiaAt (shiftHermitian H c) (isHermitian_shiftHermitian h c) t = negInertiaAt H h (t + c) :=
+  congrArg SignCounts.negative
+    (signCounts_eq_of_matrix_eq (shiftHermitian_shiftHermitian H c t) _ _)
+
+/-- Zero inertia of a shifted matrix `H - c I` at `t` equals that of `H` at `t + c`. -/
+theorem zeroInertiaAt_shiftHermitian {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H)
+    (c t : Rational) :
+    zeroInertiaAt (shiftHermitian H c) (isHermitian_shiftHermitian h c) t = zeroInertiaAt H h (t + c) :=
+  congrArg SignCounts.zero
+    (signCounts_eq_of_matrix_eq (shiftHermitian_shiftHermitian H c t) _ _)
+
+/-- Positive inertia of a shifted matrix `H - c I` at `t` equals that of `H` at `t + c`. -/
+theorem posInertiaAt_shiftHermitian {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H)
+    (c t : Rational) :
+    posInertiaAt (shiftHermitian H c) (isHermitian_shiftHermitian h c) t = posInertiaAt H h (t + c) :=
+  congrArg SignCounts.positive
+    (signCounts_eq_of_matrix_eq (shiftHermitian_shiftHermitian H c t) _ _)
 
 /-- The three inertia counts of `A - μ I` sum to the matrix dimension `n`. -/
 theorem inertiaAt_total {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
@@ -224,23 +327,6 @@ private theorem ofFamily_sub_pos_neg_ge {n : Nat} (f : Fin n → Rational) {η :
               (SignCounts.ofFamily fun j => f j.succ - η).zero⟩ := by
             dsimp only [c1, SignCounts.ofFamily]; rw [ite_eq_left hSubNeg]
           rw [hc0, hc1]; dsimp only; omega0
-
-/-- Quadratic form of `scaleIdentity ⟨c, 0⟩` has real part `c * Norm.vector v`. -/
-theorem quadraticForm_scaleIdentity_re {n : Nat} (c : Rational) (v : Data.Vector Canonical n) :
-    (quadraticForm (scaleIdentity (n := n) ⟨c, 0⟩) v).re = c * Norm.vector v := by
-  have hDiag : IsDiagonal (scaleIdentity (n := n) (⟨c, 0⟩ : Canonical)) := fun r j hNe => by
-    rw [scaleIdentity_apply, ite_eq_right hNe]
-  have hReal : ∀ i : Fin n, (scaleIdentity (n := n) (⟨c, 0⟩ : Canonical) i i).im = 0 := fun i => by
-    rw [scaleIdentity_apply, ite_eq_left rfl]
-  rw [quadraticForm_diagonal_re hDiag hReal v]
-  unfold Norm.vector
-  rw [← sumFin_mul_left]
-  apply sumFin_congr
-  intro i
-  rw [scaleIdentity_apply, ite_eq_left rfl]
-  unfold Canonical.normSq Gaussian.Norm.Basic.normSq
-  dsimp only
-  ring1
 
 /-- Strict monotonicity of negative inertia across any strictly increasing pair `α < β`:
 `negInertiaAt A hA α + zeroInertiaAt A hA α ≤ negInertiaAt A hA β`. -/

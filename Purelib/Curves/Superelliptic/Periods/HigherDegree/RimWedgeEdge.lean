@@ -12,7 +12,8 @@ public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Der
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy
 public import Purelib.Integration.Polynomial.Gaussian.Pullback.SubdividedWedge
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimEdgeCoeff
-public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimEdgeWord
+public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimRequirements
+public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimSchedule
 import Purelib.Algebra.NatCast
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius

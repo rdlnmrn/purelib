@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Meridian
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Annulus
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Boundary.Roots
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Cofactor
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Coordinates

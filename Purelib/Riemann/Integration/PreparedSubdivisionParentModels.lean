@@ -10,6 +10,7 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 

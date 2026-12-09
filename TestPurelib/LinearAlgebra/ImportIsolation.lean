@@ -11,15 +11,15 @@ import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 import Purelib.LinearAlgebra.Matrix.Inverse.SchurActionLower
 import Purelib.Polynomial.Dense.Bivariate.Resultant.Inverse
 import Purelib.LinearAlgebra.Symplectic.CrossingForm
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Inventory
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.LowerShear
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Reference
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Kashiwara
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Atlas
+import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic
 import Purelib.LinearAlgebra.Symplectic.GraphPath
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.SturmLiouville
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.MultiplicityBound
 import Purelib.LinearAlgebra.SpectralFlow.Branches.SpectralCuts
+import Purelib.LinearAlgebra.SpectralFlow.Branches.EigenvalueOrder
+import Purelib.LinearAlgebra.SpectralFlow.Branches.Weyl
+import Purelib.LinearAlgebra.SpectralFlow.Branches.Interlacing
+import Purelib.LinearAlgebra.SpectralFlow.Branches.CourantFischer
+import Purelib.LinearAlgebra.SpectralFlow.Jacobi
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.Chain
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.GapConstancy
 import Purelib.LinearAlgebra.SpectralFlow.Scalar.Join
@@ -138,6 +138,16 @@ private theorem anchors_used : True := by
   let _ := @EventBrackets.rationalRoots_separated
   let _ := @countBoxSpectrum
   let _ := @characteristic_outer_monic
+  let _ := @eigenvalueCuts
+  let _ := @weyl_monotonicity
+  let _ := @weyl_sum_ge
+  let _ := @cauchy_interlacing
+  let _ := @courantFischer_lt_iff
+  let _ := @Purelib.LinearAlgebra.SpectralFlow.Jacobi.discrete_morse_maslov_at_energy
+  let _ := @Purelib.LinearAlgebra.SpectralFlow.Jacobi.jacobi_strict_interlacing
+  let _ := @Purelib.LinearAlgebra.SpectralFlow.Jacobi.sturm_oscillation_theorem
+  let _ := @Purelib.LinearAlgebra.SpectralFlow.Jacobi.robin_eigenvalue_mono
+  let _ := @Purelib.LinearAlgebra.SpectralFlow.Jacobi.BlockJacobi.blockJacobi_cauchy_interlacing
   trivial
 
 end TestPurelib.LinearAlgebra.ImportIsolation

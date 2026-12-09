@@ -5,7 +5,7 @@ import Purelib.Algebra.Galois.Cauchy
 import Purelib.Algebra.Galois.ComplexConjugation
 import Purelib.Algebra.Galois.Constructible
 import Purelib.Algebra.Galois.Criterion
-import Purelib.Algebra.Galois.CyclotomicRadical
+import Purelib.Algebra.Galois.Monogenic
 import Purelib.Algebra.Galois.ExplicitAlgebra
 import Purelib.Algebra.Galois.SolvableSeries
 import Purelib.Algebra.Galois.SplittingField

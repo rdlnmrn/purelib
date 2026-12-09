@@ -4,6 +4,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Riemann.Paths.OwnerTraceReadings
 public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+public import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

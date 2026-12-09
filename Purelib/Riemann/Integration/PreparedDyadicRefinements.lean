@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 public import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 public import Purelib.Riemann.Integration.PreparedSubdivisionParentModels

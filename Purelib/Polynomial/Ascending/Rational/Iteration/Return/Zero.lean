@@ -2,6 +2,8 @@ module
 
 public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Table
 public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Sign
+import Purelib.Approximation.Gaussian.Geometric
+import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Data.Gaussian.Scale

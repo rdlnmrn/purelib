@@ -1,7 +1,15 @@
 module
 
-public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Snapshot
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Cached
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.State
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Step
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Algebraic
+public import Purelib.Approximation.Gaussian.Name.Coherent
+public import Purelib.Approximation.Gaussian.Provenance.Algebraic
+public import Purelib.LinearAlgebra.Matrix.Basic
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Snapshot
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 
 /-!

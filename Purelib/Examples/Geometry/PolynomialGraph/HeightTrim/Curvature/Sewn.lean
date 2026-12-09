@@ -1,6 +1,8 @@
 module
 
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Period
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Geometry
+public import Purelib.Geometry.Surfaces.Implicit.Graph.Polynomial
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Tagged.Period

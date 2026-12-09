@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Tagged
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.PhysicalGrid
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Overlap
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Sewn
 -- The exact upper profile and indexed tag laws reduce their original owners.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Truncation

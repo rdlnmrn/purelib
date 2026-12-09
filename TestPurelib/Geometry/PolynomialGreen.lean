@@ -3,7 +3,12 @@ module
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Geometry.Plane.PolynomialForm.Green
 import Purelib.Geometry.Surfaces.Atlas.BoxImage
-import Purelib.Geometry.Rational.Box.Polynomial.Tagged.GridOverlap
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Observation
+import Purelib.Integration.Box.Common.Tagged
+import Purelib.Geometry.Rectangle.Partition.PreparedRectangleOverlap
+import Purelib.Geometry.Rational.Box.Separation
+import Purelib.Geometry.Rational.Box.Intersection
+import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Geometry.Polygons.SignedArea.EdgeRefinement
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.NatCast

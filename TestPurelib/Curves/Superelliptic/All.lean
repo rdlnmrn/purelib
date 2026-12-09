@@ -10,6 +10,8 @@ import TestPurelib.Curves.Superelliptic.Infinity
 import TestPurelib.Curves.Superelliptic.Infinity.Linear
 import TestPurelib.Curves.Superelliptic.Infinity.TerminalFinite
 import TestPurelib.Curves.Superelliptic.Infinity.Parameters
+import TestPurelib.Curves.Superelliptic.Infinity.Parameters.SixSheet
+import TestPurelib.Curves.Superelliptic.Infinity.Parameters.SingleComponent
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedQuartic
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedQuartic.Genus
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedQuartic.CompactChords

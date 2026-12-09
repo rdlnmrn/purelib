@@ -2,6 +2,10 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Fibre
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.SpectralCuts
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.EigenvalueOrder
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.Weyl
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.Interlacing
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.CourantFischer
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Refinement
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Projection
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Subspace

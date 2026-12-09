@@ -8,6 +8,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 public import Purelib.Riemann.RootContinuation.RootContinuationCongruence

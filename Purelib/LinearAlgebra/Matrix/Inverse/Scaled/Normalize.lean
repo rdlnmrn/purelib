@@ -16,7 +16,7 @@ open Purelib.LinearAlgebra.Matrix
 variable {K : Type*} [ExplicitField K]
 
 /-- Scaling a nonzero scalar identity by its reciprocal yields the same unit identity. -/
-private theorem normalize_scalarIdentity {n : Nat} (value : K) (nonzero : value ≠ 0) :
+theorem normalize_scalarIdentity {n : Nat} (value : K) (nonzero : value ≠ 0) :
     Arithmetic.scale value⁻¹ (Multiplication.scaleIdentity value : SquareMatrix K n) =
       Multiplication.scaleIdentity 1 := by
   apply Rectangular.ext

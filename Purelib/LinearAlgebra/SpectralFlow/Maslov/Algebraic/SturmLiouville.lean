@@ -47,6 +47,37 @@ theorem jacobiMatrix_hermitian {n : Nat} (b : Fin n → Rational) (c : Fin (n - 
     · rw [ite_eq_right equal, ite_eq_right (Ne.symm equal), add_comm (upperCoupling c i j)]
   · exact neg_zero.symm
 
+/-- Read a diagonal entry of a Jacobi matrix. -/
+theorem jacobiMatrix_diagonal {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (i : Fin n) :
+    jacobiMatrix b c i i = ⟨b i, 0⟩ := by
+  rw [jacobiMatrix, matrixOfFn_apply, ite_eq_left rfl, upperCoupling,
+    dite_eq_right (show i.val + 1 ≠ i.val by omega0), zero_add, add_zero]
+
+/-- Read the two adjacent off-diagonal entries of a Jacobi matrix. -/
+theorem jacobiMatrix_edge {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (i j : Fin n)
+    (adj : i.val + 1 = j.val) :
+    let edge : Fin (n - 1) := ⟨i.val, by have := j.isLt; omega0⟩
+    jacobiMatrix b c i j = ⟨c edge, 0⟩ ∧ jacobiMatrix b c j i = ⟨c edge, 0⟩ := by
+  have ne : i ≠ j := fun eq => by have v := congrArg Fin.val eq; omega0
+  have backwards : j.val + 1 ≠ i.val := by omega0
+  have a : upperCoupling c i j = c ⟨i.val, by have := j.isLt; omega0⟩ := by
+    rw [upperCoupling, dite_eq_left adj]
+  have z : upperCoupling c j i = 0 := by rw [upperCoupling, dite_eq_right backwards]
+  constructor
+  · rw [jacobiMatrix, matrixOfFn_apply, ite_eq_right ne, a, z, add_zero, zero_add]
+  · rw [jacobiMatrix, matrixOfFn_apply, ite_eq_right (Ne.symm ne), a, z, zero_add, zero_add]
+
+/-- Non-adjacent entries of a Jacobi matrix vanish. -/
+theorem jacobiMatrix_sparse {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (i j : Fin n)
+    (far : i.val + 1 < j.val ∨ j.val + 1 < i.val) : jacobiMatrix b c i j = 0 := by
+  have gaps : i.val ≠ j.val ∧ i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val := by
+    rcases far with lt | gt <;> exact ⟨by omega0, by omega0, by omega0⟩
+  have ne : i ≠ j := fun eq => gaps.1 (congrArg Fin.val eq)
+  rw [jacobiMatrix, matrixOfFn_apply, ite_eq_right ne, upperCoupling, upperCoupling,
+    dite_eq_right gaps.2.1, dite_eq_right gaps.2.2,
+    zero_add, zero_add]
+  rfl
+
 namespace Jacobi
 
 open Purelib.Data.Rat
@@ -56,6 +87,20 @@ open Fraction.Order.Arithmetic (add_lt_add_direct neg_lt_neg_direct exact_ration
 The incoming flux at site `k` is the preceding coupling times the preceding value. -/
 def transfer (b c energy : Rational) (state : Rational × Rational) : Rational × Rational :=
   (((energy - b) * state.1 - state.2) / c, c * state.1)
+
+/-- Shifting the diagonal by `-energy` at energy `0` equals the unshifted transfer at `energy`. -/
+theorem transfer_shift (b c energy : Rational) (u : Rational × Rational) :
+    transfer (b - energy) c 0 u = transfer b c energy u := by
+  unfold transfer
+  have h : (0 - (b - energy)) * u.1 - u.2 = (energy - b) * u.1 - u.2 := by ring1
+  rw [h]
+
+/-- Left Robin initial state `(1, γL)` at site `(b0, c0)` equals the Dirichlet step at `(b0 + γL, c0)`. -/
+theorem transfer_robin (b0 c0 energy γL : Rational) :
+    transfer b0 c0 energy (1, γL) = transfer (b0 + γL) c0 energy (1, 0) := by
+  unfold transfer
+  have h : (energy - b0) * 1 - γL = (energy - (b0 + γL)) * 1 - 0 := by ring1
+  rw [h]
 
 /-- The propagated value solves the original three-term Jacobi equation. -/
 theorem transfer_equation (b c energy : Rational) (hc : c ≠ 0) (u : Rational × Rational) :
@@ -281,55 +326,39 @@ private theorem steps_variation (energy : Rational) : ∀ (sites : List (Rationa
     rw [scalarShearTotalTwice_append, spatial_step_jump b c energy hc, spatial_step b c energy hc.ne,
       Int.natCast_add, steps_variation energy rest next (fun a m => negative a (.tail _ m))]
 
+/-- The whole oriented spatial lift counts the doubled node variation at any rational energy
+for any initial rational boundary state `u`. -/
+theorem spatialSteps_variation_from (energy : Rational) (u : Rational × Rational)
+    (sites : List (Rational × Rational)) (negative : ∀ a ∈ sites, a.2 < 0) :
+    let seq := spatialSteps energy sites
+    scalarShearTotalTwice u (seq.1 :: seq.2) =
+      (Sign.Variation.variation2 (u.1 :: propagatedValues energy u sites) : Int) := by
+  cases sites with
+  | nil =>
+    change scalarShearTotalTwice u [.upper 0] = 0
+    unfold scalarShearTotalTwice scalarShearJumpTwice
+    change (sign (u.2 * (u.1 + 1 * (0 * u.2))) - sign (u.2 * u.1)) + 0 = 0
+    have h0 : u.1 + 1 * (0 * u.2) = u.1 := by ring1
+    rw [h0, Int.sub_self, Int.add_zero]
+  | cons site rest =>
+    obtain ⟨b, c⟩ := site
+    exact steps_variation energy ((b, c) :: rest) u negative
+
 /-- The whole oriented spatial lift counts the doubled node variation at any rational energy. -/
 theorem spatialSteps_variation (energy : Rational) (sites : List (Rational × Rational))
     (negative : ∀ a ∈ sites, a.2 < 0) :
     let seq := spatialSteps energy sites
     scalarShearTotalTwice (1, 0) (seq.1 :: seq.2) =
-      (Sign.Variation.variation2 (1 :: propagatedValues energy (1, 0) sites) : Int) := by
-  cases sites with
-  | nil =>
-    change scalarShearTotalTwice (1, 0) [.upper 0] = 0
-    decide +kernel
-  | cons site rest =>
-    obtain ⟨b, c⟩ := site
-    exact steps_variation energy ((b, c) :: rest) (1, 0) negative
+      (Sign.Variation.variation2 (1 :: propagatedValues energy (1, 0) sites) : Int) :=
+  spatialSteps_variation_from energy (1, 0) sites negative
 
 open Matrix.Hermitian (leadingPrincipal leadingPrincipal_tridiagonal_step)
 open Matrix.Determinant.Laplace (scalarDeterminant scalarDeterminant_one)
 open Algebraic (leadingMinor followingMinors)
 
-private theorem matrix_diagonal {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (i : Fin n) :
-    jacobiMatrix b c i i = ⟨b i, 0⟩ := by
-  rw [jacobiMatrix, matrixOfFn_apply, ite_eq_left rfl, upperCoupling,
-    dite_eq_right (show i.val + 1 ≠ i.val by omega0), zero_add, add_zero]
-
-private theorem matrix_edge {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (i j : Fin n)
-    (adj : i.val + 1 = j.val) :
-    let edge : Fin (n - 1) := ⟨i.val, by have := j.isLt; omega0⟩
-    jacobiMatrix b c i j = ⟨c edge, 0⟩ ∧ jacobiMatrix b c j i = ⟨c edge, 0⟩ := by
-  have ne : i ≠ j := fun eq => by have v := congrArg Fin.val eq; omega0
-  have backwards : j.val + 1 ≠ i.val := by omega0
-  have a : upperCoupling c i j = c ⟨i.val, by have := j.isLt; omega0⟩ := by
-    rw [upperCoupling, dite_eq_left adj]
-  have z : upperCoupling c j i = 0 := by rw [upperCoupling, dite_eq_right backwards]
-  constructor
-  · rw [jacobiMatrix, matrixOfFn_apply, ite_eq_right ne, a, z, add_zero, zero_add]
-  · rw [jacobiMatrix, matrixOfFn_apply, ite_eq_right (Ne.symm ne), a, z, zero_add, zero_add]
-
-private theorem matrix_sparse {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (i j : Fin n)
-    (far : i.val + 1 < j.val ∨ j.val + 1 < i.val) : jacobiMatrix b c i j = 0 := by
-  have gaps : i.val ≠ j.val ∧ i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val := by
-    rcases far with lt | gt <;> exact ⟨by omega0, by omega0, by omega0⟩
-  have ne : i ≠ j := fun eq => gaps.1 (congrArg Fin.val eq)
-  rw [jacobiMatrix, matrixOfFn_apply, ite_eq_right ne, upperCoupling, upperCoupling,
-    dite_eq_right gaps.2.1, dite_eq_right gaps.2.2,
-    zero_add, zero_add]
-  rfl
-
 private theorem first_minor {n : Nat} (b : Fin n → Rational) (c : Fin (n - 1) → Rational) (positive : 0 < n) :
     leadingMinor (jacobiMatrix b c) 1 positive = b ⟨0, positive⟩ := by
-  rw [leadingMinor, scalarDeterminant_one, leadingPrincipal, matrixOfFn_apply, matrix_diagonal]
+  rw [leadingMinor, scalarDeterminant_one, leadingPrincipal, matrixOfFn_apply, jacobiMatrix_diagonal]
   rfl
 
 /-- Successive leading principal determinants satisfy the Jacobi recurrence with the original squared edge. -/
@@ -340,10 +369,10 @@ private theorem minor_recurrence {n k : Nat} (b : Fin n → Rational) (c : Fin (
       edge * edge * leadingMinor A k (by omega0) := by
   let prev : Fin n := ⟨k, by omega0⟩
   let last : Fin n := ⟨k + 1, by omega0⟩
-  have entries := matrix_edge b c prev last rfl
-  have det := leadingPrincipal_tridiagonal_step (jacobiMatrix b c) bound (matrix_sparse b c)
+  have entries := jacobiMatrix_edge b c prev last rfl
+  have det := leadingPrincipal_tridiagonal_step (jacobiMatrix b c) bound (jacobiMatrix_sparse b c)
   dsimp only at det
-  rw [matrix_diagonal, entries.1, entries.2] at det
+  rw [jacobiMatrix_diagonal, entries.1, entries.2] at det
   have re := congrArg Canonical.re det
   simp only [sub_re, mul_re, mul_im, zero_mul, mul_zero,
     add_zero, Purelib.Algebra.Ring.Normalization.sub_zero] at re

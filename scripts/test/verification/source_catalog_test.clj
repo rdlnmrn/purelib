@@ -148,6 +148,14 @@
                "Purelib.Data.B" #{"Purelib.Logic.Core"}
                "Purelib.Algebra.C" #{"Purelib.Data.B"}
                "Purelib.Logic.Core" #{}})))
+  (let [solver "Purelib.LinearAlgebra.LinearProgramming.Duality"]
+    (doseq [owner ["Purelib.Measure.OptimalTransport.Solver" "Purelib.Measure.Filtration.NoArbitrage.SingleStep"]]
+      (is (nil? (surfaces/check-domain-dag {owner #{solver}})))
+      (is (bad? #(surfaces/check-domain-dag {owner #{"Purelib.LinearAlgebra.Matrix.Determinant"}})
+                #"Measure -/-> LinearAlgebra"))
+      (is (bad? #(surfaces/check-domain-dag {solver #{owner}}) #"LinearAlgebra -/-> Measure")))
+    (is (bad? #(surfaces/check-domain-dag {"Purelib.Measure.Distribution.Basic" #{solver}})
+              #"Measure -/-> LinearAlgebra")))
   (is (bad? #(surfaces/check-domain-dag {"Purelib.Data.B" #{"Purelib.Curves.A"} "Purelib.Curves.A" #{}})
             #"forbidden upward domain imports: Purelib\.Data\.B -> Purelib\.Curves\.A \(Data -/-> Curves\)"))
   (is (bad? #(surfaces/check-domain-dag {"Purelib.Polynomial.P" #{"Purelib.Dynamics.D"} "Purelib.Dynamics.D" #{}})

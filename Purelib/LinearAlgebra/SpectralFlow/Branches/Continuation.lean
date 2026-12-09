@@ -749,39 +749,6 @@ end ContinuationChain
     CertifiedWindow (piece.eval t) (piece.eval_hermitian hermitian t) :=
   orderedEigenvalue (piece.eval t) (piece.eval_hermitian hermitian t) k depth
 
-/-- Shifted-shift algebraic identity: `(A - δ I) - μ I = A - (μ + δ) I`. -/
-private theorem shiftHermitian_shiftHermitian {n : Nat} (A : SquareMatrix Canonical n)
-    (δ μ : Rational) :
-    shiftHermitian (shiftHermitian A δ) μ = shiftHermitian A (μ + δ) := by
-  apply SquareMatrix.matrix_ext
-  intro r c
-  unfold shiftHermitian
-  rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
-    SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
-    SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
-    scaleIdentity_apply, scaleIdentity_apply, scaleIdentity_apply]
-  by_cases h : r = c
-  · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
-    apply Gaussian.Basic.ext
-    · change (A r c).re + -δ + -μ = (A r c).re + -(μ + δ); ring1
-    · change (A r c).im + -0 + -0 = (A r c).im + -0; ring1
-  · rw [ite_eq_right h, ite_eq_right h, ite_eq_right h]
-    apply Gaussian.Basic.ext
-    · change (A r c).re + -0 + -0 = (A r c).re + -0; ring1
-    · change (A r c).im + -0 + -0 = (A r c).im + -0; ring1
-
-/-- Loewner order is preserved by shifting both matrices by the same rational threshold `μ`. -/
-private theorem loewnerLe_shiftHermitian {n : Nat} {A B : SquareMatrix Canonical n}
-    (hLe : LoewnerLe A B) (μ : Rational) :
-    LoewnerLe (shiftHermitian A μ) (shiftHermitian B μ) := by
-  apply (loewnerLe_iff_quadraticForm_le _ _).mpr
-  intro v
-  have hQ := (loewnerLe_iff_quadraticForm_le A B).mp hLe v
-  unfold shiftHermitian
-  rw [quadraticForm_add, quadraticForm_neg, quadraticForm_add, quadraticForm_neg,
-    Gaussian.Basic.add_re, Gaussian.Basic.neg_re, Gaussian.Basic.add_re, Gaussian.Basic.neg_re]
-  exact add_le_add_right_direct hQ _
-
 /-- Weyl negative-inertia upper comparison (dimension-free, `0 ≤ δ`): if `Norm.matrix (B - A) ≤ δ ^ 2`,
 then `negInertiaAt B μ ≤ negInertiaAt A (μ + δ)`. -/
 theorem weyl_negInertia_upper {n : Nat} {A B : SquareMatrix Canonical n}

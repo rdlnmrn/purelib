@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Triangulation.DiagonalFlip
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior
 import Purelib.Topology.Surface.Triangulation.Incidence
 
 /-! # Occurrence transport for an interior diagonal exchange

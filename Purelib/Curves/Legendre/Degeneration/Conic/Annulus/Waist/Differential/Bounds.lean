@@ -1,6 +1,9 @@
 module
 
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Tangent
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 public import Purelib.Data.Cached
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box

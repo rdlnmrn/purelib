@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Galois.CyclotomicRadical
+public import Purelib.Algebra.Galois.Monogenic
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Algebra.Galois.KummerDescent
 public import Purelib.Algebra.Galois.RealRadical

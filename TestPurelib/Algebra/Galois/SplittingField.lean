@@ -1,6 +1,6 @@
 module
 
-import Purelib.Algebra.Galois.CyclotomicRadical
+import Purelib.Algebra.Galois.Monogenic
 import Purelib.Algebra.Galois.ExplicitAlgebra
 import Purelib.Algebra.Galois.Factorizer
 import Purelib.Algebra.Galois.FactorizerLift

@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.Linearity
 public import Purelib.Curves.Superelliptic.Infinity.DiskPrimitives
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanTargets
-public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimBridge
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Derivative
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimRequirements

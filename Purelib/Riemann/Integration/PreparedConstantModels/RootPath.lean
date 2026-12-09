@@ -3,6 +3,7 @@ module
 public import Purelib.Riemann.Integration.PreparedConstantModels
 public import Purelib.Riemann.RootContinuation.FixedRootBoxPath
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box

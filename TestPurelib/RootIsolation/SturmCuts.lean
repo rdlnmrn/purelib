@@ -2,12 +2,14 @@ module
 
 import Purelib.RootIsolation.Sturm.SignTable
 import Purelib.Dynamics.Rational.PeriodicCuts
+import Purelib.Dynamics.Rational.PeriodThree
 import Purelib.Data.List.All
 import Purelib.RootIsolation.Winding.BoxCut
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
+import TestPurelib.Polynomial.Piecewise
 
 /-! Native checks for irrational cut comparisons, simultaneous sign rows and periodic multipliers. -/
 
@@ -181,6 +183,12 @@ public def run : IO Unit := do
   check "two attracting points of least period two"
     (decide (returns.filter Prod.snd = [(.negative, true), (.negative, true)]))
   check "all four second-iterate fixed points" (returns.length == 4)
+  let orb4 := PeriodThree.quad29Over16_algebraicPeriod4
+  check "quad29Over16 algebraic period-4 orbit is repelling"
+    (decide (PeriodicCuts.orbitStability orb4 = .positive))
+  check "quad29Over16 algebraic period-4 orbit has exact period 4"
+    (PeriodicCuts.orbitExactPeriod orb4)
+  TestPurelib.Polynomial.Piecewise.check
 
 end TestPurelib.RootIsolation.SturmCuts
 

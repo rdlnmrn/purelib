@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace.Move
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace.ScalarModels
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Riemann.Paths.OwnerTracePath

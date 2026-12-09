@@ -54,7 +54,7 @@
 (def max-public-import-depth 149)
 (def subtree-depth-limits
   "Internal import-depth ceilings for deep subtrees (prevents silent re-serialization)."
-  {"Purelib.Curves.Superelliptic."          {:all 96 :public 82}
+  {"Purelib.Curves.Superelliptic."          {:all 95 :public 82}
    "Purelib.Curves.Superelliptic.Infinity." {:all 77 :public 69}
    "Purelib.Curves.Hyperelliptic."          {:all 80 :public 68}
    "Purelib.Curves.Legendre."               {:all 56 :public 53}
@@ -62,7 +62,7 @@
    "Purelib.Geometry.Surfaces.Implicit."    {:all 48 :public 46}})
 (def max-test-public-imports
   "Ceiling on `public import` edges in non-facade `TestPurelib.*` modules."
-  334)
+  332)
 (def higher-math-domains
   #{"Algebra" "Approximation" "Calculus" "Curves" "Dynamics" "Geometry"
     "Integration" "LinearAlgebra" "Measure" "NumberTheory" "Polynomial"
@@ -115,6 +115,9 @@
     (let [parts (str/split module #"\.")]
       (when (>= (count parts) 2)
         (nth parts 1)))))
+(defn- measure-program-import? [owner dependency]
+  (and (starts? owner ["Purelib.Measure.OptimalTransport." "Purelib.Measure.Filtration.NoArbitrage."])
+       (str/starts-with? dependency "Purelib.LinearAlgebra.LinearProgramming.")))
 (defn check-domain-dag
   "Enforce upward domain-layer boundaries across `Purelib.*` modules."
   [graph]
@@ -126,7 +129,8 @@
               :let [to (purelib-domain dep)]
               :when (and to (not= from to)
                          (or (= to "Examples")
-                             (contains? (get forbidden-domain-edges from) to)))]
+                             (and (contains? (get forbidden-domain-edges from) to)
+                                  (not (measure-program-import? owner dep)))))]
           (str owner " -> " dep " (" from " -/-> " to ")"))]
     (require! (empty? violations)
               (str "forbidden upward domain imports: " (str/join "; " (take 10 violations))

@@ -1,6 +1,8 @@
 module
 
-public import Purelib.Geometry.Space.Sphere.Stereographic.Curvature
+public import Purelib.Geometry.Plane.Metric.Connection
+public import Purelib.Geometry.Space.Sphere.Stereographic
+import Purelib.Geometry.Space.Sphere.Stereographic.Curvature
 public import Purelib.RationalFunctions.Curve.Differential
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 public import Purelib.Data.Gaussian.Scale

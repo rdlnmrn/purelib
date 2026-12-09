@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 

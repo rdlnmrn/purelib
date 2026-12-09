@@ -14,6 +14,8 @@ public import Purelib.Dynamics.Rational.Discriminant
 public import Purelib.Dynamics.Rational.PiecewiseAffine
 public import Purelib.Dynamics.Rational.QuadraticWindow
 public import Purelib.Dynamics.Rational.Spread
+public import Purelib.Dynamics.Rational.AlgebraicOrbit
+public import Purelib.Dynamics.Rational.AlgebraicOrbit.Multiplier
 
 /-!
 # Purely rational one-dimensional dynamics

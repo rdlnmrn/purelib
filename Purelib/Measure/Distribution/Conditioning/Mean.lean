@@ -398,6 +398,16 @@ theorem conditionalMean_constant {α : Type}
         distribution.probability event * constant :=
       Fraction.Field.div_mul_cancel_of_ne _ _ positive.ne'
     _ = constant * distribution.probability event := by ring1
+
+/-- An observable constant on the original occurrences of a positive event has that conditional mean. -/
+theorem conditionalMean_of_constant_on {α : Type} (D : Measure.Distribution α) (e : α → Bool)
+    (pos : 0 < D.probability e) (f : α → Fraction.Rational) (c : Fraction.Rational)
+    (same : ∀ a ∈ D.atoms, e a.item = true → f a.item = c) : D.conditionalMean e f = c := by
+  have eq : D.conditionalMean e f = D.conditionalMean e (fun _ => c) :=
+    le_antisymm (D.conditionalMean_mono_on_event e pos _ _ (fun a mem h => (same a mem h).le))
+      (D.conditionalMean_mono_on_event e pos _ _ (fun a mem h => (same a mem h).symm.le))
+  exact eq.trans (D.conditionalMean_constant e pos c)
+
 end
 
 end Distribution

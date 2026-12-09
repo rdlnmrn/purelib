@@ -5,10 +5,12 @@ public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Basic
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Closed
 public import Purelib.LinearAlgebra.SpectralFlow.Algebra
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.SturmLiouville
+public import Purelib.LinearAlgebra.Symplectic.Stabilization
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Souriau
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.ReferenceChange
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.Stabilization
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.Additivity
+import Purelib.LinearAlgebra.SpectralFlow.Maslov.Homotopy
 import Purelib.LinearAlgebra.Symplectic.FrameEmbedding
 import Purelib.LinearAlgebra.Matrix.Determinant.Laplace.Row
 import Purelib.LinearAlgebra.Matrix.Inverse.ExactPivotInverse
@@ -42,6 +44,143 @@ def endpointGapOfDeterminant {n : Nat} (M : SquareMatrix Canonical n) (regular :
   let inv := raw.inverse.normalize raw.scalar_nonzero
   exact ⟨inv.actionMajorant⁻¹, Rat.Fraction.Order.Field.inv_pos_direct inv.actionMajorant_pos,
     inv.action_lower (raw.inverse.normalize_scalar raw.scalar_nonzero)⟩
+
+/-- Open Souriau Maslov index driven directly by endpoint horizontal determinant nonvanishing,
+deriving both rational action gaps automatically via `endpointGapOfDeterminant`. -/
+@[expose] def maslovIndexOfDet {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps))
+    (lo : scalarDeterminant n path.startX ≠ 0) (hi : scalarDeterminant n path.stopX ≠ 0) : Int :=
+  let a := endpointGapOfDeterminant path.startX lo
+  let b := endpointGapOfDeterminant path.stopX hi
+  maslovIndex path a.gap b.gap a.gapPos b.gapPos a.bound b.bound
+
+/-- Relative open Souriau Maslov index driven directly by determinant nonvanishing in the
+reference-aligned coordinates `path.applySymplectic P.referenceToVertical`. -/
+@[expose] def maslovIndexRelOfDet {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps)) (P : LagrangianFrame n)
+    (lo : scalarDeterminant n (path.applySymplectic P.referenceToVertical).startX ≠ 0)
+    (hi : scalarDeterminant n (path.applySymplectic P.referenceToVertical).stopX ≠ 0) : Int :=
+  let a := endpointGapOfDeterminant (path.applySymplectic P.referenceToVertical).startX lo
+  let b := endpointGapOfDeterminant (path.applySymplectic P.referenceToVertical).stopX hi
+  maslovIndexRel path P a.gap b.gap a.gapPos b.gapPos a.bound b.bound
+
+/-- `maslovIndexOfDet` agrees with `maslovIndex` for any choice of endpoint action gaps. -/
+theorem maslovIndexOfDet_eq_maslovIndex {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps))
+    (lo : scalarDeterminant n path.startX ≠ 0) (hi : scalarDeterminant n path.stopX ≠ 0)
+    (gA gB : Rational) (ha : 0 < gA) (hb : 0 < gB)
+    (gapA : ∀ v, gA * vector v ≤ vector (matrixVector path.startX v))
+    (gapB : ∀ v, gB * vector v ≤ vector (matrixVector path.stopX v)) :
+    maslovIndexOfDet path lo hi = maslovIndex path gA gB ha hb gapA gapB :=
+  maslovIndex_indep_gaps path _ _ _ _ _ _ gA gB ha hb gapA gapB
+
+/-- `maslovIndexRelOfDet` agrees with `maslovIndexRel` for any choice of endpoint action gaps. -/
+theorem maslovIndexRelOfDet_eq_maslovIndexRel {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps)) (P : LagrangianFrame n)
+    (lo : scalarDeterminant n (path.applySymplectic P.referenceToVertical).startX ≠ 0)
+    (hi : scalarDeterminant n (path.applySymplectic P.referenceToVertical).stopX ≠ 0)
+    (gA gB : Rational) (ha : 0 < gA) (hb : 0 < gB)
+    (gapA : ∀ v, gA * vector v ≤ vector (matrixVector (path.applySymplectic P.referenceToVertical).startX v))
+    (gapB : ∀ v, gB * vector v ≤ vector (matrixVector (path.applySymplectic P.referenceToVertical).stopX v)) :
+    maslovIndexRelOfDet path P lo hi = maslovIndexRel path P gA gB ha hb gapA gapB := by
+  unfold maslovIndexRelOfDet
+  rw [maslovIndexRel_eq, maslovIndexRel_eq]
+  exact maslovIndex_indep_gaps _ _ _ _ _ _ _ gA gB ha hb gapA gapB
+
+/-- Concatenation additivity for `maslovIndexOfDet`. -/
+theorem maslovIndexOfDet_concat {n : Nat} {p q : LagrangianPiece n} {ps qs : List (LagrangianPiece n)}
+    (first : LagrangianPath (p :: ps)) (second : LagrangianPath (q :: qs))
+    (hT : first.stopParam = second.startParam) (hX : first.stopX = second.startX)
+    (hY : first.stopY = second.startY)
+    (lo : scalarDeterminant n first.startX ≠ 0) (mid : scalarDeterminant n first.stopX ≠ 0)
+    (hi : scalarDeterminant n second.stopX ≠ 0) :
+    let mid2 : scalarDeterminant n second.startX ≠ 0 := hX ▸ mid
+    have loC : scalarDeterminant n (first.concat second hT hX hY).startX ≠ 0 := by
+      have hS : (first.concat second hT hX hY).startX = first.startX := by cases first <;> rfl
+      rw [hS]; exact lo
+    have hiC : scalarDeterminant n (first.concat second hT hX hY).stopX ≠ 0 := by
+      have hE : (first.concat second hT hX hY).stopX = second.stopX := by
+        unfold LagrangianPath.stopX; rw [first.concat_lastPiece second hT hX hY]
+      rw [hE]; exact hi
+    maslovIndexOfDet (first.concat second hT hX hY) loC hiC =
+      maslovIndexOfDet first lo mid + maslovIndexOfDet second mid2 hi := by
+  intro mid2 loC hiC
+  let a := endpointGapOfDeterminant first.startX lo
+  let m := endpointGapOfDeterminant first.stopX mid
+  let b := endpointGapOfDeterminant second.stopX hi
+  have hS : (first.concat second hT hX hY).startX = first.startX := by cases first <;> rfl
+  have hE : (first.concat second hT hX hY).stopX = second.stopX := by
+    unfold LagrangianPath.stopX; rw [first.concat_lastPiece second hT hX hY]
+  have eqL := maslovIndexOfDet_eq_maslovIndex (first.concat second hT hX hY) loC hiC
+    a.gap b.gap a.gapPos b.gapPos (by rw [hS]; exact a.bound) (by rw [hE]; exact b.bound)
+  have eqR2 := maslovIndexOfDet_eq_maslovIndex second mid2 hi m.gap b.gap m.gapPos b.gapPos
+    (by rw [← hX]; exact m.bound) b.bound
+  rw [eqL, eqR2]
+  exact maslovIndex_concat first second hT hX hY a.gap m.gap b.gap a.gapPos m.gapPos b.gapPos
+    a.bound m.bound b.bound
+
+/-- Open stabilization invariance for `maslovIndexOfDet` using only determinant regularity of `F.x`. -/
+theorem maslovIndexOfDet_stabilize {m n : Nat} {p : LagrangianPiece m} {ps : List (LagrangianPiece m)}
+    (path : LagrangianPath (p :: ps)) (F : LagrangianFrame n)
+    (lo : scalarDeterminant m path.startX ≠ 0) (hi : scalarDeterminant m path.stopX ≠ 0)
+    (hF : scalarDeterminant n F.x ≠ 0)
+    (loS : scalarDeterminant (m + n) (path.stabilize F).startX ≠ 0)
+    (hiS : scalarDeterminant (m + n) (path.stabilize F).stopX ≠ 0) :
+    maslovIndexOfDet (path.stabilize F) loS hiS = maslovIndexOfDet path lo hi := by
+  let ga := endpointGapOfDeterminant path.startX lo
+  let gb := endpointGapOfDeterminant path.stopX hi
+  let gf := endpointGapOfDeterminant F.x hF
+  have hStab := maslovIndex_stabilize path F ga.gap gb.gap gf.gap
+    ga.gapPos gb.gapPos gf.gapPos ga.bound gb.bound gf.bound
+  dsimp only at hStab
+  exact (maslovIndexOfDet_eq_maslovIndex (path.stabilize F) loS hiS _ _ _ _ _ _).trans hStab
+
+/-- Lower-shear invariance for `maslovIndexOfDet` without manual endpoint-gap transport. -/
+theorem maslovIndexOfDet_lowerShear {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps)) (C : SquareMatrix Canonical n) (hC : IsHermitian C)
+    (lo : scalarDeterminant n path.startX ≠ 0) (hi : scalarDeterminant n path.stopX ≠ 0) :
+    let S := SymplecticBlock.lowerShear C hC
+    have loS : scalarDeterminant n (path.applySymplectic S).startX ≠ 0 := by
+      rw [startX_applyLowerShear]; exact lo
+    have hiS : scalarDeterminant n (path.applySymplectic S).stopX ≠ 0 := by
+      rw [stopX_applyLowerShear]; exact hi
+    maslovIndexOfDet (path.applySymplectic S) loS hiS = maslovIndexOfDet path lo hi := by
+  intro S loS hiS
+  let ga := endpointGapOfDeterminant path.startX lo
+  let gb := endpointGapOfDeterminant path.stopX hi
+  have eq := maslovIndexOfDet_eq_maslovIndex (path.applySymplectic S) loS hiS
+    ga.gap gb.gap ga.gapPos gb.gapPos
+    (by rw [startX_applyLowerShear]; exact ga.bound)
+    (by rw [stopX_applyLowerShear]; exact gb.bound)
+  exact eq.trans (maslovIndex_lowerShear path C hC ga.gap gb.gap ga.gapPos gb.gapPos ga.bound gb.bound)
+
+/-- Arbitrary symplectic invariance of `maslovIndexRelOfDet`. -/
+theorem maslovIndexRelOfDet_symplectic {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps)) (P : LagrangianFrame n) (S : SymplecticBlock n)
+    (lo : scalarDeterminant n (path.applySymplectic P.referenceToVertical).startX ≠ 0)
+    (hi : scalarDeterminant n (path.applySymplectic P.referenceToVertical).stopX ≠ 0)
+    (loS : scalarDeterminant n
+      ((path.applySymplectic S).applySymplectic (P.applySymplectic S).referenceToVertical).startX ≠ 0)
+    (hiS : scalarDeterminant n
+      ((path.applySymplectic S).applySymplectic (P.applySymplectic S).referenceToVertical).stopX ≠ 0) :
+    maslovIndexRelOfDet (path.applySymplectic S) (P.applySymplectic S) loS hiS =
+      maslovIndexRelOfDet path P lo hi :=
+  maslovIndexRel_symplectic path P S
+    (endpointGapOfDeterminant _ lo) (endpointGapOfDeterminant _ hi)
+    (endpointGapOfDeterminant _ loS) (endpointGapOfDeterminant _ hiS)
+
+/-- Reference-change law for `maslovIndexRelOfDet` via endpoint Kashiwara–Wall indices. -/
+theorem maslovIndexRelOfDet_change {n : Nat} {p : LagrangianPiece n} {ps : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: ps)) (P Q : LagrangianFrame n)
+    (loP : scalarDeterminant n (path.applySymplectic P.referenceToVertical).startX ≠ 0)
+    (hiP : scalarDeterminant n (path.applySymplectic P.referenceToVertical).stopX ≠ 0)
+    (loQ : scalarDeterminant n (path.applySymplectic Q.referenceToVertical).startX ≠ 0)
+    (hiQ : scalarDeterminant n (path.applySymplectic Q.referenceToVertical).stopX ≠ 0) :
+    2 * maslovIndexRelOfDet path P loP hiP - 2 * maslovIndexRelOfDet path Q loQ hiQ =
+      kashiwaraIndex P Q path.stopFrame - kashiwaraIndex P Q path.startFrame :=
+  maslovIndexRel_change_reference path P Q
+    (endpointGapOfDeterminant _ loP) (endpointGapOfDeterminant _ hiP)
+    (endpointGapOfDeterminant _ loQ) (endpointGapOfDeterminant _ hiQ)
 
 private theorem horizontal_pair_norm {n : Nat} (F : LagrangianFrame n) (v : Data.Vector Canonical n) :
     vector (matrixVector ((LagrangianFrame.horizontal n).pairMatrix F) v) = vector (matrixVector F.y v) := by
@@ -232,6 +371,21 @@ theorem atlasMaslovTotal_eq_maslovIndex {n : Nat} (atlas : SymplecticAtlas n)
   change atlasMaslovTotalTwice atlas / 2 = _
   rw [twice]
   exact Purelib.Data.Int.Division.mul_ediv_cancel_left _ (by decide +kernel)
+
+/-- The integer count of any supplied finite clearing atlas agrees with `maslovIndexOfDet`. -/
+theorem atlasMaslovTotal_eq_maslovIndexOfDet {n : Nat} (atlas : SymplecticAtlas n)
+    (lo : scalarDeterminant n atlas.path.startX ≠ 0) (hi : scalarDeterminant n atlas.path.stopX ≠ 0) :
+    atlasMaslovTotal atlas lo hi = maslovIndexOfDet atlas.path lo hi :=
+  atlasMaslovTotal_eq_maslovIndex atlas lo hi
+
+/-- Twice `maslovIndexRelOfDet` equals the doubled Wall-corrected atlas count for any transverse reference `P`. -/
+theorem atlasMaslovTotalTwiceRel_eq_twice_maslovIndexRelOfDet {n : Nat} (atlas : SymplecticAtlas n)
+    (P : LagrangianFrame n)
+    (lo : scalarDeterminant n (atlas.path.applySymplectic P.referenceToVertical).startX ≠ 0)
+    (hi : scalarDeterminant n (atlas.path.applySymplectic P.referenceToVertical).stopX ≠ 0) :
+    atlasMaslovTotalTwiceRel atlas P = 2 * maslovIndexRelOfDet atlas.path P lo hi :=
+  atlasMaslovTotalTwiceRel_eq_twice_maslovIndexRel atlas P
+    (endpointGapOfDeterminant _ lo) (endpointGapOfDeterminant _ hi)
 
 /-- Discrete Morse–Maslov theorem directly for the open Souriau index: the Souriau Maslov index
 of the spatial Jacobi path equals the negative inertia of the finite Dirichlet Jacobi operator. -/

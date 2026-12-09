@@ -87,6 +87,18 @@ every bounded index, without repeating a test or preparing another value.
           | .inl ⟨index, actual⟩ => .inl ⟨index.succ, actual⟩
           | .inr tailRejected => .inr (casesDependent headRejected tailRejected)
 
+/-- Collect one typed result per bounded index, returning the first failure when encountered. -/
+def collect {Bad : Type} : {s : Nat} → (F : Fin s → Type) →
+    ((j : Fin s) → Sum (F j) Bad) → Sum ((j : Fin s) → F j) Bad
+  | 0, _, _ => .inl (fun i => nomatch i)
+  | s + 1, F, f =>
+    match f 0 with
+    | .inr bad => .inr bad
+    | .inl first =>
+      match collect (s := s) (fun j => F j.succ) (fun j => f j.succ) with
+      | .inr bad => .inr bad
+      | .inl tail => .inl (_root_.Fin.cases first tail)
+
 end Purelib.Data.Fin
 
 end

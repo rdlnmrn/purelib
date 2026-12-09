@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.ParentOccurrence.Source
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings.Handoffs
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings.PrimitiveJumps
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Primitive
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive

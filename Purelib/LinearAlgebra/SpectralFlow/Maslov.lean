@@ -5,6 +5,7 @@ public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Equivalence
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Additivity
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Homotopy
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Stabilization
+public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Souriau
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.ReferenceChange
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.AtlasComparison

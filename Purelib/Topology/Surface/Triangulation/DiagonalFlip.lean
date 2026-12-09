@@ -1,6 +1,9 @@
 module
 
-public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior
+public import Purelib.Topology.Polygon.Stokes
+public import Purelib.Topology.Surface.Triangulation.Euler
+public import Purelib.Topology.Surface.Triangulation.Incidence
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior
 import Purelib.Data.Fin
 import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten

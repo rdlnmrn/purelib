@@ -146,6 +146,9 @@ def eventJump (e : AlgebraicEvent inv.boundary.residual) : Int := e.jump * (-1 :
 /-- Sum the translated jumps in the order of the isolating cuts. -/
 def interiorTotal : Int := (inv.interior.events.map inv.eventJump).sum
 
+/-- Readback of `interiorTotal` as the sum of translated event jumps. -/
+theorem interiorTotal_eq_sum : inv.interiorTotal = (inv.interior.events.map inv.eventJump).sum := by rfl
+
 private theorem neg_one_pow_unit (k : Nat) : (-1 : Int) ^ k = 1 ∨ (-1 : Int) ^ k = -1 := by
   induction k with
   | zero => exact .inl rfl

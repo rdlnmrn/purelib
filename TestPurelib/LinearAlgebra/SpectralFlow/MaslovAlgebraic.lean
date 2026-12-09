@@ -1,13 +1,9 @@
 module
 
 import Purelib.Examples.LinearAlgebra.SpectralFlow
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Atlas
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Souriau
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.AtlasComparison
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.ReferenceChange
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.Additivity
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Kashiwara
-import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.SturmLiouville
 import Purelib.LinearAlgebra.SpectralFlow.Maslov.Stabilization
 import Purelib.LinearAlgebra.Symplectic.GraphPath
 
@@ -290,9 +286,7 @@ private def checkAtlas : IO Unit := do
       throw (IO.userError "atlas must cancel the spurious crossing at t=-1 and retain the crossing at t=0")
     if da : scalarDeterminant 1 path.startX ≠ 0 then
       if db : scalarDeterminant 1 path.stopX ≠ 0 then
-        let ga := endpointGapOfDeterminant path.startX da
-        let gb := endpointGapOfDeterminant path.stopX db
-        let index := maslovIndex path _ _ ga.gapPos gb.gapPos ga.bound gb.bound
+        let index := maslovIndexOfDet path da db
         unless index == 1 && atlasMaslovTotal atlas da db == index do
           throw (IO.userError "chart-switching count disagrees with the original Souriau path")
       else throw (IO.userError "chart-switching path is singular at the stop")
@@ -323,14 +317,9 @@ private def checkExtendedContracts : IO Unit := do
       if d2 : scalarDeterminant 1 pv.stopX ≠ 0 then
         if d3 : scalarDeterminant 1 ps.startX ≠ 0 then
           if d4 : scalarDeterminant 1 ps.stopX ≠ 0 then
-            let pa := endpointGapOfDeterminant pv.startX d1
-            let pb := endpointGapOfDeterminant pv.stopX d2
-            let sa := endpointGapOfDeterminant ps.startX d3
-            let sb := endpointGapOfDeterminant ps.stopX d4
-            let r1 := maslovIndexRel path V pa.gap pb.gap pa.gapPos pb.gapPos pa.bound pb.bound
-            let r2 := maslovIndexRel (path.applySymplectic J) (V.applySymplectic J)
-              sa.gap sb.gap sa.gapPos sb.gapPos sa.bound sb.bound
-            have _ := maslovIndexRel_symplectic path V J pa pb sa sb
+            let r1 := maslovIndexRelOfDet path V d1 d2
+            let r2 := maslovIndexRelOfDet (path.applySymplectic J) (V.applySymplectic J) d3 d4
+            have _ := maslovIndexRelOfDet_symplectic path V J d1 d2 d3 d4
             unless r1 == 1 && r2 == r1 do
               throw (IO.userError "open relative Maslov index failed symplectic invariance under J")
           else throw (IO.userError "singular transformed stop")
@@ -342,18 +331,12 @@ private def checkExtendedContracts : IO Unit := do
     if dx1 : scalarDeterminant 1 path.startX ≠ 0 then
       if dx2 : scalarDeterminant 1 path.stopX ≠ 0 then
         if dh : scalarDeterminant 1 H.x ≠ 0 then
-          let ga := endpointGapOfDeterminant path.startX dx1
-          let gb := endpointGapOfDeterminant path.stopX dx2
-          let gf := endpointGapOfDeterminant H.x dh
           let stab := path.stabilize H
           if ds1 : scalarDeterminant 2 stab.startX ≠ 0 then
             if ds2 : scalarDeterminant 2 stab.stopX ≠ 0 then
-              let sa := endpointGapOfDeterminant stab.startX ds1
-              let sb := endpointGapOfDeterminant stab.stopX ds2
-              have _ := maslovIndex_stabilize path H ga.gap gb.gap gf.gap
-                ga.gapPos gb.gapPos gf.gapPos ga.bound gb.bound gf.bound
-              let iOrig := maslovIndex path ga.gap gb.gap ga.gapPos gb.gapPos ga.bound gb.bound
-              let iStab := maslovIndex stab sa.gap sb.gap sa.gapPos sb.gapPos sa.bound sb.bound
+              have _ := maslovIndexOfDet_stabilize path H dx1 dx2 dh ds1 ds2
+              let iOrig := maslovIndexOfDet path dx1 dx2
+              let iStab := maslovIndexOfDet stab ds1 ds2
               unless iStab == iOrig && iOrig == 1 do
                 throw (IO.userError "open Maslov stabilization changed the index")
             else throw (IO.userError "singular stabilized stop")
@@ -370,10 +353,8 @@ private def checkExtendedContracts : IO Unit := do
     let atlas := sturmLiouvilleAtlas b c hc
     if lo : scalarDeterminant 1 atlas.path.startX ≠ 0 then
       have hi : scalarDeterminant 1 atlas.path.stopX ≠ 0 := sturmLiouvilleAtlas_stopX_ne_zero b c hc reg
-      let ga := endpointGapOfDeterminant atlas.path.startX lo
-      let gb := endpointGapOfDeterminant atlas.path.stopX hi
       have _ := discrete_morse_souriau_eq_negative_inertia b c hc reg
-      let idx := maslovIndex atlas.path ga.gap gb.gap ga.gapPos gb.gapPos ga.bound gb.bound
+      let idx := maslovIndexOfDet atlas.path lo hi
       let neg := (Diagonalization.build (jacobiMatrix b c) (jacobiMatrix_hermitian b c)).signCounts.negative
       unless idx == 1 && neg == 1 do
         throw (IO.userError "direct Souriau discrete Morse–Maslov mismatch on 2x2 Jacobi fixture")

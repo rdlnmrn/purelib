@@ -3,7 +3,13 @@ module
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled
 public import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Geometry.Rational.Box.Polynomial.Rational.Pullback
-public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
+public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source
+public import Purelib.Geometry.Rational.Box.Gaussian.Corners
+public import Purelib.Geometry.Plane.RationalForm.Curve
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
+public import Purelib.Geometry.Plane.Point.RationalMap.OneForm
+public import Purelib.Integration.Program.Gaussian.Rational.Affine
+import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
 import Purelib.RationalFunctions.Multivariate.Identity
 
 open Purelib.Data.Rat.Geometric.QuarterRadius

@@ -167,10 +167,10 @@ theorem conditionalExpectation_scale {α : Type}
     partition.events
 
 /-- On a retained occurrence, a selected event in a disjoint list determines the entire indicator-weighted
-conditional-mean sum. -/
-private theorem conditionalMeanIndicatorSum_of_selected
+cell reading. -/
+private theorem indicatorSum_of_selected
     {α : Type} (distribution : Distribution α)
-    (value : α → Fraction.Rational) (atom : Weighted α)
+    (value : (α → Bool) → Fraction.Rational) (atom : Weighted α)
     (atomMember : atom ∈ distribution.atoms) :
     ∀ (events : List (α → Bool)),
       MutuallyDisjointOn distribution.atoms events →
@@ -178,8 +178,8 @@ private theorem conditionalMeanIndicatorSum_of_selected
         target atom.item = true →
         (events.map fun event =>
           Distribution.indicator event atom.item *
-            distribution.conditionalMean event value).sum =
-          distribution.conditionalMean target value
+            value event).sum =
+          value target
   | [], disjoint, target, member, selected => by cases member
   | event :: remaining, disjoint, target, member, selected => by
       rcases Membership.mem_cons.mp member with same | tailMember
@@ -196,7 +196,7 @@ private theorem conditionalMeanIndicatorSum_of_selected
         rw [headIndicator, one_mul]
         have tailSum :=
           indicatorWeightedSum_eq_zero_of_unionEvents_false atom.item
-            (fun candidate => distribution.conditionalMean candidate value)
+            value
             remaining tailUnionFalse
         rw [tailSum, add_zero]
       · have tailUnionTrue : unionEvents remaining atom.item = true := by
@@ -212,8 +212,20 @@ private theorem conditionalMeanIndicatorSum_of_selected
               ⟨headSelected, tailUnionTrue⟩).elim
         simp only [-eq_self, -iff_self, List.map_cons, List.sum_cons, Distribution.indicator,
           headFalse, zero_mul, zero_add]
-        exact conditionalMeanIndicatorSum_of_selected distribution value atom
+        exact indicatorSum_of_selected distribution value atom
           atomMember remaining disjoint.2 target tailMember selected
+
+/-- Evaluate a rational table on the partition by summing each displayed cell's indicator times its value. -/
+@[expose] def readCells {α : Type} {distribution : Distribution α} (partition : PositiveEventPartition distribution)
+    (values : (α → Bool) → Fraction.Rational) (item : α) : Fraction.Rational :=
+  (partition.events.map fun event => Distribution.indicator event item * values event).sum
+
+/-- A retained atom in a displayed cell reads exactly that cell's assigned value. -/
+theorem readCells_selected {α : Type} {D : Distribution α} (P : PositiveEventPartition D)
+    (values : (α → Bool) → Fraction.Rational) {atom : Weighted α} (member : atom ∈ D.atoms)
+    {event : α → Bool} (cell : event ∈ P.events) (selected : event atom.item = true) :
+    P.readCells values atom.item = values event :=
+  indicatorSum_of_selected D values atom member P.events P.disjoint event cell selected
 
 /-- At a retained occurrence selected by a partition cell, conditional expectation equals that exact cell's conditional
 mean. -/
@@ -227,7 +239,7 @@ theorem conditionalExpectation_eq_conditionalMean_on_cell {α : Type}
     partition.conditionalExpectation value atom.item =
       distribution.conditionalMean event value := by
   unfold conditionalExpectation
-  exact conditionalMeanIndicatorSum_of_selected distribution value atom
+  exact indicatorSum_of_selected distribution (fun e => distribution.conditionalMean e value) atom
     atomMember partition.events partition.disjoint event eventMember selected
 
 /-- Expectation of the finite conditional-mean indicator sum equals the corresponding probability-weighted mean sum. -/

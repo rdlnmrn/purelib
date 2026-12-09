@@ -16,7 +16,7 @@ public import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Dense.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Galois.Constructible
-import Purelib.Algebra.Galois.CyclotomicRadical
+import Purelib.Algebra.Galois.Monogenic
 import Purelib.Algebra.Galois.FactorizerLift
 import Purelib.Algebra.Galois.NormalBasis
 import Purelib.Algebra.Galois.RadicalClosure

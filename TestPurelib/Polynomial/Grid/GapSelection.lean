@@ -1,5 +1,5 @@
 module
-import Purelib.Polynomial.Geometry.Grid.Extension
+import Purelib.Polynomial.Geometry.Grid.Extension.NonrootConnector
 import Purelib.Polynomial.Elimination.Axis.Gap
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 

@@ -1,8 +1,11 @@
 module
 
+public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
+public import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Polynomial.Ascending.Rational.Iteration
 public import Purelib.Polynomial.Dense.Rational.Ascending.Gaussian
-public import Purelib.Polynomial.Approximation.CoherentEvaluation.Composition
+import Purelib.Polynomial.Approximation.CoherentEvaluation.Composition
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 
 /-!

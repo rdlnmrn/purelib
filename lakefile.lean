@@ -9,7 +9,7 @@ import Std.Sync.Semaphore
 open System Lake DSL
 
 package purelib where
-  version := v!"4.0.0"
+  version := v!"4.1.0"
   builtinLint? := true
   -- These weak options apply to project modules, including Core-only sources.
   -- See docs/linting.md for the selected policies and intentional exclusions.
@@ -58,7 +58,7 @@ lean_lib Purelib where
   #[`Purelib.Approximation.+, `Purelib.Riemann.+, `Purelib.Curves.+, `Purelib.Geometry.+,
     `Purelib.RationalFunctions.+, `Purelib.Library, `Purelib.Measure, `Purelib.Riemann,
     `Purelib.Geometry.Rotations, `Purelib.Geometry, `Purelib.Curves, `Purelib.Algebra.+, `Purelib.CCL.+,
-    `Purelib.Data.+, `Purelib.Dynamics.+, `Purelib.Elab.+, `Purelib.Integration.+, `Purelib.LinearAlgebra.+,
+    `Purelib.Data.+, `Purelib.Dynamics.+, `Purelib.GameTheory.+, `Purelib.Elab.+, `Purelib.Integration.+, `Purelib.LinearAlgebra.+,
     `Purelib.Measure.+, `Purelib.NumberTheory.+, `Purelib.Polynomial.+, `Purelib.RootIsolation.+,
     `Purelib.Tactic.+, `Purelib.Topology.+, `Purelib.Calculus.+, `Purelib.Computation.+, `Purelib.Control.+,
     `Purelib.System.IO, `Purelib.System.FilePath, `Purelib.Logic.+, `Purelib.Physics.+]

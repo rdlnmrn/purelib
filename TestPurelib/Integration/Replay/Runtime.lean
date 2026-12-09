@@ -14,6 +14,7 @@ import Purelib.Integration.Exponential.Program
 import TestPurelib.Integration.Exponential.Program.Source
 import TestPurelib.Integration.Exponential.Program.Source.Numerical
 import TestPurelib.Integration.Exponential.Real
+import TestPurelib.Integration.Exponential.RealPaired
 import TestPurelib.Integration.Cell.Numerical.Refinement
 import TestPurelib.Approximation.Gaussian.Process.Coordinate
 import TestPurelib.Integration.Cell.Source
@@ -310,8 +311,8 @@ public def main : IO Unit := do
   Program.Source.run
   Program.Source.Numerical.run
   Real.run
-  Real.runPaired
-  Real.runPairedHistory
+  RealPaired.runPaired
+  RealPaired.runPairedHistory
   TestPurelib.Approximation.Gaussian.Process.Coordinate.run
   TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous.run
   Cell.Source.runFiniteCache
@@ -345,8 +346,8 @@ public def main (arguments : List String) : IO Unit :=
       Program.Source.run
       Program.Source.Numerical.run
   | ["exponential-real"] => Real.run
-  | ["exponential-paired"] => Real.runPaired
-  | ["exponential-paired-history"] => Real.runPairedHistory
+  | ["exponential-paired"] => RealPaired.runPaired
+  | ["exponential-paired-history"] => RealPaired.runPairedHistory
   | ["polynomial-sources"] => TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous.run
   | ["coordinate-owner"] => TestPurelib.Approximation.Gaussian.Process.Coordinate.run
   | ["source-ranges"] => IntegrationReplayRegression.sourceRanges

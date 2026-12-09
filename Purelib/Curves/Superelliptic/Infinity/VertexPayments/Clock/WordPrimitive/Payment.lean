@@ -1,9 +1,9 @@
 module
 
-public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.WordPrimitive.Chart -- shake: keep
+import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.WordPrimitive.Chart
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.BaseObservation
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Primitive
-public import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.EndpointWord -- shake: keep
+import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.EndpointWord
 public import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.Observation
 public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 
@@ -92,7 +92,24 @@ word. The saved affine span and original inverse chord pay their
 respective terms at the same stage. The remaining arguments pay the
 signed q movement, terminal coefficient, and count-adjusted observation.
 -/
-public theorem signedPrimitiveIncrement_lt : type_of% signedWordProof := signedWordProof
+public theorem signedPrimitiveIncrement_lt
+    (sourceMovement : ∀ index : Fin (dyadicEdges payment.stage left right).length,
+      let edge := (dyadicEdges payment.stage left right).get index
+      let width := edge.right.parameter - edge.left.parameter
+      normSq (qReading (endpoints.leftIndex index) - qReading (endpoints.rightIndex index)) ≤
+        sourceScale * width ^ 2 + sourceResidual)
+    (coefficient : ∀ index : Fin (dyadicEdges payment.stage left right).length,
+      let last := endpoints.rightIndex index
+      normSq (qPolynomial.eval (qReading last) - xPolynomial.eval (xReading last) * tangentReading last) ≤
+        coefficientBound)
+    (residual : signedStepResidual reciprocal ordinary 0 coefficientBound (inverseChordFactor payments)
+        sourceResidual (8 * baseError) ≤
+      incrementObservationAllowance payment.stage target) :
+    let value (index : Fin endpoints.val.length) :=
+      ordinary.value.eval (xReading index) - reciprocal.value.eval (qReading index)
+    normSq (value endpoints.last - value endpoints.first) <
+      (4 * coefficientBound * sourceScale) * (right.parameter - left.parameter) ^ 2 + target := by
+  exact signedWordProof sourceMovement coefficient residual
 
 end
 

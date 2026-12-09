@@ -414,7 +414,6 @@
    ["Purelib/RationalFunctions/Curve/Turning/HalfPlane/Sources.lean" "Laws"] 9
    ["Purelib/RationalFunctions/Curve/Turning/HalfPlane/Sources/Cover/Chords.lean" "Chords"] 9
    ["Purelib/Riemann/Branches/NewtonPairedCutRequests.lean" "PairedCutRequest"] 9
-   ["Purelib/Riemann/Branches/PreparedSheetContinuationCore.lean" "ExactAmbientAdvanceCache"] 9
    ["Purelib/Riemann/Integration/PreparedRefinementProgramCore.lean" "Schedule"] 9
    ["Purelib/Riemann/Normalization/ContinuedInverseRoot/Primitive/Request.lean" "PrimitiveRootLaws"] 9
    ["Purelib/Riemann/Normalization/OwnerSeededInverseRoot.lean" "SeededNeighborhood"] 9
@@ -448,7 +447,6 @@
    ["Purelib/Topology/Knot/Spatial/RationalGeometry.lean" "SegmentTrianglePlaneSep"] 9
    ["Purelib/Topology/Surface/Boundary/BoundaryCaps/Attachment.lean" "Attachment"] 9
    ["Purelib/Topology/Surface/BoundaryCaps/AttachmentFamily.lean" "FamilyPreparation"] 9
-   ["TestPurelib/Approximation/Gaussian/Logarithm/LinePath.lean" "PreviousCache"] 9
    ["scripts/checkpoint/Integration.lean" "ReceiptData"] 9})
 
 (def grandfathered-structure-headers

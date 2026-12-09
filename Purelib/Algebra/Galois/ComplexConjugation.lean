@@ -2,7 +2,7 @@ module
 
 import Purelib.Algebra.Galois.Correspondence
 public import Purelib.Algebra.Galois.Criterion
-public import Purelib.Algebra.Galois.CyclotomicRadical
+import Purelib.Algebra.Galois.CyclotomicRadical
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Algebra.Galois.SplittingField
 public import Purelib.Algebra.Radical.BallValue

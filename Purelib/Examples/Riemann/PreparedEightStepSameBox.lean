@@ -5,6 +5,7 @@ import Purelib.Data.Nat.Order
 public import Purelib.Riemann.Periods.PeriodCurves
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+public import Purelib.Riemann.Branches.PreparedSheetContinuation.SameBox
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic

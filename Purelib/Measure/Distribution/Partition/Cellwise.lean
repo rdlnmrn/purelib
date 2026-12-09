@@ -11,6 +11,8 @@ public import Purelib.Measure.Event.RationalOrder
 import Purelib.Measure.Weighted.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Measure.Weighted.PositiveOccurrence
+import Purelib.Measure.Event.Selection
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section
@@ -50,6 +52,26 @@ structure CellwiseObservable {α : Type}
 
 constructive_injectivity CellwiseObservable
 
+/-- The indicator of any displayed cell is known on the whole partition.
+
+A positive occurrence of the target event determines whether another cell is the same event. -/
+def indicatorOfMember {α : Type} {D : Distribution α} (P : PositiveEventPartition D) (target : α → Bool)
+    (member : target ∈ P.events) : CellwiseObservable P (Distribution.indicator target) := by
+  let w := positiveOccurrence target D.atoms (P.positive target member)
+  refine ⟨fun e => Distribution.indicator e w.val.item, ?_⟩
+  intro e cell a mem selected
+  unfold Distribution.indicator
+  cases h : target a.item with
+  | true =>
+    have eq := eq_of_mutuallyDisjointOn_of_both_true P.disjoint cell member mem selected h
+    rw [(congrFun eq w.val.item).trans w.property.2.1]
+  | false =>
+    cases other : e w.val.item with
+    | false => rfl
+    | true =>
+      have eq := eq_of_mutuallyDisjointOn_of_both_true P.disjoint member cell w.property.1 w.property.2.1 other
+      exact Bool.noConfusion (h.symm.trans ((congrFun eq a.item).trans selected))
+
 namespace CellwiseObservable
 
 /-! Postcomposition preserves the explicit value attached to every cell. -/
@@ -78,6 +100,12 @@ def sub {α : Type} {distribution : Distribution α}
   agrees event eventMember atom atomMember selected := by
     rw [leftCellwise.agrees event eventMember atom atomMember selected,
       rightCellwise.agrees event eventMember atom atomMember selected]
+
+/-- Multiply the two retained cell values to represent the pointwise product of two adapted observables. -/
+@[expose] def mul {α : Type} {D : Distribution α} {P : PositiveEventPartition D} {f g : α → Fraction.Rational}
+    (H : CellwiseObservable P f) (K : CellwiseObservable P g) : CellwiseObservable P (fun x => f x * g x) where
+  cellValue e := H.cellValue e * K.cellValue e
+  agrees e m a mem inside := by rw [H.agrees e m a mem inside, K.agrees e m a mem inside]
 
 end CellwiseObservable
 

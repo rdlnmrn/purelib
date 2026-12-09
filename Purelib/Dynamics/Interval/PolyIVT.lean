@@ -1,12 +1,13 @@
 module
 
+public import Purelib.Approximation.Gaussian.Provenance.Algebraic
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
-public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
+public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact

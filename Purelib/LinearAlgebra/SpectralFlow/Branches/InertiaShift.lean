@@ -143,60 +143,71 @@ theorem exists_left_same_negInertiaAt {n : Nat} (H : SquareMatrix Canonical n) (
   refine ⟨t, lt, Nat.le_antisymm (negInertiaAt_mono H h lt.le) ?_⟩
   exact ((retained.trans lower).trans anti).trans_eq (congrArg SignCounts.negative basis.symm)
 
-private theorem isHermitian_neg {n : Nat} {A : SquareMatrix Canonical n} (h : IsHermitian A) :
-    IsHermitian (SquareMatrix.Arithmetic.neg A) := by
-  intro r c
-  rw [SquareMatrix.Arithmetic.neg_apply, SquareMatrix.Arithmetic.neg_apply, h r c]
-  apply Gaussian.Basic.ext <;> rfl
-
-private theorem pos_eq_neg_of_neg {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
-    (hN : IsHermitian (SquareMatrix.Arithmetic.neg A)) :
-    (Diagonalization.build A hA).signCounts.positive =
-      (Diagonalization.build (SquareMatrix.Arithmetic.neg A) hN).signCounts.negative := by
-  let negA := SquareMatrix.Arithmetic.scale (⟨-1, 0⟩ : Canonical) A
-  have hScale : negA = SquareMatrix.Arithmetic.neg A := by
+/-- Sign counts of `(-H) - t I` swap positive and negative inertia relative to `H - (-t) I`
+while preserving zero inertia. -/
+theorem signCounts_shiftHermitian_neg {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H)
+    (t : Rational) :
+    (Diagonalization.build (shiftHermitian (SquareMatrix.Arithmetic.neg H) t)
+      (isHermitian_shiftHermitian (isHermitian_neg h) t)).signCounts =
+      ⟨(Diagonalization.build (shiftHermitian H (-t)) (isHermitian_shiftHermitian h (-t))).signCounts.negative,
+       (Diagonalization.build (shiftHermitian H (-t)) (isHermitian_shiftHermitian h (-t))).signCounts.positive,
+       (Diagonalization.build (shiftHermitian H (-t)) (isHermitian_shiftHermitian h (-t))).signCounts.zero⟩ := by
+  have shiftNeg : shiftHermitian (SquareMatrix.Arithmetic.neg H) t =
+      SquareMatrix.Arithmetic.scale (⟨-1, 0⟩ : Canonical) (shiftHermitian H (-t)) := by
     apply SquareMatrix.matrix_ext
     intro r c
-    rw [SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.neg_apply,
-      show (⟨-1, 0⟩ : Canonical) = -1 by decide +kernel]
-    ring1
-  have hNegA : IsHermitian negA := isHermitian_scale_real hA (-1)
-  have scaled := congrArg SignCounts.negative
-    (Diagonalization.signCounts_scale_neg hA (by decide : (-1 : Rational) < 0)
-      (Diagonalization.build A hA) (Diagonalization.build negA hNegA))
-  exact scaled.symm.trans (congrArg SignCounts.negative (Crossings.signCounts_eq_of_matrix_eq hScale hNegA hN))
+    unfold shiftHermitian
+    rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply, SquareMatrix.Arithmetic.neg_apply,
+      SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
+      scaleIdentity_apply, scaleIdentity_apply]
+    by_cases eq : r = c
+    · rw [ite_eq_left eq, ite_eq_left eq]
+      apply Gaussian.Basic.ext
+      · change -(H r c).re + -t = (-1 : Rational) * ((H r c).re + -(-t)) - 0 * ((H r c).im + -0); ring1
+      · change -(H r c).im + -(0 : Rational) = (-1 : Rational) * ((H r c).im + -0) + 0 * ((H r c).re + -(-t)); ring1
+    · rw [ite_eq_right eq, ite_eq_right eq]
+      apply Gaussian.Basic.ext
+      · change -(H r c).re + -(0 : Rational) = (-1 : Rational) * ((H r c).re + -0) - 0 * ((H r c).im + -0); ring1
+      · change -(H r c).im + -(0 : Rational) = (-1 : Rational) * ((H r c).im + -0) + 0 * ((H r c).re + -0); ring1
+  have h1 := Crossings.signCounts_eq_of_matrix_eq shiftNeg
+    (isHermitian_shiftHermitian (isHermitian_neg h) t)
+    (isHermitian_scale_real (isHermitian_shiftHermitian h (-t)) (-1))
+  have h2 := Diagonalization.signCounts_scale_neg (isHermitian_shiftHermitian h (-t))
+    (by decide : (-1 : Rational) < 0)
+    (Diagonalization.build (shiftHermitian H (-t)) (isHermitian_shiftHermitian h (-t)))
+    (Diagonalization.build _ (isHermitian_scale_real (isHermitian_shiftHermitian h (-t)) (-1)))
+  exact h1.trans h2
+
+/-- Negative inertia of `-H` at `t` equals positive inertia of `H` at `-t`. -/
+theorem negInertiaAt_neg {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H) (t : Rational) :
+    negInertiaAt (SquareMatrix.Arithmetic.neg H) (isHermitian_neg h) t = posInertiaAt H h (-t) :=
+  congrArg SignCounts.negative (signCounts_shiftHermitian_neg H h t)
+
+/-- Positive inertia of `-H` at `t` equals negative inertia of `H` at `-t`. -/
+theorem posInertiaAt_neg {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H) (t : Rational) :
+    posInertiaAt (SquareMatrix.Arithmetic.neg H) (isHermitian_neg h) t = negInertiaAt H h (-t) :=
+  congrArg SignCounts.positive (signCounts_shiftHermitian_neg H h t)
+
+/-- Zero inertia of `-H` at `t` equals zero inertia of `H` at `-t`. -/
+theorem zeroInertiaAt_neg {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H) (t : Rational) :
+    zeroInertiaAt (SquareMatrix.Arithmetic.neg H) (isHermitian_neg h) t = zeroInertiaAt H h (-t) := by
+  unfold zeroInertiaAt
+  rw [signCounts_shiftHermitian_neg H h t]
 
 /-- Positive inertia of `H - x I` equals negative inertia of `(-H) - (-x) I`. -/
 theorem posInertiaAt_eq_negInertiaAt_neg {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H)
     (hNeg : IsHermitian (SquareMatrix.Arithmetic.neg H)) (x : Rational) :
     posInertiaAt H h x = negInertiaAt (SquareMatrix.Arithmetic.neg H) hNeg (-x) := by
-  have shiftNeg : shiftHermitian (SquareMatrix.Arithmetic.neg H) (-x) =
-      SquareMatrix.Arithmetic.neg (shiftHermitian H x) := by
-    apply SquareMatrix.matrix_ext
-    intro r c
-    unfold shiftHermitian
-    rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply, SquareMatrix.Arithmetic.neg_apply,
-      SquareMatrix.Arithmetic.neg_apply, SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
-      scaleIdentity_apply, scaleIdentity_apply]
-    by_cases eq : r = c
-    · rw [ite_eq_left eq, ite_eq_left eq]
-      apply Gaussian.Basic.ext
-      · change -(H r c).re + -(-x) = -((H r c).re + -x); ring1
-      · change -(H r c).im + -(0 : Rational) = -((H r c).im + -0); ring1
-    · rw [ite_eq_right eq, ite_eq_right eq]
-      apply Gaussian.Basic.ext
-      · change -(H r c).re + -(0 : Rational) = -((H r c).re + -0); ring1
-      · change -(H r c).im + -(0 : Rational) = -((H r c).im + -0); ring1
-  exact (pos_eq_neg_of_neg (shiftHermitian H x) (isHermitian_shiftHermitian h x)
-    (isHermitian_neg (isHermitian_shiftHermitian h x))).trans
-    (congrArg SignCounts.negative (Crossings.signCounts_eq_of_matrix_eq shiftNeg.symm _ _))
+  have hEq := negInertiaAt_neg H h (-x)
+  rw [neg_neg] at hEq
+  exact hEq.symm
 
 /-- Positive inertia is antitonic in the rational spectral threshold. -/
 theorem posInertiaAt_anti {n : Nat} (H : SquareMatrix Canonical n) (h : IsHermitian H)
     {a b : Rational} (ab : a ≤ b) : posInertiaAt H h b ≤ posInertiaAt H h a := by
-  have hNeg := isHermitian_neg h
-  rw [posInertiaAt_eq_negInertiaAt_neg H h hNeg b, posInertiaAt_eq_negInertiaAt_neg H h hNeg a]
-  exact negInertiaAt_mono (SquareMatrix.Arithmetic.neg H) hNeg (neg_le_neg_direct ab)
+  rw [posInertiaAt_eq_negInertiaAt_neg H h (isHermitian_neg h) b,
+    posInertiaAt_eq_negInertiaAt_neg H h (isHermitian_neg h) a]
+  exact negInertiaAt_mono (SquareMatrix.Arithmetic.neg H) (isHermitian_neg h) (neg_le_neg_direct ab)
 
 /-- Some rational parameter strictly above a given threshold has the same positive inertia,
 including when the shifted matrix has a kernel at the threshold. -/

@@ -51,6 +51,7 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+public import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
 import Purelib.Riemann.Topology.SquareRootContinuationChain

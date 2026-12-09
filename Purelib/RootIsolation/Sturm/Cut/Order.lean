@@ -226,6 +226,96 @@ theorem sameCut_eq_in_extension {a b : SingletonCut} (same : SameCut a b) {dim :
     (ord.le_of_lt ((a.compareRat_gt_iff _ rx).mp ((same _).trans b.inside_self.1)))
     (ord.le_of_lt ((a.compareRat_lt_iff _ rx).mp ((same _).trans b.inside_self.2)))
 
+/-- Non-strict order on singleton cuts: either separated strictly or coinciding at every rational probe. -/
+@[expose] def CutLe (a b : SingletonCut) : Prop := CutLt a b ∨ SameCut a b
+
+/-- Every cut is less than or equal to itself. -/
+theorem cutLe_refl (c : SingletonCut) : CutLe c c := .inr (sameCut_refl c)
+
+/-- Non-strict cut order is transitive. -/
+theorem cutLe_trans {a b c : SingletonCut} (ab : CutLe a b) (bc : CutLe b c) : CutLe a c := by
+  rcases ab with lt | eq
+  · rcases bc with lt' | eq'
+    · exact .inl (cutLt_trans lt lt')
+    · exact .inl (eq'.cutLt_congr_right lt)
+  · rcases bc with lt' | eq'
+    · exact .inl ((sameCut_symm eq).cutLt_congr_left lt')
+    · exact .inr (sameCut_trans eq eq')
+
+/-- Antisymmetry of `CutLe` up to extensional cut equality. -/
+theorem cutLe_antisymm {a b : SingletonCut} (ab : CutLe a b) (ba : CutLe b a) : SameCut a b := by
+  rcases ab with lt | eq
+  · rcases ba with lt' | eq'
+    · exact (cutLt_asymm lt lt').elim
+    · exact sameCut_symm eq'
+  · exact eq
+
+/-- `CutLe a b` holds if and only if `compare a b ≠ .gt`. -/
+theorem compare_ne_gt_iff (a b : SingletonCut) : compare a b ≠ .gt ↔ CutLe a b := by
+  have spec := compare_spec a b
+  cases h : compare a b <;> rw [h] at spec
+  · exact ⟨fun _ => .inl spec, fun _ => by decide⟩
+  · exact ⟨fun _ => .inr spec, fun _ => by decide⟩
+  · refine ⟨fun ne => (ne rfl).elim, fun le => ?_⟩
+    rcases le with lt | eq
+    · exact (cutLt_asymm lt spec).elim
+    · exact ((sameCut_symm eq).not_lt spec).elim
+
+instance (a b : SingletonCut) : Decidable (CutLe a b) :=
+  decidable_of_iff (compare a b ≠ .gt) (compare_ne_gt_iff a b)
+
+/-- Totality of `CutLe`. -/
+theorem cutLe_total (a b : SingletonCut) : CutLe a b ∨ CutLe b a := by
+  have spec := compare_spec a b
+  cases h : compare a b <;> rw [h] at spec
+  · exact .inl (.inl spec)
+  · exact .inl (.inr spec)
+  · exact .inr (.inl spec)
+
+/-- If `CutLe a b` and `b < t`, then `a < t`. -/
+theorem CutLe.compareRat_lt {a b : SingletonCut} (le : CutLe a b) {t : Rational}
+    (hb : b.compareRat t = .lt) : a.compareRat t = .lt := by
+  rcases le with ⟨s, as', bs⟩ | eq
+  · obtain ⟨r⟩ := b.inhabited
+    have st := r.order.lt_trans ((b.compareRat_gt_iff s r).mp bs) ((b.compareRat_lt_iff t r).mp hb)
+    have sle := ((ArchimedeanOrderedField.rationalArchimedeanOrderedField_lt_iff s t).mp
+      ((r.embedding.lt_iff s t).mp st)).le
+    exact SingletonCut.lt_of_le as' sle
+  · exact (eq t).trans hb
+
+/-- If `CutLt a b` and `a` is not strictly below `t`, then `t < b`. -/
+theorem CutLt.compareRat_gt_of_not_lt {a b : SingletonCut} (ab : CutLt a b) {t : Rational}
+    (hNotLt : a.compareRat t ≠ .lt) : b.compareRat t = .gt := by
+  obtain ⟨s, as', bs⟩ := ab
+  obtain ⟨r⟩ := a.inhabited
+  have hSr := (a.compareRat_lt_iff s r).mp as'
+  have hTr : r.order.Le (r.embedding.ringMap.toFun t) r.point := by
+    cases hc : a.compareRat t with
+    | lt => exact (hNotLt hc).elim
+    | eq => rw [(a.compareRat_eq_iff t r).mp hc]; exact r.order.le_refl _
+    | gt => exact r.order.le_of_lt ((a.compareRat_gt_iff t r).mp hc)
+  have hTs := ((ArchimedeanOrderedField.rationalArchimedeanOrderedField_lt_iff t s).mp
+    ((r.embedding.lt_iff t s).mp (r.order.lt_of_le_of_lt hTr hSr))).le
+  exact SingletonCut.gt_of_le hTs bs
+
+/-- If `CutLe a b` and `t < a`, then `t < b`. -/
+theorem CutLe.compareRat_gt {a b : SingletonCut} (le : CutLe a b) {t : Rational}
+    (ha : a.compareRat t = .gt) : b.compareRat t = .gt := by
+  rcases le with lt | eq
+  · exact lt.compareRat_gt_of_not_lt (by rw [ha]; decide)
+  · exact (eq t).symm.trans ha
+
+/-- Rational-threshold characterization of `CutLe`: if every rational strictly above `b` is strictly above `a`,
+then `CutLe a b`. -/
+theorem cutLe_of_compareRat_lt_imp {a b : SingletonCut}
+    (h : ∀ t : Rational, b.compareRat t = .lt → a.compareRat t = .lt) : CutLe a b := by
+  have spec := compare_spec a b
+  cases hc : compare a b <;> rw [hc] at spec
+  · exact .inl spec
+  · exact .inr spec
+  · obtain ⟨t, bt, at'⟩ := spec
+    cases (h t bt).symm.trans at'
+
 end Purelib.RootIsolation.Sturm.Cut
 
 end

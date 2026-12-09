@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Algebra.Galois.ExplicitAlgebra
-public import Purelib.Algebra.Galois.CyclotomicRadical
+public import Purelib.Algebra.Galois.Monogenic
 public import Purelib.Algebra.Galois.KummerDescent
 public import Purelib.Algebra.Radical.AbelRuffini
 public import Purelib.Algebra.Radical.BallValue

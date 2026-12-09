@@ -3,10 +3,11 @@ module
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Sewn
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Sewn
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Variation
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Period
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Geometry
+public import Purelib.Geometry.Surfaces.Implicit.Graph.Polynomial
 -- The stored exterior normalization and the original six-slot label set are read directly.
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period
-import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
 -- The actual six-slot table reduces the original directed straight indices.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Sewn
 -- Select the actual cap and arc corners from the same retained occurrence bank.

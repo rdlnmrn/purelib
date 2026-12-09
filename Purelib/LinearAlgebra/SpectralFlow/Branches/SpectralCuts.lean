@@ -113,6 +113,12 @@ variable (H : SquareMatrix Canonical n) (h : IsHermitian H)
 /-- The actual singleton cuts of the signed characteristic polynomial in increasing spectral order. -/
 def cuts : List SingletonCut := (spectralCuts H h).detInventory.cuts
 
+/-- Every cut listed in `spectralCuts.cuts H h` has defining polynomial `detPoly (spectralPencil H)`. -/
+theorem cuts_poly {c : SingletonCut} (m : c ∈ cuts H h) : c.poly = detPoly (spectralPencil H) := by
+  unfold cuts Scalar.AlgebraicInventory.cuts at m
+  rcases mem_map.mp m with ⟨_, _, hEq⟩
+  rw [← hEq]; rfl
+
 /-- Successive distinct characteristic roots are strictly ordered by rational separators. -/
 theorem ordered : (cuts H h).Pairwise CutLt :=
   (spectralCuts H h).detInventory.separated.imp fun {a b} le =>
@@ -321,6 +327,27 @@ theorem below_eq (x : Rational) : below H h x = negInertiaAt H h x := by
 theorem negative_eq : below H h 0 = (Diagonalization.build H h).signCounts.negative :=
   (below_eq H h 0).trans (negInertiaAt_zero_eq H h)
 
+private theorem count_eq_cuts_sum (ord : Ordering) (x : Rational) :
+    ((spectralCuts H h).events.map fun e => if e.detEvent.toCut.compareRat x = ord then e.detOrder else 0).sum =
+      ((cuts H h).map fun c => if c.compareRat x = ord then c.multiplicity else 0).sum := by
+  let inv := spectralCuts H h
+  unfold cuts
+  rw [Scalar.AlgebraicInventory.cuts, map_map, ← inv.events_det, map_map]
+  apply congrArg List.sum
+  apply map_congr_left
+  intro e _
+  obtain ⟨r⟩ := e.detEvent.inhabited
+  have hOrd : e.detOrder = e.detEvent.toCut.multiplicity :=
+    (e.detEvent.factor r).2.2.unique r.order.charZero (e.detEvent.toCut.multiplicity_spec r).2.2
+  change (if e.detEvent.toCut.compareRat x = ord then e.detOrder else 0) =
+    if e.detEvent.toCut.compareRat x = ord then e.detEvent.toCut.multiplicity else 0
+  rw [hOrd]
+
+/-- `below H h x` equals the sum of multiplicities of distinct spectral cuts strictly below `x`. -/
+theorem below_eq_cuts_sum (x : Rational) :
+    below H h x = ((cuts H h).map fun c => if c.compareRat x = .lt then c.multiplicity else 0).sum :=
+  count_eq_cuts_sum H h .lt x
+
 /-- Sum the cached determinant orders of the characteristic roots equal to a rational threshold. -/
 def atThreshold (x : Rational) : Nat :=
   ((spectralCuts H h).events.map fun e => if e.detEvent.toCut.compareRat x = .eq then e.detOrder else 0).sum
@@ -454,10 +481,14 @@ theorem above_eq (x : Rational) : above H h x = posInertiaAt H h x := by
 theorem zero_eq : atThreshold H h 0 = (Diagonalization.build H h).signCounts.zero :=
   (atThreshold_eq H h 0).trans (zeroInertiaAt_zero_eq H h)
 
+/-- `atThreshold H h x` equals the sum of multiplicities of distinct spectral cuts equal to `x`. -/
+theorem atThreshold_eq_cuts_sum (x : Rational) :
+    atThreshold H h x = ((cuts H h).map fun c => if c.compareRat x = .eq then c.multiplicity else 0).sum :=
+  count_eq_cuts_sum H h .eq x
+
 /-- The characteristic roots strictly above zero account for exactly the positive inertia of the original matrix. -/
 theorem positive_eq : above H h 0 = (Diagonalization.build H h).signCounts.positive :=
-  (above_eq H h 0).trans (congrArg SignCounts.positive
-    (Crossings.signCounts_eq_of_matrix_eq (shiftHermitian_zero H) (isHermitian_shiftHermitian h 0) h))
+  (above_eq H h 0).trans (posInertiaAt_zero_eq H h)
 
 end spectralCuts
 

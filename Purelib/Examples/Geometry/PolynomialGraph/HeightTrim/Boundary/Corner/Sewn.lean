@@ -1,9 +1,10 @@
 module
 
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Comparison
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Geometry
+public import Purelib.Geometry.Surfaces.Implicit.Graph.Polynomial
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Corner
 -- Both the original oriented label table and the exact exterior positions are retained by the layout.
-import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Triangulation.Boundary.Components
 import Purelib.Geometry.Plane.Point.Affine

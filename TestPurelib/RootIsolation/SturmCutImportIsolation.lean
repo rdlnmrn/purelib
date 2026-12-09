@@ -1,8 +1,8 @@
 module
 
-import Purelib.RootIsolation.Sturm.SignTable
 import Purelib.RootIsolation.Winding.BoxCut
 import Purelib.Dynamics.Rational.PeriodicCuts
+import Purelib.Polynomial.Piecewise
 
 /-! Check the transitive imports of the finite cut, sign-table complex-box and periodic-point interfaces. -/
 
@@ -35,6 +35,10 @@ private theorem interfaces : True := by
   let _ := @SingletonBox.isZeroAt_self
   let _ := @SingletonBox.ofGaussian_isZeroAt_iff
   let _ := @SingletonBox.isZeroAt_spec.{0}
+  let _ := @Purelib.Polynomial.Piecewise.morse_euler_piece
+  let _ := @Purelib.Polynomial.Piecewise.PiecewisePoly.decideNonneg
+  let _ := @Purelib.Polynomial.Piecewise.PiecewisePoly.brouwerDegree
+  let _ := @Purelib.Polynomial.Piecewise.closedRayCrossingWinding
   trivial
 
 end TestPurelib.RootIsolation.SturmCutImportIsolation

@@ -1,6 +1,14 @@
 module
 
-public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Overlap.Mass
+public import Purelib.Algebra.FiniteSum.Fin
+public import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Rat.Interval.Partition
+public import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.AbsoluteArea
+public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Overlap
+public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Rectangle
+import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Overlap.Mass
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.List.Map

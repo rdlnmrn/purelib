@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Corner.Sewn
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Comparison
 -- Endpoint rays reduce the same actual slot assignments and previously checked formal jets.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Sewn
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Sewn

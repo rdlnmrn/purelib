@@ -11,11 +11,15 @@ public import Purelib.Data.GaussianInt.Enumeration
 public import Purelib.Data.GaussianInt.Fraction.Resource
 public import Purelib.Data.GaussianInt.Norm.Bounds
 public import Purelib.Data.GaussianInt.Projective
+public import Purelib.GameTheory.Bimatrix.LemkeHowson
+public import Purelib.GameTheory.ZeroSum
 public import Purelib.Geometry
 public import Purelib.Geometry.Poncelet
 public import Purelib.Geometry.Rotations
 public import Purelib.Integration.Algebraic.SquareFactor.ObservationTransport
 public import Purelib.Integration.Program.Rational.Cached
+public import Purelib.LinearAlgebra.LinearProgramming.Lexicographic
+public import Purelib.LinearAlgebra.LinearProgramming.Stiemke
 public import Purelib.Measure
 public import Purelib.Measure.CCL.EncodedPrefix.Variance
 public import Purelib.Measure.CCL.Prefix.Cumulative

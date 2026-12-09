@@ -1,6 +1,8 @@
 module
 
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Overlap
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Truncation
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Contact
+public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.GridOverlap
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Strips
 import Purelib.Integration.Partition.Unit.Chain
 import Purelib.Data.List.Membership

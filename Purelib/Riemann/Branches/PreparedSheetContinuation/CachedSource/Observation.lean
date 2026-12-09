@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
